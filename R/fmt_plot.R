@@ -5344,15 +5344,19 @@ fmt_bg <- function(plot,
       if (is.null(layer_mapping)) next
       has_layer_mapping <- TRUE
       expression <- rlang::get_expr(layer_mapping)
-      layer_data <- if (is.data.frame(layer$data)) layer$data else p$data
-      if (is.function(layer$data) || inherits(layer$data, "formula") ||
-          (is.language(expression) && !is.symbol(expression)) ||
-          (is.symbol(expression) &&
-           (!is.data.frame(layer_data) || !as.character(expression) %in% names(layer_data)))) {
+      column <- if (is.symbol(expression)) as.character(expression)
+      layer_data <- layer$data
+      if (is.function(layer_data) || inherits(layer_data, "formula") ||
+          (is.language(expression) && is.null(column))) {
         deferred <- TRUE
         break
       }
-      values <- if (is.symbol(expression)) layer_data[[as.character(expression)]] else expression
+      if (!is.data.frame(layer_data)) layer_data <- p$data
+      if (!is.null(column) && (!is.data.frame(layer_data) || !column %in% names(layer_data))) {
+        deferred <- TRUE
+        break
+      }
+      values <- if (is.null(column)) expression else layer_data[[column]]
       if (is.factor(values) || is.character(values) || is.logical(values)) {
         axis_values <- values
         ordinary <- !is.object(values) || identical(class(values), "factor") ||
