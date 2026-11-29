@@ -2664,11 +2664,12 @@ fmt_strip2 <- function(plot,
         list(list(plot = p, row = 1L, col = 1L))
       list(nrow = 1L, ncol = 1L, entries = entries)
     })
-    row_sizes <- rep(1L, nr)
-    col_sizes <- rep(1L, nc)
+    row_sizes <- rep.int(1L, nr)
+    col_sizes <- rep.int(1L, nc)
     for (i in seq_len(n)) {
-      row_sizes[rows[i]] <- max(row_sizes[rows[i]], grids[[i]]$nrow)
-      col_sizes[cols[i]] <- max(col_sizes[cols[i]], grids[[i]]$ncol)
+      child <- grids[[i]]
+      if (child$nrow > row_sizes[rows[i]]) row_sizes[rows[i]] <- child$nrow
+      if (child$ncol > col_sizes[cols[i]]) col_sizes[cols[i]] <- child$ncol
     }
     row_offsets <- c(0L, cumsum(row_sizes))
     col_offsets <- c(0L, cumsum(col_sizes))
