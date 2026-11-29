@@ -433,12 +433,15 @@ plt_sankey <- function(data,
 
 .sankey_path_rows <- function(data, stages, node_levels = NULL) {
   stage_ids <- seq_along(stages)
-  stage <- rep.int(stage_ids, nrow(data))
-  stage_levels <- if (nrow(data)) stages else character()
+  n <- nrow(data)
+  stage <- rep.int(stage_ids, n)
+  stage_levels <- if (n) stages else character()
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
-  nodes <- if (length(columns) == 1L) unname(columns[[1L]]) else {
+  nodes <- if (length(columns) == 1L) unname(columns[[1L]]) else if (n == 1L && length(columns)) {
+    unlist(columns, use.names = FALSE)
+  } else {
     values <- do.call(rbind, columns)
     if (is.null(values)) {
       character()
@@ -448,9 +451,13 @@ plt_sankey <- function(data,
     }
   }
   successors <- if (length(stage_ids)) c(stage_ids[-1L], NA_integer_) else integer()
-  next_stage <- rep.int(successors, nrow(data))
-  next_node <- if (length(columns) == 1L) rep.int(missing_node, nrow(data)) else if (length(columns)) {
-    next_nodes <- do.call(rbind, c(columns[-1L], list(rep.int(missing_node, nrow(data)))))
+  next_stage <- rep.int(successors, n)
+  next_node <- if (length(columns) == 1L) {
+    rep.int(missing_node, n)
+  } else if (n == 1L && length(columns)) {
+    c(nodes[-1L], missing_node)
+  } else if (length(columns)) {
+    next_nodes <- do.call(rbind, c(columns[-1L], list(rep.int(missing_node, n))))
     dim(next_nodes) <- NULL
     next_nodes
   } else character()
