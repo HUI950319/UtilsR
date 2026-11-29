@@ -1367,9 +1367,14 @@ plt_cat <- function(data,
     consistent <- TRUE
   } else {
     bg_map <- values[match(group_ids, group_codes)]
-    by_code <- rep.int(NA, if (length(group_ids)) group_ids[length(group_ids)] else 0L)
-    by_code[group_ids] <- bg_map
-    consistent <- values == by_code[group_codes]
+    last_id <- if (length(group_ids)) group_ids[length(group_ids)] else 0L
+    if (last_id > 8 * length(group_ids)) {
+      consistent <- values == bg_map[match(group_codes, group_ids)]
+    } else {
+      by_code <- rep.int(NA, last_id)
+      by_code[group_ids] <- bg_map
+      consistent <- values == by_code[group_codes]
+    }
     if (anyNA(group_codes)) consistent[is.na(group_codes)] <- TRUE
   }
 
