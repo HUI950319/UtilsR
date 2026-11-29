@@ -214,10 +214,11 @@ fmt_raster <- function(
   raster_one <- function(p) {
     # Points and tiles, as ggrastr's own default: lines, bars and polygons are
     # few objects, and as images they only make a PDF larger.
-    targets <- vapply(p$layers, function(layer) {
+    layers <- p$layers
+    targets <- which(vapply(layers, function(layer) {
       inherits(layer$geom, c("GeomPoint", "GeomTile"))
-    }, logical(1))
-    if (!any(targets)) return(p)
+    }, logical(1)))
+    if (!length(targets)) return(p)
     if (identical(p$coordinates$clip, "off")) {
       cli::cli_warn("Plots with clipping disabled are kept as vectors to preserve geometry outside the panel.")
       return(p)
@@ -230,8 +231,9 @@ fmt_raster <- function(
       }
       rasterizer_ready <<- TRUE
     }
-    p$layers[targets] <- lapply(p$layers[targets], .opaque_raster_layer,
-                                dpi = dpi, dev = dev)
+    layers[targets] <- lapply(layers[targets], .opaque_raster_layer,
+                               dpi = dpi, dev = dev)
+    p$layers <- layers
     p
   }
 
