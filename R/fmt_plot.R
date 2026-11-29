@@ -6405,11 +6405,12 @@ fmt_boxplot <- function(plot,
       requested_columns <- character()
       layers <- Filter(function(layer) !inherits(layer$geom, c("GeomText", "GeomLabel",
         "GeomSegment", "GeomCurve", "GeomAbline", "GeomHline", "GeomVline")), p$layers)
-      if (is.null(args[["data"]])) {
+      requested_axes <- intersect(positions, names(mapping))
+      if (is.null(args[["data"]]) && length(requested_axes)) {
         source_names <- unique(c(names(p$data), unlist(lapply(layers, function(layer) {
           if (is.data.frame(layer$data)) names(layer$data)
         }), use.names = FALSE)))
-        for (axis in intersect(positions, names(mapping))) {
+        for (axis in requested_axes) {
           expr <- rlang::get_expr(mapping[[axis]])
           column <- if (is.symbol(expr)) {
             intersect(as.character(expr), source_names)
