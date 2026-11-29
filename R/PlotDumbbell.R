@@ -629,7 +629,16 @@ PlotDumbbell <- function(
   .register_integer64(value)
   missing <- anyNA(value)
   if (!na.rm && missing) return(NA_real_)
-  n <- if (missing) length(value) - sum(is.na(value)) else length(value)
+  n <- length(value)
+  if (missing) {
+    present <- !is.na(value)
+    n <- sum(present)
+    if (!n) return(NaN)
+    if (n <= length(value) / 2) {
+      value <- value[present]
+      missing <- FALSE
+    }
+  }
   if (!n) return(NaN)
   if (!missing) {
     first <- value[1L]
