@@ -248,6 +248,8 @@ PlotRankCor <- function(
           cli::cli_abort("Column {.val {col}} contains integer64 values beyond exact double precision; use ranks without this aesthetic mapping.")
         data[[col]] <- suppressWarnings(as.numeric(x))
       }
+    } else if (!is.object(x) && is.logical(x)) {
+      data[[col]] <- as.numeric(x)
     } else if (is.logical(x) || inherits(x, c("haven_labelled", "difftime", "Duration", "Period"))) {
       missing_values <- is.na(x)
       data[[col]] <- as.numeric(x)
