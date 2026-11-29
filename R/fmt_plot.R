@@ -552,8 +552,9 @@ fmt_tag <- function(plot,
     if (inherits(p, "gg")) {
       if (inherits(p, c("spacer", "guide_area", "inset_patch"))) return(p)
       if (inherits(p, "wrapped_patch")) wrapped <<- TRUE
-      p$layers <- Filter(function(layer) !isTRUE(attr(layer, ".fmt_tag_generated")),
-                          p$layers)
+      generated <- vapply(p$layers, function(layer) isTRUE(attr(layer, ".fmt_tag_generated")),
+                           logical(1))
+      if (any(generated)) p$layers <- p$layers[!generated]
       return(p)
     }
     if (is.list(p)) {
