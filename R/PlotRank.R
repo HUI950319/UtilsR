@@ -428,7 +428,8 @@ PlotRank <- function(
 
   ## -- data.frame --
   if (is.data.frame(data)) {
-    if (anyNA(names(data)) || any(!nzchar(names(data))) || anyDuplicated(names(data)))
+    columns <- names(data)
+    if (anyNA(columns) || any(!nzchar(columns)) || anyDuplicated(columns))
       stop("'data' must have unique, non-missing, non-empty column names.", call. = FALSE)
     for (arg in c("group_col", "name_col", "value_col")) {
       value <- get(arg)
@@ -437,14 +438,14 @@ PlotRank <- function(
         stop("'", arg, "' must be one non-missing column name.", call. = FALSE)
     }
     for (col in c(name_col, value_col)) {
-      if (!col %in% colnames(data))
+      if (!col %in% columns)
         stop(sprintf("Column '%s' not found in data.", col), call. = FALSE)
     }
     scores <- score_values(data[[value_col]])
     .register_integer64(data[[name_col]])
 
     # Has group column -> faceted
-    if (group_col %in% colnames(data)) {
+    if (group_col %in% columns) {
       grouping <- data[[group_col]]
       if (inherits(grouping, "Period")) {
         grouping <- as.character(.butterfly_category_labels(grouping))
