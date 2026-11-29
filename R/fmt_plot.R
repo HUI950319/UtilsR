@@ -624,13 +624,15 @@ fmt_tag <- function(plot,
       if (previous_device %in% grDevices::dev.list()) grDevices::dev.set(previous_device)
     }
   }, add = TRUE)
+  font_sizes <- NULL
   unit_values <- function(value) {
     if (inherits(value, "simpleUnit")) return(as.numeric(value))
     if (is.null(unit_device)) {
       grDevices::pdf(NULL, width = 7, height = 7)
       unit_device <<- grDevices::dev.cur()
     }
-    unlist(lapply(unique(size), function(font_size) {
+    if (is.null(font_sizes)) font_sizes <<- unique(size)
+    unlist(lapply(font_sizes, function(font_size) {
       grid::pushViewport(grid::viewport(gp = grid::gpar(fontsize = font_size)))
       on.exit(grid::popViewport())
       c(grid::convertWidth(value, "mm", valueOnly = TRUE),
