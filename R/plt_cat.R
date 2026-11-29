@@ -1357,10 +1357,11 @@ plt_cat <- function(data,
   }
   group_ids <- sort(unique(group_codes))
   backgrounds <- data[[bg.by]]
+  bg_dictionary <- levels(backgrounds)
   factor_codes <- (identical(class(backgrounds), "factor") ||
-    identical(class(backgrounds), c("ordered", "factor"))) && !anyNA(levels(backgrounds))
+    identical(class(backgrounds), c("ordered", "factor"))) && !anyNA(bg_dictionary)
   values <- if (factor_codes) as.integer(backgrounds) else as.character(backgrounds)
-  uniform <- factor_codes && length(values) && !anyNA(values) && min(values) == max(values)
+  uniform <- factor_codes && length(values) && isTRUE(min(values) == max(values))
   if (uniform) {
     bg_map <- rep.int(values[1L], length(group_ids))
     consistent <- TRUE
@@ -1380,7 +1381,7 @@ plt_cat <- function(data,
   }
 
   group_levels <- axis_levels[group_ids]
-  if (factor_codes) bg_map <- levels(backgrounds)[bg_map]
+  if (factor_codes) bg_map <- bg_dictionary[bg_map]
   bg_levels <- unique(bg_map)
 
   bg_cols <- .resolve_bg_palette(bg_palette, bg_levels)
