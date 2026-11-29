@@ -183,22 +183,23 @@ grob_add <- function(
     grob <- grob_as(grob)
   }
 
+  horizontal <- position %in% c("top", "bottom")
   # Auto-calculate space
   if (is.null(space)) {
     if (gtable::is.gtable(grob)) {
-      if (position %in% c("top", "bottom")) {
+      if (horizontal) {
         space <- sum(grob$heights)
       } else {
         space <- sum(grob$widths)
       }
     } else if (grid::is.grob(grob)) {
-      if (position %in% c("top", "bottom")) {
+      if (horizontal) {
         space <- grid::grobHeight(grob)
       } else {
         space <- grid::grobWidth(grob)
       }
     } else if (is.list(grob)) {
-      measure <- if (position %in% c("top", "bottom")) grid::grobHeight else grid::grobWidth
+      measure <- if (horizontal) grid::grobHeight else grid::grobWidth
       space <- if (!is.object(grob) && length(grob) == 1L) {
         measure(grob[[1L]])
       } else {
@@ -216,8 +217,8 @@ grob_add <- function(
   }
 
   bounds <- .grob_panel_bounds(gt$layout)
-  panel_rows <- unname(bounds[c("t", "b")])
-  panel_cols <- unname(bounds[c("l", "r")])
+  panel_rows <- if (!horizontal) unname(bounds[c("t", "b")])
+  panel_cols <- if (horizontal) unname(bounds[c("l", "r")])
 
   cells <- length(space)
   if (position == "top") {
