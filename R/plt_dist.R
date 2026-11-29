@@ -529,7 +529,10 @@ plt_dist <- function(data,
 
   # Ensure factors for the stacked-bar and heatmap branches.
   for (v in dis_vars) {
-    if (!is.factor(data[[v]])) data[[v]] <- factor(data[[v]])
+    value <- data[[v]]
+    if (!is.factor(value)) {
+      data[[v]] <- if (is.logical(value) && !is.object(value)) .as_factor(value) else factor(value)
+    }
   }
 
   # .resolve_color(): NULL -> pal_lancet, registered name -> pal_get, literal
