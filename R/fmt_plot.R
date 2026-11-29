@@ -4005,9 +4005,17 @@ fmt_axisTile <- function(plot,
     } else p <- p + do.call(ggplot2::guides, stats::setNames(list(guide), axis))
     facet <- p$facet
     if (inherits(facet, "AxisTileFacet")) facet <- facet$axis_tile_parent
-    if (any(vapply(p$guides$guides, function(g) {
-      inherits(g, "AxisTileGuide") && identical(g$params$axis_tile$mode, "tile")
-    }, logical(1)))) facet <- .axis_tile_facet(facet)
+    needs_tile_facet <- mode == "tile"
+    if (!needs_tile_facet) {
+      for (candidate in p$guides$guides) {
+        if (inherits(candidate, "AxisTileGuide") &&
+            identical(candidate$params$axis_tile$mode, "tile")) {
+          needs_tile_facet <- TRUE
+          break
+        }
+      }
+    }
+    if (needs_tile_facet) facet <- .axis_tile_facet(facet)
     p$facet <- facet
     p
   }
