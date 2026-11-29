@@ -399,10 +399,11 @@ fmt_raster <- function(
       gtable[[key]] <- grid::unit(sizes, units)
     }
     nested <- plan$nested
+    layout <- gtable$layout
     for (i in seq_along(nested)) {
       idx <- nested[i]
-      grid::pushViewport(grid::viewport(layout.pos.row = gtable$layout$t[idx]:gtable$layout$b[idx],
-                                        layout.pos.col = gtable$layout$l[idx]:gtable$layout$r[idx]))
+      grid::pushViewport(grid::viewport(layout.pos.row = layout$t[idx]:layout$b[idx],
+                                        layout.pos.col = layout$l[idx]:layout$r[idx]))
       gtable$grobs[[idx]] <- raster_table(gtable$grobs[[idx]], plan$children[[i]],
                                          offset + plan$offsets[i])
       grid::popViewport()
@@ -424,8 +425,8 @@ fmt_raster <- function(
         if (is.null(requested)) next
         values <- if (dim == "width") panel_w else panel_h
         key <- paste0(dim, "s")
-        from <- gtable$layout[[if (dim == "width") "l" else "t"]][indices]
-        to <- gtable$layout[[if (dim == "width") "r" else "b"]][indices]
+        from <- layout[[if (dim == "width") "l" else "t"]][indices]
+        to <- layout[[if (dim == "width") "r" else "b"]][indices]
         if (identical(from, to)) {
           if (length(requested) == 1L) {
             cells <- unique(from)
