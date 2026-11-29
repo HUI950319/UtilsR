@@ -1417,12 +1417,13 @@ fmt_legend <- function(plot,
       annotation_position <- (base_theme + p$patches$annotation$theme)$legend.position
       if (is_position(annotation_position, "none")) return(FALSE)
       annotation_inside <- annotation_inside || is_inside(annotation_position)
-      return(any(vapply(seq_along(p), function(i) {
+      for (i in seq_along(p)) {
         child <- p[[i]]
         if (inherits(child, "patchwork") &&
-            identical(child$patches$layout$guides, "keep")) return(FALSE)
-        has_inside_legend(child, annotation_inside)
-      }, logical(1))))
+            identical(child$patches$layout$guides, "keep")) next
+        if (has_inside_legend(child, annotation_inside)) return(TRUE)
+      }
+      return(FALSE)
     }
     if (inherits(p, c("spacer", "guide_area", "wrapped_patch"))) return(FALSE)
     plot_position <- (base_theme + p$theme)$legend.position
