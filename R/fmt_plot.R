@@ -5910,9 +5910,13 @@ fmt_his <- function(plot,
     if (isTRUE(old_domain[1L] > old_domain[2L]) !=
         isTRUE(new_domain[1L] > new_domain[2L])) new$limits <- rev(new$limits)
   }
-  fields <- unique(c(if (remap_limits) "limits", unlist(lapply(arg_names, function(a) {
-    if (a %in% names(arg_fields)) arg_fields[[a]] else a
-  }))))
+  fields <- if (length(arg_names) == 1L) {
+    c(if (remap_limits) "limits", arg_fields[[arg_names]] %||% arg_names)
+  } else {
+    unique(c(if (remap_limits) "limits", unlist(lapply(arg_names, function(a) {
+      arg_fields[[a]] %||% a
+    }), use.names = FALSE)))
+  }
   values <- lapply(stats::setNames(fields, fields), function(field) {
     value <- new[[field]]
     if (inherits(value, "ggproto_method")) environment(value)$f else value
