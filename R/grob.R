@@ -64,17 +64,18 @@ grob_as <- function(plot, ...) {
   if (inherits(plot, "gList")) {
     return(grid::grobTree(plot))
   }
-  if (inherits(plot, c("patchwork", "ggplot")) && grDevices::dev.cur() == 1L) {
+  patchwork_plot <- inherits(plot, "patchwork")
+  ggplot_plot <- inherits(plot, "ggplot")
+  if ((patchwork_plot || ggplot_plot) && grDevices::dev.cur() == 1L) {
     grDevices::pdf(NULL)
     null_device <- grDevices::dev.cur()
     on.exit({
       if (null_device %in% grDevices::dev.list()) grDevices::dev.off(null_device)
     }, add = TRUE)
   }
-  if (inherits(plot, "patchwork") ||
-      (inherits(plot, "ggplot") && inherits(plot, "patch"))) {
+  if (patchwork_plot || (ggplot_plot && inherits(plot, "patch"))) {
     if (requireNamespace("patchwork", quietly = TRUE)) {
-      if (!inherits(plot, "patchwork")) plot <- patchwork::wrap_plots(plot)
+      if (!patchwork_plot) plot <- patchwork::wrap_plots(plot)
       return(patchwork::patchworkGrob(plot))
     } else {
       warning(
@@ -84,7 +85,7 @@ grob_as <- function(plot, ...) {
       return(NULL)
     }
   }
-  if (inherits(plot, "ggplot")) {
+  if (ggplot_plot) {
     return(ggplot2::ggplotGrob(plot))
   }
   if (grid::is.grob(plot)) {
