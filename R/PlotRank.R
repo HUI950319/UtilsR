@@ -449,15 +449,13 @@ PlotRank <- function(
       grouping <- data[[group_col]]
       if (inherits(grouping, "Period")) {
         grouping <- as.character(.butterfly_category_labels(grouping))
-        data[[group_col]] <- grouping
       }
       if (is.factor(grouping) && anyNA(levels(grouping))) {
         labels <- levels(grouping)
         labels[is.na(labels)] <- tail(make.unique(c(labels[!is.na(labels)], "<NA>")), 1L)
         levels(grouping) <- labels
-        data[[group_col]] <- grouping
       }
-      if (inherits(data[[group_col]], "integer64") && !requireNamespace("bit64", quietly = TRUE))
+      if (inherits(grouping, "integer64") && !requireNamespace("bit64", quietly = TRUE))
         stop("Package 'bit64' is required for integer64 grouping columns.", call. = FALSE)
       plain_default <- is.null(groups) && !is.object(grouping) &&
         (is.numeric(grouping) || is.character(grouping) || is.logical(grouping))
@@ -485,16 +483,16 @@ PlotRank <- function(
         codes <- vctrs::vec_group_loc(as.integer(grouping))
         codes$loc[match(seq_along(grps), codes$key)]
       } else if (typed_default || !is.object(grouping) || is.factor(grouping)) {
-        locations <- vctrs::vec_group_loc(data[[group_col]])
+        locations <- vctrs::vec_group_loc(grouping)
         keys <- locations[["key"]]
         at <- if (typed_default) vctrs::vec_match(grps, keys) else match(grps, keys)
         locations[["loc"]][at]
       }
-      feature_names <- data[[name_col]]
+      feature_names <- if (name_col == group_col) grouping else data[[name_col]]
       return(lapply(setNames(seq_along(grps), group_labels), function(i) {
         g <- grps[[i]]
         index <- if (is.null(group_rows) || is.na(g)) {
-          !is.na(data[[group_col]]) & data[[group_col]] == g
+          !is.na(grouping) & grouping == g
         } else group_rows[[i]]
         all_rows <- is.integer(index) && length(index) == length(scores)
         v <- if (all_rows) scores else scores[index]
