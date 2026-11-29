@@ -483,12 +483,18 @@ grob_insert <- function(
 
   inset_name <- "inset"
   layout <- gt$layout
-  existing <- if (inset_name %in% layout$name) which(layout$name == inset_name) else integer()
-  if (length(existing) && any(layout$t[existing] == ref_t & layout$b[existing] == ref_b &
-      layout$l[existing] == ref_l & layout$r[existing] == ref_r)) {
-    layout_names <- layout$name[which(layout$t == ref_t & layout$b == ref_b &
-      layout$l == ref_l & layout$r == ref_r)]
-    inset_name <- utils::tail(make.unique(c(layout_names, inset_name)), 1L)
+  first_inset <- match(inset_name, layout$name)
+  if (!is.na(first_inset)) {
+    in_reference <- function(at) {
+      layout$t[at] == ref_t & layout$b[at] == ref_b &
+        layout$l[at] == ref_l & layout$r[at] == ref_r
+    }
+    if (isTRUE(in_reference(first_inset)) ||
+        any(in_reference(which(layout$name == inset_name)))) {
+      layout_names <- layout$name[which(layout$t == ref_t & layout$b == ref_b &
+                                       layout$l == ref_l & layout$r == ref_r)]
+      inset_name <- utils::tail(make.unique(c(layout_names, inset_name)), 1L)
+    }
   }
   gt <- gtable::gtable_add_grob(
     gt, inset_wrapped,
