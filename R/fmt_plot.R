@@ -863,7 +863,7 @@ fmt_tag <- function(plot,
 # Resolve inherited, local and calculated mappings before testing legend use.
 .legend_layer_mapping <- function(layer, plot_mapping) {
   mapping <- layer$mapping
-  if (isTRUE(layer$inherit.aes)) {
+  if (isTRUE(layer$inherit.aes) && length(plot_mapping)) {
     mapping <- c(plot_mapping[setdiff(names(plot_mapping), names(mapping))], mapping)
   }
   defaults <- .stat_calculated_aes(layer$stat)
