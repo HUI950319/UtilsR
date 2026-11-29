@@ -610,9 +610,10 @@ plt_upset <- function(data,
 
 .upset_row_codes <- function(sets, n = NULL, sizes = lengths(sets)) {
   if (is.null(n)) {
-    last <- vapply(sets, function(rows) if (length(rows)) tail(rows, 1L) else 0L, integer(1L))
+    last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1L))
     n <- max(last)
   }
+  if (n == 0L) return(integer())
   bits <- bitwShiftL(1L, seq_along(sets) - 1L)
   full <- logical(length(sets))
   candidates <- which(sizes == n)
