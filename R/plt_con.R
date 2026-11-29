@@ -1367,13 +1367,19 @@ plt_con <- function(data,
   if (is.object(x) || anyNA(x)) x <- x[!is.na(x)]
   centre <- mean(x)
   n <- length(x)
-  constant <- n > 32L && !is.object(x) && is.finite(centre) &&
-    x[[1L]] == x[[n]] && min(x) == max(x)
+  plain <- !is.object(x)
+  bounds <- if (n > 32L && plain && is.finite(centre) && x[[1L]] == x[[n]]) {
+    c(min(x), max(x))
+  }
+  constant <- length(bounds) && bounds[1L] == bounds[2L]
   spread <- if (constant) 0 else if (n > 1L) stats::sd(x) else NaN
+  if (!constant && plain && isTRUE(spread == 0) && is.null(bounds)) {
+    bounds <- c(min(x), max(x))
+  }
   if (!constant && n > 1L && (!is.finite(spread) ||
-      (spread == 0 && (if (is.object(x)) any(x != x[1L]) else min(x) != max(x))) ||
+      (spread == 0 && (if (plain) bounds[1L] != bounds[2L] else any(x != x[1L]))) ||
       (spread > 0 && spread < sqrt(.Machine$double.xmin)))) {
-    bounds <- if (!is.object(x) || all(is.finite(x))) c(min(x), max(x))
+    if (is.null(bounds) && (plain || all(is.finite(x)))) bounds <- c(min(x), max(x))
     if (length(bounds) && all(is.finite(bounds))) {
       midpoint <- bounds[1L] / 2 + bounds[2L] / 2
       shifted <- x - midpoint
