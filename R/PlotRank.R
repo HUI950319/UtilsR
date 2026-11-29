@@ -480,8 +480,12 @@ PlotRank <- function(
       factor_default <- is.null(groups) && (identical(class(grouping), "factor") ||
         identical(class(grouping), c("ordered", "factor")))
       group_rows <- if (indexed_default) locations$loc else if (factor_default) {
-        codes <- vctrs::vec_group_loc(as.integer(grouping))
-        codes$loc[match(seq_along(grps), codes$key)]
+        if (length(grps) == 1L && !anyNA(grouping)) {
+          list(seq_along(grouping))
+        } else {
+          codes <- vctrs::vec_group_loc(as.integer(grouping))
+          codes$loc[match(seq_along(grps), codes$key)]
+        }
       } else if (typed_default || !is.object(grouping) || is.factor(grouping)) {
         locations <- vctrs::vec_group_loc(grouping)
         keys <- locations[["key"]]
