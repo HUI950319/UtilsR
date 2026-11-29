@@ -232,7 +232,7 @@ PlotRankCor <- function(
     x <- data[[col]]
     if (!is.null(dim(x)) || is.list(x) || is.expression(x))
       cli::cli_abort("Column {.val {col}} must be a one-dimensional vector.")
-    pkg <- if (inherits(x, "integer64")) "bit64" else
+    pkg <- if (!is.object(x)) NULL else if (inherits(x, "integer64")) "bit64" else
       if (inherits(x, "haven_labelled")) "haven" else
         if (inherits(x, c("Duration", "Period", "Interval"))) "lubridate" else NULL
     if (!is.null(pkg) && !requireNamespace(pkg, quietly = TRUE))
