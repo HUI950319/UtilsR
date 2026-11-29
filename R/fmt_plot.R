@@ -5407,14 +5407,15 @@ fmt_bg <- function(plot,
 #' @method ggplot_build ggplot_his
 #' @importFrom ggplot2 ggplot_build
 ggplot_build.ggplot_his <- function(plot, ...) {
-  layers <- Filter(function(layer) inherits(layer, "LayerHis"), plot$layers)
-  if (length(layers)) {
+  indices <- which(vapply(plot$layers, inherits, logical(1), "LayerHis"))
+  if (length(indices)) {
+    layers <- plot$layers[indices]
     if (!inherits(plot$coordinates, "CoordCartesian"))
       cli::cli_abort("Distribution overlays require Cartesian coordinates.")
     specs <- plot$facet$his_specs %||% list()
     for (layer in layers) specs[[layer$his_id]] <- layer$his_spec
     plot$facet <- layers[[1L]]$his_wrap(plot$facet, specs)
-    plot$facet$his_layers <- which(vapply(plot$layers, inherits, logical(1), "LayerHis"))
+    plot$facet$his_layers <- indices
     plot$facet$his_coord <- plot$coordinates
   } else if (inherits(plot$facet, "FacetHis")) {
     plot$facet <- plot$facet$his_parent
