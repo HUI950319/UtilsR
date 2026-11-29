@@ -418,7 +418,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 # Whether each distinct value is a special marker under the rules of
 # .count_special_values(); lv() also highlights its table levels with it.
 .is_special_value <- function(u, special = NULL) {
-  if (!length(u) || (!is.null(special) && !length(special))) return(rep(FALSE, length(u)))
+  if (!length(u) || (!is.null(special) && !length(special))) return(logical(length(u)))
   # Normalize only values holding whitespace and match caselessly, so values
   # such as identifiers are not copied, lowercased or trimmed with TRE.
   ws <- grep("[\\h\\v]", u, perl = TRUE)
@@ -437,7 +437,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     present <- if (anyNA(u)) which(!is.na(u))
     values <- if (is.null(present)) u else u[present]
-    if (!length(values)) return(rep(FALSE, length(u)))
+    if (!length(values)) return(logical(length(u)))
     hit <- grepl(paste0("(*UCP)", special[[1L]]), values, ignore.case = TRUE, perl = TRUE)
     if (length(special) > 1L) {
       remaining <- if (any(hit)) which(!hit) else seq_along(values)
