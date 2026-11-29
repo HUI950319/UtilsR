@@ -565,10 +565,17 @@ stat_ci_parse <- function(x,
   if (need_style) {
     open <- restore(g[[2L]], NA_character_)
     close <- restore(g[[6L]], NA_character_)
-    # A captured separator contains only its token and surrounding whitespace.
-    sep_token <- gsub(paste0(space, "+"), "", g[[4L]], perl = TRUE)
-    separators <- c("," = ", ", ";" = "; ", "~" = "~", "\u2013" = "\u2013",
-                    "\u2014" = "\u2014", "-" = "-", "to" = " to ")[sep_token]
+    # Recognize the usual spellings before normalizing uncommon spacing.
+    styles <- c("," = ", ", ", " = ", ", ";" = "; ", "; " = "; ", "~" = "~",
+                "\u2013" = "\u2013", "\u2014" = "\u2014", "-" = "-",
+                "to" = " to ", " to " = " to ")
+    raw_separator <- g[[4L]]
+    separators <- unname(styles[raw_separator])
+    if (anyNA(separators)) {
+      other <- which(is.na(separators))
+      tokens <- gsub(paste0(space, "+"), "", raw_separator[other], perl = TRUE)
+      separators[other] <- styles[tokens]
+    }
     separator <- restore(separators, NA_character_)
   }
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)
