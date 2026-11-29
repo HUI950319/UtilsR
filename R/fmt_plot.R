@@ -5283,11 +5283,12 @@ fmt_bg <- function(plot,
           }
           fills <- unname(colors[match(values, names(colors))])
           if (anyNA(values)) fills[is.na(values)] <- "grey80"
-          edges <- (head(positions, -1L) + tail(positions, -1L)) / 2
-          unstable <- which(!is.finite(edges))
-          if (length(unstable)) {
-            edges[unstable] <- head(positions, -1L)[unstable] / 2 +
-              tail(positions, -1L)[unstable] / 2
+          before <- positions[-length(positions)]
+          after <- positions[-1L]
+          edges <- (before + after) / 2
+          if (length(edges) && (!is.finite(edges[1L]) || !is.finite(edges[length(edges)]))) {
+            unstable <- which(!is.finite(edges))
+            edges[unstable] <- before[unstable] / 2 + after[unstable] / 2
           }
           list(fill = fills, edges = edges)
         }, scales[discrete], trained)
