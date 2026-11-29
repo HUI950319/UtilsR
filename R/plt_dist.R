@@ -391,7 +391,7 @@ plt_dist <- function(data,
       }
     }
   }
-  removed <- if (is.null(keep)) 0L else sum(!keep)
+  removed <- if (is.null(keep)) 0L else length(keep) - sum(keep)
   if (removed > 0L) {
     cli::cli_inform("Removed {removed} row{?s} with missing values in required columns.")
     data <- data[keep, , drop = FALSE]
