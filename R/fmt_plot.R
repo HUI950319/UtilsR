@@ -255,8 +255,10 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
     }
     positions <- do.call(rbind, positions)
     tolerance <- 16 * .Machine$double.eps
-    x.axis <- which(positions[, 3L] < max(positions[, 3L]) - tolerance)
-    y.axis <- which(positions[, 2L] > min(positions[, 2L]) + tolerance)
+    bottom <- positions[, 3L]
+    left <- positions[, 2L]
+    x.axis <- which(bottom < max(bottom) - tolerance)
+    y.axis <- which(left > min(left) + tolerance)
   }
 
   # Resolve indices to hide
