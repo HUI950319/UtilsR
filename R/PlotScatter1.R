@@ -516,15 +516,17 @@ PlotScatter1 <- function(
   # Right column (p_annot / p_right) → panel width = S null
   # Top row (p_top / p_annot)     → panel height = S null
   # Bottom row (p_main / p_right) → panel height = M null
-  g_main$widths[pc]  <- grid::unit(M, "null")
-  g_top$widths[pc]   <- grid::unit(M, "null")
-  g_right$widths[pc] <- grid::unit(S, "null")
-  g_annot$widths[pc] <- grid::unit(S, "null")
+  main_unit <- grid::unit(M, "null")
+  marginal_unit <- grid::unit(S, "null")
+  g_main$widths[pc]  <- main_unit
+  g_top$widths[pc]   <- main_unit
+  g_right$widths[pc] <- marginal_unit
+  g_annot$widths[pc] <- marginal_unit
 
-  g_main$heights[pr]  <- grid::unit(M, "null")
-  g_right$heights[pr] <- grid::unit(M, "null")
-  g_top$heights[pr]   <- grid::unit(S, "null")
-  g_annot$heights[pr] <- grid::unit(S, "null")
+  g_main$heights[pr]  <- main_unit
+  g_right$heights[pr] <- main_unit
+  g_top$heights[pr]   <- marginal_unit
+  g_annot$heights[pr] <- marginal_unit
 
   # --- 4. Equalise non-panel margins within each column / row ---
   # Left column: g_top and g_main must share identical widths so their panels
