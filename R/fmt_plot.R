@@ -3950,11 +3950,17 @@ fmt_axisTile <- function(plot,
     if (!inherits(p$coordinates, "CoordCartesian")) {
       cli::cli_abort("fmt_axisTile() supports Cartesian coordinates only, including coord_flip().")
     }
-    if (is.data.frame(p$data) && nrow(p$data) == 0L &&
-        all(vapply(p$layers, function(layer) {
-          is.null(layer$data) || inherits(layer$data, "waiver") ||
-            is.data.frame(layer$data) && nrow(layer$data) == 0L
-        }, logical(1)))) return(p)
+    if (is.data.frame(p$data) && nrow(p$data) == 0L) {
+      empty <- TRUE
+      for (layer in p$layers) {
+        layer_data <- layer$data
+        if (is.null(layer_data) || inherits(layer_data, "waiver") ||
+            (is.data.frame(layer_data) && nrow(layer_data) == 0L)) next
+        empty <- FALSE
+        break
+      }
+      if (empty) return(p)
+    }
     original <- p$guides$guides[[axis]]
     scale_axis <- if (inherits(p$coordinates, "CoordFlip")) {
       if (axis == "x") "y" else "x"
