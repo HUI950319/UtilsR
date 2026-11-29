@@ -534,7 +534,8 @@ stat_ci_parse <- function(x,
     g <- lapply(g, "[", paired)
     text <- text[paired]
   }
-  end <- 1L + attr(matched, "match.length")[hit]
+  match_widths <- attr(matched, "match.length")
+  end <- 1L + if (length(hit) == n) match_widths else match_widths[hit]
   extra <- which(end <= nchar(text))
   has_trailing <- logical(length(hit))
   if (length(extra)) has_trailing[extra] <- grepl("[^\\h\\v]",
