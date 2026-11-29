@@ -577,9 +577,10 @@ stat_ci_parse <- function(x,
       parts <- .pvalue_decimal_parts(s)
       s <- parts$mantissa
       ex <- parts$exponent
-      dotted <- grep(".", s, fixed = TRUE)
+      at <- regexpr(".", s, fixed = TRUE)
+      dotted <- which(at > 0L)
       if (length(dotted)) {
-        ex[dotted] <- ex[dotted] - nchar(sub("^[-+]?\\d*\\.?", "", s[dotted], perl = TRUE))
+        ex[dotted] <- ex[dotted] - (nchar(s[dotted], type = "bytes") - at[dotted])
       }
       -ex + 0
     })
