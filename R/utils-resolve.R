@@ -288,7 +288,9 @@
     }
     near <- if (!any(malformed)) {
       distance <- utils::adist(out, pl_names, ignore.case = TRUE)[1L, ]
-      pl_names[order(distance)][seq_len(min(3L, sum(distance <= 2L)))]
+      plausible <- which(distance <= 2L)
+      plausible <- plausible[order(distance[plausible])]
+      pl_names[utils::head(plausible, 3L)]
     }
     cli::cli_abort(c(
       "{.val {bad}} is neither a registered palette nor a valid colour.",
