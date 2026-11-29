@@ -623,6 +623,7 @@ plt_upset <- function(data,
   }
   full_code <- sum(bits[full])
   codes <- rep.int(full_code, n)
+  if (all(full)) return(codes)
   partial <- which(!full & sizes > 0L)
   if (length(partial)) {
     first <- partial[[1L]]
