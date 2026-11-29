@@ -409,20 +409,20 @@ PlotRank <- function(
 
   ## -- Matrix (rows = features, columns = groups) --
   if (is.matrix(data)) {
-    if (is.null(colnames(data)) || anyNA(colnames(data)) ||
-        any(!nzchar(colnames(data))) || anyDuplicated(colnames(data)))
+    columns <- colnames(data)
+    if (is.null(columns) || anyNA(columns) ||
+        any(!nzchar(columns)) || anyDuplicated(columns))
       stop("Matrix columns must have unique, non-missing, non-empty group names.", call. = FALSE)
-    cols <- if (!is.null(groups)) {
-      bad <- setdiff(groups, colnames(data))
-      if (length(bad))
-        stop("Groups not found in matrix columns: ",
-             paste(bad, collapse = ", "), call. = FALSE)
-      groups
-    } else {
-      colnames(data)
-    }
-    return(lapply(setNames(cols, cols), function(ct) {
-      v <- score_values(data[, as.character(ct)]); names(v) <- rownames(data); v
+    selected <- if (is.null(groups)) columns else as.character(groups)
+    indices <- if (is.null(groups)) seq_along(columns) else match(selected, columns)
+    if (anyNA(indices))
+      stop("Groups not found in matrix columns: ",
+           paste(unique(selected[is.na(indices)]), collapse = ", "), call. = FALSE)
+    features <- rownames(data)
+    return(lapply(setNames(indices, selected), function(i) {
+      values <- score_values(data[, i])
+      names(values) <- features
+      values
     }))
   }
 
