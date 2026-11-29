@@ -1462,8 +1462,15 @@ fmt_legend <- function(plot,
     for (aes in candidates[is_legend_aes(candidates)]) {
       guide <- p$guides$guides[[aes]]
       if (is.null(guide) || inherits(guide, "waiver")) {
-        matching <- Filter(function(sc) aes %in% sc$aesthetics, p$scales$scales)
-        guide <- if (length(matching)) matching[[length(matching)]]$guide else NULL
+        scales <- p$scales$scales
+        guide <- NULL
+        for (j in rev(seq_along(scales))) {
+          scale <- scales[[j]]
+          if (aes %in% scale$aesthetics) {
+            guide <- scale$guide
+            break
+          }
+        }
       }
       if (identical(guide, "none") || identical(guide, FALSE) || inherits(guide, "GuideNone")) next
       standard <- is.null(guide) || inherits(guide, "waiver") || identical(guide, "legend") ||
