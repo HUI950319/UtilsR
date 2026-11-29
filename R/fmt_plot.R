@@ -206,7 +206,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
         byrow <- is.null(lay$byrow) || isTRUE(lay$byrow)
         row <- if (byrow) index %/% cols + 1L else index %% rows + 1L
         col <- if (byrow) index %% cols + 1L else index %/% rows + 1L
-        areas <- data.frame(t = row, l = col, b = row, r = col)
+        areas <- list(t = row, l = col, b = row, r = col)
       } else {
         areas <- data.frame(t = areas$t, l = areas$l, b = areas$b, r = areas$r)
         if (nrow(areas) < count) {
