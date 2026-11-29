@@ -313,10 +313,10 @@ PlotScatter3 <- function(
     axis_breaks <- pretty(axis_limits, n = 5)
   }
 
-  # ---- Auto-calculate p-value label position ----
+  # ---- Auto-calculate annotation positions ----
+  axis_span <- axis_limits[[2L]] - axis_limits[[1L]]
   annotation_at <- function(anchor, offset) {
-    span <- diff(axis_limits)
-    if (is.finite(span)) return(axis_limits[anchor] + span * offset)
+    if (is.finite(axis_span)) return(axis_limits[anchor] + axis_span * offset)
     fraction <- if (anchor == 1L) offset else 1 + offset
     (1 - fraction) * axis_limits[1] + fraction * axis_limits[2]
   }
