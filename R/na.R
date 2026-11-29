@@ -344,13 +344,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     u <- distinct %||% unique(x)
     hit <- .is_special_value(u, special)
-    if (!any(hit)) return(0)
+    n_markers <- sum(hit)
+    if (!n_markers) return(0)
+    if (n_markers == length(u)) return(length(x) + 0)
+    if (!is.object(x) && length(x) == length(u)) return(n_markers + 0)
     markers <- u[hit]
-    if (length(markers) == length(u)) return(length(x) + 0)
-    if (!is.object(x)) {
-      if (length(x) == length(u)) return(length(markers) + 0)
-      if (length(markers) == 1L) return(sum(x == markers, na.rm = TRUE) + 0)
-    }
+    if (!is.object(x) && n_markers == 1L) return(sum(x == markers, na.rm = TRUE) + 0)
     return(sum(x %in% markers) + 0)
   }
   hit <- .is_special_value(u, special)
