@@ -572,9 +572,11 @@ console_width <- function() {
       rows <- if (is.factor(values)) {
         codes <- as.integer(values)
         if (nlevels(values) > length(values)) {
-          observed <- sort(unique(codes), na.last = NA)
+          observed <- unique(codes)
+          if (anyNA(observed)) observed <- observed[!is.na(observed)]
           hit <- grepl(pattern, levels(values)[observed], ignore.case = TRUE)
-          if (any(hit)) which(hit[match(codes, observed)]) else integer()
+          if (!any(hit)) integer() else if (all(hit)) which(!is.na(codes)) else
+            which(hit[match(codes, observed)])
         } else {
           hit <- grepl(pattern, levels(values), ignore.case = TRUE)
           if (any(hit)) which(hit[codes]) else integer()
