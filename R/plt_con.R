@@ -1039,7 +1039,9 @@ plt_con <- function(data,
       if (identical(group_levels, used_groups)) tally$row_codes else
         match(group_levels, used_groups)[tally$row_codes]
     } else {
-      match(available, used_groups)[match(tally$row_codes, tally$codes)]
+      observed_ids <- match(tally$row_codes, tally$codes)
+      if (identical(available, used_groups)) observed_ids else
+        match(available, used_groups)[observed_ids]
     }
     locations <- split(seq_along(groups), group_ids)
     group_data <- lapply(locations, function(rows) values[rows])
