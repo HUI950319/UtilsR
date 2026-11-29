@@ -225,7 +225,7 @@
   }
   keys <- ._pr_escape(keys)
   vals <- vapply(x, function(v) {
-    v <- ._pr_restore(v)
+    if (!plain_atomic) v <- ._pr_restore(v)
     if (!is.atomic(v)) return(._obj_desc(v))
     size <- length(v)
     if (size > 20L) v <- v[seq_len(20L)]
