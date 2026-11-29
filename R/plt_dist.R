@@ -411,8 +411,9 @@ plt_dist <- function(data,
         next
       }
       labels <- attr(value, "labels", exact = TRUE)
-      labels <- labels[!is.na(labels)]
-      unlabelled <- sort(setdiff(unique(raw), unname(labels)))
+      if (anyNA(labels)) labels <- labels[!is.na(labels)]
+      observed <- unique(raw)
+      unlabelled <- sort(if (length(labels)) setdiff(observed, unname(labels)) else observed)
       keys <- as.character(c(labels, unlabelled))
       collision <- if (anyDuplicated(keys)) {
         tail(duplicated(keys) | duplicated(keys, fromLast = TRUE), length(unlabelled))
