@@ -673,6 +673,12 @@ fmt_tag <- function(plot,
     last_tag_family
   }, character(1))
 
+  if (outside) {
+    half <- grid::unit(label.size / 2, "mm")
+    pad_x <- (label.padding[4L] - label.padding[2L]) / 2
+    pad_y <- (label.padding[3L] - label.padding[1L]) / 2
+    border_width <- label.size * ggplot2::.pt
+  }
   for (i in seq_len(n)) {
     if (outside) {
       # Boxed label drawn OUTSIDE the panel, in the plot's margin region:
@@ -683,19 +689,18 @@ fmt_tag <- function(plot,
       # half of the stroke falls outside the plot and is clipped.
       left <- npcx[i] < 0.5
       top <- npcy[i] > 0.5
-      half <- grid::unit(label.size / 2, "mm")
       txt <- grid::textGrob(
         labels[i],
         gp = grid::gpar(fontsize = size[i], fontface = fontface, col = color[i],
                         fontfamily = family[i])
       )
-      txt$x <- grid::unit(0.5, "npc") + (label.padding[4] - label.padding[2]) / 2
-      txt$y <- grid::unit(0.5, "npc") + (label.padding[3] - label.padding[1]) / 2
+      txt$x <- grid::unit(0.5, "npc") + pad_x
+      txt$y <- grid::unit(0.5, "npc") + pad_y
       box <- grid::grobTree(
         grid::roundrectGrob(
           r = label.r,
           gp = grid::gpar(col = if (label.size == 0) NA else color[i], fill = "white",
-                          lwd = label.size * ggplot2::.pt)
+                          lwd = border_width)
         ),
         txt,
         vp = grid::viewport(
