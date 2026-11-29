@@ -875,6 +875,7 @@ fmt_tag <- function(plot,
   if (length(fixed) || length(mapping) != length(names(mapping)) || anyDuplicated(names(mapping))) {
     mapping <- mapping[setdiff(names(mapping), fixed)]
   }
+  if (!length(mapping)) return(mapping)
   disabled <- vapply(mapping, function(value) is.null(rlang::get_expr(value)), logical(1))
   if (any(disabled)) mapping[!disabled] else mapping
 }
