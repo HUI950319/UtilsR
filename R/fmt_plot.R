@@ -6378,7 +6378,8 @@ fmt_boxplot <- function(plot,
     if (!is.call(expr)) return(FALSE)
     if (any(rlang::call_name(expr) %in%
         c("after_stat", "stat", "after_scale", "stage", "from_theme"))) return(TRUE)
-    any(vapply(as.list(expr)[-1L], is_late, logical(1)))
+    for (part in as.list(expr)[-1L]) if (is_late(part)) return(TRUE)
+    FALSE
   }
   raw_start <- function(expr) {
     if (rlang::is_missing(expr)) return(rlang::missing_arg())
