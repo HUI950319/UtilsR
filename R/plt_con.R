@@ -1022,14 +1022,17 @@ plt_con <- function(data,
   keep <- vapply(pairs, function(pair) {
     length(pair) == 2L && !anyNA(pair) && all(pair %in% available)
   }, logical(1))
-  if (!all(keep)) {
-    cli::cli_warn("Skipping {sum(!keep)} comparison{?s} with unavailable groups for {.val {feature}}.")
+  available_indices <- which(keep)
+  skipped <- length(keep) - length(available_indices)
+  if (skipped) {
+    cli::cli_warn("Skipping {skipped} comparison{?s} with unavailable groups for {.val {feature}}.")
   }
   test_cache <- vector("list", length(comparisons))
-  if (any(keep)) {
-    test_params <- ggpubr::stat_compare_means(comparisons = comparisons[keep], method = method)$stat_params
+  if (length(available_indices)) {
+    test_params <- ggpubr::stat_compare_means(
+      comparisons = comparisons[available_indices], method = method)$stat_params
     test <- .con_pairwise_test(test_params[["test"]])
-    used_groups <- unique(unlist(pairs[keep], use.names = FALSE))
+    used_groups <- unique(unlist(pairs[available_indices], use.names = FALSE))
     group_ids <- if (!ordinary_factor) {
       match(groups, used_groups)
     } else if (length(group_levels) <= length(groups)) {
@@ -1044,7 +1047,7 @@ plt_con <- function(data,
     cache_data <- lapply(group_data, function(x) list2env(list(
       value = if (is.object(x)) x else as.double(unname(x))
     ), parent = emptyenv()))
-    for (i in which(keep)) {
+    for (i in available_indices) {
       pair <- pairs[[i]]
       at <- match(pair, used_groups)
       x <- group_data[[at[1L]]]
