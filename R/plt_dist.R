@@ -453,7 +453,9 @@ plt_dist <- function(data,
         if (anyDuplicated(labels)) {
           collision <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
           labels[collision] <- paste0(labels[collision], " [", distinct[collision], "]")
-          data[[v]] <- factor(key, levels = distinct, labels = labels)
+          data[[v]] <- if (!anyNA(distinct) && !anyNA(labels) && !anyDuplicated(labels)) {
+            structure(as.integer(ids), names = names(key), levels = labels, class = "factor")
+          } else factor(key, levels = distinct, labels = labels)
         }
       }
     }
