@@ -1631,8 +1631,9 @@ fmt_ref <- function(plot,
     if (!length(values)) return(list())
     geom <- if (axis == "x") ggplot2::geom_vline else ggplot2::geom_hline
     if (!batch_dots || native) {
+      intercept <- paste0(axis, "intercept")
       return(lapply(seq_along(values), function(j) {
-        args <- c(stats::setNames(list(values[j]), paste0(axis, "intercept")),
+        args <- c(stats::setNames(list(values[j]), intercept),
                   lapply(styles, function(style) style[j]), dots)
         do.call(geom, args, envir = baseenv())
       }))
