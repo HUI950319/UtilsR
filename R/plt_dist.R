@@ -361,9 +361,11 @@ plt_dist <- function(data,
     if (!is.null(dim(value)) || (is.list(value) && !inherits(value, "POSIXlt"))) {
       cli::cli_abort("Column {.val {v}} must be a one-dimensional vector.")
     }
-    pkg <- if (inherits(value, "integer64")) "bit64" else
-      if (inherits(value, "haven_labelled")) "haven" else
-        if (inherits(value, c("Duration", "Period", "Interval"))) "lubridate" else NULL
+    pkg <- if (is.object(value) || isS4(value)) {
+      if (inherits(value, "integer64")) "bit64" else
+        if (inherits(value, "haven_labelled")) "haven" else
+          if (inherits(value, c("Duration", "Period", "Interval"))) "lubridate"
+    }
     if (!is.null(pkg) && !requireNamespace(pkg, quietly = TRUE)) {
       cli::cli_abort("Inspecting {.cls {class(value)[1]}} columns requires package {.pkg {pkg}}.")
     }
