@@ -228,7 +228,8 @@
         parsed
       }
     }
-    safe <- is.finite(index) & index >= 0 & trunc(index) <= .Machine$integer.max
+    safe <- if (is.integer(index)) index >= 0L else
+      is.finite(index) & index >= 0 & trunc(index) <= .Machine$integer.max
     if (numeric_input) {
       safe <- safe & index > 0
     } else {
