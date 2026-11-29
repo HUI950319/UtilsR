@@ -261,10 +261,13 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     remove_na <- is.object(x) || anyNA(x)
     value <- if (is.null(weights)) mean(x, na.rm = remove_na) else
       stats::weighted.mean(x, w = weights, na.rm = remove_na)
-    if ((!is.finite(value) || abs(value) <= .Machine$double.xmin) &&
-        length(x) && all(is.finite(x))) {
-      scale <- max(abs(x))
-      if (!is.finite(value) || (scale > 0 && scale < .Machine$double.xmin)) {
+    if ((!is.finite(value) || abs(value) <= .Machine$double.xmin) && length(x)) {
+      bounds <- if (!remove_na) c(min(x), max(x))
+      scale <- if (!is.null(bounds)) {
+        max(abs(bounds))
+      } else if (all(is.finite(x))) max(abs(x)) else NA_real_
+      if (is.finite(scale) &&
+          (!is.finite(value) || (scale > 0 && scale < .Machine$double.xmin))) {
         # Preserve ordinary means and integer truncation outside extreme scales.
         scaled <- if (is.null(weights)) mean(x / scale, na.rm = TRUE) else
           stats::weighted.mean(x / scale, w = weights, na.rm = TRUE)
