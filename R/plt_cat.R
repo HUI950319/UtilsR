@@ -1367,7 +1367,7 @@ plt_cat <- function(data,
     consistent <- TRUE
   } else {
     bg_map <- values[match(group_ids, group_codes)]
-    by_code <- rep.int(NA, length(axis_levels))
+    by_code <- rep.int(NA, if (length(group_ids)) group_ids[length(group_ids)] else 0L)
     by_code[group_ids] <- bg_map
     consistent <- values == by_code[group_codes]
     if (anyNA(group_codes)) consistent[is.na(group_codes)] <- TRUE
