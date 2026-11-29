@@ -261,7 +261,7 @@ PlotScatter1 <- function(
                call. = FALSE)
         return(scattermore::geom_scattermore(
           pointsize = ceiling(size_val), alpha = alpha_val,
-          pixels = c(raster.dpi, raster.dpi)
+          pixels = c(raster.dpi, raster.dpi), key_glyph = ggplot2::draw_key_point
         ))
       } else {
         if (!requireNamespace("ggrastr", quietly = TRUE))
