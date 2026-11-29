@@ -677,6 +677,7 @@ PlotDumbbell <- function(
       step64 <- bit64::as.integer64(step)
       difference <- suppressWarnings(as.double(x)) - y
       finite <- which(!is.na(x) & is.finite(y))
+      if (!length(finite)) return(difference)
       finite_x <- x[finite]
       finite_y <- y[finite]
       whole <- trunc(finite_y / step)
