@@ -451,9 +451,9 @@ PlotScatter3 <- function(
                          length.out = hist_bins + 1) * hist_scale
   if (is.unsorted(hist_bin_breaks, strictly = TRUE)) hist_bin_breaks <- unique(hist_bin_breaks)
 
-  if (is.null(median_line_yend)) {
+  if (is.null(median_line_yend) && length(hist_bin_breaks) > 1L) {
     lower <- hist_bin_breaks[1L]
-    upper <- utils::tail(hist_bin_breaks, 1L)
+    upper <- hist_bin_breaks[[length(hist_bin_breaks)]]
     inside <- finite_bounds && diff_bounds[1L] >= lower && diff_bounds[2L] <= upper
     visible <- if (inside && !incomplete_diffs) {
       diff_values
@@ -463,13 +463,14 @@ PlotScatter3 <- function(
       diff_values[which(diff_values >= lower & diff_values <= upper)]
     }
     median_line_yend <- 1
-    if (length(visible) && length(hist_bin_breaks) > 1L) {
+    if (length(visible)) {
       hdata <- if (hist_scale == 1) graphics::hist(visible, breaks = hist_bin_breaks, plot = FALSE) else
         graphics::hist(visible / hist_scale, breaks = hist_bin_breaks / hist_scale, plot = FALSE)
       median_line_yend <- max(max(hdata$counts) * 0.8, 1)
     }
   }
 
+  if (is.null(median_line_yend)) median_line_yend <- 1
   median_label <- round(median_diff, 2L)
   if (is.finite(median_diff) && median_diff != 0 && median_label == 0) {
     median_label <- format(signif(median_diff, 2L), scientific = TRUE, trim = TRUE)
