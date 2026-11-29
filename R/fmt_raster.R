@@ -674,16 +674,19 @@ fmt_raster <- function(
   used <- as.integer(background)
   if (background) output[[1L]] <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
   checked_size <- FALSE
+  panel_viewport <- g$vp
+  has_viewport <- inherits(panel_viewport, "viewport")
   capture_run <- function(indices) {
     if (!checked_size) {
-      if (inherits(g$vp, "viewport")) {
+      if (has_viewport) {
         local_size <- local({
           grid::pushViewport(grid::viewport(width = grid::unit(w, units), height = grid::unit(h, units)))
           on.exit(grid::popViewport())
-          grid::pushViewport(g$vp)
+          grid::pushViewport(panel_viewport)
           on.exit(grid::popViewport(), add = TRUE)
-          c(grid::convertWidth(grid::unit(1, "npc"), units, valueOnly = TRUE),
-            grid::convertHeight(grid::unit(1, "npc"), units, valueOnly = TRUE))
+          full_cell <- grid::unit(1, "npc")
+          c(grid::convertWidth(full_cell, units, valueOnly = TRUE),
+            grid::convertHeight(full_cell, units, valueOnly = TRUE))
         })
         w <<- local_size[1L]
         h <<- local_size[2L]
@@ -697,10 +700,10 @@ fmt_raster <- function(
       g_geom$children <- do.call(grid::gList, g$children[indices])
       g_geom$childrenOrder <- names(g_geom$children)
     }
-    if (inherits(g$vp, "viewport")) {
+    if (has_viewport) {
       # Placement is applied by the returned gTree when the raster is drawn.
-      g_geom$vp <- grid::viewport(gp = g$vp$gp, xscale = g$vp$xscale,
-                                  yscale = g$vp$yscale, layout = g$vp$layout)
+      g_geom$vp <- grid::viewport(gp = panel_viewport$gp, xscale = panel_viewport$xscale,
+                                  yscale = panel_viewport$yscale, layout = panel_viewport$layout)
     } else if (is.null(g_geom$vp)) {
       g_geom$vp <- grid::viewport()
     }
