@@ -5609,20 +5609,23 @@ fmt_his <- function(plot,
             }
             indices <- match(panels, as.integer(layout$PANEL))
             bins <- data[[if (spec$type == "histogram") "count" else "density"]]
+            coord <- self$his_coord
+            flipped <- inherits(coord, "CoordFlip")
+            axis <- if (flipped) "x" else "y"
+            range_key <- if (flipped) "x.range" else "y.range"
+            reversed <- grepl(axis, coord$reverse %||% "none", fixed = TRUE)
             for (i in seq_along(indices)) {
               rows <- if (!single_panel) panel_rows[[i]]
               index <- indices[i]
               range <- self$his_y_ranges[[index]]
               if (is.null(range)) {
-                coord <- self$his_coord
                 pp <- coord$setup_panel_params(x_scales[[layout$SCALE_X[[index]]]],
                                                y_scales[[layout$SCALE_Y[[index]]]],
                                                coord$setup_params(list()))
-                range <- pp[[if (inherits(coord, "CoordFlip")) "x.range" else "y.range"]]
+                range <- pp[[range_key]]
               }
               bounds <- if (is.null(spec$y_rescale)) {
-                axis <- if (inherits(self$his_coord, "CoordFlip")) "x" else "y"
-                if (grepl(axis, self$his_coord$reverse %||% "none", fixed = TRUE)) range <- rev(range)
+                if (reversed) range <- rev(range)
                 c(range[[1L]], interpolate(range, spec$height_ratio))
               } else y_scales[[layout$SCALE_Y[[index]]]]$transform(spec$y_rescale)
               if (any(!is.finite(bounds))) cli::cli_abort("{.arg y_rescale} must be finite on the plot's y scale.")
