@@ -631,11 +631,12 @@ fmt_raster <- function(
     )))
     on.exit(grid::popViewport(), add = TRUE)
     convert_fn <- if (dim == "width") grid::convertWidth else grid::convertHeight
+    full_cell <- grid::unit(1, "npc")
     sizes <- vapply(panel_index, function(idx) {
       grid::pushViewport(grid::viewport(layout.pos.row = layout$t[idx]:layout$b[idx],
                                         layout.pos.col = layout$l[idx]:layout$r[idx]))
       on.exit(grid::popViewport(), add = TRUE)
-      convert_fn(grid::unit(1, "npc"), units, valueOnly = TRUE)
+      convert_fn(full_cell, units, valueOnly = TRUE)
     }, numeric(1))
   }
   if (length(sizes) && (!is.finite(max(sizes)) || min(sizes) <= 0)) {
