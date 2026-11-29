@@ -44,7 +44,11 @@
   if (inherits(plot, c("spacer", "guide_area", "inset_patch", "wrapped_patch"))) return(plot)
   if (is.list(plot) && !inherits(plot, "gg")) {
     if (!is.null(dim(plot))) cli::cli_abort("Plot lists must be one-dimensional.")
-    return(lapply(plot, .map_plot_leaves, fun = fun, wrapped = wrapped, read_only = read_only))
+    if (read_only) {
+      for (child in plot) .map_plot_leaves(child, fun, wrapped, read_only = TRUE)
+      return(plot)
+    }
+    return(lapply(plot, .map_plot_leaves, fun = fun, wrapped = wrapped))
   }
   fun(plot)
 }
