@@ -348,11 +348,14 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
         bounds <- range(values, na.rm = TRUE)
         finite <- all(is.finite(bounds))
       }
-      span <- diff(as.double(bounds))
-      if (finite && !is.finite(span)) {
-        backend_scales[j] <- max(abs(bounds))
-        backend_data[[j]] <- values / backend_scales[j]
-      } else if (is.double(values) && !is.object(values) && finite &&
+      if (!finite) next
+      limits <- as.double(bounds)
+      span <- limits[2L] - limits[1L]
+      if (!is.finite(span)) {
+        magnitude <- max(abs(bounds))
+        backend_scales[j] <- magnitude
+        backend_data[[j]] <- values / magnitude
+      } else if (is.double(values) && !is.object(values) &&
                  span > 0 && max(abs(bounds)) / span > 1 / sqrt(.Machine$double.eps)) {
         # Center before the backend divides by range and subtracts distances.
         backend_centers[j] <- bounds[1L]
