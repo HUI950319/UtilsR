@@ -1390,8 +1390,9 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
   # equal-width bins, or one per value for few whole numbers
   bin <- function(x, rng = c(min(x), max(x)), whole = FALSE) {
     if (rng[1L] == rng[2L]) return(length(x))
-    if (whole && rng[2L] - rng[1L] < bins) {
-      counts <- tabulate(x - rng[1L] + 1L, nbins = rng[2L] - rng[1L] + 1L)
+    span <- as.double(rng[2L]) - rng[1L]
+    if (whole && span < bins) {
+      counts <- tabulate(x - rng[1L] + 1L, nbins = span + 1L)
       return(counts[counts > 0L])
     }
     probe <- x[seq_len(min(length(x), bins + 1))]
@@ -1405,7 +1406,6 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         }
       }
     }
-    span <- rng[2L] - rng[1L]
     if (is.finite(span) && span > 0 && span < .Machine$double.xmin) {
       x <- (x - rng[1L]) / span
       rng <- c(0, 1)
