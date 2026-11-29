@@ -265,7 +265,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   resolve_idx <- function(axis_arg, default_true) {
     if (isFALSE(axis_arg) || is.null(axis_arg)) return(integer(0))
     if (isTRUE(axis_arg)) return(default_true)
-    unique(as.integer(axis_arg))
+    as.integer(axis_arg)
   }
 
   idx_x <- resolve_idx(x.axis, if (n > 1L) seq_len(n - 1L) else 1L)
@@ -296,8 +296,9 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   }
   hide_x_theme <- if (length(idx_x)) hide_theme("x") else NULL
   hide_y_theme <- if (length(idx_y)) hide_theme("y") else NULL
-  hide_x <- seq_len(n) %in% idx_x
-  hide_y <- seq_len(n) %in% idx_y
+  hide_x <- hide_y <- logical(n)
+  hide_x[idx_x] <- TRUE
+  hide_y[idx_y] <- TRUE
   hide_both_theme <- if (any(hide_x & hide_y)) hide_x_theme + hide_y_theme else NULL
   hide_guide_theme <- function(guide, axis_theme) {
     if (!inherits(guide, "Guide") || is.null(guide$params$theme)) return(guide)
