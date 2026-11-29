@@ -872,13 +872,17 @@ plt_con <- function(data,
 .con_dot_scales <- function(plots) {
   info <- .to_plot_list(plots, recurse = TRUE)
   if (length(info$plots) < 2L) return(plots)
-  endpoints <- lapply(info$plots, function(p) {
-    lapply(p$layers, function(layer) {
-      if (inherits(layer$geom, "GeomPoint") && is.data.frame(layer$data) &&
-          length(layer$data[["n"]])) range(layer$data[["n"]])
-    })
-  })
-  limits <- range(unlist(endpoints, use.names = FALSE))
+  limits <- NULL
+  for (p in info$plots) {
+    for (layer in p$layers) {
+      if (!inherits(layer$geom, "GeomPoint")) next
+      data <- layer$data
+      if (!is.data.frame(data)) next
+      n <- data[["n"]]
+      if (length(n)) limits <- range(limits, min(n), max(n))
+    }
+  }
+  if (is.null(limits)) limits <- range(numeric())
   changed <- lapply(info$plots, function(p) {
     if (identical(p$scales$get_scales("size")$limits, limits)) return(p)
     p$scales <- p$scales$clone()
