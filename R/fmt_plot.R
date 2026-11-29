@@ -5599,7 +5599,8 @@ fmt_his <- function(plot,
             }
             spec <- self$his_specs[[layer$his_id]]
             panel <- as.integer(data$PANEL)
-            panels <- unique(panel)
+            repeated_panel <- length(panel) > 32L && isTRUE(min(panel) == max(panel))
+            panels <- if (repeated_panel) panel[1L] else unique(panel)
             single_panel <- length(panels) == 1L
             panel_rows <- if (!single_panel) {
               codes <- if (identical(panels, seq_along(panels))) panel else match(panel, panels)
