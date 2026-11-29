@@ -4138,8 +4138,9 @@ fmt_axisTile <- function(plot,
         elements$text <- ggplot2::merge_element(text, inherited)
       } else elements$text <- ggplot2::element_blank()
       if (settings$mode == "tile") {
-        elements$major_length <- grid::unit(0, "cm")
-        elements$minor_length <- grid::unit(0, "cm")
+        no_ticks <- grid::unit(0, "cm")
+        elements$major_length <- no_ticks
+        elements$minor_length <- no_ticks
       }
       elements
     },
