@@ -269,7 +269,8 @@
         }
       }
     }
-    valid[match(draw_input, candidates)]
+    if (length(candidates) == 1L) rep.int(valid, length(draw_input)) else
+      valid[match(draw_input, candidates)]
   })
   if (length(bad_index) || !all(drawable)) {
     # Expand the successful scalar only if we need a per-index diagnostic.
