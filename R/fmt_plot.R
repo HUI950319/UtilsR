@@ -749,7 +749,7 @@ fmt_tag <- function(plot,
   digits <- seq_len(n) - 1L
   labels <- LETTERS[digits %% 26L + 1L]
   index <- seq.int(27L, n)
-  digits <- digits[index] %/% 26L - 1L
+  digits <- (index - 1L) %/% 26L - 1L
   repeat {
     labels[index] <- paste0(LETTERS[digits %% 26L + 1L], labels[index])
     longer <- which(digits >= 26L)
