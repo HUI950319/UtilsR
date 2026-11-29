@@ -147,11 +147,12 @@ theme_my <- function(palette = "black_and_white", base_size = 14,
   # Get element colours from palette
   if (!is.character(palette) || !is.null(dim(palette)) || length(palette) != 1L || is.na(palette))
     stop("'palette' must be a single non-missing palette name.", call. = FALSE)
-  if (!palette %in% names(ggprism::ggprism_data$themes)) {
+  palettes <- ggprism::ggprism_data$themes
+  if (!palette %in% names(palettes)) {
     stop("The palette ", paste(palette), " does not exist.
          See names(ggprism_data$themes) for valid palette names")
   }
-  colours <- tibble::deframe(ggprism::ggprism_data$themes[[palette]])
+  colours <- tibble::deframe(palettes[[palette]])
 
   # Draw border or not
   if (!rlang::is_bool(border)) {
