@@ -301,7 +301,8 @@
     rgba <- grDevices::col2rgb(entries %||% indices, alpha = TRUE)
     fixed <- grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ],
                            rgba[4L, ], maxColorValue = 255)
-    out[numeric_colour] <- if (is.null(entries)) fixed else fixed[match(indices, entries)]
+    out[numeric_colour] <- if (is.null(entries) || length(entries) == 1L) fixed else
+      fixed[match(indices, entries)]
   }
   sized(out)
 }
