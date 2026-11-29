@@ -139,8 +139,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   cell_count <- n
   if (!is.null(plot_dims) && !info$is_patchwork && !info$is_single) {
     cell_count <- sum(vapply(plot, function(p) {
-      !(inherits(p, "inset_patch") && (!inherits(p, "patchwork") ||
-          match("inset_patch", class(p)) < match("patchwork", class(p))))
+      !.is_layout_inset(p)
     }, logical(1)))
   }
   if (!is.null(plot_dims) && length(plot_dims) == 2L && prod(plot_dims) < cell_count) {
@@ -177,10 +176,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
     top_dims <- NULL
     top_nested <- FALSE
     collect_positions <- function(children, lay, bounds = c(0, 0, 1, 1)) {
-      insets <- vapply(children, function(p) {
-        inherits(p, "inset_patch") && (!inherits(p, "patchwork") ||
-          match("inset_patch", class(p)) < match("patchwork", class(p)))
-      }, logical(1))
+      insets <- vapply(children, .is_layout_inset, logical(1))
       if (any(insets)) children <- children[!insets]
       count <- length(children)
       if (!count) return(invisible(NULL))
@@ -517,8 +513,7 @@ fmt_tag <- function(plot,
   wrapped <- FALSE
   automatic <- FALSE
   clear_tags <- function(p) {
-    if (inherits(p, "inset_patch") && (!inherits(p, "patchwork") ||
-        match("inset_patch", class(p)) < match("patchwork", class(p)))) return(p)
+    if (.is_layout_inset(p)) return(p)
     if (inherits(p, "patchwork")) {
       if (length(p$patches$annotation$tag_levels)) automatic <<- TRUE
       free_settings <- attr(p, "patchwork_free_settings")
@@ -1402,8 +1397,7 @@ fmt_legend <- function(plot,
     FALSE
   }
   has_inside_legend <- function(p, annotation_inside = FALSE) {
-    if (inherits(p, "inset_patch") && (!inherits(p, "patchwork") ||
-        match("inset_patch", class(p)) < match("patchwork", class(p)))) return(FALSE)
+    if (.is_layout_inset(p)) return(FALSE)
     if (inherits(p, "patchwork")) {
       annotation_position <- (base_theme + p$patches$annotation$theme)$legend.position
       if (is_position(annotation_position, "none")) return(FALSE)
@@ -1466,8 +1460,7 @@ fmt_legend <- function(plot,
     FALSE
   }
   sync_collection_theme <- function(p) {
-    if (inherits(p, "inset_patch") && (!inherits(p, "patchwork") ||
-        match("inset_patch", class(p)) < match("patchwork", class(p)))) return(p)
+    if (.is_layout_inset(p)) return(p)
     if (inherits(p, "patchwork")) {
       free_settings <- attr(p, "patchwork_free_settings")
       for (i in seq_along(p)) {

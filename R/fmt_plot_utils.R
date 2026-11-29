@@ -16,11 +16,17 @@
 # ---- Internal helpers ----
 
 #' @noRd
+.is_layout_inset <- function(plot) {
+  if (!inherits(plot, "inset_patch")) return(FALSE)
+  if (!inherits(plot, "patchwork")) return(TRUE)
+  classes <- class(plot)
+  match("inset_patch", classes) < match("patchwork", classes)
+}
+
+#' @noRd
 .map_plot_leaves <- function(plot, fun, wrapped = NULL, read_only = FALSE) {
-  # An inset wrapping a patchwork is an overlay; a container ending in an
-  # inset inherits its class but still owns ordinary grid cells.
-  if (inherits(plot, "inset_patch") && (!inherits(plot, "patchwork") ||
-      match("inset_patch", class(plot)) < match("patchwork", class(plot)))) return(plot)
+  # A patchwork ending in an inset can inherit its class and still own cells.
+  if (.is_layout_inset(plot)) return(plot)
   if (inherits(plot, "patchwork")) {
     free_settings <- if (!read_only) attr(plot, "patchwork_free_settings")
     for (i in seq_along(plot)) {
@@ -497,10 +503,7 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
   if (is.character(dots$design) && (length(dots$design) != 1L ||
       !is.null(dim(dots$design)) || anyNA(dots$design)))
     cli::cli_abort("A character {.arg design} must be one non-missing layout string.")
-  is_inset <- function(plot) {
-    inherits(plot, "inset_patch") && (!inherits(plot, "patchwork") ||
-      match("inset_patch", class(plot)) < match("patchwork", class(plot)))
-  }
+  is_inset <- .is_layout_inset
   is_free <- function(plot) {
     inherits(plot, "free_plot") && (!inherits(plot, "patchwork") ||
       match("free_plot", class(plot)) < match("patchwork", class(plot)))
