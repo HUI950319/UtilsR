@@ -833,8 +833,9 @@ plt_con <- function(data,
   lower <- breaks[-length(breaks)]
   upper <- breaks[-1L]
   midpoints <- lower / 2 + upper / 2
-  tiny <- pmax(abs(lower), abs(upper)) < 2 * .Machine$double.xmin
-  midpoints[tiny] <- (lower[tiny] + upper[tiny]) / 2
+  tiny <- which(abs(lower) < 2 * .Machine$double.xmin &
+                abs(upper) < 2 * .Machine$double.xmin)
+  if (length(tiny)) midpoints[tiny] <- (lower[tiny] + upper[tiny]) / 2
   midpoints[ids]
 }
 
