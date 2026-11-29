@@ -2623,10 +2623,7 @@ fmt_strip2 <- function(plot,
   # Each nested grid contributes its dimensions without rebuilding the container.
   collect_grid <- function(children, lay = NULL) {
     cell_indices <- which(vapply(children, function(p) {
-      # Containers ending in an inset inherit its classes, but dispatch as
-      # patchworks. An inset wrapped around a patchwork dispatches as an inset.
-      !inherits(p, "inset_patch") || (inherits(p, "patchwork") &&
-        match("patchwork", class(p)) < match("inset_patch", class(p)))
+      !.is_layout_inset(p)
     }, logical(1)))
     n <- length(cell_indices)
     if (!n) return(list(nrow = 0L, ncol = 0L, entries = list()))
