@@ -399,6 +399,7 @@ plt_dist <- function(data,
   if (nrow(data) == 0L) {
     cli::cli_abort("No complete rows remain in the required columns.")
   }
+  keep <- valid <- codes <- NULL
 
   # Normalize labelled and plain numeric categories before palette and mode
   # dispatch, so value labels (not codes) name the categories.
