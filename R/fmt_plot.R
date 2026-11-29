@@ -835,8 +835,11 @@ fmt_tag <- function(plot,
 # Legend aesthetics formatted by fmt_legend() and fmt_text(), including the
 # aesthetics renamed by ggnewscale for multiple scales.
 .is_legend_aes <- function(aesthetics) {
-  sub("_ggnewscale_[0-9]+$", "", aesthetics) %in%
-    c("colour", "color", "fill", "shape", "size", "linewidth", "alpha", "linetype")
+  renamed <- grep("_ggnewscale_", aesthetics, fixed = TRUE)
+  if (length(renamed)) {
+    aesthetics[renamed] <- sub("_ggnewscale_[0-9]+$", "", aesthetics[renamed])
+  }
+  aesthetics %in% c("colour", "color", "fill", "shape", "size", "linewidth", "alpha", "linetype")
 }
 
 # Title every legend of one plot through labs(), scale names and explicit
