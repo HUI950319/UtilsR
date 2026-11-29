@@ -349,11 +349,12 @@ plt_dist <- function(data,
 
   required <- c(dis_vars, if (length(dis_vars) == 2L) facet)
   input_names <- names(data)
-  if (inherits(data, "data.table") && !anyNA(input_names) &&
-      all(nzchar(input_names)) && !anyDuplicated(input_names)) {
-    data <- data[, required, with = FALSE]
+  plain_frame <- identical(class(data), "data.frame")
+  if ((inherits(data, "data.table") || (plain_frame && length(required) < ncol(data))) &&
+      !anyNA(input_names) && all(nzchar(input_names)) && !anyDuplicated(input_names)) {
+    data <- if (plain_frame) data[required] else data[, required, with = FALSE]
   }
-  data <- dplyr::ungroup(data)
+  if (!plain_frame) data <- dplyr::ungroup(data)
   keep <- NULL
   for (v in required) {
     value <- data[[v]]
