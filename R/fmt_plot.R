@@ -571,7 +571,7 @@ fmt_tag <- function(plot,
     invisible(map_leaves(p, function(leaf) {
       plots[[length(plots) + 1L]] <<- leaf
       leaf
-    }))
+    }, read_only = TRUE))
   }
   n <- length(plots)
   if (n == 0L) return(plot)
