@@ -317,7 +317,7 @@
       cli::cli_abort("{.arg {arg}} contains invalid colours.", parent = e,
                      call = caller)
     })
-  stats::setNames(resolved, names(colors))
+  if (is.null(names(colors))) resolved else stats::setNames(resolved, names(colors))
 }
 
 
