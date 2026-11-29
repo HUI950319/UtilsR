@@ -5590,12 +5590,11 @@ fmt_his <- function(plot,
           attr(data, "fmt_his_layer") <- NULL
           data <- ggplot2::ggproto_parent(parent_facet, self)$finish_data(data, layout, x_scales, y_scales, params)
           if (inherits(layer, "LayerHis") && nrow(data)) {
-            for (name in c("x", "xmin", "xmax")) {
-              saved <- paste0(".fmt_his_", name)
-              if (saved %in% names(data)) {
-                data[[name]] <- data[[saved]]
-                data[[saved]] <- NULL
-              }
+            coordinates <- c(x = ".fmt_his_x", xmin = ".fmt_his_xmin", xmax = ".fmt_his_xmax")
+            for (name in names(coordinates)[coordinates %in% names(data)]) {
+              saved <- coordinates[[name]]
+              data[[name]] <- data[[saved]]
+              data[[saved]] <- NULL
             }
             spec <- self$his_specs[[layer$his_id]]
             panel <- as.integer(data$PANEL)
