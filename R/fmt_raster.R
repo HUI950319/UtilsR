@@ -268,6 +268,11 @@ fmt_raster <- function(
   }
   panel_indices <- function(gt) {
     indices <- grep("^panel(-[0-9]+)*$", gt$layout$name)
+    if (!length(indices)) return(indices)
+    if (length(indices) == 1L) {
+      if (inherits(gt$grobs[[indices]], c("zeroGrob", "null"))) return(integer())
+      return(indices)
+    }
     indices[!vapply(gt$grobs[indices], inherits, logical(1), c("zeroGrob", "null"))]
   }
   plan_panels <- function(gt) {
