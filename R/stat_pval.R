@@ -432,14 +432,16 @@ stat_pval <- function(x,
   decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
   coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
   power <- exponent - decimals + nchar(coefficient) - 1L
-  significant <- substr(coefficient, 1L, 32L)
   negative <- startsWith(mantissa, "-")
   restored <- ifelse(power < 0, 0, Inf) * ifelse(negative, -1, 1)
   finite <- which(is.finite(power) & nzchar(coefficient))
-  normalized <- paste0(ifelse(negative[finite], "-", ""),
-    substr(significant[finite], 1L, 1L), ".", substring(significant[finite], 2L),
-    "e", format(power[finite], scientific = FALSE, trim = TRUE))
-  restored[finite] <- as.numeric(normalized)
+  if (length(finite)) {
+    significant <- substr(coefficient[finite], 1L, 32L)
+    normalized <- paste0(ifelse(negative[finite], "-", ""),
+      substr(significant, 1L, 1L), ".", substring(significant, 2L),
+      "e", format(power[finite], scientific = FALSE, trim = TRUE))
+    restored[finite] <- as.numeric(normalized)
+  }
   restored[coefficient == ""] <- 0
   value[at] <- restored
   value
