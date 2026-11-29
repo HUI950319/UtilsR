@@ -5952,6 +5952,11 @@ fmt_his <- function(plot,
   .apply_deferred_scale_settings(self, "add_missing", aesthetics, env)
 }
 
+.has_layer_data_function <- function(layers) {
+  for (layer in layers) if (is.function(layer$data)) return(TRUE)
+  FALSE
+}
+
 #' Set axis scales
 #'
 #' Automatically detects discrete / continuous / date-time scale type from
@@ -6042,7 +6047,7 @@ fmt_scale <- function(plot, x = NULL, y = NULL) {
       if (is.null(args) || !length(args)) next
       scale <- p$scales$get_scales(axis)
       if (is.null(scale) && is.null(defer_scale)) {
-        defer_scale <- any(vapply(p$layers, function(layer) is.function(layer$data), logical(1)))
+        defer_scale <- .has_layer_data_function(p$layers)
       }
       fn_name <- if (is.null(scale) && !defer_scale)
         .detect_scale_type(p, axis, defer = TRUE) else NULL
@@ -6178,7 +6183,7 @@ fmt_expand <- function(plot, mult = 0, add = c(0, 0), axis = NULL) {
     for (ax in axes) {
       scale <- p$scales$get_scales(ax)
       if (is.null(scale) && is.null(defer_scale)) {
-        defer_scale <- any(vapply(p$layers, function(layer) is.function(layer$data), logical(1)))
+        defer_scale <- .has_layer_data_function(p$layers)
       }
       fn_name <- if (is.null(scale) && !defer_scale)
         .detect_scale_type(p, ax, defer = TRUE) else NULL
