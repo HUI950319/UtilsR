@@ -1142,12 +1142,13 @@ plt_cat <- function(data,
       if (count < n / 2L) {
         at <- if (count == 1L) 1L else which(!duplicated(groups, nmax = count))
         parts <- lapply(parts, "[", at)
-        lookup <- as.integer(groups)
+        if (count > 1L) lookup <- groups
       }
     }
   }
   # Positive and negative zero represent the same time value.
   keys <- do.call(paste, c(lapply(parts, function(value) sprintf("%.17g", value + 0)), sep = "/"))
+  if (length(keys) == 1L && n > 1L) return(rep.int(keys, n))
   if (is.null(lookup)) keys else keys[lookup]
 }
 
