@@ -1487,7 +1487,8 @@ fmt_legend <- function(plot,
     if (inherits(p, "patchwork")) {
       free_settings <- attr(p, "patchwork_free_settings")
       for (i in seq_along(p)) {
-        if (inherits(p[[i]], "patchwork")) p[[i]] <- sync_collection_theme(p[[i]])
+        child <- p[[i]]
+        if (inherits(child, "patchwork")) p[[i]] <- sync_collection_theme(child)
       }
       if (identical(p$patches$layout$guides, "collect")) {
         if (length(leg_theme)) p <- p + patchwork::plot_annotation(theme = leg_theme)
