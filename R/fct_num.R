@@ -231,10 +231,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       fractional <- which(index > lower)
       if (length(fractional)) {
         next_values <- x[lower[fractional] + 1]
-        different <- which(next_values != values[fractional])
+        current <- values[fractional]
+        different <- which(next_values != current)
         interpolate <- fractional[different]
         h <- index[interpolate] - lower[interpolate]
-        values[interpolate] <- (1 - h) * values[interpolate] + h * next_values[different]
+        values[interpolate] <- (1 - h) * current[different] + h * next_values[different]
       }
       unname(values)
     } else if (plain_x) {
