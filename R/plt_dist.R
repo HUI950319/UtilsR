@@ -692,7 +692,18 @@ plt_dist <- function(data,
 
   plotdata <- data %>%
     dplyr::count(dplyr::across(dplyr::all_of(dis_vars)))
-  if (vctrs::vec_duplicate_any(plotdata[dis_vars[1:2]])) {
+  x_cells <- plotdata[[x_var]]
+  y_cells <- plotdata[[y_var]]
+  ordinary <- function(value) identical(class(value), "factor") ||
+    identical(class(value), c("ordered", "factor"))
+  compressed <- ordinary(x_cells) && ordinary(y_cells) &&
+    as.double(nlevels(x_cells)) * nlevels(y_cells) <= .Machine$integer.max &&
+    !anyNA(x_cells) && !anyNA(y_cells) && !anyNA(levels(x_cells)) && !anyNA(levels(y_cells))
+  duplicates <- if (compressed) {
+    codes <- as.integer(x_cells) + (as.integer(y_cells) - 1L) * nlevels(x_cells)
+    anyDuplicated(codes) > 0L
+  } else vctrs::vec_duplicate_any(plotdata[dis_vars[1:2]])
+  if (duplicates) {
     cli::cli_abort(c(
       "Heatmap cells must not contain more than one fill category.",
       "i" = "Use a bar or alluvial plot to show category composition."
