@@ -506,8 +506,10 @@ PlotScatter1 <- function(
   g_right <- ggplot2::ggplotGrob(p_right)
 
   # --- 2. Locate the panel cell (same row/col index for all ggplot2 grobs) ---
-  pc <- g_main$layout$l[g_main$layout$name == "panel"][1]  # panel column
-  pr <- g_main$layout$t[g_main$layout$name == "panel"][1]  # panel row
+  main_layout <- g_main$layout
+  panel_at <- match("panel", main_layout$name)
+  pc <- main_layout$l[panel_at]
+  pr <- main_layout$t[panel_at]
 
   # --- 3. Impose layout_ratio via null units on the panel cell ---
   # Left column (p_top / p_main)  → panel width  = M null
