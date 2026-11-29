@@ -6060,11 +6060,13 @@ fmt_scale <- function(plot, x = NULL, y = NULL) {
         pending <- utils::modifyList(previous, args, keep.null = TRUE)
         calls <- p$scales$.fmt_scale_calls[[axis]] %||%
           stats::setNames(rep.int(0L, length(previous)), names(previous))
-        sets_expansion <- any(startsWith("expand", names(args)))
+        arg_names <- names(args)
+        latest_call <- if (length(calls)) max(calls) else 0L
+        sets_expansion <- any(startsWith("expand", arg_names))
         if (identical(pending, previous) &&
-            all(calls[names(args)] == max(c(0L, calls))) &&
+            all(calls[arg_names] == latest_call) &&
             (!sets_expansion || isTRUE(p$scales$.fmt_scale_last[[axis]]))) next
-        calls[names(args)] <- max(c(0L, calls)) + 1L
+        calls[arg_names] <- latest_call + 1L
         if (!scales_cloned) {
           p$scales <- .clone_plot_scales(p$scales)
           scales_cloned <- TRUE
