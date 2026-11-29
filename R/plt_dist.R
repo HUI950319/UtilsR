@@ -482,7 +482,8 @@ plt_dist <- function(data,
         (any(!nzchar(color_names)) && !"" %in% needed_levels)) {
       cli::cli_abort("Named {.arg color} values must have unique, non-empty category names, except for an observed empty category.")
     }
-    idx <- match(needed_levels, color_names)
+    idx <- if (identical(needed_levels, color_names)) seq_along(color_names) else
+      match(needed_levels, color_names)
     if (anyNA(idx)) {
       missing_colors <- needed_levels[is.na(idx)]
       cli::cli_abort("Named {.arg color} must include every observed fill category; missing {.val {missing_colors}}.")
