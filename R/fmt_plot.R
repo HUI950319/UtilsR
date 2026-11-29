@@ -6437,11 +6437,15 @@ fmt_boxplot <- function(plot,
           p$mapping
         } else ggplot2::aes()
         if (!is.null(layer)) {
-          if (!is.null(layer$data) && !inherits(layer$data, "waiver")) pd <- layer$data
+          layer_data <- layer$data
+          if (!is.null(layer_data) && !inherits(layer_data, "waiver")) pd <- layer_data
+          layer_mapping <- layer$mapping
+          mapping_names <- names(layer_mapping)
+          fixed_values <- layer$aes_params
           for (axis in positions) {
-            if (axis %in% names(layer$mapping)) pm[[axis]] <- layer$mapping[[axis]]
-            fixed <- layer$aes_params[[axis]]
-            if (!(axis %in% names(args)) && is.atomic(fixed) && length(fixed) == 1L) {
+            if (axis %in% mapping_names) pm[[axis]] <- layer_mapping[[axis]]
+            fixed <- fixed_values[[axis]]
+            if (!(axis %in% arg_names) && is.atomic(fixed) && length(fixed) == 1L) {
               pm[[axis]] <- fixed
             }
           }
