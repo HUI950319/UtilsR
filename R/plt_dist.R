@@ -403,8 +403,8 @@ plt_dist <- function(data,
   # Normalize labelled and plain numeric categories before palette and mode
   # dispatch, so value labels (not codes) name the categories.
   for (v in required) {
-    if (inherits(data[[v]], "haven_labelled")) {
-      value <- data[[v]]
+    value <- data[[v]]
+    if (inherits(value, "haven_labelled")) {
       raw <- vctrs::vec_data(value)
       if (!is.double(raw)) {
         data[[v]] <- labelled::to_factor(value)
@@ -426,10 +426,9 @@ plt_dist <- function(data,
         attr(converted, "label") <- attr(value, "label", exact = TRUE)
         data[[v]] <- converted
       } else data[[v]] <- labelled::to_factor(value)
-    } else if ((is.integer(data[[v]]) || is.double(data[[v]])) && !is.object(data[[v]])) {
-      data[[v]] <- .as_factor(data[[v]])
+    } else if ((is.integer(value) || is.double(value)) && !is.object(value)) {
+      data[[v]] <- .as_factor(value)
     } else {
-      value <- data[[v]]
       key <- .cat_time_key(value)
       if (is.complex(value)) {
         key <- paste(sprintf("%.17g", Re(value) + 0),
