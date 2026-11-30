@@ -5441,6 +5441,8 @@ fmt_bg <- function(plot,
       levels(axis_values)[.factor_tally(axis_values)$codes]
     } else if (is.factor(axis_values)) {
       levels(droplevels(axis_values))
+    } else if (is.character(axis_values) && !is.object(axis_values) && is.null(dim(axis_values))) {
+      sort(unique(axis_values), na.last = NA)
     } else {
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }

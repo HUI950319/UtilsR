@@ -761,3 +761,17 @@ test_that("per-panel and shared background scales need no remapping lookup", {
     expect_identical(draw(fn), draw(fmt_bg))
   }
 })
+
+test_that("Sort ordinary text categories without refactoring a plot axis", {
+  d <- data.frame(x = c("c", "b", "", NA, "a", "b"), y = 1:6)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  fn <- fmt_bg
+  environment(fn) <- list2env(list(factor = function(x, ...) {
+    if (identical(substitute(x), quote(if (is.object(axis_values)) axis_values else unique(axis_values))))
+      stop("refactored the character background dictionary")
+    base::factor(x, ...)
+  }), parent = environment(fn))
+  actual <- fn(p)
+  expect_identical(ggplot2::layer_data(actual, 2L)$x, ggplot2::layer_data(fmt_bg(p), 2L)$x)
+  expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(actual)))
+})

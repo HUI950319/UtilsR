@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_bg()` obtains background stripe categories from the ordered character dictionary without converting it to another factor.
+
 * Dense categorical frequency tables reuse the other axis's codes when one axis is a complete single level.
 
 * `PlotRankCor()` uses the paired rank rows directly when they all belong to its default group.
