@@ -1308,3 +1308,15 @@ test_that("singleton Jaccard bypasses feature sets even with missing memberships
   d$cell_type <- factor(d$cell_type)
   expect_identical(fn(d, return_type = "data"), expected)
 })
+
+test_that("Reuse one membership for identical Jaccard groups", {
+  labels <- sprintf("group%02d", 1:24)
+  d <- data.frame(cell_type = rep(labels, each = 24L), gene = rep(seq_len(24L), 24L))
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(top_sets))) stop("materialized memberships of identical Jaccard groups")
+    base::unlist(x, ...)
+  }), parent = environment(fn))
+  expected <- matrix(1, 24, 24, dimnames = list(labels, labels))
+  expect_identical(fn(d, return_type = "data"), expected)
+})
