@@ -1825,3 +1825,13 @@ test_that("Keep the effective width of relevelled subnormal intervals", {
   result <- stat_ci_parse(text, output = "p", level = level, exp = FALSE)
   expect_equal(result, expected, tolerance = 1e-12)
 })
+
+test_that("Keep ratios at the smallest positive confidence levels", {
+  unit <- .Machine$double.xmin * .Machine$double.eps
+  x <- c(sprintf("%.17g (-10, 10)", unit), "1e-15 (-1.6e308, 1.6e308)")
+  with_level <- stat_ci_parse(x, output = "p", level = unit, exp = FALSE)
+  z <- c(1 / 10, (1e-15 / (1.6e308 * .Machine$double.xmin)) / .Machine$double.eps) * qnorm(.975)^2 / sqrt(pi / 2)
+  expected <- 2 * pnorm(-z)
+  expect_equal(with_level[1L], expected[1L], tolerance = 1e-12)
+  expect_equal(with_level[2L], expected[2L], tolerance = 1e-10)
+})

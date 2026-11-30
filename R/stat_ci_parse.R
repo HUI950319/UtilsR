@@ -327,8 +327,14 @@ stat_ci_parse <- function(x,
     # An estimate on the null has z = 0 even when its null-side half has
     # rounded to zero width (0 / 0)
     if (output != "ci") {
-      z <- e_s / se
-      if (adjust) z <- z / ratio
+      z <- if (adjust && level < .Machine$double.xmin) {
+        unit <- .Machine$double.xmin
+        normal_ratio <- (level / unit) * (sqrt(pi / 2) / z95)
+        (e_s / (se * normal_ratio)) / unit
+      } else {
+        value <- e_s / se
+        if (adjust) value / ratio else value
+      }
       null <- which(e_s == 0)
       if (length(null)) z[null] <- 0
       pval <- 2 * pnorm(-abs(z))
