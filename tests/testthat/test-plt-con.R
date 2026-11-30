@@ -3060,3 +3060,16 @@ test_that("Use the observed value for constant continuous summaries", {
   expect_identical(f(rep.int(-0, 2500L)), .con_mean_sd(rep.int(-0, 2500L)))
   expect_identical(f(c(3, Inf, 3)), suppressWarnings(.con_mean_sd(c(3, Inf, 3))))
 })
+
+test_that("Reuse the two references in a single cached pairwise test", {
+  x <- list2env(list(value = c(1, 2, 3)), parent = emptyenv())
+  y <- list2env(list(value = c(2, 4, 7)), parent = emptyenv())
+  fallback <- function(...) stop("cache missed the supplied pair")
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed the single cached pair"),
+                         .package = "vctrs")
+  for (other in list(y, x)) {
+    cache <- list(list(x = x, y = other, p.value = 0.125, warnings = character()))
+    test <- .con_cached_test(fallback, list(), cache)
+    expect_identical(test(x$value, other$value)$p.value, 0.125)
+  }
+})

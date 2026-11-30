@@ -1126,10 +1126,12 @@ plt_con <- function(data,
     }
     NA_integer_
   }
-  references <- unlist(lapply(cache, function(entry) entry[c("x", "y")]),
-                       recursive = FALSE, use.names = FALSE)
-  reference_ids <- vctrs::vec_group_id(references)
-  n_refs <- attr(reference_ids, "n")
+  references <- if (length(cache) == 1L) unname(cache[[1L]][c("x", "y")]) else
+    unlist(lapply(cache, function(entry) entry[c("x", "y")]), recursive = FALSE, use.names = FALSE)
+  reference_ids <- if (length(references) == 2L) {
+    if (identical(references[[1L]], references[[2L]])) c(1L, 1L) else 1:2
+  } else vctrs::vec_group_id(references)
+  n_refs <- attr(reference_ids, "n") %||% max(0L, reference_ids)
   group_ids <- integer(n_refs)
   first <- if (n_refs == length(reference_ids)) seq_along(reference_ids) else
     if (n_refs == 1L) 1L else which(!duplicated(reference_ids, nmax = n_refs))

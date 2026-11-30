@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The continuous comparison cache reuses its two reference entries directly for a single pair.
+
 * Console sparklines use complete ordinary Date and POSIXct vectors directly while preserving their date labels.
 
 * Stacked rose charts compute radii from direct grouped sums for ordinary percentage as well as count data.
