@@ -322,15 +322,13 @@ stat_ci_parse <- function(x,
             hi[tight] <- est[tight] * exp(up)
           }
         }
-        if (length(tight) && output != "ci") tight_se <- tight_se * ratio
-        # Interval-only output has no probability to recompute from these bounds.
-        if (output != "ci") se <- se_of(l_s, h_s)
       }
     }
     # An estimate on the null has z = 0 even when its null-side half has
     # rounded to zero width (0 / 0)
     if (output != "ci") {
       z <- e_s / se
+      if (adjust) z <- z / ratio
       null <- which(e_s == 0)
       if (length(null)) z[null] <- 0
       pval <- 2 * pnorm(-abs(z))

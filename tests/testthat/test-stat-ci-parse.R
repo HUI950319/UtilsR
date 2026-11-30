@@ -1813,3 +1813,15 @@ test_that("ordinary relevelled probabilities stay on the working scale", {
   expect_equal(fn(x, output = "p", level = .9, exp = TRUE, digits = 8190L), setNames(want, names(x)))
   expect_identical(transforms, 2L)
 })
+
+test_that("Keep the effective width of relevelled subnormal intervals", {
+  unit <- .Machine$double.xmin * .Machine$double.eps
+  estimate <- 5 * unit
+  level <- 1e-15
+  z95 <- qnorm(0.975)
+  ratio <- (sqrt(pi / 2) * level) / z95
+  text <- sprintf("%.17g (-1e-307, 1e-307)", estimate)
+  expected <- 2 * pnorm(-abs((estimate / (1e-307 / z95)) / ratio))
+  result <- stat_ci_parse(text, output = "p", level = level, exp = FALSE)
+  expect_equal(result, expected, tolerance = 1e-12)
+})
