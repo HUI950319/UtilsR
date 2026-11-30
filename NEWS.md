@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* A sorted unique numeric factor-combination input reuses its ordered codes when every display label is distinct.
+
 * Console sparklines use the observed constant value as the mean of complete ordinary numeric samples.
 
 * Point sampling draws indices directly from a single complete stratum when the data have ordinary columns.

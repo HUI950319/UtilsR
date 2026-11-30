@@ -921,3 +921,13 @@ test_that("Encode one logical column without grouping its rows", {
   expect_identical(fct_to_combine(c(NA, NA)), factor(c(NA, NA)))
   expect_identical(fct_to_combine(c(NA, TRUE, TRUE)), factor(c(NA, TRUE, TRUE)))
 })
+
+test_that("Encode an already sorted single numeric combination directly", {
+  x <- setNames(seq(-1000, 1000, by = 0.25), rep("row", 8001L))
+  expected <- factor(unname(as.character(x)), levels = unname(as.character(x)))
+  local_mocked_bindings(vec_group_id = function(...) {
+    stop("grouped a sorted single numeric dictionary")
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x), expected)
+  expect_identical(fct_to_combine(NA_real_), factor(NA_real_))
+})

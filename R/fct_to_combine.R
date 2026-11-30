@@ -242,6 +242,11 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if (length(args) == 1L) {
     x <- args[[1L]]
     if (is.logical(x) && !is.object(x)) return(.as_factor(unname(x)))
+    if (is.numeric(x) && !is.object(x) && length(x) > 1L &&
+        isFALSE(is.unsorted(x, strictly = TRUE))) {
+      labels <- as.character(x)
+      if (!anyDuplicated(labels)) return(structure(seq_along(x), levels = labels, class = "factor"))
+    }
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       if (!n) return(structure(integer(), levels = character(), class = "factor"))
       if (nlevels(x) == 1L) {
