@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Single-category alluvial plots use the observed facet codes directly, preserving strata and their counts without packing and hashing facet-category rows.
+
 * Dumbbell means combine the integer64 limbs before conversion to double, retaining small totals after large opposite-signed values cancel.
 
 * `lv()` counts all distinct numeric values and selects only the ordered preview needed for its suggested filter.

@@ -1657,3 +1657,22 @@ test_that("single-group alluvial composition does not divide stratum totals", {
   expect_identical(out$count, c(2L, 3L))
   expect_identical(out$percent, c(1, 1))
 })
+
+test_that("Tabulate one alluvial category across observed facet codes", {
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(category = factor(rep("A", 8L)),
+                  group = factor(c("left", "left", "right", "left", "right", "right", "right", "left")),
+                  facet = factor(c("Z", "Z", "Z", "Y", "Y", "Y", "X", "X"),
+                                 levels = c("X", "Y", "unused", "Z")))
+  run <- function() suppressMessages(plt_alluvial(d, "category", "group", facet = "facet",
+    stratum_args = list(gap = 0), label_args = list(style = "none")))$data
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == 8L)
+      stop("rehash of one alluvial category per panel")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_identical(expected$count, c(1L, 1L, 2L, 1L, 2L, 1L))
+})
