@@ -931,3 +931,25 @@ test_that("Encode an already sorted single numeric combination directly", {
   expect_identical(fct_to_combine(x), expected)
   expect_identical(fct_to_combine(NA_real_), factor(NA_real_))
 })
+
+test_that("Single-level combination fields use no row arithmetic", {
+  combine <- fct_to_combine.default
+  environment(combine) <- list2env(list(
+    "*" = function(x, y) {
+      if (length(x) >= 1024L) stop("packed a single-level field for each row")
+      base::`*`(x, y)
+    },
+    tabulate = function(bin, nbins) {
+      if (nbins == 1L) stop("tabulated a known single combination")
+      base::tabulate(bin, nbins)
+    }
+  ), parent = environment(combine))
+  first <- factor(rep.int("site", 4096L))
+  second <- factor(rep(c("east", "west", NA), length.out = length(first)), levels = c("west", "east"))
+  last <- ordered(rep.int("day", length(first)))
+  got <- combine(first, second, last, sep = "/")
+  expected <- factor(ifelse(is.na(second), NA_character_, paste("site", second, "day", sep = "/")),
+                     levels = c("site/west/day", "site/east/day"))
+  expect_identical(got, expected)
+  expect_identical(combine(first, last), factor(rep.int("site & day", length(first))))
+})
