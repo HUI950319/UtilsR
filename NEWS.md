@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Circular lollipop scaling reads the complete original reference vector directly when a selected sector contains all reference rows.
+
 * The continuous comparison cache reuses its two reference entries directly for a single pair.
 
 * Console sparklines use complete ordinary Date and POSIXct vectors directly while preserving their date labels.

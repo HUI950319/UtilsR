@@ -1878,3 +1878,19 @@ test_that("Select the first maximum of one circular ranking sector", {
   expect_true("first" %in% captured)
   expect_false("also" %in% captured)
 })
+
+test_that("Reuse the complete reference score vector of one circular sector", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(numeric_values)) && !missing(i) && length(x) == length(i))
+      stop("sliced all original circular scores")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(group = "a", name = paste0("g", 1:50), value = seq_len(50L))
+  seen <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) seen <<- c(seen, y), .package = "circlize")
+  f(d, value_scale = "group", top_n = 3L, show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)
+  expect_equal(sort(seen), (47:49) / 49)
+})
