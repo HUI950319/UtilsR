@@ -1354,3 +1354,22 @@ test_that("Reuse the strongest significance mark when every probability is below
   expect_true(all(endsWith(f(x), "***")))
   expect_identical(f(sprintf("%.12f", x)), stat_pval(sprintf("%.12f", x)))
 })
+
+test_that("Constant finite probabilities need no full dictionary", {
+  format_p <- stat_pval
+  environment(format_p) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed a constant probability vector")
+    base::unique(x, ...)
+  }), parent = environment(format_p))
+  x <- setNames(rep(.004, 4096L), paste0("row", seq_len(4096L)))
+  for (mode in c("stars", "pvalue", "plain")) {
+    expected <- setNames(rep(stat_pval(.004, mode = mode), length(x)), names(x))
+    expect_identical(format_p(x, mode = mode), expected)
+  }
+  nearly <- rep(.004, 4096L)
+  nearly[2L] <- NA_real_
+  nearly[3L] <- .8
+  expect_identical(stat_pval(nearly), stat_pval(c(.004, NA_real_, .8))[match(nearly, c(.004, NA_real_, .8))])
+  signed <- rep(c(0, -0), 2048L)
+  expect_identical(stat_pval(signed, mode = "plain"), sprintf("%.2f", signed))
+})

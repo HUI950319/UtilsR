@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` formats a large constant nonzero numeric vector once without building a full value dictionary.
+
 * `plt_upset()` counts two disjoint sets from their ordered member ranges without matching each row.
 
 * Factor regrouping generates names together for unnamed singleton and empty groups.

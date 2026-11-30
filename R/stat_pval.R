@@ -318,10 +318,13 @@ stat_pval <- function(x,
   # Reuse formatting work only for repeated ordinary numeric P-values.
   expand <- NULL
   repeat_one <- FALSE
-  if (is.numeric(x) && !is.object(x) && length(x_num) > 1024L &&
-      length(unique(x_num[seq.int(1L, length(x_num), length.out = 1024L)])) < 512L) {
-    keys <- unique(x_num)
-    if (length(keys) < length(x_num) / 2) {
+  if (is.numeric(x) && !is.object(x) && length(x_num) > 1024L) {
+    sample_keys <- unique(x_num[seq.int(1L, length(x_num), length.out = 1024L)])
+    keys <- if (length(sample_keys) == 1L && is.finite(sample_keys) && sample_keys != 0 &&
+                isTRUE(min(x_num) == sample_keys && max(x_num) == sample_keys)) {
+      sample_keys
+    } else if (length(sample_keys) < 512L) unique(x_num)
+    if (length(keys) && length(keys) < length(x_num) / 2) {
       # unique() treats -0 and +0 as equal, but %f preserves the sign.
       same_zeros <- TRUE
       if (mode == "plain" && is.double(keys) && any(keys == 0, na.rm = TRUE)) {
