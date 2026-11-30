@@ -1349,3 +1349,14 @@ test_that("Skip hashing numeric feature sets whose ranges do not overlap", {
   dimnames(expected) <- list(c("A", "B"), c("A", "B"))
   expect_identical(f(d, return_type = "data"), expected)
 })
+
+test_that("Use the observed row count for an explicit one-group Jaccard matrix", {
+  d <- data.frame(cell_type = c("A", "B", "B", "B"), gene = c(1, NA, 5, 5))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(as.vector = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("built a set for one explicit Jaccard group")
+    base::as.vector(x, ...)
+  }), parent = environment(f))
+  expected <- matrix(1, 1, 1, dimnames = list("B", "B"))
+  expect_identical(f(d, group_levels = "B", return_type = "data"), expected)
+})

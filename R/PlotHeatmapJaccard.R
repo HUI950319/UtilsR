@@ -190,13 +190,6 @@ PlotHeatmapJaccard <- function(
   }
   if (inherits(group_values, "haven_labelled"))
     group_values <- as.vector(group_values)
-  # Cache equality proxies without repeatedly restoring S4 time span objects.
-  typed_features <- timespan[2L] || integer64[2L] || inherits(data[[name_col]], "POSIXlt")
-  feature_values <- if (typed_features) {
-    vctrs::vec_proxy_equal(data[[name_col]])
-  } else {
-    data[[name_col]]
-  }
   factor_groups <- identical(class(group_values), "factor") ||
     identical(class(group_values), c("ordered", "factor"))
   indexable_groups <- factor_groups || (is.character(group_values) && !is.object(group_values))
@@ -254,6 +247,13 @@ PlotHeatmapJaccard <- function(
       list(if (anyNA(ids)) rows[which(ids == 1L)] else rows)
     } else split(rows, structure(ids, levels = as.character(seq_len(n_ct)), class = "factor"))
   } else NULL
+  if (return_type == "data" && is.null(filename) && n_ct == 1L && !is.null(group_rows)) {
+    present <- length(group_rows[[1L]]) > 0L
+    return(matrix(as.double(present), 1L, 1L, dimnames = list(ct_labels, ct_labels)))
+  }
+  # Cache equality proxies without repeatedly restoring S4 time span objects.
+  typed_features <- timespan[2L] || integer64[2L] || inherits(features, "POSIXlt")
+  feature_values <- if (typed_features) vctrs::vec_proxy_equal(features) else features
   if (is.null(group_rows)) {
     ct_keys <- if (inherits(ct_names, time_classes)) {
       lapply(seq_len(n_ct), function(i) ct_names[i])

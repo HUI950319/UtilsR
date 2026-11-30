@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* A data-only Jaccard matrix with one explicitly selected group uses its observed row membership directly.
+
 * Circular lollipop plots assign one sector code directly when every ordinary group value is equal.
 
 * Dumbbell plots retain a large descending endpoint order directly, including ties and capped row selections.
