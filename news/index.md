@@ -2,6 +2,346 @@
 
 ## UtilsR 0.6.23
 
+- Factor regrouping generates names together for unnamed singleton and
+  empty groups.
+
+- Rank-correlation plots use the existing constant-axis result directly
+  for complete min-max and z-score scaling.
+
+- Sparse categorical frequency tables reuse ordered native codes when
+  only one axis varies.
+
+- Data-only UpSet output assigns the shared intersection directly when
+  every row belongs to every requested set.
+
+- Numeric KNN aggregation falls back to its ordinary mean when distances
+  supply no usable weights.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  formats one representative directly when all values in every numeric
+  interval column are constant.
+
+- Point sampling reuses the data’s column names while inspecting
+  mappings instead of rebuilding them for each symbol.
+
+- A data-only Jaccard matrix with one explicitly selected group uses its
+  observed row membership directly.
+
+- Circular lollipop plots assign one sector code directly when every
+  ordinary group value is equal.
+
+- Dumbbell plots retain a large descending endpoint order directly,
+  including ties and capped row selections.
+
+- Rank plots retain alphanumeric feature names without running the
+  prefix and suffix cleanup passes.
+
+- Continuous plots compute both requested y-axis quantiles together for
+  shared and individual ranges.
+
+- P-value formatting assigns the strongest mark directly when all
+  probabilities fall strictly below the first threshold.
+
+- Missingness matrices fill all cells directly when every displayed
+  variable is entirely missing.
+
+- Butterfly bar scaling uses integer row keys to group ordinary strata
+  while preserving the order of factor combinations.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  validates and applies each distinct custom marker expression once
+  while retaining its matching rules.
+
+- Continuous plots with two explicit numeric limits reuse them without
+  collecting a shared range across features.
+
+- Continuous dot counts group on the varying columns while keeping
+  constant grouping columns in the output.
+
+- Point shape conversion uses direct lookup for large vectors of
+  ordinary integer plotting codes.
+
+- Mixed character and integer factor recodes match their character
+  groups together against wide level dictionaries.
+
+- Categorical set matching uses a direct comparison when a plain
+  character column selects exactly one label.
+
+- [`fmt_tag()`](https://hui950319.github.io/UtilsR/reference/fmt_tag.md)
+  rejects labels consisting only of Unicode whitespace as well as
+  ordinary blank labels.
+
+- Numeric palette interpolation reuses one grouping pass when input
+  values repeat, preserving the exact interpolated colours.
+
+- UpSet layouts compact sparse row addresses once and reuse the
+  resulting member codes across sets.
+
+- The shared factor converter preserves base factor missingness for
+  singleton numeric and character inputs.
+
+- Point sampling restores an existing RNG binding even when its saved
+  value is NULL.
+
+- Categorical background strips reuse their single observed grouping
+  code without sorting or hashing repeated rows.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  returns an empty statistical layer when a panel has no usable
+  comparison left after matching observations.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) keeps NA
+  and NaN out of the cumulative percentages when a numeric column has
+  just one row.
+
+- Sparse factor tallies distinguish a single missing code from a single
+  observation of a defined level.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) keeps
+  searching its documented default dataset names when an earlier global
+  binding cannot be evaluated.
+
+- Categorical background strips recycle their sole resolved colour
+  without rematching every observed category.
+
+- Rank-correlation plots derive exact reversed ranks from the existing
+  order when a finite axis is strictly ascending.
+
+- Numeric binning reuses sorted unique custom labels directly and
+  retains the existing handling of repeated labels.
+
+- Factor recoding returns a complete factor directly when the requested
+  mapping and level order already match it.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  reads the central values directly for an already ordered finite
+  difference vector.
+
+- Compound grid dimensions stop checking remaining operands when a
+  nonfinite coordinate is found.
+
+- Confidence-interval parsing skips the suffix replacement pass on
+  strings that already end cleanly.
+
+- Distribution heatmaps use native factor codes to check duplicate cells
+  when one axis contains a single complete category.
+
+- Circular lollipop scaling reads the complete original reference vector
+  directly when a selected sector contains all reference rows.
+
+- The continuous comparison cache reuses its two reference entries
+  directly for a single pair.
+
+- Console sparklines use complete ordinary Date and POSIXct vectors
+  directly while preserving their date labels.
+
+- Stacked rose charts compute radii from direct grouped sums for
+  ordinary percentage as well as count data.
+
+- A sorted unique numeric factor-combination input reuses its ordered
+  codes when every display label is distinct.
+
+- Console sparklines use the observed constant value as the mean of
+  complete ordinary numeric samples.
+
+- Point sampling draws indices directly from a single complete stratum
+  when the data have ordinary columns.
+
+- Numeric point shapes skip the character shape dictionary while named
+  and abbreviated shapes retain their conversions.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  skips undefined constant paired t contrasts just within their
+  comparison, retaining the other brackets.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  reports a column-shape error for paired identifiers with dimensions
+  before building pair keys.
+
+- The paired scatter histogram computes its median line height directly
+  when every visible difference falls in the same bin.
+
+- Numeric KNN aggregation normalizes very small positive distance
+  weights before multiplying by its donors.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  checks group availability before enumerating comparison pairs,
+  avoiding a second pair list for all-pairs brackets.
+
+- Sankey diagrams select their stage columns before converting a tibble
+  to a data frame.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) builds
+  its fallback dataset hint without executing unrelated active bindings
+  or unevaluated promises.
+
+- Sankey diagrams encode ordinary stage values through the shared factor
+  helper, preserving stage order and missing rows.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  calculates relevelled probabilities directly unless it needs interval
+  labels or a formatted width check.
+
+- [`fmt_bg()`](https://hui950319.github.io/UtilsR/reference/fmt_bg.md)
+  obtains background stripe categories from the ordered character
+  dictionary without converting it to another factor.
+
+- Dense categorical frequency tables reuse the other axis’s codes when
+  one axis is a complete single level.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  uses the paired rank rows directly when they all belong to its default
+  group.
+
+- Jaccard comparisons skip membership matching when either large numeric
+  feature set lies entirely before the other.
+
+- Jaccard plots requesting one explicit group select its observed row
+  indices directly.
+
+- Jaccard matrices recognize groups with identical feature sets before
+  constructing pairwise membership indices.
+
+- Factor summaries use the observation count directly for complete
+  one-level factors, and keep explicit missing levels separate from
+  missing codes.
+
+- Console tables format complete constant numeric columns once,
+  preserving their scientific notation and decimal precision.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  encodes a single plain logical vector without regrouping its two
+  possible levels.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  uses the known finite extent when every observed paired difference is
+  the same.
+
+- Constant palette mapping reads ordinary numeric vectors in place when
+  it only needs their finite position mask.
+
+- Confidence-interval parsing translates full-width punctuation only in
+  the strings that contain it.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  retains valid paired brackets when another t-test comparison has only
+  one matched observation.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  evaluates t-test brackets on a stable measurement scale at extreme
+  magnitudes and restores the units of detailed estimates.
+
+- Count-scale alluvial gaps reuse the total of each facet when each
+  facet has only one observed category.
+
+- Console table formatting skips a full-column rounding check when a
+  finite endpoint already requires decimal places.
+
+- [`PlotDumbbell()`](https://hui950319.github.io/UtilsR/reference/PlotDumbbell.md)
+  reuses an ascending ordinary numeric order for the chosen endpoint or
+  delta and retains stable ties and row caps.
+
+- [`fmt_flatten()`](https://hui950319.github.io/UtilsR/reference/fmt_flatten.md)
+  generates the requested interleaving order directly for both complete
+  and incomplete layout rows.
+
+- Continuous bar summaries reuse the finite sample’s constant value as
+  its mean and retain zero spread.
+
+- Confidence-interval parsing trims leading whitespace only on affected
+  strings while preserving Unicode spaces and punctuation.
+
+- Categorical set membership compares one selected factor code directly
+  instead of mapping all rows through a sparse dictionary.
+
+- Continuous bar limits use observed extrema directly when every
+  ordinary group has one row.
+
+- Continuous pairwise comparisons partition ordinary samples directly,
+  avoiding a row-index vector and one slice per group.
+
+- Single-category alluvial plots use the observed facet codes directly,
+  preserving strata and their counts without packing and hashing
+  facet-category rows.
+
+- Dumbbell means combine the integer64 limbs before conversion to
+  double, retaining small totals after large opposite-signed values
+  cancel.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) counts
+  all distinct numeric values and selects only the ordered preview
+  needed for its suggested filter.
+
+- Discrete palettes reuse sorted unique character keys directly and
+  preserve their original order.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  selects the first maximum directly when only one ordinary numeric
+  score is requested from a single sector.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  reuses the displayed prefix of already descending ordinary score
+  vectors, preserving ties in input order.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  retains finite p-values at the smallest positive confidence levels,
+  even when the ordinary releveling ratio loses precision.
+
+- [`fmt_tag()`](https://hui950319.github.io/UtilsR/reference/fmt_tag.md)
+  keeps its regular annotation layer when a facet simply uses a column
+  named `get` or `get0`.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  directly encodes combinations of three or four plain logical vectors,
+  preserving missing rows and lexicographic level order.
+
+- Factor summaries tabulate a compact observed code range even when the
+  factor declares many unused levels.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  can repeat statistical layers across panels with paired comparisons or
+  bracket position vectors when their supplied data omit facet columns.
+
+- UpSet plots with two nonempty sets count intersection patterns
+  directly from their memberships, including sparse row addresses.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses sorted unique character columns directly as level dictionaries,
+  avoiding a row hash for those columns.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  uses
+  [`from_theme()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
+  mappings for the interior colour and shape of white-bordered points.
+
+- Expression-based facets in
+  [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  respect missing plot and layer columns when deciding how to sample
+  supplied data.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  samples a layer missing a bare facet column in the same way ggplot2
+  replicates that layer across panels.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  skips comparisons with no matched pair IDs while retaining the valid
+  comparisons and their adjusted probabilities in the same panel.
+
+- The pooled t-test adapter retries with scaled samples when the pooled
+  sum of squares overflows.
+
+- The paired t-test adapter rescales its observed differences when their
+  variance underflows, including pairs whose original measurements hide
+  the small differences.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  keeps the effective standard error when a confidence level brings the
+  relevelled width into the subnormal range.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  validates large lists of ordinary scalar numeric indices in one pass,
+  including mixed integer and double inputs.
+
 - Continuous mean and standard deviation summaries use a zero spread for
   complete finite ordinary constant samples.
 

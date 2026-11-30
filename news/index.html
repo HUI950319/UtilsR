@@ -50,7 +50,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.23" id="utilsr-0623">UtilsR 0.6.23<a class="anchor" aria-label="anchor" href="#utilsr-0623"></a></h2>
-<ul><li><p>Continuous mean and standard deviation summaries use a zero spread for complete finite ordinary constant samples.</p></li>
+<ul><li><p>Factor regrouping generates names together for unnamed singleton and empty groups.</p></li>
+<li><p>Rank-correlation plots use the existing constant-axis result directly for complete min-max and z-score scaling.</p></li>
+<li><p>Sparse categorical frequency tables reuse ordered native codes when only one axis varies.</p></li>
+<li><p>Data-only UpSet output assigns the shared intersection directly when every row belongs to every requested set.</p></li>
+<li><p>Numeric KNN aggregation falls back to its ordinary mean when distances supply no usable weights.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> formats one representative directly when all values in every numeric interval column are constant.</p></li>
+<li><p>Point sampling reuses the data’s column names while inspecting mappings instead of rebuilding them for each symbol.</p></li>
+<li><p>A data-only Jaccard matrix with one explicitly selected group uses its observed row membership directly.</p></li>
+<li><p>Circular lollipop plots assign one sector code directly when every ordinary group value is equal.</p></li>
+<li><p>Dumbbell plots retain a large descending endpoint order directly, including ties and capped row selections.</p></li>
+<li><p>Rank plots retain alphanumeric feature names without running the prefix and suffix cleanup passes.</p></li>
+<li><p>Continuous plots compute both requested y-axis quantiles together for shared and individual ranges.</p></li>
+<li><p>P-value formatting assigns the strongest mark directly when all probabilities fall strictly below the first threshold.</p></li>
+<li><p>Missingness matrices fill all cells directly when every displayed variable is entirely missing.</p></li>
+<li><p>Butterfly bar scaling uses integer row keys to group ordinary strata while preserving the order of factor combinations.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> validates and applies each distinct custom marker expression once while retaining its matching rules.</p></li>
+<li><p>Continuous plots with two explicit numeric limits reuse them without collecting a shared range across features.</p></li>
+<li><p>Continuous dot counts group on the varying columns while keeping constant grouping columns in the output.</p></li>
+<li><p>Point shape conversion uses direct lookup for large vectors of ordinary integer plotting codes.</p></li>
+<li><p>Mixed character and integer factor recodes match their character groups together against wide level dictionaries.</p></li>
+<li><p>Categorical set matching uses a direct comparison when a plain character column selects exactly one label.</p></li>
+<li><p><code><a href="../reference/fmt_tag.html">fmt_tag()</a></code> rejects labels consisting only of Unicode whitespace as well as ordinary blank labels.</p></li>
+<li><p>Numeric palette interpolation reuses one grouping pass when input values repeat, preserving the exact interpolated colours.</p></li>
+<li><p>UpSet layouts compact sparse row addresses once and reuse the resulting member codes across sets.</p></li>
+<li><p>The shared factor converter preserves base factor missingness for singleton numeric and character inputs.</p></li>
+<li><p>Point sampling restores an existing RNG binding even when its saved value is NULL.</p></li>
+<li><p>Categorical background strips reuse their single observed grouping code without sorting or hashing repeated rows.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> returns an empty statistical layer when a panel has no usable comparison left after matching observations.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> keeps NA and NaN out of the cumulative percentages when a numeric column has just one row.</p></li>
+<li><p>Sparse factor tallies distinguish a single missing code from a single observation of a defined level.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> keeps searching its documented default dataset names when an earlier global binding cannot be evaluated.</p></li>
+<li><p>Categorical background strips recycle their sole resolved colour without rematching every observed category.</p></li>
+<li><p>Rank-correlation plots derive exact reversed ranks from the existing order when a finite axis is strictly ascending.</p></li>
+<li><p>Numeric binning reuses sorted unique custom labels directly and retains the existing handling of repeated labels.</p></li>
+<li><p>Factor recoding returns a complete factor directly when the requested mapping and level order already match it.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> reads the central values directly for an already ordered finite difference vector.</p></li>
+<li><p>Compound grid dimensions stop checking remaining operands when a nonfinite coordinate is found.</p></li>
+<li><p>Confidence-interval parsing skips the suffix replacement pass on strings that already end cleanly.</p></li>
+<li><p>Distribution heatmaps use native factor codes to check duplicate cells when one axis contains a single complete category.</p></li>
+<li><p>Circular lollipop scaling reads the complete original reference vector directly when a selected sector contains all reference rows.</p></li>
+<li><p>The continuous comparison cache reuses its two reference entries directly for a single pair.</p></li>
+<li><p>Console sparklines use complete ordinary Date and POSIXct vectors directly while preserving their date labels.</p></li>
+<li><p>Stacked rose charts compute radii from direct grouped sums for ordinary percentage as well as count data.</p></li>
+<li><p>A sorted unique numeric factor-combination input reuses its ordered codes when every display label is distinct.</p></li>
+<li><p>Console sparklines use the observed constant value as the mean of complete ordinary numeric samples.</p></li>
+<li><p>Point sampling draws indices directly from a single complete stratum when the data have ordinary columns.</p></li>
+<li><p>Numeric point shapes skip the character shape dictionary while named and abbreviated shapes retain their conversions.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> skips undefined constant paired t contrasts just within their comparison, retaining the other brackets.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> reports a column-shape error for paired identifiers with dimensions before building pair keys.</p></li>
+<li><p>The paired scatter histogram computes its median line height directly when every visible difference falls in the same bin.</p></li>
+<li><p>Numeric KNN aggregation normalizes very small positive distance weights before multiplying by its donors.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> checks group availability before enumerating comparison pairs, avoiding a second pair list for all-pairs brackets.</p></li>
+<li><p>Sankey diagrams select their stage columns before converting a tibble to a data frame.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> builds its fallback dataset hint without executing unrelated active bindings or unevaluated promises.</p></li>
+<li><p>Sankey diagrams encode ordinary stage values through the shared factor helper, preserving stage order and missing rows.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> calculates relevelled probabilities directly unless it needs interval labels or a formatted width check.</p></li>
+<li><p><code><a href="../reference/fmt_bg.html">fmt_bg()</a></code> obtains background stripe categories from the ordered character dictionary without converting it to another factor.</p></li>
+<li><p>Dense categorical frequency tables reuse the other axis’s codes when one axis is a complete single level.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> uses the paired rank rows directly when they all belong to its default group.</p></li>
+<li><p>Jaccard comparisons skip membership matching when either large numeric feature set lies entirely before the other.</p></li>
+<li><p>Jaccard plots requesting one explicit group select its observed row indices directly.</p></li>
+<li><p>Jaccard matrices recognize groups with identical feature sets before constructing pairwise membership indices.</p></li>
+<li><p>Factor summaries use the observation count directly for complete one-level factors, and keep explicit missing levels separate from missing codes.</p></li>
+<li><p>Console tables format complete constant numeric columns once, preserving their scientific notation and decimal precision.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> encodes a single plain logical vector without regrouping its two possible levels.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> uses the known finite extent when every observed paired difference is the same.</p></li>
+<li><p>Constant palette mapping reads ordinary numeric vectors in place when it only needs their finite position mask.</p></li>
+<li><p>Confidence-interval parsing translates full-width punctuation only in the strings that contain it.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> retains valid paired brackets when another t-test comparison has only one matched observation.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> evaluates t-test brackets on a stable measurement scale at extreme magnitudes and restores the units of detailed estimates.</p></li>
+<li><p>Count-scale alluvial gaps reuse the total of each facet when each facet has only one observed category.</p></li>
+<li><p>Console table formatting skips a full-column rounding check when a finite endpoint already requires decimal places.</p></li>
+<li><p><code><a href="../reference/PlotDumbbell.html">PlotDumbbell()</a></code> reuses an ascending ordinary numeric order for the chosen endpoint or delta and retains stable ties and row caps.</p></li>
+<li><p><code><a href="../reference/fmt_flatten.html">fmt_flatten()</a></code> generates the requested interleaving order directly for both complete and incomplete layout rows.</p></li>
+<li><p>Continuous bar summaries reuse the finite sample’s constant value as its mean and retain zero spread.</p></li>
+<li><p>Confidence-interval parsing trims leading whitespace only on affected strings while preserving Unicode spaces and punctuation.</p></li>
+<li><p>Categorical set membership compares one selected factor code directly instead of mapping all rows through a sparse dictionary.</p></li>
+<li><p>Continuous bar limits use observed extrema directly when every ordinary group has one row.</p></li>
+<li><p>Continuous pairwise comparisons partition ordinary samples directly, avoiding a row-index vector and one slice per group.</p></li>
+<li><p>Single-category alluvial plots use the observed facet codes directly, preserving strata and their counts without packing and hashing facet-category rows.</p></li>
+<li><p>Dumbbell means combine the integer64 limbs before conversion to double, retaining small totals after large opposite-signed values cancel.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> counts all distinct numeric values and selects only the ordered preview needed for its suggested filter.</p></li>
+<li><p>Discrete palettes reuse sorted unique character keys directly and preserve their original order.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> selects the first maximum directly when only one ordinary numeric score is requested from a single sector.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> reuses the displayed prefix of already descending ordinary score vectors, preserving ties in input order.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> retains finite p-values at the smallest positive confidence levels, even when the ordinary releveling ratio loses precision.</p></li>
+<li><p><code><a href="../reference/fmt_tag.html">fmt_tag()</a></code> keeps its regular annotation layer when a facet simply uses a column named <code>get</code> or <code>get0</code>.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> directly encodes combinations of three or four plain logical vectors, preserving missing rows and lexicographic level order.</p></li>
+<li><p>Factor summaries tabulate a compact observed code range even when the factor declares many unused levels.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> can repeat statistical layers across panels with paired comparisons or bracket position vectors when their supplied data omit facet columns.</p></li>
+<li><p>UpSet plots with two nonempty sets count intersection patterns directly from their memberships, including sparse row addresses.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> uses sorted unique character columns directly as level dictionaries, avoiding a row hash for those columns.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> uses <code><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">from_theme()</a></code> mappings for the interior colour and shape of white-bordered points.</p></li>
+<li><p>Expression-based facets in <code><a href="../reference/fmt_point.html">fmt_point()</a></code> respect missing plot and layer columns when deciding how to sample supplied data.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> samples a layer missing a bare facet column in the same way ggplot2 replicates that layer across panels.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> skips comparisons with no matched pair IDs while retaining the valid comparisons and their adjusted probabilities in the same panel.</p></li>
+<li><p>The pooled t-test adapter retries with scaled samples when the pooled sum of squares overflows.</p></li>
+<li><p>The paired t-test adapter rescales its observed differences when their variance underflows, including pairs whose original measurements hide the small differences.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> keeps the effective standard error when a confidence level brings the relevelled width into the subnormal range.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> validates large lists of ordinary scalar numeric indices in one pass, including mixed integer and double inputs.</p></li>
+<li><p>Continuous mean and standard deviation summaries use a zero spread for complete finite ordinary constant samples.</p></li>
 <li><p>Categorical set membership skips row mapping when none of its factor labels are selected.</p></li>
 <li><p>Categorical count tables decide integer row names with scalar extrema when the theoretical factor grid exceeds the integer range.</p></li>
 <li><p>Categorical and continuous backgrounds reuse a single complete factor value across all observed group positions.</p></li>
