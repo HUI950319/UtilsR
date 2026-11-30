@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Discrete palettes reuse sorted unique character keys directly and preserve their original order.
+
 * `PlotCircleLollipop()` selects the first maximum directly when only one ordinary numeric score is requested from a single sector.
 
 * `PlotRank()` reuses the displayed prefix of already descending ordinary score vectors, preserving ties in input order.

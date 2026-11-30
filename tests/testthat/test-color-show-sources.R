@@ -3638,3 +3638,15 @@ test_that("multiple constant palettes share only the numeric finite mask", {
     }
   }
 })
+
+test_that("Reuse an ordered unique character colour dictionary", {
+  fn <- .pal_discrete_levels
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (is.character(x) && isFALSE(is.unsorted(x, strictly = TRUE))) stop("hashed sorted palette keys")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  x <- setNames(sprintf("k%04d", 1:2500), rev(seq_len(2500L)))
+  expect_identical(fn(x), unname(x))
+  expect_identical(fn(c("b", NA, "a", "b", "")), c("b", "a", ""))
+  expect_identical(.pal_discrete_levels(NA_character_), character())
+})
