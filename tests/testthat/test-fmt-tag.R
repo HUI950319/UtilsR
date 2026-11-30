@@ -634,3 +634,11 @@ test_that("Treat columns named get as ordinary static facet variables", {
   expect_identical(tagged$layers[[2L]]$data$label, "a")
   expect_identical(as.integer(ggplot2::layer_data(tagged, 2L)$PANEL), 1:2)
 })
+
+test_that("Reject plot tags containing only Unicode whitespace", {
+  p <- ggplot2::ggplot(data.frame(x = 1, y = 2), ggplot2::aes(x, y)) + ggplot2::geom_point()
+  for (text in c("\u00a0", "\u2009", " \u2003\n")) {
+    expect_error(fmt_tag(p, labels = text), "missing or blank labels")
+  }
+  expect_no_error(fmt_tag(p, labels = "\u00a0a"))
+})

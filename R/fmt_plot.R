@@ -582,7 +582,7 @@ fmt_tag <- function(plot,
 
   if (is.null(labels)) labels <- .fmt_tag_labels(n)
   if (!is.character(labels) || !is.null(dim(labels)) || length(labels) == 0L ||
-      anyNA(labels) || any(grepl("^[ \t\r\n]*$", labels, perl = TRUE))) {
+      anyNA(labels) || any(!grepl("[^\\h\\v]", labels, perl = TRUE))) {
     cli::cli_abort("{.arg labels} must be a non-empty character vector without missing or blank labels.")
   }
   for (nm in c("size", "label.size")) {

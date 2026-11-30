@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_tag()` rejects labels consisting only of Unicode whitespace as well as ordinary blank labels.
+
 * Numeric palette interpolation reuses one grouping pass when input values repeat, preserving the exact interpolated colours.
 
 * UpSet layouts compact sparse row addresses once and reuse the resulting member codes across sets.
