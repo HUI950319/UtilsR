@@ -554,7 +554,9 @@ PlotRankCor <- function(
         (x - mu) / sd_val
       },
       "log1p"  = log1p(abs(x)) * sign(x),
-      "rank"   = rank(-x, ties.method = "average", na.last = "keep"),
+      "rank"   = if (complete && isFALSE(is.unsorted(x, strictly = TRUE))) {
+        as.double(rev(seq_along(x)))
+      } else rank(-x, ties.method = "average", na.last = "keep"),
       x  # fallback
     )
   }

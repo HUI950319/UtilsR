@@ -1676,3 +1676,21 @@ test_that("Use existing rows for a rank correlation without groups", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Derive ranks directly from ascending finite rank-correlation values", {
+  d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
+                  value = c(1:5, 3, 2, 5, 7, 11))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(rank = function(x, ...) {
+    if (identical(substitute(x), quote(-x)) && identical(x, -(1:5) + 0))
+      stop("ranked an already ordered axis")
+    base::rank(x, ...)
+  }), parent = environment(f))
+  run <- function(fun) {
+    invisible(capture.output(plot <- fun(d, "item", "value", method.by = "method",
+      use_rank = FALSE, scale_x = "rank", show.label = FALSE)))
+    plot$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+  expect_equal(run(f)$A, 5:1)
+})

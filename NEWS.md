@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank-correlation plots derive exact reversed ranks from the existing order when a finite axis is strictly ascending.
+
 * Numeric binning reuses sorted unique custom labels directly and retains the existing handling of repeated labels.
 
 * Factor recoding returns a complete factor directly when the requested mapping and level order already match it.
