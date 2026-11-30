@@ -226,14 +226,18 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
 
   n <- lens[[1L]]
-  if (length(args) == 2L && all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
-    # A pair of flags has at most four ordered tuples; use a tiny lookup
-    # instead of hashing all its rows. Missing components stay missing.
-    packed <- 2L * args[[1L]] + args[[2L]] + 1L
-    present <- tabulate(packed, nbins = 4L) > 0L
-    labels <- paste(rep(c(FALSE, TRUE), each = 2L), c(FALSE, TRUE), sep = sep)
-    if (all(present)) return(structure(unname(packed), levels = labels, class = "factor"))
-    return(structure(cumsum(present)[packed], levels = labels[present], class = "factor"))
+  if (length(args) %in% 2:4 && all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
+    # Missing flag values propagate through the tuple code.
+    packed <- 2L * args[[1L]] + args[[2L]]
+    for (i in seq_along(args)[-(1:2)]) packed <- 2L * packed + args[[i]]
+    packed <- packed + 1L
+    n_bins <- bitwShiftL(1L, length(args))
+    present <- tabulate(packed, nbins = n_bins) > 0L
+    keys <- which(present) - 1L
+    fields <- lapply(rev(seq_along(args) - 1L), function(i) bitwAnd(keys, bitwShiftL(1L, i)) != 0L)
+    labels <- if (length(keys)) do.call(paste, c(fields, list(sep = sep))) else character()
+    codes <- if (all(present)) unname(packed) else cumsum(present)[packed]
+    return(structure(codes, levels = labels, class = "factor"))
   }
   if (length(args) == 1L) {
     x <- args[[1L]]

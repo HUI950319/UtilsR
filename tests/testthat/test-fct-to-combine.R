@@ -893,3 +893,21 @@ test_that("Encode sorted character dictionaries directly", {
   expect_identical(result, expected)
   expect_identical(as.character(result), paste(unname(values), "group", sep = " & "))
 })
+
+test_that("Pack three or four logical columns without filtering missing rows", {
+  a <- c(TRUE, NA, TRUE, FALSE, FALSE, TRUE)
+  b <- c(FALSE, TRUE, TRUE, FALSE, TRUE, NA)
+  c <- c(TRUE, NA, FALSE, TRUE, FALSE, TRUE)
+  d <- c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE)
+  expected <- c("TRUE/FALSE/TRUE/FALSE", NA, "TRUE/TRUE/FALSE/TRUE",
+                "FALSE/FALSE/TRUE/TRUE", "FALSE/TRUE/FALSE/FALSE", NA)
+  combine <- fct_to_combine.default
+  environment(combine) <- list2env(list(anyNA = function(x, ...) {
+    if (is.logical(x) && length(x) == 6L) stop("scanned missing flags before packing")
+    base::anyNA(x, ...)
+  }), parent = environment(combine))
+  out <- combine(a, b, c, d, sep = "/")
+  expect_identical(as.character(out), expected)
+  expect_identical(levels(out), sort(expected[!is.na(expected)], method = "radix"))
+  expect_identical(levels(combine(NA, NA, NA)), character())
+})

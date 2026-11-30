@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` directly encodes combinations of three or four plain logical vectors, preserving missing rows and lexicographic level order.
+
 * Factor summaries tabulate a compact observed code range even when the factor declares many unused levels.
 
 * `fmt_com()` can repeat statistical layers across panels with paired comparisons or bracket position vectors when their supplied data omit facet columns.
