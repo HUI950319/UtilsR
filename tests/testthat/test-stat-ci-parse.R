@@ -1846,3 +1846,13 @@ test_that("Skip a replacement pass for clean leading interval text", {
   }), parent = environment(parse))
   expect_identical(parse(text), .ci_extract(text))
 })
+
+test_that("Normalize punctuation only on confidence strings that contain it", {
+  text <- c(rep("1.2 (0.5, 2)", 30L), "1.5\uff08\u22120.2\uff0c2.3\uff09", NA_character_)
+  parse <- .ci_extract
+  environment(parse) <- list2env(list(chartr = function(old, new, x) {
+    if (length(x) > 1L) stop("translated the entire interval vector")
+    base::chartr(old, new, x)
+  }), parent = environment(parse))
+  expect_identical(parse(text), .ci_extract(text))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence-interval parsing translates full-width punctuation only in the strings that contain it.
+
 * `fmt_com()` retains valid paired brackets when another t-test comparison has only one matched observation.
 
 * `fmt_com()` evaluates t-test brackets on a stable measurement scale at extreme magnitudes and restores the units of detailed estimates.
