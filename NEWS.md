@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci()` formats one representative directly when all values in every numeric interval column are constant.
+
 * Point sampling reuses the data's column names while inspecting mappings instead of rebuilding them for each symbol.
 
 * A data-only Jaccard matrix with one explicitly selected group uses its observed row membership directly.

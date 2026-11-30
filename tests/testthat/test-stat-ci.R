@@ -233,9 +233,10 @@ test_that("CI formatting skips hashing large nearly unique inputs", {
   expect_identical(result, sprintf("%d (%d, %d)", values, values - 1L, values + 1L))
 
   scans <- integer()
-  result <- stat_ci(rep(2, 2000), rep(1, 2000), rep(3, 2000), digits = 0, sep = ", ")
+  repeated <- rep(c(2, 5), 1000L)
+  result <- stat_ci(repeated, repeated - 1, repeated + 1, digits = 0, sep = ", ")
   expect_identical(scans, c(1024L, 2000L))
-  expect_identical(result, rep("2 (1, 3)", 2000))
+  expect_identical(result, rep(c("2 (1, 3)", "5 (4, 6)"), 1000L))
 })
 
 test_that("numeric interval formatting retains complete input storage", {
@@ -530,4 +531,17 @@ test_that("explicit CI display precision skips counting printed decimals", {
   x <- rep(c("1.2e-2 (1.1e-2, 1.5e-2)", "4.000 [3.50, 4.50]", NA_character_), 400L)
   expect_identical(fn(x, digits = 3L), rep(c("0.012 (0.011\u20130.015)",
     "4.000 (3.500\u20134.500)", NA_character_), 400L))
+})
+
+test_that("Format a complete constant confidence interval only once", {
+  n <- 1600L
+  x <- setNames(rep.int(-0, n), paste0("r", seq_len(n)))
+  lo <- rep.int(-1.25, n)
+  hi <- rep.int(1.25, n)
+  expected <- stat_ci(x, lo, hi, digits = 2L)
+  local_mocked_bindings(vec_group_id = function(...) stop("grouped constant interval rows"),
+                         .package = "vctrs")
+  expect_identical(stat_ci(x, lo, hi, digits = 2L), expected)
+  expect_identical(stat_ci(rep.int(2, n), rep.int(0.5, n)),
+                   rep.int(stat_ci(2, 0.5), n))
 })

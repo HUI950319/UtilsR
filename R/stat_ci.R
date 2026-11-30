@@ -127,6 +127,14 @@ stat_ci <- function(x, y = NULL, z = NULL,
     if (n > 1024L && all(lens %in% c(1L, n)) &&
         !any(vapply(args, is.object, logical(1)))) {
       varying <- which(lens == n)
+      constant <- vapply(args[varying], function(x) {
+        is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) && isTRUE(min(x) == max(x))
+      }, logical(1L))
+      if (all(constant)) {
+        args[varying] <- lapply(args[varying], `[`, 1L)
+        text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
+        return(rep.int(text, n))
+      }
       keys <- stats::setNames(args[varying], paste0("v", seq_along(varying)))
       probe <- lapply(keys, `[`, seq.int(1L, n, length.out = 1024L))
       probe_ids <- vctrs::vec_group_id(vctrs::new_data_frame(probe))
