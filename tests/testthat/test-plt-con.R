@@ -3015,3 +3015,13 @@ test_that("Rescale small paired differences hidden by large equal values", {
   expect_equal(observed$stderr / 1e-200, reference$stderr)
   expect_error(test(x, y, paired = TRUE, mu = numeric()), "mu")
 })
+
+test_that("Retry pooled tests before sum of squares overflows", {
+  test <- getFromNamespace(".con_pairwise_test", "UtilsR")("t.test")
+  x <- c(-1, -.9, .1, .9, 1)
+  y <- c(-.9, -.8, .3, .8, .9)
+  reference <- stats::t.test(x, y, var.equal = TRUE, mu = 0.1)
+  observed <- test(x * 1e154, y * 1e154, var.equal = TRUE, mu = 1e153)
+  expect_equal(observed$p.value, reference$p.value)
+  expect_equal(as.numeric(observed$conf.int / 1e154), as.numeric(reference$conf.int))
+})

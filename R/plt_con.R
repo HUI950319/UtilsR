@@ -1002,9 +1002,9 @@ plt_con <- function(data,
       }
       if (inherits(result, "error")) stop(result)
       df <- result$parameter
-      if (!paired && !isTRUE(args$var.equal) && unit > 0 &&
-          is.numeric(df) && length(df) == 1L && !is.finite(df) &&
-          !is.object(x) && !is.object(y)) {
+      invalid_variance <- if (isTRUE(args$var.equal)) !is.finite(result$stderr) else
+        is.numeric(df) && length(df) == 1L && !is.finite(df)
+      if (!paired && unit > 0 && invalid_variance && !is.object(x) && !is.object(y)) {
         retry_args <- args
         if (!is.null(args$mu)) retry_args$mu <- args$mu / unit
         scaled <- do.call(stats::t.test, c(list(x = x / unit, y = y / unit), retry_args))
