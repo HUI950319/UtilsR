@@ -2379,3 +2379,14 @@ test_that("reused marginal grouping does not force an unused shape fill mapping"
   expect_error(PlotScatter2(d, "x", "y", "g", group2 = "h", shapes = unname(shapes)),
                "fill_colors_shape")
 })
+
+test_that("Use the finite extent for a constant paired scatter median", {
+  d <- data.frame(x = 1:12, y = 2:13, group = rep(c("a", "b"), each = 6L))
+  original <- stats::median
+  local_mocked_bindings(median = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values))) stop("computed a sample median for a constant difference")
+    original(x, ...)
+  }, .package = "stats")
+  withr::local_pdf(NULL)
+  expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
+})

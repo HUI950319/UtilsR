@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` uses the known finite extent when every observed paired difference is the same.
+
 * Constant palette mapping reads ordinary numeric vectors in place when it only needs their finite position mask.
 
 * Confidence-interval parsing translates full-width punctuation only in the strings that contain it.

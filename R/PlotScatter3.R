@@ -342,7 +342,9 @@ PlotScatter3 <- function(
     finite_bounds <- all(is.finite(diff_bounds))
     incomplete_diffs <- anyNA(diff_values)
   }
-  median_diff <- stats::median(diff_values, na.rm = incomplete_diffs)
+  median_diff <- if (finite_bounds && diff_bounds[1L] == diff_bounds[2L]) {
+    diff_bounds[1L]
+  } else stats::median(diff_values, na.rm = incomplete_diffs)
 
   # ---- Paired test ----
   p_label <- NULL
