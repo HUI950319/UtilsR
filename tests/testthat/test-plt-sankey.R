@@ -326,11 +326,10 @@ test_that("plt_sankey keeps serialized SPSS missingness and valid labelled codes
 
 test_that("plt_sankey does not retain unused payload in the returned plot", {
   skip_if_not_installed("ggsankey")
-  skip_if_not_installed("lobstr")
   skip_if_not_installed("ragg")
   full <- sankey_payload_plot(TRUE)
   selected <- sankey_payload_plot(FALSE)
-  expect_lt(as.numeric(lobstr::obj_size(full)) - as.numeric(lobstr::obj_size(selected)), 50000)
+  # Compare serialized plot sizes to include captured environments.
   files <- c(withr::local_tempfile(), withr::local_tempfile())
   saveRDS(full, files[1], compress = FALSE)
   saveRDS(selected, files[2], compress = FALSE)
@@ -1268,4 +1267,18 @@ test_that("Reuse native logical and ordered stage factor encodings", {
   }), parent = environment(fn))
   run <- function(f) suppressMessages(f(d, vars = names(d), show_text = "none", theme_use = ggplot2::theme_minimal))$data
   expect_identical(run(fn), run(plt_sankey))
+})
+
+test_that("Select requested tibble stages before data-frame coercion", {
+  skip_if_not_installed("ggsankey")
+  d <- tibble::tibble(a = c("X", "Y", "X"), b = c("I", "II", "I"), unused = 1:3)
+  f <- plt_sankey
+  environment(f) <- list2env(list(as.data.frame = function(x, ...) {
+    if (inherits(x, "tbl_df") && "unused" %in% names(x))
+      stop("converted unused Sankey input columns")
+    base::as.data.frame(x, ...)
+  }), parent = environment(f))
+  draw <- function(fun, data) suppressMessages(fun(data, c("b", "a"), show_text = "none",
+    theme_use = ggplot2::theme_minimal))$data
+  expect_identical(draw(f, d), draw(plt_sankey, d[c("b", "a")]))
 })

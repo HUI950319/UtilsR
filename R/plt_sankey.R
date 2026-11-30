@@ -239,6 +239,10 @@ plt_sankey <- function(data,
   data <- if (inherits(data, "data.table")) {
     vctrs::new_data_frame(stats::setNames(lapply(vars, function(nm) data[[nm]]), vars),
                           n = nrow(data))
+  } else if (inherits(data, "tbl_df")) {
+    as.data.frame(data[vars])
+  } else if (identical(class(data), "data.frame")) {
+    data[vars]
   } else {
     as.data.frame(data)[vars]
   }

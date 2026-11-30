@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sankey diagrams select their stage columns before converting a tibble to a data frame.
+
 * `lv()` builds its fallback dataset hint without executing unrelated active bindings or unevaluated promises.
 
 * Sankey diagrams encode ordinary stage values through the shared factor helper, preserving stage order and missing rows.
