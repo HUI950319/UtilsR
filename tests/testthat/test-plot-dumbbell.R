@@ -1283,3 +1283,15 @@ test_that("Retain unit precision in the cancellation of long integer64 means", {
   expect_identical(.mean_plot_values(value), expected)
   expect_identical(.mean_plot_values(-value), -expected)
 })
+
+test_that("Keep preordered ascending dumbbell rows with a row cap", {
+  fn <- PlotDumbbell
+  environment(fn) <- list2env(list(order = function(..., decreasing = FALSE) {
+    if (identical(substitute(list(...)), quote(list(sort_vals))))
+      stop("ordered an already ascending dumbbell endpoint")
+    base::order(..., decreasing = decreasing)
+  }), parent = environment(fn))
+  d <- data.frame(category = letters[1:6], start = 1:6, end = c(2, 2, 3, 4, 6, 6))
+  actual <- fn(d, sort_by = "end", sort_descending = FALSE, top_n = 3L)
+  expect_identical(as.character(actual$data$category), letters[4:6])
+})

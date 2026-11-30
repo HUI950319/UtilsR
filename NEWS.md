@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` reuses an ascending ordinary numeric order for the chosen endpoint or delta and retains stable ties and row caps.
+
 * `fmt_flatten()` generates the requested interleaving order directly for both complete and incomplete layout rows.
 
 * Continuous bar summaries reuse the finite sample's constant value as its mean and retain zero spread.
