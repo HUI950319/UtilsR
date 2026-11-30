@@ -367,6 +367,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   k <- nlevels(x)
   row_codes <- as.integer(x)
   if (!k) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+  if (k == 1L && length(row_codes) && !anyNA(row_codes)) {
+    return(list(codes = 1L, counts = length(row_codes), row_codes = row_codes))
+  }
   if (k > length(x)) {
     if (isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
       return(list(codes = row_codes, counts = rep.int(1L, length(row_codes)), row_codes = row_codes))

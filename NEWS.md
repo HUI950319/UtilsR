@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor summaries use the observation count directly for complete one-level factors, and keep explicit missing levels separate from missing codes.
+
 * Console tables format complete constant numeric columns once, preserving their scientific notation and decimal precision.
 
 * `fct_to_combine()` encodes a single plain logical vector without regrouping its two possible levels.

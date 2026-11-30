@@ -1197,3 +1197,18 @@ test_that("Count widely declared factor codes in a compact observed range", {
   is.na(x) <- TRUE
   expect_identical(.factor_tally(x)$codes, integer())
 })
+
+test_that("Count complete single-level factors without allocating bins", {
+  fn <- .factor_tally
+  environment(fn) <- list2env(list(tabulate = function(bin, ...) {
+    if (length(bin) == 4000L && !anyNA(bin)) stop("tabulated a complete one-level factor")
+    base::tabulate(bin, ...)
+  }), parent = environment(fn))
+  x <- structure(rep.int(1L, 4000L), levels = NA_character_, class = "factor")
+  expect_identical(fn(x), list(codes = 1L, counts = 4000L, row_codes = rep.int(1L, 4000L)))
+  dropped <- as.integer(x)
+  dropped[1L] <- NA_integer_
+  attributes(dropped) <- attributes(x)
+  x <- dropped
+  expect_identical(fn(x)$counts, 3999L)
+})
