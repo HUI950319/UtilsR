@@ -300,7 +300,16 @@ fmt_point <- function(plot,
       if (!is.null(border_mapping[["shape"]]) || length(params[["shape"]]) > 0L) {
         if (!is.null(params[["size"]])) params[["size"]] <- params[["size"]] * 1.5
         if (is.null(params[["mapping"]])) params[["mapping"]] <- ggplot2::aes()
-        if (!is.null(border_mapping[["colour"]]) && is.null(params[["colour"]])) {
+        from_theme <- function(mapping) {
+          expr <- rlang::get_expr(mapping)
+          is.call(expr) && identical(rlang::call_name(expr), "from_theme") &&
+            "from_theme" %in% getNamespaceExports("ggplot2")
+        }
+        if (from_theme(border_mapping[["colour"]]) && is.null(params[["colour"]])) {
+          if (is.null(params[["fill"]]) && is.null(border_mapping[["fill"]]))
+            params[["mapping"]]$fill <- border_mapping[["colour"]]
+          params[["colour"]] <- "#FFFFFF"
+        } else if (!is.null(border_mapping[["colour"]]) && is.null(params[["colour"]])) {
           colour_mapping <- border_mapping[["colour"]]
           args <- .fmt_point_stage_args(colour_mapping)
           if (is.null(params[["fill"]]) && is.null(border_mapping[["fill"]])) {
@@ -324,15 +333,20 @@ fmt_point <- function(plot,
         }
         if (!is.null(border_mapping[["shape"]])) {
           shape_mapping <- border_mapping[["shape"]]
-          args <- .fmt_point_stage_args(shape_mapping)
-          args$after_scale <- rlang::call2(
-            ".fmt_point_shape", args$after_scale %||% quote(shape)
-          )
-          params[["mapping"]]$shape <- rlang::new_quosure(
-            rlang::call2("stage", !!!args),
-            rlang::env(rlang::get_env(shape_mapping, default = baseenv()),
-                       stage = ggplot2::stage, .fmt_point_shape = .shape_convert)
-          )
+          shape_env <- rlang::env(rlang::get_env(shape_mapping, default = baseenv()),
+                                  .fmt_point_shape = .shape_convert)
+          if (from_theme(shape_mapping)) {
+            shape_expr <- rlang::get_expr(shape_mapping)[[2L]]
+            converted <- rlang::call2(".fmt_point_shape", shape_expr)
+            params[["mapping"]]$shape <- rlang::new_quosure(
+              rlang::call2("from_theme", converted, .ns = "ggplot2"), shape_env)
+          } else {
+            args <- .fmt_point_stage_args(shape_mapping)
+            args$after_scale <- rlang::call2(
+              ".fmt_point_shape", args$after_scale %||% quote(shape))
+            shape_env$stage <- ggplot2::stage
+            params[["mapping"]]$shape <- rlang::new_quosure(rlang::call2("stage", !!!args), shape_env)
+          }
           params[["shape"]] <- NULL
         }
       }

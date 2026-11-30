@@ -1530,3 +1530,17 @@ test_that("Mask missing plot columns inside sampling facet expressions", {
   expect_length(unique(sampled_data$x), 1L)
   expect_identical(as.integer(sampled_data$PANEL), 1:2)
 })
+
+test_that("Use themed shape and colour inside bordered points", {
+  skip_if_not(utils::packageVersion("ggplot2") >= "4.0.0")
+  d <- data.frame(x = 1:4, y = 1:4)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y, colour = ggplot2::from_theme(ink),
+             shape = ggplot2::from_theme(pointshape))) +
+    ggplot2::theme(geom = ggplot2::element_geom(ink = "red", pointshape = 15))
+  bordered <- ggplot2::layer_data(fmt_point(p, type = "point", white_border = TRUE))
+  expect_identical(bordered$colour, rep("#FFFFFF", 4L))
+  expect_identical(bordered$fill, rep("red", 4L))
+  expect_equal(bordered$shape, rep(22, 4L))
+  explicit <- ggplot2::layer_data(fmt_point(p, type = "point", white_border = TRUE, fill = "blue"))
+  expect_identical(explicit$fill, rep("blue", 4L))
+})
