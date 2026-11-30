@@ -1395,13 +1395,15 @@ plt_con <- function(data,
 
 .con_mean_sd <- function(x, mult = 1, bounds_only = FALSE) {
   if (is.object(x) || anyNA(x)) x <- x[!is.na(x)]
-  centre <- mean(x)
   n <- length(x)
   plain <- !is.object(x)
-  bounds <- if (n > 32L && plain && is.finite(centre) && x[[1L]] == x[[n]]) {
+  bounds <- if (n > 32L && plain && is.finite(x[[1L]]) && x[[1L]] == x[[n]]) {
     c(min(x), max(x))
   }
   constant <- length(bounds) && bounds[1L] == bounds[2L]
+  centre <- if (constant) {
+    if (bounds[1L] == 0) 0 else as.double(bounds[1L])
+  } else mean(x)
   spread <- if (constant) 0 else if (n > 1L) stats::sd(x) else NaN
   if (!constant && plain && isTRUE(spread == 0) && is.null(bounds)) {
     bounds <- c(min(x), max(x))

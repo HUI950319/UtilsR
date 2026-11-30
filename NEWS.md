@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar summaries reuse the finite sample's constant value as its mean and retain zero spread.
+
 * Confidence-interval parsing trims leading whitespace only on affected strings while preserving Unicode spaces and punctuation.
 
 * Categorical set membership compares one selected factor code directly instead of mapping all rows through a sparse dictionary.

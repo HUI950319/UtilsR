@@ -3049,3 +3049,14 @@ test_that("Keep only the range for entirely singleton continuous bar groups", {
   }), parent = environment(range))
   expect_identical(range(x, groups), c(-50, 30))
 })
+
+test_that("Use the observed value for constant continuous summaries", {
+  f <- .con_mean_sd
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (length(x) == 2500L && min(x) == max(x)) stop("computed the mean of a constant sample")
+    base::mean(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(rep.int(18L, 2500L)), data.frame(y = 18, ymin = 18, ymax = 18))
+  expect_identical(f(rep.int(-0, 2500L)), .con_mean_sd(rep.int(-0, 2500L)))
+  expect_identical(f(c(3, Inf, 3)), suppressWarnings(.con_mean_sd(c(3, Inf, 3))))
+})
