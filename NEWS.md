@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot counts group on the varying columns while keeping constant grouping columns in the output.
+
 * Point shape conversion uses direct lookup for large vectors of ordinary integer plotting codes.
 
 * Mixed character and integer factor recodes match their character groups together against wide level dictionaries.

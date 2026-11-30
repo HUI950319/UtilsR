@@ -841,7 +841,15 @@ plt_con <- function(data,
 
 .con_dot_counts <- function(data, by) {
   groups <- data[by]
-  ids <- vctrs::vec_group_id(if (length(by) == 1L) groups[[1L]] else groups)
+  keys <- groups
+  if (length(by) > 1L) {
+    constant <- vapply(groups, function(x) {
+      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
+        nlevels(x) == 1L && !anyNA(unclass(x))
+    }, logical(1L))
+    if (any(constant)) keys <- groups[if (all(constant)) 1L else !constant]
+  }
+  ids <- vctrs::vec_group_id(if (length(keys) == 1L) keys[[1L]] else keys)
   n_keys <- attr(ids, "n")
   if (n_keys == length(ids)) {
     counts <- as.data.frame(groups)

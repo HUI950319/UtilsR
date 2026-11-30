@@ -3073,3 +3073,17 @@ test_that("Reuse the two references in a single cached pairwise test", {
     expect_identical(test(x$value, other$value)$p.value, 0.125)
   }
 })
+
+test_that("Group continuous dot counts without complete constant factor keys", {
+  d <- data.frame(g = factor(rep("all", 120L)), f = ordered(rep("feature", 120L)),
+                  bin = rep(c(2, 1, 3), 40L))
+  before <- .con_dot_counts(d, names(d))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == 120L && ncol(x) == 3L)
+      stop("hashed constant factors in each continuous dot row")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), before)
+  expect_identical(before$n, rep.int(40L, 3L))
+})
