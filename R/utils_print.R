@@ -1543,10 +1543,16 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         tab <- tab[tab > 0L]
       } else {
         ok <- if (!is.object(v) && length(missing) == 1L && !missing) v else v[!missing]
-        if (length(ok) > bins && !anyDuplicated(ok)) {
-          return(c("", sprintf("%d unique values", length(ok)), na))
+        if (is.character(ok) && !is.object(v) && length(ok) > 1024L &&
+            !identical(Encoding(ok[[1L]]), "bytes") &&
+            identical(ok[[1L]], ok[[length(ok)]]) && all(ok == ok[[1L]])) {
+          tab <- stats::setNames(length(ok), ok[[1L]])
+        } else {
+          if (length(ok) > bins && !anyDuplicated(ok)) {
+            return(c("", sprintf("%d unique values", length(ok)), na))
+          }
+          tab <- table(ok)
         }
-        tab <- table(ok)
       }
       if (is.null(factor_tally)) {
         if (!length(tab)) return(c("", "all missing", na))

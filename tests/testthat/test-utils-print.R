@@ -2755,3 +2755,18 @@ test_that("Use finite Date and POSIXct columns directly in sparklines", {
   draw <- function(fun) capture.output(fun(d))
   expect_identical(draw(f), draw(pr_spark))
 })
+
+test_that("Constant text sparklines reuse their single observed category", {
+  print_spark <- pr_spark
+  environment(print_spark) <- list2env(list(table = function(x, ...) {
+    if (is.character(x) && length(x) > 1024L) stop("built a table for repeated text")
+    base::table(x, ...)
+  }), parent = environment(print_spark))
+  d <- data.frame(a = rep(c("site", "site", "site", NA_character_), 1500L),
+                  b = rep("", 6000L))
+  small <- d[seq_len(4L), , drop = FALSE]
+  expect_identical(capture.output(print_spark(d)), capture.output(pr_spark(small)))
+  varying <- data.frame(a = rep(c("site", "other", NA_character_, "site"), 1500L))
+  expect_identical(capture.output(pr_spark(varying)),
+                   capture.output(pr_spark(varying[seq_len(4L), , drop = FALSE])))
+})

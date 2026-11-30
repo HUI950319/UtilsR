@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_spark()` counts a large repeated text category directly while keeping the displayed label and missing share.
+
 * `PlotHeatmapJaccard()` recognises equal feature sets in different orders before computing pairwise similarities.
 
 * `fct_to_combine()` omits single-level fields from packed row arithmetic while keeping them in combination labels.
