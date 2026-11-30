@@ -760,7 +760,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         bounds <- c(min(Inf, observed), max(-Inf, observed))
         observed
       }
-      d <- if (digits == 0L || all(fin == round(fin))) 0L else digits
+      whole <- digits == 0L || (all(bounds == trunc(bounds)) && all(fin == trunc(fin)))
+      d <- if (whole) 0L else digits
       # 0.0003 would print as 0.00: give the column two significant digits.
       if (d > 0L) {
         lower <- bounds[1L]

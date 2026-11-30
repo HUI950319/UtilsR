@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console table formatting skips a full-column rounding check when a finite endpoint already requires decimal places.
+
 * `PlotDumbbell()` reuses an ascending ordinary numeric order for the chosen endpoint or delta and retains stable ties and row caps.
 
 * `fmt_flatten()` generates the requested interleaving order directly for both complete and incomplete layout rows.

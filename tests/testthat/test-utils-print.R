@@ -2705,3 +2705,16 @@ test_that("numeric table columns skip tiny-value scans beyond the rounding bound
   d$x[3L] <- 1e-12
   expect_identical(run(fn, d), run(pr_table, d))
 })
+
+test_that("Avoid rounding every console value when an endpoint is fractional", {
+  d <- data.frame(value = seq(1.25, 20.75, length.out = 101L))
+  fn <- pr_table
+  environment(fn) <- list2env(list(round = function(x, ...) {
+    if (identical(substitute(x), quote(fin))) stop("rounded a column with known fractional endpoints")
+    base::round(x, ...)
+  }), parent = environment(fn))
+  run <- function(f, x) capture.output(f(x, n = NULL, digits = 3L, width = 24L))
+  expect_identical(run(fn, d), run(pr_table, d))
+  e <- data.frame(value = c(1, 4.125, 9, NA, Inf))
+  expect_identical(run(fn, e), run(pr_table, e))
+})
