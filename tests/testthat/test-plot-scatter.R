@@ -2390,3 +2390,14 @@ test_that("Use the finite extent for a constant paired scatter median", {
   withr::local_pdf(NULL)
   expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
 })
+
+test_that("Count the single occupied histogram bin for constant scatter differences", {
+  d <- data.frame(x = 1:12, y = 3:14, g = rep(c("a", "b"), each = 6L))
+  original <- graphics::hist
+  local_mocked_bindings(hist = function(x, ...) {
+    if (identical(substitute(x), quote(visible))) stop("built an auxiliary histogram of constant differences")
+    original(x, ...)
+  }, .package = "graphics")
+  withr::local_pdf(NULL)
+  expect_no_error(PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+})

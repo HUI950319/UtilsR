@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The paired scatter histogram computes its median line height directly when every visible difference falls in the same bin.
+
 * Numeric KNN aggregation normalizes very small positive distance weights before multiplying by its donors.
 
 * `fmt_com()` checks group availability before enumerating comparison pairs, avoiding a second pair list for all-pairs brackets.

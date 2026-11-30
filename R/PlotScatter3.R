@@ -466,9 +466,14 @@ PlotScatter3 <- function(
     }
     median_line_yend <- 1
     if (length(visible)) {
-      hdata <- if (hist_scale == 1) graphics::hist(visible, breaks = hist_bin_breaks, plot = FALSE) else
-        graphics::hist(visible / hist_scale, breaks = hist_bin_breaks / hist_scale, plot = FALSE)
-      median_line_yend <- max(max(hdata$counts) * 0.8, 1)
+      peak <- if (finite_bounds && diff_bounds[1L] == diff_bounds[2L]) {
+        length(visible)
+      } else {
+        hdata <- if (hist_scale == 1) graphics::hist(visible, breaks = hist_bin_breaks, plot = FALSE) else
+          graphics::hist(visible / hist_scale, breaks = hist_bin_breaks / hist_scale, plot = FALSE)
+        max(hdata$counts)
+      }
+      median_line_yend <- max(peak * 0.8, 1)
     }
   }
 
