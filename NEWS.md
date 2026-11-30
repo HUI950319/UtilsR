@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell means combine the integer64 limbs before conversion to double, retaining small totals after large opposite-signed values cancel.
+
 * `lv()` counts all distinct numeric values and selects only the ordered preview needed for its suggested filter.
 
 * Discrete palettes reuse sorted unique character keys directly and preserve their original order.

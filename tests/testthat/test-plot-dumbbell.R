@@ -1273,3 +1273,13 @@ test_that("dumbbell inset brackets use only finite endpoint coordinates", {
   expect_length(p$layers, 3L)
   expect_equal(p$layers[[2L]]$data$y, 7 + (7 - 1) * 0.05)
 })
+
+test_that("Retain unit precision in the cancellation of long integer64 means", {
+  skip_if_not_installed("bit64")
+  n <- 2^21
+  pair <- bit64::as.integer64(c("4294967295", "-4294967296"))
+  value <- c(rep(pair, n), bit64::as.integer64(n + 1))
+  expected <- 1 / (2 * n + 1)
+  expect_identical(.mean_plot_values(value), expected)
+  expect_identical(.mean_plot_values(-value), -expected)
+})

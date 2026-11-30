@@ -649,14 +649,16 @@ PlotDumbbell <- function(
   }
   # Add the two limbs before dividing, retaining cancellation and fractions.
   step <- bit64::as.integer64("4294967296")
-  limb_sum <- function(limb) {
-    # Each limb has magnitude below 2^32, so an ordinary-length vector fits.
-    if (length(limb) <= .Machine$integer.max) {
-      suppressWarnings(as.double(sum(limb, na.rm = TRUE)))
-    } else sum(as.double(limb), na.rm = TRUE)
+  if (length(value) <= .Machine$integer.max) {
+    # Each limb sum fits in integer64. Carry the low limb before rounding.
+    high <- sum(value %/% step, na.rm = TRUE)
+    low <- sum(value %% step, na.rm = TRUE)
+    whole <- suppressWarnings(as.double(high + low %/% step))
+    remainder <- as.double(low %% step)
+    return((whole * 2^32 + remainder) / n)
   }
-  high <- limb_sum(value %/% step)
-  low <- limb_sum(value %% step)
+  high <- sum(as.double(value %/% step), na.rm = TRUE)
+  low <- sum(as.double(value %% step), na.rm = TRUE)
   (high * 2^32 + low) / n
 }
 
