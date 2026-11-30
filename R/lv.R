@@ -233,10 +233,15 @@ lv <- function(data, ...) {
 #' @noRd
 .lv_dataset_hint <- function() {
   ge <- globalenv()
-  found <- Filter(function(nm) {
+  candidates <- ls(ge)
+  deferred <- rlang::env_binding_are_active(ge, candidates) |
+    rlang::env_binding_are_lazy(ge, candidates)
+  found <- character()
+  for (nm in candidates[!deferred]) {
     obj <- tryCatch(get(nm, envir = ge, inherits = FALSE), error = function(e) NULL)
-    is.data.frame(obj) || inherits(obj, "Seurat")
-  }, ls(ge))
+    if (is.data.frame(obj) || inherits(obj, "Seurat")) found <- c(found, nm)
+    if (length(found) == 6L) break
+  }
   if (!length(found)) return(character())
   # Formatted here: the caller's cli_abort() interpolates in its own frame.
   shown <- head(found, 5)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` builds its fallback dataset hint without executing unrelated active bindings or unevaluated promises.
+
 * Sankey diagrams encode ordinary stage values through the shared factor helper, preserving stage order and missing rows.
 
 * `stat_ci_parse()` calculates relevelled probabilities directly unless it needs interval labels or a formatted width check.

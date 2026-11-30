@@ -2148,3 +2148,26 @@ test_that("Preview only the smallest displayed high cardinality numeric values",
   expect_identical(draw(inspection), draw(lv.data.frame))
   expect_true(any(grepl("9492 more", draw(inspection), fixed = TRUE)))
 })
+
+test_that("Discover global dataset hints without evaluating active or lazy bindings", {
+  active_name <- "UtilsR_lv_hint_active"
+  lazy_name <- "UtilsR_lv_hint_lazy"
+  plain_name <- "UtilsR_lv_hint_plain"
+  keys <- c(active_name, lazy_name, plain_name)
+  env <- globalenv()
+  expect_false(any(rlang::env_has(env, keys)))
+  withr::defer(rm(list = keys, envir = env))
+  reads <- 0L
+  makeActiveBinding(active_name, function() {
+    reads <<- reads + 1L
+    data.frame(a = 1L)
+  }, env)
+  delayedAssign(lazy_name, {
+    reads <- reads + 1L
+    data.frame(b = 2L)
+  }, eval.env = environment(), assign.env = env)
+  assign(plain_name, data.frame(c = 3L), envir = env)
+  hint <- .lv_dataset_hint()
+  expect_identical(reads, 0L)
+  expect_match(unname(hint), plain_name, fixed = TRUE)
+})
