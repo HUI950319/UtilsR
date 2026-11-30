@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_flatten()` generates the requested interleaving order directly for both complete and incomplete layout rows.
+
 * Continuous bar summaries reuse the finite sample's constant value as its mean and retain zero spread.
 
 * Confidence-interval parsing trims leading whitespace only on affected strings while preserving Unicode spaces and punctuation.

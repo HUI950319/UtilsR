@@ -517,3 +517,16 @@ test_that("flat named plots keep their design cells without rebuilding the list"
   expect_s3_class(result[[2L]], "spacer")
   expect_identical(result[[3L]]$labels$title, "Last")
 })
+
+test_that("Interleave uneven plot rows without sorting row keys", {
+  plots <- lapply(seq_len(8L), function(id) {
+    ggplot2::ggplot() + ggplot2::labs(title = as.character(id))
+  })
+  flatten <- fmt_flatten
+  environment(flatten) <- list2env(list(order = function(...) {
+    stop("sorted row positions to interleave plots")
+  }), parent = environment(flatten))
+  result <- flatten(plots, nrow_inds_order = 3L)
+  observed <- vapply(seq_along(plots), function(i) result[[i]]$labels$title, character(1))
+  expect_identical(observed, as.character(c(1, 4, 7, 2, 5, 8, 3, 6)))
+})

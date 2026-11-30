@@ -631,8 +631,12 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
     }
     n <- length(all_subplots)
     if (nrow_inds_order > 1L && nrow_inds_order < n) {
-      rows <- (seq_len(n) - 1L) %% as.integer(nrow_inds_order)
-      all_subplots <- all_subplots[order(rows, method = "radix")]
+      n_rows <- as.integer(nrow_inds_order)
+      lengths <- rep.int(n %/% n_rows, n_rows)
+      extra <- seq_len(n %% n_rows)
+      lengths[extra] <- lengths[extra] + 1L
+      indices <- sequence(lengths, from = seq_len(n_rows), by = n_rows)
+      all_subplots <- all_subplots[indices]
     }
   }
 
