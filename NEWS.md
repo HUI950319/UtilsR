@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet layouts compact sparse row addresses once and reuse the resulting member codes across sets.
+
 * The shared factor converter preserves base factor missingness for singleton numeric and character inputs.
 
 * Point sampling restores an existing RNG binding even when its saved value is NULL.

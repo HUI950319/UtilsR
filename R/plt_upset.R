@@ -602,10 +602,13 @@ plt_upset <- function(data,
   n_rows <- max(last)
   if (n_rows > 8 * sum(sizes)) {
     members <- unlist(sets, use.names = FALSE)
-    if (!anyDuplicated(members)) return(nonempty)
-    observed <- sort(unique(members), method = "radix")
-    sets <- lapply(sets, match, table = observed)
-    n_rows <- length(observed)
+    ids <- vctrs::vec_group_id(members)
+    n_rows <- attr(ids, "n")
+    if (n_rows == length(members)) return(nonempty)
+    ends <- cumsum(sizes)
+    sets <- lapply(seq_along(sizes), function(i) {
+      if (sizes[i]) ids[seq.int(ends[i] - sizes[i] + 1L, ends[i])] else integer()
+    })
   }
   codes <- .upset_row_codes(sets, n = n_rows, sizes = sizes)
   slots <- max(0L, codes)

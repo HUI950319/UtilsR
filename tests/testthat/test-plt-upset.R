@@ -1462,3 +1462,15 @@ test_that("Count two nonempty UpSet patterns directly from common members", {
   expect_identical(count(list(1:4, integer(), 3:4)), 2L)
   expect_identical(count(list(c(1L, 999999L), integer(), 3:4)), 2L)
 })
+
+test_that("Compact overlapping sparse UpSet rows with one identifier pass", {
+  sets <- list(A = c(1L, 800000L, 980000L), B = c(80L, 800000L, 980000L, 990000L),
+    Empty = integer(), C = c(980000L, 1000000L))
+  fn <- .upset_observed_intersections
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(members))) stop("built a separate sparse row dictionary")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(sets), 5L)
+  expect_identical(fn(list(c(1L, 800000L), 960000L, 1000000L)), 3L)
+})
