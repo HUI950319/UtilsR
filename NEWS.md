@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci_parse()` calculates relevelled probabilities directly unless it needs interval labels or a formatted width check.
+
 * `fmt_bg()` obtains background stripe categories from the ordered character dictionary without converting it to another factor.
 
 * Dense categorical frequency tables reuse the other axis's codes when one axis is a complete single level.

@@ -1694,7 +1694,7 @@ test_that("complete relevelled ratio intervals restore endpoints without masks",
                    c(NA_character_, fn(x, exp = TRUE, level = .90), ""))
 })
 
-test_that("interval-only releveling does not recompute probability widths", {
+test_that("releveling intervals and probabilities calculates each width once", {
   x <- c(a = "0.2 (-1, 1.4)", b = "1.0 (-1.5, 3.5)")
   fn <- stat_ci_parse
   width_calls <- 0L
@@ -1709,7 +1709,7 @@ test_that("interval-only releveling does not recompute probability widths", {
   width_calls <- 0L
   expect_equal(fn(x, exp = FALSE, level = .90, output = "p"),
                stat_ci_parse(x, exp = FALSE, level = .90, output = "p"))
-  expect_identical(width_calls, 2L)
+  expect_identical(width_calls, 1L)
 })
 
 test_that("one-pass separator normalization retains notation and Unicode spacing", {
@@ -1855,4 +1855,18 @@ test_that("Normalize punctuation only on confidence strings that contain it", {
     base::chartr(old, new, x)
   }), parent = environment(parse))
   expect_identical(parse(text), .ci_extract(text))
+})
+
+test_that("Avoid constructing relevelled endpoints for ordinary probability output", {
+  plot <- stat_ci_parse
+  environment(plot) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote(z_new)) && identical(substitute(e2), quote(se)))
+      stop("constructed endpoints for probability-only output")
+    base::`*`(e1, e2)
+  }), parent = environment(plot))
+  x <- c("0.5 (-1.2, 2.2)", "1.04 (0.96, 1.12)")
+  expect_equal(plot(x[1L], level = .90, output = "p", exp = FALSE),
+               stat_ci_parse(x[1L], level = .90, output = "p", exp = FALSE))
+  expect_equal(plot(x[2L], level = .90, output = "p_star", exp = TRUE),
+               stat_ci_parse(x[2L], level = .90, output = "p_star", exp = TRUE))
 })

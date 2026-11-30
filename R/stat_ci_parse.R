@@ -259,11 +259,14 @@ stat_ci_parse <- function(x,
     se <- se_of(l_s, h_s)
     work_scale <- 1
     unstable <- !is.finite(se) | (abs(se) < .Machine$double.xmin & l_s != h_s)
+    needs_bounds <- adjust && (!probability_only || any(d > 7881L, na.rm = TRUE))
     if (adjust) {
       # Near zero, the central normal probability is linear to double precision.
       z_new <- if (level < sqrt(.Machine$double.eps)) sqrt(pi / 2) * level else
         qnorm((1 - level) / 2, lower.tail = FALSE)
       ratio <- z_new / z95
+    }
+    if (needs_bounds) {
       adjusted_bounds <- function() {
         change <- z_new * se
         lo <- e_s - change
@@ -292,36 +295,29 @@ stat_ci_parse <- function(x,
       se <- se_of(l_s, h_s)
     }
 
-    # --- Adjust CI level; p is then read off the adjusted CI as a 95% CI ---
-    if (!is.null(level)) {
-      if (level != .95) {
-        if (length(rescale)) adjusted <- adjusted_bounds()
-        l_s <- adjusted$lower
-        h_s <- adjusted$upper
-        # Relevelled output on the printed scale is needed only for labels or
-        # for validating an unusually wide formatted number.
-        if (!probability_only || any(d > 7881L, na.rm = TRUE)) {
-          if (all_valid && !length(exp_rows)) {
-            lo <- l_s * work_scale
-            hi <- h_s * work_scale
-          } else if (all_valid && length(exp_rows) == length(est)) {
-            lo <- exp(l_s)
-            hi <- exp(h_s)
-          } else {
-            linear_rows <- which(valid & !is_exp)
-            scale <- if (length(work_scale) == 1L) work_scale else work_scale[linear_rows]
-            lo[linear_rows] <- l_s[linear_rows] * scale
-            hi[linear_rows] <- h_s[linear_rows] * scale
-            lo[exp_rows] <- exp(l_s[exp_rows])
-            hi[exp_rows] <- exp(h_s[exp_rows])
-          }
-          if (length(tight)) {
-            down <- ifelse(asym[tight], tight_lower * ratio, z_new * tight_se)
-            up <- ifelse(asym[tight], tight_upper * ratio, z_new * tight_se)
-            lo[tight] <- est[tight] * exp(-down)
-            hi[tight] <- est[tight] * exp(up)
-          }
-        }
+    if (needs_bounds) {
+      if (length(rescale)) adjusted <- adjusted_bounds()
+      l_s <- adjusted$lower
+      h_s <- adjusted$upper
+      if (all_valid && !length(exp_rows)) {
+        lo <- l_s * work_scale
+        hi <- h_s * work_scale
+      } else if (all_valid && length(exp_rows) == length(est)) {
+        lo <- exp(l_s)
+        hi <- exp(h_s)
+      } else {
+        linear_rows <- which(valid & !is_exp)
+        scale <- if (length(work_scale) == 1L) work_scale else work_scale[linear_rows]
+        lo[linear_rows] <- l_s[linear_rows] * scale
+        hi[linear_rows] <- h_s[linear_rows] * scale
+        lo[exp_rows] <- exp(l_s[exp_rows])
+        hi[exp_rows] <- exp(h_s[exp_rows])
+      }
+      if (length(tight)) {
+        down <- ifelse(asym[tight], tight_lower * ratio, z_new * tight_se)
+        up <- ifelse(asym[tight], tight_upper * ratio, z_new * tight_se)
+        lo[tight] <- est[tight] * exp(-down)
+        hi[tight] <- est[tight] * exp(up)
       }
     }
     # An estimate on the null has z = 0 even when its null-side half has
