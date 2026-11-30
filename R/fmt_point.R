@@ -396,9 +396,10 @@ fmt_point <- function(plot,
     cli::cli_abort("Sampling requires {.arg data} to resolve to a data frame.")
   }
   if (nrow(data) <= sample_n) return(data)
+  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   old_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   on.exit({
-    if (is.null(old_seed)) {
+    if (!had_seed) {
       if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
         rm(".Random.seed", envir = .GlobalEnv)
       }

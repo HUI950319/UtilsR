@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Point sampling restores an existing RNG binding even when its saved value is NULL.
+
 * Categorical background strips reuse their single observed grouping code without sorting or hashing repeated rows.
 
 * `fmt_com()` returns an empty statistical layer when a panel has no usable comparison left after matching observations.

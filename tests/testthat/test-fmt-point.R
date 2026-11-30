@@ -1568,3 +1568,19 @@ test_that("Sample one complete point group without creating all row indices", {
   }), parent = environment(f))
   expect_identical(f(d, mapping, 25L, 4001L), .fmt_point_sample(d, mapping, 25L, 4001L))
 })
+
+test_that("Restore a present NULL seed binding after point sampling", {
+  exists_seed <- exists(".Random.seed", .GlobalEnv, inherits = FALSE)
+  initial <- get0(".Random.seed", .GlobalEnv, inherits = FALSE)
+  withr::defer({
+    if (exists_seed) assign(".Random.seed", initial, .GlobalEnv)
+    else if (exists(".Random.seed", .GlobalEnv, inherits = FALSE))
+      rm(".Random.seed", envir = .GlobalEnv)
+  })
+  assign(".Random.seed", NULL, .GlobalEnv)
+  d <- data.frame(x = seq_len(40L))
+  sampled <- suppressWarnings(.fmt_point_sample(d, list(), 3L, 42L))
+  expect_equal(nrow(sampled), 3L)
+  expect_true(exists(".Random.seed", .GlobalEnv, inherits = FALSE))
+  expect_null(get(".Random.seed", .GlobalEnv, inherits = FALSE))
+})
