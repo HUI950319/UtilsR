@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric binning reuses sorted unique custom labels directly and retains the existing handling of repeated labels.
+
 * Factor recoding returns a complete factor directly when the requested mapping and level order already match it.
 
 * `PlotScatter3()` reads the central values directly for an already ordered finite difference vector.

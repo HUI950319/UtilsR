@@ -522,3 +522,19 @@ test_that("ordered observations keep the type-seven quantile interpolation", {
   testthat::local_mocked_bindings(quantile = function(...) stop("sorted again"), .package = "stats")
   expect_identical(lapply(cases, fct_num, nbins = 6L), expected)
 })
+
+test_that("Keep distinct sorted interval labels without hashing them", {
+  breaks <- seq.int(0, 1500)
+  labels <- sprintf("bin%04d", seq_len(length(breaks) + 1L))
+  x <- c(400, 0, 900, NA, 1750)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (is.character(x) && length(x) == length(labels)) stop("hashed already sorted bin labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, c(-Inf, breaks, Inf), labels),
+                   cut(x, c(-Inf, breaks, Inf), labels, include.lowest = TRUE))
+  expect_identical(.fct_num_cut(c(-1, 1), c(-Inf, 0, Inf), c("a", "a")), factor(c("a", "a")))
+  expect_identical(.fct_num_cut(1, c(-Inf, Inf), NA_character_),
+                   cut(1, c(-Inf, Inf), labels = NA_character_, include.lowest = TRUE))
+})
