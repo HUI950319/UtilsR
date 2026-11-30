@@ -5006,8 +5006,9 @@ fmt_com <- function(plot,
             lookup <- if (variable == "group") group_labels else limits
             d[[variable]] <- droplevels(factor(d[[variable]]))
             pairs <- select_pairs(d[[variable]], lookup)
-            if (!length(pairs)) return(data.frame(group1 = character(), group2 = character(),
-              p = numeric(), p.adj = numeric(), n1 = integer(), n2 = integer(), .y. = character()))
+            empty <- function() data.frame(group1 = character(), group2 = character(),
+              p = numeric(), p.adj = numeric(), n1 = integer(), n2 = integer(), .y. = character())
+            if (!length(pairs)) return(empty())
             directional <- !is.null(test_args$alternative) &&
               match.arg(test_args$alternative, c("two.sided", "less", "greater")) != "two.sided"
             if (directional && is.null(ref_group) && !is.list(comparisons))
@@ -5022,6 +5023,7 @@ fmt_com <- function(plot,
                 if (paired) {
                   ids <- lapply(as.character(pair), function(group) part$.fmt_com_id[as.character(part[[variable]]) == group])
                   common <- intersect(ids[[1L]], ids[[2L]])
+                  if (!length(common)) return(NULL)
                   part <- part[part$.fmt_com_id %in% common, , drop = FALSE]
                   part <- part[order(part[[variable]], part$.fmt_com_id), , drop = FALSE]
                 }
@@ -5029,6 +5031,8 @@ fmt_com <- function(plot,
                   droplevels(part[[variable]])
                 do.call(native_method, c(list(data = part, formula = formula), pair_args))
               })
+              parts <- Filter(Negate(is.null), parts)
+              if (!length(parts)) return(empty())
               details <- attr(parts[[1L]], "args")
               details$data <- d
               details$formula <- formula

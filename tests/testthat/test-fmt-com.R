@@ -1027,3 +1027,19 @@ test_that("grouped comparisons distinguish fallback layers that map different gr
   expect_no_error(fmt_com(p, group.by = "x.var", mapping = ggplot2::aes(group = g1)))
   expect_no_error(fmt_com(ggplot2::ggplot() + first + first, group.by = "x.var"))
 })
+
+test_that("Retain valid brackets when another pair has no common IDs", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 4),
+                  y = c(2, 5, 7, 18, 1, 3, 5, 9, 4, 5, 22, 27),
+                  id = c(1:4, 1:4, 7:10))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  reference <- ggplot2::layer_data(fmt_com(p, com_method = list(c("A", "B")),
+    method = "t_test", method.args = list(paired = TRUE, id = "id"), label = "p"), 2L)
+  observed <- ggplot2::layer_data(fmt_com(p, com_method = list(c("B", "C"), c("A", "B")),
+    method = "t_test", method.args = list(paired = TRUE, id = "id"), label = "p"), 2L)
+  expect_gt(nrow(reference), 0L)
+  expect_equal(observed$p, reference$p)
+  expect_equal(observed$p.adj, reference$p.adj)
+})
