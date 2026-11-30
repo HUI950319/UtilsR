@@ -26,3 +26,20 @@ test_that("many plain singleton groups validate their bounds as one vector", {
   groups[[300L]] <- 90000L
   expect_error(f(x, groups), "g_lis.*between")
 })
+
+test_that("Check large lists of plain double indices in one pass", {
+  regroup <- fct_to_group
+  checked <- integer()
+  original <- getFromNamespace(".check_integer_index", "UtilsR")
+  environment(regroup) <- list2env(list(.check_integer_index = function(x, ...) {
+    checked <<- c(checked, length(x))
+    original(x, ...)
+  }), parent = environment(regroup))
+  indices <- as.list(as.double(seq_len(1024L)))
+  indices[[2L]] <- 2L
+  x <- factor(c("v0001", "v1024", NA), levels = sprintf("v%04d", seq_len(1024L)))
+  expect_identical(as.character(regroup(x, indices)), c("g1", "g1024", NA))
+  expect_identical(checked, 1024L)
+  indices[[91L]] <- 91.5
+  expect_error(regroup(x, indices), "finite integer")
+})

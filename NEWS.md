@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_group()` validates large lists of ordinary scalar numeric indices in one pass, including mixed integer and double inputs.
+
 * Continuous mean and standard deviation summaries use a zero spread for complete finite ordinary constant samples.
 
 * Categorical set membership skips row mapping when none of its factor labels are selected.
