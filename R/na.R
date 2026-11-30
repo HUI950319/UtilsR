@@ -371,6 +371,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     return(list(codes = 1L, counts = length(row_codes), row_codes = row_codes))
   }
   if (k > length(x)) {
+    if (length(row_codes) == 1L && is.na(row_codes[[1L]])) {
+      return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+    }
     if (isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
       return(list(codes = row_codes, counts = rep.int(1L, length(row_codes)), row_codes = row_codes))
     }

@@ -1212,3 +1212,11 @@ test_that("Count complete single-level factors without allocating bins", {
   x <- dropped
   expect_identical(fn(x)$counts, 3999L)
 })
+
+test_that("Exclude a missing singleton factor code from sparse tallies", {
+  absent <- factor(NA_character_, levels = c("a", "b", "c"))
+  counted <- structure(2L, levels = c("a", NA_character_, "c"), class = "factor")
+  expect_identical(.factor_tally(absent), list(codes = integer(), counts = integer(), row_codes = NA_integer_))
+  expect_identical(.factor_tally(counted), list(codes = 2L, counts = 1L, row_codes = 2L))
+  expect_identical(.factor_tally(factor("b", levels = c("a", "b", "c")))$codes, 2L)
+})
