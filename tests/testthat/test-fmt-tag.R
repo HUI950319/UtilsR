@@ -625,3 +625,12 @@ test_that("automatic tags carry across every alphabet boundary", {
                    c("Z", "AA", "AZ", "BA", "ZZ", "AAA", "ZZZ", "AAAA"))
   expect_identical(anyDuplicated(tags), 0L)
 })
+
+test_that("Treat columns named get as ordinary static facet variables", {
+  d <- data.frame(x = 1:4, y = 1:4, get = rep(c("a", "b"), each = 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(get))
+  tagged <- fmt_tag(p, labels = "a")
+  expect_identical(tagged$layers[[2L]]$data$label, "a")
+  expect_identical(as.integer(ggplot2::layer_data(tagged, 2L)$PANEL), 1:2)
+})

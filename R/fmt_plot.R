@@ -729,8 +729,13 @@ fmt_tag <- function(plot,
     } else {
       facet <- plots[[i]]$facet$params
       facets <- c(facet$facets, facet$rows, facet$cols)
-      dynamic_facets <- any(vapply(facets, function(expr) {
-        any(c("get", "get0") %in% all.names(rlang::get_expr(expr)))
+      uses_lookup <- function(expr) {
+        if (rlang::is_missing(expr) || !is.call(expr)) return(FALSE)
+        if (isTRUE(rlang::call_name(expr) %in% c("get", "get0"))) return(TRUE)
+        any(vapply(as.list(expr)[-1L], uses_lookup, logical(1)))
+      }
+      dynamic_facets <- any(vapply(facets, function(facet) {
+        uses_lookup(rlang::get_expr(facet))
       }, logical(1)))
       plots[[i]] <- plots[[i]] + .fmt_tag_layer(
         npcx[i], npcy[i], labels[i], size = size[i], fontface = fontface,

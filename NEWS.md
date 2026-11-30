@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_tag()` keeps its regular annotation layer when a facet simply uses a column named `get` or `get0`.
+
 * `fct_to_combine()` directly encodes combinations of three or four plain logical vectors, preserving missing rows and lexicographic level order.
 
 * Factor summaries tabulate a compact observed code range even when the factor declares many unused levels.
