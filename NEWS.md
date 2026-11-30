@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console sparklines use the observed constant value as the mean of complete ordinary numeric samples.
+
 * Point sampling draws indices directly from a single complete stratum when the data have ordinary columns.
 
 * Numeric point shapes skip the character shape dictionary while named and abbreviated shapes retain their conversions.

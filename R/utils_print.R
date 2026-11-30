@@ -1495,7 +1495,11 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         scale <- max(abs(shifted))
         if (scale > 0) spread <- stats::sd(shifted / scale) * scale
       }
-      average <- if (inherits(v, "integer64")) .mean_plot_values(v) else mean(fin)
+      average <- if (inherits(v, "integer64")) {
+        .mean_plot_values(v)
+      } else if (constant) {
+        if (bounds[1L] == 0) 0 else bounds[1L]
+      } else mean(fin)
       return(c(spark(counts),
                sprintf("mean %s  sd %s", sig3(average), sig3(spread)), na))
     }

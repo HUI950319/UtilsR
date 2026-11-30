@@ -2730,3 +2730,15 @@ test_that("Format complete constant console columns once", {
   run <- function(f) capture.output(f(d, n = NULL, digits = 3L, width = 24L))
   expect_identical(run(fn), run(pr_table))
 })
+
+test_that("Reuse the mean of an already constant console sparkline", {
+  d <- data.frame(value = rep.int(3.125, 1800L), zero = rep.int(-0, 1800L))
+  f <- pr_spark
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (identical(substitute(x), quote(fin)) && length(x) == 1800L)
+      stop("computed a sample mean for a constant sparkline")
+    base::mean(x, ...)
+  }), parent = environment(f))
+  draw <- function(fun) capture.output(fun(d))
+  expect_identical(draw(f), draw(pr_spark))
+})
