@@ -1281,3 +1281,19 @@ test_that("Preserve single missing values through ordinary factor encoding", {
     expect_identical(fct_cat(x), factor(x))
   }
 })
+
+test_that("Match multiple character keys together in mixed recode lists", {
+  x <- factor(c("k001", "k015", "k091", "k128", NA),
+              levels = sprintf("k%03d", seq_len(1000L)))
+  recode <- list(left = c("k001", "k091"), middle = 15L, absent = character(),
+                 right = "k128")
+  f <- .recode_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(lvls)) && identical(substitute(x), quote(i)))
+      stop("matched mixed recode labels one group at a time")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, recode), .recode_factor(x, recode))
+  recode$right <- "unknown"
+  expect_error(f(x, recode), "not found")
+})

@@ -268,7 +268,21 @@ fct_cat <- function(x, ...,
       cli::cli_abort("Level{?s} not found: {.val {bad}}.")
     }
   } else {
-    positions <- lapply(newlevels, function(i) {
+    matches <- vector("list", length(newlevels))
+    if (length(lvls) >= 128L) {
+      literal <- which(vapply(newlevels, function(x) is.character(x) && !is.object(x), logical(1L)))
+      if (length(literal) > 1L) {
+        sizes <- lengths(newlevels[literal])
+        indices <- match(unlist(newlevels[literal], use.names = FALSE), lvls)
+        ends <- cumsum(sizes)
+        matches[literal] <- Map(function(n, end) {
+          if (n) indices[seq.int(end - n + 1L, end)] else integer()
+        }, sizes, ends)
+      }
+    }
+    positions <- lapply(seq_along(newlevels), function(at) {
+      if (!is.null(matches[[at]])) return(matches[[at]])
+      i <- newlevels[[at]]
       if (is.numeric(i) || is.complex(i)) {
         return(.check_integer_index(i, "recode index", length(lvls)))
       }
