@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` samples a layer missing a bare facet column in the same way ggplot2 replicates that layer across panels.
+
 * `fmt_com()` skips comparisons with no matched pair IDs while retaining the valid comparisons and their adjusted probabilities in the same panel.
 
 * The pooled t-test adapter retries with scaled samples when the pooled sum of squares overflows.

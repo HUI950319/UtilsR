@@ -1505,3 +1505,16 @@ test_that("ambiguous fixed colour aliases are rejected regardless of borders", {
     expect_identical(ggplot2::layer_data(a), ggplot2::layer_data(b))
   }
 })
+
+test_that("Replicate sampled layers that lack a bare facet column", {
+  facet <- rep("external", 4L)
+  d <- data.frame(x = 1:4, y = 1:4, facet = rep(c("A", "B"), each = 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(facet))
+  supplied <- d[c("x", "y")]
+  plot <- fmt_point(p, data = supplied, sample_n = 1L, seed = 7L)
+  reference <- p + ggplot2::geom_point(data = supplied[2L, , drop = FALSE])
+  sampled_data <- ggplot2::layer_data(plot, 2L)
+  expect_identical(sampled_data$PANEL, ggplot2::layer_data(reference, 2L)$PANEL)
+  expect_length(unique(sampled_data$x), 1L)
+})

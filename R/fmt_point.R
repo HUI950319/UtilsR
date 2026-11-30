@@ -452,7 +452,7 @@ fmt_point <- function(plot,
     } else value <- expr
     is.atomic(value) && length(value) > 1L && length(value) == nrow(data)
   }
-  for (aesthetic in c(mapping, facets)) {
+  for (aesthetic in mapping) {
     expr <- .fmt_point_stage_args(aesthetic)$start
     if (is.null(expr) || is_late(expr)) next
     if (external_vector(expr, rlang::get_env(aesthetic, default = baseenv())))
@@ -503,12 +503,13 @@ fmt_point <- function(plot,
   for (facet in facets) {
     # Absent facet variables replicate the layer; ggplot2 diagnoses invalid facets.
     expr <- rlang::get_expr(facet)
-    column <- if (is.symbol(expr)) as.character(expr)
-    values <- if (identical(class(data), "data.frame") && length(column) &&
-                  !column %in% c(".data", ".env") && column %in% names(data)) {
-      data[[column]]
-    } else tryCatch(rlang::eval_tidy(facet, data = data), error = function(e) NULL)
+    values <- if (is.symbol(expr)) data[[as.character(expr)]] else
+      tryCatch(rlang::eval_tidy(facet, data = data), error = function(e) NULL)
     if (is.null(values)) next
+    if (!is.symbol(expr) && !is_late(expr) &&
+        external_vector(expr, rlang::get_env(facet, default = baseenv()))) {
+      cli::cli_abort("Sampling cannot align external row vectors; put them in {.arg data} and map its columns.")
+    }
     if (inherits(values, "integer64") && !requireNamespace("bit64", quietly = TRUE))
       cli::cli_abort("Interpreting integer64 sampling strata requires package {.pkg bit64}.")
     if (!length(values) %in% c(1L, nrow(data)))
