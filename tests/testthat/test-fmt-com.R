@@ -1121,3 +1121,17 @@ test_that("Report matrix-valued paired identifiers before matching rows", {
   expect_error(fmt_com(p, method = "t_test", method.args = list(paired = TRUE, id = "id")),
                "id must identify a one-dimensional column")
 })
+
+test_that("Retain valid comparisons beside an essentially constant paired contrast", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 4L),
+                  y = c(2, 5, 7, 18, 1, 3, 5, 9, 3, 5, 7, 11), id = rep(1:4, 3L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  draw <- function(pairs) ggplot2::layer_data(fmt_com(p, com_method = pairs, method = "t_test",
+    method.args = list(paired = TRUE, id = "id"), label = "p"), 2L)
+  expected <- draw(list(c("A", "B")))
+  observed <- draw(list(c("A", "B"), c("B", "C")))
+  expect_equal(observed$p, expected$p)
+  expect_equal(observed$p.adj, expected$p.adj)
+})

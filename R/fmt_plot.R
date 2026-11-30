@@ -5075,7 +5075,13 @@ fmt_com <- function(plot,
                 }
                 part[[variable]] <- if (directional) factor(as.character(part[[variable]]), levels = as.character(pair)) else
                   droplevels(part[[variable]])
-                call_method(part, pair_args)
+                if (paired && identical(method_name, "t_test")) {
+                  tryCatch(call_method(part, pair_args), error = function(e) {
+                    if (identical(conditionMessage(e),
+                                  gettext("data are essentially constant", domain = "R-stats"))) return(NULL)
+                    stop(e)
+                  })
+                } else call_method(part, pair_args)
               })
               parts <- Filter(Negate(is.null), parts)
               if (!length(parts)) return(empty())
