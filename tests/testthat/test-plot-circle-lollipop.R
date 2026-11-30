@@ -1894,3 +1894,16 @@ test_that("Reuse the complete reference score vector of one circular sector", {
   f(d, value_scale = "group", top_n = 3L, show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)
   expect_equal(sort(seen), (47:49) / 49)
 })
+
+test_that("Use one direct sector code for a large constant simple group", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(group = rep("one", 1800L), name = paste0("g", 1:1800), value = 1:1800)
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(group_input))) stop("hashed a uniform circle sector")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_no_error(PlotCircleLollipop(d, top_n = 1L, show_labels = FALSE, show_yaxis = FALSE,
+                                   show_links = FALSE))
+})

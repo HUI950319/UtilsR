@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Circular lollipop plots assign one sector code directly when every ordinary group value is equal.
+
 * Dumbbell plots retain a large descending endpoint order directly, including ties and capped row selections.
 
 * Rank plots retain alphanumeric feature names without running the prefix and suffix cleanup passes.

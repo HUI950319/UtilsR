@@ -259,11 +259,19 @@ PlotCircleLollipop <- function(
   duration_groups <- inherits(group_input, "Duration")
   if (!is.object(group_input) && is.null(dim(group_input)) &&
       (is.character(group_input) || is.numeric(group_input) || is.logical(group_input))) {
-    ids <- vctrs::vec_group_id(group_input)
-    group_ids <- as.integer(ids)
-    n_groups <- attr(ids, "n")
-    group_values <- if (n_groups == length(group_input)) group_input else
-      if (n_groups == 1L) group_input[1L] else group_input[!duplicated(group_ids, nmax = n_groups)]
+    one_group <- length(group_input) >= 1024L &&
+      isTRUE(group_input[[1L]] == group_input[[length(group_input)]]) &&
+      isTRUE(all(group_input == group_input[[1L]]))
+    if (one_group) {
+      group_ids <- rep.int(1L, length(group_input))
+      group_values <- group_input[1L]
+    } else {
+      ids <- vctrs::vec_group_id(group_input)
+      group_ids <- as.integer(ids)
+      n_groups <- attr(ids, "n")
+      group_values <- if (n_groups == length(group_input)) group_input else
+        if (n_groups == 1L) group_input[1L] else group_input[!duplicated(group_ids, nmax = n_groups)]
+    }
     group_keys <- group_values
   } else {
     group_values <- vctrs::vec_unique(group_input)
