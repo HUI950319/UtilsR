@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` reads the central values directly for an already ordered finite difference vector.
+
 * Compound grid dimensions stop checking remaining operands when a nonfinite coordinate is found.
 
 * Confidence-interval parsing skips the suffix replacement pass on strings that already end cleanly.

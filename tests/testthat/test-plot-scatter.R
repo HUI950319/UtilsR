@@ -2401,3 +2401,15 @@ test_that("Count the single occupied histogram bin for constant scatter differen
   withr::local_pdf(NULL)
   expect_no_error(PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none"))
 })
+
+test_that("Locate the median of sorted paired scatter differences", {
+  n <- 1024L
+  d <- data.frame(x = seq_len(n), y = 2 * seq_len(n), group = rep(c("a", "b"), length.out = n))
+  original <- stats::median
+  local_mocked_bindings(median = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values))) stop("selected a median by sorting ordered differences")
+    original(x, ...)
+  }, .package = "stats")
+  withr::local_pdf(NULL)
+  expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
+})
