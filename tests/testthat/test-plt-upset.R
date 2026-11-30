@@ -1486,3 +1486,14 @@ test_that("Reuse the full set membership for a data-only UpSet request", {
   expect_identical(actual, reference)
   expect_identical(as.character(actual$intersect_group), rep("A/B/C", 30L))
 })
+
+test_that("Disjoint ordered UpSet sets avoid hashing members", {
+  count <- .upset_observed_intersections
+  environment(count) <- list2env(list("%in%" = function(x, table) {
+    stop("matched members of disjoint ranges")
+  }), parent = environment(count))
+  sets <- list(A = 1:4000, Empty = integer(), B = 4001:8000)
+  expect_identical(count(sets), 2L)
+  expect_identical(count(rev(sets)), 2L)
+  expect_identical(.upset_observed_intersections(list(1:4000, 4000:8000)), 3L)
+})

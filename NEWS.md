@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_upset()` counts two disjoint sets from their ordered member ranges without matching each row.
+
 * Factor regrouping generates names together for unnamed singleton and empty groups.
 
 * Rank-correlation plots use the existing constant-axis result directly for complete min-max and z-score scaling.

@@ -598,8 +598,13 @@ plt_upset <- function(data,
   if (nonempty <= 1L) return(nonempty)
   if (nonempty == 2L) {
     observed <- which(sizes > 0L)
-    n_common <- if (identical(sets[[observed[1L]]], sets[[observed[2L]]])) sizes[observed[1L]] else
-      sum(sets[[observed[1L]]] %in% sets[[observed[2L]]])
+    left <- sets[[observed[1L]]]
+    right <- sets[[observed[2L]]]
+    # Membership sets are ascending row indices.
+    if (left[[length(left)]] < right[[1L]] || right[[length(right)]] < left[[1L]]) {
+      return(nonempty)
+    }
+    n_common <- if (identical(left, right)) length(left) else sum(left %in% right)
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1))
