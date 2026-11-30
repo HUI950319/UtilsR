@@ -1222,3 +1222,14 @@ test_that("one-axis stacked bars divide by a single total without grouping rows"
   expect_equal(out$data$prop, c(.75, .25))
   expect_identical(out$data$y, factor(c("a", "b")))
 })
+
+test_that("Check heatmap duplicate cells directly for one complete factor axis", {
+  d <- data.frame(x = factor("A"), y = factor(rep(c("low", "hi"), each = 3L)), group = factor("fill"))
+  fn <- plt_dist
+  environment(fn) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(as.integer(x_cells)))) stop("packed an already indexed heatmap axis")
+    base::`+`(e1, e2)
+  }), parent = environment(fn))
+  draw <- function(f) suppressMessages(f(d, c("x", "y", "group")))$data
+  expect_identical(draw(fn), draw(plt_dist))
+})

@@ -701,7 +701,9 @@ plt_dist <- function(data,
     as.double(nlevels(x_cells)) * nlevels(y_cells) <= .Machine$integer.max &&
     !anyNA(x_cells) && !anyNA(y_cells) && !anyNA(levels(x_cells)) && !anyNA(levels(y_cells))
   duplicates <- if (compressed) {
-    codes <- as.integer(x_cells) + (as.integer(y_cells) - 1L) * nlevels(x_cells)
+    codes <- if (nlevels(x_cells) == 1L) as.integer(y_cells) else
+      if (nlevels(y_cells) == 1L) as.integer(x_cells) else
+        as.integer(x_cells) + (as.integer(y_cells) - 1L) * nlevels(x_cells)
     anyDuplicated(codes) > 0L
   } else vctrs::vec_duplicate_any(plotdata[dis_vars[1:2]])
   if (duplicates) {
