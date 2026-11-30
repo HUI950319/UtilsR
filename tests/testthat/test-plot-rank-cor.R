@@ -1658,3 +1658,21 @@ test_that("two-observation rank groups avoid per-group rank calls", {
   expect_equal(p$data$M1, expected[[1L]])
   expect_equal(p$data$M2, expected[[2L]])
 })
+
+test_that("Use existing rows for a rank correlation without groups", {
+  d <- data.frame(item = rep(letters[1:7], 2L), method = rep(c("M1", "M2"), each = 7L),
+                  score = c(1:7, 8, 5, 7, 4, 2, 3, 1))
+  run <- function() {
+    invisible(capture.output(p <- PlotRankCor(d, "item", "score", method.by = "method",
+      show.label = FALSE, use_rank = FALSE, scale_x = "minmax")))
+    p$data
+  }
+  expected <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(rank_wide[group.by_internal])))
+      stop("partitioned the default rank correlation group")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})

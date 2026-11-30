@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` uses the paired rank rows directly when they all belong to its default group.
+
 * Jaccard comparisons skip membership matching when either large numeric feature set lies entirely before the other.
 
 * Jaccard plots requesting one explicit group select its observed row indices directly.
