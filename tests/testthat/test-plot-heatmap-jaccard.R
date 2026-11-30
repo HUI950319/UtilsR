@@ -1320,3 +1320,17 @@ test_that("Reuse one membership for identical Jaccard groups", {
   expected <- matrix(1, 24, 24, dimnames = list(labels, labels))
   expect_identical(fn(d, return_type = "data"), expected)
 })
+
+test_that("Match one explicit Jaccard group without splitting rows", {
+  d <- data.frame(cell_type = c("A", "B", "B", "C", NA), gene = c(1, 2, NA, 3, 4))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(split = function(x, ...) {
+    if (identical(substitute(x), quote(rows))) stop("split the single requested Jaccard group")
+    base::split(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, group_levels = "B", return_type = "data"),
+                   matrix(1, 1, 1, dimnames = list("B", "B")))
+  d$gene[2L] <- NA_real_
+  expect_identical(f(d, group_levels = "B", return_type = "data"),
+                   matrix(0, 1, 1, dimnames = list("B", "B")))
+})

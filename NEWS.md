@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard plots requesting one explicit group select its observed row indices directly.
+
 * Jaccard matrices recognize groups with identical feature sets before constructing pairwise membership indices.
 
 * Factor summaries use the observation count directly for complete one-level factors, and keep explicit missing levels separate from missing codes.

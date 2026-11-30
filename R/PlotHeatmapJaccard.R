@@ -250,7 +250,9 @@ PlotHeatmapJaccard <- function(
     } else {
       match(keys, labels)
     }
-    split(rows, structure(ids, levels = as.character(seq_len(n_ct)), class = "factor"))
+    if (n_ct == 1L) {
+      list(if (anyNA(ids)) rows[which(ids == 1L)] else rows)
+    } else split(rows, structure(ids, levels = as.character(seq_len(n_ct)), class = "factor"))
   } else NULL
   if (is.null(group_rows)) {
     ct_keys <- if (inherits(ct_names, time_classes)) {
