@@ -1274,3 +1274,10 @@ test_that("Keep complete factors when an explicit recode is identical", {
   expect_identical(f(x, recode), x)
   expect_identical(levels(.recode_factor(x[x != "b" & !is.na(x)], recode)), c("a", "c"))
 })
+
+test_that("Preserve single missing values through ordinary factor encoding", {
+  for (x in list(c(item = NA_real_), c(item = NA_integer_), c(item = NA_character_), c(item = NaN))) {
+    expect_identical(.as_factor(x), factor(x))
+    expect_identical(fct_cat(x), factor(x))
+  }
+})

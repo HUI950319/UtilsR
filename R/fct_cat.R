@@ -410,6 +410,7 @@ fct_cat <- function(x, ...,
 .as_factor <- function(x) {
   .register_integer64(x)
   if (is.factor(x)) return(x)
+  if (!is.object(x) && length(x) == 1L && anyNA(x)) return(factor(x))
   if (inherits(x, "Period")) {
     labels <- as.character(.butterfly_category_labels(x))
     names(labels) <- names(x)

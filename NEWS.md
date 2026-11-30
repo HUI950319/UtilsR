@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The shared factor converter preserves base factor missingness for singleton numeric and character inputs.
+
 * Point sampling restores an existing RNG binding even when its saved value is NULL.
 
 * Categorical background strips reuse their single observed grouping code without sorting or hashing repeated rows.
