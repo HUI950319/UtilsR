@@ -311,6 +311,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
     }
     if (is.character(v) && !is.object(v) && !anyNA(v)) {
+      if (isFALSE(is.unsorted(v, strictly = TRUE)))
+        return(list(codes = seq_along(v), labels = as.character(v)))
       ids <- vctrs::vec_group_id(v)
       n_keys <- attr(ids, "n")
       values <- if (n_keys == length(v)) v else if (n_keys == 1L) v[1L] else

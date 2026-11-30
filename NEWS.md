@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` uses sorted unique character columns directly as level dictionaries, avoiding a row hash for those columns.
+
 * `fmt_point()` uses `from_theme()` mappings for the interior colour and shape of white-bordered points.
 
 * Expression-based facets in `fmt_point()` respect missing plot and layer columns when deciding how to sample supplied data.

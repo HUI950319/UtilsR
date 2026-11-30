@@ -879,3 +879,17 @@ test_that("fully excluded plain rows skip further missing-value masks", {
   }), parent = environment(f))
   expect_identical(f(a, b, extra), factor(rep(NA_character_, 4L)))
 })
+
+test_that("Encode sorted character dictionaries directly", {
+  values <- setNames(sprintf("value%05d", 1:2000), rev(seq_len(2000L)))
+  expected <- fct_to_combine(values, rep("group", length(values)))
+  group_id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == length(values) && identical(x, values))
+      stop("hashed the sorted unique character dictionary")
+    group_id(x, ...)
+  }, .package = "vctrs")
+  result <- fct_to_combine(values, rep("group", length(values)))
+  expect_identical(result, expected)
+  expect_identical(as.character(result), paste(unname(values), "group", sep = " & "))
+})
