@@ -1442,7 +1442,11 @@ plt_con <- function(data,
     } else split(values, if (missing) addNA(groups) else groups, drop = TRUE)
   } else if (!is.object(groups) && typeof(groups) %in% c("character", "logical", "integer", "double")) {
     ids <- vctrs::vec_group_id(groups)
-    if (attr(ids, "n") == 1L) list(values) else split(values, as.integer(ids))
+    n_keys <- attr(ids, "n")
+    if (n_keys == length(ids) && !is.object(values)) {
+      return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
+    }
+    if (n_keys == 1L) list(values) else split(values, as.integer(ids))
   } else {
     split(values, match(groups, unique(groups)))
   }

@@ -3039,3 +3039,13 @@ test_that("Split ordinary grouped comparison values directly", {
     ".con_test_cache"), function(x) x$p.value, numeric(1L))
   expect_identical(run(fn), run(.con_comparisons))
 })
+
+test_that("Keep only the range for entirely singleton continuous bar groups", {
+  x <- c(30, -50, NA, 4, Inf)
+  groups <- c(5L, 3L, 1L, 4L, 2L)
+  range <- .con_bar_range
+  environment(range) <- list2env(list(.con_mean_sd = function(...) {
+    stop("estimated spread for singleton groups")
+  }), parent = environment(range))
+  expect_identical(range(x, groups), c(-50, 30))
+})
