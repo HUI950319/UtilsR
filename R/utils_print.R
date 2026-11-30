@@ -773,7 +773,9 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         if (smallest < 0.5 * 10^-d) d <- min(6L, as.integer(ceiling(-log10(smallest))) + 1L)
       }
       # Sign-bit differences at zero can affect fixed-point output.
-      distinct <- if (.pal_use_unique(v) && !any(fin == 0)) unique(v) else v
+      constant <- length(v) > 1024L && isTRUE(finite) &&
+        bounds[1L] == bounds[2L] && bounds[1L] != 0
+      distinct <- if (constant) v[1L] else if (.pal_use_unique(v) && !any(fin == 0)) unique(v) else v
       txt <- if (length(distinct) < length(v) / 2) {
         formatted <- formatC(distinct, format = "f", digits = d)
         if (length(distinct) == 1L) rep.int(formatted, length(v)) else formatted[match(v, distinct)]

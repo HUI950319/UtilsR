@@ -2718,3 +2718,15 @@ test_that("Avoid rounding every console value when an endpoint is fractional", {
   e <- data.frame(value = c(1, 4.125, 9, NA, Inf))
   expect_identical(run(fn, e), run(pr_table, e))
 })
+
+test_that("Format complete constant console columns once", {
+  d <- data.frame(value = rep.int(20.125, 1200L))
+  fn <- pr_table
+  original <- .pal_use_unique
+  environment(fn) <- list2env(list(.pal_use_unique = function(x) {
+    if (is.double(x) && length(x) == 1200L) stop("probed an already constant console column")
+    original(x)
+  }), parent = environment(fn))
+  run <- function(f) capture.output(f(d, n = NULL, digits = 3L, width = 24L))
+  expect_identical(run(fn), run(pr_table))
+})
