@@ -2600,3 +2600,14 @@ test_that("Reuse a fixed group code for large single-strip backgrounds", {
   run <- function(f) f(d, "g", "bg", .25, axis_levels = levels(d$g))$data
   expect_identical(run(fn), run(.build_bg_layer))
 })
+
+test_that("Compare one character set selection without dictionary matching", {
+  x <- setNames(rep(c("red", "b\u00e9", NA_character_, ""), 400L), paste0("row", seq_len(1600L)))
+  f <- .cat_set_members
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(members))) stop("hashed a singleton text selection")
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  expect_identical(f(x, "b\u00e9"), .cat_set_members(x, "b\u00e9"))
+  expect_identical(f(x, ""), .cat_set_members(x, ""))
+})

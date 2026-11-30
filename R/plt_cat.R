@@ -1296,7 +1296,9 @@ plt_cat <- function(data,
   }
   plain <- !is.object(values)
   members <- if (plain && is.character(values) && is.null(dim(values))) values else as.character(values)
-  found <- members %in% selected
+  found <- if (plain && is.character(members) && length(selected) == 1L && !anyNA(selected)) {
+    members == selected
+  } else members %in% selected
   if (plain && !anyNA(values)) {
     names(found) <- names(values)
     return(found)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical set matching uses a direct comparison when a plain character column selects exactly one label.
+
 * `fmt_tag()` rejects labels consisting only of Unicode whitespace as well as ordinary blank labels.
 
 * Numeric palette interpolation reuses one grouping pass when input values repeat, preserving the exact interpolated colours.
