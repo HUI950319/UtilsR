@@ -4752,6 +4752,17 @@ fmt_com <- function(plot,
     }
     layout_controls <- list(y = label.y, step = step.increase, tip = tip.length, nudge = dots$bracket.nudge.y)
     vector_layout <- any(lengths(layout_controls) > 1L)
+    facets <- if (paired || vector_layout) c(p$facet$params$facets, p$facet$params$rows, p$facet$params$cols)
+    facet_values <- NULL
+    if (length(facets)) {
+      mask <- .facet_layer_mask(source_data, .facet_possible_columns(p, facets))
+      facet_values <- Filter(Negate(is.null), lapply(facets, function(facet) {
+        expr <- rlang::get_expr(facet)
+        if (is.symbol(expr)) return(source_data[[as.character(expr)]])
+        tryCatch(rlang::eval_tidy(facet, data = mask),
+                 utilsr_missing_facet_column = function(e) NULL)
+      }))
+    }
     layout_keys <- character()
     pair_key <- function(a, b, context = "") {
       values <- c(context, sort(c(a, b)))
@@ -4804,8 +4815,6 @@ fmt_com <- function(plot,
           }
         }
       } else {
-        facet_values <- lapply(c(p$facet$params$facets, p$facet$params$rows, p$facet$params$cols),
-                               rlang::eval_tidy, data = source_data)
         panels <- if (length(facet_values)) do.call(interaction,
           c(lapply(facet_values, function(value) factor(vctrs::vec_group_id(rep(value, length.out = n)), exclude = NULL)), list(drop = TRUE)))
         context_id <- match(context, contexts)
@@ -4834,8 +4843,7 @@ fmt_com <- function(plot,
       if (ref_all) cli::cli_abort("Paired tests cannot use a pooled ref.group; select two groups.")
       comparison_values <- rep(if (compare_group) mapped_values$group else mapped_values$x,
                                length.out = nrow(source_data))
-      facets <- c(p$facet$params$facets, p$facet$params$rows, p$facet$params$cols)
-      strata <- lapply(facets, rlang::eval_tidy, data = source_data)
+      strata <- facet_values
       if (grouped) strata <- c(strata, list(if (compare_group) mapped_values$x else mapped_values$group))
       strata_key <- if (length(strata)) do.call(interaction,
         c(lapply(strata, function(value) {

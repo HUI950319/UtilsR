@@ -234,12 +234,7 @@ fmt_point <- function(plot,
       fixed <- params[intersect(names(params), ggplot2::GeomPoint$aesthetics())]
       facet_params <- p$facet$params
       facets <- c(facet_params[["facets"]], facet_params[["rows"]], facet_params[["cols"]])
-      facet_columns <- if (any(vapply(facets, function(x) !is.symbol(rlang::get_expr(x)), logical(1)))) {
-        layer_names <- lapply(p$layers, function(layer) {
-          if (is.data.frame(layer$data)) names(layer$data)
-        })
-        unique(c(names(p$data), unlist(layer_names, use.names = FALSE)))
-      }
+      facet_columns <- .facet_possible_columns(p, facets)
       if (is.function(data) || rlang::is_formula(data)) {
         sampled_data <- function(d) .fmt_point_sample(data_fun(d), mapping, sample_n, seed,
                                                      fixed, facets, facet_columns)
@@ -531,15 +526,7 @@ fmt_point <- function(plot,
       data[[as.character(expr)]]
     } else {
       if (is.null(facet_mask)) {
-        absent <- setdiff(facet_columns, names(data))
-        facet_mask <- if (!length(absent)) data else {
-          bindings <- rlang::new_environment(as.list(data))
-          undefined <- function() stop("Facet column unavailable in this layer.", call. = FALSE)
-          rlang::env_bind_active(bindings, !!!rlang::rep_named(absent, list(undefined)))
-          mask <- rlang::new_data_mask(bindings)
-          mask$.data <- rlang::as_data_pronoun(mask)
-          mask
-        }
+        facet_mask <- .facet_layer_mask(data, facet_columns)
       }
       tryCatch(rlang::eval_tidy(facet, data = facet_mask), error = function(e) NULL)
     }

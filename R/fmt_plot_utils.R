@@ -286,6 +286,29 @@
   if (defer) NULL else paste0("scale_", axis, "_continuous")
 }
 
+# ggplot2 lets a layer omit a facet column and repeat across trained panels.
+.facet_possible_columns <- function(plot, facets) {
+  if (any(vapply(facets, function(x) !is.symbol(rlang::get_expr(x)), logical(1)))) {
+    layer_names <- lapply(plot$layers, function(layer) {
+      if (is.data.frame(layer$data)) names(layer$data)
+    })
+    unique(c(names(plot$data), unlist(layer_names, use.names = FALSE)))
+  }
+}
+
+.facet_layer_mask <- function(data, possible_columns) {
+  absent <- setdiff(possible_columns, names(data))
+  if (!length(absent)) return(data)
+  bindings <- rlang::new_environment(as.list(data))
+  undefined <- function() {
+    rlang::abort("Facet column unavailable in this layer.", class = "utilsr_missing_facet_column")
+  }
+  rlang::env_bind_active(bindings, !!!rlang::rep_named(absent, list(undefined)))
+  mask <- rlang::new_data_mask(bindings)
+  mask$.data <- rlang::as_data_pronoun(mask)
+  mask
+}
+
 # Names referenced by standard wrap and grid facet expressions.
 .plot_facet_columns <- function(plot) {
   params <- plot$facet$params

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` can repeat statistical layers across panels with paired comparisons or bracket position vectors when their supplied data omit facet columns.
+
 * UpSet plots with two nonempty sets count intersection patterns directly from their memberships, including sparse row addresses.
 
 * `fct_to_combine()` uses sorted unique character columns directly as level dictionaries, avoiding a row hash for those columns.

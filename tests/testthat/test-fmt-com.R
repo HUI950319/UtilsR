@@ -1043,3 +1043,20 @@ test_that("Retain valid brackets when another pair has no common IDs", {
   expect_equal(observed$p, reference$p)
   expect_equal(observed$p.adj, reference$p.adj)
 })
+
+test_that("Repeat comparison data without facet columns across panels", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 4),
+    y = c(2, 5, 7, 18, 1, 3, 5, 9, 4, 5, 22, 27), id = rep(1:4, 3))
+  p <- ggplot2::ggplot(rbind(transform(d, f = "one"), transform(d, f = "two")),
+      ggplot2::aes(g, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(ggplot2::vars(f))
+  pairs <- list(c("A", "B"), c("B", "C"))
+  paired <- ggplot2::layer_data(fmt_com(p, data = d, com_method = pairs, method = "t_test",
+    method.args = list(paired = TRUE, id = "id"), label = "p"), 2L)
+  positioned <- ggplot2::layer_data(fmt_com(p, data = d, com_method = pairs, method = "t_test",
+    label.y = c(20, 25), label = "p"), 2L)
+  expect_identical(as.integer(unique(paired$PANEL)), 1:2)
+  expect_identical(as.integer(unique(positioned$PANEL)), 1:2)
+  expect_length(unique(paired$p), 2L)
+})
