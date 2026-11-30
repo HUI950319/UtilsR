@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor regrouping generates names together for unnamed singleton and empty groups.
+
 * Rank-correlation plots use the existing constant-axis result directly for complete min-max and z-score scaling.
 
 * Sparse categorical frequency tables reuse ordered native codes when only one axis varies.

@@ -43,3 +43,14 @@ test_that("Check large lists of plain double indices in one pass", {
   indices[[91L]] <- 91.5
   expect_error(regroup(x, indices), "finite integer")
 })
+
+test_that("Name regrouping lists with singleton and empty items together", {
+  x <- factor(c("b", "a", "c", NA), levels = c("a", "b", "c"))
+  groups <- list(2L, integer(), 1L)
+  f <- fct_to_group
+  environment(f) <- list2env(list(paste = function(...) {
+    stop("formatted singleton and empty recode labels separately")
+  }), parent = environment(f))
+  expect_identical(f(x, groups, name_prefix = "G"), fct_to_group(x, groups, name_prefix = "G"))
+  expect_identical(as.character(f(x, groups, name_prefix = "G")), c("G2", "G1", "c", NA))
+})
