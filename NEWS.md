@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` keeps NA and NaN out of the cumulative percentages when a numeric column has just one row.
+
 * Sparse factor tallies distinguish a single missing code from a single observation of a defined level.
 
 * `lv()` keeps searching its documented default dataset names when an earlier global binding cannot be evaluated.

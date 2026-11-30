@@ -2180,3 +2180,20 @@ test_that("Use the next default dataset when a global candidate fails", {
   environment(f) <- list2env(list(globalenv = function() env), parent = environment(f))
   expect_identical(f(), env[["data_all"]])
 })
+
+test_that("Keep a single numeric NA or NaN out of the observed frequencies", {
+  tables <- list()
+  local_mocked_bindings(pr_table = function(data, ...) {
+    if ("cum" %in% names(data)) tables[[length(tables) + 1L]] <<- data
+    invisible(NULL)
+  })
+  for (x in c(NA_real_, NaN)) {
+    invisible(capture.output(suppressMessages(lv(data.frame(value = x)))))
+  }
+  expect_length(tables, 2L)
+  for (d in tables) {
+    expect_identical(d$cum, "")
+    expect_identical(d$pct, "100.0%")
+    expect_true(is.na(d$value))
+  }
+})
