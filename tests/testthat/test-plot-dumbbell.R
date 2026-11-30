@@ -1295,3 +1295,16 @@ test_that("Keep preordered ascending dumbbell rows with a row cap", {
   actual <- fn(d, sort_by = "end", sort_descending = FALSE, top_n = 3L)
   expect_identical(as.character(actual$data$category), letters[4:6])
 })
+
+test_that("Reuse an already descending ordinary endpoint order", {
+  d <- data.frame(category = sprintf("item%04d", 1:2000),
+    start = seq_len(2000L), end = rep(seq(1000, 1), each = 2L))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+    if (identical(substitute(list(...)), quote(list(sort_vals))))
+      stop("ordered an existing descending dumbbell endpoint")
+    base::order(..., decreasing = decreasing)
+  }), parent = environment(f))
+  actual <- f(d, sort_by = "end", sort_descending = TRUE, top_n = 7L)
+  expect_identical(as.character(actual$data$category), tail(d$category, 7L))
+})

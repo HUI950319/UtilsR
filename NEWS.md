@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell plots retain a large descending endpoint order directly, including ties and capped row selections.
+
 * Rank plots retain alphanumeric feature names without running the prefix and suffix cleanup passes.
 
 * Continuous plots compute both requested y-axis quantiles together for shared and individual ranges.

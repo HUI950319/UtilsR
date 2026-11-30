@@ -321,8 +321,13 @@ PlotDumbbell <- function(
       "start" = data[[x_col]],
       "delta" = data[[delta_var]]
     )
-    already_ordered <- !sort_descending && !is.object(sort_vals) && is.numeric(sort_vals) &&
-      isFALSE(is.unsorted(sort_vals))
+    ordinary_order <- !is.object(sort_vals) && is.numeric(sort_vals)
+    already_ordered <- !sort_descending && ordinary_order && isFALSE(is.unsorted(sort_vals))
+    if (sort_descending && ordinary_order && n >= 1024L &&
+        isTRUE(sort_vals[1L] > sort_vals[n])) {
+      probe <- sort_vals[seq.int(1L, n, length.out = 64L)]
+      already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
+    }
     if (!already_ordered && !is.null(cap) && n >= 8192L && cap <= n / 64 &&
         is.double(sort_vals) && !is.object(sort_vals)) {
       # Radix ordering is already fast for ordered or low-cardinality inputs.
