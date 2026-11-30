@@ -1157,3 +1157,14 @@ test_that("Keep existing stable descending rank orders", {
   expect_identical(actual$Label, names(x)[1:77])
   expect_identical(unname(actual$Score), unname(x[1:77]))
 })
+
+test_that("Keep ordinary alphanumeric ranked labels without normalization", {
+  x <- setNames(seq_len(201L), paste0("Gene", seq_len(201L)))
+  f <- PlotRank
+  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (length(x) == 200L && all(startsWith(x, "Gene"))) stop("ran cleanup for already clean labels")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  actual <- f(x, clean_names = TRUE, return_type = "data")
+  expect_identical(actual$Label, rev(names(x))[-201L])
+})

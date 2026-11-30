@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank plots retain alphanumeric feature names without running the prefix and suffix cleanup passes.
+
 * Continuous plots compute both requested y-axis quantiles together for shared and individual ranges.
 
 * P-value formatting assigns the strongest mark directly when all probabilities fall strictly below the first threshold.
