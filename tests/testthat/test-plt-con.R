@@ -3103,3 +3103,20 @@ test_that("Skip collecting shared continuous values when both limits are explici
   expect_identical(lapply(actual, function(p) p$coordinates$limits),
                    lapply(expected, function(p) p$coordinates$limits))
 })
+
+test_that("Compute the two requested continuous quantile limits together", {
+  d <- data.frame(g = rep(c("a", "b"), each = 20L), x = 1:40, y = 41:80)
+  run <- function(shared) {
+    p <- suppressMessages(plt_con(d, stat.by = c("x", "y"), group.by = "g", type = "box",
+      y.min = "q10", y.max = "q90", same.y.lims = shared, combine = FALSE))
+    lapply(p, function(plot) plot$coordinates$limits)
+  }
+  expected <- lapply(c(FALSE, TRUE), run)
+  quantile <- stats::quantile
+  local_mocked_bindings(quantile = function(x, probs, ...) {
+    if (length(probs) == 1L && length(x) >= 40L)
+      stop("computed only one of two requested continuous quantiles")
+    quantile(x, probs, ...)
+  }, .package = "stats")
+  expect_identical(lapply(c(FALSE, TRUE), run), expected)
+})

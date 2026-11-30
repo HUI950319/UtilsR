@@ -691,8 +691,14 @@ plt_con <- function(data,
       v <- finite_values[[i]]
       c(v, .con_dot_bins(v, dot_breaks[[stat.by[i]]]))
     })) else all_values
-    global_y_max <- .resolve_y_limit(y.max, if (is.null(y.max)) auto_values else all_values, side = "max")
-    global_y_min <- .resolve_y_limit(y.min, if (is.null(y.min)) auto_values else all_values, side = "min")
+    if (is.character(y.min) && is.character(y.max)) {
+      limit_quantiles <- .con_quantile_limits(all_values, c(y.min, y.max))
+      global_y_min <- limit_quantiles[1L]
+      global_y_max <- limit_quantiles[2L]
+    } else {
+      global_y_max <- .resolve_y_limit(y.max, if (is.null(y.max)) auto_values else all_values, side = "max")
+      global_y_min <- .resolve_y_limit(y.min, if (is.null(y.min)) auto_values else all_values, side = "min")
+    }
     if (is.null(y.min) || is.null(y.max)) {
       shared_values <- auto_values
       shared_groups <- NULL
@@ -810,11 +816,15 @@ plt_con <- function(data,
   if (is.null(val)) {
     if (side == "max") max(values, na.rm = TRUE) else min(values, na.rm = TRUE)
   } else if (is.character(val)) {
-    q <- as.numeric(sub("^q(\\d+)$", "\\1", val)) / 100
-    stats::quantile(values, q, na.rm = is.object(values) || anyNA(values))
+    .con_quantile_limits(values, val)
   } else {
     val
   }
+}
+
+.con_quantile_limits <- function(values, limits) {
+  probs <- as.numeric(sub("^q(\\d+)$", "\\1", limits)) / 100
+  stats::quantile(values, probs, na.rm = is.object(values) || anyNA(values))
 }
 
 .has_finite_plot_values <- function(values) {
@@ -1544,8 +1554,14 @@ plt_con <- function(data,
   if (type == "dot") dat[["bins"]] <- .con_dot_bins(values, dot_breaks[[feature]])
   auto_values <- if (type == "bar") .con_bar_range(values, dat[["group.by"]]) else
     if (type == "dot") c(values, dat[["bins"]]) else values
-  y_max_use <- .resolve_y_limit(y.max, if (is.null(y.max)) auto_values else values, "max")
-  y_min_use <- .resolve_y_limit(y.min, if (is.null(y.min)) auto_values else values, "min")
+  if (is.character(y.min) && is.character(y.max)) {
+    limit_quantiles <- .con_quantile_limits(values, c(y.min, y.max))
+    y_min_use <- limit_quantiles[1L]
+    y_max_use <- limit_quantiles[2L]
+  } else {
+    y_max_use <- .resolve_y_limit(y.max, if (is.null(y.max)) auto_values else values, "max")
+    y_min_use <- .resolve_y_limit(y.min, if (is.null(y.min)) auto_values else values, "min")
+  }
 
   # --- Base ggplot ------------------------------------------------------------
   p <- .con_base_plot(dat)
