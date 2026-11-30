@@ -3003,3 +3003,15 @@ test_that("continuous dot bins use contiguous nonempty feature blocks", {
   expect_identical(out$data, ref$data)
   expect_identical(out$layers[[1L]]$data, ref$layers[[1L]]$data)
 })
+
+test_that("Rescale small paired differences hidden by large equal values", {
+  test <- getFromNamespace(".con_pairwise_test", "UtilsR")("t.test")
+  x <- c(1, 1e-200, 2e-200, 4e-200, NA)
+  y <- c(1, 0, 0, 0, 1)
+  observed <- test(x, y, paired = TRUE, alternative = "greater", mu = 5e-201)
+  reference <- stats::t.test(c(0, 1, 2, 4), mu = 0.5, alternative = "greater")
+  expect_equal(observed$p.value, reference$p.value)
+  expect_equal(unname(observed$estimate / 1e-200), unname(reference$estimate))
+  expect_equal(observed$stderr / 1e-200, reference$stderr)
+  expect_error(test(x, y, paired = TRUE, mu = numeric()), "mu")
+})

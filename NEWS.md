@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The paired t-test adapter rescales its observed differences when their variance underflows, including pairs whose original measurements hide the small differences.
+
 * `stat_ci_parse()` keeps the effective standard error when a confidence level brings the relevelled width into the subnormal range.
 
 * `fct_to_group()` validates large lists of ordinary scalar numeric indices in one pass, including mixed integer and double inputs.

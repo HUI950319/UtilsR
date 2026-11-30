@@ -974,7 +974,33 @@ plt_con <- function(data,
         y <- y / unit
         if (!is.null(args$mu)) args$mu <- args$mu / unit
       }
-      result <- do.call(stats::t.test, c(list(x = x, y = y), args))
+      test_args <- c(list(x = x, y = y), args)
+      plain_pairs <- paired && !is.object(x) && !is.object(y) &&
+        is.numeric(x) && is.numeric(y) && !is.complex(x) && !is.complex(y) &&
+        length(x) == length(y) && length(x) > 1L
+      result <- if (plain_pairs) tryCatch(do.call(stats::t.test, test_args), error = identity) else
+        do.call(stats::t.test, test_args)
+      if (plain_pairs && (inherits(result, "error") || isTRUE(result$stderr == 0))) {
+        difference <- if (is.null(complete)) as.double(x) - y else
+          as.double(x[complete]) - y[complete]
+        if (length(difference) > 1L && !anyNA(difference)) {
+          difference_unit <- max(abs(min(difference)), abs(max(difference)))
+          null <- args$mu %||% 0
+          if (is.finite(difference_unit) && difference_unit > 0 &&
+              difference_unit < sqrt(.Machine$double.xmin) && is.numeric(null) &&
+              length(null) == 1L && is.finite(null / difference_unit)) {
+            test_args$x <- difference / difference_unit
+            test_args$y <- numeric(length(difference))
+            test_args$mu <- null / difference_unit
+            scaled <- do.call(stats::t.test, test_args)
+            for (name in c("estimate", "null.value", "stderr"))
+              scaled[[name]] <- scaled[[name]] * difference_unit
+            scaled$conf.int[] <- scaled$conf.int * difference_unit
+            return(scaled)
+          }
+        }
+      }
+      if (inherits(result, "error")) stop(result)
       df <- result$parameter
       if (!paired && !isTRUE(args$var.equal) && unit > 0 &&
           is.numeric(df) && length(df) == 1L && !is.finite(df) &&
