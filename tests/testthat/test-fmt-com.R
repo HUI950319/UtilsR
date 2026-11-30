@@ -1080,3 +1080,18 @@ test_that("Keep bracket t tests finite at extreme measurement scales", {
     expect_equal(observed$conf.high / unit, reference$conf.high)
   }
 })
+
+test_that("Keep other paired brackets when a t test has only one pair", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 4L),
+                  y = c(2, 5, 7, 18, 1, 3, 5, 9, 4, 5, 22, 27),
+                  id = c(1:4, 1:4, 4L, 7:9))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  draw <- function(pairs) ggplot2::layer_data(fmt_com(p, com_method = pairs, method = "t_test",
+    method.args = list(paired = TRUE, id = "id"), label = "p"), 2L)
+  reference <- draw(list(c("A", "B")))
+  observed <- draw(list(c("A", "B"), c("B", "C")))
+  expect_equal(observed$p, reference$p)
+  expect_equal(observed$p.adj, reference$p.adj)
+})

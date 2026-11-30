@@ -5061,7 +5061,8 @@ fmt_com <- function(plot,
                 if (paired) {
                   ids <- lapply(as.character(pair), function(group) part$.fmt_com_id[as.character(part[[variable]]) == group])
                   common <- intersect(ids[[1L]], ids[[2L]])
-                  if (!length(common)) return(NULL)
+                  minimum_pairs <- if (identical(method_name, "t_test")) 2L else 1L
+                  if (length(common) < minimum_pairs) return(NULL)
                   part <- part[part$.fmt_com_id %in% common, , drop = FALSE]
                   part <- part[order(part[[variable]], part$.fmt_com_id), , drop = FALSE]
                 }

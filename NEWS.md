@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` retains valid paired brackets when another t-test comparison has only one matched observation.
+
 * `fmt_com()` evaluates t-test brackets on a stable measurement scale at extreme magnitudes and restores the units of detailed estimates.
 
 * Count-scale alluvial gaps reuse the total of each facet when each facet has only one observed category.
