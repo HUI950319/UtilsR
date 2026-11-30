@@ -1168,3 +1168,17 @@ test_that("KNN retains classed donor values from an incomplete data.table", {
   expect_identical(result$date[2], d$date[1])
   expect_identical(d, before)
 })
+
+test_that("Keep weighted KNN means when small weights underflow products", {
+  skip_if_not_installed("VIM")
+  local_mocked_bindings(kNN = function(data, variable, k, numFun, ...) {
+    x <- c(0, 1e-307)
+    weights <- c(1e-17, 2e-17)
+    value <- numFun(x, weights = weights)
+    expect_equal(value / 1e-307, 2 / 3, tolerance = 1e-14)
+    data[[variable]][1L] <- value
+    data
+  }, .package = "VIM")
+  d <- data.frame(value = c(NA_real_, 0, 1e-307), predictor = c(1, 2, 3))
+  expect_equal(impute_na_knn(d, k = 2L, verbose = FALSE)$value[1L] / 1e-307, 2 / 3)
+})
