@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical set membership compares one selected factor code directly instead of mapping all rows through a sparse dictionary.
+
 * Continuous bar limits use observed extrema directly when every ordinary group has one row.
 
 * Continuous pairwise comparisons partition ordinary samples directly, avoiding a row-index vector and one slice per group.

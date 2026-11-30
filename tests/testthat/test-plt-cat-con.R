@@ -2536,3 +2536,17 @@ test_that("plain character category levels preserve encounter order without reco
   expect_identical(out$data, expected$data)
   expect_identical(levels(out$data$stat_var)[1:3], c("z", "", "a"))
 })
+
+test_that("Compare native sparse factor codes for singleton set selections", {
+  x <- factor(rep(c("red", NA, "blue", "yellow"), 80L),
+              levels = c("red", "blue", "yellow", paste0("k", 1:1000)))
+  names(x) <- paste0("row", seq_along(x))
+  fn <- .cat_set_members
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed)))
+      stop("mapped every sparse factor code through its dictionary")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, "blue"), setNames(as.character(x) %in% "blue", names(x)))
+  expect_identical(fn(x, c("blue", "yellow")), .cat_set_members(x, c("blue", "yellow")))
+})

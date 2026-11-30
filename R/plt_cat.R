@@ -1280,9 +1280,10 @@ plt_cat <- function(data,
       observed <- unique(codes)
       if (anyNA(observed)) observed <- observed[!is.na(observed)]
       member <- levels(values)[observed] %in% selected
-      if (!any(member)) rep.int(FALSE, length(codes)) else
-        if (length(observed) == 1L && !anyNA(codes)) rep.int(member, length(codes)) else
-          member[match(codes, observed)]
+      selected_codes <- observed[member]
+      if (!length(selected_codes)) rep.int(FALSE, length(codes)) else
+        if (length(selected_codes) == 1L) codes == selected_codes else
+          codes %in% selected_codes
     } else {
       member <- levels(values) %in% selected
       if (any(member)) member[codes] else rep.int(FALSE, length(codes))
