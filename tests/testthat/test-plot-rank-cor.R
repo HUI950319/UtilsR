@@ -1694,3 +1694,21 @@ test_that("Derive ranks directly from ascending finite rank-correlation values",
   expect_identical(run(f), run(PlotRankCor))
   expect_equal(run(f)$A, 5:1)
 })
+
+test_that("Use zero directly when a complete rank correlation axis is constant", {
+  d <- data.frame(item = rep(letters[1:6], 2L), method = rep(c("A", "B"), each = 6L),
+                  value = c(rep.int(5, 6L), 1:6))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 6L && all(x == 0))
+      stop("computed a mean for a constant correlation axis")
+    base::mean(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, scale) {
+    invisible(capture.output(p <- fn(d, "item", "value", method.by = "method", use_rank = FALSE,
+      scale_x = scale, show.label = FALSE)))
+    p$data
+  }
+  expect_identical(run(f, "zscore"), run(PlotRankCor, "zscore"))
+  expect_identical(run(f, "minmax")$A, rep.int(0, 6L))
+})

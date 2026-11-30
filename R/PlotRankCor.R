@@ -530,7 +530,11 @@ PlotRankCor <- function(
       complete <- all(finite)
       if (!complete) x[!finite] <- NA_real_
     }
-    if (method %in% c("minmax", "zscore")) x <- .center_scale_vec(x, complete, bounds)
+    if (method %in% c("minmax", "zscore")) {
+      if (complete && length(bounds) && bounds[1L] == bounds[2L] &&
+          (method == "minmax" || length(x) > 1L)) return(rep.int(0, length(x)))
+      x <- .center_scale_vec(x, complete, bounds)
+    }
     switch(method,
       "none"   = x,
       "minmax" = {

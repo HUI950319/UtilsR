@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank-correlation plots use the existing constant-axis result directly for complete min-max and z-score scaling.
+
 * Sparse categorical frequency tables reuse ordered native codes when only one axis varies.
 
 * Data-only UpSet output assigns the shared intersection directly when every row belongs to every requested set.
