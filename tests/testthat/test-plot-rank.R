@@ -1147,3 +1147,13 @@ test_that("rank parses default datetime and duration groups without scanning row
     expect_identical(got$Label, c("c", "a", "e", "b"))
   }
 })
+
+test_that("Keep existing stable descending rank orders", {
+  x <- setNames(rep(seq(6000, 1), each = 2L), sprintf("v%05d", 1:12000))
+  plot <- PlotRank
+  environment(plot) <- list2env(list(sort = function(...) stop("sorted descending scores"),
+    order = function(...) stop("ordered descending scores")), parent = environment(plot))
+  actual <- plot(x, max_show = 77L, clean_names = FALSE, return_type = "data")
+  expect_identical(actual$Label, names(x)[1:77])
+  expect_identical(unname(actual$Score), unname(x[1:77]))
+})

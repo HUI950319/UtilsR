@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` reuses the displayed prefix of already descending ordinary score vectors, preserving ties in input order.
+
 * `stat_ci_parse()` retains finite p-values at the smallest positive confidence levels, even when the ordinary releveling ratio loses precision.
 
 * `fmt_tag()` keeps its regular annotation layer when a facet simply uses a column named `get` or `get0`.

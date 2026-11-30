@@ -232,6 +232,13 @@ PlotRank <- function(
       ((scores[1L] == scores[length(scores)] && !is.unsorted(scores)) ||
        (n <= length(scores) / 64 && all(scores[seq_len(n)] == scores[1L]) &&
         scores[1L] == max(scores)))
+    descending <- FALSE
+    if (!leading_ties && n > 1L && !is.object(scores) && length(scores) >= 8192L &&
+        scores[1L] > scores[length(scores)]) {
+      probe <- scores[seq.int(1L, length(scores), length.out = 128L)]
+      descending <- !is.unsorted(-probe) && !is.unsorted(-scores)
+    }
+    leading_ties <- leading_ties || descending
     candidates <- NULL
     if (!leading_ties && n > 1L && !is.object(scores) && is.double(scores) && length(scores) >= 8192L &&
         n <= length(scores) / 64) {
@@ -247,7 +254,7 @@ PlotRank <- function(
     shown <- if (n == 1L && !is.object(scores)) {
       scores[which.max(scores)]
     } else if (leading_ties) {
-      # The first n rows already have the maximum, in stable input order.
+      # The displayed prefix already has the requested order.
       scores[seq_len(n)]
     } else if (!is.object(scores) && !is.unsorted(scores, strictly = TRUE)) {
       scores[seq.int(length(scores), length.out = n, by = -1L)]
