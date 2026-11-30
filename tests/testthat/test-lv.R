@@ -2131,3 +2131,20 @@ test_that("distinct character frequency listings use one count per key", {
   d$id[1L] <- NA_character_
   expect_identical(run(fn, d), run(lv.data.frame, d))
 })
+
+test_that("Preview only the smallest displayed high cardinality numeric values", {
+  x <- c(9500:1, NA_integer_, rep(77L, 10L))
+  d <- data.frame(measure = x)
+  draw <- function(f) capture.output(suppressMessages(f(d)))
+  inspection <- lv.data.frame
+  environment(inspection) <- list2env(list(sort = function(x, ..., partial = NULL) {
+    in_summary <- any(vapply(sys.calls(), function(call) {
+      identical(call[[1L]], quote(.get_levels)) || identical(call[[1L]], quote(.lv_one))
+    }, logical(1)))
+    if (in_summary && length(x) == 9500L && is.null(partial))
+      stop("sorted all inspection values for a preview")
+    base::sort(x, ..., partial = partial)
+  }), parent = environment(inspection))
+  expect_identical(draw(inspection), draw(lv.data.frame))
+  expect_true(any(grepl("9492 more", draw(inspection), fixed = TRUE)))
+})

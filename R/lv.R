@@ -414,15 +414,32 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     ordinary_factor <- identical(class(col_data), "factor") ||
       identical(class(col_data), c("ordered", "factor"))
     tally <- if (ordinary_factor) .factor_tally(col_data) else NULL
+    n_unique <- NULL
     if (ordinary_factor) {
       n_na <- length(col_data) - sum(tally$counts)
       lvls <- levels(col_data)
       unique_values <- if (length(tally$codes) == length(lvls)) lvls else lvls[tally$codes]
     } else {
       n_na <- .count_missing_values(col_data)
-      unique_values <- .get_levels(col_data, complete = n_na == 0L)
+      if (!is.object(col_data) && is.null(dim(col_data)) &&
+          typeof(col_data) %in% c("integer", "double") && length(col_data) >= 8192L) {
+        if (!n_na && isFALSE(is.unsorted(col_data, strictly = TRUE))) {
+          n_unique <- length(col_data)
+          unique_values <- unname(col_data[seq_len(8L)])
+        } else {
+          distinct <- unique(col_data)
+          if (n_na) distinct <- distinct[!is.na(distinct)]
+          n_unique <- length(distinct)
+          unique_values <- if (n_unique > 10L) {
+            preview <- seq_len(8L)
+            sort(distinct, partial = preview)[preview]
+          } else sort(distinct, method = "radix")
+        }
+      } else {
+        unique_values <- .get_levels(col_data, complete = n_na == 0L)
+      }
     }
-    n_unique <- length(unique_values)
+    n_unique <- n_unique %||% length(unique_values)
     distinct <- if (is.character(col_data) && !is.object(col_data) && is.null(dim(col_data))) {
       if (n_na) c(unique_values, NA_character_) else unique_values
     }
