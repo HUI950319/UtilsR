@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous pairwise comparisons partition ordinary samples directly, avoiding a row-index vector and one slice per group.
+
 * Single-category alluvial plots use the observed facet codes directly, preserving strata and their counts without packing and hashing facet-category rows.
 
 * Dumbbell means combine the integer64 limbs before conversion to double, retaining small totals after large opposite-signed values cancel.

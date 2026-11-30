@@ -3025,3 +3025,17 @@ test_that("Retry pooled tests before sum of squares overflows", {
   expect_equal(observed$p.value, reference$p.value)
   expect_equal(as.numeric(observed$conf.int / 1e154), as.numeric(reference$conf.int))
 })
+
+test_that("Split ordinary grouped comparison values directly", {
+  groups <- factor(rep(c("z", NA, "a", "b"), 15L), levels = c("a", "unused", "z", "b"))
+  values <- setNames(seq_along(groups), paste0("row", seq_along(groups)))
+  pairs <- list(c("b", "a"), c("z", "b"))
+  fn <- .con_comparisons
+  environment(fn) <- list2env(list(split = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(groups)))) stop("allocated pairwise row indices")
+    base::split(x, ...)
+  }), parent = environment(fn))
+  run <- function(f) vapply(attr(f(pairs, groups, "value", values, "t.test"),
+    ".con_test_cache"), function(x) x$p.value, numeric(1L))
+  expect_identical(run(fn), run(.con_comparisons))
+})

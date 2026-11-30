@@ -1069,8 +1069,12 @@ plt_con <- function(data,
       if (identical(available, used_groups)) observed_ids else
         match(available, used_groups)[observed_ids]
     }
-    locations <- split(seq_along(groups), group_ids)
-    group_data <- lapply(locations, function(rows) values[rows])
+    group_data <- if (!is.object(values) && is.null(dim(values))) {
+      split(values, group_ids)
+    } else {
+      locations <- split(seq_along(groups), group_ids)
+      lapply(locations, function(rows) values[rows])
+    }
     # Shared group environments avoid serializing the same vector for every pair.
     cache_data <- lapply(group_data, function(x) list2env(list(
       value = if (is.object(x)) x else as.double(unname(x))
