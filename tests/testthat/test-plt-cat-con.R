@@ -2575,3 +2575,16 @@ test_that("Sum stacked rose shares directly in their factor groups", {
   plot <- f(data, c(x = "red", y = "blue"))
   expect_equal(unique(plot$layers[[2L]]$data$y), 115)
 })
+
+test_that("Reuse the only background colour across all observed categories", {
+  d <- data.frame(g = factor(letters[1:7]), bg = factor("one"))
+  f <- .build_bg_layer
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(bg_data[["bg"]])))
+      stop("looked up a single background colour for every group")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  reference <- .build_bg_layer(d, "g", "bg", 0.3, bg_palette = c(one = "blanchedalmond"))
+  observed <- f(d, "g", "bg", 0.3, bg_palette = c(one = "blanchedalmond"))
+  expect_identical(observed$data, reference$data)
+})

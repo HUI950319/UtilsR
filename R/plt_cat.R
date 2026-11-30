@@ -1400,7 +1400,8 @@ plt_cat <- function(data,
     bg = bg_map,
     stringsAsFactors = FALSE
   )
-  bg_data[["fill"]] <- bg_cols[match(bg_data[["bg"]], names(bg_cols))]
+  bg_data[["fill"]] <- if (length(bg_levels) == 1L) unname(bg_cols[[1L]]) else
+    bg_cols[match(bg_data[["bg"]], names(bg_cols))]
 
   if (isTRUE(continuous)) {
     bg_data[["xmin"]] <- group_ids - 0.5

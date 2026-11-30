@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical background strips recycle their sole resolved colour without rematching every observed category.
+
 * Rank-correlation plots derive exact reversed ranks from the existing order when a finite axis is strictly ascending.
 
 * Numeric binning reuses sorted unique custom labels directly and retains the existing handling of repeated labels.
