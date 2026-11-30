@@ -2611,3 +2611,16 @@ test_that("Compare one character set selection without dictionary matching", {
   expect_identical(f(x, "b\u00e9"), .cat_set_members(x, "b\u00e9"))
   expect_identical(f(x, ""), .cat_set_members(x, ""))
 })
+
+test_that("Keep already ordered sparse singleton-axis categorical counts", {
+  d <- data.frame(stat = factor(rep("one", 30L)),
+    g = factor(rep(letters[1:3], each = 10L), levels = letters))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(substitute(list(...)), quote(list(group_code)))) stop("ordered sorted sparse frequency codes")
+    base::order(...)
+  }), parent = environment(f))
+  draw <- function(fn, data) fn(data, "stat", "g", "count", keep_empty = FALSE)
+  expect_identical(draw(f, d), draw(.prepare_cat_data, d))
+  expect_identical(draw(.prepare_cat_data, d[30:1, ])$n, rep.int(10L, 3L))
+})

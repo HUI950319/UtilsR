@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sparse categorical frequency tables reuse ordered native codes when only one axis varies.
+
 * Data-only UpSet output assigns the shared intersection directly when every row belongs to every requested set.
 
 * Numeric KNN aggregation falls back to its ordinary mean when distances supply no usable weights.
