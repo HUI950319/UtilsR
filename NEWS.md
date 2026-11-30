@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous plots with two explicit numeric limits reuse them without collecting a shared range across features.
+
 * Continuous dot counts group on the varying columns while keeping constant grouping columns in the output.
 
 * Point shape conversion uses direct lookup for large vectors of ordinary integer plotting codes.

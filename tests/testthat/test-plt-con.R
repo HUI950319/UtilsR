@@ -3087,3 +3087,19 @@ test_that("Group continuous dot counts without complete constant factor keys", {
   expect_identical(.con_dot_counts(d, names(d)), before)
   expect_identical(before$n, rep.int(40L, 3L))
 })
+
+test_that("Skip collecting shared continuous values when both limits are explicit", {
+  d <- data.frame(g = rep(c("a", "b"), each = 20L), x = 1:40, y = 41:80)
+  f <- plt_con
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(finite_values)))
+      stop("collected the range despite having two explicit limits")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  run <- function(fun) suppressMessages(fun(d, stat.by = c("x", "y"), group.by = "g",
+    type = "box", same.y.lims = TRUE, y.min = 0, y.max = 85, combine = FALSE))
+  actual <- run(f)
+  expected <- run(plt_con)
+  expect_identical(lapply(actual, function(p) p$coordinates$limits),
+                   lapply(expected, function(p) p$coordinates$limits))
+})

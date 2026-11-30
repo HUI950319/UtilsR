@@ -669,7 +669,8 @@ plt_con <- function(data,
   global_y_min <- NULL
   global_y_max <- NULL
   shared_range <- NULL
-  if (isTRUE(same.y.lims) && !(isTRUE(stack) && length(stat.by) > 1L)) {
+  explicit_limits <- is.numeric(y.min) && is.numeric(y.max)
+  if (isTRUE(same.y.lims) && !explicit_limits && !(isTRUE(stack) && length(stat.by) > 1L)) {
     finite_rows <- lapply(stat.by, function(s) {
       v <- data[[s]]
       if (!is.object(v) && length(v) && is.finite(min(v)) && is.finite(max(v))) return(NULL)
