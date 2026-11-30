@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet plots with two nonempty sets count intersection patterns directly from their memberships, including sparse row addresses.
+
 * `fct_to_combine()` uses sorted unique character columns directly as level dictionaries, avoiding a row hash for those columns.
 
 * `fmt_point()` uses `from_theme()` mappings for the interior colour and shape of white-bordered points.

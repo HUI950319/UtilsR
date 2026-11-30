@@ -1451,3 +1451,14 @@ test_that("UpSet counts sparse observed intersections without allocating unused 
   expect_identical(fn(sets), 3L)
   expect_identical(.upset_observed_intersections(list(A = 1:3, B = 1:3)), 1L)
 })
+
+test_that("Count two nonempty UpSet patterns directly from common members", {
+  count <- getFromNamespace(".upset_observed_intersections", "UtilsR")
+  environment(count) <- list2env(list(.upset_row_codes = function(...) {
+    stop("coded row memberships to count two sets")
+  }), parent = environment(count))
+  expect_identical(count(list(1:50000, 40000:80000)), 3L)
+  expect_identical(count(list(1:50000, 1:50000)), 1L)
+  expect_identical(count(list(1:4, integer(), 3:4)), 2L)
+  expect_identical(count(list(c(1L, 999999L), integer(), 3:4)), 2L)
+})
