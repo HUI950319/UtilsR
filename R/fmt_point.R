@@ -698,8 +698,15 @@ fmt_point <- function(plot,
       }
     }
   }
-  index <- if (numeric_shape) match(x, as.integer(names(dict))) else as.character(x)
-  converted <- unname(dict[index])
+  if (numeric_shape && is.integer(x) && length(x) >= 1024L &&
+      isTRUE(smallest >= 0L && max(x, na.rm = TRUE) <= 25L)) {
+    codes <- rep.int(NA_real_, 26L)
+    codes[as.integer(names(dict)) + 1L] <- unname(dict)
+    converted <- unname(codes[x + 1L])
+  } else {
+    index <- if (numeric_shape) match(x, as.integer(names(dict))) else as.character(x)
+    converted <- unname(dict[index])
+  }
   mapped <- !is.na(converted)
   if (all(mapped)) return(converted)
   if (any(mapped)) x[mapped] <- converted[mapped]

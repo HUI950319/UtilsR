@@ -1445,7 +1445,7 @@ test_that("mixed open point symbols without fill equivalents avoid conversion", 
   d <- data.frame(x = 1:120, y = sin(1:120), shape = rep(c(3L, 4L), 60L))
   p <- fmt_point(ggplot2::ggplot(d, ggplot2::aes(x, y, shape = I(shape))),
                  white_border = TRUE)
-  expect_equal(ggplot2::layer_data(p, 1L)$shape, d$shape)
+  expect_equal(as.numeric(ggplot2::layer_data(p, 1L)$shape), d$shape)
   expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
 })
 
@@ -1583,4 +1583,15 @@ test_that("Restore a present NULL seed binding after point sampling", {
   expect_equal(nrow(sampled), 3L)
   expect_true(exists(".Random.seed", .GlobalEnv, inherits = FALSE))
   expect_null(get(".Random.seed", .GlobalEnv, inherits = FALSE))
+})
+
+test_that("Convert ordinary integer point shapes through their bounded code range", {
+  x <- rep(c(0L, 1L, 14L, 25L, NA_integer_), 300L)
+  fn <- .shape_convert
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (length(x) == 1500L && is.integer(x)) stop("hashed bounded integer point shapes")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), rep(c(22, 21, 14, 25, NA), 300L))
+  expect_identical(fn(x[1:5]), .shape_convert(x[1:5]))
 })
