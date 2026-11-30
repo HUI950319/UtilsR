@@ -214,14 +214,15 @@ plt_na <- function(
     variable_keys = variable_keys,
     miss_palette = miss_palette,
     output = output,
-    save = save
+    save = save,
+    all_missing = count_bounds[1L] == nrow(df)
   )
 }
 
 # Construct returned plots without retaining the original input frame.
 .plt_na_plot <- function(missing_data, missing_summary, missing_vars,
                          variable_levels, display_labels, variable_keys,
-                         miss_palette, output, save) {
+                         miss_palette, output, save, all_missing = FALSE) {
   force(missing_data)
   force(missing_summary)
   force(missing_vars)
@@ -231,6 +232,7 @@ plt_na <- function(
   force(miss_palette)
   force(output)
   force(save)
+  force(all_missing)
 
   fill_values <- c("FALSE" = miss_palette[1], "TRUE" = miss_palette[2])
   fill_labels <- c("FALSE" = "Present", "TRUE" = "Missing")
@@ -343,8 +345,12 @@ plt_na <- function(
       row_ids <- seq_len(n)
     } else {
       row_ids <- rep(seq_len(n), each = n_vars)
-      value <- do.call(rbind, unname(missing_data))
-      dim(value) <- NULL
+      if (all_missing) {
+        value <- rep.int(TRUE, as.double(n) * n_vars)
+      } else {
+        value <- do.call(rbind, unname(missing_data))
+        dim(value) <- NULL
+      }
     }
     labels <- factor(unname(variable_keys[missing_vars]), levels = variable_levels)
     matrix_data <- tibble::tibble(

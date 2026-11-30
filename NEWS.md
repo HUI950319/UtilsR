@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness matrices fill all cells directly when every displayed variable is entirely missing.
+
 * Butterfly bar scaling uses integer row keys to group ordinary strata while preserving the order of factor combinations.
 
 * `check_na()` validates and applies each distinct custom marker expression once while retaining its matching rules.

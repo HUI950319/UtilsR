@@ -797,3 +797,16 @@ test_that("single-column missingness matrices retain their compact observation s
   expect_identical(p$data$id, seq_len(nrow(d)))
   expect_identical(p$data$isna, is.na(d$a))
 })
+
+test_that("Reuse a single missing value for a fully missing matrix", {
+  d <- data.frame(x = rep(NA_real_, 20L), y = rep(NA_character_, 20L), z = rep(NA_integer_, 20L))
+  native <- .plt_na_plot
+  environment(native) <- list2env(list(rbind = function(...) {
+    stop("bound complete missingness masks column by column")
+  }), parent = environment(native))
+  reference <- suppressMessages(plt_na(d, output = "matrix"))$data
+  local_mocked_bindings(.plt_na_plot = native)
+  actual <- suppressMessages(plt_na(d, output = "matrix"))$data
+  expect_identical(actual, reference)
+  expect_identical(actual$value, rep.int(TRUE, 60L))
+})
