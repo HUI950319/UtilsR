@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` reports a column-shape error for paired identifiers with dimensions before building pair keys.
+
 * The paired scatter histogram computes its median line height directly when every visible difference falls in the same bin.
 
 * Numeric KNN aggregation normalizes very small positive distance weights before multiplying by its donors.

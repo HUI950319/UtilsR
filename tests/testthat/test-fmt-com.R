@@ -1112,3 +1112,12 @@ test_that("Check any eligible statistical comparison without enumerating all pai
   expect_identical(draw()$p, reference$p)
   expect_identical(visits, 1L)
 })
+
+test_that("Report matrix-valued paired identifiers before matching rows", {
+  skip_if_not_installed("ggpubr")
+  d <- data.frame(g = rep(c("A", "B"), each = 4L), y = seq_len(8L))
+  d$id <- I(cbind(rep(1:4, 2L), rep(5:8, 2L)))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  expect_error(fmt_com(p, method = "t_test", method.args = list(paired = TRUE, id = "id")),
+               "id must identify a one-dimensional column")
+})

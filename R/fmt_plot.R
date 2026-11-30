@@ -4883,6 +4883,7 @@ fmt_com <- function(plot,
       } else {
         if (!pair_id %in% names(source_data)) cli::cli_abort("method.args$id column is absent from statistical data.")
         ids <- source_data[[pair_id]]
+        if (!is.null(dim(ids))) cli::cli_abort("method.args$id must identify a one-dimensional column.")
         if (inherits(ids, "integer64") && !requireNamespace("bit64", quietly = TRUE))
           cli::cli_abort("Interpreting integer64 paired IDs requires package {.pkg bit64}.")
         missing_id <- anyNA(ids)
