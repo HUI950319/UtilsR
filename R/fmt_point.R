@@ -617,6 +617,11 @@ fmt_point <- function(plot,
         groups <- if (ordinary) as.integer(groups) else droplevels(groups, exclude = NULL)
       }
       one_group <- ordinary && nlevels(groups) == 1L && !anyNA(unclass(groups))
+      if (one_group && !has_matrix) {
+        data <- data[sample.int(nrow(data), sample_n), , drop = FALSE]
+        rownames(data) <- NULL
+        return(data)
+      }
       rows <- if (one_group) list(seq_len(nrow(data))) else split(seq_len(nrow(data)), groups)
       observed <- lengths(rows) > 0L
       if (!all(observed)) rows <- rows[observed]

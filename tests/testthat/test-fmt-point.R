@@ -1556,3 +1556,15 @@ test_that("Avoid building the character point shape dictionary for numeric vecto
   expect_identical(f(x), rep(c(24, 14, 21, 21, NA), 200L))
   expect_identical(.shape_convert(c("square", "triangle down f")), c(22, 25))
 })
+
+test_that("Sample one complete point group without creating all row indices", {
+  d <- data.frame(x = seq_len(5000L), g = factor("all"))
+  mapping <- ggplot2::aes(x = x, group = g)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(seq_len = function(length.out) {
+    if (identical(substitute(length.out), quote(nrow(data))))
+      stop("allocated all indices for a single sampled stratum")
+    base::seq_len(length.out)
+  }), parent = environment(f))
+  expect_identical(f(d, mapping, 25L, 4001L), .fmt_point_sample(d, mapping, 25L, 4001L))
+})

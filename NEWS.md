@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Point sampling draws indices directly from a single complete stratum when the data have ordinary columns.
+
 * Numeric point shapes skip the character shape dictionary while named and abbreviated shapes retain their conversions.
 
 * `fmt_com()` skips undefined constant paired t contrasts just within their comparison, retaining the other brackets.
