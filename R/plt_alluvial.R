@@ -631,7 +631,9 @@ plt_alluvial <- function(
     observed <- stat[seq_len(n_pairs), c(".facet", ".cat_var", "group_total"), drop = FALSE]
     gap_height <- stratum_args$gap
     if (y_type == "count") {
-      if (multiple_facets) {
+      if (one_category) {
+        gap_height <- gap_height * observed$group_total
+      } else if (multiple_facets) {
         max_total <- tapply(observed$group_total, observed$.facet, max)
         gap_height <- gap_height * unname(max_total[as.integer(observed$.facet)])
       } else {

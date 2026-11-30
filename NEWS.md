@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count-scale alluvial gaps reuse the total of each facet when each facet has only one observed category.
+
 * Console table formatting skips a full-column rounding check when a finite endpoint already requires decimal places.
 
 * `PlotDumbbell()` reuses an ascending ordinary numeric order for the chosen endpoint or delta and retains stable ties and row caps.

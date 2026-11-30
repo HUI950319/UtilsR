@@ -838,7 +838,8 @@ test_that("flow plots retain integer64 categories in cold processes", {
   d <- data.frame(cat = rep(c("u", "v"), 2L))
   d$g <- bit64::as.integer64(rep(c("-1", "-2"), each = 2L))
   saveRDS(list(data = d, functions = list(plt_alluvial = plt_alluvial, plt_sankey = plt_sankey,
-    .butterfly_category_labels = .butterfly_category_labels, .factor_tally = .factor_tally)), fixture)
+    .butterfly_category_labels = .butterfly_category_labels, .factor_tally = .factor_tally,
+    .sankey_path_rows = .sankey_path_rows)), fixture)
   for (mode in c("alluvial", "sankey")) {
     writeLines(c("options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = 'quiet')",
       sprintf("payload <- readRDS(%s)", deparse(fixture)),
@@ -1675,4 +1676,20 @@ test_that("Tabulate one alluvial category across observed facet codes", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
   expect_identical(expected$count, c(1L, 1L, 2L, 1L, 2L, 1L))
+})
+
+test_that("Keep each facet total for a one-category count gap", {
+  skip_if_not_installed("ggalluvial")
+  fn <- plt_alluvial
+  environment(fn) <- list2env(list(tapply = function(x, ...) {
+    if (identical(substitute(x), quote(observed$group_total))) stop("regrouped a single category")
+    base::tapply(x, ...)
+  }), parent = environment(fn))
+  d <- data.frame(category = "X", group = rep(c("a", "b"), 5L),
+                  facet = factor(rep(c("B", "A"), c(7L, 3L))))
+  run <- function(f) suppressMessages(f(d, "category", "group", facet = "facet",
+    y_type = "count", stratum_args = list(gap = 0.1), label_args = list(style = "none")))$data
+  actual <- run(fn)
+  expect_identical(actual, run(plt_alluvial))
+  expect_equal(sort(actual$.y[actual$.is_gap]), c(0.3, 0.7))
 })
