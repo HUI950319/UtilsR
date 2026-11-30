@@ -314,8 +314,9 @@ fct_cat <- function(x, ...,
     seen[pos] <- TRUE
     unique(c(mapped, unname(lvls[!seen])))
   }
-  target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
   observed <- .factor_tally(x)$codes
+  if (length(observed) == length(lvls) && identical(target, lvls) && identical(new_levels, lvls)) return(x)
+  target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
   if (length(observed) != length(lvls)) {
     used <- logical(length(new_levels))
     used[target_id[observed]] <- TRUE

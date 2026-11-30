@@ -1260,3 +1260,17 @@ test_that("validated scalar integer indices avoid the vector extrema path", {
   expect_error(fn(NA_integer_, "ref_idx", 5L), "finite integer")
   expect_error(.check_integer_index(c(index = 6L), "ref_idx", 5L), "between")
 })
+
+test_that("Keep complete factors when an explicit recode is identical", {
+  x <- ordered(rep(c("a", "b", "c", NA), 100L), levels = c("a", "b", "c"))
+  attr(x, "scores") <- c(a = 2, b = 5, c = 8)
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(target_id)) && identical(substitute(i), quote(x)))
+      stop("remapped rows for an identical factor recode")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  recode <- list(a = "a", b = "b", c = "c")
+  expect_identical(f(x, recode), x)
+  expect_identical(levels(.recode_factor(x[x != "b" & !is.na(x)], recode)), c("a", "c"))
+})

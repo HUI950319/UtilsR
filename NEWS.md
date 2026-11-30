@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor recoding returns a complete factor directly when the requested mapping and level order already match it.
+
 * `PlotScatter3()` reads the central values directly for an already ordered finite difference vector.
 
 * Compound grid dimensions stop checking remaining operands when a nonfinite coordinate is found.
