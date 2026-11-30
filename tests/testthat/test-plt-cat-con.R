@@ -2588,3 +2588,15 @@ test_that("Reuse the only background colour across all observed categories", {
   observed <- f(d, "g", "bg", 0.3, bg_palette = c(one = "blanchedalmond"))
   expect_identical(observed$data, reference$data)
 })
+
+test_that("Reuse a fixed group code for large single-strip backgrounds", {
+  d <- data.frame(g = factor(rep("shown", 1600L), levels = c("unused", "shown")),
+                  bg = factor("background"))
+  fn <- .build_bg_layer
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(group_codes))) stop("deduplicated the only observed background group")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  run <- function(f) f(d, "g", "bg", .25, axis_levels = levels(d$g))$data
+  expect_identical(run(fn), run(.build_bg_layer))
+})

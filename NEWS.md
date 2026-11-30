@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical background strips reuse their single observed grouping code without sorting or hashing repeated rows.
+
 * `fmt_com()` returns an empty statistical layer when a panel has no usable comparison left after matching observations.
 
 * `lv()` keeps NA and NaN out of the cumulative percentages when a numeric column has just one row.

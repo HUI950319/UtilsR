@@ -1358,7 +1358,10 @@ plt_cat <- function(data,
     }
     group_codes <- match(group_values, axis_levels)
   }
-  group_ids <- sort(unique(group_codes))
+  one_group <- length(group_codes) > 1024L &&
+    isTRUE(group_codes[[1L]] == group_codes[[length(group_codes)]]) &&
+    isTRUE(min(group_codes) == max(group_codes))
+  group_ids <- if (one_group) group_codes[1L] else sort(unique(group_codes))
   backgrounds <- data[[bg.by]]
   bg_dictionary <- levels(backgrounds)
   factor_codes <- (identical(class(backgrounds), "factor") ||
