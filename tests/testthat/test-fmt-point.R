@@ -1595,3 +1595,15 @@ test_that("Convert ordinary integer point shapes through their bounded code rang
   expect_identical(fn(x), rep(c(22, 21, 14, 25, NA), 300L))
   expect_identical(fn(x[1:5]), .shape_convert(x[1:5]))
 })
+
+test_that("Reuse sampling column names for each inspected aesthetic", {
+  d <- data.frame(x = seq_len(40L), y = 41:80, g = rep(c("a", "b"), 20L))
+  mapping <- ggplot2::aes(x, y, colour = g)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(c = function(...) {
+    if (identical(substitute(list(...)), quote(list(names(data), ".data", ".env"))))
+      stop("rebuilt the input names for a point aesthetic")
+    base::c(...)
+  }), parent = environment(f))
+  expect_identical(f(d, mapping, 3L, 81L), .fmt_point_sample(d, mapping, 3L, 81L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Point sampling reuses the data's column names while inspecting mappings instead of rebuilding them for each symbol.
+
 * A data-only Jaccard matrix with one explicitly selected group uses its observed row membership directly.
 
 * Circular lollipop plots assign one sector code directly when every ordinary group value is equal.

@@ -423,12 +423,13 @@ fmt_point <- function(plot,
   if (length(fixed) && any(lengths(fixed) > 1L)) {
     cli::cli_abort("Sampling requires scalar fixed aesthetics; put row vectors in {.arg data} and map its columns.")
   }
+  data_names <- names(data)
   external_vector <- function(expr, env) {
     if (rlang::is_missing(expr)) return(FALSE)
     value <- NULL
     if (is.symbol(expr)) {
       name <- as.character(expr)
-      if (name %in% c(names(data), ".data", ".env")) return(FALSE)
+      if (name %in% c(".data", ".env") || name %in% data_names) return(FALSE)
       value <- get0(name, envir = env, inherits = TRUE)
     } else if (is.call(expr)) {
       if (isTRUE(rlang::call_name(expr) %in% c("$", "[["))) {
@@ -504,7 +505,7 @@ fmt_point <- function(plot,
     if (is_late(expr)) next
     column <- if (is.symbol(expr)) as.character(expr)
     values <- if (identical(class(data), "data.frame") && length(column) &&
-                  !column %in% c(".data", ".env") && column %in% names(data)) {
+                  !column %in% c(".data", ".env") && column %in% data_names) {
       data[[column]]
     } else rlang::eval_tidy(aesthetic, data = data)
     if (inherits(values, "integer64") && !requireNamespace("bit64", quietly = TRUE))
