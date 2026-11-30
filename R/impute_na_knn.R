@@ -248,18 +248,18 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     cli::cli_abort("KNN requires finite numeric observations; infinite values found in {.val {names(data_for_impute)[non_finite]}}.")
   }
 
-  distance_weights <- function(weights, normalize = FALSE) {
+  distance_weights <- function(weights, for_mean = FALSE) {
     if (is.null(weights)) return(weights)
     upper <- NULL
     usable <- if (!is.object(weights) && is.numeric(weights) && length(weights)) {
       upper <- max(weights)
       is.finite(upper) && upper > 0 && is.finite(min(weights))
     } else all(is.finite(weights)) && any(weights > 0)
-    if (!usable) return(rep(1, length(weights)))
-    if (normalize && length(upper) && upper < sqrt(.Machine$double.eps)) weights / upper else weights
+    if (!usable) return(if (for_mean) NULL else rep(1, length(weights)))
+    if (for_mean && length(upper) && upper < sqrt(.Machine$double.eps)) weights / upper else weights
   }
   weighted_mean <- function(x, weights = NULL, ...) {
-    weights <- distance_weights(weights, normalize = TRUE)
+    weights <- distance_weights(weights, for_mean = TRUE)
     remove_na <- is.object(x) || anyNA(x)
     value <- if (is.null(weights)) mean(x, na.rm = remove_na) else
       stats::weighted.mean(x, w = weights, na.rm = remove_na)

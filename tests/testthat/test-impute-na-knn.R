@@ -1182,3 +1182,21 @@ test_that("Keep weighted KNN means when small weights underflow products", {
   d <- data.frame(value = c(NA_real_, 0, 1e-307), predictor = c(1, 2, 3))
   expect_equal(impute_na_knn(d, k = 2L, verbose = FALSE)$value[1L] / 1e-307, 2 / 3)
 })
+
+test_that("Use an ordinary donor mean when no weights are usable", {
+  skip_if_not_installed("VIM")
+  original <- stats::weighted.mean
+  local_mocked_bindings(weighted.mean = function(x, w, ...) {
+    if (length(w) == 3L && all(w == 1)) stop("constructed fallback uniform donor weights")
+    original(x, w, ...)
+  }, .package = "stats")
+  local_mocked_bindings(kNN = function(data, variable, k, numFun, ...) {
+    x <- c(2, 4, 6)
+    expect_identical(numFun(x, weights = c(0, NA, 0)), 4)
+    expect_identical(numFun(x, weights = c(0, 0, 2)), 6)
+    data[[variable]][1L] <- numFun(x, weights = c(0, 0, 0))
+    data
+  }, .package = "VIM")
+  d <- data.frame(value = c(NA_real_, 2, 4, 6), predictor = 1:4)
+  expect_identical(impute_na_knn(d, k = 3L, verbose = FALSE)$value, c(4, 2, 4, 6))
+})
