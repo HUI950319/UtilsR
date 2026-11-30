@@ -583,9 +583,13 @@ grob_to_gg <- function(grob, ...) {
   # Compound units store their operands separately from the numeric coefficient.
   compound <- which(grid::unitType(value) %in% c("sum", "min", "max"))
   if (!length(compound)) return(TRUE)
-  all(vapply(unclass(value)[compound], function(part) {
-    all(vapply(part[[2L]], .grob_finite_unit, logical(1)))
-  }, logical(1)))
+  for (part in unclass(value)[compound]) {
+    operands <- part[[2L]]
+    for (i in seq_along(operands)) {
+      if (!.grob_finite_unit(operands[i])) return(FALSE)
+    }
+  }
+  TRUE
 }
 
 .grob_panel_bounds <- function(layout) {

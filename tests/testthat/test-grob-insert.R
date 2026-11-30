@@ -522,3 +522,16 @@ test_that("a first inset skips collecting collisions against absent inset names"
   expect_identical(tail(once$layout$name, 1L), "inset")
   expect_identical(tail(twice$layout$name, 2L), c("inset", "inset.1"))
 })
+
+test_that("compound grob validation stops when a nested unit is nonfinite", {
+  fn <- .grob_finite_unit
+  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+    if (identical(base::as.numeric(x), 568))
+      stop("inspected a later unit operand")
+    base::as.numeric(x, ...)
+  }), parent = environment(fn))
+  environment(fn)$.grob_finite_unit <- fn
+  bad <- grid::unit(NA_real_, "npc") + grid::unit(568, "mm")
+  expect_false(fn(bad))
+  expect_true(fn(grid::unit(1, "npc") + grid::unit(4, "mm")))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compound grid dimensions stop checking remaining operands when a nonfinite coordinate is found.
+
 * Confidence-interval parsing skips the suffix replacement pass on strings that already end cleanly.
 
 * Distribution heatmaps use native factor codes to check duplicate cells when one axis contains a single complete category.
