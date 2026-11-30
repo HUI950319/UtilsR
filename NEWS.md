@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` recognises equal feature sets in different orders before computing pairwise similarities.
+
 * `fct_to_combine()` omits single-level fields from packed row arithmetic while keeping them in combination labels.
 
 * `stat_pval()` formats a large constant nonzero numeric vector once without building a full value dictionary.

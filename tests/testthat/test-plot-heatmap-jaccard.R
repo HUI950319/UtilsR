@@ -1360,3 +1360,26 @@ test_that("Use the observed row count for an explicit one-group Jaccard matrix",
   expected <- matrix(1, 1, 1, dimnames = list("B", "B"))
   expect_identical(f(d, group_levels = "B", return_type = "data"), expected)
 })
+
+test_that("Jaccard skips pairwise matching for permuted equal feature sets", {
+  keys <- paste0("feature", seq_len(60L))
+  groups <- paste0("group", seq_len(7L))
+  features <- unlist(lapply(seq_along(groups), function(i) c(keys[i:60], keys[seq_len(i - 1L)])))
+  d <- data.frame(g = rep(groups, each = length(keys)), f = features)
+  jaccard <- PlotHeatmapJaccard
+  environment(jaccard) <- list2env(list("%in%" = function(x, table) {
+    if (is.character(x) && length(x) == length(keys) && length(table) == length(keys)) {
+      stop("computed pairwise overlaps for equal sets")
+    }
+    base::"%in%"(x, table)
+  }), parent = environment(jaccard))
+  levels <- c(groups, "empty")
+  expected <- matrix(0, 8L, 8L, dimnames = list(levels, levels))
+  expected[groups, groups] <- 1
+  args <- list(data = d, group_col = "g", name_col = "f", group_levels = levels, return_type = "data")
+  expect_identical(do.call(jaccard, args), expected)
+  args$data$f[nrow(d)] <- "different"
+  expected[groups[-7L], groups[7L]] <- 59 / 61
+  expected[groups[7L], groups[-7L]] <- 59 / 61
+  expect_identical(do.call(PlotHeatmapJaccard, args), expected)
+})
