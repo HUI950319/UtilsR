@@ -1870,3 +1870,16 @@ test_that("Avoid constructing relevelled endpoints for ordinary probability outp
   expect_equal(plot(x[2L], level = .90, output = "p_star", exp = TRUE),
                stat_ci_parse(x[2L], level = .90, output = "p_star", exp = TRUE))
 })
+
+test_that("Trim interval suffixes only when stars or spaces are present", {
+  text <- c("1.2 (1.0, 1.6)", "1.3 (1.0, 1.7) *\u00a0",
+            "1.4 (1.0, 1.8).", "1.5 (1.0, 1.9) notes", NA_character_)
+  fn <- .ci_extract
+  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (startsWith(pattern, "(?<!") && length(x) > 1L)
+      stop("rewrote suffixes on unaffected confidence strings")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(text), .ci_extract(text))
+  expect_identical(fn(text)$trailing, c(FALSE, FALSE, FALSE, TRUE, FALSE))
+})

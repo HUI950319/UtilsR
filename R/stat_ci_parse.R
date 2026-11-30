@@ -502,7 +502,8 @@ stat_ci_parse <- function(x,
                          "\\1-", xs[dash_rows], perl = TRUE)
   }
   suffix <- "(?<![*\\h\\v])[*\\h\\v]++$"
-  xs <- sub(suffix, "", xs, perl = TRUE) # strip trailing stars/spaces
+  trailing <- grep("[*\\h\\v]\\z", xs, perl = TRUE)
+  if (length(trailing)) xs[trailing] <- sub(suffix, "", xs[trailing], perl = TRUE)
   dots <- which(endsWith(xs, "."))
   if (length(dots)) xs[dots] <- sub(suffix, "", sub("\\.$", "", xs[dots]), perl = TRUE)
 

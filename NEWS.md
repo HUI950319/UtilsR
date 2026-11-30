@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence-interval parsing skips the suffix replacement pass on strings that already end cleanly.
+
 * Distribution heatmaps use native factor codes to check duplicate cells when one axis contains a single complete category.
 
 * Circular lollipop scaling reads the complete original reference vector directly when a selected sector contains all reference rows.
