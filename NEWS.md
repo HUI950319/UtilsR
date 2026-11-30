@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard comparisons skip membership matching when either large numeric feature set lies entirely before the other.
+
 * Jaccard plots requesting one explicit group select its observed row indices directly.
 
 * Jaccard matrices recognize groups with identical feature sets before constructing pairwise membership indices.

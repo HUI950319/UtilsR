@@ -1334,3 +1334,18 @@ test_that("Match one explicit Jaccard group without splitting rows", {
   expect_identical(f(d, group_levels = "B", return_type = "data"),
                    matrix(0, 1, 1, dimnames = list("B", "B")))
 })
+
+test_that("Skip hashing numeric feature sets whose ranges do not overlap", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(gi)) && length(x) >= 1024L) {
+      stop("matched disjoint numeric feature sets")
+    }
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(c("A", "B"), each = 1500L),
+                  gene = c(-1500:-1, 1:1500))
+  expected <- diag(2)
+  dimnames(expected) <- list(c("A", "B"), c("A", "B"))
+  expect_identical(f(d, return_type = "data"), expected)
+})

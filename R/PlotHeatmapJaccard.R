@@ -416,6 +416,11 @@ PlotHeatmapJaccard <- function(
         sum(vctrs::vec_in(gi, gj))
       } else if (length(gj) == 1L) {
         as.integer(gj %in% gi)
+      } else if (length(gi) == 1L) {
+        as.integer(gi %in% gj)
+      } else if (min(length(gi), length(gj)) >= 1024L && is.numeric(gi) && is.numeric(gj) &&
+                 (max(gi) < min(gj) || max(gj) < min(gi))) {
+        0L
       } else sum(gi %in% gj)
       n_union <- set_sizes[i] + set_sizes[j] - n_intersect
       jmat[i, j] <- if (n_union > 0) n_intersect / n_union else 0
