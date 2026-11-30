@@ -2564,3 +2564,14 @@ test_that("Tabulate complete singleton categorical axes with native codes", {
   d$a[1L] <- NA
   expect_identical(.prepare_cat_data(d, "a", "b", "count", keep_empty = TRUE)$n, c(2L, 3L))
 })
+
+test_that("Sum stacked rose shares directly in their factor groups", {
+  skip_if_not_installed("geomtextpath")
+  data <- data.frame(stat_var = factor(rep(c("x", "y"), 2L)),
+    group_var = factor(rep(c("A", "B"), each = 2L)), value = c(12.5, 87.5, 25, 75))
+  f <- .plt_cat_rose
+  local_mocked_bindings(aggregate = function(...) stop("aggregated ordinary percentage rose radii"),
+    .package = "stats")
+  plot <- f(data, c(x = "red", y = "blue"))
+  expect_equal(unique(plot$layers[[2L]]$data$y), 115)
+})

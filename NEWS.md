@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Stacked rose charts compute radii from direct grouped sums for ordinary percentage as well as count data.
+
 * A sorted unique numeric factor-combination input reuses its ordered codes when every display label is distinct.
 
 * Console sparklines use the observed constant value as the mean of complete ordinary numeric samples.
