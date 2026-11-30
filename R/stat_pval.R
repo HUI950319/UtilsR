@@ -129,6 +129,9 @@ stat_pval <- function(x,
     if (is.unsorted(map)) map <- sort(map)
     if (!is.object(pvals) && min(Inf, pvals, na.rm = TRUE) > map[[length(map)]])
       return(NULL)
+    if (!is.object(pvals) && length(pvals) > 1024L && isTRUE(max(pvals) < map[[1L]])) {
+      return(rep.int(names(map)[[1L]], length(pvals)))
+    }
     if (is.null(endpoints) && !is.object(pvals) && length(map) == 1L) {
       cutoff <- map[[1L]]
       marker <- names(map)[[1L]]

@@ -1342,3 +1342,15 @@ test_that("plain zero-heavy vectors share formatting without losing signed zero"
   expect_identical(fn(x, mode = "plain"), base::sprintf("%.2f", x))
   expect_identical(length_formatted, length(x))
 })
+
+test_that("Reuse the strongest significance mark when every probability is below its threshold", {
+  x <- seq(1e-6, 9e-4, length.out = 1500L)
+  f <- stat_pval
+  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+    if (length(x) == 1500L && length(vec) > 1L) stop("looked up every uniformly strongest significance mark")
+    base::findInterval(x, vec, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), stat_pval(x))
+  expect_true(all(endsWith(f(x), "***")))
+  expect_identical(f(sprintf("%.12f", x)), stat_pval(sprintf("%.12f", x)))
+})
