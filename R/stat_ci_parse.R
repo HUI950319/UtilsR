@@ -490,8 +490,9 @@ stat_ci_parse <- function(x,
   }
   # Full-width punctuation and Unicode spacing/minus (pasted from Word/PDF)
   space <- "[\\h\\v]"
-  xs <- chartr("\u2212\uff08\uff09\uff0c\uff1b\uff5e", "-(),;~",
-               sub(paste0("^", space, "+"), "", x, perl = TRUE))
+  leading <- grep(paste0("^", space), x, perl = TRUE)
+  if (length(leading)) x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
+  xs <- chartr("\u2212\uff08\uff09\uff0c\uff1b\uff5e", "-(),;~", x)
   # An en or em dash right before a number is a minus sign, as Word and PDF
   # tables print negatives, when it opens the string or follows the bracket
   # or a separator; between two numbers it stays the separator

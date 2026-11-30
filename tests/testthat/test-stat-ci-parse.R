@@ -1835,3 +1835,14 @@ test_that("Keep ratios at the smallest positive confidence levels", {
   expect_equal(with_level[1L], expected[1L], tolerance = 1e-12)
   expect_equal(with_level[2L], expected[2L], tolerance = 1e-10)
 })
+
+test_that("Skip a replacement pass for clean leading interval text", {
+  text <- c("1 (-1, 2)", "\u00a0\u20092 (0, 3)", "3 (0, 4)", NA_character_)
+  parse <- .ci_extract
+  environment(parse) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "^[\\h\\v]+") && length(x) != 1L)
+      stop("trimmed leading whitespace on all intervals")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(parse))
+  expect_identical(parse(text), .ci_extract(text))
+})
