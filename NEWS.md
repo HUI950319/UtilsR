@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sankey diagrams encode ordinary stage values through the shared factor helper, preserving stage order and missing rows.
+
 * `stat_ci_parse()` calculates relevelled probabilities directly unless it needs interval labels or a formatted width check.
 
 * `fmt_bg()` obtains background stripe categories from the ordered character dictionary without converting it to another factor.

@@ -1257,3 +1257,15 @@ test_that("an all-missing Sankey stage reuses its single node code", {
   expect_identical(as.integer(rows$node), rep.int(3L, nrow(d)))
   expect_true(all(as.character(rows$label) == "NA"))
 })
+
+test_that("Reuse native logical and ordered stage factor encodings", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(flag = c(TRUE, NA, TRUE, FALSE), group = c("D", "A", "A", "Z"))
+  fn <- plt_sankey
+  environment(fn) <- list2env(list(factor = function(x, ...) {
+    if (is.logical(x) && identical(x, d$flag)) stop("ran full logical stage factorization")
+    base::factor(x, ...)
+  }), parent = environment(fn))
+  run <- function(f) suppressMessages(f(d, vars = names(d), show_text = "none", theme_use = ggplot2::theme_minimal))$data
+  expect_identical(run(fn), run(plt_sankey))
+})

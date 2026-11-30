@@ -259,8 +259,11 @@ plt_sankey <- function(data,
       values <- data[[v]]
       labels <- .butterfly_category_labels(values)
       if (inherits(labels, "Period")) labels <- as.character(labels)
-      data[[v]] <- if (identical(values, labels)) factor(values) else
-        factor(labels, levels = unique(labels[order(values, na.last = NA)]))
+      if (identical(values, labels)) {
+        data[[v]] <- if (is.object(values)) factor(values) else .as_factor(values)
+      } else {
+        data[[v]] <- factor(labels, levels = unique(labels[order(values, na.last = NA)]))
+      }
     }
   }
 
