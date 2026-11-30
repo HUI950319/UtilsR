@@ -3650,3 +3650,17 @@ test_that("Reuse an ordered unique character colour dictionary", {
   expect_identical(fn(c("b", NA, "a", "b", "")), c("b", "a", ""))
   expect_identical(.pal_discrete_levels(NA_character_), character())
 })
+
+test_that("Keep ordinary numeric storage for flat palette positions", {
+  f <- .pal_constant_positions
+  environment(f) <- list2env(list(as.vector = function(...) stop("copied integer flat positions"),
+    .pal_numeric_values = function(...) stop("copied double flat positions")), parent = environment(f))
+  inputs <- list(setNames(1:5, letters[1:5]), c(a = 1.5, b = Inf, c = NA_real_),
+    setNames(c(NA_integer_, 2L, 3L), letters[1:3]))
+  for (x in inputs) {
+    reference <- .pal_constant_positions(x)
+    actual <- f(x)
+    expect_identical(actual$placed, reference$placed)
+    expect_identical(actual$at, reference$at)
+  }
+})

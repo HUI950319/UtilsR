@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Constant palette mapping reads ordinary numeric vectors in place when it only needs their finite position mask.
+
 * Confidence-interval parsing translates full-width punctuation only in the strings that contain it.
 
 * `fmt_com()` retains valid paired brackets when another t-test comparison has only one matched observation.
