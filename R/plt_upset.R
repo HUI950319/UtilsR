@@ -463,6 +463,12 @@ plt_upset <- function(data,
     codes <- unlist(lapply(combinations, `[[`, "codes"), use.names = FALSE)
     region_names <- unlist(lapply(combinations, `[[`, "labels"), use.names = FALSE)
     group_names <- make.unique(c(region_names, "None"))
+    if (output == "data" && nrow(data) > 0L && all(lengths(set_list) == nrow(data))) {
+      full <- match(sum(bits), codes)
+      data$intersect_group <- structure(rep.int(1L, nrow(data)),
+        levels = c(group_names[full], group_names[-full]), class = "factor")
+      return(data)
+    }
     row_codes <- .upset_row_codes(set_list, nrow(data))
     if (output == "data" && (!length(row_codes) || max(row_codes) == 0L)) {
       data$intersect_group <- structure(rep.int(length(group_names), nrow(data)),

@@ -1474,3 +1474,15 @@ test_that("Compact overlapping sparse UpSet rows with one identifier pass", {
   expect_identical(fn(sets), 5L)
   expect_identical(fn(list(c(1L, 800000L), 960000L, 1000000L)), 3L)
 })
+
+test_that("Reuse the full set membership for a data-only UpSet request", {
+  d <- data.frame(A = rep("yes", 30L), B = "yes", C = "yes", id = seq_len(30L))
+  draw <- function(f) f(d, vars = c("A", "B", "C"), output = "data")
+  reference <- draw(plt_upset)
+  f <- plt_upset
+  environment(f) <- list2env(list(.upset_row_codes = function(...) stop("tabulated fully shared memberships")),
+    parent = environment(f))
+  actual <- draw(f)
+  expect_identical(actual, reference)
+  expect_identical(as.character(actual$intersect_group), rep("A/B/C", 30L))
+})

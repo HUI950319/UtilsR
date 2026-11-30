@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Data-only UpSet output assigns the shared intersection directly when every row belongs to every requested set.
+
 * Numeric KNN aggregation falls back to its ordinary mean when distances supply no usable weights.
 
 * `stat_ci()` formats one representative directly when all values in every numeric interval column are constant.
