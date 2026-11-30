@@ -1220,3 +1220,22 @@ test_that("Exclude a missing singleton factor code from sparse tallies", {
   expect_identical(.factor_tally(counted), list(codes = 2L, counts = 1L, row_codes = 2L))
   expect_identical(.factor_tally(factor("b", levels = c("a", "b", "c")))$codes, 2L)
 })
+
+test_that("Validate each special marker expression only once", {
+  fn <- check_na
+  checked <- character()
+  environment(fn) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(x, "") && pattern %in% c("^missing$", "^(un)?known$"))
+      checked <<- c(checked, pattern)
+    base::grepl(pattern, x, ...)
+  }), parent = environment(fn))
+  d <- data.frame(flag = c("missing", "UNKNOWN", "ordinary", NA))
+  run <- function(f, special) {
+    invisible(capture.output(value <- suppressMessages(f(d, special = special))))
+    value[["_data"]]
+  }
+  expected <- run(check_na, c("^missing$", "^(un)?known$"))
+  actual <- run(fn, c("^missing$", "^(un)?known$", "^missing$", "^(un)?known$"))
+  expect_identical(actual, expected)
+  expect_identical(checked, c("^missing$", "^(un)?known$"))
+})

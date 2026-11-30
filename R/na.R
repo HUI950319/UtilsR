@@ -95,6 +95,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (!is.null(special) && (!is.character(special) || !is.null(dim(special)) || anyNA(special))) {
     cli::cli_abort("{.arg special} must be NULL or a character vector without missing values.")
   }
+  if (length(special) > 1L && anyDuplicated(special)) special <- unique(special)
   invalid <- special[vapply(special, function(p) inherits(tryCatch(
     suppressWarnings(grepl(p, "", perl = TRUE)), error = function(e) e), "error"),
     logical(1))]

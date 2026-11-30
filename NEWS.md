@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_na()` validates and applies each distinct custom marker expression once while retaining its matching rules.
+
 * Continuous plots with two explicit numeric limits reuse them without collecting a shared range across features.
 
 * Continuous dot counts group on the varying columns while keeping constant grouping columns in the output.
