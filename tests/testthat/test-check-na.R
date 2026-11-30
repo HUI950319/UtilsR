@@ -1183,3 +1183,17 @@ test_that("character subclass missingness is resolved before deduplication", {
   expect_identical(seen$special_combined, "1 (20.0%)")
   expect_identical(.count_special_values(x, distinct = unique(x)), 1)
 })
+
+test_that("Count widely declared factor codes in a compact observed range", {
+  codes <- rep(c(4210L, 4211L, NA_integer_, 4210L, 4214L), 400L)
+  x <- structure(codes, levels = paste0("k", seq_len(6000L)), class = "factor")
+  local_mocked_bindings(vec_group_id = function(...) {
+    stop("hashed all rows of a compact factor code range")
+  }, .package = "vctrs")
+  observed <- .factor_tally(x)
+  expect_identical(observed$codes, c(4210L, 4211L, 4214L))
+  expect_identical(observed$counts, c(800L, 400L, 400L))
+  expect_identical(observed$row_codes, codes)
+  is.na(x) <- TRUE
+  expect_identical(.factor_tally(x)$codes, integer())
+})

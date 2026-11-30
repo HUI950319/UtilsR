@@ -378,10 +378,17 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         tabulate(match(row_codes, observed), nbins = length(observed))
       return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
-    first <- row_codes[[1L]]
-    if (isTRUE(first == row_codes[[length(row_codes)]]) &&
-        isTRUE(min(row_codes) == first && max(row_codes) == first)) {
+    last <- max(0L, row_codes, na.rm = TRUE)
+    if (!last) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+    first <- min(last, row_codes, na.rm = TRUE)
+    span <- last - first + 1L
+    if (span == 1L && !anyNA(row_codes)) {
       return(list(codes = first, counts = length(row_codes), row_codes = row_codes))
+    }
+    if (span <= 4096L && span <= length(row_codes) / 4L) {
+      counts <- tabulate(row_codes - first + 1L, nbins = span)
+      used <- which(counts > 0L)
+      return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
     ids <- vctrs::vec_group_id(row_codes)
     n_observed <- attr(ids, "n")
