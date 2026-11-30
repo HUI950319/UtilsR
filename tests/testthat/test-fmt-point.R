@@ -1544,3 +1544,15 @@ test_that("Use themed shape and colour inside bordered points", {
   explicit <- ggplot2::layer_data(fmt_point(p, type = "point", white_border = TRUE, fill = "blue"))
   expect_identical(explicit$fill, rep("blue", 4L))
 })
+
+test_that("Avoid building the character point shape dictionary for numeric vectors", {
+  f <- .shape_convert
+  environment(f) <- list2env(list(c = function(...) {
+    if ("square open" %in% names(as.list(substitute(list(...)))[-1L]))
+      stop("built the character shape dictionary")
+    base::c(...)
+  }), parent = environment(f))
+  x <- rep(c(17, 14, 19, 20, NA), 200L)
+  expect_identical(f(x), rep(c(24, 14, 21, 21, NA), 200L))
+  expect_identical(.shape_convert(c("square", "triangle down f")), c(22, 25))
+})

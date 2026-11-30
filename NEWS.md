@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric point shapes skip the character shape dictionary while named and abbreviated shapes retain their conversions.
+
 * `fmt_com()` skips undefined constant paired t contrasts just within their comparison, retaining the other brackets.
 
 * `fmt_com()` reports a column-shape error for paired identifiers with dimensions before building pair keys.
