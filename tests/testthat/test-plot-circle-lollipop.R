@@ -1861,3 +1861,20 @@ test_that("circle rejects matrix-valued group, feature and color fields", {
                  paste0("Column '", col, "' must contain one-dimensional values."), fixed = TRUE)
   }
 })
+
+test_that("Select the first maximum of one circular ranking sector", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(group = "A", name = c("missing", "low", "first", "also"),
+                  value = c(NA, 0.25, 0.75, 0.75))
+  labels <- character()
+  local_mocked_bindings(circos.text = function(x, y, labels, ...) {
+    captured <<- c(captured, labels)
+  }, .package = "circlize")
+  captured <- character()
+  local_mocked_bindings(slice_max = function(...) stop("ranked all circular scores"),
+                        .package = "dplyr")
+  PlotCircleLollipop(d, top_n = 1L, show_yaxis = FALSE, show_links = FALSE)
+  expect_true("first" %in% captured)
+  expect_false("also" %in% captured)
+})

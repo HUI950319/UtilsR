@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotCircleLollipop()` selects the first maximum directly when only one ordinary numeric score is requested from a single sector.
+
 * `PlotRank()` reuses the displayed prefix of already descending ordinary score vectors, preserving ties in input order.
 
 * `stat_ci_parse()` retains finite p-values at the smallest positive confidence levels, even when the ordinary releveling ratio loses precision.

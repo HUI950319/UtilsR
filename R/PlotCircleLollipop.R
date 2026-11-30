@@ -285,15 +285,19 @@ PlotCircleLollipop <- function(
 
   # ---- top_n: keep top-N rows per group by value (descending) ----
   if (!is.null(top_n)) {
-    ranking <- tibble::tibble(
-      group = group_input,
-      score = if (integer64_scores) data[[value_col]] else numeric_values,
-      row_id = seq_len(nrow(data))
-    )
-    if (length(group_labels) > 1L) ranking <- dplyr::group_by(ranking, .data[["group"]])
-    selected <- ranking |>
-      dplyr::slice_max(order_by = .data[["score"]], n = top_n, with_ties = FALSE) |>
-      dplyr::pull("row_id")
+    selected <- if (top_n == 1 && length(group_labels) == 1L && !integer64_scores) {
+      which.max(numeric_values)
+    } else {
+      ranking <- tibble::tibble(
+        group = group_input,
+        score = if (integer64_scores) data[[value_col]] else numeric_values,
+        row_id = seq_len(nrow(data))
+      )
+      if (length(group_labels) > 1L) ranking <- dplyr::group_by(ranking, .data[["group"]])
+      ranking |>
+        dplyr::slice_max(order_by = .data[["score"]], n = top_n, with_ties = FALSE) |>
+        dplyr::pull("row_id")
+    }
     columns <- unique(c(group_col, name_col, value_col, intersect(color_col, names(data))))
     if (inherits(data, "data.table")) {
       data <- vctrs::new_data_frame(stats::setNames(lapply(columns, function(nm) data[[nm]][selected]),
