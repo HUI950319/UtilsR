@@ -234,16 +234,24 @@ fmt_point <- function(plot,
       fixed <- params[intersect(names(params), ggplot2::GeomPoint$aesthetics())]
       facet_params <- p$facet$params
       facets <- c(facet_params[["facets"]], facet_params[["rows"]], facet_params[["cols"]])
+      facet_columns <- if (any(vapply(facets, function(x) !is.symbol(rlang::get_expr(x)), logical(1)))) {
+        layer_names <- lapply(p$layers, function(layer) {
+          if (is.data.frame(layer$data)) names(layer$data)
+        })
+        unique(c(names(p$data), unlist(layer_names, use.names = FALSE)))
+      }
       if (is.function(data) || rlang::is_formula(data)) {
-        sampled_data <- function(d) .fmt_point_sample(data_fun(d), mapping, sample_n, seed, fixed, facets)
+        sampled_data <- function(d) .fmt_point_sample(data_fun(d), mapping, sample_n, seed,
+                                                     fixed, facets, facet_columns)
         environment(sampled_data) <- list2env(list(
           .fmt_point_sample = .fmt_point_sample, data_fun = rlang::as_function(data),
           mapping = layer_mapping, sample_n = sample_n, seed = seed, fixed = fixed,
-          facets = facets
+          facets = facets, facet_columns = facet_columns
         ), parent = baseenv())
         data <- sampled_data
       } else {
-        data <- .fmt_point_sample(data %||% p$data, layer_mapping, sample_n, seed, fixed, facets)
+        data <- .fmt_point_sample(data %||% p$data, layer_mapping, sample_n, seed,
+                                  fixed, facets, facet_columns)
       }
     }
 
@@ -373,7 +381,8 @@ fmt_point <- function(plot,
   if (rasterize) ggrastr::rasterise(geom, dpi = dpi, dev = "ragg") else geom
 }
 
-.fmt_point_sample <- function(data, mapping, sample_n, seed, fixed = list(), facets = list()) {
+.fmt_point_sample <- function(data, mapping, sample_n, seed, fixed = list(), facets = list(),
+                              facet_columns = NULL) {
   if (!is.data.frame(data)) {
     cli::cli_abort("Sampling requires {.arg data} to resolve to a data frame.")
   }
@@ -500,11 +509,26 @@ fmt_point <- function(plot,
       if (aes_name == "group") break
     }
   }
+  facet_mask <- NULL
   for (facet in facets) {
-    # Absent facet variables replicate the layer; ggplot2 diagnoses invalid facets.
+    # Like ggplot2, mask known columns that are absent from this layer.
     expr <- rlang::get_expr(facet)
-    values <- if (is.symbol(expr)) data[[as.character(expr)]] else
-      tryCatch(rlang::eval_tidy(facet, data = data), error = function(e) NULL)
+    values <- if (is.symbol(expr)) {
+      data[[as.character(expr)]]
+    } else {
+      if (is.null(facet_mask)) {
+        absent <- setdiff(facet_columns, names(data))
+        facet_mask <- if (!length(absent)) data else {
+          bindings <- rlang::new_environment(as.list(data))
+          undefined <- function() stop("Facet column unavailable in this layer.", call. = FALSE)
+          rlang::env_bind_active(bindings, !!!rlang::rep_named(absent, list(undefined)))
+          mask <- rlang::new_data_mask(bindings)
+          mask$.data <- rlang::as_data_pronoun(mask)
+          mask
+        }
+      }
+      tryCatch(rlang::eval_tidy(facet, data = facet_mask), error = function(e) NULL)
+    }
     if (is.null(values)) next
     if (!is.symbol(expr) && !is_late(expr) &&
         external_vector(expr, rlang::get_env(facet, default = baseenv()))) {

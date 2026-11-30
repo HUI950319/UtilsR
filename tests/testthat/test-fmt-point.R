@@ -1518,3 +1518,15 @@ test_that("Replicate sampled layers that lack a bare facet column", {
   expect_identical(sampled_data$PANEL, ggplot2::layer_data(reference, 2L)$PANEL)
   expect_length(unique(sampled_data$x), 1L)
 })
+
+test_that("Mask missing plot columns inside sampling facet expressions", {
+  facet <- rep("external", 4L)
+  d <- data.frame(x = 1:4, y = 1:4, facet = rep(c("A", "B"), each = 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(paste0("group ", facet)))
+  supplied <- function(data) data[c("x", "y")]
+  plot <- fmt_point(p, data = supplied, sample_n = 1L, seed = 7L)
+  sampled_data <- ggplot2::layer_data(plot, 2L)
+  expect_length(unique(sampled_data$x), 1L)
+  expect_identical(as.integer(sampled_data$PANEL), 1:2)
+})
