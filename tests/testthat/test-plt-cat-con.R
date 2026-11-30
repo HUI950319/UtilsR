@@ -2550,3 +2550,17 @@ test_that("Compare native sparse factor codes for singleton set selections", {
   expect_identical(fn(x, "blue"), setNames(as.character(x) %in% "blue", names(x)))
   expect_identical(fn(x, c("blue", "yellow")), .cat_set_members(x, c("blue", "yellow")))
 })
+
+test_that("Tabulate complete singleton categorical axes with native codes", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(as.integer(a)))) stop("packed a complete singleton table axis")
+    base::`+`(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep("only", 6L)), b = factor(rep(c("a", "b"), 3L)))
+  args <- list(data = d, stat.by = "a", group.by = "b", stat = "count", keep_empty = TRUE)
+  expect_identical(do.call(f, args), do.call(.prepare_cat_data, args))
+  expect_identical(do.call(f, args)$n, c(3L, 3L))
+  d$a[1L] <- NA
+  expect_identical(.prepare_cat_data(d, "a", "b", "count", keep_empty = TRUE)$n, c(2L, 3L))
+})
