@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` encodes a single plain logical vector without regrouping its two possible levels.
+
 * `PlotScatter3()` uses the known finite extent when every observed paired difference is the same.
 
 * Constant palette mapping reads ordinary numeric vectors in place when it only needs their finite position mask.

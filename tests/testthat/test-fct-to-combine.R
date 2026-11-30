@@ -911,3 +911,13 @@ test_that("Pack three or four logical columns without filtering missing rows", {
   expect_identical(levels(out), sort(expected[!is.na(expected)], method = "radix"))
   expect_identical(levels(combine(NA, NA, NA)), character())
 })
+
+test_that("Encode one logical column without grouping its rows", {
+  local_mocked_bindings(vec_group_id = function(...) {
+    stop("grouped one logical factor combination")
+  }, .package = "vctrs")
+  x <- setNames(c(TRUE, NA, FALSE, TRUE), letters[1:4])
+  expect_identical(fct_to_combine(x), factor(unname(x)))
+  expect_identical(fct_to_combine(c(NA, NA)), factor(c(NA, NA)))
+  expect_identical(fct_to_combine(c(NA, TRUE, TRUE)), factor(c(NA, TRUE, TRUE)))
+})
