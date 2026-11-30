@@ -1060,3 +1060,23 @@ test_that("Repeat comparison data without facet columns across panels", {
   expect_identical(as.integer(unique(positioned$PANEL)), 1:2)
   expect_length(unique(paired$p), 2L)
 })
+
+test_that("Keep bracket t tests finite at extreme measurement scales", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(group = rep(c("A", "B"), each = 4L), score = c(2, 5, 7, 18, 1, 3, 5, 9))
+  draw <- function(unit) {
+    p <- ggplot2::ggplot(transform(d, score = score * unit), ggplot2::aes(group, score)) +
+      ggplot2::geom_point()
+    ggplot2::layer_data(fmt_com(p, method = "t_test", label = "p",
+      method.args = list(mu = 0.5 * unit, detailed = TRUE)), 2L)
+  }
+  reference <- draw(1)
+  for (unit in c(1e-100, 1e100)) {
+    observed <- draw(unit)
+    expect_equal(observed$p, reference$p)
+    expect_equal(observed$estimate / unit, reference$estimate)
+    expect_equal(observed$conf.low / unit, reference$conf.low)
+    expect_equal(observed$conf.high / unit, reference$conf.high)
+  }
+})

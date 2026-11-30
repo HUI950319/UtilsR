@@ -4943,7 +4943,7 @@ fmt_com <- function(plot,
     stat_env <- list2env(list(native_stat = native_stat, grouped = grouped,
       compare_group = compare_group, comparisons = comparisons, group_labels = group_labels,
       comparison_order = comparison_order, ref_group = ref_group, ref_all = ref_all,
-      paired = paired, full_family = full_family, label.y.prop = label.y.prop,
+      paired = paired, full_family = full_family, method_name = method_name, label.y.prop = label.y.prop,
       dots = list(bracket.nudge.y = dots$bracket.nudge.y), vector_layout = vector_layout,
       layout_keys = layout_keys, pair_key = pair_key, step.increase = step.increase,
       tip.length = tip.length), parent = environment(fmt_com))
@@ -5014,6 +5014,31 @@ fmt_com <- function(plot,
           test_args <- list(...)
           test_details <- NULL
           test_classes <- NULL
+          call_method <- function(d, controls) {
+            call_args <- c(list(data = d, formula = formula), controls)
+            if (!identical(method_name, "t_test")) return(do.call(native_method, call_args))
+            outcome <- all.vars(formula)[1L]
+            y <- d[[outcome]]
+            bounds <- c(min(Inf, y, na.rm = TRUE), max(-Inf, y, na.rm = TRUE))
+            unit <- max(abs(bounds))
+            if (!is.finite(unit) || unit == 0 ||
+                (unit >= sqrt(sqrt(.Machine$double.xmin)) && unit <= sqrt(sqrt(.Machine$double.xmax)))) {
+              return(do.call(native_method, call_args))
+            }
+            call_args$data[[outcome]] <- y / unit
+            if (!is.null(controls$mu)) call_args$mu <- controls$mu / unit
+            result <- do.call(native_method, call_args)
+            for (column in intersect(c("estimate", "estimate1", "estimate2", "conf.low", "conf.high"), names(result))) {
+              result[[column]] <- result[[column]] * unit
+            }
+            details <- attr(result, "args")
+            if (length(details)) {
+              details$data <- d
+              details$mu <- controls$mu
+              attr(result, "args") <- details
+            }
+            result
+          }
           run_test <- function(d, context = "") {
             variable <- all.vars(formula)[2L]
             lookup <- if (variable == "group") group_labels else limits
@@ -5042,7 +5067,7 @@ fmt_com <- function(plot,
                 }
                 part[[variable]] <- if (directional) factor(as.character(part[[variable]]), levels = as.character(pair)) else
                   droplevels(part[[variable]])
-                do.call(native_method, c(list(data = part, formula = formula), pair_args))
+                call_method(part, pair_args)
               })
               parts <- Filter(Negate(is.null), parts)
               if (!length(parts)) return(empty())
@@ -5051,7 +5076,7 @@ fmt_com <- function(plot,
               details$formula <- formula
               result <- rstatix::adjust_pvalue(dplyr::bind_rows(parts), method = test_args$p.adjust.method)
               attr(result, "args") <- details
-            } else result <- do.call(native_method, c(list(data = d, formula = formula), test_args))
+            } else result <- call_method(d, test_args)
             if (full_family) {
               selected <- vapply(pairs, function(pair) paste(sort(as.character(pair)), collapse = ":"), character(1))
               keys <- mapply(function(a, b) paste(sort(c(as.character(a), as.character(b))), collapse = ":"),
