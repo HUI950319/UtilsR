@@ -2,6 +2,26 @@
 
 ## UtilsR 0.6.23
 
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  counts a large repeated text category directly while keeping the
+  displayed label and missing share.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  recognises equal feature sets in different orders before computing
+  pairwise similarities.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  omits single-level fields from packed row arithmetic while keeping
+  them in combination labels.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  formats a large constant nonzero numeric vector once without building
+  a full value dictionary.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  counts two disjoint sets from their ordered member ranges without
+  matching each row.
+
 - Factor regrouping generates names together for unnamed singleton and
   empty groups.
 
