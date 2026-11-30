@@ -5124,12 +5124,16 @@ fmt_com <- function(plot,
             test_details$formula <- formula
             attr(result, "args") <- test_details
             class(result) <- unique(c(test_classes, class(result)))
-            return(result)
+          } else result <- run_test(data)
+          if (!nrow(result)) {
+            rlang::abort("No statistical comparisons in this panel.", class = "utilsr_empty_comparison_result")
           }
-          run_test(data)
+          result
         }
         if (!grouped) data$group <- data$x
-        result <- do.call(native_stat$compute_panel, c(list(data = data, scales = scales), args))
+        result <- tryCatch(
+          do.call(native_stat$compute_panel, c(list(data = data, scales = scales), args)),
+          utilsr_empty_comparison_result = function(e) data.frame())
         if (nrow(result)) {
           if (vector_layout) {
             index <- result$.fmt_com_layout

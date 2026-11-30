@@ -1135,3 +1135,12 @@ test_that("Retain valid comparisons beside an essentially constant paired contra
   expect_equal(observed$p, expected$p)
   expect_equal(observed$p.adj, expected$p.adj)
 })
+
+test_that("Return an empty bracket layer for a panel with no usable comparison", {
+  skip_if_not_installed("ggpubr")
+  d <- data.frame(g = rep(c("A", "B"), each = 4L), y = 1:8, id = 1:8)
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  expect_no_warning(empty <- ggplot2::layer_data(fmt_com(p, method = "t_test",
+    method.args = list(paired = TRUE, id = "id")), 2L))
+  expect_identical(nrow(empty), 0L)
+})

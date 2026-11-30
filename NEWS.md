@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` returns an empty statistical layer when a panel has no usable comparison left after matching observations.
+
 * `lv()` keeps NA and NaN out of the cumulative percentages when a numeric column has just one row.
 
 * Sparse factor tallies distinguish a single missing code from a single observation of a defined level.
