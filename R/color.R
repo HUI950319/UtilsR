@@ -703,10 +703,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   lookup <- NULL
   if (.pal_use_unique(values)) {
-    keys <- unique(values)
-    if (length(keys) < length(values) / 2) {
-      lookup <- match(values, keys)
-      values <- keys
+    ids <- vctrs::vec_group_id(values)
+    n_keys <- attr(ids, "n")
+    if (n_keys < length(values) / 2) {
+      values <- values[!duplicated(ids, nmax = n_keys)]
+      lookup <- as.integer(ids)
     }
   }
   span <- ends[[2L]] - ends[[1L]]

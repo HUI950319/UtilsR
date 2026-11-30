@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric palette interpolation reuses one grouping pass when input values repeat, preserving the exact interpolated colours.
+
 * UpSet layouts compact sparse row addresses once and reuse the resulting member codes across sets.
 
 * The shared factor converter preserves base factor missingness for singleton numeric and character inputs.

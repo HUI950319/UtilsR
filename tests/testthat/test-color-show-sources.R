@@ -3664,3 +3664,19 @@ test_that("Keep ordinary numeric storage for flat palette positions", {
     expect_identical(actual$at, reference$at)
   }
 })
+
+test_that("Reuse numeric palette group codes for repeated values", {
+  x <- rep(c(7, 3, 0, 5, -3, 8), 900L)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 5400L)
+      stop("matched repeated palette positions a second time")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  for (reverse in c(FALSE, TRUE)) {
+    actual <- f(x, reverse)
+    expect_identical(actual, .pal_numeric_positions(x, reverse))
+    expected <- if (reverse) 1 - (x - min(x)) / diff(range(x)) else (x - min(x)) / diff(range(x))
+    expect_identical(actual$at[actual$index], expected)
+  }
+})
