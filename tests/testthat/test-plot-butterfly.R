@@ -1619,3 +1619,20 @@ test_that("butterfly2 aligns categories when one wing lacks a category", {
     expect_equal(as.character(built$layout$panel_params[[1L]]$y$get_breaks()), expected)
   }
 })
+
+test_that("Group butterfly min-max scaling without a factor product", {
+  d <- expand.grid(category = c("z", "x", "y"), fill = c("High", "Low"), side = c("L", "R"),
+    stringsAsFactors = FALSE)
+  d$score <- rep(c(3, 8, 13), length.out = nrow(d))
+  d$fill <- factor(d$fill, levels = c("Low", "unused", "High"))
+  d$side <- ordered(d$side, levels = c("R", "unused", "L"))
+  f <- PlotButterfly
+  environment(f) <- list2env(list(interaction = function(...) stop("built a butterfly interaction factor")),
+    parent = environment(f))
+  run <- function(fn) {
+    p <- fn(type = "bar", data = d, stat.by = "category", fill.by = "fill",
+              group.by = "side", value.by = "score", minmax = TRUE)
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(run(f), run(PlotButterfly))
+})

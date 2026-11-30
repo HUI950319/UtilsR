@@ -303,9 +303,15 @@ PlotButterfly <- function(
     # Min-max scaling per group.by x fill.by
     if (isTRUE(minmax)) {
       group_factor <- as.factor(data[[group.by]])
-      strata <- if (identical(group.by, fill.by)) group_factor else
-        interaction(as.integer(group_factor),
-                    as.integer(as.factor(data[[fill.by]])), drop = TRUE)
+      strata <- group_factor
+      if (!identical(group.by, fill.by)) {
+        fill_factor <- as.factor(data[[fill.by]])
+        if (as.double(nlevels(group_factor)) * nlevels(fill_factor) <= .Machine$integer.max) {
+          strata <- as.integer(group_factor) + (as.integer(fill_factor) - 1L) * nlevels(group_factor)
+        } else {
+          strata <- interaction(as.integer(group_factor), as.integer(fill_factor), drop = TRUE)
+        }
+      }
       rows <- split(seq_len(nrow(data)), strata, drop = TRUE)
       scores <- data[[value.by]]
       scaled <- lapply(rows, function(index) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Butterfly bar scaling uses integer row keys to group ordinary strata while preserving the order of factor combinations.
+
 * `check_na()` validates and applies each distinct custom marker expression once while retaining its matching rules.
 
 * Continuous plots with two explicit numeric limits reuse them without collecting a shared range across features.
