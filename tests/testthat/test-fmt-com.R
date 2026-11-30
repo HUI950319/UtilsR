@@ -1095,3 +1095,20 @@ test_that("Keep other paired brackets when a t test has only one pair", {
   expect_equal(observed$p, reference$p)
   expect_equal(observed$p.adj, reference$p.adj)
 })
+
+test_that("Check any eligible statistical comparison without enumerating all pairs", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(g = rep(LETTERS[1:5], each = 5L), y = seq_len(25L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  draw <- function() ggplot2::layer_data(fmt_com(p, com_method = "all", label = "p"), 2L)
+  reference <- draw()
+  visits <- 0L
+  original <- utils::combn
+  local_mocked_bindings(combn = function(x, ...) {
+    if (identical(substitute(x), quote(available))) visits <<- visits + 1L
+    original(x, ...)
+  }, .package = "utils")
+  expect_identical(draw()$p, reference$p)
+  expect_identical(visits, 1L)
+})

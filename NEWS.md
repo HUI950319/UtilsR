@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` checks group availability before enumerating comparison pairs, avoiding a second pair list for all-pairs brackets.
+
 * Sankey diagrams select their stage columns before converting a tibble to a data frame.
 
 * `lv()` builds its fallback dataset hint without executing unrelated active bindings or unevaluated promises.

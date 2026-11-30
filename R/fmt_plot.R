@@ -4983,9 +4983,11 @@ fmt_com <- function(plot,
         ref_id <- if (is.null(ref_group) || ref_all) NULL else
           if (is.numeric(ref_group)) as.integer(ref_group) else match(ref_group, ref_lookup)
         if (!is.null(ref_id)) args$ref.group <- ref_id
-        select_pairs <- function(values, lookup) {
-          available <- sort(unique(as.numeric(as.character(values))))
-          available <- available[available %in% which(!is.na(lookup))]
+        available_groups <- function(values, lookup) {
+          codes <- sort(unique(as.numeric(as.character(values))))
+          codes[codes %in% which(!is.na(lookup))]
+        }
+        select_pairs <- function(available, lookup) {
           if (length(available) < 2L) return(list())
           pairs <- if (ref_all) {
             lapply(available, function(value) c(value, value))
@@ -5004,7 +5006,11 @@ fmt_com <- function(plot,
         values <- if (compare_group) data$group else data$x
         lookup <- if (compare_group) group_labels else limits
         eligible <- vapply(split(values, keys), function(value) {
-          length(select_pairs(value, lookup)) > 0L
+          available <- available_groups(value, lookup)
+          if (length(available) < 2L) return(FALSE)
+          if (!is.null(ref_id)) return(ref_id %in% available)
+          if (ref_all || !is.list(comparisons)) return(TRUE)
+          any(vapply(comparisons, function(pair) all(match(pair, lookup) %in% available), logical(1)))
         }, logical(1))
         data <- data[keys %in% names(eligible)[eligible], , drop = FALSE]
         if (!nrow(data)) return(data.frame())
@@ -5043,7 +5049,7 @@ fmt_com <- function(plot,
             variable <- all.vars(formula)[2L]
             lookup <- if (variable == "group") group_labels else limits
             d[[variable]] <- droplevels(factor(d[[variable]]))
-            pairs <- select_pairs(d[[variable]], lookup)
+            pairs <- select_pairs(available_groups(d[[variable]], lookup), lookup)
             empty <- function() data.frame(group1 = character(), group2 = character(),
               p = numeric(), p.adj = numeric(), n1 = integer(), n2 = integer(), .y. = character())
             if (!length(pairs)) return(empty())
