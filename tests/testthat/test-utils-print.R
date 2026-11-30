@@ -2742,3 +2742,16 @@ test_that("Reuse the mean of an already constant console sparkline", {
   draw <- function(fun) capture.output(fun(d))
   expect_identical(draw(f), draw(pr_spark))
 })
+
+test_that("Use finite Date and POSIXct columns directly in sparklines", {
+  d <- data.frame(day = as.Date("2020-01-01") + seq_len(128L),
+    time = as.POSIXct("2020-01-01", tz = "UTC") + seq_len(128L) * 60)
+  f <- pr_spark
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, c("Date", "POSIXct")) && length(x) == 128L)
+      stop("scanned missing flags for a complete date-time column")
+    base::is.na(x)
+  }), parent = environment(f))
+  draw <- function(fun) capture.output(fun(d))
+  expect_identical(draw(f), draw(pr_spark))
+})

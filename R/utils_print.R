@@ -1439,11 +1439,13 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     if (inherits(v, "POSIXlt")) v <- as.POSIXct(v)
     if (!length(v)) return(c("", "empty", "NA n/a"))
     factor_tally <- NULL
+    ordinary_time <- identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))
     if (identical(class(v), "factor") || identical(class(v), c("ordered", "factor"))) {
       factor_tally <- .factor_tally(v)
       present <- sum(factor_tally$counts)
       total <- length(v)
-    } else if (is.atomic(v) && !is.object(v) && !anyNA(v)) {
+    } else if ((is.atomic(v) && !is.object(v) && !anyNA(v)) ||
+               (ordinary_time && !anyNA(unclass(v)))) {
       missing <- FALSE
       present <- total <- length(v)
     } else {
@@ -1458,9 +1460,14 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     if (percentage < 100 && na == "NA 100.0%") na <- "NA >99.9%"
     if (!present) return(c("", "all missing", na))
     if (inherits(v, c("Date", "POSIXct"))) {
-      fin <- v[!missing & is.finite(v)]
-      if (!length(fin)) return(c("", "no finite values", na))
-      bounds <- c(min(fin), max(fin))
+      bounds <- if (ordinary_time && isFALSE(missing)) c(min(v), max(v))
+      if (length(bounds) && all(is.finite(bounds))) {
+        fin <- v
+      } else {
+        fin <- v[!missing & is.finite(v)]
+        if (!length(fin)) return(c("", "no finite values", na))
+        bounds <- c(min(fin), max(fin))
+      }
       return(c(spark(bin(as.numeric(fin), as.numeric(bounds))),
                sprintf("%s to %s", format(bounds[1L]), format(bounds[2L])), na))
     }
