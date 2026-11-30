@@ -2171,3 +2171,12 @@ test_that("Discover global dataset hints without evaluating active or lazy bindi
   expect_identical(reads, 0L)
   expect_match(unname(hint), plain_name, fixed = TRUE)
 })
+
+test_that("Use the next default dataset when a global candidate fails", {
+  env <- new.env(parent = emptyenv())
+  makeActiveBinding("data", function() stop("default binding unavailable"), env)
+  env[["data_all"]] <- data.frame(x = 1:3)
+  f <- .lv_default_data
+  environment(f) <- list2env(list(globalenv = function() env), parent = environment(f))
+  expect_identical(f(), env[["data_all"]])
+})

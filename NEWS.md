@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` keeps searching its documented default dataset names when an earlier global binding cannot be evaluated.
+
 * Categorical background strips recycle their sole resolved colour without rematching every observed category.
 
 * Rank-correlation plots derive exact reversed ranks from the existing order when a finite axis is strictly ascending.

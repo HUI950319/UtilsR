@@ -218,7 +218,7 @@ lv <- function(data, ...) {
   is_dataset <- function(x) is.data.frame(x) || inherits(x, "Seurat")
   for (nm in c("data", "data_all")) {
     if (exists(nm, envir = ge, inherits = FALSE)) {
-      obj <- get(nm, envir = ge, inherits = FALSE)
+      obj <- tryCatch(get(nm, envir = ge, inherits = FALSE), error = function(e) NULL)
       if (is_dataset(obj)) return(obj)
     }
   }
