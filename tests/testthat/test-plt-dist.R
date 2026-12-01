@@ -1233,3 +1233,16 @@ test_that("Check heatmap duplicate cells directly for one complete factor axis",
   draw <- function(f) suppressMessages(f(d, c("x", "y", "group")))$data
   expect_identical(draw(fn), draw(plt_dist))
 })
+
+test_that("Singleton distribution stacks need no group dictionary", {
+  labels <- paste0("G", seq_len(34L))
+  d <- data.frame(a = factor(rep(labels, each = 2L), levels = labels),
+                  b = factor(rep(c("first", "second"), each = 34L)))
+  id <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.factor(x) && identical(levels(x), labels)) stop("hashed singleton stack groups")
+    id(x, ...)
+  }, .package = "vctrs")
+  p <- suppressMessages(plt_dist(d, c("a", "b"), type = "bar", label_args = list(style = "none")))
+  expect_identical(p$data$prop, rep.int(1, length(labels)))
+})
