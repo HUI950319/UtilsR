@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* White-border point rendering converts one repeated shape name and reuses the result.
+
 * Continuous t tests report their estimates, interval, null and standard error in the input units after numerical rescaling.
 
 * Dumbbell inset significance reuses the exact paired differences already computed for the main plot.

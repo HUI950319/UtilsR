@@ -1640,3 +1640,16 @@ test_that("Constant point facet keys preserve the seeded sample", {
   expect_identical(fn(), expected)
   expect_equal(nrow(expected), 12L)
 })
+
+test_that("Repeated literal shape aliases preserve filled conversions", {
+  d <- setNames(rep.int("triangle down open", 1800L), rep("row", 1800L))
+  f <- .shape_convert
+  environment(f) <- list2env(list(charmatch = function(x, ...) {
+    if (length(x) >= 1024L) stop("matched every copy of one literal shape")
+    base::charmatch(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d), .shape_convert(d))
+  expect_identical(f(d), rep.int(25, length(d)))
+  d[] <- "unknown alias"
+  expect_identical(f(d), d)
+})

@@ -682,6 +682,16 @@ fmt_point <- function(plot,
       "diamond" = 18, "circle" = 19, "bullet" = 20, "circle filled" = 21,
       "square filled" = 22, "diamond filled" = 23, "triangle filled" = 24,
       "triangle down filled" = 25)
+    n <- length(x)
+    if (n >= 1024L && !is.object(x) && is.null(dim(x))) {
+      first_shape <- x[[1L]]
+      if (!is.na(first_shape) && nchar(first_shape, type = "bytes") > 1L &&
+          Encoding(first_shape) != "bytes" && identical(first_shape, x[[n]]) &&
+          isTRUE(all(x == first_shape))) {
+        one <- .shape_convert(first_shape)
+        return(if (identical(one, first_shape)) x else rep.int(one, n))
+      }
+    }
     missing <- is.na(x)
     first <- match(FALSE, missing, nomatch = 0L)
     if (first && nchar(x[[first]]) > 1L) {
