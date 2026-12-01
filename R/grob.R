@@ -66,6 +66,11 @@ grob_as <- function(plot, ...) {
   }
   patchwork_plot <- inherits(plot, "patchwork")
   ggplot_plot <- inherits(plot, "ggplot")
+  patch <- patchwork_plot || (ggplot_plot && inherits(plot, "patch"))
+  if (patch && !requireNamespace("patchwork", quietly = TRUE)) {
+    warning("Package 'patchwork' is needed to convert patchwork objects.", call. = FALSE)
+    return(NULL)
+  }
   if ((patchwork_plot || ggplot_plot) && grDevices::dev.cur() == 1L) {
     grDevices::pdf(NULL)
     null_device <- grDevices::dev.cur()
@@ -73,17 +78,9 @@ grob_as <- function(plot, ...) {
       if (null_device %in% grDevices::dev.list()) grDevices::dev.off(null_device)
     }, add = TRUE)
   }
-  if (patchwork_plot || (ggplot_plot && inherits(plot, "patch"))) {
-    if (requireNamespace("patchwork", quietly = TRUE)) {
-      if (!patchwork_plot) plot <- patchwork::wrap_plots(plot)
-      return(patchwork::patchworkGrob(plot))
-    } else {
-      warning(
-        "Package 'patchwork' is needed to convert patchwork objects.",
-        call. = FALSE
-      )
-      return(NULL)
-    }
+  if (patch) {
+    if (!patchwork_plot) plot <- patchwork::wrap_plots(plot)
+    return(patchwork::patchworkGrob(plot))
   }
   if (ggplot_plot) {
     return(ggplot2::ggplotGrob(plot))

@@ -176,3 +176,16 @@ test_that("grob-to-ggplot conversion does not retain unused analysis payloads", 
   expect_equal(sum(grob_as_test_labels(table) == "Wrapped payload"), 1L)
   expect_no_error(grid::grid.draw(table))
 })
+
+test_that("An unavailable patchwork backend leaves the graphics device unopened", {
+  p <- structure(list(), class = "patchwork")
+  f <- grob_as
+  environment(f) <- list2env(list(requireNamespace = function(package, ...) {
+    if (package == "patchwork") FALSE else base::requireNamespace(package, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(dev.cur = function() 1L, pdf = function(...) {
+    stop("opened a graphics device for an unavailable patchwork backend")
+  }, .package = "grDevices")
+  expect_warning(value <- f(p), "needed to convert patchwork")
+  expect_null(value)
+})
