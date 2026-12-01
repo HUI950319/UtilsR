@@ -1965,3 +1965,21 @@ test_that("Cross-sector memberships use integer keys without changing links", {
   expect_identical(run(f), run(PlotCircleLollipop))
   expect_gt(hits, 0L)
 })
+
+test_that("Top one circular integer64 item keeps the exact greatest score and first tie", {
+  skip_if_not_installed("circlize")
+  skip_if_not_installed("bit64")
+  withr::local_pdf(NULL)
+  score <- bit64::as.integer64("9007199254740992") + bit64::as.integer64(c(1, 3, 3, 2))
+  d <- data.frame(group = "a", name = c("less", "first maximum", "second maximum", "other"),
+                  value = score)
+  seen <- character()
+  local_mocked_bindings(circos.text = function(x, y, labels, ...) {
+    seen <<- c(seen, labels)
+  }, .package = "circlize")
+  local_mocked_bindings(slice_max = function(...) stop("ranked every circular integer64 score"),
+                        .package = "dplyr")
+  expect_no_error(PlotCircleLollipop(d, top_n = 1L, show_links = FALSE, show_labels = TRUE,
+                                   show_yaxis = FALSE))
+  expect_identical(intersect(seen, d$name), "first maximum")
+})

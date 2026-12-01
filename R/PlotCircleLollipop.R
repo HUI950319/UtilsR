@@ -295,6 +295,10 @@ PlotCircleLollipop <- function(
   if (!is.null(top_n)) {
     selected <- if (top_n == 1 && length(group_labels) == 1L && !integer64_scores) {
       which.max(numeric_values)
+    } else if (top_n == 1 && length(group_labels) == 1L &&
+               identical(class(data[[value_col]]), "integer64")) {
+      scores <- data[[value_col]]
+      match(TRUE, scores == max(scores, na.rm = TRUE))
     } else if (length(group_labels) == 1L && !integer64_scores && length(numeric_values) >= 8192L &&
                isTRUE(numeric_values[1L] > numeric_values[length(numeric_values)]) &&
                isFALSE(is.unsorted(-numeric_values))) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotCircleLollipop()` selects one integer64 score by its exact maximum without ranking all observations.
+
 * UpSet membership uses observed row codes when all of an ordinary factor's levels are selected.
 
 * UpSet intersection counts reuse one combination when three or more nonempty memberships cover the same rows.
