@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor tallies allocate bins for the observed prefix when a large declared dictionary ends with unused levels.
+
 * UpSet assigns the full membership code from known set sizes, including when compact row IDs occur in a different order.
 
 * UpSet counts observed patterns from interval boundaries when all nonempty memberships cover consecutive rows.

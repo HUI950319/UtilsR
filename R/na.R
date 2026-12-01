@@ -436,6 +436,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first, counts = n, row_codes = row_codes))
     }
   }
+  if (k > 4096L && (is.na(row_codes[[1L]]) || row_codes[[1L]] < k / 4L)) {
+    k <- min(k, max(0L, row_codes, na.rm = TRUE))
+    if (!k) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+  }
   counts <- tabulate(row_codes, nbins = k)
   if (min(counts) > 0L) {
     return(list(codes = seq_len(k), counts = counts, row_codes = row_codes))

@@ -1275,3 +1275,18 @@ test_that("Sparse one-code factors count true missing rows directly", {
   expect_identical(tally(v), list(codes = 5000L, counts = 4095L, row_codes = codes))
   expect_identical(sum(is.na(v)), 1L)
 })
+
+test_that("Dense factor counts avoid bins for an unused suffix", {
+  labels <- paste0("level", seq_len(18000L))
+  codes <- rep(c(2L, 4L, 5L, NA_integer_), 6000L)
+  f <- structure(codes, levels = labels, class = "factor")
+  tally <- .factor_tally
+  environment(tally) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (nbins > 5L) stop("allocated bins for an unused factor suffix")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(tally))
+  expect_identical(tally(f), .factor_tally(f))
+  expect_identical(tally(f)$counts, rep(6000L, 3L))
+  f[] <- NA
+  expect_identical(tally(f)$codes, integer())
+})
