@@ -1260,3 +1260,19 @@ test_that("A named fill palette accepts distinct sorted labels without recomputi
   run <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar", color = colors))$data
   expect_identical(run(f), run(plt_dist))
 })
+
+test_that("Ordered heatmap coordinates skip hashing and still reject multiply filled cells", {
+  d <- expand.grid(x = factor(1:18), y = factor(1:20))
+  d$fill <- factor(rep_len(c("A", "B"), nrow(d)))
+  fn <- plt_dist
+  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("hashed verified unique heatmap coordinates")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(fn))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  draw <- function(f, data) suppressMessages(f(data, names(d), label_args = list(style = "none")))$data
+  expect_identical(draw(fn, d), draw(plt_dist, d))
+  duplicate <- d[1L, ]
+  duplicate$fill <- "B"
+  expect_error(draw(plt_dist, rbind(d, duplicate)), "more than one fill category")
+})

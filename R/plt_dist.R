@@ -706,8 +706,8 @@ plt_dist <- function(data,
   duplicates <- if (compressed) {
     codes <- if (nlevels(x_cells) == 1L) as.integer(y_cells) else
       if (nlevels(y_cells) == 1L) as.integer(x_cells) else
-        as.integer(x_cells) + (as.integer(y_cells) - 1L) * nlevels(x_cells)
-    anyDuplicated(codes) > 0L
+        as.integer(y_cells) + (as.integer(x_cells) - 1L) * nlevels(y_cells)
+    is.unsorted(codes, strictly = TRUE) && anyDuplicated(codes) > 0L
   } else vctrs::vec_duplicate_any(plotdata[dis_vars[1:2]])
   if (duplicates) {
     cli::cli_abort(c(
