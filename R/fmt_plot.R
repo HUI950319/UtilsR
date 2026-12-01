@@ -4583,7 +4583,11 @@ fmt_com <- function(plot,
       cli::cli_abort("The y comparison variable must contain finite numeric observations.")
     if (!length(x_data) %in% c(1L, n) || !length(y_data) %in% c(1L, n))
       cli::cli_abort("Comparison mappings must have length one or match the statistical data rows.")
-    if (length(x_data) != n || !is.null(attributes(x_data))) x_data <- rep(x_data, length.out = n)
+    native_factor <- is.null(dim(x_data)) &&
+      (identical(class(x_data), "factor") || identical(class(x_data), c("ordered", "factor")))
+    if (length(x_data) != n || (!native_factor && !is.null(attributes(x_data)))) {
+      x_data <- rep(x_data, length.out = n)
+    }
     if (length(y_data) != n || !is.null(attributes(y_data))) y_data <- rep(y_data, length.out = n)
     ordinary_factor <- identical(class(x_data), "factor") ||
       identical(class(x_data), c("ordered", "factor"))

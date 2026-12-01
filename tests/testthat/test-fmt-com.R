@@ -1155,3 +1155,15 @@ test_that("Fixed-position layers cannot compete as automatic sources for compari
   expect_identical(com_stat(fmt_com(p, method = "t_test")),
                    com_stat(fmt_com(base, method = "t_test")))
 })
+
+test_that("Comparison factors already aligned with the data need no recycling", {
+  d <- data.frame(g = ordered(rep(c("A", "B"), each = 580L)), value = seq_len(1160L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, value)) + ggplot2::geom_boxplot()
+  f <- fmt_com
+  environment(f) <- list2env(list(rep = function(x, ...) {
+    if (identical(substitute(x), quote(x_data)) && length(x) > 1024L)
+      stop("recycled comparison factor codes already aligned with data")
+    base::rep(x, ...)
+  }), parent = environment(f))
+  expect_identical(com_stat(f(p, method = "t_test")), com_stat(fmt_com(p, method = "t_test")))
+})
