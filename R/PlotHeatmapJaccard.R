@@ -428,10 +428,17 @@ PlotHeatmapJaccard <- function(
         as.integer(gj %in% gi)
       } else if (length(gi) == 1L) {
         as.integer(gi %in% gj)
-      } else if (min(length(gi), length(gj)) >= 1024L && is.numeric(gi) && is.numeric(gj) &&
-                 (if (is.null(bounds)) max(gi) < min(gj) || max(gj) < min(gi) else
-                   bounds[[i]][2L] < bounds[[j]][1L] || bounds[[j]][2L] < bounds[[i]][1L])) {
-        0L
+      } else if (min(length(gi), length(gj)) >= 1024L && is.numeric(gi) && is.numeric(gj)) {
+        a <- if (is.null(bounds)) range(gi) else bounds[[i]]
+        b <- if (is.null(bounds)) range(gj) else bounds[[j]]
+        lower <- max(a[1L], b[1L])
+        upper <- min(a[2L], b[2L])
+        if (upper < lower) 0L else if (
+            is.integer(gi) && is.integer(gj) &&
+            length(gi) == as.double(a[2L]) - a[1L] + 1 &&
+            length(gj) == as.double(b[2L]) - b[1L] + 1) {
+          as.double(upper) - lower + 1
+        } else sum(gi %in% gj)
       } else sum(gi %in% gj)
       n_union <- set_sizes[i] + set_sizes[j] - n_intersect
       jmat[i, j] <- if (n_union > 0) n_intersect / n_union else 0

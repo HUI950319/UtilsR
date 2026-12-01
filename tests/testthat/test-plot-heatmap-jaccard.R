@@ -1414,3 +1414,19 @@ test_that("Numeric Jaccard pairs reuse per-set bounds", {
   expect_equal(expected["A", "B"], 500 / 2500)
   expect_equal(expected["A", "D"], 0)
 })
+
+test_that("Consecutive integer feature IDs use interval overlap even out of order", {
+  d <- data.frame(cell_type = rep(c("a", "b"), each = 1800L),
+                  gene = c(1:1800, 3000:1201))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
+      stop("matched each member of consecutive integer feature intervals")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  got <- f(d, return_type = "data")
+  expect_identical(got, PlotHeatmapJaccard(d, return_type = "data"))
+  expect_equal(got["a", "b"], 600 / 3000)
+  d$gene[1L] <- 4000L
+  expect_equal(PlotHeatmapJaccard(d, return_type = "data")["a", "b"], 600 / 3000)
+})
