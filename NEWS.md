@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous t tests report their estimates, interval, null and standard error in the input units after numerical rescaling.
+
 * Dumbbell inset significance reuses the exact paired differences already computed for the main plot.
 
 * Missingness plots reuse one mask for large entirely missing factor columns, even when unused levels are declared.

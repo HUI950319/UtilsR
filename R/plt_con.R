@@ -988,6 +988,7 @@ plt_con <- function(data,
       }
       unit <- if (all(is.finite(bounds))) max(abs(bounds)) else 0
       offset <- 0
+      test_scale <- 1
       if (unit > 0 && (unit < sqrt(.Machine$double.xmin) ||
                        unit > sqrt(.Machine$double.xmax))) {
         if (paired) {
@@ -1006,12 +1007,14 @@ plt_con <- function(data,
           spread <- max(abs(bounds - origin))
           if (spread > 0) {
             unit <- spread
+            offset <- origin
             x <- x - origin
             y <- y - origin
           }
         }
         x <- x / unit
         y <- y / unit
+        test_scale <- unit
         if (!is.null(args$mu)) args$mu <- args$mu / unit
       } else if (!paired && unit > 0 && !is.object(x) && !is.object(y)) {
         center <- bounds[1L] / 2 + bounds[2L] / 2
@@ -1042,9 +1045,10 @@ plt_con <- function(data,
             test_args$y <- numeric(length(difference))
             test_args$mu <- null / difference_unit
             scaled <- do.call(stats::t.test, test_args)
+            restored_unit <- difference_unit * test_scale
             for (name in c("estimate", "null.value", "stderr"))
-              scaled[[name]] <- scaled[[name]] * difference_unit
-            scaled$conf.int[] <- scaled$conf.int * difference_unit
+              scaled[[name]] <- scaled[[name]] * restored_unit
+            scaled$conf.int[] <- scaled$conf.int * restored_unit
             return(scaled)
           }
         }
@@ -1053,7 +1057,7 @@ plt_con <- function(data,
       df <- result$parameter
       invalid_variance <- if (isTRUE(args$var.equal)) !is.finite(result$stderr) else
         is.numeric(df) && length(df) == 1L && !is.finite(df)
-      if (!paired && unit > 0 && invalid_variance && !is.object(x) && !is.object(y)) {
+      if (!paired && test_scale == 1 && unit > 0 && invalid_variance && !is.object(x) && !is.object(y)) {
         retry_args <- args
         if (!is.null(args$mu)) retry_args$mu <- args$mu / unit
         scaled <- do.call(stats::t.test, c(list(x = x / unit, y = y / unit), retry_args))
@@ -1062,6 +1066,11 @@ plt_con <- function(data,
         if (offset != 0) scaled$estimate[] <- scaled$estimate + offset
         scaled$data.name <- result$data.name
         return(scaled)
+      }
+      if (test_scale != 1) {
+        for (name in c("estimate", "null.value", "stderr"))
+          result[[name]] <- result[[name]] * test_scale
+        result$conf.int[] <- result$conf.int * test_scale
       }
       if (offset != 0) result$estimate[] <- result$estimate + offset
       result

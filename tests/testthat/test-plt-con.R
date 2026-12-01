@@ -3197,3 +3197,20 @@ test_that("Constant numeric dot bins reuse their known common count", {
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, names(d)), data.frame(group = factor("A"), ybin = 3.5, n = 2000L))
 })
+
+test_that("Extreme t tests preserve the units of every reported quantity", {
+  x <- c(1, 1.1, 1.4, 1.45, 1.5)
+  y <- c(1.3, 1.2, 1.65, 1.7, 1.9)
+  test <- .con_pairwise_test("t.test")
+  for (paired in c(FALSE, TRUE)) {
+    expected <- stats::t.test(x, y, paired = paired, mu = 0.04)
+    for (unit in c(1e-205, 1e202)) {
+      actual <- test(x * unit, y * unit, paired = paired, mu = 0.04 * unit)
+      expect_equal(actual$p.value, expected$p.value)
+      expect_equal(actual$estimate / unit, expected$estimate)
+      expect_equal(actual$stderr / unit, expected$stderr)
+      expect_equal(actual$null.value / unit, expected$null.value)
+      expect_equal(actual$conf.int / unit, expected$conf.int)
+    }
+  }
+})
