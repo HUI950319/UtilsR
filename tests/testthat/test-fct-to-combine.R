@@ -953,3 +953,17 @@ test_that("Single-level combination fields use no row arithmetic", {
   expect_identical(got, expected)
   expect_identical(combine(first, last), factor(rep.int("site & day", length(first))))
 })
+
+test_that("Existing one-based integer combination codes avoid rebasing", {
+  d <- rep(c(3L, 1L, 2L), 1000L)
+  other <- factor(rep(c("T", "F"), 1500L), levels = c("T", "F"))
+  combine <- fct_to_combine.default
+  environment(combine) <- list2env(list("-" = function(x, y) {
+    if (!missing(y) && identical(y, 1L) &&
+        identical(substitute(x), quote(v)) && length(x) > 1024L)
+      stop("rebased one-based combination codes")
+    if (missing(y)) base::`-`(x) else base::`-`(x, y)
+  }), parent = environment(combine))
+  expect_identical(combine(d, other), fct_to_combine(d, other))
+  expect_identical(combine(d + 4L, other), fct_to_combine(d + 4L, other))
+})

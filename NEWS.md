@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` reuses bounded integer values already expressed as one-based category codes.
+
 * KNN preparation constructs one backend code directly for a complete sparse predictor with one observed level.
 
 * `pr_table()` uses scalar bounds to determine whether a complete constant double column has whole values.

@@ -316,7 +316,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
         lower <- as.integer(lower)
         upper <- max(v, na.rm = TRUE)
         if (as.double(upper) - lower < 4096L) {
-          return(list(codes = v - lower + 1L, labels = as.character(seq.int(lower, upper))))
+          codes <- if (lower == 1L) v else v - lower + 1L
+          return(list(codes = codes, labels = as.character(seq.int(lower, upper))))
         }
       }
     }
