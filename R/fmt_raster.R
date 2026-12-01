@@ -431,9 +431,11 @@ fmt_raster <- function(
         from <- layout[[if (dim == "width") "l" else "t"]][indices]
         to <- layout[[if (dim == "width") "r" else "b"]][indices]
         if (identical(from, to)) {
-          if (length(requested) == 1L) {
+          uniform_request <- length(requested) == 1L ||
+            isTRUE(min(requested) == max(requested))
+          if (uniform_request) {
             cells <- unique(from)
-            gtable[[key]][cells] <- grid::unit(rep.int(requested, length(cells)), units)
+            gtable[[key]][cells] <- grid::unit(rep.int(requested[1L], length(cells)), units)
             next
           }
           if (!anyDuplicated(from)) {

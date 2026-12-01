@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster dimensions with an identical request in every panel are assigned by cell without a conflict sort.
+
 * Raster layout measurement reads the type of equal native grid units once for an entire axis.
 
 * Grid unit validation reuses the numeric storage of native simple units without conversion.

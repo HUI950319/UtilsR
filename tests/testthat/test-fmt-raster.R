@@ -1420,3 +1420,17 @@ test_that("Native uniform raster units are classified from one coefficient", {
   p <- fmt_raster(gt, method = "ragg", dpi = 40, units = "in")
   expect_equal(attr(p, "size"), list(width = 12.8, height = .2, units = "in"))
 })
+
+test_that("Identical requests on shared raster cells need no conflict sort", {
+  skip_if_not_installed("ragg")
+  gt <- gtable::gtable(grid::unit(.7, "in"), grid::unit(rep(.2, 6L), "in"))
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 6L), t = 1:6, l = 1L,
+                              name = paste0("panel-", 1:6))
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(from))) stop("sorted equal requests on a shared raster cell")
+    base::order(...)
+  }), parent = environment(f))
+  out <- f(gt, 20, rep(.8, 6L), .2, "in", "transparent")
+  expect_equal(attr(out, "size"), list(width = .8, height = 1.2, units = "in"))
+})
