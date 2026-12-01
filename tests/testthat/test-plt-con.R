@@ -3165,3 +3165,10 @@ test_that("Stable continuous error bars reuse measured extrema", {
     expect_equal((result$ymax - result$ymin) / (2 * magnitude), expected)
   }
 })
+
+test_that("Sorted singleton numeric bar groups use the data range", {
+  testthat::local_mocked_bindings(vec_group_id = function(...) stop("hashed singleton continuous bar groups"),
+                                 .package = "vctrs")
+  expect_identical(.con_bar_range(c(-2, 6, NA_real_, Inf), 1:4), c(-2, 6))
+  expect_identical(.con_bar_range(rev(1:2200) / 100, 1:2200), c(0, 22))
+})

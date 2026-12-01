@@ -1479,6 +1479,10 @@ plt_con <- function(data,
       !anyNA(levels(groups)) && !anyDuplicated(groups)) {
     return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
   }
+  if (!is.object(values) && !is.object(groups) && is.numeric(groups) &&
+      isFALSE(is.unsorted(groups, strictly = TRUE))) {
+    return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
+  }
   partitions <- if (ordinary_factor && !anyNA(levels(groups))) {
     missing <- anyNA(groups)
     if (!missing && nlevels(groups) == 1L) {

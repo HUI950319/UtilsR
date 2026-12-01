@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar ranges skip grouping when each ordered numeric category has one observation.
+
 * Continuous error bars use the known extrema to rescale numerical deviations.
 
 * Scatter grouping keeps already ordered distinct integer identities without building a grouping table.
