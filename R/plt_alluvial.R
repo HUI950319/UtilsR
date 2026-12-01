@@ -465,7 +465,8 @@ plt_alluvial <- function(
       return(structure(new_codes[codes], levels = value_levels[observed], class = class(value)))
     }
     if (!is.object(value) && typeof(value) %in% c("character", "integer", "double", "logical")) {
-      if (is.numeric(value) && isFALSE(is.unsorted(value, strictly = TRUE))) {
+      ordered_keys <- is.numeric(value) || (is.character(value) && length(value) >= 1024L)
+      if (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE))) {
         codes <- seq_along(value)
         keys <- value
       } else {

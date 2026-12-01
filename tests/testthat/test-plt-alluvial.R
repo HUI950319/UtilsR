@@ -1753,3 +1753,19 @@ test_that("Distinct sparse alluvial factor rows do not need a second lookup", {
   draw <- function(f) suppressMessages(f(d, "cat", "group", label_args = list(style = "none")))$data
   expect_identical(draw(fn), draw(plt_alluvial))
 })
+
+test_that("Distinct sorted alluvial text categories keep their own codes", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(cat = sprintf("c%04d", 1:1030), group = factor("all"))
+  draw <- function() suppressMessages(plt_alluvial(d, "cat", "group", label_args = list(style = "none")))$data
+  expected <- draw()
+  old <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.character(x) && length(x) >= 1024L)
+      stop("hashed ordered alluvial text")
+    old(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+  expect_equal(nrow(expected), nrow(d))
+})
