@@ -3680,3 +3680,19 @@ test_that("Reuse numeric palette group codes for repeated values", {
     expect_identical(actual$at[actual$index], expected)
   }
 })
+
+test_that("Unit-range palette positions avoid renormalizing values", {
+  locate <- .pal_numeric_positions
+  length_in <- 3200L
+  environment(locate) <- list2env(list("/" = function(a, b) {
+    if (length(a) == length_in) stop("rescaled an already normalized palette range")
+    base::`/`(a, b)
+  }), parent = environment(locate))
+  at <- seq(0, 1, length.out = length_in)
+  colors <- c("#1122337F", "#EEDDCC")
+  for (reverse in c(FALSE, TRUE)) {
+    expected <- .pal_apply_positions(colors, .pal_numeric_positions(at, reverse), .6)
+    expect_identical(.pal_apply_positions(colors, locate(at, reverse), .6), expected)
+    expect_equal(locate(at, reverse)$at, if (reverse) 1 - at else at)
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric palettes reuse an already normalized zero-to-one range before applying reversal.
+
 * Legend formatting reuses plot mappings for layers that inherit all aesthetics.
 
 * Automatic panel tags recycle their final letter without allocating a row-sized integer remainder vector.
