@@ -698,3 +698,18 @@ test_that("complete size tables avoid a failure mask", {
   expect_identical(a[["_data"]], b[["_data"]])
   expect_gt(nrow(a[["_data"]]), 0L)
 })
+
+test_that("Joint size read failures preserve individually measured rows", {
+  skip_if_not_installed("lobstr")
+  e <- list2env(list(a = raw(5L), b = letters), parent = emptyenv())
+  size <- lobstr::obj_size
+  testthat::local_mocked_bindings(obj_size = function(..., env) {
+    if (...length() > 1L) stop("joint traversal unavailable")
+    size(..., env = env)
+  }, .package = "lobstr")
+  expect_warning(tbl <- check_size("a", "b", envir = e, method = "lobstr"),
+                 "Could not measure the shared total")
+  expect_identical(tbl[["_data"]]$Size[1L], NA_real_)
+  expect_setequal(tbl[["_data"]]$Object[-1L], c("a", "b"))
+  expect_match(tbl[["_heading"]]$subtitle, "Total size: unavailable", fixed = TRUE)
+})

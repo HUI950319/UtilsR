@@ -217,8 +217,13 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   if (method == "lobstr" && object_count > 1L) {
     readable <- if (length(failed)) object_metrics[!failed] else object_metrics
     values <- unname(lapply(readable, `[[`, "value"))
-    total_bytes <- do.call(lobstr::obj_size, c(values, list(env = envir)), quote = TRUE)
-    total_mb <- as.numeric(total_bytes) / (1024^2)
+    total_mb <- tryCatch({
+      bytes <- do.call(lobstr::obj_size, c(values, list(env = envir)), quote = TRUE)
+      as.numeric(bytes) / (1024^2)
+    }, error = function(e) {
+      warning("Could not measure the shared total: ", conditionMessage(e), call. = FALSE)
+      NA_real_
+    })
   }
   source_note <- if (method == "lobstr") {
     paste("Sizes are lobstr::obj_size() estimates. The total counts shared storage",
@@ -253,12 +258,15 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   object_info$Size_bar <- object_info$Size
 
   # Total size string
-  total_str <- if (object_count) object_info$Size_fmt[[1L]] else format_size(total_mb)
+  total_str <- if (is.na(total_mb)) "unavailable" else if (object_count) {
+    object_info$Size_fmt[[1L]]
+  } else format_size(total_mb)
 
   # Render simple bars directly in HTML, including an all-zero column.
   bar_html <- function(x) {
     largest <- max(x[-1L], 0, na.rm = TRUE)
     widths <- if (largest > 0) pmin(100, 100 * x / largest) else rep(0, length(x))
+    if (anyNA(widths)) widths[is.na(widths)] <- 0
     sprintf(paste0('<div style="width:110px;height:18px;">',
                    '<div style="background-color:#4CAF50;width:%.4f%%;',
                    'height:18px;"></div></div>'), widths)
