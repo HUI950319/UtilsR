@@ -1720,3 +1720,21 @@ test_that("Uniform alluvial labels bypass repeated-count hashing", {
   p <- suppressMessages(f(d, "x", "g", label_args = list(style = "count")))
   expect_identical(p$data$.label, rep.int("case (2)", 1030L))
 })
+
+test_that("Ordered distinct alluvial pairs retain the facet-category table", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(category = factor(rep(1:70, 2L)), group = factor(rep(c("A", "B"), 70L)),
+                  facet = factor(rep(c("X", "Y"), each = 70L)))
+  run <- function() suppressMessages(plt_alluvial(d, "category", "group", facet = "facet",
+    stratum_args = list(gap = 0), label_args = list(style = "none")))$data
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("hashed ordered distinct alluvial pairs")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_equal(sum(expected$count), nrow(d))
+})

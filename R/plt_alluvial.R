@@ -520,7 +520,9 @@ plt_alluvial <- function(
     as.integer(plot_input$.cat_var)
   } else if (as.double(length(cat_levels)) * length(facet_levels) <= .Machine$integer.max) {
     codes <- as.integer(plot_input$.cat_var) + (as.integer(plot_input$.facet) - 1L) * length(cat_levels)
-    vctrs::vec_group_id(codes)
+    if (length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))) {
+      structure(seq_along(codes), n = length(codes))
+    } else vctrs::vec_group_id(codes)
   } else {
     vctrs::vec_group_id(plot_input[pair_columns])
   }
