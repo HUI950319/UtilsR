@@ -645,7 +645,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     rgba <- t(grDevices::col2rgb(cols, alpha = TRUE))
     has_alpha <- alpha == 1 && rgba[1L, 4L] < 255
   } else {
-    has_alpha <- alpha == 1 && length(cols) &&
+    opaque_hex <- alpha == 1 && is.character(cols) && !is.object(cols) &&
+      length(cols) >= 128L &&
+      isTRUE(all(nchar(cols, type = "bytes") == 7L & startsWith(cols, "#")))
+    has_alpha <- alpha == 1 && length(cols) && !opaque_hex &&
       min(grDevices::col2rgb(cols, alpha = TRUE)["alpha", ]) < 255L
     rgba <- grDevices::colorRamp(cols, alpha = has_alpha)(at)
   }

@@ -3739,3 +3739,20 @@ test_that("Continuous preview positions flow directly to the existing interpolat
     }
   }
 })
+
+test_that("Opaque hex ramps use only the interpolator's colour decoding", {
+  cols <- grDevices::hcl.colors(144L, "Viridis")
+  at <- seq(0, 1, length.out = 700L)
+  want <- .pal_ramp(cols, at, 1)
+  decode <- grDevices::col2rgb
+  calls <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(col, cols)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("decoded opaque stops to inspect an absent alpha channel")
+    }
+    decode(col, ...)
+  }, .package = "grDevices")
+  expect_identical(.pal_ramp(cols, at, 1), want)
+  expect_identical(calls, 1L)
+})
