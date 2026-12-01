@@ -788,3 +788,15 @@ test_that("Fixed position overrides cannot add untrained stripe colors", {
   expect_identical(draw(p), draw(expected))
   expect_identical(draw(expected), c("#FF0000", "#0000FF"))
 })
+
+test_that("An explicitly removed inherited axis never supplies stripe colors", {
+  observed <- data.frame(g = c("A", "B"), v = 1:2)
+  unused <- data.frame(g = "ZZ")
+  axis <- ggplot2::geom_point(ggplot2::aes(g, v), data = observed)
+  rectangle <- ggplot2::geom_rect(ggplot2::aes(x = NULL, xmin = .4, xmax = .6, ymin = 0, ymax = 1))
+  actual <- ggplot2::ggplot(unused, ggplot2::aes(x = g)) + rectangle + axis
+  expected <- ggplot2::ggplot(unused) + rectangle + axis
+  show <- function(p) bg_fills(fmt_bg(p, palcolor = c("red", "blue")))
+  expect_identical(show(actual), show(expected))
+  expect_identical(show(expected)[1:2], c("#FF0000", "#0000FF"))
+})

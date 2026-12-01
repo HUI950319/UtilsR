@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_bg()` respects a layer's explicit null axis mapping when choosing colors from effective discrete levels.
+
 * `fmt_axisTile()` leaves an explicitly disabled scale axis hidden unless a plot guide overrides it.
 
 * Distribution heatmaps recognize unique ordered factor coordinates without hashing all observed cells.

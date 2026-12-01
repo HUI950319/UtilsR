@@ -5431,7 +5431,9 @@ fmt_bg <- function(plot,
     for (layer in layers) {
       if (bg_axis %in% names(layer$aes_params)) next
       layer_mapping <- layer$mapping[[bg_axis]]
-      if (is.null(layer_mapping) && layer$inherit.aes) layer_mapping <- mapping_var
+      if (!bg_axis %in% names(layer$mapping) && isTRUE(layer$inherit.aes)) {
+        layer_mapping <- mapping_var
+      }
       if (is.null(layer_mapping)) next
       has_layer_mapping <- TRUE
       expression <- rlang::get_expr(layer_mapping)
