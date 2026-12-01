@@ -3187,3 +3187,13 @@ test_that("With one varying dot key, the count order needs no extra pass", {
   expect_identical(as.integer(.con_dot_counts(coded, names(coded))$g),
                    c(3L, NA_integer_, 1L, 2L))
 })
+
+test_that("Constant numeric dot bins reuse their known common count", {
+  d <- data.frame(group = factor("A"), ybin = rep.int(3.5, 2000L))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.numeric(x) && length(x) == nrow(d)) stop("hashed constant numeric dot bins")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), data.frame(group = factor("A"), ybin = 3.5, n = 2000L))
+})

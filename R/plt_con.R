@@ -860,8 +860,12 @@ plt_con <- function(data,
   keys <- groups
   if (length(by) > 1L) {
     constant <- vapply(groups, function(x) {
-      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
+      if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
         nlevels(x) == 1L && !anyNA(unclass(x))
+      } else {
+        !is.object(x) && is.numeric(x) && length(x) >= 1024L &&
+          isTRUE(x[[1L]] == x[[length(x)]] && min(x) == max(x))
+      }
     }, logical(1L))
     if (all(constant) && nrow(groups)) {
       counts <- as.data.frame(groups[1L, , drop = FALSE])

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot plots skip hashing a large complete fixed bin alongside their grouping keys.
+
 * `lv()` finds empty character labels once before applying the existing display label.
 
 * Scientific p-value tokens reuse one match pass for exponent positions when scientific notation is prevalent.
