@@ -810,3 +810,16 @@ test_that("Reuse a single missing value for a fully missing matrix", {
   expect_identical(actual, reference)
   expect_identical(actual$value, rep.int(TRUE, 60L))
 })
+
+test_that("Level-less missing plot factors share one mask", {
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.factor(x) && !nlevels(x)) stop("computed another level-less missingness mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(NA_character_, 64L)), b = factor(rep(NA_character_, 64L)),
+                  c = rep(c(NA_character_, "actual"), 32L))
+  p <- suppressMessages(f(d, output = "matrix"))
+  expect_equal(sum(p$data$isna), 160L)
+  expect_equal(nrow(p$data), 192L)
+})

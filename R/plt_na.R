@@ -116,6 +116,7 @@ plt_na <- function(
   }
 
   keep_masks <- output != "percentage"
+  all_missing_mask <- NULL
   column_missing <- function(x) {
     pkg <- if (is.object(x) || isS4(x)) {
       if (inherits(x, "integer64")) "bit64" else
@@ -127,7 +128,11 @@ plt_na <- function(
     }
     ordinary_factor <- identical(class(x), "factor") ||
       identical(class(x), c("ordered", "factor"))
-    if (ordinary_factor && !keep_masks && nlevels(x) == 0L) return(length(x))
+    if (ordinary_factor && nlevels(x) == 0L) {
+      if (!keep_masks) return(length(x))
+      if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
+      return(all_missing_mask)
+    }
     known_missing <- if (ordinary_factor) {
       anyNA(unclass(x))
     } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) anyNA(x)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_na()` reuses a single missingness mask for completely missing, level-less factors.
+
 * Raster panel measurement skips a span mask for single-cell panels.
 
 * Sparse factor tallies count a single observed code directly even when the vector contains genuine missing values.
