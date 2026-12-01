@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sparse factor tallies count a single observed code directly even when the vector contains genuine missing values.
+
 * Read-only plot formatters enumerate ordinary patchwork children in one pass, preserving specialized free layouts.
 
 * `fmt_strip()` keeps the complete custom labeller output for unmatched levels of a multi-variable facet.

@@ -395,8 +395,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (!last) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     first <- min(last, row_codes, na.rm = TRUE)
     span <- last - first + 1L
-    if (span == 1L && !anyNA(row_codes)) {
-      return(list(codes = first, counts = length(row_codes), row_codes = row_codes))
+    if (span == 1L) {
+      count <- length(row_codes)
+      if (anyNA(row_codes)) count <- count - sum(is.na(row_codes))
+      return(list(codes = first, counts = count, row_codes = row_codes))
     }
     if (span <= 4096L && span <= length(row_codes) / 4L) {
       counts <- tabulate(row_codes - first + 1L, nbins = span)

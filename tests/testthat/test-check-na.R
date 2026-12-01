@@ -1263,3 +1263,15 @@ test_that("Uniform dense factor tallies reuse the observed code", {
   x[2L] <- NA
   expect_identical(.factor_tally(x)$counts, 4095L)
 })
+
+test_that("Sparse one-code factors count true missing rows directly", {
+  tally <- .factor_tally
+  environment(tally) <- list2env(list(tabulate = function(...) stop("binned a single sparse code")),
+    parent = environment(tally))
+  codes <- rep.int(5000L, 4096L)
+  codes[11L] <- NA_integer_
+  levels <- c(as.character(seq_len(4999L)), NA_character_)
+  v <- structure(codes, levels = levels, class = "factor")
+  expect_identical(tally(v), list(codes = 5000L, counts = 4095L, row_codes = codes))
+  expect_identical(sum(is.na(v)), 1L)
+})
