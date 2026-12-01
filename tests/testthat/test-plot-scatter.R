@@ -2505,3 +2505,17 @@ test_that("One declared scatter factor level avoids rediscovering observed label
   expect_identical(levels(f(v)), character())
   expect_identical(as.integer(f(v)), rep.int(NA_integer_, length(v)))
 })
+
+test_that("Large distinct ordered scatter strings use their existing positions", {
+  v <- setNames(sprintf("key%04d", 1:1500), paste0("row", seq_len(1500L)))
+  fn <- .scatter_group_factor
+  expected <- fn(v)
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && identical(x, v)) stop("grouped distinct ordered scatter text")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fn(v), expected)
+  expect_identical(levels(fn(v)), unname(v))
+  expect_identical(as.integer(fn(v)), seq_along(v))
+})

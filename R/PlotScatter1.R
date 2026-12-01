@@ -613,7 +613,8 @@ PlotScatter1 <- function(
   if (missing(levels) && !is.object(value) && is.null(dim(value)) &&
       (typeof(value) %in% c("character", "integer", "logical") ||
         (is.double(value) && !anyNA(value)))) {
-    if (is.integer(value) && isFALSE(is.unsorted(value, strictly = TRUE))) {
+    ordered_keys <- is.integer(value) || (is.character(value) && length(value) >= 1024L)
+    if (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE))) {
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))
     }

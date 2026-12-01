@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter grouping reuses strictly ordered distinct character values without encoding group keys.
+
 * Scatter plots keep one declared factor level without rediscovering it from all the grouping rows.
 
 * `fmt_legend()` leaves patchwork guide collection active for an inside guide with no discrete breaks.
