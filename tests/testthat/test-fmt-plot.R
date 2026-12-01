@@ -440,3 +440,22 @@ test_that("reading nested leaves skips unchanged patchwork child comparisons", {
   expect_length(expected$plots, 3L)
   expect_s3_class(expected$plots[[3L]], "free_plot")
 })
+
+test_that("Plot readers enumerate ordinary patchworks once", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(p, p, p + patchwork::plot_spacer())
+  flat <- .to_plot_list
+  visit <- .map_plot_leaves
+  env <- list2env(list("[[" = function(x, i, ...) {
+    if (inherits(x, "patchwork")) stop("indexed ordinary patchwork children individually")
+    base::`[[`(x, i, ...)
+  }), parent = environment(flat))
+  environment(flat) <- environment(visit) <- env
+  env$.map_plot_leaves <- visit
+  expect_identical(flat(pw)$plots, Filter(function(x) inherits(x, "gg"),
+    lapply(seq_along(pw), function(i) pw[[i]])))
+  found <- list()
+  expect_identical(visit(pw, function(leaf) { found[[length(found) + 1L]] <<- leaf; leaf },
+                         read_only = TRUE), pw)
+  expect_identical(found, .to_plot_list(pw, recurse = TRUE)$plots)
+})

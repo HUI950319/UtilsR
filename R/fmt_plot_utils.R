@@ -23,12 +23,25 @@
   match("inset_patch", classes) < match("patchwork", classes)
 }
 
+# Read children without reconstructing a patchwork for each index.
+.patchwork_children <- function(plot) {
+  if (identical(class(plot)[1L], "patchwork") &&
+      is.null(attr(plot, "patchwork_free_settings", exact = TRUE))) {
+    return(as.list(plot))
+  }
+  lapply(seq_along(plot), function(i) plot[[i]])
+}
+
 #' @noRd
 .map_plot_leaves <- function(plot, fun, wrapped = NULL, read_only = FALSE) {
   # A patchwork ending in an inset can inherit its class and still own cells.
   if (.is_layout_inset(plot)) return(plot)
   if (inherits(plot, "patchwork")) {
-    free_settings <- if (!read_only) attr(plot, "patchwork_free_settings")
+    if (read_only) {
+      for (child in .patchwork_children(plot)) .map_plot_leaves(child, fun, wrapped, read_only = TRUE)
+      return(plot)
+    }
+    free_settings <- attr(plot, "patchwork_free_settings")
     for (i in seq_along(plot)) {
       child <- plot[[i]]
       updated <- .map_plot_leaves(child, fun, wrapped, read_only)
@@ -89,7 +102,7 @@
   }
 
   if (is_patchwork) {
-    raw <- lapply(seq_along(plot), function(i) plot[[i]])
+    raw <- .patchwork_children(plot)
     # Keep only actual ggplot objects (skip layout/spacer elements)
     plots <- Filter(function(x) inherits(x, "gg"), raw)
     if (length(plots) == 0) {
