@@ -1372,3 +1372,22 @@ test_that("Raster panel cells do not build empty span indexes", {
   expect_identical(measure(gt, column, "width", NULL, "in", cells),
                    c(sum(cells[1:2]), cells[-1L]))
 })
+
+test_that("Modern raster capture does not inspect the RNG binding", {
+  skip_if_not_installed("ragg")
+  f <- .agg_capture
+  if (utils::packageVersion("ragg") >= "1.5.1") {
+    environment(f) <- list2env(list(get0 = function(x, ...) {
+      if (identical(x, ".Random.seed")) stop("read the RNG binding for modern ragg")
+      base::get0(x, ...)
+    }), parent = environment(f))
+  }
+  withr::local_seed(37L)
+  seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+  image <- f(width = .5, height = .5, units = "in", res = 40)
+  device <- grDevices::dev.cur()
+  on.exit(if (device %in% grDevices::dev.list()) grDevices::dev.off(device), add = TRUE)
+  grid::grid.rect()
+  expect_equal(dim(image()), c(20L, 20L))
+  expect_identical(get(".Random.seed", envir = globalenv(), inherits = FALSE), seed)
+})

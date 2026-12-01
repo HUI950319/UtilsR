@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster capture leaves the RNG binding untouched on ragg 1.5.1 and later.
+
 * `fmt_scale()` and `fmt_expand()` preserve custom scale-type dispatch for elapsed-time axes.
 
 * `PlotRankCor()` scales a complete positive axis with one logarithm call and no absolute-value or sign vectors.

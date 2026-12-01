@@ -789,7 +789,10 @@ fmt_raster <- function(
 }
 
 .agg_capture <- function(...) {
-  # ragg before 1.5.1 names the device with sample() (r-lib/ragg#211).
+  capture <- ragg::agg_capture
+  # Native ragg before 1.5.1 and wrapped devices can consume random numbers.
+  if (getNamespaceVersion("ragg") >= "1.5.1" &&
+      identical(environment(capture), asNamespace("ragg"))) return(capture(...))
   seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
   on.exit(if (is.null(seed)) {
     if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
@@ -798,7 +801,7 @@ fmt_raster <- function(
   } else {
     assign(".Random.seed", seed, envir = globalenv())
   })
-  ragg::agg_capture(...)
+  capture(...)
 }
 
 
