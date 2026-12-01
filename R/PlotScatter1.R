@@ -579,6 +579,13 @@ PlotScatter1 <- function(
   if (is.factor(value)) {
     current_levels <- base::levels(value)
     ordinary <- identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
+    if (missing(levels) && ordinary && length(current_levels) == 1L &&
+        !is.na(current_levels) && length(value) >= 1024L) {
+      codes <- as.integer(value)
+      if (max(0L, codes, na.rm = TRUE) == 0L) current_levels <- character()
+      names(codes) <- names(value)
+      return(structure(codes, levels = current_levels, class = class(value)))
+    }
     if (missing(levels) && ordinary && length(current_levels) > length(value)) {
       raw_codes <- as.integer(value)
       observed <- unique(raw_codes)

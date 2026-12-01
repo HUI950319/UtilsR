@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter plots keep one declared factor level without rediscovering it from all the grouping rows.
+
 * `fmt_legend()` leaves patchwork guide collection active for an inside guide with no discrete breaks.
 
 * `fct_to_combine()` reuses compact integer factor encoding when only one integer vector is supplied.

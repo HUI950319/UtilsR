@@ -2489,3 +2489,19 @@ test_that("Descending paired differences need no second median selection", {
   expect_identical(median_data(run()), expected)
   expect_true(any(vapply(expected, function(x) is.data.frame(x) && x$median_diff == 900.5, logical(1))))
 })
+
+test_that("One declared scatter factor level avoids rediscovering observed labels", {
+  v <- ordered(rep(c("X", NA_character_), 1200L), levels = "X")
+  names(v) <- paste0("row", seq_along(v))
+  f <- .scatter_group_factor
+  expected <- f(v)
+  original <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (is.factor(x) && length(x) >= 1024L) stop("rediscovered the only scatter level")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(f(v), expected)
+  v[] <- NA
+  expect_identical(levels(f(v)), character())
+  expect_identical(as.integer(f(v)), rep.int(NA_integer_, length(v)))
+})
