@@ -361,6 +361,11 @@ fct_cat <- function(x, ...,
   }
   ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
   if (ordinary && n_lvl <= length(x) && !anyDuplicated(ref_idx)) {
+    if (n_lvl == 1L && !anyNA(unclass(x))) {
+      if (identical(lvls, ref_name)) return(x)
+      attributes(x) <- .factor_attributes(x, ref_name, old_levels = lvls)
+      return(x)
+    }
     # A binary split needs only a two-code lookup, not a full label recode.
     level_codes <- rep.int(2L, n_lvl)
     level_codes[ref_idx] <- 1L

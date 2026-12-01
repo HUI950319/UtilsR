@@ -1325,3 +1325,17 @@ test_that("Identity label edits reuse complete factors", {
   coded <- factor(c("known", NA_character_), exclude = NULL)
   expect_true(is.na(fct_cat(coded, new_labels = levels(coded)))[2L])
 })
+
+test_that("Complete one-level binary factors need no classification", {
+  collapse <- .do_binary
+  environment(collapse) <- list2env(list(tabulate = function(...) {
+    stop("classified a complete one-level factor")
+  }), parent = environment(collapse))
+  v <- ordered(rep.int("same", 4000L))
+  attr(v, "scores") <- 7L
+  expect_identical(collapse(v, 1L), v)
+  coded <- factor(rep(NA_character_, 4000L), exclude = NULL)
+  expect_identical(collapse(coded, 1L), factor(rep.int("NA", 4000L)))
+  missing <- factor(rep(NA_character_, 4000L), levels = "same")
+  expect_identical(fct_cat(missing, ref_idx = 1L), factor(rep(NA_character_, 4000L)))
+})
