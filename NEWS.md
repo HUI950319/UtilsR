@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet membership uses observed row codes when all of an ordinary factor's levels are selected.
+
 * UpSet intersection counts reuse one combination when three or more nonempty memberships cover the same rows.
 
 * Continuous bar ranges use observed endpoints directly when each ordered character group has one value.

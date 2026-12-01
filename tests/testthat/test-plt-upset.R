@@ -1572,3 +1572,17 @@ test_that("Several equal sparse UpSet memberships need no row code vector", {
   differing$B[2L] <- 3L
   expect_identical(.upset_observed_intersections(differing), 3L)
 })
+
+test_that("Full ordinary factor selectors reuse row missingness in UpSet data", {
+  d <- data.frame(a = factor(rep(c("A", "B", NA), 500L)),
+                  b = factor(rep(c("B", NA, "A"), 500L)))
+  f <- plt_upset
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(i), quote(codes)) && is.logical(x))
+      stop("looked up selected levels for every factor row")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  run <- function(fn, levels) suppressMessages(fn(d, vars = names(d), levels = levels, output = "data"))
+  expect_identical(run(f, c("A", "B")), run(plt_upset, c("A", "B")))
+  expect_identical(run(f, c("A", "B", NA)), run(plt_upset, c("A", "B", NA)))
+})
