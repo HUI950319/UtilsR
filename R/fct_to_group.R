@@ -85,18 +85,14 @@ fct_to_group <- function(x, g_lis,
   } else if (length(unnamed)) {
     selected <- g_lis[unnamed]
     sizes <- lengths(selected)
-    if (all(sizes <= 1L)) {
-      indices <- unlist(selected, use.names = FALSE)
-      if (any(sizes == 0L)) {
-        suffixes <- rep.int("", length(sizes))
-        if (length(indices)) suffixes[sizes == 1L] <- indices
-        indices <- suffixes
-      }
-      cur_names[unnamed] <- paste0(name_prefix, indices)
-    } else {
-      cur_names[unnamed] <- vapply(selected, function(idx)
-        paste0(name_prefix, paste(idx, collapse = name_sep)), character(1L))
+    suffixes <- character(length(selected))
+    single <- sizes == 1L
+    if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
+    multiple <- which(sizes > 1L)
+    if (length(multiple)) {
+      suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
     }
+    cur_names[unnamed] <- paste0(name_prefix, suffixes)
   }
   names(g_lis) <- cur_names
 

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_group()` formats singleton and empty group names together when only some groups contain multiple levels.
+
 * `PlotHeatmapJaccard()` uses the equality proxy once per reordered identical typed feature set.
 
 * `PlotButterfly2()` reuses wing rows directly when both wings share the only category.

@@ -54,3 +54,18 @@ test_that("Name regrouping lists with singleton and empty items together", {
   expect_identical(f(x, groups, name_prefix = "G"), fct_to_group(x, groups, name_prefix = "G"))
   expect_identical(as.character(f(x, groups, name_prefix = "G")), c("G2", "G1", "c", NA))
 })
+
+test_that("Mixed regrouping names batch singleton suffixes", {
+  x <- factor(sprintf("v%04d", seq_len(2049L)))
+  groups <- as.list(seq_len(2048L))
+  groups[[2L]] <- c(2L, 2049L)
+  groups[[3L]] <- integer()
+  f <- fct_to_group
+  environment(f) <- list2env(list(paste = function(..., collapse = NULL) {
+    if (identical(collapse, "/") && length(list(...)[[1L]]) <= 1L)
+      stop("collapsed a singleton or empty regrouping name")
+    base::paste(..., collapse = collapse)
+  }), parent = environment(f))
+  got <- f(x, groups)
+  expect_identical(as.character(got)[c(1L, 2L, 3L, 2049L)], c("g1", "g2/2049", "v0003", "g2/2049"))
+})
