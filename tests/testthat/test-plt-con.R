@@ -3237,3 +3237,13 @@ test_that("Ordered singleton text groups can use the range without encoding keys
   }, .package = "vctrs")
   expect_identical(.con_bar_range(v, g), c(-5, 7))
 })
+
+test_that("One observed error-bar group ignores its unused declared levels", {
+  v <- rep(c(1, 2, 8, 5), 600L)
+  g <- ordered(rep("used", length(v)), levels = c("lower", "used", "higher"))
+  f <- .con_bar_range
+  environment(f) <- list2env(list(split = function(...) stop("split one observed bar group")),
+                             parent = environment(f))
+  expect_identical(f(v, g), .con_bar_range(v, g))
+  expect_equal(f(v, g)[2L], max(v, mean(v) + stats::sd(v)))
+})

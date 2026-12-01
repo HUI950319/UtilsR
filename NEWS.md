@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar bounds avoid constructing a split table for a complete factor with one occupied level.
+
 * `PlotCircleLollipop()` selects one integer64 score by its exact maximum without ranking all observations.
 
 * UpSet membership uses observed row codes when all of an ordinary factor's levels are selected.

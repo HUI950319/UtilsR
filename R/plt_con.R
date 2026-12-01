@@ -1507,7 +1507,10 @@ plt_con <- function(data,
   }
   partitions <- if (ordinary_factor && !anyNA(levels(groups))) {
     missing <- anyNA(groups)
-    if (!missing && nlevels(groups) == 1L) {
+    codes <- if (!missing && length(groups) >= 1024L) unclass(groups)
+    one_group <- !missing && (nlevels(groups) == 1L ||
+      (length(codes) && codes[[1L]] == codes[[length(codes)]] && min(codes) == max(codes)))
+    if (one_group) {
       list(values)
     } else if (!missing && nlevels(groups) <= length(groups)) {
       by_group <- split(values, groups)
