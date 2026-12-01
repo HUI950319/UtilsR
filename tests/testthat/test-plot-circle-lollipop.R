@@ -1907,3 +1907,22 @@ test_that("Use one direct sector code for a large constant simple group", {
   expect_no_error(PlotCircleLollipop(d, top_n = 1L, show_labels = FALSE, show_yaxis = FALSE,
                                    show_links = FALSE))
 })
+
+test_that("Already-ranked circular sectors keep their leading scores", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 8500L
+  d <- data.frame(group = "A", name = paste0("v", seq_len(n)),
+                  value = rev(seq_len(n)) / n)
+  seen <- numeric()
+  dots <- circlize::circos.points
+  testthat::local_mocked_bindings(circos.points = function(x, y, ...) {
+    seen <<- c(seen, y)
+    dots(x, y, ...)
+  }, .package = "circlize")
+  testthat::local_mocked_bindings(slice_max = function(...) {
+    stop("reranked an already sorted circular sector")
+  }, .package = "dplyr")
+  PlotCircleLollipop(d, top_n = 5L, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
+  expect_identical(seen, d$value[1:5])
+})
