@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_na()` classifies a repeated complete text marker once without hashing every row.
+
 * `fct_cat(ref_idx = ...)` reuses the codes of a complete one-level factor.
 
 * `fct_cat(new_labels = ...)` returns an identical complete label set without building a duplicate dictionary.

@@ -1239,3 +1239,17 @@ test_that("Validate each special marker expression only once", {
   expect_identical(actual, expected)
   expect_identical(checked, c("^missing$", "^(un)?known$"))
 })
+
+test_that("Repeated text missing markers need no dictionary", {
+  count <- .count_special_values
+  environment(count) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed a constant character column")
+    base::unique(x, ...)
+  }), parent = environment(count))
+  expect_identical(count(rep.int(" Unknown ", 4096L)), 4096)
+  expect_identical(count(rep.int("somewhere", 4096L)), 0)
+  expect_identical(count(rep.int("special", 4096L), special = "^special$"), 4096)
+  complete <- rep.int("missing", 4096L)
+  complete[2:3] <- c("present", NA_character_)
+  expect_equal(.count_special_values(complete), 4094)
+})

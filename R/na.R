@@ -343,7 +343,13 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         distinct <- NULL
       }
     }
-    u <- distinct %||% unique(x)
+    u <- distinct
+    if (is.null(u)) {
+      n <- length(x)
+      first <- if (n > 1024L && !is.object(x)) x[[1L]]
+      u <- if (length(first) && !is.na(first) && Encoding(first) != "bytes" &&
+               identical(first, x[[n]]) && isTRUE(all(x == first))) first else unique(x)
+    }
     hit <- .is_special_value(u, special)
     n_markers <- sum(hit)
     if (!n_markers) return(0)
