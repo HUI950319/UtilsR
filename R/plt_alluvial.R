@@ -555,8 +555,8 @@ plt_alluvial <- function(
   count_id <- if (n_groups == 1L) pair_id else if (n_pairs == 1L) {
     as.integer(plot_input$.group)
   } else pair_id + (as.integer(plot_input$.group) - 1L) * as.integer(n_pairs)
-  stratum_counts <- if (unique_pairs && n_groups == 1L) rep.int(1L, n_pairs) else
-    tabulate(count_id, n_pairs * n_groups)
+  stratum_counts <- if (n_strata == 1L) nrow(plot_input) else
+    if (unique_pairs && n_groups == 1L) rep.int(1L, n_pairs) else tabulate(count_id, n_pairs * n_groups)
   pair_totals <- if (n_groups == 1L) stratum_counts else if (unique_pairs) {
     rep.int(1L, n_strata)
   } else if (n_pairs == 1L) {

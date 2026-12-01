@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` reuses the input row count when all rows fall in one stratum.
+
 * Continuous dot plots use the row count directly when every grouping field is a complete one-level factor.
 
 * Complete one-cell categorical tables reuse the number of input rows when keeping empty combinations.

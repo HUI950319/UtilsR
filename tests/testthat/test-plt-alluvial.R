@@ -1693,3 +1693,16 @@ test_that("Keep each facet total for a one-category count gap", {
   expect_identical(actual, run(plt_alluvial))
   expect_equal(sort(actual$.y[actual$.is_gap]), c(0.3, 0.7))
 })
+
+test_that("A single alluvial stratum needs no bin counting", {
+  skip_if_not_installed("ggalluvial")
+  f <- plt_alluvial
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (nbins == 1L && length(bin) == 4096L) stop("tabulated an alluvial total")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep.int("X", 4096L)), g = factor(rep.int("A", 4096L)))
+  p <- suppressMessages(f(d, "x", "g", y_type = "count"))
+  expect_identical(p$data$count, 4096L)
+  expect_equal(p$data$percent, 1)
+})
