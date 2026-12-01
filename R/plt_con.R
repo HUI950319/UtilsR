@@ -1459,7 +1459,9 @@ plt_con <- function(data,
     if (length(bounds) && all(is.finite(bounds))) {
       midpoint <- bounds[1L] / 2 + bounds[2L] / 2
       shifted <- x - midpoint
-      scale <- if (is.object(shifted)) max(abs(shifted)) else max(abs(c(min(shifted), max(shifted))))
+      scale <- if (plain) max(abs(bounds - midpoint)) else if (is.object(shifted)) {
+        max(abs(shifted))
+      } else max(abs(c(min(shifted), max(shifted))))
       if (scale > 0) spread <- stats::sd(shifted / scale) * scale
     }
   }

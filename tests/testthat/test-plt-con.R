@@ -3151,3 +3151,17 @@ test_that("Unpaired plot tests retain variation around a large offset", {
     expect_identical(actual$estimate, reference$estimate + offset)
   }
 })
+
+test_that("Stable continuous error bars reuse measured extrema", {
+  summarize <- .con_mean_sd
+  environment(summarize) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(shifted))) stop("rescanned shifted continuous deviations")
+    base::min(x, ...)
+  }), parent = environment(summarize))
+  scaled <- seq_len(2048L) / 2048
+  expected <- stats::sd(scaled)
+  for (magnitude in c(1e-200, 1e200)) {
+    result <- summarize(scaled * magnitude)
+    expect_equal((result$ymax - result$ymin) / (2 * magnitude), expected)
+  }
+})

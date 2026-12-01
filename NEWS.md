@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous error bars use the known extrema to rescale numerical deviations.
+
 * Scatter grouping keeps already ordered distinct integer identities without building a grouping table.
 
 * Confidence display formatting rounds and renders a repeated finite field once at fixed precision.
