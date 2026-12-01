@@ -149,7 +149,11 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
-    .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
+    text <- do.call(sprintf, c(list(fmt), args))
+    if (n > 1024L && all(vapply(args, function(x) {
+      is.character(x) || (!is.object(x) && is.numeric(x) && isTRUE(min(x) > 0))
+    }, logical(1)))) return(text)
+    .drop_signed_zero(text)
   }
   if (!is.null(dim(x))) cli::cli_abort("{.arg x} must be a vector, not a matrix or array.")
   if (!is.character(x)) {

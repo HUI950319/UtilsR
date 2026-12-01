@@ -545,3 +545,14 @@ test_that("Format a complete constant confidence interval only once", {
   expect_identical(stat_ci(rep.int(2, n), rep.int(0.5, n)),
                    rep.int(stat_ci(2, 0.5), n))
 })
+
+test_that("Positive interval text skips negative-zero cleanup", {
+  x <- seq_len(1400L) / 100
+  fn <- stat_ci
+  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "-0") && length(x) > 1024L) stop("scanned positive intervals for negative zero")
+    base::grep(pattern, x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x / 2, x + 1, sep = " to "), stat_ci(x, x / 2, x + 1, sep = " to "))
+  expect_identical(fn(-0.0001, -0, 1, digits = 2L), stat_ci(0, 0, 1, digits = 2L))
+})
