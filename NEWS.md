@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_strip()` keeps the complete custom labeller output for unmatched levels of a multi-variable facet.
+
 * Integer64 plot means use one exact sum when the total magnitude fits in double precision.
 
 * `plt_con()` uses the native endpoints for complete numeric q0 and q100 limits.

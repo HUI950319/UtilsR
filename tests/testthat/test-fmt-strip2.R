@@ -1331,3 +1331,15 @@ test_that("plain strip replacements reuse their complete label order", {
   expect_identical(lookup(data.frame(facet = c("a", "b"))), list(facet = c("A", "B")))
   expect_identical(lookup(data.frame(facet = c("a", "b", "a"))), list(facet = c("A", "B", "A")))
 })
+
+test_that("Partial strip labels keep cross-variable text", {
+  df <- data.frame(x = 1:2, y = 2:1, a = c("A", "B"), b = c("X", "Y"))
+  label <- function(data) list(paste(data[["a"]], data[["b"]], sep = "-"),
+                               paste0("tag ", data[["b"]]))
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(a, b), labeller = label)
+  changed <- fmt_strip(p, label = c(A = "one"))
+  expect_identical(changed$facet$params$labeller(df[c("a", "b")]),
+                   list(c("one", "B-Y"), c("tag X", "tag Y")))
+  expect_s3_class(ggplot2::ggplotGrob(changed), "gtable")
+})

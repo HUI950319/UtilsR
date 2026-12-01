@@ -2009,7 +2009,10 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
   force(variable)
   force(replacement)
   labeller <- function(values) {
-    if (!variable %in% names(values)) return(original(values))
+    variables <- names(values)
+    position <- if (identical(variable, variables)) 1L else match(variable, variables)
+    if (is.na(position)) return(original(values))
+    out <- NULL
     if (is.null(names(replacement)) && length(replacement) == 1L) {
       mapped <- rep_len(replacement, length(values[[variable]]))
     } else if (is.null(names(replacement))) {
@@ -2034,18 +2037,23 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
       mapped <- unname(replacement[keys])
       if (anyNA(mapped)) {
         kept <- is.na(mapped)
-        single <- values[variable]
-        for (nm in c("type", "facet")) attr(single, nm) <- attr(values, nm)
-        current <- original(single)[[1L]]
+        if (length(values) > 1L) out <- original(values)
+        current <- if (length(out) > 1L) {
+          out[[position]]
+        } else {
+          single <- values[variable]
+          for (nm in c("type", "facet")) attr(single, nm) <- attr(values, nm)
+          original(single)[[1L]]
+        }
         if (is.expression(current)) mapped <- as.expression(mapped)
         if (is.list(current)) mapped <- as.list(mapped)
         mapped[kept] <- current[kept]
       }
     }
     if (length(values) == 1L) return(stats::setNames(list(mapped), variable))
-    out <- original(values)
+    if (is.null(out)) out <- original(values)
     if (length(out) > 1L) {
-      out[[match(variable, names(values))]] <- mapped
+      out[[position]] <- mapped
       return(out)
     }
     # Combined labels stay on one line. Keep the facet context when
