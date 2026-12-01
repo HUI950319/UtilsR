@@ -2432,3 +2432,19 @@ test_that("Ordered integer scatter groups avoid hashing", {
                                  .package = "vctrs")
   expect_identical(.scatter_group_factor(labels), expected)
 })
+
+test_that("A complete binary scatter factor uses its code order without unique", {
+  d <- data.frame(Control = seq_len(1600L), Treat = seq_len(1600L) + 3,
+                  group = ordered(rep(c("later", "earlier"), 800L), levels = c("earlier", "later")))
+  show <- function() scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
+                                           cor_method = "none")$main$data[["group"]]
+  expected <- show()
+  original <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && length(x) > 1024L)
+      stop("hashed an existing binary factor")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(show(), expected)
+  expect_identical(levels(expected), c("later", "earlier"))
+})

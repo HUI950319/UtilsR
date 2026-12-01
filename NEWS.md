@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` derives two observed levels from their existing factor codes on complete inputs.
+
 * `fct_to_combine()` reuses bounded integer values already expressed as one-based category codes.
 
 * KNN preparation constructs one backend code directly for a complete sparse predictor with one observed level.
