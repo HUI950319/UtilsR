@@ -2679,3 +2679,17 @@ test_that("One chord link uses the known row count", {
   f(d, names(d), c(A = "black", B = "green"))
   expect_identical(seen, matrix(2048L, 1L, 1L, dimnames = list(from = "A", to = "B")))
 })
+
+test_that("Bounded large categorical grids preserve counts and factor ordering", {
+  d <- data.frame(a = ordered(rep(c("c", "a", "b", "a"), 1500L), levels = c("a", "b", "unused", "c")),
+                  b = factor(rep(c("right", "left"), 3000L), levels = c("left", "right", "empty")))
+  ref <- .prepare_cat_data
+  run <- function(f, stat) f(d, "a", "b", stat = stat)
+  expected <- lapply(c("count", "percent"), function(stat) run(ref, stat))
+  old <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) >= 4096L) stop("hashed all rows of a bounded categorical grid")
+    old(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(c("count", "percent"), function(stat) run(ref, stat)), expected)
+})

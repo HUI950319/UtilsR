@@ -933,11 +933,20 @@ plt_cat <- function(data,
       group_code <- group_code[keep]
     }
     slots <- prod(as.double(dimensions))
+    bounded <- length(stat_code) >= 4096L && slots <= 4096L &&
+      slots <= length(stat_code) / 4L
     if (slots == 1 && length(stat_code) && identical(class(data[[stat.by]]), "factor") &&
         identical(class(data[[group.by]]), "factor")) {
       counts <- length(stat_code)
       stat_code <- stat_code[1L]
       group_code <- group_code[1L]
+    } else if (bounded) {
+      cells <- stat_code + (group_code - 1L) * dimensions[1L]
+      all_counts <- tabulate(cells, nbins = slots)
+      present <- which(all_counts > 0L)
+      counts <- all_counts[present]
+      stat_code <- (present - 1L) %% dimensions[1L] + 1L
+      group_code <- (present - 1L) %/% dimensions[1L] + 1L
     } else {
       ids <- if (dimensions[2L] == 1L) {
         vctrs::vec_group_id(stat_code)
@@ -960,7 +969,7 @@ plt_cat <- function(data,
         counts <- tabulate(ids, distinct)
       }
     }
-    order_at <- if (dimensions[1L] == 1L) {
+    order_at <- if (bounded) NULL else if (dimensions[1L] == 1L) {
       if (is.unsorted(group_code)) order(group_code)
     } else if (dimensions[2L] == 1L) {
       if (is.unsorted(stat_code)) order(stat_code)

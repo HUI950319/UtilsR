@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_cat()` counts large two-way factor tables directly when the declared category grid is small.
+
 * `fmt_axisText()` reuses axis element names and physical sides across plot leaves and guide themes.
 
 * Filled point rendering reuses a known uniform double shape without mapping every row again.
