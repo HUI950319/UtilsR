@@ -559,3 +559,15 @@ test_that("Descending numeric values need no second quantile sort", {
                                  .package = "stats")
   expect_identical(lapply(inputs, fct_num, nbins = 7L), expected)
 })
+
+test_that("Descending integer bin labels retain their original order", {
+  bounds <- c(-Inf, 1:260, Inf)
+  labels <- 261:1
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (is.character(x) && length(x) == length(labels)) stop("hashed descending integer bin labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  v <- c(-Inf, 0, 11, 110, 260, Inf, NA_real_)
+  expect_identical(f(v, bounds, labels), cut(v, bounds, labels, include.lowest = TRUE))
+})

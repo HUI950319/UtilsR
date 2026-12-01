@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric binning skips character-label hashing for strictly descending integer labels.
+
 * White-border point rendering converts one repeated shape name and reuses the result.
 
 * Continuous t tests report their estimates, interval, null and standard error in the input units after numerical rescaling.
