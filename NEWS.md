@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` avoids allocating sign and absolute value vectors on large positive axes containing missing cells.
+
 * Palette mapping avoids deduplicating a large character vector with one observed label.
 
 * Palette ramps skip a redundant RGBA conversion for large vectors of opaque hex stops.

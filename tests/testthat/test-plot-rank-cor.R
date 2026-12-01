@@ -1742,3 +1742,21 @@ test_that("Descending correlation axes keep the leading value at rank one", {
   expect_identical(run(f), run(PlotRankCor))
   expect_equal(run(f)$A, 1:5)
 })
+
+test_that("Positive correlation values retain missing cells in the direct log transform", {
+  n <- 1120L
+  d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
+      method = rep(c("A", "B"), each = n), score = c(1:n, (1:n)^0.5))
+  d$score[15L] <- NA_real_
+  fn <- PlotRankCor
+  environment(fn) <- list2env(list(sign = function(x) {
+    if (length(x) >= 1024L) stop("built a sign vector for positive correlation values")
+    base::sign(x)
+  }), parent = environment(fn))
+  run <- function(f) {
+    invisible(capture.output(p <- f(d, "item", "score", method.by = "method", use_rank = FALSE,
+                                  scale_x = "log1p", show.label = FALSE)))
+    p$data
+  }
+  expect_identical(run(fn), run(PlotRankCor))
+})
