@@ -1712,3 +1712,15 @@ test_that("Use zero directly when a complete rank correlation axis is constant",
   expect_identical(run(f, "zscore"), run(PlotRankCor, "zscore"))
   expect_identical(run(f, "minmax")$A, rep.int(0, 6L))
 })
+
+test_that("Positive correlation axes skip sign expansion", {
+  f <- PlotRankCor
+  environment(f) <- list2env(list(sign = function(x) stop("allocated a positive-axis sign vector")),
+    parent = environment(f))
+  x <- seq_len(64L)
+  d <- data.frame(item = rep(x, 2L), method = rep(c("A", "B"), each = length(x)),
+                  value = c(x / 10, sqrt(x)))
+  p <- f(d, "item", "value", method.by = "method", use_rank = FALSE,
+         scale_x = "log1p", show.label = FALSE)
+  expect_equal(p$data$A, log1p(as.numeric(as.character(p$data$item)) / 10))
+})

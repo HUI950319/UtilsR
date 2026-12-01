@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` scales a complete positive axis with one logarithm call and no absolute-value or sign vectors.
+
 * `plt_alluvial()` reuses the input row count when all rows fall in one stratum.
 
 * Continuous dot plots use the row count directly when every grouping field is a complete one-level factor.
