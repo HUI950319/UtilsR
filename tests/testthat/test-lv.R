@@ -2197,3 +2197,17 @@ test_that("Keep a single numeric NA or NaN out of the observed frequencies", {
     expect_true(is.na(d$value))
   }
 })
+
+test_that("Extreme inspection deviations reuse scalar bounds", {
+  d <- data.frame(x = seq(-1, 1, length.out = 25L) * 1e200)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(x)) && length(x) == 25L)
+      stop("built a row-sized standard-deviation finiteness mask")
+    base::is.finite(x)
+  }), parent = environment(f))
+  out <- cli::ansi_strip(capture.output(suppressMessages(f(d, x))))
+  line <- grep("Mean (SD)", out, value = TRUE, fixed = TRUE)
+  expect_length(line, 1L)
+  expect_false(grepl("Inf", line, fixed = TRUE))
+})

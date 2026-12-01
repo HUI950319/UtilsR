@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` derives its overflow-safe standard deviation scaling from finite extrema without whole-vector finiteness and magnitude masks.
+
 * `plt_dist()` uses full shares directly when each ordered x-axis group has one stack row.
 
 * Circular plots with globally unique feature names skip the feature-sector membership table.

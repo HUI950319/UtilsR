@@ -386,11 +386,13 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     spread <- stats::sd(x)
     if (length(x) > 1L &&
         (!is.finite(spread) || (spread > 0 && spread < sqrt(.Machine$double.xmin)) ||
-         (spread == 0 && any(x != x[1L]))) && all(is.finite(x))) {
-      center <- min(x) / 2 + max(x) / 2
-      shifted <- x - center
-      scale <- max(abs(shifted))
-      if (scale > 0) spread <- stats::sd(shifted / scale) * scale
+         (spread == 0 && any(x != x[1L])))) {
+      bounds <- c(min(x), max(x))
+      if (all(is.finite(bounds))) {
+        center <- bounds[1L] / 2 + bounds[2L] / 2
+        scale <- max(abs(bounds - center))
+        if (scale > 0) spread <- stats::sd((x - center) / scale) * scale
+      }
     }
     spread
   }
