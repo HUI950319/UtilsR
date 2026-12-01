@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console escaping counts repeated layout controls once when a large column has one text value.
+
 * `lv()` collects the levels of a large logical column without copying or deduplicating its values.
 
 * `pr_spark()` uses a bounded spread-out sample to avoid deduplicating high-cardinality numeric columns with long initial runs.

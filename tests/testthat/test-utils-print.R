@@ -2823,3 +2823,15 @@ test_that("Numeric sparkline bins detect wide cardinality beyond the leading run
   expect_identical(capture.output(f(d, bins = 10L)),
                    capture.output(pr_spark(d, bins = 10L)))
 })
+
+test_that("Uniform escaped console text needs no full dictionary", {
+  text <- setNames(rep.int("first\tsecond\nthird", 2048L), rep("name", 2048L))
+  f <- ._pr_escape
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) > 1024L)
+      stop("deduplicated uniform escaped text")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text), ._pr_escape(text))
+  expect_identical(unname(f(text)[1L]), "first\\tsecond\\nthird")
+})

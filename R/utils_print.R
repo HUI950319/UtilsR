@@ -85,7 +85,9 @@
       lookup <- NULL
       if (length(values) > 1024L && all(Encoding(values) == "unknown") &&
           length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
-        keys <- unique(values)
+        first <- values[[1L]]
+        keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
+          unique(values)
         if (length(keys) < length(values) / 2L) {
           if (length(keys) > 1L) lookup <- match(values, keys)
           values <- keys
