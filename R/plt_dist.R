@@ -564,8 +564,25 @@ plt_dist <- function(data,
 
     # Compute proportions within each x (and facet) group
     grp_vars <- if (!is.null(facet)) c(x_var, fill_var, facet) else c(x_var, fill_var)
-    plotdata <- data %>%
-      dplyr::count(dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
+    group_x <- data[[x_var]]
+    group_fill <- data[[fill_var]]
+    native_factor <- function(x) {
+      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
+        all(names(attributes(x)) %in% c("levels", "class")) && !anyNA(levels(x))
+    }
+    slots <- as.double(nlevels(group_x)) * nlevels(group_fill)
+    compact <- is.null(facet) && nrow(data) >= 4096L && slots > 0L &&
+      slots <= 4096L && slots <= nrow(data) / 4L &&
+      native_factor(group_x) && native_factor(group_fill)
+    plotdata <- if (compact) {
+      n_fill <- nlevels(group_fill)
+      cells <- as.integer(group_fill) + (as.integer(group_x) - 1L) * n_fill
+      counts <- tabulate(cells, nbins = slots)
+      kept <- which(counts > 0L)
+      xs <- structure((kept - 1L) %/% n_fill + 1L, levels = levels(group_x), class = class(group_x))
+      fills <- structure((kept - 1L) %% n_fill + 1L, levels = levels(group_fill), class = class(group_fill))
+      stats::setNames(list(xs, fills, counts[kept]), c(grp_vars, count_name))
+    } else dplyr::count(data, dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
     plotdata <- tibble::as_tibble(plotdata)
     x_group <- plotdata[[x_var]]
     facet_group <- if (!is.null(facet)) plotdata[[facet]]

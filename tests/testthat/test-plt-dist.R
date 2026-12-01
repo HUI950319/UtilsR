@@ -1276,3 +1276,19 @@ test_that("Ordered heatmap coordinates skip hashing and still reject multiply fi
   duplicate$fill <- "B"
   expect_error(draw(plt_dist, rbind(d, duplicate)), "more than one fill category")
 })
+
+test_that("Large bounded distribution stacks retain native count columns and order", {
+  d <- data.frame(x = ordered(rep(c("z", "a", "z"), 1600L), levels = c("a", "unused", "z")),
+                  fill = factor(rep(c("first", "other"), 2400L), levels = c("other", "first", "unused")))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  run <- function() suppressMessages(plt_dist(d, names(d), type = "bar",
+                                             label_args = list(style = "none")))$data
+  expected <- run()
+  orig <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if (nrow(x) >= 4096L) stop("grouped all rows of a bounded distribution stack")
+    orig(x, ...)
+  }, .package = "dplyr")
+  expect_identical(run(), expected)
+  expect_equal(sum(expected$n), nrow(d))
+})

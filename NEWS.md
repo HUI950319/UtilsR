@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_dist()` tabulates small factor grids directly for large bar-plot inputs.
+
 * Sparse categorical tables recognize unique packed factor coordinates without hashing the whole grid.
 
 * `plt_cat()` counts large two-way factor tables directly when the declared category grid is small.
