@@ -1365,3 +1365,16 @@ test_that("Descending distinct numeric factor values need no key sort", {
   expect_identical(f(v), want)
   expect_identical(as.integer(want), 1800:1)
 })
+
+test_that("Compact one-based factor values keep their existing codes", {
+  v <- setNames(rep(c(3L, 1L, NA_integer_), 550L), paste0("row", 1:1650))
+  f <- .as_factor
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (!missing(b) && identical(substitute(a), quote(x)) && identical(b, 1L))
+      stop("rebased an existing compact factor code")
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  expect_identical(f(v), .as_factor(v))
+  expect_identical(levels(f(v)), c("1", "3"))
+  expect_identical(f(v + 5L), .as_factor(v + 5L))
+})

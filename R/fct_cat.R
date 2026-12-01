@@ -488,7 +488,7 @@ fct_cat <- function(x, ...,
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&
                (span <- as.double(upper) - lower) >= 0 && span < 2048L) {
       # Compact survey/clinical codes can use bounded integer bins directly.
-      bins <- x - lower + 1L
+      bins <- if (lower == 1L) x else x - lower + 1L
       used <- tabulate(bins, nbins = span + 1L) > 0L
       distinct <- seq.int(lower, upper)
       if (all(used)) {
