@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Color mapping reuses its uniqueness decision when finite positions are already scaled to the unit interval.
+
 * Jaccard comparisons count overlap using endpoints when both integer sets contain every ID in their ranges.
 
 * Factor combinations pack complete integer codes into one key when the dictionary is wider than the dense counting threshold.

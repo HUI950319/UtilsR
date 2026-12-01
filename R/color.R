@@ -711,7 +711,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
   }
   span <- ends[[2L]] - ends[[1L]]
-  at <- if (ends[[1L]] == 0 && ends[[2L]] == 1) {
+  unit_range <- ends[[1L]] == 0 && ends[[2L]] == 1
+  at <- if (unit_range) {
     values
   } else if (!is.finite(span)) {
     # Halving finite endpoints keeps their span representable.
@@ -721,9 +722,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   if (reverse) at <- 1 - at
   index <- NULL
-  if (!is.null(lookup) && !anyDuplicated(at)) {
+  unchanged <- unit_range && !reverse
+  if (!is.null(lookup) && (unchanged || !anyDuplicated(at))) {
     index <- lookup
-  } else if (!is.null(lookup) || .pal_use_unique(at)) {
+  } else if (!is.null(lookup) || (!unchanged && .pal_use_unique(at))) {
     unique_at <- unique(at)
     if (!is.null(lookup) || length(unique_at) < length(at) / 2) {
       index <- match(at, unique_at)

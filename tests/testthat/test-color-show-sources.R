@@ -3710,3 +3710,19 @@ test_that("Constant palette colours need no full alpha dictionary", {
     expect_identical(apply(cols, x = x, reverse = TRUE, alpha = .5), expected)
   }
 })
+
+test_that("Native unit-interval palette positions need only their first uniqueness probe", {
+  n <- 8192L
+  values <- seq(0, 1, length.out = n)
+  f <- .pal_numeric_positions
+  probes <- 0L
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    probes <<- probes + 1L
+    if (probes > 1L) stop("repeated a unit-interval palette probe")
+    .pal_use_unique(x)
+  }), parent = environment(f))
+  expect_identical(f(values, FALSE), .pal_numeric_positions(values, FALSE))
+  probes <- 0L
+  d <- rep(c(0, 0.3, 0.7, 1), 1024L)
+  expect_identical(f(d, FALSE), .pal_numeric_positions(d, FALSE))
+})
