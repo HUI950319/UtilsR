@@ -1365,3 +1365,16 @@ test_that("identity legend stats skip merging an empty default mapping", {
   expect_identical(got, .legend_layer_mapping(layer, mapping))
   expect_named(got, c("x", "colour", "y"))
 })
+
+test_that("Legend layers without overrides reuse inherited mappings", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) + ggplot2::geom_point()
+  get_mapping <- .legend_layer_mapping
+  environment(get_mapping) <- list2env(list(setdiff = function(x, y) {
+    if (identical(x, names(p$mapping)) && is.null(y)) stop("set-differenced inherited aesthetics")
+    base::setdiff(x, y)
+  }), parent = environment(get_mapping))
+  expected <- .legend_layer_mapping(p$layers[[1L]], p$mapping)
+  expect_identical(get_mapping(p$layers[[1L]], p$mapping), expected)
+  fixed <- p + ggplot2::geom_point(colour = "red")
+  expect_false("colour" %in% names(get_mapping(fixed$layers[[2L]], p$mapping)))
+})

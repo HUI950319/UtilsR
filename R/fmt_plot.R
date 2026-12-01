@@ -871,7 +871,8 @@ fmt_tag <- function(plot,
 .legend_layer_mapping <- function(layer, plot_mapping) {
   mapping <- layer$mapping
   if (isTRUE(layer$inherit.aes) && length(plot_mapping)) {
-    mapping <- c(plot_mapping[setdiff(names(plot_mapping), names(mapping))], mapping)
+    mapping <- if (!length(mapping)) plot_mapping else
+      c(plot_mapping[setdiff(names(plot_mapping), names(mapping))], mapping)
   }
   defaults <- .stat_calculated_aes(layer$stat)
   mapping <- if (length(defaults)) c(mapping, defaults[setdiff(names(defaults), names(mapping))]) else c(mapping)

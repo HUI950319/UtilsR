@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Legend formatting reuses plot mappings for layers that inherit all aesthetics.
+
 * Automatic panel tags recycle their final letter without allocating a row-sized integer remainder vector.
 
 * Raster capture leaves the RNG binding untouched on ragg 1.5.1 and later.
