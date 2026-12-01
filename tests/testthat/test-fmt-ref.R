@@ -632,3 +632,18 @@ test_that("reference layer styles reuse vectors with the target size", {
   expect_identical(as.character(built$colour), c("red", "black", "green"))
   expect_equal(as.double(built$linewidth), c(.2, .3, .5))
 })
+
+test_that("Reference line colours validate each repeated token once", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  colors <- rep(c("red", "#4499BB80"), 1500L)
+  expected <- fmt_ref(p, x = seq_along(colors), color = colors)
+  rgb <- grDevices::col2rgb
+  testthat::local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) > 1024L) stop("decoded repeated line colours during validation")
+    rgb(col, ...)
+  }, .package = "grDevices")
+  actual <- fmt_ref(p, x = seq_along(colors), color = colors)
+  expect_identical(actual$layers[[2L]]$data, expected$layers[[2L]]$data)
+  colors[23L] <- "invalid token"
+  expect_error(fmt_ref(stop("plot forced"), x = seq_along(colors), color = colors), "valid R colours")
+})

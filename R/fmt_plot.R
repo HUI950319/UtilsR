@@ -1614,7 +1614,9 @@ fmt_ref <- function(plot,
       }
     }
     if (is.factor(color)) color <- as.character(color)
-    if (!tryCatch({ grDevices::col2rgb(color, alpha = TRUE); TRUE },
+    colors_to_check <- if (is.character(color) && length(color) > 1024L &&
+                             .pal_use_unique(color)) unique(color) else color
+    if (!tryCatch({ grDevices::col2rgb(colors_to_check, alpha = TRUE); TRUE },
                   error = function(e) FALSE, warning = function(w) FALSE))
       cli::cli_abort("{.arg color} must contain valid R colours.")
   }
