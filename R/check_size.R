@@ -90,6 +90,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     stop("`method = \"lobstr\"` requires the lobstr package.", call. = FALSE)
   }
   all_objects <- NULL
+  numeric_only <- FALSE
 
   if (!is.null(pattern)) {
     if (!is.character(pattern) || !is.null(dim(pattern)) || length(pattern) != 1L || is.na(pattern)) {
@@ -116,12 +117,14 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
       # meant to inspect.
       called_from_envir <- identical(parent.frame(), envir)
       selected_exprs <- if (called_from_envir) as.list(substitute(list(...)))[-1L]
+      numeric_only <- TRUE
       for (i in seq_along(selected_objects)) {
         obj <- selected_objects[[i]]
         if (is.object(obj) || !is.null(dim(obj))) {
           stop("Object names and indices must be plain vectors.", call. = FALSE)
         }
         if (is.character(obj)) {
+          numeric_only <- FALSE
           if (anyNA(obj) || any(!nzchar(obj))) {
             stop("Object names must be non-missing, non-empty strings.", call. = FALSE)
           }
@@ -159,7 +162,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     if (is.null(all_objects) && length(objects) > 1024L) {
       all_objects <- ls(envir = envir, all.names = TRUE, sorted = FALSE)
     }
-    found <- if (is.null(all_objects)) {
+    found <- if (numeric_only) TRUE else if (is.null(all_objects)) {
       vapply(objects, exists, logical(1), envir = envir, inherits = FALSE)
     } else objects %in% all_objects
     if (any(!found)) {

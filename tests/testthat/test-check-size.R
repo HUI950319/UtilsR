@@ -713,3 +713,18 @@ test_that("Joint size read failures preserve individually measured rows", {
   expect_setequal(tbl[["_data"]]$Object[-1L], c("a", "b"))
   expect_match(tbl[["_heading"]]$subtitle, "Total size: unavailable", fixed = TRUE)
 })
+
+test_that("Object size indices reuse the available-name validation", {
+  e <- list2env(setNames(rep(list(1L), 128L), sprintf("item%03d", 1:128)))
+  indices <- c(9:128, 2L, 17L)
+  f <- check_size
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(table), quote(all_objects)) && length(x) > 100L)
+      stop("matched object names already checked by index")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  a <- f(indices, envir = e)
+  b <- check_size(indices, envir = e)
+  expect_identical(a[["_data"]], b[["_data"]])
+  expect_warning(f(2L, "absent", envir = e), "Objects not found")
+})

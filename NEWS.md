@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_size()` uses validated object positions directly when selectors are entirely numeric.
+
 * KNN reuses already distinct numeric predictor codes when checking labelled category identity.
 
 * `impute_na_knn()` checks the observed donor counts before loading VIM.
