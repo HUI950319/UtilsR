@@ -3137,3 +3137,17 @@ test_that("Constant continuous-dot strata reuse the row count", {
   counts <- .con_dot_counts(data, c("a", "b"))
   expect_identical(counts, data.frame(a = factor("A"), b = ordered("B"), n = 4096L))
 })
+
+test_that("Unpaired plot tests retain variation around a large offset", {
+  test <- .con_pairwise_test("t.test")
+  offset <- 2^52
+  x <- c(0, 1, 2, 2, 1)
+  y <- c(1, 2, 3, 4, 3)
+  for (pooled in c(FALSE, TRUE)) {
+    reference <- stats::t.test(x, y, var.equal = pooled, mu = .2)
+    actual <- test(offset + x, offset + y, var.equal = pooled, mu = .2)
+    expect_equal(actual$p.value, reference$p.value, tolerance = 1e-12)
+    expect_equal(actual$conf.int, reference$conf.int, tolerance = 1e-12)
+    expect_identical(actual$estimate, reference$estimate + offset)
+  }
+})

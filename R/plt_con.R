@@ -978,6 +978,7 @@ plt_con <- function(data,
         y <- as.double(y)
       }
       unit <- if (all(is.finite(bounds))) max(abs(bounds)) else 0
+      offset <- 0
       if (unit > 0 && (unit < sqrt(.Machine$double.xmin) ||
                        unit > sqrt(.Machine$double.xmax))) {
         if (paired) {
@@ -1003,6 +1004,15 @@ plt_con <- function(data,
         x <- x / unit
         y <- y / unit
         if (!is.null(args$mu)) args$mu <- args$mu / unit
+      } else if (!paired && unit > 0 && !is.object(x) && !is.object(y)) {
+        center <- bounds[1L] / 2 + bounds[2L] / 2
+        span <- max(abs(bounds - center))
+        if (span > 0 && unit / span > 1 / sqrt(.Machine$double.eps)) {
+          offset <- center
+          x <- x - offset
+          y <- y - offset
+          unit <- span
+        }
       }
       test_args <- c(list(x = x, y = y), args)
       plain_pairs <- paired && !is.object(x) && !is.object(y) &&
@@ -1040,9 +1050,11 @@ plt_con <- function(data,
         scaled <- do.call(stats::t.test, c(list(x = x / unit, y = y / unit), retry_args))
         for (name in c("estimate", "null.value", "stderr")) scaled[[name]] <- scaled[[name]] * unit
         scaled$conf.int[] <- scaled$conf.int * unit
+        if (offset != 0) scaled$estimate[] <- scaled$estimate + offset
         scaled$data.name <- result$data.name
         return(scaled)
       }
+      if (offset != 0) result$estimate[] <- result$estimate + offset
       result
     })
   }
