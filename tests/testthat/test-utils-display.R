@@ -1621,3 +1621,18 @@ test_that("Fully matched dense factors use observed table rows", {
   tbl <- f(d, highlight_pattern = "^hit", theme = "none")
   expect_equal(sort(tbl[["_styles"]]$rownum), which(!is.na(d$status)))
 })
+
+test_that("Constant double outcomes avoid cardinality hashing for formula labels", {
+  d <- data.frame(time = 1:2000, DSS = rep(0.5, 2000))
+  show <- function(d) testthat::capture_messages(.cat_formula(d, co_var = NULL))
+  original <- dplyr::n_distinct
+  local_mocked_bindings(n_distinct = function(..., na.rm = FALSE) {
+    a <- list(...)
+    if (length(a) == 1L && is.double(a[[1L]]) && length(a[[1L]]) == 2000L &&
+        min(a[[1L]]) == max(a[[1L]])) stop("hashed a constant survival outcome")
+    original(..., na.rm = na.rm)
+  }, .package = "dplyr")
+  expect_match(show(d), "Cox model", fixed = TRUE)
+  d$DSS[1:2] <- c(0, 1)
+  expect_match(show(d), "CRR model", fixed = TRUE)
+})

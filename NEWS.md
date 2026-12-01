@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `.cat_formula()` recognizes large complete one-value numeric outcomes without hashing them to choose the model label.
+
 * Console escaping counts repeated layout controls once when a large column has one text value.
 
 * `lv()` collects the levels of a large logical column without copying or deduplicating its values.

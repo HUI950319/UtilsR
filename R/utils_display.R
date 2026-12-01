@@ -461,7 +461,10 @@ console_width <- function() {
     binary <- !is.object(values) && is.null(dim(values)) && (is.logical(values) ||
       (is.integer(values) && suppressWarnings(min(values, na.rm = TRUE) >= 0L &&
         max(values, na.rm = TRUE) <= 1L)))
-    competing <- if (binary) FALSE else if (ordinary_factor && !anyNA(levels(values))) {
+    constant <- !binary && is.numeric(values) && !is.object(values) &&
+      is.null(dim(values)) && length(values) >= 1024L &&
+      isTRUE(values[[1L]] == values[[length(values)]] && min(values) == max(values))
+    competing <- if (binary || constant) FALSE else if (ordinary_factor && !anyNA(levels(values))) {
       length(.factor_tally(values)$codes) == 3L
     } else dplyr::n_distinct(values, na.rm = TRUE) == 3L
     model <- if (competing) "CRR" else "Cox"
