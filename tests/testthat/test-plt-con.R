@@ -3226,3 +3226,14 @@ test_that("Unused factor levels do not turn a fixed dot-count key into a groupin
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, names(d)), expected)
 })
+
+test_that("Ordered singleton text groups can use the range without encoding keys", {
+  v <- seq(-5, 7, length.out = 1800L)
+  g <- sprintf("patient%04d", seq_along(v))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, g)) stop("encoded ordered singleton bar labels")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_bar_range(v, g), c(-5, 7))
+})

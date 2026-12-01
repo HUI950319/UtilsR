@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar ranges use observed endpoints directly when each ordered character group has one value.
+
 * Continuous dot counts drop a large ordinary grouping key when only one of its declared levels is observed.
 
 * `plt_dist()` tabulates small factor grids directly for large bar-plot inputs.
