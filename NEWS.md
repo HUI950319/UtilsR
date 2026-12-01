@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly2()` reuses wing rows directly when both wings share the only category.
+
 * `PlotRank()` applies label substitutions only to displayed names that need inspection.
 
 * `PlotDumbbell(top_n = 1)` picks the stable tail row directly on large, complete numeric inputs.

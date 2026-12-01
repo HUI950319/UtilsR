@@ -1636,3 +1636,18 @@ test_that("Group butterfly min-max scaling without a factor product", {
   }
   expect_identical(run(f), run(PlotButterfly))
 })
+
+test_that("Single-category butterfly wings reuse observed row positions", {
+  d <- data.frame(category = factor("one"), score = c(1:128, 3:130),
+                  group = rep(c("left", "right"), each = 128L))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(intersect = function(x, y) {
+    if (length(x) == 128L && length(y) == 128L) stop("intersected a known butterfly category")
+    base::intersect(x, y)
+  }), parent = environment(f))
+  call <- function(f) suppressMessages(f(d, "category", "score", "group"))
+  expected <- call(PlotButterfly2)
+  got <- call(f)
+  expect_identical(got[[1L]]$data, expected[[1L]]$data)
+  expect_identical(got[[2L]]$data, expected[[2L]]$data)
+})

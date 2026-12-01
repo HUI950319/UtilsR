@@ -278,9 +278,12 @@ PlotButterfly2 <- function(
     category <- data[[stat.by]]
     left <- which(wing_codes == observed[1L])
     right <- which(wing_codes == observed[2L])
-    if (identical(class(category), "factor") || identical(class(category), c("ordered", "factor"))) {
+    simple_factor <- identical(class(category), "factor") ||
+      identical(class(category), c("ordered", "factor"))
+    one_category <- simple_factor && nlevels(category) == 1L
+    if (simple_factor) {
       categories <- levels(category)
-      codes <- as.integer(category)
+      codes <- if (!one_category) as.integer(category)
     } else {
       category <- as.character(category)
       ids <- vctrs::vec_group_id(category)
@@ -289,10 +292,10 @@ PlotButterfly2 <- function(
       categories <- if (n_categories == length(category)) category else
         if (n_categories == 1L) category[1L] else category[!duplicated(codes, nmax = n_categories)]
     }
-    common <- intersect(codes[left], codes[right])
+    common <- if (one_category) 1L else intersect(codes[left], codes[right])
     if (!length(common)) cli::cli_abort("No common {.arg stat.by} categories.")
     .to_wide <- function(index) {
-      rows <- if (length(common) == 1L && !anyNA(common)) {
+      rows <- if (one_category) list(index) else if (length(common) == 1L && !anyNA(common)) {
         list(index[which(codes[index] == common)])
       } else split(index, codes[index])[as.character(common)]
       padding <- seq_len(max(lengths(rows)))
