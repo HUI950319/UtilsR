@@ -366,6 +366,18 @@ fct_cat <- function(x, ...,
       attributes(x) <- .factor_attributes(x, ref_name, old_levels = lvls)
       return(x)
     }
+    if (n_lvl > 1L && length(ref_idx) == n_lvl && length(x) >= 1024L) {
+      codes <- unclass(x)
+      out <- rep.int(1L, length(codes))
+      labels <- ref_name
+      if (anyNA(codes)) {
+        missing <- is.na(codes)
+        if (all(missing)) labels <- character()
+        out[missing] <- NA_integer_
+      }
+      attributes(out) <- .factor_attributes(x, labels, drop_scores = TRUE)
+      return(out)
+    }
     # A binary split needs only a two-code lookup, not a full label recode.
     level_codes <- rep.int(2L, n_lvl)
     level_codes[ref_idx] <- 1L

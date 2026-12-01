@@ -1339,3 +1339,18 @@ test_that("Complete one-level binary factors need no classification", {
   missing <- factor(rep(NA_character_, 4000L), levels = "same")
   expect_identical(fct_cat(missing, ref_idx = 1L), factor(rep(NA_character_, 4000L)))
 })
+
+test_that("Exhaustive binary references keep true missing codes and factor attributes", {
+  value <- ordered(rep(c("x", "y", NA), 800L), levels = c("x", "y", NA), exclude = NULL)
+  is.na(value)[3L] <- TRUE
+  attr(value, "scores") <- seq_len(3L)
+  names(value) <- paste0("row", seq_along(value))
+  f <- .do_binary
+  environment(f) <- list2env(list(tabulate = function(...) stop("counted an exhaustive binary factor mapping")),
+                             parent = environment(f))
+  refs <- c(3L, 1L, 2L)
+  expect_identical(f(value, refs), .do_binary(value, refs))
+  value[] <- NA
+  is.na(value) <- seq_along(value)
+  expect_identical(f(value, refs), .do_binary(value, refs))
+})

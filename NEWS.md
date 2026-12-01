@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_cat()` reuses a single reference code for all observed rows when the binary selection covers every level.
+
 * Raster panel sizing treats ascending distinct span starts as already unique.
 
 * `grob_add()` directly generates the existing numbered names for a list of side grobs.
