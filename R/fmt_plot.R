@@ -3984,7 +3984,10 @@ fmt_axisTile <- function(plot,
       if (axis == "x") "y" else "x"
     } else axis
     scale <- p$scales$get_scales(scale_axis)
-    if (is.null(original) && !is.null(scale)) original <- scale$guide
+    if (is.null(original) && !is.null(scale)) {
+      original <- scale$guide
+      if (is.null(original)) return(p)
+    }
     if (!inherits(original, "GuideAxis")) {
       if (is.null(original) || inherits(original, "waiver") || identical(unname(original), "axis")) {
         original <- ggplot2::guide_axis()

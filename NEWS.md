@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_axisTile()` leaves an explicitly disabled scale axis hidden unless a plot guide overrides it.
+
 * Distribution heatmaps recognize unique ordered factor coordinates without hashing all observed cells.
 
 * Console p-value cells refine a small set of repeated near-threshold values only once.

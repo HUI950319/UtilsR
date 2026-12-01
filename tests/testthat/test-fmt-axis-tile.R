@@ -781,3 +781,16 @@ test_that("axis tile plot batches merge only changed plot and guide themes", {
   expect_equal(axis_theme(out[[3L]])$axis.text.x$size, 15)
   expect_equal(axis_theme(out[[5L]])$axis.text.x$size, 20)
 })
+
+test_that("Axis tiles respect a disabled scale guide and an explicit guide override", {
+  p <- axis_tile_plot() + ggplot2::scale_x_discrete(guide = NULL)
+  colors <- c(A = "red", B = "blue", C = "green")
+  bottom <- function(p) {
+    g <- ggplot2::ggplotGrob(p)
+    g$grobs[[match("axis-b", g$layout$name)]]
+  }
+  expect_s3_class(bottom(p), "zeroGrob")
+  expect_s3_class(bottom(fmt_axisTile(p, colors)), "zeroGrob")
+  override <- p + ggplot2::guides(x = ggplot2::guide_axis())
+  expect_s3_class(bottom(fmt_axisTile(override, colors)), "absoluteGrob")
+})
