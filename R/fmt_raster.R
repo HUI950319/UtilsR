@@ -613,7 +613,7 @@ fmt_raster <- function(
       sizes <- rep(size, n)
     } else {
       sizes <- cell_sizes[from]
-      spanning <- which(from != to)
+      spanning <- if (!identical(from, to)) which(from != to)
     }
     if (!uniform && length(spanning)) {
       span_ids <- if (length(spanning) >= 8L) {

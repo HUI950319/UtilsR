@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster panel measurement skips a span mask for single-cell panels.
+
 * Sparse factor tallies count a single observed code directly even when the vector contains genuine missing values.
 
 * Read-only plot formatters enumerate ordinary patchwork children in one pass, preserving specialized free layouts.

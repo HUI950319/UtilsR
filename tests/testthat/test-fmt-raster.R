@@ -1357,3 +1357,18 @@ test_that("shared single-cell raster sizes compare successive panel requests", {
   expect_error(.fmt_raster_ragg(gt, 40, 1 + c(0, 2e-8, 0), 0.5, "in", "transparent"),
                "sharing layout cells must agree")
 })
+
+test_that("Raster panel cells do not build empty span indexes", {
+  measure <- .resolve_panel_size
+  environment(measure) <- list2env(list(which = function(x, ...) {
+    if (length(x) == 1000L && !any(x)) stop("built an empty panel span index")
+    base::which(x, ...)
+  }), parent = environment(measure))
+  column <- seq_len(1000L)
+  gt <- list(layout = data.frame(l = column, r = column))
+  cells <- column / 200
+  expect_identical(measure(gt, column, "width", NULL, "in", cells), cells)
+  gt$layout$r[1L] <- 2L
+  expect_identical(measure(gt, column, "width", NULL, "in", cells),
+                   c(sum(cells[1:2]), cells[-1L]))
+})
