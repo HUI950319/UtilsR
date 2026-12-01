@@ -1378,3 +1378,14 @@ test_that("Compact one-based factor values keep their existing codes", {
   expect_identical(levels(f(v)), c("1", "3"))
   expect_identical(f(v + 5L), .as_factor(v + 5L))
 })
+
+test_that("Compact whole-valued doubles preserve exact factor levels and names", {
+  v <- setNames(rep(c(18, -6, 2, NA_real_, NaN), 450L), paste0("row", seq_len(2250L)))
+  f <- .as_factor
+  environment(f) <- list2env(list(.pal_use_unique = function(...) {
+    stop("hashed compact whole-valued double factor codes")
+  }), parent = environment(f))
+  expect_identical(f(v), .as_factor(v))
+  expect_identical(levels(f(v)), c("-6", "2", "18"))
+  expect_identical(names(f(v)), names(v))
+})

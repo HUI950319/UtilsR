@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric factor conversion uses compact bins for exactly integral double codes within the integer range.
+
 * `fct_num()` computes type-7 breaks for large unordered integer columns from bounded frequency tables.
 
 * `fct_to_combine()` counts observed combinations of five to eight logical columns directly on large inputs.

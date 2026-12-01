@@ -483,12 +483,17 @@ fct_cat <- function(x, ...,
                isFALSE(is.unsorted(-as.double(x), strictly = TRUE))) {
       distinct <- rev(x)
       codes <- seq.int(n, 1L)
-    } else if (is.integer(x) && length(x) >= 1024L &&
+    } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&
-               (span <- as.double(upper) - lower) >= 0 && span < 2048L) {
+               (span <- as.double(upper) - lower) >= 0 && span < 2048L &&
+               (is.integer(x) ||
+                (lower >= -.Machine$integer.max && upper <= .Machine$integer.max &&
+                 all(x == trunc(x), na.rm = TRUE)))) {
       # Compact survey/clinical codes can use bounded integer bins directly.
-      bins <- if (lower == 1L) x else x - lower + 1L
+      codes_x <- if (is.integer(x)) x else as.integer(x)
+      lower <- as.integer(lower)
+      bins <- if (lower == 1L) codes_x else codes_x - lower + 1L
       used <- tabulate(bins, nbins = span + 1L) > 0L
       distinct <- seq.int(lower, upper)
       if (all(used)) {
