@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell(top_n = 1)` picks the stable tail row directly on large, complete numeric inputs.
+
 * Complete single-category Sankey stages use the known node code when a preceding stage supplies the offset.
 
 * Alluvial labels format a large constant count or proportion once without hashing every stratum.

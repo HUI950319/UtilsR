@@ -328,7 +328,11 @@ PlotDumbbell <- function(
       probe <- sort_vals[seq.int(1L, n, length.out = 64L)]
       already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
     }
-    if (!already_ordered && !is.null(cap) && n >= 8192L && cap <= n / 64 &&
+    if (!already_ordered && identical(cap, 1L) && ordinary_order && n >= 1024L && !anyNA(sort_vals)) {
+      extreme <- if (sort_descending) min(sort_vals) else max(sort_vals)
+      ord <- if (sort_vals[[n]] == extreme) n else utils::tail(which(sort_vals == extreme), 1L)
+    }
+    if (is.null(ord) && !already_ordered && !is.null(cap) && n >= 8192L && cap <= n / 64 &&
         is.double(sort_vals) && !is.object(sort_vals)) {
       # Radix ordering is already fast for ordered or low-cardinality inputs.
       probe <- sort_vals[seq.int(1L, n, length.out = 512L)]

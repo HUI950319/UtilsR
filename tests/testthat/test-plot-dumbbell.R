@@ -1320,3 +1320,19 @@ test_that("Integer64 plotting means sum small measurements directly", {
   expect_identical(average(bit64::as.integer64(raw)), mean(raw, na.rm = TRUE))
   expect_identical(average(bit64::as.integer64(raw), na.rm = FALSE), NA_real_)
 })
+
+test_that("One-row dumbbell selection skips sorting while preserving ties", {
+  n <- 4096L
+  d <- data.frame(start = seq_len(n), end = rep(c(3, 6, 4), length.out = n),
+                  category = paste0("i", seq_len(n)))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(x, ...) {
+    if (length(x) == n) stop("sorted all endpoints for one dumbbell")
+    base::order(x, ...)
+  }), parent = environment(f))
+  for (desc in c(FALSE, TRUE)) {
+    at <- utils::tail(order(d$end, decreasing = desc), 1L)
+    out <- f(d, sort_descending = desc, top_n = 1L)
+    expect_identical(as.character(out$data$category), d$category[at])
+  }
+})
