@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` reads the type-7 quantile positions directly from large descending vectors.
+
 * `stat_ci()` avoids scanning large formatted intervals for negative zero when their numeric fields are positive.
 
 * `lv()` uses the row count directly for a large complete numeric column with one distinct value.

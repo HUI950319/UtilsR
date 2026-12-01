@@ -550,3 +550,12 @@ test_that("Ordered integer bin labels need no string hash", {
   expect_identical(cut_bins(x, cutoff, seq_len(2000L)),
                    cut(x, cutoff, include.lowest = TRUE, labels = seq_len(2000L)))
 })
+
+test_that("Descending numeric values need no second quantile sort", {
+  inputs <- list(2048:1, setNames(rep((1000:1) / 9, each = 2L), paste0("r", 1:2000)),
+                 c(Inf, 1300:1, -Inf))
+  expected <- lapply(inputs, fct_num, nbins = 7L)
+  testthat::local_mocked_bindings(quantile = function(...) stop("sorted descending values again"),
+                                 .package = "stats")
+  expect_identical(lapply(inputs, fct_num, nbins = 7L), expected)
+})

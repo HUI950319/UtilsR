@@ -223,14 +223,21 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
 
   if (type == "quantile") {
     probs <- seq(0, 1, length.out = nbins + 1L)
-    bin_breaks <- if (plain_x && !has_na && length(x) >= 1024L && !is.unsorted(x)) {
+    n <- length(x)
+    descending <- FALSE
+    ordered_x <- plain_x && !has_na && n >= 1024L &&
+      (!is.unsorted(x) ||
+       (x[[1L]] > x[[n]] && (descending <- !is.unsorted(-as.double(x)))))
+    bin_breaks <- if (ordered_x) {
       # The input already provides the order statistics for type-7 quantiles.
-      index <- 1 + (length(x) - 1) * probs
+      index <- 1 + (n - 1) * probs
       lower <- floor(index)
-      values <- x[lower]
+      position <- if (descending) n + 1 - lower else lower
+      values <- x[position]
       fractional <- which(index > lower)
       if (length(fractional)) {
-        next_values <- x[lower[fractional] + 1]
+        step <- if (descending) -1 else 1
+        next_values <- x[position[fractional] + step]
         current <- values[fractional]
         different <- which(next_values != current)
         interpolate <- fractional[different]
