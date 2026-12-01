@@ -3726,3 +3726,16 @@ test_that("Native unit-interval palette positions need only their first uniquene
   d <- rep(c(0, 0.3, 0.7, 1), 1024L)
   expect_identical(f(d, FALSE), .pal_numeric_positions(d, FALSE))
 })
+
+test_that("Continuous preview positions flow directly to the existing interpolator", {
+  f <- .pal_resize
+  environment(f) <- list2env(list(.pal_apply = function(...) {
+    stop("renormalized known normalized palette preview coordinates")
+  }), parent = environment(f))
+  for (cols in list(c("#FF000022", "#00FF00", "#0000FF"), "#33333366")) {
+    attr(cols, "type") <- "sequential"
+    for (n in c(1L, 800L)) {
+      expect_identical(f(cols, n, total = 1000L), .pal_resize(cols, n, total = 1000L))
+    }
+  }
+})

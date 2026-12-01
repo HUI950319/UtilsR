@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette previews reuse their already normalized continuous positions without normalizing the ramp a second time.
+
 * `stat_pval()` formats large fully missing plain vectors directly while validating significance maps.
 
 * Interval diagnostics compute logarithmic differences directly when all ratios are outside the close-input range.

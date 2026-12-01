@@ -887,7 +887,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     c("continuous", "seq", "div", "sequential", "diverging", "divergingx"))
   if (continuous && total > length(cols)) {
     at <- if (n == 1L) 0.5 else seq.int(0, 1, length.out = n)
-    out <- .pal_apply(cols, x = at)
+    out <- .pal_ramp(cols, at, alpha = 1)
   } else if (n == length(cols) && total == n && !is.object(cols)) {
     if (is.character(cols) && all(names(attributes(cols)) %in% c("names", "type"))) return(cols)
     out <- stats::setNames(as.character(cols), names(cols))
