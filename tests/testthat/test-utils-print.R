@@ -2785,3 +2785,18 @@ test_that("Console tables skip formatting columns beyond their width budget", {
   }), parent = environment(fn))
   expect_identical(capture.output(fn(d, p_col = "p", width = 31L)), expected)
 })
+
+test_that("Hidden tree descendants do not get display keys", {
+  generated <- 0L
+  f <- pr_tree
+  environment(f) <- list2env(list(paste0 = function(..., collapse = NULL, recycle0 = FALSE) {
+    args <- list(...)
+    if (length(args) == 3L && identical(args[[2L]], "/")) generated <<- generated + 1L
+    base::paste0(..., collapse = collapse, recycle0 = recycle0)
+  }), parent = environment(f))
+  child <- as.list(seq_len(8L))
+  x <- rep(list(rep(list(child), 8L)), 8L)
+  expect_identical(capture.output(f(x, max_lines = 4L, max_depth = 5L)),
+                   capture.output(pr_tree(x, max_lines = 4L, max_depth = 5L)))
+  expect_lt(generated, 12L)
+})

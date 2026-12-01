@@ -1186,7 +1186,8 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
           child_label <- cli::ansi_strtrim(child_label,
                                            max(width - 2L * (depth + 1L), 10L))
         }
-        kid <- node(child, paste0(id, "/", k), child_label, depth + 1, h)
+        child_id <- if (h == "count") "" else paste0(id, "/", k)
+        kid <- node(child, child_id, child_label, depth + 1, h)
         if (h != "count") {
           displayed <- displayed + 1L
           kids[displayed] <- kid

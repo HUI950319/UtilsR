@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_tree()` skips allocating node IDs for counted descendants beyond the display limit.
+
 * `pr_table()` formats required columns and stops inspecting optional values once the display-width budget is full.
 
 * `fct_num()` avoids hashing the label strings when the supplied integer bin labels are already strictly ordered.
