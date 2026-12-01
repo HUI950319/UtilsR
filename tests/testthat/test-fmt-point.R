@@ -1625,3 +1625,18 @@ test_that("Sampling one occupied factor group keeps its seeded row selection", {
                              parent = environment(fn))
   expect_identical(fn(d, ggplot2::aes(group = g), 10L, 31L), expected)
 })
+
+test_that("Constant point facet keys preserve the seeded sample", {
+  d <- data.frame(x = seq_len(1800L), g = factor("a", levels = c("unused", "a")),
+                  panel = factor(NA_character_, levels = "present"))
+  fn <- function() .fmt_point_sample(d, ggplot2::aes(group = g), 12L, 29L,
+                                    facets = ggplot2::vars(panel), facet_columns = "panel")
+  expected <- fn()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(names(x), c("s1", "s2"))) stop("hashed uniform sampling strata")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fn(), expected)
+  expect_equal(nrow(expected), 12L)
+})

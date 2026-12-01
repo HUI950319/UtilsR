@@ -633,6 +633,13 @@ fmt_point <- function(plot,
       if (!all(observed)) rows <- rows[observed]
     } else {
       codes <- lapply(strata, as.integer)
+      if (!has_matrix && nrow(data) >= 1024L && all(vapply(codes, function(x) {
+        !anyNA(x) && x[[1L]] == x[[length(x)]] && min(x) == max(x)
+      }, logical(1)))) {
+        data <- data[sample.int(nrow(data), sample_n), , drop = FALSE]
+        rownames(data) <- NULL
+        return(data)
+      }
       names(codes) <- paste0("s", seq_along(codes))
       groups <- vctrs::vec_group_loc(vctrs::new_data_frame(codes))
       rows <- groups$loc
