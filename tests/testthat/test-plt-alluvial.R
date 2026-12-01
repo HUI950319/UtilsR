@@ -1706,3 +1706,17 @@ test_that("A single alluvial stratum needs no bin counting", {
   expect_identical(p$data$count, 4096L)
   expect_equal(p$data$percent, 1)
 })
+
+test_that("Uniform alluvial labels bypass repeated-count hashing", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  f <- plt_alluvial
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.numeric(x) && length(x) > 1024L && isTRUE(min(x) == max(x)))
+      stop("hashed a constant set of alluvial labels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep(seq_len(1030L), each = 2L)), g = factor("case"))
+  p <- suppressMessages(f(d, "x", "g", label_args = list(style = "count")))
+  expect_identical(p$data$.label, rep.int("case (2)", 1030L))
+})

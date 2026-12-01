@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Alluvial labels format a large constant count or proportion once without hashing every stratum.
+
 * `fmt_ref()` resolves distinct colour tokens during validation when styles are heavily repeated.
 
 * Confidence-interval parsing verifies a single repeated value directly and expands the parsed result.
