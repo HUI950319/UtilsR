@@ -2413,3 +2413,14 @@ test_that("Locate the median of sorted paired scatter differences", {
   withr::local_pdf(NULL)
   expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
 })
+
+test_that("Pearson correlation preserves variation at a large offset", {
+  y <- c(0, 0, 1, 0, 2, 3)
+  for (offset in c(2^50, 2^52, -2^54)) {
+    x <- offset + c(0, 1, 0, 0, 2, 0) * abs(offset / 2^52)
+    expected <- stats::cor.test(x - x[1L], y, method = "pearson")
+    result <- .scatter_cor_test(x, y, "pearson")
+    expect_equal(result$estimate, expected$estimate, tolerance = 1e-12)
+    expect_equal(result$p.value, expected$p.value, tolerance = 1e-12)
+  }
+})

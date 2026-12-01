@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter correlations center tightly spaced measurements before the Pearson calculation to retain their variation.
+
 * `check_size(method = "lobstr")` retains measured rows if joint traversal fails and reports the unavailable shared total.
 
 * `lv()` derives its overflow-safe standard deviation scaling from finite extrema without whole-vector finiteness and magnitude masks.

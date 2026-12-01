@@ -785,7 +785,11 @@ PlotScatter1 <- function(
       center <- bounds[1L] / 2 + bounds[2L] / 2
       scale <- max(abs(bounds - center))
       if (scale > 0 && (scale < sqrt(.Machine$double.xmin) ||
-                        scale > sqrt(.Machine$double.xmax))) (value - center) / scale else value
+                        scale > sqrt(.Machine$double.xmax))) {
+        (value - center) / scale
+      } else if (scale > 0 && max(abs(bounds)) / scale > 1 / sqrt(.Machine$double.eps)) {
+        value - center
+      } else value
     }
     x <- normalize(x, x_bounds)
     y <- normalize(y, y_bounds)
