@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness plots reuse one mask for large entirely missing factor columns, even when unused levels are declared.
+
 * `.cat_tb()` tests a uniform character column with one regex match instead of constructing its full lookup.
 
 * Console width trimming bypasses full deduplication for a large repeated label in the native encoding.

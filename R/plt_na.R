@@ -128,7 +128,10 @@ plt_na <- function(
     }
     ordinary_factor <- identical(class(x), "factor") ||
       identical(class(x), c("ordered", "factor"))
-    if (ordinary_factor && nlevels(x) == 0L) {
+    all_missing_factor <- ordinary_factor && (nlevels(x) == 0L ||
+      (length(x) >= 1024L && is.na(unclass(x)[[1L]]) &&
+       is.na(unclass(x)[[length(x)]]) && max(0L, unclass(x), na.rm = TRUE) == 0L))
+    if (all_missing_factor) {
       if (!keep_masks) return(length(x))
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
       return(all_missing_mask)

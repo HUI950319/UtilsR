@@ -823,3 +823,18 @@ test_that("Level-less missing plot factors share one mask", {
   expect_equal(sum(p$data$isna), 160L)
   expect_equal(nrow(p$data), 192L)
 })
+
+test_that("Factor columns with only true missing codes reuse the shared mask", {
+  d <- data.frame(a = factor(rep.int(NA_character_, 1800L), levels = c("a", "b")),
+                  b = ordered(rep.int(NA_character_, 1800L), levels = c("x", NA), exclude = NULL))
+  is.na(d$b) <- seq_len(nrow(d))
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.factor(x) && length(x) >= 1024L) stop("built another fully missing factor mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  suppressMessages(expect_identical(f(d, output = "percentage")$data,
+                                   plt_na(d, output = "percentage")$data))
+  d$a[2L] <- "a"
+  expect_equal(plt_na(d, output = "percentage")$data$num, c(1L, 1799L, 1800L))
+})
