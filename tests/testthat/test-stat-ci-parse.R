@@ -1938,3 +1938,17 @@ test_that("Fixed-precision repeated intervals format each field once", {
   text <- "0.00 (-0.50, 0.50)"
   expect_identical(f(rep.int(text, 2800L), exp = FALSE, digits = 2L), rep.int(text, 2800L))
 })
+
+test_that("Mostly standard interval strings normalize only the relevant Unicode rows", {
+  v <- sprintf("%d (%d, %d)", 1:1500, 0:1499, 2:1501)
+  v[c(7L, 44L, 351L)] <- c("\u2212.5 \uff08\u22121\uff0c0\uff09", "2 (1\u20133)", "10 (9\u201412)")
+  f <- .ci_extract
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if ((identical(pattern, "[\u2013\u2014]") ||
+         identical(pattern, "[\u2212\uff08\uff09\uff0c\uff1b\uff5e]")) && length(x) > 1024L)
+      stop("normalized Unicode punctuation over every interval")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(v), .ci_extract(v))
+  expect_identical(f(v)$estimate[c(7L, 44L, 351L)], c(-0.5, 2, 10))
+})

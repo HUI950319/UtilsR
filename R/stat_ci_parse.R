@@ -494,13 +494,23 @@ stat_ci_parse <- function(x,
   leading <- grep(paste0("^", space), x, perl = TRUE)
   if (length(leading)) x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
   translated_chars <- "\u2212\uff08\uff09\uff0c\uff1b\uff5e"
-  translate <- grep(paste0("[", translated_chars, "]"), x, perl = TRUE)
+  translation_pattern <- paste0("[", translated_chars, "]")
+  dash_pattern <- "[\u2013\u2014]"
+  unicode_pattern <- paste0("[", translated_chars, "\u2013\u2014]")
+  candidates <- if (n >= 1024L &&
+                    sum(grepl(unicode_pattern, x[seq.int(1L, n, length.out = 64L)],
+                              perl = TRUE)) < 16L) {
+    grep(unicode_pattern, x, perl = TRUE)
+  }
+  translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else
+    candidates[grep(translation_pattern, x[candidates], perl = TRUE)]
   xs <- x
   if (length(translate)) xs[translate] <- chartr(translated_chars, "-(),;~", x[translate])
   # An en or em dash right before a number is a minus sign, as Word and PDF
   # tables print negatives, when it opens the string or follows the bracket
   # or a separator; between two numbers it stays the separator
-  dash_rows <- grep("[\u2013\u2014]", xs, perl = TRUE)
+  dash_rows <- if (is.null(candidates)) grep(dash_pattern, xs, perl = TRUE) else
+    candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
   if (length(dash_rows)) {
     xs[dash_rows] <- gsub(paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
                                 "to", space, "+)[\u2013\u2014](?=\\.?\\d)"),
