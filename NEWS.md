@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Point rendering resolves a small dictionary of repeated shape names before expanding the mapped shapes.
+
 * `grob_as()` reports an unavailable patchwork backend before initializing a graphics device.
 
 * `fmt_bg()` ignores position mappings superseded by a fixed axis aesthetic when choosing the stripe palette.

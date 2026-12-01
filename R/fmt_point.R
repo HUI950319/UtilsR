@@ -695,8 +695,20 @@ fmt_point <- function(plot,
     missing <- is.na(x)
     first <- match(FALSE, missing, nomatch = 0L)
     if (first && nchar(x[[first]]) > 1L) {
-      matched <- charmatch(x, names(shape_names))
-      if (all(missing | (!is.na(matched) & matched > 0L))) x <- unname(shape_names[matched])
+      keys <- if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
+                  length(unique(x[seq.int(1L, n, length.out = 64L)])) < 32L) {
+        distinct <- unique(x)
+        if (length(distinct) < n / 2L && !any(Encoding(distinct) == "bytes")) distinct
+      }
+      if (is.null(keys)) {
+        matched <- charmatch(x, names(shape_names))
+        if (all(missing | (!is.na(matched) & matched > 0L))) x <- unname(shape_names[matched])
+      } else {
+        matched <- charmatch(keys, names(shape_names))
+        if (all(is.na(keys) | (!is.na(matched) & matched > 0L))) {
+          x <- unname(shape_names[matched[match(x, keys)]])
+        }
+      }
     }
   }
   dict <- c("0" = 22, "15" = 22,

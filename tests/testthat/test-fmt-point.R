@@ -1653,3 +1653,17 @@ test_that("Repeated literal shape aliases preserve filled conversions", {
   d[] <- "unknown alias"
   expect_identical(f(d), d)
 })
+
+test_that("Repeated point aliases keep numeric codes and missing shapes", {
+  values <- setNames(rep(c("triangle down op", "circle open", NA_character_, "plus"), 450L),
+                     paste0("row", seq_len(1800L)))
+  f <- .shape_convert
+  environment(f) <- list2env(list(charmatch = function(x, ...) {
+    if (length(x) > 1024L) stop("matched every repeated point alias")
+    base::charmatch(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values), .shape_convert(values))
+  expect_identical(f(values)[1:4], c(25, 21, NA_real_, 3))
+  values[9L] <- "invalid literal"
+  expect_identical(f(values), .shape_convert(values))
+})
