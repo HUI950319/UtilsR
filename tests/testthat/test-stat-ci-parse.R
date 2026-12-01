@@ -1928,3 +1928,13 @@ test_that("Uniform parsed interval tuples need no complete group IDs", {
     expect_identical(batch, lapply(one, rep.int, times = n))
   }
 })
+
+test_that("Fixed-precision repeated intervals format each field once", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.numeric(x) && length(x) > 1024L) stop("hashed a constant formatted interval field")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  text <- "0.00 (-0.50, 0.50)"
+  expect_identical(f(rep.int(text, 2800L), exp = FALSE, digits = 2L), rep.int(text, 2800L))
+})

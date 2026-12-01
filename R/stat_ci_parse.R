@@ -392,6 +392,9 @@ stat_ci_parse <- function(x,
   fmt <- function(v, d) {
     n <- length(v)
     if (n > 1024L && length(d) == 1L) {
+      if (isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
+        return(rep.int(.format_once(v[[1L]], d[[1L]]), n))
+      }
       if (.pal_use_unique(v)) {
         keys <- unique(v)
         if (length(keys) < n / 2) {
