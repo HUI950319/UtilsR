@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console messages search only lines that can contain a Windows line ending before splitting them.
+
 * Console messages reuse wrapped lines when a large message repeats a small set of text lines.
 
 * Scatter grouping reuses strictly ordered distinct character values without encoding group keys.

@@ -1665,3 +1665,15 @@ test_that("Repeated message wrapping keeps lines and indentation while reusing r
   draw <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(msg, timestamp_format = NULL)))
   expect_identical(draw(f), draw(.cat_message))
 })
+
+test_that("Windows line breaks are normalized without rescanning unrelated messages", {
+  msg <- rep("simple line", 700L)
+  msg[c(11L, 355L, 698L)] <- c("first\r\nsecond", "quoted\ntext", "last\n")
+  f <- .cat_message
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "\r\n") && length(x) > 3L) stop("searched nonmultiline messages for CRLF")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(msg, timestamp_format = NULL, wrap = FALSE)))
+  expect_identical(draw(f), draw(.cat_message))
+})
