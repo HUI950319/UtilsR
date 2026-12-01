@@ -561,6 +561,9 @@ PlotRankCor <- function(
         log1p(abs(x)) * sign(x),
       "rank"   = if (complete && isFALSE(is.unsorted(x, strictly = TRUE))) {
         as.double(rev(seq_along(x)))
+      } else if (complete && length(x) > 1L && x[[1L]] > x[[length(x)]] &&
+                 isFALSE(is.unsorted(-x, strictly = TRUE))) {
+        as.double(seq_along(x))
       } else rank(-x, ties.method = "average", na.last = "keep"),
       x  # fallback
     )

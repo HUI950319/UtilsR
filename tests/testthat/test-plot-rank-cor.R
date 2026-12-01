@@ -1724,3 +1724,21 @@ test_that("Positive correlation axes skip sign expansion", {
          scale_x = "log1p", show.label = FALSE)
   expect_equal(p$data$A, log1p(as.numeric(as.character(p$data$item)) / 10))
 })
+
+test_that("Descending correlation axes keep the leading value at rank one", {
+  d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
+                  value = c(5:1, 3, 2, 5, 7, 11))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(rank = function(x, ...) {
+    if (identical(substitute(x), quote(-x)) && identical(x, -(5:1) + 0))
+      stop("ranked a descending correlation axis")
+    base::rank(x, ...)
+  }), parent = environment(f))
+  run <- function(fun) {
+    invisible(capture.output(plot <- fun(d, "item", "value", method.by = "method",
+      use_rank = FALSE, scale_x = "rank", show.label = FALSE)))
+    plot$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+  expect_equal(run(f)$A, 1:5)
+})

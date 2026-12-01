@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` reads ranks directly from complete descending axes without ranking the values again.
+
 * Numeric binning skips character-label hashing for strictly descending integer labels.
 
 * White-border point rendering converts one repeated shape name and reuses the result.
