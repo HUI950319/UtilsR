@@ -967,3 +967,20 @@ test_that("Existing one-based integer combination codes avoid rebasing", {
   expect_identical(combine(d, other), fct_to_combine(d, other))
   expect_identical(combine(d + 4L, other), fct_to_combine(d + 4L, other))
 })
+
+test_that("Wide bounded combination dictionaries group one exact integer key", {
+  d <- rep(seq_len(512L), 10L)
+  levels <- paste0("g", seq_len(16L))
+  g <- factor(levels[(seq_along(d) %% 16L) + 1L], levels = rev(levels))
+  g[7L] <- NA
+  run <- function() fct_to_combine(d, g)
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("v1", "v2")))
+      stop("hashed a frame of bounded combination keys")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_true(is.na(run()[7L]))
+})

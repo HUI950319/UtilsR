@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor combinations pack complete integer codes into one key when the dictionary is wider than the dense counting threshold.
+
 * Chord diagrams reuse the observation count when both ordinary factor axes have a single observed level.
 
 * `PlotRankCor()` reads ranks directly from complete descending axes without ranking the values again.

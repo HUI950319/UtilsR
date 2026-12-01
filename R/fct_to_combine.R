@@ -369,6 +369,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     codes <- lapply(codes, function(v) v[complete_rows])
   }
   group_n <- if (is.null(complete_rows)) n else length(complete_rows)
+  packed_wide <- NULL
   if (early_filter && length(codes) >= 2L && length(codes) <= 4L && group_n >= 1024L) {
     sizes <- lengths(lapply(inputs, `[[`, "labels"))
     space <- prod(sizes)
@@ -403,9 +404,18 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       return(structure(result, levels = lvls, class = "factor"))
     }
+    if (space > 4096L && space <= .Machine$integer.max) {
+      varying <- which(sizes > 1L)
+      packed_wide <- codes[[varying[[1L]]]]
+      for (j in varying[-1L]) {
+        packed_wide <- (packed_wide - 1L) * sizes[j] + codes[[j]]
+      }
+    }
   }
   names(codes) <- paste0("v", seq_along(codes))
-  ids <- if (length(codes) == 1L) {
+  ids <- if (!is.null(packed_wide)) {
+    vctrs::vec_group_id(packed_wide)
+  } else if (length(codes) == 1L) {
     vctrs::vec_group_id(codes[[1L]])
   } else {
     vctrs::vec_group_id(vctrs::new_data_frame(codes, n = group_n))
@@ -415,8 +425,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
   ord <- if (keys < 2L) seq_len(keys) else {
-    ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])
-    do.call(order, unname(ordering_codes))
+    if (is.null(packed_wide)) {
+      ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])
+      do.call(order, unname(ordering_codes))
+    } else order(if (is.null(first)) packed_wide else packed_wide[first])
   }
   first <- if (is.null(first)) ord else first[ord]
   lvls <- do.call(paste, c(lapply(seq_along(inputs), function(i) {
