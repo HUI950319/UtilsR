@@ -350,9 +350,13 @@ PlotButterfly2 <- function(
   # ==================================================================
 
   # Factor fill.by if specified
-  if (!is.null(fill.by) && !is.factor(data[[fill.by]]))
-    data[[fill.by]] <- factor(data[[fill.by]],
-                              levels = unique(data[[fill.by]]))
+  if (!is.null(fill.by) && !is.factor(data[[fill.by]])) {
+    fill_values <- data[[fill.by]]
+    data[[fill.by]] <- if (is.character(fill_values) && is.null(attributes(fill_values)) &&
+                          length(fill_values) >= 1024L) {
+      .scatter_group_factor(fill_values)
+    } else factor(fill_values, levels = unique(fill_values))
+  }
 
   # ---- Resolve levels (y-axis order) ----
   if (is.character(levels) && length(levels) == 1L &&

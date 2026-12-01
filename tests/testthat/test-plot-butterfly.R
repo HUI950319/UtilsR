@@ -1669,3 +1669,18 @@ test_that("Butterfly category order is preserved without decoding every factor r
   expect_identical(levels(run(f)[[1L]]$data$category), levels(run(PlotButterfly2)[[1L]]$data$category))
   expect_identical(levels(run(f)[[1L]]$data$category), c("beta", "alpha"))
 })
+
+test_that("Repeated butterfly fills keep encounter order with missing values", {
+  n <- 1600L
+  d <- data.frame(category = rep(c("a", "b"), length.out = n), score = seq_len(n) / n,
+                  group = rep(c("Left", "Right"), each = n / 2L),
+                  fill = rep(c("second", "first", NA_character_), length.out = n))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (identical(substitute(x), quote(data[[fill.by]])) && length(x) >= 1024L)
+      stop("rebuilt repeated butterfly fill labels")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "category", "score", "group", fill.by = "fill", type = "box"))
+  expect_identical(run(f)[[1L]]$data, run(PlotButterfly2)[[1L]]$data)
+})
