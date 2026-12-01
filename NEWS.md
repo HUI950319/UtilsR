@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_scale()` and `fmt_expand()` preserve custom scale-type dispatch for elapsed-time axes.
+
 * `PlotRankCor()` scales a complete positive axis with one logarithm call and no absolute-value or sign vectors.
 
 * `plt_alluvial()` reuses the input row count when all rows fall in one stratum.

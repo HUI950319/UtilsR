@@ -678,3 +678,23 @@ test_that("Ordered axes retain custom ordinal scales", {
     expect_identical(scale$name, "native ordinal")
   }
 })
+
+test_that("Elapsed-time axes use native scale dispatch", {
+  ns <- asNamespace("ggplot2")
+  methods <- get(".__S3MethodsTable__.", ns, inherits = FALSE)
+  old <- get0("scale_type.difftime", methods, inherits = FALSE)
+  withr::defer(if (is.null(old)) rm("scale_type.difftime", envir = methods) else
+    assign("scale_type.difftime", old, envir = methods))
+  registerS3method("scale_type", "difftime", function(x) c("duration_test", "continuous"), envir = ns)
+  p <- local({
+    scale_x_duration_test <- function(...) ggplot2::scale_x_continuous(name = "elapsed axis", ...)
+    d <- data.frame(x = as.difftime(1:4, units = "hours"), y = 1:4)
+    ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  })
+  changed <- list(p, fmt_expand(p, mult = .1, axis = "x"),
+                  fmt_scale(p, x = list(breaks = 1:4)))
+  for (plot in changed) {
+    axis <- ggplot2::ggplot_build(plot)$layout$panel_scales_x[[1L]]
+    expect_identical(axis$name, "elapsed axis")
+  }
+})
