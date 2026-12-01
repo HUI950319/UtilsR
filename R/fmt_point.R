@@ -396,6 +396,9 @@ fmt_point <- function(plot,
     cli::cli_abort("Sampling requires {.arg data} to resolve to a data frame.")
   }
   if (nrow(data) <= sample_n) return(data)
+  if (length(fixed) && any(lengths(fixed) > 1L)) {
+    cli::cli_abort("Sampling requires scalar fixed aesthetics; put row vectors in {.arg data} and map its columns.")
+  }
   had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   old_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   on.exit({
@@ -419,9 +422,6 @@ fmt_point <- function(plot,
       if (is_late(arg)) return(TRUE)
     }
     FALSE
-  }
-  if (length(fixed) && any(lengths(fixed) > 1L)) {
-    cli::cli_abort("Sampling requires scalar fixed aesthetics; put row vectors in {.arg data} and map its columns.")
   }
   data_names <- names(data)
   external_vector <- function(expr, env) {

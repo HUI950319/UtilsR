@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Invalid fixed aesthetics in `fmt_point()` fail before the sampling RNG is initialized.
+
 * `PlotScatter3()` derives two observed levels from their existing factor codes on complete inputs.
 
 * `fct_to_combine()` reuses bounded integer values already expressed as one-based category codes.

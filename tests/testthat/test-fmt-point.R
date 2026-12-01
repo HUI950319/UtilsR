@@ -1607,3 +1607,12 @@ test_that("Reuse sampling column names for each inspected aesthetic", {
   }), parent = environment(f))
   expect_identical(f(d, mapping, 3L, 81L), .fmt_point_sample(d, mapping, 3L, 81L))
 })
+
+test_that("Fixed sampling lengths are checked before initializing the RNG", {
+  d <- data.frame(x = 1:8)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(set.seed = function(...) stop("initialized random state before validation")),
+                            parent = environment(f))
+  expect_error(f(d, ggplot2::aes(), 3L, 1L, fixed = list(shape = 1:8)), "scalar fixed aesthetics")
+  expect_identical(f(d, ggplot2::aes(), 8L, 1L, fixed = list(shape = 1:8)), d)
+})
