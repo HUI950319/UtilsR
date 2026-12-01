@@ -654,6 +654,14 @@ PlotDumbbell <- function(
       return(suppressWarnings(as.double(first)))
     }
   }
+  if (n > 32L) {
+    bounds <- range(value, na.rm = missing)
+    lower <- suppressWarnings(as.double(bounds[1L]))
+    upper <- suppressWarnings(as.double(bounds[2L]))
+    if (max(abs(lower), abs(upper)) <= 2^53 / n) {
+      return(as.double(sum(value, na.rm = missing)) / n)
+    }
+  }
   # Add the two limbs before dividing, retaining cancellation and fractions.
   step <- bit64::as.integer64("4294967296")
   if (length(value) <= .Machine$integer.max) {

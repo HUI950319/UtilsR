@@ -1308,3 +1308,15 @@ test_that("Reuse an already descending ordinary endpoint order", {
   actual <- f(d, sort_by = "end", sort_descending = TRUE, top_n = 7L)
   expect_identical(as.character(actual$data$category), tail(d$category, 7L))
 })
+
+test_that("Integer64 plotting means sum small measurements directly", {
+  skip_if_not_installed("bit64")
+  average <- .mean_plot_values
+  environment(average) <- list2env(list("%/%" = function(e1, e2) {
+    if (length(e1) > 32L) stop("decomposed small integer64 means into limb vectors")
+    base::`%/%`(e1, e2)
+  }), parent = environment(average))
+  raw <- rep(c(-2000000L, 2000002L, NA_integer_, 5L), 2500L)
+  expect_identical(average(bit64::as.integer64(raw)), mean(raw, na.rm = TRUE))
+  expect_identical(average(bit64::as.integer64(raw), na.rm = FALSE), NA_real_)
+})
