@@ -1913,3 +1913,18 @@ test_that("Positive interval probabilities need no tail recovery index", {
   interval <- sprintf("%.17g (%.17g, %.17g)", z, z - qnorm(.975), z + qnorm(.975))
   expect_true(stat_ci_parse(interval, exp = FALSE, output = "p") > 0)
 })
+
+test_that("Uniform parsed interval tuples need no complete group IDs", {
+  n <- 3300L
+  unit <- matrix(.001, n, 3L)
+  id <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == n && ncol(x) == 7L) stop("grouped uniform parsed intervals")
+    id(x, ...)
+  }, .package = "vctrs")
+  for (scale in list(FALSE, TRUE, "auto")) {
+    one <- .ci_scale(2, 1, 4, unit[1L, , drop = FALSE], scale, TRUE)
+    batch <- .ci_scale(rep.int(2, n), rep.int(1, n), rep.int(4, n), unit, scale, rep.int(TRUE, n))
+    expect_identical(batch, lapply(one, rep.int, times = n))
+  }
+})

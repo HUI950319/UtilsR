@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence scale inference avoids grouping the full table when every parsed interval tuple is the same.
+
 * `stat_ci_parse()` builds a log-tail recovery index only when a calculated probability reaches zero.
 
 * Unpaired plot t tests center tightly spaced large-offset inputs before testing and report group means in the original units.
