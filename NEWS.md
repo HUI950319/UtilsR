@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` reuses min–max coordinates when centering at the observed minimum already produced the target range.
+
 * `PlotRankCor()` avoids allocating sign and absolute value vectors on large positive axes containing missing cells.
 
 * Palette mapping avoids deduplicating a large character vector with one observed label.

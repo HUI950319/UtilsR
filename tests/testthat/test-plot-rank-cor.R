@@ -1760,3 +1760,23 @@ test_that("Positive correlation values retain missing cells in the direct log tr
   }
   expect_identical(run(fn), run(PlotRankCor))
 })
+
+test_that("Centered minima already define the normalized correlation range", {
+  x <- c(3, 10, 4, 8, 6)
+  d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
+                  score = c(x, 1:5))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(min = function(x, ...) {
+    inside_scale <- any(vapply(sys.calls(), function(call) identical(call[[1L]], quote(.scale_vec)), logical(1)))
+    if (inside_scale && identical(substitute(x), quote(x)) &&
+        identical(x, (c(3, 10, 4, 8, 6) - 3) / 7))
+      stop("ranged correlation coordinates already normalized at the minimum")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+      use_rank = FALSE, scale_x = "minmax", show.label = FALSE)))
+    p$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
