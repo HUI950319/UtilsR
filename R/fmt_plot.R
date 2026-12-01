@@ -1422,8 +1422,7 @@ fmt_legend <- function(plot,
       annotation_position <- (base_theme + p$patches$annotation$theme)$legend.position
       if (is_position(annotation_position, "none")) return(FALSE)
       annotation_inside <- annotation_inside || is_inside(annotation_position)
-      for (i in seq_along(p)) {
-        child <- p[[i]]
+      for (child in .patchwork_children(p)) {
         if (inherits(child, "patchwork") &&
             identical(child$patches$layout$guides, "keep")) next
         if (has_inside_legend(child, annotation_inside)) return(TRUE)
@@ -1494,8 +1493,9 @@ fmt_legend <- function(plot,
     if (.is_layout_inset(p)) return(p)
     if (inherits(p, "patchwork")) {
       free_settings <- attr(p, "patchwork_free_settings")
-      for (i in seq_along(p)) {
-        child <- p[[i]]
+      children <- .patchwork_children(p)
+      for (i in seq_along(children)) {
+        child <- children[[i]]
         if (inherits(child, "patchwork")) p[[i]] <- sync_collection_theme(child)
       }
       if (identical(p$patches$layout$guides, "collect")) {

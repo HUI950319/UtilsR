@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_legend()` reuses existing patchwork child lists when checking inside guides and synchronizing collected themes.
+
 * Comparison fallback validates matching mapped layer sources as they are encountered.
 
 * Comparison validation uses complete-length factor mappings directly when their codes already align with the data.

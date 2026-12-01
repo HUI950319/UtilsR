@@ -1390,3 +1390,17 @@ test_that("An empty inside discrete legend leaves other guides collectable", {
   box <- ggplot2::ggplotGrob(p)
   expect_s3_class(box$grobs[[which(box$layout$name == "guide-box-inside")]], "zeroGrob")
 })
+
+test_that("Legend collection reads ordinary patchwork leaves as a list", {
+  plot <- legend_test_plot()
+  pw <- patchwork::wrap_plots(rep(list(plot), 18L), ncol = 6L)
+  f <- fmt_legend
+  environment(f) <- list2env(list(seq_along = function(along.with) {
+    if (identical(substitute(along.with), quote(p)) && inherits(along.with, "patchwork"))
+      stop("repeated scalar indexing for legend collection")
+    base::seq_along(along.with)
+  }), parent = environment(f))
+  out <- f(pw, collect = TRUE)
+  expect_identical(out$patches$layout$guides, "collect")
+  expect_length(as.list(out), 18L)
+})
