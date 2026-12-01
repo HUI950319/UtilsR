@@ -538,3 +538,15 @@ test_that("Keep distinct sorted interval labels without hashing them", {
   expect_identical(.fct_num_cut(1, c(-Inf, Inf), NA_character_),
                    cut(1, c(-Inf, Inf), labels = NA_character_, include.lowest = TRUE))
 })
+
+test_that("Ordered integer bin labels need no string hash", {
+  cut_bins <- .fct_num_cut
+  environment(cut_bins) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (is.character(x) && length(x) > 1024L) stop("hashed ordered integer label strings")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(cut_bins))
+  cutoff <- c(-Inf, seq_len(1999L), Inf)
+  x <- c(-5, 1L, 1251.5, 4000, NA)
+  expect_identical(cut_bins(x, cutoff, seq_len(2000L)),
+                   cut(x, cutoff, include.lowest = TRUE, labels = seq_len(2000L)))
+})

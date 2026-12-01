@@ -295,9 +295,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     } else {
       .bincode(x, breaks, right = TRUE, include.lowest = TRUE)
     }
+    unique_integers <- is.integer(labels) && length(labels) > 128L &&
+      isFALSE(is.unsorted(labels, strictly = TRUE))
     if (!is.character(labels) || !is.null(attributes(labels))) labels <- as.character(labels)
     if (!anyNA(labels) &&
-        ((length(labels) > 128L && isFALSE(is.unsorted(labels, strictly = TRUE))) ||
+        (unique_integers || (length(labels) > 128L && isFALSE(is.unsorted(labels, strictly = TRUE))) ||
          !anyDuplicated(labels))) {
       return(structure(codes, levels = labels, class = "factor"))
     }

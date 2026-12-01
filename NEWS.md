@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` avoids hashing the label strings when the supplied integer bin labels are already strictly ordered.
+
 * `fct_to_group()` formats singleton and empty group names together when only some groups contain multiple levels.
 
 * `PlotHeatmapJaccard()` uses the equality proxy once per reordered identical typed feature set.
