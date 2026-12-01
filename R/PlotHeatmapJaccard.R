@@ -366,8 +366,10 @@ PlotHeatmapJaccard <- function(
         j <- c(j, i[previous])
         i <- c(i, i[extra])
       }
-      keys <- i + (j - 1) * n_ct
       slots <- as.double(n_ct) * n_ct
+      keys <- if (slots <= .Machine$integer.max) {
+        i + (j - 1L) * as.integer(n_ct)
+      } else i + (j - 1) * n_ct
       if (slots <= .Machine$integer.max && slots <= length(keys)) {
         counts <- tabulate(keys, nbins = slots)
         pairs <- which(counts > 0L)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sparse Jaccard intersections use integer pair keys when all matrix slots fit in the integer range.
+
 * `PlotHeatmapJaccard()` fills shared one-member sets as blocks without testing pairwise overlap.
 
 * `fmt_bg()` respects a layer's explicit null axis mapping when choosing colors from effective discrete levels.

@@ -1445,3 +1445,19 @@ test_that("Singleton feature groups fill shared Jaccard blocks without pairwise 
   dimnames(expected) <- list(labels, labels)
   expect_identical(f(d, "g", "f", return_type = "data"), expected)
 })
+
+test_that("Bounded sparse overlap keys retain exact pair counts in integer storage", {
+  ids <- seq_len(32L)
+  d <- data.frame(cell_type = rep(sprintf("g%02d", ids), each = 2L),
+                  gene = as.vector(rbind(ids + 100L, (ids - 1L) %/% 2L)))
+  run <- function() PlotHeatmapJaccard(d, return_type = "data")
+  expected <- run()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && !is.integer(x)) stop("packed bounded Jaccard pairs as doubles")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_equal(expected["g01", "g02"], 1/3)
+  expect_identical(expected["g01", "g03"], 0)
+})
