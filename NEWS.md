@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly2()` reads category labels after reducing ordinary factor codes to their observed values.
+
 * `fmt_legend()` reuses existing patchwork child lists when checking inside guides and synchronizing collected themes.
 
 * Comparison fallback validates matching mapped layer sources as they are encountered.

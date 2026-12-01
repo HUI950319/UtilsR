@@ -1651,3 +1651,21 @@ test_that("Single-category butterfly wings reuse observed row positions", {
   expect_identical(got[[1L]]$data, expected[[1L]]$data)
   expect_identical(got[[2L]]$data, expected[[2L]]$data)
 })
+
+test_that("Butterfly category order is preserved without decoding every factor row", {
+  n <- 1600L
+  d <- data.frame(category = factor(rep(c("beta", "alpha"), length.out = n),
+                                    levels = c("alpha", "unused", "beta")),
+                  score = seq_len(n) / n,
+                  group = rep(c("Left", "Right"), each = n / 2L),
+                  fill = factor(rep(c("one", "two"), length.out = n)))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(data[[stat.by]])) && length(x) == n)
+      stop("decoded every butterfly category label")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "category", "score", "group", fill.by = "fill", type = "box"))
+  expect_identical(levels(run(f)[[1L]]$data$category), levels(run(PlotButterfly2)[[1L]]$data$category))
+  expect_identical(levels(run(f)[[1L]]$data$category), c("beta", "alpha"))
+})

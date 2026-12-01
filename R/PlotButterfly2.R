@@ -367,7 +367,10 @@ PlotButterfly2 <- function(
   } else if (!is.null(levels)) {
     var_order <- levels
   } else {
-    var_order <- unique(as.character(data[[stat.by]]))
+    category <- data[[stat.by]]
+    ordinary <- identical(class(category), "factor") || identical(class(category), c("ordered", "factor"))
+    var_order <- if (ordinary) unique(levels(category)[unique(as.integer(category))]) else
+      unique(as.character(category))
   }
   data[[stat.by]] <- factor(data[[stat.by]], levels = var_order)
 
