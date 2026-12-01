@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_axisText()` reuses axis element names and physical sides across plot leaves and guide themes.
+
 * Filled point rendering reuses a known uniform double shape without mapping every row again.
 
 * `PlotButterfly2()` reuses encounter-order group encoding for large plain character fills.

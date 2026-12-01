@@ -473,3 +473,19 @@ test_that("axis side elements share their constructed theme names", {
   expect_identical(fn(p, x = 35, y = 60)$theme, fmt_axisText(p, x = 35, y = 60)$theme)
   expect_identical(calls, 2L)
 })
+
+test_that("Axis text styling reuses known sides across top and bottom scales", {
+  p <- axis_text_plot()
+  top <- p + ggplot2::scale_x_discrete(position = "top")
+  f <- fmt_axisText
+  environment(f) <- list2env(list(sub = function(pattern, x, ...) {
+    if (identical(pattern, ".*\\.")) stop("parsed a known physical axis side")
+    base::sub(pattern, x, ...)
+  }), parent = environment(f))
+  run <- function(fn) lapply(list(p, top), function(z) {
+    out <- axis_text_labels(fn(z, x = 43, color = "blue"))
+    rownames(out) <- NULL
+    out
+  })
+  expect_identical(run(f), run(fmt_axisText))
+})

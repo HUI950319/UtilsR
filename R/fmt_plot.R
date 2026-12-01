@@ -3678,6 +3678,16 @@ fmt_axisText <- function(plot,
   extra <- if (length(dots)) do.call(ggplot2::theme, dots) else NULL
   axes <- c(if (length(x_args)) "x", if (length(y_args)) "y")
   element_names <- if (length(axes)) names(ggplot2::get_element_tree())
+  targets <- stats::setNames(lapply(axes, function(axis) {
+    sides <- if (axis == "x") c("bottom", "top") else c("left", "right")
+    parent <- paste0("axis.text.", axis)
+    side_elements <- paste0(parent, ".", sides)
+    elements <- c(parent, side_elements,
+                  paste0("axis.text.", if (axis == "x") "theta" else "r"))
+    physical_side <- stats::setNames(c(sides[1L], sides, sides[1L]), elements)
+    list(parent = parent, elements = intersect(elements, element_names),
+         side_elements = side_elements, physical_side = physical_side)
+  }), axes)
   text_theme_for <- function(theme, axes = c("x", "y"), guide_angle = NULL) {
     if (!is.null(extra)) theme <- theme + extra
     args <- list()
@@ -3685,15 +3695,12 @@ fmt_axisText <- function(plot,
       fields <- if (axis == "x") x_args else y_args
       if (!length(fields)) next
       if (!is.null(guide_angle)) fields$angle <- guide_angle
-      sides <- if (axis == "x") c("bottom", "top") else c("left", "right")
-      parent <- paste0("axis.text.", axis)
-      side_elements <- paste0(parent, ".", sides)
-      elements <- c(parent, side_elements,
-                      paste0("axis.text.", if (axis == "x") "theta" else "r"))
-      elements <- intersect(elements, element_names)
-      for (name in elements) {
+      target <- targets[[axis]]
+      parent <- target$parent
+      side_elements <- target$side_elements
+      for (name in target$elements) {
         element <- theme[[name]]
-        side <- if (name %in% side_elements) sub(".*\\.", "", name) else sides[1L]
+        side <- target$physical_side[[name]]
         if (is.null(element) && name != parent &&
             (is.null(fields$angle) || !(name %in% side_elements) ||
              inherits(theme[[parent]], "element_blank"))) next
