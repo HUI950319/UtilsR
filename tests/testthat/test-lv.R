@@ -2223,3 +2223,16 @@ test_that("Large constant inspection columns avoid a unique value vector", {
   expected <- capture.output(suppressMessages(lv(d, x)))
   expect_identical(capture.output(suppressMessages(f(d, x))), expected)
 })
+
+test_that("One constant numeric frequency uses the known row count", {
+  d <- data.frame(x = rep.int(1.5, 3000L), y = rep.int(Inf, 3000L))
+  show <- function() cli::ansi_strip(capture.output(suppressMessages(lv(d))))
+  expected <- show()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.numeric(x) && length(x) == nrow(d)) stop("hashed one constant numeric frequency")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(show(), expected)
+  expect_true(any(grepl("3,000", expected, fixed = TRUE)))
+})

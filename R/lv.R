@@ -581,6 +581,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       } else if (is.numeric(x) && isFALSE(is.unsorted(x, strictly = TRUE))) {
         valid <- x
         n <- rep.int(1L, length(x))
+      } else if (is.numeric(x) && length(x) >= 1024L &&
+                 isTRUE(x[[1L]] == x[[length(x)]]) && isTRUE(min(x) == max(x))) {
+        valid <- x[1L]
+        n <- length(x)
       } else if (is.numeric(x)) {
         ids <- vctrs::vec_group_id(x)
         distinct <- attr(ids, "n")
