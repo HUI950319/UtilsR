@@ -953,7 +953,10 @@ plt_cat <- function(data,
       } else if (dimensions[1L] == 1L) {
         vctrs::vec_group_id(group_code)
       } else if (slots <= .Machine$integer.max) {
-        vctrs::vec_group_id(stat_code + (group_code - 1L) * dimensions[1L])
+        cells <- stat_code + (group_code - 1L) * dimensions[1L]
+        if (length(cells) >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))) {
+          structure(seq_along(cells), n = length(cells))
+        } else vctrs::vec_group_id(cells)
       } else if (slots <= 2^53) {
         vctrs::vec_group_id(stat_code + (group_code - 1) * dimensions[1L])
       } else {

@@ -2693,3 +2693,18 @@ test_that("Bounded large categorical grids preserve counts and factor ordering",
   }, .package = "vctrs")
   expect_identical(lapply(c("count", "percent"), function(stat) run(ref, stat)), expected)
 })
+
+test_that("Packed distinct categorical cells retain the original counts without hashing", {
+  d <- data.frame(a = factor(rep(seq_len(152L), 2L), levels = seq_len(500L)),
+                  b = factor(rep(c("A", "B"), each = 152L), levels = c("A", "unused", "B")))
+  fn <- .prepare_cat_data
+  expected <- fn(d, "a", "b", stat = "count")
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (length(x) == nrow(d) && is.integer(x) && !is.unsorted(x, strictly = TRUE))
+      stop("hashed ordered categorical cells")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fn(d, "a", "b", stat = "count"), expected)
+  expect_identical(expected$n, rep.int(1L, nrow(d)))
+})
