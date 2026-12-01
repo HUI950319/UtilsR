@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Numeric factor conversion reuses a large descending unique input as its sorted level dictionary.
+
 * Continuous dot plots skip hashing a large complete fixed bin alongside their grouping keys.
 
 * `lv()` finds empty character labels once before applying the existing display label.

@@ -1354,3 +1354,14 @@ test_that("Exhaustive binary references keep true missing codes and factor attri
   is.na(value) <- seq_along(value)
   expect_identical(f(value, refs), .do_binary(value, refs))
 })
+
+test_that("Descending distinct numeric factor values need no key sort", {
+  v <- setNames((1800:1) * 0.25, paste0("row", seq_len(1800L)))
+  f <- .as_factor
+  want <- f(v)
+  environment(f) <- list2env(list(sort = function(...) stop("sorted an already descending factor column"),
+                                 order = function(...) stop("sorted an already descending factor column")),
+                             parent = environment(f))
+  expect_identical(f(v), want)
+  expect_identical(as.integer(want), 1800:1)
+})
