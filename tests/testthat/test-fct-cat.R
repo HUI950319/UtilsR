@@ -1312,3 +1312,16 @@ test_that("Constant numeric factor inputs need no dictionary", {
   v[2:3] <- c(NA_integer_, 1L)
   expect_identical(fct_cat(v), factor(v))
 })
+
+test_that("Identity label edits reuse complete factors", {
+  relabel <- fct_cat
+  environment(relabel) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (is.character(x) && length(x) >= 3000L) stop("hashed unchanged labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(relabel))
+  d <- factor(sprintf("level%04d", seq_len(4000L)))
+  attr(d, "scores") <- seq_along(levels(d))
+  expect_identical(relabel(d, new_labels = levels(d)), d)
+  coded <- factor(c("known", NA_character_), exclude = NULL)
+  expect_true(is.na(fct_cat(coded, new_labels = levels(coded)))[2L])
+})

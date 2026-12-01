@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_cat(new_labels = ...)` returns an identical complete label set without building a duplicate dictionary.
+
 * `fct_cat()` constructs one observed level directly for large, complete constant numeric vectors.
 
 * `fmt_scale()` and `fmt_expand()` preserve custom ordinal scales for ordered factors.

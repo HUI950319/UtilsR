@@ -173,8 +173,9 @@ fct_cat <- function(x, ...,
     if (!is.character(new_labels) || length(new_labels) != n_lvl) {
       cli::cli_abort("After conversion to character, {.arg new_labels} must be a character vector of length {n_lvl}.")
     }
-    if (!anyNA(new_labels) && !anyDuplicated(new_labels)) {
-      if (identical(old_levels, new_labels)) return(x)
+    complete <- !anyNA(new_labels)
+    if (complete && identical(old_levels, new_labels)) return(x)
+    if (complete && !anyDuplicated(new_labels)) {
       attr(x, "levels") <- new_labels
     } else {
       levels(x) <- new_labels
