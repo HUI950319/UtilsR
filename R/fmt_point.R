@@ -615,10 +615,14 @@ fmt_point <- function(plot,
           return(data)
         }
       }
-      if (nlevels(groups) > nrow(data)) {
+      codes <- if (ordinary) unclass(groups)
+      one_group <- ordinary && !anyNA(codes) &&
+        (nlevels(groups) == 1L ||
+         (length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
+          min(codes) == max(codes)))
+      if (!one_group && nlevels(groups) > nrow(data)) {
         groups <- if (ordinary) as.integer(groups) else droplevels(groups, exclude = NULL)
       }
-      one_group <- ordinary && nlevels(groups) == 1L && !anyNA(unclass(groups))
       if (one_group && !has_matrix) {
         data <- data[sample.int(nrow(data), sample_n), , drop = FALSE]
         rownames(data) <- NULL

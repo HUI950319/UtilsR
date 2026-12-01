@@ -1616,3 +1616,12 @@ test_that("Fixed sampling lengths are checked before initializing the RNG", {
   expect_error(f(d, ggplot2::aes(), 3L, 1L, fixed = list(shape = 1:8)), "scalar fixed aesthetics")
   expect_identical(f(d, ggplot2::aes(), 8L, 1L, fixed = list(shape = 1:8)), d)
 })
+
+test_that("Sampling one occupied factor group keeps its seeded row selection", {
+  d <- data.frame(x = seq_len(2500L), g = ordered("middle", levels = c("first", "middle", "last")))
+  fn <- .fmt_point_sample
+  expected <- fn(d, ggplot2::aes(group = g), 10L, 31L)
+  environment(fn) <- list2env(list(split = function(...) stop("split a single occupied sampling group")),
+                             parent = environment(fn))
+  expect_identical(fn(d, ggplot2::aes(group = g), 10L, 31L), expected)
+})

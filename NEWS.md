@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` avoids a row split when a complete factor group has unused levels.
+
 * Invalid fixed aesthetics in `fmt_point()` fail before the sampling RNG is initialized.
 
 * `PlotScatter3()` derives two observed levels from their existing factor codes on complete inputs.
