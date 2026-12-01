@@ -228,16 +228,28 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     ordered_x <- plain_x && !has_na && n >= 1024L &&
       (!is.unsorted(x) ||
        (x[[1L]] > x[[n]] && (descending <- !is.unsorted(-as.double(x)))))
-    bin_breaks <- if (ordered_x) {
-      # The input already provides the order statistics for type-7 quantiles.
+    cumulative <- NULL
+    if (integer_quantiles && !ordered_x && !has_na && n >= 4096L) {
+      start <- min(x)
+      span <- as.double(max(x)) - start
+      if (span < 4096L && span < n / 8L) {
+        bins <- if (start == 1L) x else x - start + 1L
+        cumulative <- cumsum(tabulate(bins, nbins = span + 1L))
+      }
+    }
+    bin_breaks <- if (ordered_x || !is.null(cumulative)) {
+      # Read type-7 order statistics from the sorted input or cumulative counts.
+      value_at <- if (!is.null(cumulative)) {
+        function(i) start + findInterval(i - 1, cumulative)
+      } else if (descending) {
+        function(i) x[n + 1 - i]
+      } else function(i) x[i]
       index <- 1 + (n - 1) * probs
       lower <- floor(index)
-      position <- if (descending) n + 1 - lower else lower
-      values <- x[position]
+      values <- value_at(lower)
       fractional <- which(index > lower)
       if (length(fractional)) {
-        step <- if (descending) -1 else 1
-        next_values <- x[position[fractional] + step]
+        next_values <- value_at(lower[fractional] + 1)
         current <- values[fractional]
         different <- which(next_values != current)
         interpolate <- fractional[different]

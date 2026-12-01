@@ -571,3 +571,12 @@ test_that("Descending integer bin labels retain their original order", {
   v <- c(-Inf, 0, 11, 110, 260, Inf, NA_real_)
   expect_identical(f(v, bounds, labels), cut(v, bounds, labels, include.lowest = TRUE))
 })
+
+test_that("Compact unordered integer quantiles reuse exact type-seven order statistics", {
+  input <- rep(c(-17L, 80L, -3L, 1L, 2L, 25L, 50L, 99L, 15L, 45L), 600L)
+  a <- input + 18L
+  expected <- list(fct_num(input, nbins = 5L), fct_num(a, nbins = 5L))
+  local_mocked_bindings(quantile = function(...) stop("sorted a compact integer survey column"),
+                        .package = "stats")
+  expect_identical(list(fct_num(input, nbins = 5L), fct_num(a, nbins = 5L)), expected)
+})

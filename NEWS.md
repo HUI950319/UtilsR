@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` computes type-7 breaks for large unordered integer columns from bounded frequency tables.
+
 * `fct_to_combine()` counts observed combinations of five to eight logical columns directly on large inputs.
 
 * Point rendering resolves a small dictionary of repeated shape names before expanding the mapped shapes.
