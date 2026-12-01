@@ -1383,3 +1383,19 @@ test_that("Jaccard skips pairwise matching for permuted equal feature sets", {
   expected[groups[7L], groups[-7L]] <- 59 / 61
   expect_identical(do.call(PlotHeatmapJaccard, args), expected)
 })
+
+test_that("Equal integer64 feature sets avoid pairwise intersections", {
+  skip_if_not_installed("bit64")
+  group <- LETTERS[1:7]
+  keys <- bit64::as.integer64("-9007199254741020") + bit64::as.integer64(seq_len(24L))
+  i <- unlist(lapply(seq_along(group), function(j) c(j:24L, seq_len(j - 1L))))
+  d <- data.frame(g = rep(group, each = length(keys)), f = keys[i])
+  vec_in <- vctrs::vec_in
+  testthat::local_mocked_bindings(vec_in = function(needles, haystack, ...) {
+    if (vctrs::vec_size(needles) == 24L && vctrs::vec_size(haystack) == 24L)
+      stop("computed pairwise overlap for identical typed sets")
+    vec_in(needles, haystack, ...)
+  }, .package = "vctrs")
+  out <- PlotHeatmapJaccard(d, "g", "f", return_type = "data")
+  expect_identical(out, matrix(1, 7L, 7L, dimnames = list(group, group)))
+})
