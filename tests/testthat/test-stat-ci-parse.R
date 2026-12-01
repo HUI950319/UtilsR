@@ -1898,3 +1898,18 @@ test_that("Repeated confidence text needs no full dictionary", {
   input[2L] <- "1.20 (0.90, 1.50)"
   expect_identical(.ci_extract(input)$estimate[2L], 1.2)
 })
+
+test_that("Positive interval probabilities need no tail recovery index", {
+  example <- "0.6 (0.2, 1.0)"
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(pval == 0))) stop("inspected zero-tail rows with positive probabilities")
+    base::which(x, ...)
+  }), parent = environment(f))
+  reference <- stat_ci_parse(example, exp = FALSE, output = "p")
+  expect_identical(f(rep.int(example, 2300L), exp = FALSE, output = "p"),
+                   rep.int(reference, 2300L))
+  z <- 38.4
+  interval <- sprintf("%.17g (%.17g, %.17g)", z, z - qnorm(.975), z + qnorm(.975))
+  expect_true(stat_ci_parse(interval, exp = FALSE, output = "p") > 0)
+})

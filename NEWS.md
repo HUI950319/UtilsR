@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci_parse()` builds a log-tail recovery index only when a calculated probability reaches zero.
+
 * Unpaired plot t tests center tightly spaced large-offset inputs before testing and report group means in the original units.
 
 * Scatter correlations center tightly spaced measurements before the Pearson calculation to retain their variation.
