@@ -1290,3 +1290,16 @@ test_that("Dense factor counts avoid bins for an unused suffix", {
   f[] <- NA
   expect_identical(tally(f)$codes, integer())
 })
+
+test_that("Tied missingness columns retain input order without a sorting permutation", {
+  d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 80L), sprintf("v%03d", 80:1)))
+  f <- check_na
+  environment(f) <- list2env(list(order = function(x, ...) {
+    if (identical(substitute(x), quote(missing_count))) stop("sorted tied missingness counts")
+    base::order(x, ...)
+  }), parent = environment(f))
+  a <- suppressMessages(f(d, show_all = TRUE))
+  b <- suppressMessages(check_na(d, show_all = TRUE))
+  expect_identical(a[["_data"]], b[["_data"]])
+  expect_identical(a[["_data"]]$variable, names(d))
+})

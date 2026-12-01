@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_na(show_all = TRUE)` keeps input column order directly when all missing and special counts tie.
+
 * `check_size()` uses validated object positions directly when selectors are entirely numeric.
 
 * KNN reuses already distinct numeric predictor codes when checking labelled category identity.
