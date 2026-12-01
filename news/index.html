@@ -50,7 +50,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.23" id="utilsr-0623">UtilsR 0.6.23<a class="anchor" aria-label="anchor" href="#utilsr-0623"></a></h2>
-<ul><li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> counts a large repeated text category directly while keeping the displayed label and missing share.</p></li>
+<ul><li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> reads complete sorted character fill labels directly when validating a named palette.</p></li>
+<li><p>Color mapping reuses its uniqueness decision when finite positions are already scaled to the unit interval.</p></li>
+<li><p>Jaccard comparisons count overlap using endpoints when both integer sets contain every ID in their ranges.</p></li>
+<li><p>Factor combinations pack complete integer codes into one key when the dictionary is wider than the dense counting threshold.</p></li>
+<li><p>Chord diagrams reuse the observation count when both ordinary factor axes have a single observed level.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> reads ranks directly from complete descending axes without ranking the values again.</p></li>
+<li><p>Numeric binning skips character-label hashing for strictly descending integer labels.</p></li>
+<li><p>White-border point rendering converts one repeated shape name and reuses the result.</p></li>
+<li><p>Continuous t tests report their estimates, interval, null and standard error in the input units after numerical rescaling.</p></li>
+<li><p>Dumbbell inset significance reuses the exact paired differences already computed for the main plot.</p></li>
+<li><p>Missingness plots reuse one mask for large entirely missing factor columns, even when unused levels are declared.</p></li>
+<li><p><code><a href="../reference/dot-cat_tb.html">.cat_tb()</a></code> tests a uniform character column with one regex match instead of constructing its full lookup.</p></li>
+<li><p>Console width trimming bypasses full deduplication for a large repeated label in the native encoding.</p></li>
+<li><p>Dumbbell insets concatenate plain integer64 plotting coordinates without binding separate data frames.</p></li>
+<li><p>Alluvial counts reuse ordered unique facet-category IDs without building a group dictionary.</p></li>
+<li><p>Numeric factor conversion avoids rebasing a compact integer vector when the observed range already starts at one.</p></li>
+<li><p>Numeric factor conversion reuses a large descending unique input as its sorted level dictionary.</p></li>
+<li><p>Continuous dot plots skip hashing a large complete fixed bin alongside their grouping keys.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> finds empty character labels once before applying the existing display label.</p></li>
+<li><p>Scientific p-value tokens reuse one match pass for exponent positions when scientific notation is prevalent.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> reuses ordered paired differences in either direction when computing the inset median.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> reuses a single reference code for all observed rows when the binary selection covers every level.</p></li>
+<li><p>Raster panel sizing treats ascending distinct span starts as already unique.</p></li>
+<li><p><code><a href="../reference/grob_add.html">grob_add()</a></code> directly generates the existing numbered names for a list of side grobs.</p></li>
+<li><p>Continuous dot counts preserve the existing group order directly when one ordinary key varies.</p></li>
+<li><p>Paired Pearson correlations choose integer64 offsets from the rows with two usable coordinates.</p></li>
+<li><p><code><a href="../reference/dot-cat_formula.html">.cat_formula()</a></code> recognizes large complete one-value numeric outcomes without hashing them to choose the model label.</p></li>
+<li><p>Console escaping counts repeated layout controls once when a large column has one text value.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> collects the levels of a large logical column without copying or deduplicating its values.</p></li>
+<li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> uses a bounded spread-out sample to avoid deduplicating high-cardinality numeric columns with long initial runs.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> computes bounds once for each large numeric set used in multiple comparisons.</p></li>
+<li><p>Categorical set membership reads the observed-code mask directly when the requested labels cover every declared level.</p></li>
+<li><p>Factor tallies allocate bins for the observed prefix when a large declared dictionary ends with unused levels.</p></li>
+<li><p>UpSet assigns the full membership code from known set sizes, including when compact row IDs occur in a different order.</p></li>
+<li><p>UpSet counts observed patterns from interval boundaries when all nonempty memberships cover consecutive rows.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> samples directly when every row belongs to the same combination of grouping and facet strata.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> reads the type-7 quantile positions directly from large descending vectors.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> avoids scanning large formatted intervals for negative zero when their numeric fields are positive.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> uses the row count directly for a large complete numeric column with one distinct value.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> packs feature and sector IDs as integers when every membership key fits.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> avoids a row split when a complete factor group has unused levels.</p></li>
+<li><p>Invalid fixed aesthetics in <code><a href="../reference/fmt_point.html">fmt_point()</a></code> fail before the sampling RNG is initialized.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> derives two observed levels from their existing factor codes on complete inputs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> reuses bounded integer values already expressed as one-based category codes.</p></li>
+<li><p>KNN preparation constructs one backend code directly for a complete sparse predictor with one observed level.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> uses scalar bounds to determine whether a complete constant double column has whole values.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> reuses the known scalar value in a complete large constant numeric column.</p></li>
+<li><p>Continuous bar ranges skip grouping when each ordered numeric category has one observation.</p></li>
+<li><p>Continuous error bars use the known extrema to rescale numerical deviations.</p></li>
+<li><p>Scatter grouping keeps already ordered distinct integer identities without building a grouping table.</p></li>
+<li><p>Confidence display formatting rounds and renders a repeated finite field once at fixed precision.</p></li>
+<li><p>Confidence scale inference avoids grouping the full table when every parsed interval tuple is the same.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> builds a log-tail recovery index only when a calculated probability reaches zero.</p></li>
+<li><p>Unpaired plot t tests center tightly spaced large-offset inputs before testing and report group means in the original units.</p></li>
+<li><p>Scatter correlations center tightly spaced measurements before the Pearson calculation to retain their variation.</p></li>
+<li><p><code>check_size(method = "lobstr")</code> retains measured rows if joint traversal fails and reports the unavailable shared total.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> derives its overflow-safe standard deviation scaling from finite extrema without whole-vector finiteness and magnitude masks.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> uses full shares directly when each ordered x-axis group has one stack row.</p></li>
+<li><p>Circular plots with globally unique feature names skip the feature-sector membership table.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> reuses the leading rows of a large single sector that is already in descending score order.</p></li>
+<li><p>UpSet skips row-code construction when three or more nonempty memberships occupy disjoint ordered ranges.</p></li>
+<li><p>UpSet counts two contiguous memberships from their overlapping index endpoints.</p></li>
+<li><p><code>plt_upset(output = "data")</code> constructs a known uniform region directly for complete or empty set columns.</p></li>
+<li><p>Table highlighting uses observed rows directly when every dense factor level matches the pattern.</p></li>
+<li><p><code><a href="../reference/pr_tree.html">pr_tree()</a></code> skips allocating node IDs for counted descendants beyond the display limit.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> formats required columns and stops inspecting optional values once the display-width budget is full.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> avoids hashing the label strings when the supplied integer bin labels are already strictly ordered.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> formats singleton and empty group names together when only some groups contain multiple levels.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> uses the equality proxy once per reordered identical typed feature set.</p></li>
+<li><p><code><a href="../reference/PlotButterfly2.html">PlotButterfly2()</a></code> reuses wing rows directly when both wings share the only category.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> applies label substitutions only to displayed names that need inspection.</p></li>
+<li><p><code>PlotDumbbell(top_n = 1)</code> picks the stable tail row directly on large, complete numeric inputs.</p></li>
+<li><p>Complete single-category Sankey stages use the known node code when a preceding stage supplies the offset.</p></li>
+<li><p>Alluvial labels format a large constant count or proportion once without hashing every stratum.</p></li>
+<li><p><code><a href="../reference/fmt_ref.html">fmt_ref()</a></code> resolves distinct colour tokens during validation when styles are heavily repeated.</p></li>
+<li><p>Confidence-interval parsing verifies a single repeated value directly and expands the parsed result.</p></li>
+<li><p>Alpha processing reuses the encoded result for a large repeated colour without building a full dictionary.</p></li>
+<li><p>Numeric palettes reuse an already normalized zero-to-one range before applying reversal.</p></li>
+<li><p>Legend formatting reuses plot mappings for layers that inherit all aesthetics.</p></li>
+<li><p>Automatic panel tags recycle their final letter without allocating a row-sized integer remainder vector.</p></li>
+<li><p>Raster capture leaves the RNG binding untouched on ragg 1.5.1 and later.</p></li>
+<li><p><code><a href="../reference/fmt_scale.html">fmt_scale()</a></code> and <code><a href="../reference/fmt_expand.html">fmt_expand()</a></code> preserve custom scale-type dispatch for elapsed-time axes.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> scales a complete positive axis with one logarithm call and no absolute-value or sign vectors.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> reuses the input row count when all rows fall in one stratum.</p></li>
+<li><p>Continuous dot plots use the row count directly when every grouping field is a complete one-level factor.</p></li>
+<li><p>Complete one-cell categorical tables reuse the number of input rows when keeping empty combinations.</p></li>
+<li><p>Ungrouped categorical tables reuse the shared observed-factor tally when empty levels are omitted.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> reuses a single missingness mask for completely missing, level-less factors.</p></li>
+<li><p>Raster panel measurement skips a span mask for single-cell panels.</p></li>
+<li><p>Sparse factor tallies count a single observed code directly even when the vector contains genuine missing values.</p></li>
+<li><p>Read-only plot formatters enumerate ordinary patchwork children in one pass, preserving specialized free layouts.</p></li>
+<li><p><code><a href="../reference/fmt_strip.html">fmt_strip()</a></code> keeps the complete custom labeller output for unmatched levels of a multi-variable facet.</p></li>
+<li><p>Integer64 plot means use one exact sum when the total magnitude fits in double precision.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> uses the native endpoints for complete numeric q0 and q100 limits.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> and its shared factor tally use one observed code directly for large complete constant factors with unused levels.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> classifies a repeated complete text marker once without hashing every row.</p></li>
+<li><p><code>fct_cat(ref_idx = ...)</code> reuses the codes of a complete one-level factor.</p></li>
+<li><p><code>fct_cat(new_labels = ...)</code> returns an identical complete label set without building a duplicate dictionary.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> constructs one observed level directly for large, complete constant numeric vectors.</p></li>
+<li><p><code><a href="../reference/fmt_scale.html">fmt_scale()</a></code> and <code><a href="../reference/fmt_expand.html">fmt_expand()</a></code> preserve custom ordinal scales for ordered factors.</p></li>
+<li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> counts a large repeated text category directly while keeping the displayed label and missing share.</p></li>
 <li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> recognises equal feature sets in different orders before computing pairwise similarities.</p></li>
 <li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> omits single-level fields from packed row arithmetic while keeping them in combination labels.</p></li>
 <li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> formats a large constant nonzero numeric vector once without building a full value dictionary.</p></li>
