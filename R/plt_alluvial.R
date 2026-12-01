@@ -452,8 +452,10 @@ plt_alluvial <- function(
         return(structure(codes, levels = value_levels, class = class(value)))
       }
       if (length(value_levels) > length(codes)) {
-        observed <- sort(unique(codes))
-        mapped <- if (length(observed) == 1L) rep.int(1L, length(codes)) else match(codes, observed)
+        ordered <- length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))
+        observed <- if (ordered) codes else sort(unique(codes))
+        mapped <- if (ordered) seq_along(codes) else
+          if (length(observed) == 1L) rep.int(1L, length(codes)) else match(codes, observed)
         return(structure(mapped, levels = value_levels[observed], class = class(value)))
       }
       counts <- tabulate(codes, length(value_levels))

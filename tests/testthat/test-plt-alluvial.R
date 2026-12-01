@@ -1738,3 +1738,18 @@ test_that("Ordered distinct alluvial pairs retain the facet-category table", {
   expect_identical(run(), expected)
   expect_equal(sum(expected$count), nrow(d))
 })
+
+test_that("Distinct sparse alluvial factor rows do not need a second lookup", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(cat = structure(2L * seq_len(135L), levels = sprintf("l%03d", 1:300), class = "factor"),
+                  group = factor("one"))
+  fn <- plt_alluvial
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) >= 128L)
+      stop("deduplicated ordered sparse alluvial rows")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) suppressMessages(f(d, "cat", "group", label_args = list(style = "none")))$data
+  expect_identical(draw(fn), draw(plt_alluvial))
+})

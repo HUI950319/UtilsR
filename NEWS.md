@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Alluvial diagrams reuse sorted distinct factor codes when only a subset of a wide dictionary is observed.
+
 * Sparse Jaccard intersections use integer pair keys when all matrix slots fit in the integer range.
 
 * `PlotHeatmapJaccard()` fills shared one-member sets as blocks without testing pairwise overlap.
