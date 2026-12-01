@@ -1000,3 +1000,16 @@ test_that("Large logical tuples use their bounded bits without a group frame", {
   expect_identical(which(is.na(expected)), 4:5)
   expect_length(levels(expected), 64L)
 })
+
+test_that("One compact integer combination avoids grouping its encoded rows again", {
+  value <- setNames(rep(c(3L, 1L, NA_integer_, 4L), 700L), paste0("row", seq_len(2800L)))
+  fn <- fct_to_combine.default
+  expected <- fn(value)
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) > 1024L) stop("grouped an already encoded integer vector")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fn(value), expected)
+  expect_null(names(expected))
+})

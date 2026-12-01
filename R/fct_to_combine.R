@@ -244,6 +244,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if (length(args) == 1L) {
     x <- args[[1L]]
     if (is.logical(x) && !is.object(x)) return(.as_factor(unname(x)))
+    if (is.integer(x) && !is.object(x) && n >= 1024L &&
+        all(names(attributes(x)) %in% "names")) return(.as_factor(unname(x)))
     if (is.numeric(x) && !is.object(x) && length(x) > 1L &&
         isFALSE(is.unsorted(x, strictly = TRUE))) {
       labels <- as.character(x)
