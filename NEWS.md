@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster layout measurement reads the type of equal native grid units once for an entire axis.
+
 * Grid unit validation reuses the numeric storage of native simple units without conversion.
 
 * Continuous bar bounds avoid constructing a split table for a complete factor with one occupied level.

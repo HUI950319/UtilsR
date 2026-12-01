@@ -376,9 +376,10 @@ fmt_raster <- function(
       key <- paste0(dim, "s")
       spec <- gtable[[key]]
       convert_fn <- if (dim == "width") grid::convertWidth else grid::convertHeight
-      stored_units <- grid::unitType(spec)
+      simple <- inherits(spec, "simpleUnit") && length(spec) > 0L
+      stored_units <- grid::unitType(if (simple) spec[1L] else spec)
       fixed <- stored_units %in% physical_units
-      sizes <- if (inherits(spec, "simpleUnit") && all(stored_units == target_unit)) {
+      sizes <- if (simple && stored_units == target_unit) {
         as.numeric(spec)
       } else if (all(fixed)) {
         convert_fn(spec, units, valueOnly = TRUE)
@@ -387,7 +388,7 @@ fmt_raster <- function(
         # Physical cells do not depend on the layout viewport, even when
         # other cells on the same axis use relative or grob-based units.
         if (any(fixed)) values[fixed] <- convert_fn(spec[fixed], units, valueOnly = TRUE)
-        cells <- which(!fixed)
+        cells <- if (simple) seq_along(spec) else which(!fixed)
         values[cells] <- vapply(cells, function(cell) {
           vp <- if (dim == "width") grid::viewport(layout.pos.col = cell) else
             grid::viewport(layout.pos.row = cell)

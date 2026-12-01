@@ -1406,3 +1406,17 @@ test_that("Ordered unique raster span starts use independent measurements", {
   expect_identical(run(), expected)
   expect_equal(expected[[1L]], 1/11)
 })
+
+test_that("Native uniform raster units are classified from one coefficient", {
+  skip_if_not_installed("ragg")
+  gt <- gtable::gtable(grid::unit(rep(.08, 160L), "in"), grid::unit(.2, "in"))
+  gt <- gtable::gtable_add_grob(gt, grid::rectGrob(), t = 1L, l = 2L, name = "panel")
+  original <- grid::unitType
+  local_mocked_bindings(unitType = function(x, ...) {
+    if (identical(substitute(x), quote(spec)) && length(x) > 128L)
+      stop("classified every uniform layout unit")
+    original(x, ...)
+  }, .package = "grid")
+  p <- fmt_raster(gt, method = "ragg", dpi = 40, units = "in")
+  expect_equal(attr(p, "size"), list(width = 12.8, height = .2, units = "in"))
+})
