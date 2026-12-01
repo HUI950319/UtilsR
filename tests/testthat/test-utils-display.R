@@ -1651,3 +1651,17 @@ test_that("Uniform table highlight columns need no complete label dictionary", {
       .cat_tb(d, highlight_pattern = pattern, theme = "none")[["_styles"]])
   }
 })
+
+test_that("Repeated message wrapping keeps lines and indentation while reusing results", {
+  withr::local_options(width = 38L, cli.num_colors = 1L)
+  msg <- rep(c("a line wider than the given console width for wrapping", "", "other message", NA), 60L)
+  f <- .cat_message
+  wraps <- 0L
+  environment(f) <- list2env(list(._pr_wrap = function(...) {
+    wraps <<- wraps + 1L
+    if (wraps > 4L) stop("wrapped copies of the same console message")
+    ._pr_wrap(...)
+  }), parent = environment(f))
+  draw <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(msg, timestamp_format = NULL)))
+  expect_identical(draw(f), draw(.cat_message))
+})

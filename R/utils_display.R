@@ -236,9 +236,16 @@ console_width <- function() {
   # wrap at the console width, less the timestamp and the label or symbol
   if (wrap) {
     avail <- max(1, console_width() - ts_width - if (style == "chip") 10 else 6)
-    lines <- unlist(lapply(lines, function(l) {
+    wrap_line <- function(l) {
       if (nzchar(l)) ._pr_wrap(l, avail) else l
-    }))
+    }
+    keys <- if (length(lines) >= 128L && !any(Encoding(lines) == "bytes") &&
+                length(unique(lines[seq.int(1L, length(lines), length.out = 64L)])) < 32L) {
+      distinct <- unique(lines)
+      if (length(distinct) < length(lines) / 2L) distinct
+    }
+    chunks <- if (is.null(keys)) lapply(lines, wrap_line) else lapply(keys, wrap_line)[match(lines, keys)]
+    lines <- unlist(chunks)
   }
 
   bg    <- ._cli_bg(cfg$type)
