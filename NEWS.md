@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` finds empty character labels once before applying the existing display label.
+
 * Scientific p-value tokens reuse one match pass for exponent positions when scientific notation is prevalent.
 
 * `PlotScatter3()` reuses ordered paired differences in either direction when computing the inset median.

@@ -2249,3 +2249,17 @@ test_that("Logical inspection levels are read without deduplicating the column",
   d$value[d$value %in% FALSE] <- NA
   expect_identical(show(f, d), show(lv.data.frame, d))
 })
+
+test_that("Empty text preview rows preserve real blank labels", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(table, "") && is.character(x) && length(x) == 3L)
+      stop("matched all empty text labels through a dictionary")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  show <- function(fn, d) cli::ansi_strip(capture.output(suppressMessages(fn(d))))
+  d <- data.frame(letter = rep(c("", "a", "b"), 7L))
+  expect_identical(show(f, d), show(lv.data.frame, d))
+  d$letter[d$letter == "b"] <- "(blank)"
+  expect_identical(show(f, d), show(lv.data.frame, d))
+})

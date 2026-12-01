@@ -891,7 +891,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         }
       }
     } else if (is.character(x)) {
-      if ("" %in% x && !"(blank)" %in% x) x[x %in% ""] <- "(blank)"
+      blank <- if (!is.object(x)) which(x == "") else which(x %in% "")
+      if (length(blank) && !"(blank)" %in% x) x[blank] <- "(blank)"
     }
     x
   }
