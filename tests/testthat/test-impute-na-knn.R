@@ -1200,3 +1200,16 @@ test_that("Use an ordinary donor mean when no weights are usable", {
   d <- data.frame(value = c(NA_real_, 2, 4, 6), predictor = 1:4)
   expect_identical(impute_na_knn(d, k = 3L, verbose = FALSE)$value, c(4, 2, 4, 6))
 })
+
+test_that("Constant sparse KNN predictors reuse their known code", {
+  skip_if_not_installed("VIM")
+  levels <- c(paste0("old", seq_len(128L)), NA_character_)
+  x <- structure(rep.int(129L, 24L), levels = levels, class = "factor")
+  d <- data.frame(main = c(1:23, NA), id = 1:24, group = x)
+  f <- impute_na_knn
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("rematched a complete sparse KNN predictor")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
