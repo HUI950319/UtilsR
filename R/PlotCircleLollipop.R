@@ -500,8 +500,11 @@ PlotCircleLollipop <- function(
         feature_ids <- as.integer(ids)
         sectors <- as.integer(df$group)
         missing <- is.na(df$name)
-        if (as.double(n_features) * length(sector_keys) <= 2^53) {
-          keys <- feature_ids + (sectors - 1) * n_features
+        key_limit <- as.double(n_features) * length(sector_keys)
+        if (key_limit <= 2^53) {
+          keys <- if (key_limit <= .Machine$integer.max) {
+            feature_ids + (sectors - 1L) * as.integer(n_features)
+          } else feature_ids + (sectors - 1) * n_features
           first <- !duplicated(keys)
           if (any(missing)) first[missing] <- FALSE
           members <- if (all(first)) feature_ids else feature_ids[first]

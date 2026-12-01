@@ -1942,3 +1942,26 @@ test_that("Unique circular features never build membership counts", {
                                  .package = "circlize")
   expect_no_error(f(d, show_labels = FALSE, show_links = TRUE, show_yaxis = FALSE))
 })
+
+test_that("Cross-sector memberships use integer keys without changing links", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(group = rep(c("A", "B"), each = 3L),
+                  name = c("same", "same", "exclusive", "same", "other", NA_character_),
+                  value = 1:6 / 7)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(duplicated = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && !is.integer(x))
+      stop("packed small membership keys as doubles")
+    base::duplicated(x, ...)
+  }), parent = environment(f))
+  hits <- 0L
+  local_mocked_bindings(circos.link = function(...) hits <<- hits + 1L, .package = "circlize")
+  run <- function(draw) {
+    hits <<- 0L
+    draw(d, show_labels = FALSE, show_links = TRUE, show_yaxis = FALSE)
+    hits
+  }
+  expect_identical(run(f), run(PlotCircleLollipop))
+  expect_gt(hits, 0L)
+})
