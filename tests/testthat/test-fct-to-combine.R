@@ -984,3 +984,19 @@ test_that("Wide bounded combination dictionaries group one exact integer key", {
   expect_identical(run(), expected)
   expect_true(is.na(run()[7L]))
 })
+
+test_that("Large logical tuples use their bounded bits without a group frame", {
+  combinations <- expand.grid(rep(list(c(FALSE, TRUE)), 6L))
+  args <- lapply(combinations, function(x) rep(x, 40L))
+  args[[2L]][4:5] <- NA
+  f <- fct_to_combine.default
+  expected <- do.call(f, unname(args))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && ncol(x) == 6L) stop("hashed a logical combination data frame")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(do.call(f, unname(args)), expected)
+  expect_identical(which(is.na(expected)), 4:5)
+  expect_length(levels(expected), 64L)
+})
