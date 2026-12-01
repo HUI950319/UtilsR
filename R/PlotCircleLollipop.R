@@ -493,21 +493,25 @@ PlotCircleLollipop <- function(
       shared <- rep.int(FALSE, nrow(df))
     } else {
       ids <- vctrs::vec_group_id(df$name)
-      feature_ids <- as.integer(ids)
-      sectors <- as.integer(df$group)
-      missing <- is.na(df$name)
       n_features <- attr(ids, "n")
-      if (as.double(n_features) * length(sector_keys) <= 2^53) {
-        keys <- feature_ids + (sectors - 1) * n_features
-        first <- !duplicated(keys)
-        if (any(missing)) first[missing] <- FALSE
-        members <- if (all(first)) feature_ids else feature_ids[first]
+      if (n_features == nrow(df)) {
+        shared <- rep.int(FALSE, nrow(df))
       } else {
-        pairs <- data.frame(feature = feature_ids, sector = sectors)
-        if (any(missing)) pairs <- pairs[!missing, , drop = FALSE]
-        members <- vctrs::vec_unique(pairs)$feature
+        feature_ids <- as.integer(ids)
+        sectors <- as.integer(df$group)
+        missing <- is.na(df$name)
+        if (as.double(n_features) * length(sector_keys) <= 2^53) {
+          keys <- feature_ids + (sectors - 1) * n_features
+          first <- !duplicated(keys)
+          if (any(missing)) first[missing] <- FALSE
+          members <- if (all(first)) feature_ids else feature_ids[first]
+        } else {
+          pairs <- data.frame(feature = feature_ids, sector = sectors)
+          if (any(missing)) pairs <- pairs[!missing, , drop = FALSE]
+          members <- vctrs::vec_unique(pairs)$feature
+        }
+        shared <- !missing & tabulate(members, n_features)[feature_ids] > 1L
       }
-      shared <- !missing & tabulate(members, n_features)[feature_ids] > 1L
     }
   }
 

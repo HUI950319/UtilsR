@@ -1926,3 +1926,19 @@ test_that("Already-ranked circular sectors keep their leading scores", {
   PlotCircleLollipop(d, top_n = 5L, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
   expect_identical(seen, d$value[1:5])
 })
+
+test_that("Unique circular features never build membership counts", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(group = rep(c("A", "B"), each = 40L),
+                  name = c(paste0("feature", 1:79), NA_character_),
+                  value = seq_len(80L) / 81)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (identical(substitute(bin), quote(members))) stop("counted globally unique circular features")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  testthat::local_mocked_bindings(circos.link = function(...) stop("drew a spurious shared link"),
+                                 .package = "circlize")
+  expect_no_error(f(d, show_labels = FALSE, show_links = TRUE, show_yaxis = FALSE))
+})

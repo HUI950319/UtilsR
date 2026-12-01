@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Circular plots with globally unique feature names skip the feature-sector membership table.
+
 * `PlotCircleLollipop()` reuses the leading rows of a large single sector that is already in descending score order.
 
 * UpSet skips row-code construction when three or more nonempty memberships occupy disjoint ordered ranges.
