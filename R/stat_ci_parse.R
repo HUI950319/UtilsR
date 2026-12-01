@@ -462,10 +462,12 @@ stat_ci_parse <- function(x,
   bad <- !validEnc(x) | Encoding(x) == "bytes"
   if (any(bad)) x[bad] <- NA_character_
   n <- length(x)
-  if (n > 1024L &&
-      length(unique(x[seq.int(1L, n, length.out = 1024L)])) < 512L) {
-    keys <- unique(x)
-    if (length(keys) < n / 2) {
+  if (n > 1024L) {
+    probe <- unique(x[seq.int(1L, n, length.out = 1024L)])
+    keys <- if (length(probe) == 1L && !is.na(probe) && isTRUE(all(x == probe))) {
+      probe
+    } else if (length(probe) < 512L) unique(x)
+    if (length(keys) && length(keys) < n / 2) {
       parsed <- .ci_extract(keys, need_unit = need_unit, need_style = need_style,
                             need_digits = need_digits)
       if (length(keys) == 1L) {

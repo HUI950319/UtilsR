@@ -1883,3 +1883,18 @@ test_that("Trim interval suffixes only when stars or spaces are present", {
   expect_identical(fn(text), .ci_extract(text))
   expect_identical(fn(text)$trailing, c(FALSE, FALSE, FALSE, TRUE, FALSE))
 })
+
+test_that("Repeated confidence text needs no full dictionary", {
+  parse <- .ci_extract
+  environment(parse) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed an identical confidence interval column")
+    base::unique(x, ...)
+  }), parent = environment(parse))
+  input <- rep.int("2.00 (0.50, 3.50)", 4200L)
+  out <- parse(input)
+  expect_identical(out$estimate, rep.int(2, length(input)))
+  expect_identical(out$valid, rep.int(TRUE, length(input)))
+  expect_equal(out$unit[10L, ], rep(.01, 3L))
+  input[2L] <- "1.20 (0.90, 1.50)"
+  expect_identical(.ci_extract(input)$estimate[2L], 1.2)
+})
