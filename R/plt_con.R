@@ -861,7 +861,10 @@ plt_con <- function(data,
   if (length(by) > 1L) {
     constant <- vapply(groups, function(x) {
       if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
-        nlevels(x) == 1L && !anyNA(unclass(x))
+        codes <- unclass(x)
+        !anyNA(codes) && (nlevels(x) == 1L ||
+          (length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
+           min(codes) == max(codes)))
       } else {
         !is.object(x) && is.numeric(x) && length(x) >= 1024L &&
           isTRUE(x[[1L]] == x[[length(x)]] && min(x) == max(x))

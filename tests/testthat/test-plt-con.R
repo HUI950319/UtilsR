@@ -3214,3 +3214,15 @@ test_that("Extreme t tests preserve the units of every reported quantity", {
     }
   }
 })
+
+test_that("Unused factor levels do not turn a fixed dot-count key into a grouping frame", {
+  d <- data.frame(group = ordered("used", levels = c("before", "used", "after")),
+                  bin = rep(c(0.1, .3, .2), 900L))
+  expected <- .con_dot_counts(d, names(d))
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), names(d))) stop("grouped full fixed factor dot keys")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+})
