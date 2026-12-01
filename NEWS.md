@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `impute_na_knn()` checks the observed donor counts before loading VIM.
+
 * Alluvial diagrams preserve large ordered unique text categories without building a grouping dictionary.
 
 * Alluvial diagrams reuse sorted distinct factor codes when only a subset of a wide dictionary is observed.

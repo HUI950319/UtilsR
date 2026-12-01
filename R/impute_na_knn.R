@@ -145,13 +145,6 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     cli::cli_abort("Columns {.val {names(data_for_impute)[unsupported]}} use unsupported storage or calendar spans; convert them explicitly before KNN imputation.")
   }
 
-  if (!requireNamespace("VIM", quietly = TRUE)) {
-    cli::cli_abort(c(
-      "Package {.pkg VIM} is required for KNN imputation.",
-      "i" = "Install it with {.code install.packages('VIM')}."
-    ))
-  }
-
   donor_counts <- vapply(
     data_for_impute[vars_with_missing],
     function(x) length(x) - sum(is.na(x)),
@@ -171,6 +164,13 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       "Not enough observed donors for {.code k = {as.integer(k)}}.",
       "x" = "Insufficient donors: {details}.",
       "i" = "Reduce {.arg k} or provide more observed values."
+    ))
+  }
+
+  if (!requireNamespace("VIM", quietly = TRUE)) {
+    cli::cli_abort(c(
+      "Package {.pkg VIM} is required for KNN imputation.",
+      "i" = "Install it with {.code install.packages('VIM')}."
     ))
   }
 

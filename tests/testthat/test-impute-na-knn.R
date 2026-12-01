@@ -1213,3 +1213,13 @@ test_that("Constant sparse KNN predictors reuse their known code", {
   }), parent = environment(f))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Insufficient KNN donors are reported before the optional backend loads", {
+  d <- data.frame(value = c(NA_real_, NA_real_, 1, 2), predictor = 1:4)
+  f <- impute_na_knn
+  environment(f) <- list2env(list(requireNamespace = function(package, ...) {
+    if (identical(package, "VIM")) stop("loaded VIM before checking donor counts")
+    base::requireNamespace(package, ...)
+  }), parent = environment(f))
+  expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
+})
