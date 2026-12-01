@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` ignores fallback layers with positions fixed outside the mapping unless the comparison explicitly supplies that mapping.
+
 * `PlotRankCor()` reuses min–max coordinates when centering at the observed minimum already produced the target range.
 
 * `PlotRankCor()` avoids allocating sign and absolute value vectors on large positive axes containing missing cells.

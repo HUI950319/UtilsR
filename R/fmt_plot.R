@@ -4628,6 +4628,8 @@ fmt_com <- function(plot,
         !is.data.frame(source_data) || use_layer_data) {
       candidates <- list()
       for (existing in p$layers) {
+        fixed_axes <- intersect(c("x", "y"), names(existing$aes_params))
+        if (any(vapply(fixed_axes, function(axis) is.null(dots$mapping[[axis]]), logical(1)))) next
         mapping <- if (isTRUE(existing$inherit.aes)) p$mapping else ggplot2::aes()
         mapping <- merge_mapping(merge_mapping(mapping, existing$mapping), dots$mapping)
         data <- if (!is.null(dots$data)) dots$data else existing$data

@@ -1144,3 +1144,14 @@ test_that("Return an empty bracket layer for a panel with no usable comparison",
     method.args = list(paired = TRUE, id = "id")), 2L))
   expect_identical(nrow(empty), 0L)
 })
+
+test_that("Fixed-position layers cannot compete as automatic sources for comparisons", {
+  d <- data.frame(g = rep(c("A", "B"), each = 6L), value = c(1:6, 9:14))
+  overlay <- transform(d, value = value + 100)
+  base <- ggplot2::ggplot() + ggplot2::geom_boxplot(ggplot2::aes(g, value), data = d)
+  p <- ggplot2::ggplot() +
+    ggplot2::geom_point(ggplot2::aes(g, value), data = overlay, x = 1) +
+    ggplot2::geom_boxplot(ggplot2::aes(g, value), data = d)
+  expect_identical(com_stat(fmt_com(p, method = "t_test")),
+                   com_stat(fmt_com(base, method = "t_test")))
+})
