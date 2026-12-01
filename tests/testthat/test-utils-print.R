@@ -2800,3 +2800,14 @@ test_that("Hidden tree descendants do not get display keys", {
                    capture.output(pr_tree(x, max_lines = 4L, max_depth = 5L)))
   expect_lt(generated, 12L)
 })
+
+test_that("Whole constant console columns need no truncation vector", {
+  d <- data.frame(value = rep.int(12, 1250L))
+  f <- pr_table
+  environment(f) <- list2env(list(trunc = function(x, ...) {
+    if (length(x) > 1024L) stop("truncated each identical console value")
+    base::trunc(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d, n = NULL, width = 30L)),
+                   capture.output(pr_table(d, n = NULL, width = 30L)))
+})

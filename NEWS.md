@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_table()` uses scalar bounds to determine whether a complete constant double column has whole values.
+
 * `lv()` reuses the known scalar value in a complete large constant numeric column.
 
 * Continuous bar ranges skip grouping when each ordered numeric category has one observation.

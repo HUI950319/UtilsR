@@ -760,7 +760,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         bounds <- c(min(Inf, observed), max(-Inf, observed))
         observed
       }
-      whole <- digits == 0L || (all(bounds == trunc(bounds)) && all(fin == trunc(fin)))
+      constant <- length(v) > 1024L && isTRUE(finite) && bounds[1L] == bounds[2L]
+      whole <- digits == 0L || (all(bounds == trunc(bounds)) && (constant || all(fin == trunc(fin))))
       d <- if (whole) 0L else digits
       # 0.0003 would print as 0.00: give the column two significant digits.
       if (d > 0L) {
@@ -773,9 +774,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         if (smallest < 0.5 * 10^-d) d <- min(6L, as.integer(ceiling(-log10(smallest))) + 1L)
       }
       # Sign-bit differences at zero can affect fixed-point output.
-      constant <- length(v) > 1024L && isTRUE(finite) &&
-        bounds[1L] == bounds[2L] && bounds[1L] != 0
-      distinct <- if (constant) v[1L] else if (.pal_use_unique(v) && !any(fin == 0)) unique(v) else v
+      distinct <- if (constant && bounds[1L] != 0) v[1L] else if (.pal_use_unique(v) && !any(fin == 0)) unique(v) else v
       txt <- if (length(distinct) < length(v) / 2) {
         formatted <- formatC(distinct, format = "f", digits = d)
         if (length(distinct) == 1L) rep.int(formatted, length(v)) else formatted[match(v, distinct)]
