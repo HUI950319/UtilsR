@@ -759,11 +759,15 @@ PlotDumbbell <- function(
   if (inherits(xend_values, "haven_labelled")) xend_values <- vctrs::vec_data(xend_values)
   integer64_pair <- inherits(x_values, "integer64") && inherits(xend_values, "integer64")
   ids <- seq_len(nrow(data))
-  if (is.numeric(x_values) && is.numeric(xend_values) &&
-      is.null(attributes(x_values)) && is.null(attributes(xend_values))) {
+  plain_integer64 <- integer64_pair && identical(attributes(x_values), list(class = "integer64")) &&
+    identical(attributes(xend_values), list(class = "integer64"))
+  if (plain_integer64 || (is.numeric(x_values) && is.numeric(xend_values) &&
+      is.null(attributes(x_values)) && is.null(attributes(xend_values)))) {
     groups <- structure(rep(1:2, each = length(ids)), levels = group_keys, class = "factor")
-    df_long <- data.frame(.id = rep.int(ids, 2L), .group = groups,
-                          .value = c(x_values, xend_values))
+    values <- if (plain_integer64) {
+      suppressWarnings(c(as.double(x_values), as.double(xend_values)))
+    } else c(x_values, xend_values)
+    df_long <- data.frame(.id = rep.int(ids, 2L), .group = groups, .value = values)
   } else {
     df_long <- rbind(
       data.frame(

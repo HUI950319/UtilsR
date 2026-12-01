@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell insets concatenate plain integer64 plotting coordinates without binding separate data frames.
+
 * Alluvial counts reuse ordered unique facet-category IDs without building a group dictionary.
 
 * Numeric factor conversion avoids rebasing a compact integer vector when the observed range already starts at one.

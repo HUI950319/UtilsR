@@ -1336,3 +1336,16 @@ test_that("One-row dumbbell selection skips sorting while preserving ties", {
     expect_identical(as.character(out$data$category), d$category[at])
   }
 })
+
+test_that("Plain integer64 inset endpoints concatenate without binding frames", {
+  skip_if_not_installed("bit64")
+  raw <- bit64::as.integer64(c("9007199254740997", "9007199254740999", NA_character_))
+  d <- data.frame(x = rep(raw, 600L), y = rep(raw + 2L, 600L))
+  fn <- .build_dumbbell_inset
+  environment(fn) <- list2env(list(rbind = function(...) stop("bound integer64 inset coordinate frames")),
+                             parent = environment(fn))
+  show <- function(f) f(d, "x", "y", "start", "end", "red", "blue", "boxplot",
+                        "none", TRUE, FALSE, ggplot2::theme_void())$data
+  expect_identical(show(fn), show(.build_dumbbell_inset))
+  expect_equal(nrow(show(fn)), 2L * nrow(d))
+})
