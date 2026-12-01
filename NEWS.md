@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Paired Pearson correlations choose integer64 offsets from the rows with two usable coordinates.
+
 * `.cat_formula()` recognizes large complete one-value numeric outcomes without hashing them to choose the model label.
 
 * Console escaping counts repeated layout controls once when a large column has one text value.

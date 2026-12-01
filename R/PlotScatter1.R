@@ -714,6 +714,29 @@ PlotScatter1 <- function(
 
 .scatter_cor_test <- function(x, y, method) {
   pearson <- identical(method, "pearson")
+  x64 <- inherits(x, "integer64")
+  y64 <- inherits(y, "integer64")
+  if (pearson && (x64 || y64) && length(x) == length(y) &&
+      is.null(dim(x)) && is.null(dim(y)) &&
+      (x64 || (!is.object(x) && is.numeric(x))) &&
+      (y64 || (!is.object(y) && is.numeric(y)))) {
+    if (x64) .register_integer64(x)
+    if (y64) .register_integer64(y)
+    # Unpaired outliers must not determine whether integer64 coordinates fit
+    # within an exact double range after translation.
+    has_gap <- function(value, encoded) {
+      if (encoded || is.integer(value)) return(anyNA(value))
+      !is.finite(min(0, value)) || !is.finite(max(0, value))
+    }
+    gap_x <- has_gap(x, x64)
+    gap_y <- has_gap(y, y64)
+    if (gap_x || gap_y) {
+      keep <- (if (!gap_x) TRUE else if (x64) !is.na(x) else is.finite(x)) &
+        (if (!gap_y) TRUE else if (y64) !is.na(y) else is.finite(y))
+      x <- x[keep]
+      y <- y[keep]
+    }
+  }
   rank_axis <- function(value) {
     if (!inherits(value, "integer64")) return(.scatter_axis_values(value))
     .register_integer64(value)

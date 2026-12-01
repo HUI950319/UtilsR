@@ -2448,3 +2448,25 @@ test_that("A complete binary scatter factor uses its code order without unique",
   expect_identical(show(), expected)
   expect_identical(levels(expected), c("later", "earlier"))
 })
+
+test_that("Unpaired integer64 extremes cannot erase the precision of Pearson coordinates", {
+  skip_if_not_installed("bit64")
+  offset <- bit64::as.integer64("2305843009213693952")
+  x <- c(offset + bit64::as.integer64(0:5), bit64::as.integer64(c(-1, 10)))
+  y <- c(11, 18, 13, 12, 30, 15, NA_real_, Inf)
+  expected <- stats::cor.test(0:5, y[1:6])
+  a <- .scatter_cor_test(x, y, "pearson")
+  b <- .scatter_cor_test(y, x, "pearson")
+  expect_equal(a$estimate, expected$estimate)
+  expect_equal(a$p.value, expected$p.value)
+  expect_equal(b$estimate, expected$estimate)
+  expect_equal(b$p.value, expected$p.value)
+  f <- .scatter_cor_test
+  environment(f) <- list2env(list(is.na = function(value) {
+    if ((identical(substitute(value), quote(x)) || identical(substitute(value), quote(y))) &&
+        inherits(value, "integer64") && length(value) == 6L)
+      stop("allocated the complete integer64 pair mask")
+    base::is.na(value)
+  }), parent = environment(f))
+  expect_equal(f(x[1:6], y[1:6], "pearson")$estimate, expected$estimate)
+})
