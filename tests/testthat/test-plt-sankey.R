@@ -1282,3 +1282,18 @@ test_that("Select requested tibble stages before data-frame coercion", {
     theme_use = ggplot2::theme_minimal))$data
   expect_identical(draw(f, d), draw(plt_sankey, d[c("b", "a")]))
 })
+
+test_that("Single-category Sankey stages reuse their offset code", {
+  skip_if_not_installed("ggsankey")
+  f <- plt_sankey
+  environment(f) <- list2env(list("+" = function(a, b) {
+    if (identical(substitute(a), quote(node_codes)) && length(a) > 1024L)
+      stop("added the offset to every constant Sankey row")
+    base::`+`(a, b)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep.int("A", 2100L)), b = factor(rep.int("B", 2100L)))
+  run <- function(f) suppressMessages(f(d, c("a", "b"), palette = "red", show_text = "name", theme_use = ggplot2::theme_minimal))
+  out <- run(f)
+  expect_identical(out$data, run(plt_sankey)$data)
+  expect_identical(as.integer(out$data$node), rep(c(1L, 2L), 2100L))
+})

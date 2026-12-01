@@ -323,7 +323,8 @@ plt_sankey <- function(data,
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
     node_labels[[i]] <- stats::setNames(labels, node_levels)
     node_pct[[i]] <- stats::setNames(proportion, node_levels)
-    if (missing == total || (!missing && length(observed) == 1L && nlevels(value) > 1L)) {
+    if (missing == total ||
+        (!missing && length(observed) == 1L && (offset > 0L || nlevels(value) > 1L))) {
       data[[label_vars[i]]] <- rep.int(1L + offset, total)
       offset <- offset + length(node_levels)
       next

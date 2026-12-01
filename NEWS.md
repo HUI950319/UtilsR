@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Complete single-category Sankey stages use the known node code when a preceding stage supplies the offset.
+
 * Alluvial labels format a large constant count or proportion once without hashing every stratum.
 
 * `fmt_ref()` resolves distinct colour tokens during validation when styles are heavily repeated.
