@@ -2811,3 +2811,15 @@ test_that("Whole constant console columns need no truncation vector", {
   expect_identical(capture.output(f(d, n = NULL, width = 30L)),
                    capture.output(pr_table(d, n = NULL, width = 30L)))
 })
+
+test_that("Numeric sparkline bins detect wide cardinality beyond the leading run", {
+  d <- data.frame(value = rep(1:80, each = 100L), few = rep(c(0L, 100L), 4000L))
+  f <- pr_spark
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) > 1024L && max(x) == 80L)
+      stop("deduplicated a high-cardinality sparkline column")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d, bins = 10L)),
+                   capture.output(pr_spark(d, bins = 10L)))
+})

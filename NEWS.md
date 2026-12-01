@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_spark()` uses a bounded spread-out sample to avoid deduplicating high-cardinality numeric columns with long initial runs.
+
 * `PlotHeatmapJaccard()` computes bounds once for each large numeric set used in multiple comparisons.
 
 * Categorical set membership reads the observed-code mask directly when the requested labels cover every declared level.

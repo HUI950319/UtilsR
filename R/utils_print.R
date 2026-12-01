@@ -1420,7 +1420,10 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     if (whole || all(probe == round(probe))) {
       u <- unique(probe)
       if (length(u) <= bins && (whole || length(probe) == length(x) || all(x == round(x)))) {
-        if (length(probe) < length(x)) u <- unique(x)
+        if (length(x) >= 1024L && length(probe) < length(x)) {
+          u <- unique(x[seq.int(1L, length(x), length.out = min(length(x), 4 * (bins + 1)))])
+        }
+        if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
         if (length(u) <= bins) {
           u <- sort(u)
           return(tabulate(match(x, u), nbins = length(u)))
