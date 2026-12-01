@@ -1465,22 +1465,25 @@ fmt_legend <- function(plot,
     candidates <- unique(unlist(lapply(mapped, "[[", "mapped")))
     drawn <- unique(unlist(lapply(mapped, "[[", "drawn")))
     for (aes in candidates[is_legend_aes(candidates)]) {
-      guide <- p$guides$guides[[aes]]
-      if (is.null(guide) || inherits(guide, "waiver")) {
-        scales <- p$scales$scales
-        guide <- NULL
-        for (j in rev(seq_along(scales))) {
-          scale <- scales[[j]]
-          if (aes %in% scale$aesthetics) {
-            guide <- scale$guide
-            break
-          }
+      scales <- p$scales$scales
+      active_scale <- NULL
+      for (j in rev(seq_along(scales))) {
+        scale <- scales[[j]]
+        if (aes %in% scale$aesthetics) {
+          active_scale <- scale
+          break
         }
       }
+      guide <- p$guides$guides[[aes]]
+      if (is.null(guide) || inherits(guide, "waiver")) guide <- active_scale$guide
       if (identical(guide, "none") || identical(guide, FALSE) || inherits(guide, "GuideNone")) next
       standard <- is.null(guide) || inherits(guide, "waiver") || identical(guide, "legend") ||
         identical(class(guide), class(ggplot2::GuideLegend))
       if (standard && !aes %in% drawn) next
+      if (standard && inherits(active_scale, "ScaleDiscrete")) {
+        breaks <- active_scale$breaks
+        if (is.atomic(breaks) && !inherits(breaks, "waiver") && !length(breaks)) next
+      }
       position <- if (inherits(guide, "Guide")) guide$params$position else NULL
       position <- position %||% plot_position
       if (annotation_inside || is_inside(position)) return(TRUE)

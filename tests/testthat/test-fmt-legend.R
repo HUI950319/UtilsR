@@ -1378,3 +1378,15 @@ test_that("Legend layers without overrides reuse inherited mappings", {
   fixed <- p + ggplot2::geom_point(colour = "red")
   expect_false("colour" %in% names(get_mapping(fixed$layers[[2L]], p$mapping)))
 })
+
+test_that("An empty inside discrete legend leaves other guides collectable", {
+  d <- data.frame(x = 1:4, y = 4:1, g = rep(c("a", "b"), 2L))
+  plain <- ggplot2::ggplot(d, ggplot2::aes(x, y, colour = g)) + ggplot2::geom_point()
+  p <- plain + ggplot2::scale_colour_discrete(breaks = character()) +
+    ggplot2::theme(legend.position = "inside")
+  pw <- patchwork::wrap_plots(p, plain, plain)
+  expect_no_warning(out <- fmt_legend(pw, collect = TRUE))
+  expect_identical(out$patches$layout$guides, "collect")
+  box <- ggplot2::ggplotGrob(p)
+  expect_s3_class(box$grobs[[which(box$layout$name == "guide-box-inside")]], "zeroGrob")
+})
