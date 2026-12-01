@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette mapping avoids deduplicating a large character vector with one observed label.
+
 * Palette ramps skip a redundant RGBA conversion for large vectors of opaque hex stops.
 
 * Palette previews reuse their already normalized continuous positions without normalizing the ramp a second time.

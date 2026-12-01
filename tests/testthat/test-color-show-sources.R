@@ -3756,3 +3756,15 @@ test_that("Opaque hex ramps use only the interpolator's colour decoding", {
   expect_identical(.pal_ramp(cols, at, 1), want)
   expect_identical(calls, 1L)
 })
+
+test_that("Uniform discrete palette labels need no full lookup", {
+  x <- setNames(rep.int("", 2000L), paste0("row", 1:2000))
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) >= 1024L) stop("hashed a uniform discrete palette label")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .pal_discrete_levels(x))
+  expect_identical(f(x), "")
+  expect_identical(f(c(NA_character_, "")), "")
+})
