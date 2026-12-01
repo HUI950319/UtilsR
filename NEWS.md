@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` fills shared one-member sets as blocks without testing pairwise overlap.
+
 * `fmt_bg()` respects a layer's explicit null axis mapping when choosing colors from effective discrete levels.
 
 * `fmt_axisTile()` leaves an explicitly disabled scale axis hidden unless a plot guide overrides it.

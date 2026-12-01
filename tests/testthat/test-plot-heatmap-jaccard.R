@@ -1430,3 +1430,18 @@ test_that("Consecutive integer feature IDs use interval overlap even out of orde
   d$gene[1L] <- 4000L
   expect_equal(PlotHeatmapJaccard(d, return_type = "data")["a", "b"], 600 / 3000)
 })
+
+test_that("Singleton feature groups fill shared Jaccard blocks without pairwise tests", {
+  labels <- sprintf("g%02d", 1:40)
+  feature <- rep(c("A", "B", "A", "C", "D"), 8L)
+  d <- data.frame(g = labels, f = feature)
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
+      stop("matched a singleton Jaccard pair")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  expected <- outer(feature, feature, "==") * 1
+  dimnames(expected) <- list(labels, labels)
+  expect_identical(f(d, "g", "f", return_type = "data"), expected)
+})
