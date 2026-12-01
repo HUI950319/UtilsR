@@ -1534,3 +1534,17 @@ test_that("Several disjoint UpSet ranges avoid membership coding", {
   expect_identical(count(rev(sets)), 3L)
   expect_identical(.upset_observed_intersections(list(1:10, 10:20, 21:30)), 4L)
 })
+
+test_that("Overlapping consecutive UpSet memberships count exact boundary patterns", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+    stop("coded every row of overlapping UpSet intervals")
+  }), parent = environment(f))
+  cases <- list(list(11:19000, 300:3101, integer(), 3101:40001),
+                list(5:50000, 25:100, 25:100, 101:5000),
+                list(1:10, 10:20, 30:40, 35:50))
+  for (sets in cases) {
+    reference <- .upset_row_codes(sets)
+    expect_identical(f(sets), length(unique(reference[reference > 0L])))
+  }
+})

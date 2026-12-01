@@ -616,6 +616,18 @@ plt_upset <- function(data,
   starts <- vapply(sets[observed], function(rows) rows[[1L]], integer(1L))
   by_start <- order(starts)
   if (all(last[observed[by_start[-nonempty]]] < starts[by_start[-1L]])) return(nonempty)
+  ends <- last[observed]
+  if (all(sizes[observed] == ends - starts + 1L)) {
+    # Membership can change only at a start or just beyond an end.
+    boundaries <- sort(unique(c(starts, as.double(ends) + 1)))
+    bits <- bitwShiftL(1L, observed - 1L)
+    codes <- integer(length(boundaries))
+    for (i in seq_along(observed)) {
+      active <- boundaries >= starts[i] & boundaries <= ends[i]
+      codes[active] <- codes[active] + bits[i]
+    }
+    return(length(unique(codes[codes > 0L])))
+  }
   # UpSet needs only observed, nonempty patterns. Compact very sparse row
   # addresses before assigning codes, rather than allocating up to max(last).
   n_rows <- max(last)
