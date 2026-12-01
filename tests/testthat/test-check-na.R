@@ -1253,3 +1253,13 @@ test_that("Repeated text missing markers need no dictionary", {
   complete[2:3] <- c("present", NA_character_)
   expect_equal(.count_special_values(complete), 4094)
 })
+
+test_that("Uniform dense factor tallies reuse the observed code", {
+  count <- .factor_tally
+  environment(count) <- list2env(list(tabulate = function(...) stop("tabulated a uniform dense factor")),
+    parent = environment(count))
+  x <- ordered(rep.int("same", 4096L), levels = c("other", "same", "unused"))
+  expect_identical(count(x), list(codes = 2L, counts = 4096L, row_codes = rep.int(2L, 4096L)))
+  x[2L] <- NA
+  expect_identical(.factor_tally(x)$counts, 4095L)
+})

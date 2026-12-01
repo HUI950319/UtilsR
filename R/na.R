@@ -426,6 +426,14 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
     return(list(codes = row_codes, counts = rep.int(1L, k), row_codes = row_codes))
   }
+  n <- length(row_codes)
+  if (n >= 1024L) {
+    first <- row_codes[[1L]]
+    if (isTRUE(first == row_codes[[n]] && first >= 1L && first <= k &&
+               min(row_codes) == first && max(row_codes) == first)) {
+      return(list(codes = first, counts = n, row_codes = row_codes))
+    }
+  }
   counts <- tabulate(row_codes, nbins = k)
   if (min(counts) > 0L) {
     return(list(codes = seq_len(k), counts = counts, row_codes = row_codes))
