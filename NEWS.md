@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Interval diagnostics compute logarithmic differences directly when all ratios are outside the close-input range.
+
 * Interval parsing avoids rescanning unchanged rows for each Unicode dash and punctuation rule.
 
 * `check_na(show_all = TRUE)` keeps input column order directly when all missing and special counts tie.

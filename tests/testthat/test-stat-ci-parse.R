@@ -1952,3 +1952,19 @@ test_that("Mostly standard interval strings normalize only the relevant Unicode 
   expect_identical(f(v), .ci_extract(v))
   expect_identical(f(v)$estimate[c(7L, 44L, 351L)], c(-0.5, 2, 10))
 })
+
+test_that("Separated log interval coordinates need no elementwise closeness mask", {
+  n <- 1500L
+  est <- seq(2, 3, length.out = n)
+  lo <- rep.int(.21, n)
+  hi <- rep.int(11, n)
+  unit <- matrix(.01, n, 3L)
+  f <- .ci_scale
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(relative)) && length(x) >= 1024L)
+      stop("tested closeness of every separated log ratio")
+    base::is.finite(x)
+  }), parent = environment(f))
+  run <- function(fn) fn(est, lo, hi, unit, exp = TRUE, valid = rep.int(TRUE, n))
+  expect_identical(run(f), run(.ci_scale))
+})
