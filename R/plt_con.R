@@ -881,7 +881,12 @@ plt_con <- function(data,
     counts <- as.data.frame(groups[first, , drop = FALSE])
     counts$n <- tabulate(ids, n_keys)
   }
-  if (length(by) < 2L || nrow(counts) < 2L) {
+  only_key <- if (length(keys) == 1L) keys[[1L]]
+  ordinary_key <- (!is.object(only_key) &&
+    (is.numeric(only_key) || is.character(only_key) || is.logical(only_key))) ||
+    ((identical(class(only_key), "factor") || identical(class(only_key), c("ordered", "factor"))) &&
+     !anyNA(levels(only_key)))
+  if (length(by) < 2L || nrow(counts) < 2L || (length(only_key) && ordinary_key)) {
     rownames(counts) <- NULL
     return(counts)
   }

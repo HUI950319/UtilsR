@@ -3172,3 +3172,18 @@ test_that("Sorted singleton numeric bar groups use the data range", {
   expect_identical(.con_bar_range(c(-2, 6, NA_real_, Inf), 1:4), c(-2, 6))
   expect_identical(.con_bar_range(rev(1:2200) / 100, 1:2200), c(0, 22))
 })
+
+test_that("With one varying dot key, the count order needs no extra pass", {
+  d <- data.frame(group = factor("A"), ybin = rep(c(3, 1, 2, 3), 1500L))
+  f <- .con_dot_counts
+  environment(f) <- list2env(list(order = function(...) stop("sorted one varying dot key again")),
+                             parent = environment(f))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+  expect_identical(f(d, names(d))$ybin, c(3, 1, 2))
+  expect_identical(f(d, names(d))$n, c(3000L, 1500L, 1500L))
+  g <- ordered(c(NA, "ordinary", NA, "later"), levels = c("ordinary", "later", NA), exclude = NULL)
+  is.na(g)[3L] <- TRUE
+  coded <- data.frame(group = factor("A"), g = g)
+  expect_identical(as.integer(.con_dot_counts(coded, names(coded))$g),
+                   c(3L, NA_integer_, 1L, 2L))
+})

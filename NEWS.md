@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot counts preserve the existing group order directly when one ordinary key varies.
+
 * Paired Pearson correlations choose integer64 offsets from the rows with two usable coordinates.
 
 * `.cat_formula()` recognizes large complete one-value numeric outcomes without hashing them to choose the model label.
