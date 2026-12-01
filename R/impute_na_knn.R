@@ -218,8 +218,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     codes <- as.integer(categories)
     if (is.double(raw)) {
       missing <- if (restore) is.na(original) else FALSE
-      values <- unique(if (any(missing)) raw[!missing] else raw)
-      level_ids <- codes[match(values, raw)]
+      complete <- !any(missing)
+      ordered <- complete && length(raw) >= 1024L &&
+        isFALSE(is.unsorted(raw, strictly = TRUE))
+      values <- if (ordered) raw else unique(if (complete) raw else raw[!missing])
+      level_ids <- if (ordered) codes else codes[match(values, raw)]
       if (anyDuplicated(level_ids)) {
         values <- values[order(level_ids)]
         codes <- match(raw, values)

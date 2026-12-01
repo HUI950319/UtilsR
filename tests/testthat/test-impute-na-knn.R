@@ -1223,3 +1223,23 @@ test_that("Insufficient KNN donors are reported before the optional backend load
   }), parent = environment(f))
   expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
 })
+
+test_that("Ordered complete labelled predictors skip matching every numeric code", {
+  skip_if_not_installed("VIM")
+  skip_if_not_installed("haven")
+  d <- data.frame(value = c(NA_real_, seq_len(1099L)),
+                  predictor = haven::labelled(as.double(seq_len(1100L)), labels = c(first = 1)))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(raw)) && length(table) >= 1024L)
+      stop("matched ordered labelled KNN codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    data[[variable]][1L] <- 4
+    data
+  }, .package = "VIM")
+  output <- f(d, k = 2, verbose = FALSE)
+  expect_identical(output$predictor, d$predictor)
+  expect_identical(output$value[1L], 4)
+})
