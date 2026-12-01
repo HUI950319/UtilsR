@@ -1609,3 +1609,15 @@ test_that("unmatched factor table highlights skip row position lookup", {
   out <- fn(d, highlight_pattern = "^yes$", theme = "none")
   expect_equal(sum(!is.na(out[["_styles"]]$rownum)), 80L)
 })
+
+test_that("Fully matched dense factors use observed table rows", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && length(i) > 64L)
+      stop("looked up all matched factor rows")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(status = factor(rep(c("Hit A", "Hit B", NA), 40L)))
+  tbl <- f(d, highlight_pattern = "^hit", theme = "none")
+  expect_equal(sort(tbl[["_styles"]]$rownum), which(!is.na(d$status)))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Table highlighting uses observed rows directly when every dense factor level matches the pattern.
+
 * `pr_tree()` skips allocating node IDs for counted descendants beyond the display limit.
 
 * `pr_table()` formats required columns and stops inspecting optional values once the display-width budget is full.
