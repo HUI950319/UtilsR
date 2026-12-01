@@ -1385,3 +1385,15 @@ test_that("Large scientific vectors collect mantissas and exponents with one ful
   expect_identical(f(values), expected)
   expect_identical(expected$exponent[1:5], c(-200, 3, 10, 0, 0))
 })
+
+test_that("Completely missing p-value vectors preserve names without formatting keys", {
+  v <- setNames(rep.int(NA_character_, 1500L), paste0("row", 1:1500))
+  f <- stat_pval
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.character(x) && length(x) > 1024L) stop("deduplicated a completely missing p-value vector")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(v, mode = "stars"), v)
+  expect_identical(f(rep(c(NaN, NA_real_), 750L), mode = "plain"), unname(v))
+  expect_error(f(v, mode = "stars", map_signif = c(star = Inf)), "map_signif")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` formats large fully missing plain vectors directly while validating significance maps.
+
 * Interval diagnostics compute logarithmic differences directly when all ratios are outside the close-input range.
 
 * Interval parsing avoids rescanning unchanged rows for each Unicode dash and punctuation rule.

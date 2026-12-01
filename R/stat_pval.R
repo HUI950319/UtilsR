@@ -240,6 +240,12 @@ stat_pval <- function(x,
   }
   d <- as.integer(d)
 
+  if (length(x) > 1024L && !is.object(x) &&
+      (is.character(x) || is.numeric(x) || is.logical(x)) &&
+      is.na(x[[1L]]) && is.na(x[[length(x)]]) && all(is.na(x))) {
+    if (mode == "stars") .add_stars(numeric(), map_signif)
+    return(stats::setNames(rep.int(NA_character_, length(x)), input_names))
+  }
   if (is.character(x) && !is.object(x) && length(x) > 1024L &&
       length(unique(x[seq.int(1L, length(x), length.out = 1024L)])) < 512L) {
     keys <- unique(x)
