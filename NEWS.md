@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet skips row-code construction when three or more nonempty memberships occupy disjoint ordered ranges.
+
 * UpSet counts two contiguous memberships from their overlapping index endpoints.
 
 * `plt_upset(output = "data")` constructs a known uniform region directly for complete or empty set columns.

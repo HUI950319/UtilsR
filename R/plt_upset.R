@@ -612,6 +612,10 @@ plt_upset <- function(data,
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1))
+  observed <- which(sizes > 0L)
+  starts <- vapply(sets[observed], function(rows) rows[[1L]], integer(1L))
+  by_start <- order(starts)
+  if (all(last[observed[by_start[-nonempty]]] < starts[by_start[-1L]])) return(nonempty)
   # UpSet needs only observed, nonempty patterns. Compact very sparse row
   # addresses before assigning codes, rather than allocating up to max(last).
   n_rows <- max(last)

@@ -1523,3 +1523,14 @@ test_that("Contiguous UpSet memberships avoid matching overlapping rows", {
   expect_identical(count(list(1:5000, 1:5000)), 1L)
   expect_identical(.upset_observed_intersections(list(c(1L, 2L, 1000L), 2:4)), 3L)
 })
+
+test_that("Several disjoint UpSet ranges avoid membership coding", {
+  count <- .upset_observed_intersections
+  environment(count) <- list2env(list(.upset_row_codes = function(...) {
+    stop("coded separate UpSet membership ranges")
+  }), parent = environment(count))
+  sets <- list(C = 50005:60000, Empty = integer(), A = 1:30000, B = 30001:50004)
+  expect_identical(count(sets), 3L)
+  expect_identical(count(rev(sets)), 3L)
+  expect_identical(.upset_observed_intersections(list(1:10, 10:20, 21:30)), 4L)
+})
