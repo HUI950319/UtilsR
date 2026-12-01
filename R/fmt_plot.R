@@ -5423,6 +5423,7 @@ fmt_bg <- function(plot,
     layers <- p$layers
     if (!length(layers)) layers <- list(list(mapping = p$mapping, data = p$data, inherit.aes = FALSE))
     for (layer in layers) {
+      if (bg_axis %in% names(layer$aes_params)) next
       layer_mapping <- layer$mapping[[bg_axis]]
       if (is.null(layer_mapping) && layer$inherit.aes) layer_mapping <- mapping_var
       if (is.null(layer_mapping)) next

@@ -775,3 +775,16 @@ test_that("Sort ordinary text categories without refactoring a plot axis", {
   expect_identical(ggplot2::layer_data(actual, 2L)$x, ggplot2::layer_data(fmt_bg(p), 2L)$x)
   expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(actual)))
 })
+
+test_that("Fixed position overrides cannot add untrained stripe colors", {
+  d <- data.frame(g = c("A", "B"), v = 1:2)
+  extra <- data.frame(g = "ZZ", v = 3)
+  other <- ggplot2::geom_point(ggplot2::aes(g, v), data = d)
+  p <- ggplot2::ggplot() +
+    ggplot2::geom_point(ggplot2::aes(g, v), data = extra, x = 1) + other
+  expected <- ggplot2::ggplot() +
+    ggplot2::geom_point(ggplot2::aes(y = v), data = extra, x = 1) + other
+  draw <- function(plot) bg_fills(fmt_bg(plot, palcolor = c("red", "blue")))
+  expect_identical(draw(p), draw(expected))
+  expect_identical(draw(expected), c("#FF0000", "#0000FF"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_bg()` ignores position mappings superseded by a fixed axis aesthetic when choosing the stripe palette.
+
 * `plt_dist()` reads complete sorted character fill labels directly when validating a named palette.
 
 * Color mapping reuses its uniqueness decision when finite positions are already scaled to the unit interval.
