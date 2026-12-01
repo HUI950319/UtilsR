@@ -1014,18 +1014,13 @@ plt_cat <- function(data,
     x <- data[[stat.by]]
     if ((identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
         !anyNA(levels(x)) && (!NA_stat || !anyNA(x))) {
-      if (!keep_empty && nlevels(x) > length(x)) {
+      if (!keep_empty) {
         tally <- .factor_tally(x)
         codes <- tally$codes
         n <- tally$counts
       } else {
         n <- tabulate(x, nbins = nlevels(x))
         codes <- seq_along(n)
-      }
-      if (!keep_empty && any(n == 0L)) {
-        observed <- n > 0L
-        codes <- codes[observed]
-        n <- n[observed]
       }
       df <- data.frame(stat_var = structure(codes, levels = levels(x), class = "factor"),
                        n = n, group_var = rep.int("all", length(n)), row.names = codes)

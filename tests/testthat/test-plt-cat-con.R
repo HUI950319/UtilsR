@@ -2624,3 +2624,16 @@ test_that("Keep already ordered sparse singleton-axis categorical counts", {
   expect_identical(draw(f, d), draw(.prepare_cat_data, d))
   expect_identical(draw(.prepare_cat_data, d[30:1, ])$n, rep.int(10L, 3L))
 })
+
+test_that("Ungrouped categorical counts reuse observed factor tallies", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(tabulate = function(...) stop("retabulated a complete constant category")),
+    parent = environment(f))
+  data <- data.frame(g = ordered(rep.int("seen", 4096L), levels = c("empty", "seen", "other")))
+  a <- f(data, "g", NULL, stat = "count", keep_empty = FALSE)
+  expect_identical(a$n, 4096L)
+  expect_identical(as.character(a$stat_var), "seen")
+  expect_identical(row.names(a), "2")
+  expect_identical(.prepare_cat_data(data, "g", NULL, "count", keep_empty = TRUE)$n,
+                   c(0L, 4096L, 0L))
+})

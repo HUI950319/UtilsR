@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Ungrouped categorical tables reuse the shared observed-factor tally when empty levels are omitted.
+
 * `plt_na()` reuses a single missingness mask for completely missing, level-less factors.
 
 * Raster panel measurement skips a span mask for single-cell panels.
