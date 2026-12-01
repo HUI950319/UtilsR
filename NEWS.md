@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_con()` uses the native endpoints for complete numeric q0 and q100 limits.
+
 * `check_na()` and its shared factor tally use one observed code directly for large complete constant factors with unused levels.
 
 * `check_na()` classifies a repeated complete text marker once without hashing every row.

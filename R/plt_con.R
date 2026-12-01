@@ -824,7 +824,12 @@ plt_con <- function(data,
 
 .con_quantile_limits <- function(values, limits) {
   probs <- as.numeric(sub("^q(\\d+)$", "\\1", limits)) / 100
-  stats::quantile(values, probs, na.rm = is.object(values) || anyNA(values))
+  remove_missing <- is.object(values) || anyNA(values)
+  if (!remove_missing && length(values) && is.numeric(values) && !is.complex(values) &&
+      length(probs) && all(probs %in% c(0, 1))) {
+    return(c("0%" = min(values), "100%" = max(values))[probs + 1L])
+  }
+  stats::quantile(values, probs, na.rm = remove_missing)
 }
 
 .has_finite_plot_values <- function(values) {

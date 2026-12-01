@@ -3120,3 +3120,11 @@ test_that("Compute the two requested continuous quantile limits together", {
   }, .package = "stats")
   expect_identical(lapply(c(FALSE, TRUE), run), expected)
 })
+
+test_that("Continuous boundary quantiles use numeric extrema", {
+  values <- rep(c(4, -1, 4.7, .7), 3100L)
+  testthat::local_mocked_bindings(
+    quantile = function(...) stop("sorted for endpoint-only quantiles"), .package = "stats")
+  expect_identical(.con_quantile_limits(values, c("q100", "q0", "q0")),
+                   c("100%" = 4.7, "0%" = -1, "0%" = -1))
+})
