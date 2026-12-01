@@ -617,7 +617,10 @@ fmt_raster <- function(
     }
     if (!uniform && length(spanning)) {
       span_ids <- if (length(spanning) >= 8L) {
-        vctrs::vec_group_id(vctrs::new_data_frame(list(from = from[spanning], to = to[spanning])))
+        first_cells <- if (length(spanning) == length(from)) from else from[spanning]
+        if (is.unsorted(first_cells, strictly = TRUE)) {
+          vctrs::vec_group_id(vctrs::new_data_frame(list(from = first_cells, to = to[spanning])))
+        }
       }
       same_spans <- !is.null(span_ids) && attr(span_ids, "n") < length(spanning)
       distinct <- if (!same_spans) spanning else if (attr(span_ids, "n") == 1L) spanning[1L] else

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster panel sizing treats ascending distinct span starts as already unique.
+
 * `grob_add()` directly generates the existing numbered names for a list of side grobs.
 
 * Continuous dot counts preserve the existing group order directly when one ordinary key varies.

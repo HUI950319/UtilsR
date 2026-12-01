@@ -1391,3 +1391,18 @@ test_that("Modern raster capture does not inspect the RNG binding", {
   expect_equal(dim(image()), c(20L, 20L))
   expect_identical(get(".Random.seed", envir = globalenv(), inherits = FALSE), seed)
 })
+
+test_that("Ordered unique raster span starts use independent measurements", {
+  u <- grid::unit(rep(1, 26L), "cm")
+  gt <- gtable::gtable_add_grob(gtable::gtable(u, u), rep(list(grid::rectGrob()), 20L),
+                              t = 1L, l = 1:20, r = c(1L, 5:23), name = "panel")
+  run <- function() .resolve_panel_size(gt, 1:20, "width", NULL, "cm", cell_sizes = 1:26 / 11)
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("from", "to"))) stop("hashed distinct raster spans")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_equal(expected[[1L]], 1/11)
+})
