@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell inset significance reuses the exact paired differences already computed for the main plot.
+
 * Missingness plots reuse one mask for large entirely missing factor columns, even when unused levels are declared.
 
 * `.cat_tb()` tests a uniform character column with one regex match instead of constructing its full lookup.

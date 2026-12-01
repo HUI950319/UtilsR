@@ -1349,3 +1349,22 @@ test_that("Plain integer64 inset endpoints concatenate without binding frames", 
   expect_identical(show(fn), show(.build_dumbbell_inset))
   expect_equal(nrow(show(fn)), 2L * nrow(d))
 })
+
+test_that("Paired integer64 insets reuse the main plot differences", {
+  skip_if_not_installed("bit64")
+  start <- bit64::as.integer64("2305843") + bit64::as.integer64(0:5)
+  end <- start + bit64::as.integer64(c(1L, -1L, 2L, 4L, 0L, 3L))
+  d <- data.frame(x = start, y = end, name = letters[1:6])
+  difference <- .dumbbell_integer64_difference
+  calls <- 0L
+  f <- function(a, b) {
+    calls <<- calls + 1L
+    if (calls > 1L) stop("recomputed exact integer64 inset differences")
+    difference(a, b)
+  }
+  local_mocked_bindings(.dumbbell_integer64_difference = f,
+                        .save_sized = function(p, ...) p, .package = "UtilsR")
+  expect_no_error(PlotDumbbell(d, x_col = "x", xend_col = "y", y_col = "name",
+                              inset_plot = "auto", inset_test = "t.test"))
+  expect_identical(calls, 1L)
+})

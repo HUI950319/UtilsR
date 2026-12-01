@@ -576,7 +576,7 @@ PlotDumbbell <- function(
       paired_line = inset_paired_line,
       jitter     = inset_jitter,
       theme_obj  = if (is.null(inset_theme_use)) thm else .resolve_theme(inset_theme_use),
-      paired_difference = if (mixed_integer64) data[[delta_var]]
+      paired_difference = if ((start_integer64 && end_integer64) || mixed_integer64) data[[delta_var]]
     )
   } else if (inherits(inset_plot, "ggplot") || inherits(inset_plot, "grob") ||
              inherits(inset_plot, "gList") || inherits(inset_plot, "gtable")) {
@@ -851,8 +851,8 @@ PlotDumbbell <- function(
     test_xend <- xend_values
     difference_test <- integer64_pair || !is.null(paired_difference)
     if (difference_test) {
-      difference <- if (integer64_pair) .dumbbell_integer64_difference(test_x, test_xend) else
-        -paired_difference
+      difference <- if (!is.null(paired_difference)) -paired_difference else
+        .dumbbell_integer64_difference(test_x, test_xend)
       test_x <- suppressWarnings(as.double(difference))
       test_xend <- NULL
     }
