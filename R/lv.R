@@ -402,6 +402,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (is.expression(x)) x <- as.list(x)
     if (is.factor(x)) {
       levels(x)[.factor_tally(x)$codes]
+    } else if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
+      present <- if (complete || !anyNA(x)) length(x) else length(x) - sum(is.na(x))
+      true <- sum(x, na.rm = TRUE)
+      c(FALSE, TRUE)[c(present - true, true) > 0L]
     } else {
       # sorted as the count listing sorts them (C locale), not as they occur
       if (complete && !is.object(x) && is.numeric(x) && is.null(dim(x)) &&

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` collects the levels of a large logical column without copying or deduplicating its values.
+
 * `pr_spark()` uses a bounded spread-out sample to avoid deduplicating high-cardinality numeric columns with long initial runs.
 
 * `PlotHeatmapJaccard()` computes bounds once for each large numeric set used in multiple comparisons.

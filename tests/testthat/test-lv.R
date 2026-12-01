@@ -2236,3 +2236,16 @@ test_that("One constant numeric frequency uses the known row count", {
   expect_identical(show(), expected)
   expect_true(any(grepl("3,000", expected, fixed = TRUE)))
 })
+
+test_that("Logical inspection levels are read without deduplicating the column", {
+  d <- data.frame(value = rep(c(TRUE, FALSE, NA), 700L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.logical(x) && length(x) >= 1024L) stop("deduplicated an inspected logical column")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  show <- function(fn, d) cli::ansi_strip(capture.output(suppressMessages(fn(d))))
+  expect_identical(show(f, d), show(lv.data.frame, d))
+  d$value[d$value %in% FALSE] <- NA
+  expect_identical(show(f, d), show(lv.data.frame, d))
+})
