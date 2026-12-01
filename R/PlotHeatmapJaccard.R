@@ -411,6 +411,10 @@ PlotHeatmapJaccard <- function(
         which(lengths(top_sets) > 0L)
     }
   }
+  bounds <- if (!typed_features && length(occupied) > 2L &&
+                is.numeric(feature_values) && sum(set_sizes[occupied] >= 1024L) > 2L) {
+    lapply(top_sets, function(values) if (length(values) >= 1024L) range(values))
+  }
   for (pos in seq_along(occupied)) {
     i <- occupied[pos]
     for (j in occupied[seq_len(pos - 1L)]) {
@@ -425,7 +429,8 @@ PlotHeatmapJaccard <- function(
       } else if (length(gi) == 1L) {
         as.integer(gi %in% gj)
       } else if (min(length(gi), length(gj)) >= 1024L && is.numeric(gi) && is.numeric(gj) &&
-                 (max(gi) < min(gj) || max(gj) < min(gi))) {
+                 (if (is.null(bounds)) max(gi) < min(gj) || max(gj) < min(gi) else
+                   bounds[[i]][2L] < bounds[[j]][1L] || bounds[[j]][2L] < bounds[[i]][1L])) {
         0L
       } else sum(gi %in% gj)
       n_union <- set_sizes[i] + set_sizes[j] - n_intersect

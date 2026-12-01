@@ -1399,3 +1399,18 @@ test_that("Equal integer64 feature sets avoid pairwise intersections", {
   out <- PlotHeatmapJaccard(d, "g", "f", return_type = "data")
   expect_identical(out, matrix(1, 7L, 7L, dimnames = list(group, group)))
 })
+
+test_that("Numeric Jaccard pairs reuse per-set bounds", {
+  d <- data.frame(cell_type = rep(LETTERS[1:4], each = 1500L),
+                  gene = c(1:1500, 1001:2500, 3001:4500, 3501:5000))
+  fn <- PlotHeatmapJaccard
+  expected <- fn(d, return_type = "data")
+  environment(fn) <- list2env(list(max = function(x, ...) {
+    if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
+      stop("rescanned numeric feature bounds inside the pair loop")
+    base::max(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(d, return_type = "data"), expected)
+  expect_equal(expected["A", "B"], 500 / 2500)
+  expect_equal(expected["A", "D"], 0)
+})
