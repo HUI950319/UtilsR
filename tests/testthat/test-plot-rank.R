@@ -1168,3 +1168,17 @@ test_that("Keep ordinary alphanumeric ranked labels without normalization", {
   actual <- f(x, clean_names = TRUE, return_type = "data")
   expect_identical(actual$Label, rev(names(x))[-201L])
 })
+
+test_that("Mixed rank labels clean only the exceptional names", {
+  labels <- paste0("Gene", seq_len(160L))
+  labels[2:3] <- c("HALLMARK_A_B", "KEGG_C_D(4g)")
+  scores <- setNames(rev(seq_along(labels)), labels)
+  f <- PlotRank
+  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "_") && length(x) > 2L) stop("cleaned unaffected rank labels")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  d <- f(scores, max_show = length(scores), return_type = "data")
+  labels[2:3] <- c("A B", "C D")
+  expect_identical(as.character(d$Label), labels)
+})

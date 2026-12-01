@@ -215,12 +215,18 @@ PlotRank <- function(
 
   # Clean the labels of displayed scores only.
   clean_labels <- function(nm) {
-    if (all(grepl("^[[:alnum:]]+$", nm))) return(nm)
-    nm <- sub("(\\(\\d+g\\))?(\\(-\\))?(\\(\\+\\))?$", "", nm)
-    nm <- trimws(nm)
-    nm <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
-              "", nm, perl = TRUE)
-    gsub("_", " ", nm)
+    plain <- grepl("^[[:alnum:]]+$", nm)
+    if (all(plain)) return(nm)
+    todo <- if (any(plain)) which(!plain)
+    labels <- if (is.null(todo)) nm else nm[todo]
+    labels <- sub("(\\(\\d+g\\))?(\\(-\\))?(\\(\\+\\))?$", "", labels)
+    labels <- trimws(labels)
+    labels <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
+                  "", labels, perl = TRUE)
+    labels <- gsub("_", " ", labels)
+    if (is.null(todo)) return(labels)
+    nm[todo] <- labels
+    nm
   }
 
   # ---- Build ranked data.frame ----

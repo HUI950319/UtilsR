@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` applies label substitutions only to displayed names that need inspection.
+
 * `PlotDumbbell(top_n = 1)` picks the stable tail row directly on large, complete numeric inputs.
 
 * Complete single-category Sankey stages use the known node code when a preceding stage supplies the offset.
