@@ -1047,13 +1047,18 @@ plt_cat <- function(data,
   if (dense) {
     n_stat <- dimensions[1L]
     n_group <- dimensions[2L]
-    cells <- if (n_stat == 1L && !anyNA(a)) as.integer(b) else
-      if (n_group == 1L && !anyNA(b)) as.integer(a) else
-        as.integer(a) + (as.integer(b) - 1L) * n_stat
+    cell_counts <- if (n_stat == 1L && n_group == 1L && !anyNA(a) && !anyNA(b)) {
+      nrow(data)
+    } else {
+      cells <- if (n_stat == 1L && !anyNA(a)) as.integer(b) else
+        if (n_group == 1L && !anyNA(b)) as.integer(a) else
+          as.integer(a) + (as.integer(b) - 1L) * n_stat
+      tabulate(cells, n_stat * n_group)
+    }
     df <- data.frame(
       stat_var = structure(rep.int(seq_len(n_stat), n_group), levels = levels(a), class = "factor"),
       group_var = structure(rep(seq_len(n_group), each = n_stat), levels = levels(b), class = "factor"),
-      n = tabulate(cells, n_stat * n_group)
+      n = cell_counts
     )
   } else if (!is.null(group.by)) {
     tbl <- table(data[[stat.by]], data[[group.by]],

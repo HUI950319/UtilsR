@@ -2637,3 +2637,16 @@ test_that("Ungrouped categorical counts reuse observed factor tallies", {
   expect_identical(.prepare_cat_data(data, "g", NULL, "count", keep_empty = TRUE)$n,
                    c(0L, 4096L, 0L))
 })
+
+test_that("Complete one-cell categorical grids need no bins", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(tabulate = function(...) stop("tabulated a known one-cell grid")),
+    parent = environment(f))
+  d <- data.frame(g = factor(rep.int("A", 2048L)), h = ordered(rep.int("B", 2048L)))
+  count <- f(d, "g", "h", "count", keep_empty = TRUE)
+  proportion <- f(d, "g", "h", "percent", keep_empty = TRUE)
+  expect_identical(count$n, 2048L)
+  expect_identical(proportion$value, 100)
+  d$h[1L] <- NA
+  expect_identical(.prepare_cat_data(d, "g", "h", "count", keep_empty = TRUE)$n, 2047L)
+})
