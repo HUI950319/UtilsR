@@ -2650,3 +2650,17 @@ test_that("Complete one-cell categorical grids need no bins", {
   d$h[1L] <- NA
   expect_identical(.prepare_cat_data(d, "g", "h", "count", keep_empty = TRUE)$n, 2047L)
 })
+
+test_that("Full factor selections distinguish coded and absent missing values", {
+  v <- ordered(rep(c("first", "other", NA), 800L),
+               levels = c("first", "other", NA), exclude = NULL)
+  is.na(v)[[3L]] <- TRUE
+  names(v) <- paste0("row", seq_along(v))
+  f <- .cat_set_members
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(member))) stop("indexed an entirely selected factor dictionary")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(v, levels(v)), .cat_set_members(v, levels(v)))
+  expect_identical(unname(f(v, levels(v))), !is.na(as.integer(v)))
+})

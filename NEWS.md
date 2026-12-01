@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical set membership reads the observed-code mask directly when the requested labels cover every declared level.
+
 * Factor tallies allocate bins for the observed prefix when a large declared dictionary ends with unused levels.
 
 * UpSet assigns the full membership code from known set sizes, including when compact row IDs occur in a different order.
