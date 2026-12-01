@@ -267,18 +267,22 @@
     constructor <- paste0("scale_", axis, "_", type)
     if (defer) {
       # Native scale discovery checks the plot's own environment first.
-      env <- plot$plot_env
-      while (is.environment(env) && !identical(env, emptyenv())) {
-        if (exists(constructor, envir = env, inherits = FALSE)) {
-          if (bindingIsActive(constructor, env) ||
-              rlang::env_binding_are_lazy(env, constructor)[[1L]]) return(NULL)
-          candidate <- get(constructor, envir = env, inherits = FALSE)
-          if (is.function(candidate)) {
-            if (!identical(candidate, getExportedValue("ggplot2", constructor))) return(NULL)
-            break
+      constructors <- if (is.ordered(d)) c(paste0("scale_", axis, "_ordinal"), constructor) else constructor
+      for (name in constructors) {
+        env <- plot$plot_env
+        while (is.environment(env) && !identical(env, emptyenv())) {
+          if (exists(name, envir = env, inherits = FALSE)) {
+            if (bindingIsActive(name, env) ||
+                rlang::env_binding_are_lazy(env, name)[[1L]]) return(NULL)
+            candidate <- get(name, envir = env, inherits = FALSE)
+            if (is.function(candidate)) {
+              if (name != constructor ||
+                  !identical(candidate, getExportedValue("ggplot2", constructor))) return(NULL)
+              break
+            }
           }
+          env <- parent.env(env)
         }
-        env <- parent.env(env)
       }
     }
     return(constructor)

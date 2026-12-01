@@ -660,3 +660,21 @@ test_that("bare scale mapping symbols reuse their resolved name", {
   expect_identical(fn(p, "x", defer = TRUE), "scale_x_continuous")
   expect_lte(n, 2L)
 })
+
+test_that("Ordered axes retain custom ordinal scales", {
+  p <- local({
+    scale_x_ordinal <- function(...) ggplot2::scale_x_discrete(
+      limits = c("high", "low"), name = "native ordinal", ...)
+    d <- data.frame(x = ordered(c("low", "high")), y = 1:2)
+    ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  })
+  axis <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_scales_x[[1L]]
+  expected <- axis(p)
+  expect_identical(expected$get_limits(), c("high", "low"))
+  for (changed in list(fmt_scale(p, x = list(breaks = "low")),
+                       fmt_expand(p, mult = .1, axis = "x"))) {
+    scale <- axis(changed)
+    expect_identical(scale$get_limits(), expected$get_limits())
+    expect_identical(scale$name, "native ordinal")
+  }
+})
