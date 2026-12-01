@@ -107,7 +107,9 @@
   if (is.character(text) && !is.object(text) && is.null(dim(text)) && length(text) > 1024L &&
       length(width) == 1L && all(Encoding(text) == "unknown") &&
       length(unique(text[seq.int(1L, length(text), length.out = 128L)])) < 64L) {
-    keys <- unique(text)
+    first <- text[[1L]]
+    keys <- if (!is.na(first) && identical(first, text[[length(text)]]) &&
+                isTRUE(all(text == first))) first else unique(text)
     if (length(keys) < length(text) / 2L) {
       working <- keys
     }

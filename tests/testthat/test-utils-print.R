@@ -2835,3 +2835,14 @@ test_that("Uniform escaped console text needs no full dictionary", {
   expect_identical(f(text), ._pr_escape(text))
   expect_identical(unname(f(text)[1L]), "first\\tsecond\\nthird")
 })
+
+test_that("Uniform long console cells keep their names and ANSI widths", {
+  s <- setNames(rep.int("very wide label", 2600L), rep("key", 2600L))
+  f <- ._pr_trim
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(text))) stop("deduplicated a uniform trim vector")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(s, 9L), ._pr_trim(s, 9L))
+  expect_identical(names(f(s, 9L)), names(s))
+})
