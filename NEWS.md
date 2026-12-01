@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_dist()` reads complete sorted character fill labels directly when validating a named palette.
+
 * Color mapping reuses its uniqueness decision when finite positions are already scaled to the unit interval.
 
 * Jaccard comparisons count overlap using endpoints when both integer sets contain every ID in their ranges.

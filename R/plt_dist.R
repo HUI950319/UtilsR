@@ -475,7 +475,7 @@ plt_dist <- function(data,
     } else if (is.factor(fill_values)) {
       levels(fill_values)[levels(fill_values) %in% as.character(fill_values)]
     } else if (is.character(fill_values) && !is.object(fill_values)) {
-      unique(fill_values)
+      if (isFALSE(is.unsorted(fill_values, strictly = TRUE))) unname(fill_values) else unique(fill_values)
     } else {
       unique(as.character(fill_values[!is.na(fill_values)]))
     }

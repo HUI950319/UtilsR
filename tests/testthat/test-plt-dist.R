@@ -1246,3 +1246,17 @@ test_that("Singleton distribution stacks need no group dictionary", {
   p <- suppressMessages(plt_dist(d, c("a", "b"), type = "bar", label_args = list(style = "none")))
   expect_identical(p$data$prop, rep.int(1, length(labels)))
 })
+
+test_that("A named fill palette accepts distinct sorted labels without recomputing them", {
+  labels <- sprintf("g%03d", seq_len(32L))
+  d <- data.frame(x = "one", fill = labels)
+  colors <- stats::setNames(rep("red", length(labels)), labels)
+  f <- plt_dist
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(fill_values))) stop("deduplicated already ordered fill labels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  run <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar", color = colors))$data
+  expect_identical(run(f), run(plt_dist))
+})
