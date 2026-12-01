@@ -863,7 +863,13 @@ plt_con <- function(data,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
         nlevels(x) == 1L && !anyNA(unclass(x))
     }, logical(1L))
-    if (any(constant)) keys <- groups[if (all(constant)) 1L else !constant]
+    if (all(constant) && nrow(groups)) {
+      counts <- as.data.frame(groups[1L, , drop = FALSE])
+      counts$n <- nrow(groups)
+      rownames(counts) <- NULL
+      return(counts)
+    }
+    if (any(constant) && !all(constant)) keys <- groups[!constant]
   }
   ids <- vctrs::vec_group_id(if (length(keys) == 1L) keys[[1L]] else keys)
   n_keys <- attr(ids, "n")

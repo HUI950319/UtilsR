@@ -3128,3 +3128,12 @@ test_that("Continuous boundary quantiles use numeric extrema", {
   expect_identical(.con_quantile_limits(values, c("q100", "q0", "q0")),
                    c("100%" = 4.7, "0%" = -1, "0%" = -1))
 })
+
+test_that("Constant continuous-dot strata reuse the row count", {
+  data <- data.frame(a = factor(rep.int("A", 4096L)),
+                     b = ordered(rep.int("B", 4096L)), row.names = paste0("row", seq_len(4096L)))
+  testthat::local_mocked_bindings(
+    vec_group_id = function(...) stop("hashed rows in a single dot stratum"), .package = "vctrs")
+  counts <- .con_dot_counts(data, c("a", "b"))
+  expect_identical(counts, data.frame(a = factor("A"), b = ordered("B"), n = 4096L))
+})

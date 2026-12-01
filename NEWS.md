@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot plots use the row count directly when every grouping field is a complete one-level factor.
+
 * Complete one-cell categorical tables reuse the number of input rows when keeping empty combinations.
 
 * Ungrouped categorical tables reuse the shared observed-factor tally when empty levels are omitted.
