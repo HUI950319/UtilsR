@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Filled point rendering reuses a known uniform double shape without mapping every row again.
+
 * `PlotButterfly2()` reuses encounter-order group encoding for large plain character fills.
 
 * `PlotButterfly2()` reads category labels after reducing ordinary factor codes to their observed values.

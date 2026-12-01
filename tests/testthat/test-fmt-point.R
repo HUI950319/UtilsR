@@ -1667,3 +1667,20 @@ test_that("Repeated point aliases keep numeric codes and missing shapes", {
   values[9L] <- "invalid literal"
   expect_identical(f(values), .shape_convert(values))
 })
+
+test_that("A single large filled double shape draws without a row membership test", {
+  d <- data.frame(x = seq_len(1200L), y = 1)
+  built <- ggplot2::ggplot_build(ggplot2::ggplot(d, ggplot2::aes(x, y)) +
+    ggplot2::geom_point(shape = 21))
+  v <- built$data[[1L]]
+  v$shape <- rep.int(21, nrow(v))
+  f <- .fmt_point_draw_panel
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(shapes)) && length(x) >= 1024L)
+      stop("matched every copy of a filled shape")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  draw <- function(fn) fn(v, built$layout$panel_params[[1L]], built$layout$coord)
+  expect_s3_class(draw(f), "points")
+  expect_identical(draw(f)$pch, draw(.fmt_point_draw_panel)$pch)
+})
