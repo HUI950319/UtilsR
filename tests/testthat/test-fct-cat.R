@@ -1297,3 +1297,18 @@ test_that("Match multiple character keys together in mixed recode lists", {
   recode$right <- "unknown"
   expect_error(f(x, recode), "not found")
 })
+
+test_that("Constant numeric factor inputs need no dictionary", {
+  convert <- .as_factor
+  environment(convert) <- list2env(list(
+    unique = function(x, ...) stop("hashed a constant numeric factor"),
+    tabulate = function(x, ...) stop("tabulated a constant numeric factor")
+  ), parent = environment(convert))
+  for (key in list(2L, 8.125, -Inf, -0)) {
+    v <- setNames(rep.int(key, 4000L), paste0("r", seq_len(4000L)))
+    expect_identical(convert(v), factor(v))
+  }
+  v <- rep.int(2L, 4000L)
+  v[2:3] <- c(NA_integer_, 1L)
+  expect_identical(fct_cat(v), factor(v))
+})

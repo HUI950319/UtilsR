@@ -452,6 +452,12 @@ fct_cat <- function(x, ...,
                      class = "factor"))
   }
   if (!is.object(x) && is.null(dim(x)) && (is.double(x) || is.integer(x))) {
+    n <- length(x)
+    first <- if (n >= 1024L) x[[1L]]
+    if (length(first) && isTRUE(first == x[[n]] && min(x) == first && max(x) == first)) {
+      return(structure(rep.int(1L, n), names = names(x), levels = as.character(first),
+                       class = "factor"))
+    }
     if (isFALSE(is.unsorted(x, strictly = TRUE))) {
       distinct <- x
       codes <- seq_along(x)

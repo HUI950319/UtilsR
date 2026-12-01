@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_cat()` constructs one observed level directly for large, complete constant numeric vectors.
+
 * `fmt_scale()` and `fmt_expand()` preserve custom ordinal scales for ordered factors.
 
 * `pr_spark()` counts a large repeated text category directly while keeping the displayed label and missing share.
