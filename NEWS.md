@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet assigns the full membership code from known set sizes, including when compact row IDs occur in a different order.
+
 * UpSet counts observed patterns from interval boundaries when all nonempty memberships cover consecutive rows.
 
 * `fmt_point()` samples directly when every row belongs to the same combination of grouping and facet strata.

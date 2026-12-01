@@ -1548,3 +1548,14 @@ test_that("Overlapping consecutive UpSet memberships count exact boundary patter
     expect_identical(f(sets), length(unique(reference[reference > 0L])))
   }
 })
+
+test_that("Full UpSet memberships need no repeated row identity comparison", {
+  n <- 4000L
+  sets <- list(A = seq_len(n), B = c(1L, 70L, 810L), C = integer(), D = rev(seq_len(n)))
+  f <- .upset_row_codes
+  environment(f) <- list2env(list(identical = function(...) stop("compared every row of a full UpSet set")),
+                            parent = environment(f))
+  expect_identical(f(sets, n = n), .upset_row_codes(sets, n = n))
+  expect_equal(f(sets, n = n)[sets$B], rep(11L, 3L))
+  expect_equal(f(sets, n = n)[2L], 9L)
+})

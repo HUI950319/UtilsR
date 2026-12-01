@@ -655,12 +655,8 @@ plt_upset <- function(data,
   }
   if (n == 0L) return(integer())
   bits <- bitwShiftL(1L, seq_along(sets) - 1L)
-  full <- logical(length(sets))
-  candidates <- which(sizes == n)
-  if (length(candidates)) {
-    all_rows <- seq_len(n)
-    full[candidates] <- vapply(sets[candidates], identical, logical(1), y = all_rows)
-  }
+  # Each membership contains distinct row IDs, including after compaction.
+  full <- sizes == n
   full_code <- sum(bits[full])
   codes <- rep.int(full_code, n)
   if (all(full)) return(codes)
