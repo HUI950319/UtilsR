@@ -758,8 +758,7 @@ fmt_tag <- function(plot,
 # Bijective base-26 labels, extended a digit at a time across longer labels.
 .fmt_tag_labels <- function(n) {
   if (n <= 26L) return(LETTERS[seq_len(n)])
-  digits <- seq_len(n) - 1L
-  labels <- LETTERS[digits %% 26L + 1L]
+  labels <- rep_len(LETTERS, n)
   index <- seq.int(27L, n)
   digits <- (index - 1L) %/% 26L - 1L
   repeat {

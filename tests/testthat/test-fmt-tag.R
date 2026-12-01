@@ -642,3 +642,21 @@ test_that("Reject plot tags containing only Unicode whitespace", {
   }
   expect_no_error(fmt_tag(p, labels = "\u00a0a"))
 })
+
+test_that("Long automatic tags use the alphabet directly", {
+  f <- .fmt_tag_labels
+  environment(f) <- list2env(list("%%" = function(x, y) {
+    if (length(x) == 2400L) stop("allocated a remainder for every tag")
+    base::`%%`(x, y)
+  }), parent = environment(f))
+  expected <- vapply(seq_len(2400L), function(i) {
+    letters_at <- character()
+    while (i > 0L) {
+      i <- i - 1L
+      letters_at <- c(LETTERS[i %% 26L + 1L], letters_at)
+      i <- i %/% 26L
+    }
+    paste(letters_at, collapse = "")
+  }, character(1L))
+  expect_identical(f(2400L), expected)
+})
