@@ -1512,3 +1512,14 @@ test_that("Uniform UpSet data reuse the known combination", {
   expect_identical(as.character(run(f, d)$intersect_group), rep.int("None", nrow(d)))
   expect_identical(run(f, d[FALSE, ]), run(plt_upset, d[FALSE, ]))
 })
+
+test_that("Contiguous UpSet memberships avoid matching overlapping rows", {
+  count <- .upset_observed_intersections
+  environment(count) <- list2env(list("%in%" = function(...) {
+    stop("matched overlapping contiguous memberships")
+  }), parent = environment(count))
+  expect_identical(count(list(1:5000, 4500:8500)), 3L)
+  expect_identical(count(list(1:5000, 2500:4999)), 2L)
+  expect_identical(count(list(1:5000, 1:5000)), 1L)
+  expect_identical(.upset_observed_intersections(list(c(1L, 2L, 1000L), 2:4)), 3L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet counts two contiguous memberships from their overlapping index endpoints.
+
 * `plt_upset(output = "data")` constructs a known uniform region directly for complete or empty set columns.
 
 * Table highlighting uses observed rows directly when every dense factor level matches the pattern.
