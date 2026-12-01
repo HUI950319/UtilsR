@@ -802,7 +802,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (alpha < 1) {
     input <- keys <- NULL
     if (!is.object(out) && length(out) > 1024L && .pal_use_unique(out)) {
-      distinct <- unique(out)
+      first <- out[[1L]]
+      distinct <- if (is.character(out) && !is.na(first) && Encoding(first) != "bytes" &&
+                      identical(first, out[[length(out)]]) && isTRUE(all(out == first))) {
+        first
+      } else unique(out)
       if (length(distinct) < length(out) / 2) {
         input <- out
         keys <- distinct

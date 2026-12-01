@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Alpha processing reuses the encoded result for a large repeated colour without building a full dictionary.
+
 * Numeric palettes reuse an already normalized zero-to-one range before applying reversal.
 
 * Legend formatting reuses plot mappings for layers that inherit all aesthetics.

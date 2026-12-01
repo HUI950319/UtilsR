@@ -3696,3 +3696,17 @@ test_that("Unit-range palette positions avoid renormalizing values", {
     expect_equal(locate(at, reverse)$at, if (reverse) 1 - at else at)
   }
 })
+
+test_that("Constant palette colours need no full alpha dictionary", {
+  apply <- .pal_apply
+  environment(apply) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed every constant palette colour")
+    base::unique(x, ...)
+  }), parent = environment(apply))
+  for (color in c("#12345678", "red", "NA")) {
+    x <- factor(seq_len(2200L))
+    cols <- rep.int(color, nlevels(x))
+    expected <- .pal_apply(cols, x = x, reverse = TRUE, alpha = .5)
+    expect_identical(apply(cols, x = x, reverse = TRUE, alpha = .5), expected)
+  }
+})
