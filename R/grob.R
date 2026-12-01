@@ -213,7 +213,7 @@ grob_add <- function(
   if (inherits(grob, "gList")) grob <- grob_as(grob)
   label <- paste0("grob_add_", position)
   if (!grid::is.grob(grob) && length(grob) > 1L) {
-    label <- make.unique(rep.int(label, length(grob)))
+    label <- c(label, paste0(label, ".", seq_len(length(grob) - 1L)))
   }
 
   bounds <- .grob_panel_bounds(gt$layout)

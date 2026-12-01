@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `grob_add()` directly generates the existing numbered names for a list of side grobs.
+
 * Continuous dot counts preserve the existing group order directly when one ordinary key varies.
 
 * Paired Pearson correlations choose integer64 offsets from the rows with two usable coordinates.

@@ -400,3 +400,19 @@ test_that("one measured side grob uses its original size", {
   expect_identical(a$heights, b$heights)
   expect_identical(a$layout, b$layout)
 })
+
+test_that("Side grob lists retain the established numbered names", {
+  u <- grid::unit(1, "cm")
+  gt <- gtable::gtable_add_grob(gtable::gtable(u, u), grid::rectGrob(),
+                               t = 1L, l = 1L, name = "panel")
+  margins <- rep(list(grid::textGrob("label")), 80L)
+  f <- grob_add
+  environment(f) <- list2env(list(make.unique = function(...) stop("deduplicated generated side grob names")),
+                             parent = environment(f))
+  for (where in c("top", "right")) {
+    actual <- f(gt, margins, position = where, space = u)$layout
+    expected <- grob_add(gt, margins, position = where, space = u)$layout
+    expect_identical(actual, expected)
+    expect_identical(tail(actual$name, 1L), paste0("grob_add_", where, ".79"))
+  }
+})
