@@ -354,7 +354,10 @@ PlotScatter3 <- function(
   median_diff <- if (finite_bounds && diff_bounds[1L] == diff_bounds[2L]) {
     diff_bounds[1L]
   } else if (finite_bounds && length(diff_values) >= 1024L &&
-             !incomplete_diffs && !is.unsorted(diff_values)) {
+             !incomplete_diffs &&
+             (!is.unsorted(diff_values) ||
+              (diff_values[[1L]] > diff_values[[length(diff_values)]] &&
+               !is.unsorted(-diff_values)))) {
     n <- length(diff_values)
     middle <- (n + 1) %/% 2
     if (n %% 2L) diff_values[middle] else mean(diff_values[c(middle, middle + 1)])

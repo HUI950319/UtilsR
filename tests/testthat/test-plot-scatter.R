@@ -2470,3 +2470,22 @@ test_that("Unpaired integer64 extremes cannot erase the precision of Pearson coo
   }), parent = environment(f))
   expect_equal(f(x[1:6], y[1:6], "pearson")$estimate, expected$estimate)
 })
+
+test_that("Descending paired differences need no second median selection", {
+  n <- 1800L
+  d <- data.frame(Control = seq_len(n), Treat = n + 1,
+                  group = rep(c("NS", "S"), length.out = n))
+  run <- function() scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
+                                           cor_method = "none")$inset
+  median_data <- function(p) lapply(p$layers, function(layer) {
+    if (is.data.frame(layer$data) && "median_diff" %in% names(layer$data)) layer$data
+  })
+  expected <- median_data(run())
+  original <- stats::median
+  local_mocked_bindings(median = function(x, ...) {
+    if (length(x) == n) stop("selected the median of descending paired differences again")
+    original(x, ...)
+  }, .package = "stats")
+  expect_identical(median_data(run()), expected)
+  expect_true(any(vapply(expected, function(x) is.data.frame(x) && x$median_diff == 900.5, logical(1))))
+})
