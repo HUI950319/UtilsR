@@ -2846,3 +2846,14 @@ test_that("Uniform long console cells keep their names and ANSI widths", {
   expect_identical(f(s, 9L), ._pr_trim(s, 9L))
   expect_identical(names(f(s, 9L)), names(s))
 })
+
+test_that("Repeated near-cutoff probabilities are refined once per distinct value", {
+  p <- rep(c(0.0499, 0.04999999, 0.0099999, 0.4, NA_real_), 512L)
+  f <- ._p_cells
+  environment(f) <- list2env(list(formatC = function(x, ...) {
+    if (length(x) >= 1024L) stop("refined every repeated p-value cell")
+    base::formatC(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(p), ._p_cells(p))
+  expect_identical(f(p[1:5]), ._p_cells(p[1:5]))
+})

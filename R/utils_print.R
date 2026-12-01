@@ -512,6 +512,19 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     # more decimals, so the text agrees with its colour and stars
     candidates <- if (is.null(smallest) || !isTRUE(smallest >= 0.05))
       which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
+    repeated <- NULL
+    if (!is.object(v) && length(candidates) >= 1024L) {
+      first <- candidates[seq.int(1L, length(candidates), length.out = 64L)]
+      if (length(unique(v[first])) < 32L) {
+        values <- v[candidates]
+        keys <- unique(values)
+        if (length(keys) < length(values) / 2L) {
+          at <- candidates[match(keys, values)]
+          repeated <- list(rows = candidates, at = at, id = match(values, keys))
+          candidates <- at
+        }
+      }
+    }
     for (d in 4:18) {
       if (!length(candidates)) break
       shown <- ._pr_decimal_number(txt[candidates])
@@ -520,6 +533,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
                                                   (values < 0.01 & shown >= 0.01))]
       txt[candidates] <- formatC(v[candidates], format = "f", digits = d)
     }
+    if (!is.null(repeated)) txt[repeated$rows] <- txt[repeated$at][repeated$id]
     if (isTRUE(smallest >= 0.05)) {
       if (anyNA(txt)) txt[is.na(txt)] <- "NA"
       txt <- as.character(._pr_escape(txt))
