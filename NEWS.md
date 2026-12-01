@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter grouping keeps already ordered distinct integer identities without building a grouping table.
+
 * Confidence display formatting rounds and renders a repeated finite field once at fixed precision.
 
 * Confidence scale inference avoids grouping the full table when every parsed interval tuple is the same.

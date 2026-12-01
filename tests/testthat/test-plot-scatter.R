@@ -2424,3 +2424,11 @@ test_that("Pearson correlation preserves variation at a large offset", {
     expect_equal(result$p.value, expected$p.value, tolerance = 1e-12)
   }
 })
+
+test_that("Ordered integer scatter groups avoid hashing", {
+  labels <- setNames(seq.int(-50L, 3999L), paste0("r", 1:4050))
+  expected <- factor(labels, levels = unname(labels))
+  testthat::local_mocked_bindings(vec_group_id = function(...) stop("hashed ordered integer scatter groups"),
+                                 .package = "vctrs")
+  expect_identical(.scatter_group_factor(labels), expected)
+})

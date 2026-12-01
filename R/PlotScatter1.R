@@ -606,6 +606,10 @@ PlotScatter1 <- function(
   if (missing(levels) && !is.object(value) && is.null(dim(value)) &&
       (typeof(value) %in% c("character", "integer", "logical") ||
         (is.double(value) && !anyNA(value)))) {
+    if (is.integer(value) && isFALSE(is.unsorted(value, strictly = TRUE))) {
+      return(structure(seq_along(value), names = names(value),
+                       levels = as.character(value), class = "factor"))
+    }
     ids <- vctrs::vec_group_id(value)
     codes <- as.integer(ids)
     n_groups <- attr(ids, "n")
