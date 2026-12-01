@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_table()` formats required columns and stops inspecting optional values once the display-width budget is full.
+
 * `fct_num()` avoids hashing the label strings when the supplied integer bin labels are already strictly ordered.
 
 * `fct_to_group()` formats singleton and empty group names together when only some groups contain multiple levels.

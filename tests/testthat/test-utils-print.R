@@ -2770,3 +2770,18 @@ test_that("Constant text sparklines reuse their single observed category", {
   expect_identical(capture.output(pr_spark(varying)),
                    capture.output(pr_spark(varying[seq_len(4L), , drop = FALSE])))
 })
+
+test_that("Console tables skip formatting columns beyond their width budget", {
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(key = c("left", "right"), p = c(.001, .1), short = c("yes", "no"),
+                  this_optional_column_is_too_wide = c("not formatted", "hidden"),
+                  behind = c("also hidden", "hidden"))
+  expected <- capture.output(pr_table(d, p_col = "p", width = 31L))
+  fn <- pr_table
+  restore <- ._pr_restore
+  environment(fn) <- list2env(list(._pr_restore = function(x) {
+    if (is.character(x) && any(grepl("hidden", x))) stop("formatted an undisplayed column")
+    restore(x)
+  }), parent = environment(fn))
+  expect_identical(capture.output(fn(d, p_col = "p", width = 31L)), expected)
+})

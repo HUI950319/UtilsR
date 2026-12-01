@@ -737,7 +737,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     cli::cli_abort("The line width must leave at least one character per required column.")
   }
   is_num <- vapply(data, is.numeric, logical(1)) | is_p
-  cells  <- lapply(seq_along(data), function(j) {
+  format_column <- function(j) {
     v <- ._pr_restore(data[[j]])
     if (inherits(v, "POSIXlt")) v <- as.POSIXct(v)
     if (is_p[j]) return(._p_cells(v))
@@ -810,16 +810,19 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     if (!is.object(v) && !anyNA(v)) return(txt)
     ifelse(is.na(v), if (!colour && !is.numeric(v)) "<NA>" else cli::col_grey("NA"),
            txt)
-  })
+  }
 
   align <- if (is.null(align)) ifelse(is_num, "right", "left") else rep_len(align, ncol(data))
   headers <- names(data)
   headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
-  cell_w <- vapply(cells, function(column) {
-    max(0L, cli::ansi_nchar(column, type = "width"))
-  }, numeric(1))
-  measured_w <- pmax(cli::ansi_nchar(headers, type = "width"), cell_w)
+  header_w <- cli::ansi_nchar(headers, type = "width")
+  column_width <- function(column) max(0L, cli::ansi_nchar(column, type = "width"))
+  cells <- vector("list", ncol(data))
+  cells[keep] <- lapply(keep, format_column)
+  cell_w <- numeric(ncol(data))
+  cell_w[keep] <- vapply(cells[keep], column_width, numeric(1))
+  measured_w <- pmax(header_w, cell_w)
   col_w <- measured_w
   gap <- 2L
   if (length(keep) > 1L) gap <- min(gap, max(0L, floor((avail - length(keep)) / (length(keep) - 1L))))
@@ -839,8 +842,18 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   }
   optional <- setdiff(seq_along(cells), keep)
   remaining <- avail - sum(col_w[keep]) - gap * (length(keep) - 1L)
-  fits <- cumsum(col_w[optional] + gap) <= remaining
-  keep <- sort(c(keep, optional[fits]))
+  fitted <- 0L
+  for (j in optional) {
+    if (header_w[j] + gap > remaining) break
+    column <- format_column(j)
+    needed <- max(header_w[j], column_width(column))
+    if (needed + gap > remaining) break
+    cells[[j]] <- column
+    col_w[j] <- measured_w[j] <- needed
+    fitted <- fitted + 1L
+    remaining <- remaining - needed - gap
+  }
+  keep <- sort(c(keep, optional[seq_len(fitted)]))
   aligned_cells <- lapply(keep, function(j) {
     text <- c(headers[j], cells[[j]])
     if (col_w[j] < measured_w[j]) text <- ._pr_trim(text, col_w[j])
