@@ -335,7 +335,8 @@
   m <- if (direct) {
     cells <- if (n_from == 1L) as.integer(to) else if (n_to == 1L) as.integer(from) else
       as.integer(from) + (as.integer(to) - 1L) * n_from
-    matrix(tabulate(cells, n_cells), nrow = n_from, ncol = n_to,
+    counts <- if (n_cells == 1L) length(from) else tabulate(cells, n_cells)
+    matrix(counts, nrow = n_from, ncol = n_to,
       dimnames = list(from = levels(from), to = levels(to)))
   } else {
     counts <- table(from, to, useNA = "ifany")

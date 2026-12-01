@@ -2664,3 +2664,18 @@ test_that("Full factor selections distinguish coded and absent missing values", 
   expect_identical(f(v, levels(v)), .cat_set_members(v, levels(v)))
   expect_identical(unname(f(v, levels(v))), !is.na(as.integer(v)))
 })
+
+test_that("One chord link uses the known row count", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(left = factor(rep.int("A", 2048L)), right = factor("B"))
+  f <- .plt_cat_chord
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (identical(substitute(bin), quote(cells))) stop("tabulated a single chord cell")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  seen <- NULL
+  local_mocked_bindings(chordDiagram = function(x, ...) seen <<- x, .package = "circlize")
+  f(d, names(d), c(A = "black", B = "green"))
+  expect_identical(seen, matrix(2048L, 1L, 1L, dimnames = list(from = "A", to = "B")))
+})
