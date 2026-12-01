@@ -416,3 +416,14 @@ test_that("Side grob lists retain the established numbered names", {
     expect_identical(tail(actual$name, 1L), paste0("grob_add_", where, ".79"))
   }
 })
+
+test_that("Large simple grid units use their existing numeric coefficients", {
+  f <- .grob_finite_unit
+  environment(f) <- list2env(list(as.numeric = function(x, ...) {
+    if (inherits(x, "simpleUnit")) stop("converted native simple unit coefficients")
+    base::as.numeric(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(grid::unit(rep.int(1, 1800L), "pt")), TRUE)
+  expect_identical(f(grid::unit(c(1, NA_real_, 3), "pt")), FALSE)
+  expect_identical(f(grid::unit(.5, "npc") + grid::unit(1, "pt")), TRUE)
+})

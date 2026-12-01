@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Grid unit validation reuses the numeric storage of native simple units without conversion.
+
 * Continuous bar bounds avoid constructing a split table for a complete factor with one occupied level.
 
 * `PlotCircleLollipop()` selects one integer64 score by its exact maximum without ranking all observations.
