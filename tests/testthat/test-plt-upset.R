@@ -1497,3 +1497,18 @@ test_that("Disjoint ordered UpSet sets avoid hashing members", {
   expect_identical(count(rev(sets)), 2L)
   expect_identical(.upset_observed_intersections(list(1:4000, 4000:8000)), 3L)
 })
+
+test_that("Uniform UpSet data reuse the known combination", {
+  d <- data.frame(A = rep.int("yes", 2048L), B = "no", C = "yes")
+  f <- plt_upset
+  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+    stop("built row codes for a known UpSet combination")
+  }), parent = environment(f))
+  run <- function(fn, data) fn(data, vars = names(data), output = "data")
+  ans <- run(f, d)$intersect_group
+  expect_identical(ans, run(plt_upset, d)$intersect_group)
+  expect_identical(as.character(ans), rep.int("A/C", nrow(d)))
+  d[] <- "no"
+  expect_identical(as.character(run(f, d)$intersect_group), rep.int("None", nrow(d)))
+  expect_identical(run(f, d[FALSE, ]), run(plt_upset, d[FALSE, ]))
+})

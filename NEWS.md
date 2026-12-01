@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_upset(output = "data")` constructs a known uniform region directly for complete or empty set columns.
+
 * Table highlighting uses observed rows directly when every dense factor level matches the pattern.
 
 * `pr_tree()` skips allocating node IDs for counted descendants beyond the display limit.
