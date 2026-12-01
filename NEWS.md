@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Comparison fallback validates matching mapped layer sources as they are encountered.
+
 * Comparison validation uses complete-length factor mappings directly when their codes already align with the data.
 
 * `fmt_com()` ignores fallback layers with positions fixed outside the mapping unless the comparison explicitly supplies that mapping.

@@ -4630,7 +4630,7 @@ fmt_com <- function(plot,
     use_layer_data <- is.null(dots$data) && is.data.frame(source_data) && nrow(source_data) == 0L
     if (is.null(source_mapping$x) || is.null(source_mapping$y) ||
         !is.data.frame(source_data) || use_layer_data) {
-      candidates <- list()
+      first <- NULL
       for (existing in p$layers) {
         fixed_axes <- intersect(c("x", "y"), names(existing$aes_params))
         if (any(vapply(fixed_axes, function(axis) is.null(dots$mapping[[axis]]), logical(1)))) next
@@ -4638,22 +4638,20 @@ fmt_com <- function(plot,
         mapping <- merge_mapping(merge_mapping(mapping, existing$mapping), dots$mapping)
         data <- if (!is.null(dots$data)) dots$data else existing$data
         if (is.null(data) || inherits(data, "waiver")) data <- p$data
-        if (!is.null(mapping$x) && !is.null(mapping$y) && is.data.frame(data) &&
-            (!use_layer_data || nrow(data) > 0L)) {
-          candidates[[length(candidates) + 1L]] <- list(data = data, mapping = mapping)
+        if (is.null(mapping$x) || is.null(mapping$y) || !is.data.frame(data) ||
+            (use_layer_data && nrow(data) == 0L)) next
+        if (is.null(first)) {
+          first <- list(data = data, mapping = mapping)
+          first_group <- if (grouped) comparison_group(mapping)
+        } else if (!identical(data, first$data) ||
+                   !identical(mapping$x, first$mapping$x) ||
+                   !identical(mapping$y, first$mapping$y) ||
+                   (grouped && !identical(comparison_group(mapping), first_group))) {
+          cli::cli_abort("Statistical layer sources are ambiguous; supply data and mapping explicitly.")
         }
       }
-      if (!length(candidates))
+      if (is.null(first))
         cli::cli_abort("Supply a data.frame and resolvable x/y mapping for statistical comparisons.")
-      first <- candidates[[1L]]
-      first_group <- if (grouped) comparison_group(first$mapping)
-      if (!all(vapply(candidates, function(candidate) {
-        identical(candidate$data, first$data) &&
-          identical(candidate$mapping$x, first$mapping$x) &&
-          identical(candidate$mapping$y, first$mapping$y) &&
-          (!grouped || identical(comparison_group(candidate$mapping), first_group))
-      }, logical(1))))
-        cli::cli_abort("Statistical layer sources are ambiguous; supply data and mapping explicitly.")
       source_data <- first$data
       source_mapping <- first$mapping
     }

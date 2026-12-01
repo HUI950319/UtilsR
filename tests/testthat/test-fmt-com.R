@@ -1167,3 +1167,17 @@ test_that("Comparison factors already aligned with the data need no recycling", 
   }), parent = environment(f))
   expect_identical(com_stat(f(p, method = "t_test")), com_stat(fmt_com(p, method = "t_test")))
 })
+
+test_that("Equivalent mapped layers share one comparison source", {
+  d <- data.frame(g = rep(c("A", "B"), each = 4L), v = seq_len(8L))
+  layer <- ggplot2::geom_boxplot(ggplot2::aes(g, v), data = d)
+  p <- ggplot2::ggplot() + layer + layer + layer
+  f <- fmt_com
+  environment(f) <- list2env(list(vapply = function(X, ...) {
+    if (identical(substitute(X), quote(candidates))) stop("collected every matching layer source")
+    base::vapply(X, ...)
+  }), parent = environment(f))
+  expect_identical(com_stat(f(p, method = "t_test")), com_stat(fmt_com(p, method = "t_test")))
+  other <- ggplot2::geom_point(ggplot2::aes(g, v), data = transform(d, v = v + 1L))
+  expect_error(f(p + other), "Statistical layer sources are ambiguous")
+})
