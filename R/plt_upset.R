@@ -614,6 +614,11 @@ plt_upset <- function(data,
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1))
   observed <- which(sizes > 0L)
   starts <- vapply(sets[observed], function(rows) rows[[1L]], integer(1L))
+  if (all(starts == starts[1L]) && all(last[observed] == last[observed[1L]]) &&
+      all(sizes[observed] == sizes[observed[1L]])) {
+    reference <- sets[[observed[1L]]]
+    if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
+  }
   by_start <- order(starts)
   if (all(last[observed[by_start[-nonempty]]] < starts[by_start[-1L]])) return(nonempty)
   ends <- last[observed]

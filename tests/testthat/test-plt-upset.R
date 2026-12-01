@@ -1559,3 +1559,16 @@ test_that("Full UpSet memberships need no repeated row identity comparison", {
   expect_equal(f(sets, n = n)[sets$B], rep(11L, 3L))
   expect_equal(f(sets, n = n)[2L], 9L)
 })
+
+test_that("Several equal sparse UpSet memberships need no row code vector", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+    stop("coded identical sparse UpSet rows")
+  }), parent = environment(f))
+  rows <- seq.int(1L, 30001L, by = 3L)
+  sets <- list(A = rows, B = rows, empty = integer(), C = rows)
+  expect_identical(f(sets), 1L)
+  differing <- sets
+  differing$B[2L] <- 3L
+  expect_identical(.upset_observed_intersections(differing), 3L)
+})
