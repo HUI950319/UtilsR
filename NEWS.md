@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `.cat_tb()` tests a uniform character column with one regex match instead of constructing its full lookup.
+
 * Console width trimming bypasses full deduplication for a large repeated label in the native encoding.
 
 * Dumbbell insets concatenate plain integer64 plotting coordinates without binding separate data frames.

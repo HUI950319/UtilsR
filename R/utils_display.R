@@ -591,7 +591,11 @@ console_width <- function() {
         keys <- NULL
         if (!is.object(values) && n > 1024L &&
             length(unique(values[seq.int(1L, n, length.out = 128L)])) < 64L) {
-          distinct <- unique(values)
+          first <- values[[1L]]
+          distinct <- if (!is.na(first) && Encoding(first) != "bytes" &&
+                          identical(first, values[[n]]) && isTRUE(all(values == first))) {
+            first
+          } else unique(values)
           if (length(distinct) < n / 2L) keys <- distinct
         }
         if (is.null(keys)) {

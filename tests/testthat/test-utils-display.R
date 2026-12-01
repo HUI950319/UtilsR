@@ -1636,3 +1636,18 @@ test_that("Constant double outcomes avoid cardinality hashing for formula labels
   d$DSS[1:2] <- c(0, 1)
   expect_match(show(d), "CRR model", fixed = TRUE)
 })
+
+test_that("Uniform table highlight columns need no complete label dictionary", {
+  d <- data.frame(label = rep.int("ready", 1800L))
+  f <- .cat_tb
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == nrow(d))
+      stop("deduplicated a uniform table highlight column")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (pattern in c("^ready$", "^missing$")) {
+    got <- f(d, highlight_pattern = pattern, theme = "none")
+    expect_identical(got[["_styles"]],
+      .cat_tb(d, highlight_pattern = pattern, theme = "none")[["_styles"]])
+  }
+})
