@@ -2211,3 +2211,15 @@ test_that("Extreme inspection deviations reuse scalar bounds", {
   expect_length(line, 1L)
   expect_false(grepl("Inf", line, fixed = TRUE))
 })
+
+test_that("Large constant inspection columns avoid a unique value vector", {
+  d <- data.frame(x = rep.int(3.25, 9000L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && length(x) > 8192L)
+      stop("hashed a constant inspected numeric column")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expected <- capture.output(suppressMessages(lv(d, x)))
+  expect_identical(capture.output(suppressMessages(f(d, x))), expected)
+})

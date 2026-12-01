@@ -430,7 +430,11 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       n_na <- .count_missing_values(col_data)
       if (!is.object(col_data) && is.null(dim(col_data)) &&
           typeof(col_data) %in% c("integer", "double") && length(col_data) >= 8192L) {
-        if (!n_na && isFALSE(is.unsorted(col_data, strictly = TRUE))) {
+        if (!n_na && isTRUE(col_data[[1L]] == col_data[[length(col_data)]] &&
+                            min(col_data) == max(col_data))) {
+          n_unique <- 1L
+          unique_values <- col_data[[1L]]
+        } else if (!n_na && isFALSE(is.unsorted(col_data, strictly = TRUE))) {
           n_unique <- length(col_data)
           unique_values <- unname(col_data[seq_len(8L)])
         } else {
