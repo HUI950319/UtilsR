@@ -1373,3 +1373,15 @@ test_that("Constant finite probabilities need no full dictionary", {
   signed <- rep(c(0, -0), 2048L)
   expect_identical(stat_pval(signed, mode = "plain"), sprintf("%.2f", signed))
 })
+
+test_that("Large scientific vectors collect mantissas and exponents with one full scan", {
+  values <- rep(c("1.2e-200", "0.1E+3", "-4e+10", "3.45", NA_character_), 500L)
+  f <- .pvalue_decimal_parts
+  expected <- f(values)
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "[eE]") && length(x) > 1024L) stop("scanned scientific input twice")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values), expected)
+  expect_identical(expected$exponent[1:5], c(-200, 3, 10, 0, 0))
+})

@@ -415,10 +415,15 @@ stat_pval <- function(x,
 .pvalue_decimal_parts <- function(text) {
   mantissa <- text
   exponent <- numeric(length(text))
-  scientific <- grep("[eE]", text)
+  n <- length(text)
+  positions <- if (n >= 1024L &&
+                    sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) > 32L) {
+    regexpr("[eE]", text, useBytes = TRUE)
+  }
+  scientific <- if (is.null(positions)) grep("[eE]", text) else which(positions > 0L)
   if (length(scientific)) {
     tokens <- text[scientific]
-    at <- regexpr("[eE]", tokens, useBytes = TRUE)
+    at <- if (is.null(positions)) regexpr("[eE]", tokens, useBytes = TRUE) else positions[scientific]
     mantissa[scientific] <- substring(tokens, 1L, at - 1L)
     exponent[scientific] <- as.numeric(substring(tokens, at + 1L))
   }

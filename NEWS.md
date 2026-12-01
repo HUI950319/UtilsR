@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scientific p-value tokens reuse one match pass for exponent positions when scientific notation is prevalent.
+
 * `PlotScatter3()` reuses ordered paired differences in either direction when computing the inset median.
 
 * `fct_cat()` reuses a single reference code for all observed rows when the binary selection covers every level.
