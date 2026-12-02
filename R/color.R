@@ -1341,11 +1341,11 @@ pal_show <- function(palette = NULL, n = NULL, pattern = NULL,
     }
     pals <- pals[valid]
   } else {
-    if (type != "all") {
-      pals <- pals[vapply(pals, function(x) identical(attr(x, "type"), type), logical(1))]
-    }
     if (!is.null(pattern)) {
       pals <- pals[.pal_match_pattern(pattern, names(pals))]
+    }
+    if (type != "all") {
+      pals <- pals[vapply(pals, function(x) identical(attr(x, "type"), type), logical(1))]
     }
   }
   if (length(pals) == 0) cli::cli_abort("No palettes matched the filters.")

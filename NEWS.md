@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pal_show()` inspects type attributes only for palettes whose names match the requested pattern.
+
 * Palette tables format accessible swatch markup together while preserving colour and alpha text.
 
 * `pal_get()` retrieves a registered palette directly from its exact registry position.

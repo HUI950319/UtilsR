@@ -3856,3 +3856,16 @@ test_that("Palette table swatches retain markup and alpha without per-colour cal
   expect_identical(run(f), expected)
   expect_match(expected$preview[[1L]], 'aria-label="#01020344"', fixed = TRUE)
 })
+
+test_that("Palette pattern and type filters preserve registry order", {
+  pattern <- "^(Vik|Cork|Purple-Brown|Green-Brown|teal_pink|purple_gold|green_orange|nejm_div|jama_div|npg_teal_div|Paired)$"
+  f <- pal_show
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(X), quote(pals)) && length(X) > 11L)
+      stop("inspected palette types before filtering names")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(pattern = pattern, type = "continuous", output = "gg")$data
+  expect_identical(run(f), run(pal_show))
+  expect_error(f(pattern = "[", type = "continuous"), "valid regular expression")
+})
