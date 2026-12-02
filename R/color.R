@@ -1399,19 +1399,17 @@ pal_show <- function(palette = NULL, n = NULL, pattern = NULL,
   swatch_px <- 20
   preview_px <- max(swatch_px * max(n_shown) + 10, 90)
   html_widths <- c(palette = 180, type = 80, n_colors = 70, preview = preview_px)
+  swatch <- paste0('<span role="img" title="%s" aria-label="%s" ',
+                  'style="display:inline-block;width:%dpx;',
+                  'background:%s;color:%s;box-shadow:inset 0 0 0 1px #CCCCCC;">&nbsp;</span>')
 
   tbl_data <- data.frame(
     palette = names(pals),
     type = vapply(pals, function(x) attr(x, "type") %||% "?", character(1)),
     n_colors = n_label,
     preview = vapply(pals, function(cols) {
-      spans <- vapply(.pal_hex(cols), function(c) {
-        sprintf(paste0('<span role="img" title="%s" aria-label="%s" ',
-                       'style="display:inline-block;width:%dpx;',
-                       'background:%s;color:%s;box-shadow:inset 0 0 0 1px #CCCCCC;">&nbsp;</span>'),
-                c, c, swatch_px, c, c)
-      }, character(1))
-      paste(spans, collapse = "")
+      hex <- .pal_hex(cols)
+      paste(sprintf(swatch, hex, hex, swatch_px, hex, hex), collapse = "")
     }, character(1)),
     stringsAsFactors = FALSE
   )

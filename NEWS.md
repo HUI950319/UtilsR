@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette tables format accessible swatch markup together while preserving colour and alpha text.
+
 * `pal_get()` retrieves a registered palette directly from its exact registry position.
 
 * Position scale inference defers once it encounters a computed aesthetic within a nested expression.

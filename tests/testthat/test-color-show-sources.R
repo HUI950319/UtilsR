@@ -3841,3 +3841,18 @@ test_that("Registered diverging palette names are retrieved through one exact lo
                    lapply(keys, pal_get, reverse = TRUE, alpha = .6))
   expect_identical(f("red"), pal_get("red"))
 })
+
+test_that("Palette table swatches retain markup and alpha without per-colour calls", {
+  p <- list(alpha = structure(c("#01020344", "red"), type = "discrete"),
+            native = pal_get("Vik"))
+  run <- function(f) f(p, output = "gt", max_colors = 5L)[["_data"]]
+  expected <- run(pal_show)
+  f <- pal_show
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (grepl('role="img"', fmt, fixed = TRUE) && length(list(...)[[1L]]) == 1L)
+      stop("formatted each palette swatch separately")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  expect_identical(run(f), expected)
+  expect_match(expected$preview[[1L]], 'aria-label="#01020344"', fixed = TRUE)
+})
