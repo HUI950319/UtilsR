@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Explicit `pal_show()` selections reuse their registry matches and retain caller order and unknown-name diagnostics.
+
 * `pal_show()` inspects type attributes only for palettes whose names match the requested pattern.
 
 * Palette tables format accessible swatch markup together while preserving colour and alpha text.

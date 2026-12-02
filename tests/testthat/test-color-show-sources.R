@@ -3869,3 +3869,15 @@ test_that("Palette pattern and type filters preserve registry order", {
   expect_identical(run(f), run(pal_show))
   expect_error(f(pattern = "[", type = "continuous"), "valid regular expression")
 })
+
+test_that("Explicit palette preview names keep their first occurrence and warning", {
+  names <- c("Cork", "nejm_div", "Cork", "Vik")
+  f <- pal_show
+  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+    if (identical(substitute(x), quote(palette)) && identical(x, names))
+      stop("looked up known preview names twice")
+    base::setdiff(x, y, ...)
+  }), parent = environment(f))
+  expect_identical(f(names, output = "gg")$data, pal_show(names, output = "gg")$data)
+  expect_warning(f(c(names, "mystery"), output = "gg"), "mystery")
+})

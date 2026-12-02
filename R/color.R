@@ -1333,10 +1333,11 @@ pal_show <- function(palette = NULL, n = NULL, pattern = NULL,
 
   # --- Filter palettes ---
   if (!is.null(palette)) {
-    valid <- unique(palette[palette %in% names(pals)])
+    positions <- match(palette, names(pals), nomatch = 0L)
+    valid <- unique(positions[positions > 0L])
     if (length(valid) == 0) cli::cli_abort("No matching palettes found.")
-    unknown <- setdiff(palette, names(pals))
-    if (length(unknown) > 0) {
+    if (any(positions == 0L)) {
+      unknown <- setdiff(palette, names(pals))
       cli::cli_warn("Skipping palette{?s} not in the registry: {.val {unknown}}.")
     }
     pals <- pals[valid]
