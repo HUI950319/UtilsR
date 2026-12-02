@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` cleans repeated pathway labels once while preserving every displayed rank.
+
 * Console clipping and control escaping reuse homogeneous UTF-8 labels while retaining their characters and widths.
 
 * Console p-value formatting recognizes repeated text in later rows without reparsing every cell.

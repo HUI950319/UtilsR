@@ -1182,3 +1182,17 @@ test_that("Mixed rank labels clean only the exceptional names", {
   labels[2:3] <- c("A B", "C D")
   expect_identical(as.character(d$Label), labels)
 })
+
+test_that("Repeated ranked pathway labels preserve all rows after shared cleaning", {
+  labels <- rep(c("REACTOME_GENE_A(3g)", "KEGG_GENE_B(+)"), 768L)
+  x <- stats::setNames(as.double(seq_along(labels)), labels)
+  run <- function(fn) fn(x, top_n = 0, max_show = length(x), return_type = "data")
+  f <- PlotRank
+  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (length(x) > 1024L && identical(substitute(x), quote(labels)))
+      stop("cleaned each repeated ranked pathway label")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expect_identical(run(f), run(PlotRank))
+  expect_identical(head(run(PlotRank)$Label, 2L), c("GENE B", "GENE A"))
+})

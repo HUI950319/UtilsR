@@ -219,11 +219,21 @@ PlotRank <- function(
     if (all(plain)) return(nm)
     todo <- if (any(plain)) which(!plain)
     labels <- if (is.null(todo)) nm else nm[todo]
+    from <- NULL
+    if (length(labels) >= 1024L &&
+        length(unique(labels[seq.int(1L, length(labels), length.out = 128L)])) < 64L) {
+      keys <- unique(labels)
+      if (length(keys) < length(labels) / 2L) {
+        from <- match(labels, keys)
+        labels <- keys
+      }
+    }
     labels <- sub("(\\(\\d+g\\))?(\\(-\\))?(\\(\\+\\))?$", "", labels)
     labels <- trimws(labels)
     labels <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
                   "", labels, perl = TRUE)
     labels <- gsub("_", " ", labels)
+    if (!is.null(from)) labels <- labels[from]
     if (is.null(todo)) return(labels)
     nm[todo] <- labels
     nm
