@@ -622,9 +622,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   # `UtilsR::pal_get(...)` from another package without `library(UtilsR)`.
   # `LazyData` promises are not auto-evaluated by `::`, so a bare
   # `palette_list` reference errors with "object not found" in that path.
-  pals <- getExportedValue("UtilsR", "palette_list")
+  pals <- if (length(palette) == 1L) getExportedValue("UtilsR", "palette_list")
 
-  position <- if (length(palette) == 1L) match(palette, names(pals), nomatch = 0L) else 0L
+  position <- if (is.null(pals)) 0L else match(palette, names(pals), nomatch = 0L)
   if (position > 0L) {
     cols <- pals[[position]]
   } else if (all(valid_colours <- is_colour(palette))) {

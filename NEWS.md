@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pal_get()` reads the named registry only for a single possible registered name.
+
 * UpSet data-frame membership tests a single ordinary numeric level directly, including columns with missing observations.
 
 * UpSet member lists reuse native factor codes when their dictionaries, including an explicit missing level, already agree.

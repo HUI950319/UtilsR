@@ -3895,3 +3895,16 @@ test_that("Repeated swatches preserve each displayed label and composited foregr
   expect_identical(run(), expected)
   expect_identical(head(expected$label, 4L), names(colors)[1:4])
 })
+
+test_that("Multi-colour literal requests do not require the palette catalog", {
+  f <- pal_get
+  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+    if (identical(ns, "UtilsR") && identical(name, "palette_list"))
+      stop("loaded the palette registry for literal colours")
+    base::getExportedValue(ns, name)
+  }), parent = environment(f))
+  input <- c("#00000044", "red", "greenyellow")
+  expect_identical(f(input, n = 7L, alpha = .7), pal_get(input, n = 7L, alpha = .7))
+  expect_identical(f(NULL, n = 3L), pal_get(NULL, n = 3L))
+  expect_error(f(c("red", "letter")), "neither a palette name")
+})
