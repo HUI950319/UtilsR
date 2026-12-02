@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet sizing counts overlaps by searching the smaller set when two row memberships have very different lengths.
+
 * Missing-data matrices expand one mask directly for columns with identical partially missing rows.
 
 * Sparse factor recodes reuse the observed level code while preserving coded and genuine missing rows.

@@ -612,8 +612,20 @@ plt_upset <- function(data,
     if (hi < lo) return(nonempty)
     contiguous <- length(left) == left[[length(left)]] - left[[1L]] + 1L &&
       length(right) == right[[length(right)]] - right[[1L]] + 1L
-    n_common <- if (contiguous) hi - lo + 1L else
-      if (identical(left, right)) length(left) else sum(left %in% right)
+    n_common <- if (contiguous) {
+      hi - lo + 1L
+    } else if (identical(left, right)) {
+      length(left)
+    } else if (max(length(left), length(right)) >= 1024L &&
+               min(length(left), length(right)) <= max(length(left), length(right)) / 64) {
+      small_first <- length(left) <= length(right)
+      small <- if (small_first) left else right
+      large <- if (small_first) right else left
+      at <- pmax.int(1L, findInterval(small, large))
+      sum(large[at] == small)
+    } else {
+      sum(left %in% right)
+    }
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1))

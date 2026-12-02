@@ -1586,3 +1586,16 @@ test_that("Full ordinary factor selectors reuse row missingness in UpSet data", 
   expect_identical(run(f, c("A", "B")), run(plt_upset, c("A", "B")))
   expect_identical(run(f, c("A", "B", NA)), run(plt_upset, c("A", "B", NA)))
 })
+
+test_that("Unequal sparse UpSet sets count overlaps in either input order", {
+  large <- seq.int(3L, 60001L, by = 4L)
+  small <- c(1L, 3L, 12L, 1011L, 60002L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(left))) stop("built a hash match for unbalanced set memberships")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  expect_identical(f(list(A = small, B = large)), 3L)
+  expect_identical(f(list(B = large, Empty = integer(), A = small)), 3L)
+  expect_identical(f(list(B = c(15L, 19L), A = large)), 2L)
+})
