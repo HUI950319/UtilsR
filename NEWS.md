@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` selects a single endpoint in integer64 precision and keeps the last tied row.
+
 * Dumbbell insets reuse typed endpoint vectors when both share the same native date or duration representation.
 
 * `PlotRank()` cleans repeated pathway labels once while preserving every displayed rank.

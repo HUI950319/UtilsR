@@ -1383,3 +1383,22 @@ test_that("Paired date inset data retains the native endpoint classes", {
     expect_identical(run(f, start, end), run(.build_dumbbell_inset, start, end))
   }
 })
+
+test_that("Single dumbbell selection preserves integer64 ties in both directions", {
+  skip_if_not_installed("bit64")
+  n <- 3072L
+  end <- rep(bit64::as.integer64(c("9007199254740992", "9007199254740993", "9007199254740994")), n / 3L)
+  d <- data.frame(start = end - 1L, end = end, category = as.character(seq_len(n)))
+  fn <- PlotDumbbell
+  environment(fn) <- list2env(list(order = function(x, ...) {
+    if (inherits(x, "integer64") && length(x) == n) stop("sorted all exact dumbbell endpoints")
+    base::order(x, ...)
+  }), parent = environment(fn))
+  for (desc in c(FALSE, TRUE)) {
+    expected <- suppressWarnings(PlotDumbbell(d, sort_descending = desc, top_n = 1L))$data
+    actual <- suppressWarnings(fn(d, sort_descending = desc, top_n = 1L))$data
+    expect_identical(actual, expected)
+    want <- if (desc) n - 2L else n
+    expect_identical(as.character(actual$category), d$category[want])
+  }
+})
