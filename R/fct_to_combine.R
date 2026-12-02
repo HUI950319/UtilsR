@@ -271,9 +271,15 @@ fct_to_combine.default <- function(..., sep = " & ") {
           "i" = "Choose a different {.arg sep} or relabel the inputs."
         ))
       }
-      codes <- if (length(observed) == nlevels(x)) tally$row_codes else
-        if (length(observed) == 1L && tally$counts[[1L]] == n) rep.int(1L, n) else
-          match(tally$row_codes, observed)
+      codes <- if (length(observed) == nlevels(x)) {
+        tally$row_codes
+      } else if (length(observed) == 1L) {
+        codes <- rep.int(1L, n)
+        if (tally$counts[[1L]] < n) codes[is.na(tally$row_codes)] <- NA_integer_
+        codes
+      } else {
+        match(tally$row_codes, observed)
+      }
       return(structure(codes, levels = lvls, class = "factor"))
     }
   }

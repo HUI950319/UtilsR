@@ -1013,3 +1013,14 @@ test_that("One compact integer combination avoids grouping its encoded rows agai
   expect_identical(fn(value), expected)
   expect_null(names(expected))
 })
+
+test_that("One observed combination encodes missing rows without matching a level", {
+  values <- rep(c("middle", NA_character_, "middle"), 512L)
+  x <- factor(values, levels = c("last", "middle", "first"))
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed))) stop("matched the only occupied combination level")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(values))
+})

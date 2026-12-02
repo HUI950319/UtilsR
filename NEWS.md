@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` reuses a single observed level when other rows are missing.
+
 * Palette previews reuse a byte lookup when all tiles share an opacity, including translucent colors.
 
 * Jaccard similarity skips global membership indexing when large numeric sets have disjoint ranges.
