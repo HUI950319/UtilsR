@@ -583,9 +583,7 @@ grob_to_gg <- function(grob, ...) {
   if (!length(compound)) return(TRUE)
   for (part in unclass(value)[compound]) {
     operands <- part[[2L]]
-    for (i in seq_along(operands)) {
-      if (!.grob_finite_unit(operands[i])) return(FALSE)
-    }
+    if (!.grob_finite_unit(operands)) return(FALSE)
   }
   TRUE
 }

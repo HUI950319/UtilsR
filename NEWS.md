@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Nested grid unit validation processes each operand vector together while rejecting nonfinite components.
+
 * `stat_pval()` reuses validated bound strings directly when every row is a bound.
 
 * UpSet sizing counts overlaps by searching the smaller set when two row memberships have very different lengths.

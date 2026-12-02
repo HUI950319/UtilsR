@@ -189,3 +189,15 @@ test_that("An unavailable patchwork backend leaves the graphics device unopened"
   expect_warning(value <- f(p), "needed to convert patchwork")
   expect_null(value)
 })
+
+test_that("Finite-unit validation checks each nested stored operand directly", {
+  u <- grid::unit.pmax(grid::unit(1, "cm"), grid::unit(2, "npc") + grid::unit(3, "mm"))
+  invalid <- grid::unit.pmin(grid::unit(1, "mm"), grid::unit(2, "cm") + grid::unit(Inf, "npc"))
+  f <- .grob_finite_unit
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(operands))) stop("sliced a stored compound unit operand")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  expect_true(f(u))
+  expect_false(f(invalid))
+})
