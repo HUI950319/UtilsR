@@ -1405,3 +1405,15 @@ test_that("Sparse recodes keep true missing rows beside one occupied level", {
   expect_identical(levels(run(fn)), "Unknown")
   expect_identical(as.integer(run(fn)), rep(c(1L, NA_integer_), 600L))
 })
+
+test_that("Long double-stored factor indices retain value and validate their range", {
+  x <- stats::setNames(as.double(rev(seq_len(1200L))), paste0("r", 1:1200))
+  f <- .check_integer_index
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (length(x) == 1200L) stop("built finite flags for valid double level indices")
+    base::is.finite(x)
+  }), parent = environment(f))
+  expect_identical(f(x, "ref_idx", 1200L), as.integer(x))
+  expect_error(.check_integer_index(c(x[-1L], 1.5), "ref_idx", 1200L), "finite integer")
+  expect_error(.check_integer_index(x, "ref_idx", 1199L), "between")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor helpers validate complete double-stored integer indices without a separate finite-value mask.
+
 * CI scale inference avoids row-sized overflow flags for complete finite intervals.
 
 * CI parsing leaves rows with mismatched brackets unparsed without attempting decimal conversion.

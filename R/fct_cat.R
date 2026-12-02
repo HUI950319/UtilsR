@@ -536,6 +536,12 @@ fct_cat <- function(x, ...,
       isTRUE(x >= 1L && x <= n_levels)) {
     return(x)
   }
+  if (is.double(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
+    limits <- c(min(x), max(x))
+    if (isTRUE(limits[1L] >= 1 && limits[2L] <= n_levels) && all(x == trunc(x))) {
+      return(as.integer(x))
+    }
+  }
   .register_integer64(x)
   if (!is.numeric(x) || is.complex(x) || !is.null(dim(x)) || anyNA(x) ||
       ((!is.integer(x) || is.object(x)) &&
