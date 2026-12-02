@@ -1060,3 +1060,19 @@ test_that("single-panel distributions rescale the entire bin vector directly", {
     expect_identical(layer$y, layer$ymax)
   }
 })
+
+test_that("One-bin histogram facets reuse the position of each bin", {
+  d <- data.frame(x = rep(seq(.2, .3, length.out = 10L), 8L),
+                  y = rep(1:5, 16L), g = rep(letters[1:8], each = 10L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
+  f <- fmt_his
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(seq_len(nrow(data))))) stop("split singleton histogram facet rows")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  run <- function(fn) ggplot2::ggplot_build(suppressMessages(fn(p, binwidth = 2)))$data[[2L]]
+  want <- run(fmt_his)
+  expect_identical(run(f), want)
+  expect_equal(nrow(want), 8L)
+})

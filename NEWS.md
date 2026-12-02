@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_his()` avoids splitting rows when every histogram panel represents exactly one bin.
+
 * Reference lines stop inspecting a facet expression once it requires the native layer path.
 
 * `fmt_ref()` reuses batch data across plot leaves for native POSIXct and difftime positions.

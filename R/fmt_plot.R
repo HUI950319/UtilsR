@@ -5716,7 +5716,8 @@ fmt_his <- function(plot,
             repeated_panel <- length(panel) > 32L && isTRUE(min(panel) == max(panel))
             panels <- if (repeated_panel) panel[1L] else unique(panel)
             single_panel <- length(panels) == 1L
-            panel_rows <- if (!single_panel) {
+            one_row_per_panel <- !single_panel && length(panels) == length(panel)
+            panel_rows <- if (!single_panel && !one_row_per_panel) {
               codes <- if (identical(panels, seq_along(panels))) panel else match(panel, panels)
               panel_codes <- structure(codes, levels = as.character(panels), class = "factor")
               split(seq_len(nrow(data)), panel_codes)
@@ -5729,7 +5730,9 @@ fmt_his <- function(plot,
             range_key <- if (flipped) "x.range" else "y.range"
             reversed <- grepl(axis, coord$reverse %||% "none", fixed = TRUE)
             for (i in seq_along(indices)) {
-              rows <- if (!single_panel) panel_rows[[i]]
+              rows <- if (!single_panel) {
+                if (one_row_per_panel) i else panel_rows[[i]]
+              }
               index <- indices[i]
               range <- self$his_y_ranges[[index]]
               if (is.null(range)) {
