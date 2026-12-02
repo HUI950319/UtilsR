@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sparse factor recodes reuse the observed level code while preserving coded and genuine missing rows.
+
 * Scatter groups match integer64 keys before formatting the level labels, including explicitly ordered levels.
 
 * Jaccard matrices reuse equality groups for singleton typed features while retaining integer64 and time-span precision.

@@ -313,8 +313,10 @@ fct_cat <- function(x, ...,
     new_levels <- unique(c(mapped, unname(target[!recoded])))
     new_levels <- new_levels[new_levels %in% target]
     target_id <- match(target, new_levels)
-    out <- if (length(observed) == 1L && tally$counts[[1L]] == length(x)) {
-      rep.int(target_id, length(x))
+    out <- if (length(observed) == 1L) {
+      codes <- rep.int(target_id, length(x))
+      if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_
+      codes
     } else target_id[match(tally$row_codes, observed)]
     attributes(out) <- .factor_attributes(x, new_levels,
       drop_scores = !identical(unname(lvls[pos]), mapped))

@@ -1389,3 +1389,19 @@ test_that("Compact whole-valued doubles preserve exact factor levels and names",
   expect_identical(levels(f(v)), c("-6", "2", "18"))
   expect_identical(names(f(v)), names(v))
 })
+
+test_that("Sparse recodes keep true missing rows beside one occupied level", {
+  lvls <- c(sprintf("g%04d", 1:2200), NA_character_)
+  x <- structure(rep(c(length(lvls), NA_integer_), 600L), levels = lvls,
+                 class = c("ordered", "factor"))
+  names(x) <- paste0("row", seq_along(x))
+  fn <- .recode_factor
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed))) stop("matched sparse rows to their one level")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  run <- function(f) f(x, list(Unknown = length(lvls)))
+  expect_identical(run(fn), run(.recode_factor))
+  expect_identical(levels(run(fn)), "Unknown")
+  expect_identical(as.integer(run(fn)), rep(c(1L, NA_integer_), 600L))
+})
