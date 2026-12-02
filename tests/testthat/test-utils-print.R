@@ -2857,3 +2857,14 @@ test_that("Repeated near-cutoff probabilities are refined once per distinct valu
   expect_identical(f(p), ._p_cells(p))
   expect_identical(f(p[1:5]), ._p_cells(p[1:5]))
 })
+
+test_that("Repeated p-value text can follow unique leading rows", {
+  x <- c(sprintf("0.%06d", 1:128), rep(c("<.0009", ">.05", NA_character_), 768L))
+  want <- ._p_cells(x)
+  f <- .pvalue_decimal_parts
+  local_mocked_bindings(.pvalue_decimal_parts = function(x, ...) {
+    if (length(x) > 1024L) stop("parsed all repeated p-value rows")
+    f(x, ...)
+  }, .package = "UtilsR")
+  expect_identical(._p_cells(x), want)
+})

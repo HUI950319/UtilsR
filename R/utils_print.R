@@ -542,7 +542,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     valid <- !is.na(num)
   } else {
     txt <- .trim_pvalue_space(as.character(v))
-    if (length(txt) > 1024L && anyDuplicated(txt[seq_len(128L)])) {
+    if (length(txt) > 1024L && (anyDuplicated(txt[seq_len(128L)]) ||
+        anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)]))) {
       keys <- unique(txt)
       if (length(keys) < length(txt) / 2L) {
         cells <- ._p_cells(keys)
