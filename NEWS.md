@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard similarity skips global membership indexing when large numeric sets have disjoint ranges.
+
 * `fmt_bg()` reuses colors directly when their labels match the trained scale order.
 
 * Rank plot inputs with a single occupied factor panel reuse the original score vector while retaining unused panel levels.

@@ -335,6 +335,13 @@ PlotHeatmapJaccard <- function(
       occupied <- integer()
     }
   }
+  if (!typed_features && !is.object(feature_values) && is.numeric(feature_values) &&
+      length(occupied) > 16L && all(set_sizes[occupied] >= 1024L)) {
+    limits <- vapply(top_sets[occupied], range, numeric(2L))
+    by_start <- order(limits[1L, ])
+    last <- length(by_start)
+    if (all(limits[2L, by_start[-last]] < limits[1L, by_start[-1L]])) occupied <- integer()
+  }
   first_at <- NULL
   sparse_pairs <- length(occupied) > 16L && !typed_features && is.atomic(feature_values)
   if (sparse_pairs) {

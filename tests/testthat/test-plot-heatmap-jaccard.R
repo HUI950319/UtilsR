@@ -1461,3 +1461,18 @@ test_that("Bounded sparse overlap keys retain exact pair counts in integer stora
   expect_equal(expected["g01", "g02"], 1/3)
   expect_identical(expected["g01", "g03"], 0)
 })
+
+test_that("Disjoint numeric feature ranges do not require a global membership vector", {
+  groups <- sprintf("g%02d", seq_len(24L))
+  ids <- c(seq(2L, 24L, 2L), seq(1L, 23L, 2L))
+  members <- unlist(lapply(ids, function(i) i * 2000L + rev(seq_len(1200L))))
+  d <- data.frame(cell_type = rep(groups, each = 1200L), gene = members)
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(top_sets))) stop("collected disjoint Jaccard memberships")
+    base::unlist(x, ...)
+  }), parent = environment(fn))
+  want <- diag(1, 24L)
+  dimnames(want) <- list(groups, groups)
+  expect_identical(fn(d, return_type = "data"), want)
+})
