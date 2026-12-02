@@ -595,3 +595,18 @@ test_that("Compact integer quantiles preserve the observed sample size with miss
   expect_identical(fct_num(x, nbins = 11L), expected)
   expect_identical(is.na(fct_num(x, nbins = 11L)), unname(is.na(x)))
 })
+
+test_that("Wide integer cut dictionaries keep their exact interval labels", {
+  breaks <- seq.int(-480L, 720L)
+  x <- c(-1000, -3.5, 0, 2, 728, NA)
+  want <- fct_num(x, breaks = breaks)
+  f <- .make_break_labels
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(break_text)) && length(x) >= 1024L)
+      stop("deduplicated exact integer interval text")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.make_break_labels = f, .package = "UtilsR")
+  expect_identical(fct_num(x, breaks = breaks), want)
+  expect_identical(levels(want)[c(1L, 1202L)], c("below_-480", "above_720"))
+})

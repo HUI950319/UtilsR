@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` skips decimal collision checks when distinct integer cut points already guarantee distinct text.
+
 * `fct_cat()` validates large lists of ordinary scalar group indices together, retaining individual errors for invalid entries.
 
 * Factor helpers validate complete double-stored integer indices without a separate finite-value mask.
