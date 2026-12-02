@@ -410,6 +410,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       # sorted as the count listing sorts them (C locale), not as they occur
       if (complete && !is.object(x) && is.numeric(x) && is.null(dim(x)) &&
           !is.unsorted(x, strictly = TRUE)) return(unname(x))
+      uniform_text <- complete && is.character(x) && !is.object(x) && is.null(dim(x)) &&
+        length(x) >= 1024L && !identical(Encoding(x[[1L]]), "bytes") &&
+        identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))
+      if (uniform_text) return(x[[1L]])
       values <- if (complete) unique(x) else if (is.character(x) && !is.object(x) && is.null(dim(x))) {
         distinct <- unique(x)
         if (anyNA(distinct)) distinct[!is.na(distinct)] else distinct

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Variable inspection reuses a repeated character key for summaries and frequency listings.
+
 * Console glimpses select only the displayed counts for wide character dictionaries and preserve the top label.
 
 * `fct_num()` reads quantiles from integer bins using the number of nonmissing observations.

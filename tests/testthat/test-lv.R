@@ -2263,3 +2263,15 @@ test_that("Empty text preview rows preserve real blank labels", {
   d$letter[d$letter == "b"] <- "(blank)"
   expect_identical(show(f, d), show(lv.data.frame, d))
 })
+
+test_that("Uniform inspection text uses its first level throughout", {
+  d <- data.frame(x = rep.int(enc2utf8("\u5355\u4e00\u7c7b"), 4000L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) == nrow(d) && identical(substitute(x), quote(x)) && is.character(x))
+      stop("deduplicated all copies of one inspection label")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
