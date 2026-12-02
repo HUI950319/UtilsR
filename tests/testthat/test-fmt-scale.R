@@ -698,3 +698,27 @@ test_that("Elapsed-time axes use native scale dispatch", {
     expect_identical(axis$name, "elapsed axis")
   }
 })
+
+test_that("Position formatting follows the native scale after a layer is filtered to panels", {
+  if ("layout" %in% names(formals(ggplot2::layer))) {
+    a <- data.frame(x = 1L, y = 1L, g = "A")
+    b <- data.frame(x = "Bcat", y = 2L, g = "B")
+    p <- ggplot2::ggplot() +
+      ggplot2::geom_point(ggplot2::aes(x, y), data = a, layout = 2L) +
+      ggplot2::geom_point(ggplot2::aes(x, y), data = b) +
+      ggplot2::facet_wrap(ggplot2::vars(g))
+    native <- ggplot2::ggplot_build(p)
+    for (q in list(fmt_scale(p, x = list(name = "Panel key")),
+                   fmt_expand(p, mult = .1, axis = "x"))) {
+      built <- ggplot2::ggplot_build(q)
+      expect_identical(nrow(built$data[[1L]]), 0L)
+      expect_identical(built$layout$panel_scales_x[[1L]]$get_limits(),
+                       native$layout$panel_scales_x[[1L]]$get_limits())
+    }
+  } else {
+    p <- ggplot2::ggplot(data.frame(x = c("A", "B"), y = 1:2), ggplot2::aes(x, y)) +
+      ggplot2::geom_point()
+    expect_identical(ggplot2::ggplot_build(fmt_expand(p, mult = .1, axis = "x"))$layout$
+      panel_scales_x[[1L]]$get_limits(), c("A", "B"))
+  }
+})

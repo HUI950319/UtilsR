@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_scale()` and `fmt_expand()` discover the position scale after ggplot2 applies a layer's panel selection.
+
 * Console tables reuse sorted, distinct highlight indices already within the displayed rows.
 
 * `fct_num()` skips decimal collision checks when distinct integer cut points already guarantee distinct text.
