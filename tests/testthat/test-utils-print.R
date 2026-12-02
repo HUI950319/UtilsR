@@ -2887,3 +2887,18 @@ test_that("Repeated UTF-8 console labels retain clipping and escapes", {
   with_controls <- paste0(x, "\t")
   expect_identical(._pr_escape(with_controls), paste0(x, "\\t"))
 })
+
+test_that("Named atomic key-value rows retain decimal precision and missing display", {
+  original <- ._as_text
+  fn <- ._kv_lines
+  inputs <- lapply(list(c(NA, Inf, 1.123456789, -0), c("value", NA, "range", "一"),
+      c(TRUE, FALSE, NA), c(NA_complex_, 2 + 3i, -2i)), function(v) {
+    stats::setNames(rep(v, length.out = 72L), paste0("k", 1:72))
+  })
+  expected <- lapply(inputs, ._kv_lines, width = 38L)
+  environment(fn) <- list2env(list(._as_text = function(x) {
+    if (length(x) == 1L) stop("converted a scalar key-value row independently")
+    original(x)
+  }), parent = environment(fn))
+  expect_identical(lapply(inputs, fn, width = 38L), expected)
+})

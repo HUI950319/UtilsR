@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Key-value printing converts long ordinary vectors together while preserving display precision and missing values.
+
 * Rank inputs reuse the keys from native Date grouping while preserving the first-seen order.
 
 * Butterfly and shared category display preserve uniform ordinary numeric labels directly.

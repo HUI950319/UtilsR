@@ -226,7 +226,9 @@
     cli::cli_abort("Every element of {.arg {arg}} must be named.")
   }
   plain_atomic <- is.atomic(x) && !is.object(x)
-  x <- if (is.atomic(x) && is.object(x)) {
+  bulk <- plain_atomic && is.null(dim(x)) && length(x) >= 32L &&
+    typeof(x) %in% c("character", "double", "integer", "logical", "complex")
+  x <- if (bulk) x else if (is.atomic(x) && is.object(x)) {
     lapply(seq_along(x), function(i) x[i])
   } else as.list(x)
   if (!length(x)) return(character())
@@ -239,7 +241,11 @@
     }
   }
   keys <- ._pr_escape(keys)
-  vals <- vapply(x, function(v) {
+  vals <- if (bulk) {
+    text <- ._as_text(x)
+    if (anyNA(text)) text[is.na(text)] <- "NA"
+    text
+  } else vapply(x, function(v) {
     if (!plain_atomic) v <- ._pr_restore(v)
     if (!is.atomic(v)) return(._obj_desc(v))
     size <- length(v)
