@@ -1684,3 +1684,16 @@ test_that("Repeated butterfly fills keep encounter order with missing values", {
   run <- function(fn) suppressMessages(fn(d, "category", "score", "group", fill.by = "fill", type = "box"))
   expect_identical(run(f)[[1L]]$data, run(PlotButterfly2)[[1L]]$data)
 })
+
+test_that("Uniform numeric category labels preserve the original values and names", {
+  x <- stats::setNames(rep.int(3.14159, 4096L), paste0("row", seq_len(4096L)))
+  fn <- .butterfly_category_labels
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(raw)) && length(x) == 4096L && !anyNA(x))
+      stop("collected distinct labels for a uniform category")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), x)
+  x[6L] <- NA_real_
+  expect_identical(fn(x), .butterfly_category_labels(x))
+})

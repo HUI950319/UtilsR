@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Butterfly and shared category display preserve uniform ordinary numeric labels directly.
+
 * Point sampling omits constant strata from row grouping and preserves the full lexical key order and seed behavior.
 
 * Stacked continuous plots assemble complete-size slices directly when every ordinary feature contributes observations.

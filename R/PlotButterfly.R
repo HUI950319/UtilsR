@@ -681,8 +681,11 @@ PlotButterfly <- function(
       (is.object(value) && !identical(class(value), "AsIs") &&
        !inherits(value, "haven_labelled"))) return(value)
   raw <- unclass(value)
-  values <- if (!is.object(value) && !is.complex(raw) && is.null(dim(raw)) &&
-    isFALSE(is.unsorted(raw, strictly = TRUE))) raw else unique(raw)
+  plain_real <- !is.object(value) && !is.complex(raw) && is.null(dim(raw))
+  n <- length(raw)
+  if (plain_real && n >= 1024L &&
+      isTRUE(raw[[1L]] == raw[[n]] && min(raw) == max(raw))) return(value)
+  values <- if (plain_real && isFALSE(is.unsorted(raw, strictly = TRUE))) raw else unique(raw)
   labels <- as.character(values)
   if (!anyDuplicated(labels)) return(value)
   labels <- if (is.complex(values)) {
