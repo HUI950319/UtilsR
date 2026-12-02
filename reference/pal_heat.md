@@ -71,6 +71,13 @@ or
 [`grDevices::colorRampPalette()`](https://rdrr.io/r/grDevices/colorRamp.html)
 rather than mapping the five colours to five levels.
 
+The registry
+[`palette_list`](https://hui950319.github.io/UtilsR/reference/palette_list.md)
+also holds 11-colour versions of `teal_pink`, `purple_gold` and
+`green_orange` under the same names, so `pal_get("teal_pink")` returns
+`pal_get(pal_heat$teal_pink, n = 11)`. Pass the other gradients as
+`pal_heat$<name>`.
+
 ## See also
 
 Other colour palettes:

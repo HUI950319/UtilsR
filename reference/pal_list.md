@@ -1,6 +1,6 @@
 # List Registered Palettes
 
-Browse palettes from the built-in collection (260 palettes from
+Browse palettes from the built-in collection (270 palettes from
 RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 colorspace, and UtilsR built-in). Use `pattern` to filter. Prints
 palette headings and optional swatches in the console. For a gt table or
@@ -46,7 +46,9 @@ are listed. Separate collections such as
 [`pal_heat`](https://hui950319.github.io/UtilsR/reference/pal_heat.md)
 and unregistered entries of
 [`pal_other`](https://hui950319.github.io/UtilsR/reference/pal_other.md)
-are accessed directly rather than by registry name.
+are accessed directly rather than by registry name. The registry holds
+11-colour versions of three `pal_heat` gradients under their own names:
+`teal_pink`, `purple_gold` and `green_orange`.
 
 Palette names are kept in full on narrow consoles. Colour counts and
 types move to a separate line when they do not fit in a heading.

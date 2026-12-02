@@ -117,6 +117,11 @@ others come from the Material Design, Tailwind and Flat UI colour systems.</p>
 pass one to <code><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">ggplot2::scale_fill_gradientn()</a></code> or
 <code><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">grDevices::colorRampPalette()</a></code> rather than mapping the five colours
 to five levels.</p>
+<p>The registry <code><a href="palette_list.html">palette_list</a></code> also holds 11-colour versions of
+<code>teal_pink</code>, <code>purple_gold</code> and <code>green_orange</code> under the
+same names, so <code>pal_get("teal_pink")</code> returns
+<code>pal_get(pal_heat$teal_pink, n = 11)</code>. Pass the other gradients as
+<code>pal_heat$&lt;name&gt;</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
