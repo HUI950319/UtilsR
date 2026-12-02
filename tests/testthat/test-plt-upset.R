@@ -1614,3 +1614,18 @@ test_that("Factor set lists preserve coded missing membership without remapping 
   }), parent = environment(f))
   expect_identical(f(input, output = "data"), plt_upset(input, output = "data"))
 })
+
+test_that("Numeric scalar UpSet membership keeps mixed storage and missing rows", {
+  d <- data.frame(A = c(1L, 0L, NA_integer_, 1L, 1L),
+                  B = c(0, 1, 1, NaN, Inf))
+  f <- plt_upset
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(table), quote(query)))
+      stop("matched each row to a scalar numeric set level")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  for (levels in list(1, c(1, NA_real_))) {
+    expect_identical(f(d, vars = c("A", "B"), levels = levels, output = "data"),
+                     plt_upset(d, vars = c("A", "B"), levels = levels, output = "data"))
+  }
+})

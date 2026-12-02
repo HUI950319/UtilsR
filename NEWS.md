@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet data-frame membership tests a single ordinary numeric level directly, including columns with missing observations.
+
 * UpSet member lists reuse native factor codes when their dictionaries, including an explicit missing level, already agree.
 
 * Large literal colour previews reuse RGB and contrast values for repeated swatches while preserving names and alpha.

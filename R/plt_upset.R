@@ -273,6 +273,11 @@ plt_upset <- function(data,
       query_codes <- match(base::levels(query), base::levels(values), nomatch = 0L)
       return(as.integer(values) %in% query_codes[as.integer(query)])
     }
+    if (length(query) == 1L && plain_numeric(query) && !is.na(query) && plain_numeric(values)) {
+      selected <- unname(values == query)
+      if (anyNA(selected)) selected[is.na(selected)] <- FALSE
+      return(selected)
+    }
     values %in% query
   }
 
