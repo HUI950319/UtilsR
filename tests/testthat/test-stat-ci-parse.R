@@ -1968,3 +1968,15 @@ test_that("Separated log interval coordinates need no elementwise closeness mask
   run <- function(fn) fn(est, lo, hi, unit, exp = TRUE, valid = rep.int(TRUE, n))
   expect_identical(run(f), run(.ci_scale))
 })
+
+test_that("Intervals with only mismatched brackets skip decimal conversion", {
+  f <- .ci_extract
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(FUN), quote(.parse_decimal_tokens)))
+      stop("converted decimals after every interval bracket was rejected")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  input <- c("2 (1, 3]", "5 [2, 8)", NA_character_)
+  expect_identical(f(input), .ci_extract(input))
+  expect_identical(f(input, FALSE, FALSE, FALSE), .ci_extract(input, FALSE, FALSE, FALSE))
+})

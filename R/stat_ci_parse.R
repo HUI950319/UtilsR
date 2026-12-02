@@ -530,7 +530,7 @@ stat_ci_parse <- function(x,
                space, "+to", space, "+)", num, space, "*([])])")
   matched <- regexpr(re, xs, perl = TRUE)
   hit <- which(matched > 0L)
-  if (!length(hit)) {
+  empty_match <- function() {
     empty <- rep.int(NA_real_, n)
     text <- if (need_style) rep.int(NA_character_, n)
     d <- if (need_digits) rep.int(2L, n)
@@ -538,6 +538,7 @@ stat_ci_parse <- function(x,
       open = text, sep = text, close = text, valid = logical(n),
       unit = if (need_unit) matrix(NA_real_, n, 3L), trailing = logical(n)))
   }
+  if (!length(hit)) return(empty_match())
   starts <- attr(matched, "capture.start")
   lengths <- attr(matched, "capture.length")
   complete_hit <- length(hit) == n
@@ -549,6 +550,7 @@ stat_ci_parse <- function(x,
     substring(text, first, first + width - 1L)
   })
   paired <- (g[[2L]] == "(") == (g[[6L]] == ")")
+  if (!any(paired)) return(empty_match())
   if (!all(paired)) {
     hit <- hit[paired]
     g <- lapply(g, "[", paired)

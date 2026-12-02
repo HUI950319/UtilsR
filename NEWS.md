@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* CI parsing leaves rows with mismatched brackets unparsed without attempting decimal conversion.
+
 * Probability text with repeated padding trims each source spelling once.
 
 * Decimal parsing checks source tokens only where a numeric conversion produced NaN.
