@@ -305,11 +305,17 @@ PlotHeatmapJaccard <- function(
                  dimnames = list(ct_labels, ct_labels))
   occupied <- which(set_sizes > 0L)
   jmat[occupied + (occupied - 1) * n_ct] <- 1
-  if (!typed_features && is.atomic(feature_values) && length(occupied) >= 8L &&
+  if ((typed_features || is.atomic(feature_values)) && length(occupied) >= 8L &&
       all(set_sizes[occupied] == 1L)) {
-    members <- unlist(top_sets[occupied], use.names = FALSE)
-    if (anyDuplicated(members)) {
-      for (block in split(occupied, match(members, members))) {
+    member_ids <- if (typed_features) {
+      members <- do.call(vctrs::vec_c, unname(top_sets[occupied]))
+      vctrs::vec_group_id(members)
+    } else {
+      members <- unlist(top_sets[occupied], use.names = FALSE)
+      if (anyDuplicated(members)) match(members, members)
+    }
+    if (length(member_ids)) {
+      for (block in split(occupied, member_ids)) {
         if (length(block) > 1L) jmat[block, block] <- 1
       }
     }

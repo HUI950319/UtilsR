@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard matrices reuse equality groups for singleton typed features while retaining integer64 and time-span precision.
+
 * `fct_to_combine()` reuses a single observed level when other rows are missing.
 
 * Palette previews reuse a byte lookup when all tiles share an opacity, including translucent colors.

@@ -1476,3 +1476,19 @@ test_that("Disjoint numeric feature ranges do not require a global membership ve
   dimnames(want) <- list(groups, groups)
   expect_identical(fn(d, return_type = "data"), want)
 })
+
+test_that("Exact integer64 singleton Jaccard keys use equality blocks", {
+  skip_if_not_installed("bit64")
+  group <- sprintf("g%02d", 1:40)
+  ids <- rep(c(1L, 2L, 1L, 3L), 10L)
+  feature <- bit64::as.integer64("9007199254740992") + ids
+  d <- data.frame(cell_type = group, gene = feature)
+  find_member <- vctrs::vec_in
+  local_mocked_bindings(vec_in = function(needles, haystack, ...) {
+    if (identical(substitute(needles), quote(gi))) stop("compared the typed singleton Jaccard pairs")
+    find_member(needles, haystack, ...)
+  }, .package = "vctrs")
+  want <- outer(ids, ids, "==") * 1
+  dimnames(want) <- list(group, group)
+  expect_identical(PlotHeatmapJaccard(d, return_type = "data"), want)
+})
