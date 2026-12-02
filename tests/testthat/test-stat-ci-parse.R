@@ -1980,3 +1980,21 @@ test_that("Intervals with only mismatched brackets skip decimal conversion", {
   expect_identical(f(input), .ci_extract(input))
   expect_identical(f(input, FALSE, FALSE, FALSE), .ci_extract(input, FALSE, FALSE, FALSE))
 })
+
+test_that("Complete finite interval widths avoid row-level overflow flags", {
+  estimate <- seq(1, 6, length.out = 2304L)
+  lower <- estimate - .5
+  upper <- estimate + .5
+  unit <- matrix(.01, nrow = length(estimate), ncol = 3)
+  valid <- rep.int(TRUE, length(estimate))
+  f <- .ci_scale
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(span)) && length(x) == length(estimate))
+      stop("built a row-wide CI overflow flag")
+    base::is.finite(x)
+  }), parent = environment(f))
+  for (exponent in list(FALSE, "auto")) {
+    expect_identical(f(estimate, lower, upper, unit, exponent, valid),
+                     .ci_scale(estimate, lower, upper, unit, exponent, valid))
+  }
+})

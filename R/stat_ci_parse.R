@@ -671,7 +671,11 @@ stat_ci_parse <- function(x,
     span <- hi - lo
     a_lin <- abs((hi - est) - (est - lo)) / span
     r_lin <- (ul / 2 + uh / 2 + ue) / span
-    wide <- which(ok & (!is.finite(span) | !is.finite(a_lin) | !is.finite(r_lin)))
+    finite_widths <- length(span) >= 1024L &&
+      all(vapply(list(span, a_lin, r_lin), function(x) {
+        is.finite(min(x)) && is.finite(max(x))
+      }, logical(1L)))
+    wide <- if (!finite_widths) which(ok & (!is.finite(span) | !is.finite(a_lin) | !is.finite(r_lin)))
     if (length(wide)) {
       wide <- wide[is.finite(est[wide]) & is.finite(lo[wide]) & is.finite(hi[wide])]
     }
