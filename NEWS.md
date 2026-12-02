@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Unstratified rank correlations group pivot rows with the original item vector.
+
 * `PlotDumbbell()` selects a single endpoint in integer64 precision and keeps the last tied row.
 
 * Dumbbell insets reuse typed endpoint vectors when both share the same native date or duration representation.

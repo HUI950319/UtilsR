@@ -1780,3 +1780,18 @@ test_that("Centered minima already define the normalized correlation range", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("An unstratified rank correlation pivots a single identifier vector", {
+  item <- factor(rep(c("c", "a", "b", "d"), 2L), levels = c("b", "d", "a", "c"))
+  d <- data.frame(item, method = rep(c("x", "y"), each = 4L), score = 1:8)
+  run <- function() PlotRankCor(d, "item", "score", method.by = "method",
+                                show.label = FALSE, use_rank = FALSE)$data
+  want <- run()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(pivot_data[id_cols]))) stop("pivot hashed a one-column frame")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(as.character(want$item), letters[1:4])
+})
