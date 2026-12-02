@@ -800,3 +800,19 @@ test_that("An explicitly removed inherited axis never supplies stripe colors", {
   expect_identical(show(actual), show(expected))
   expect_identical(show(expected)[1:2], c("#FF0000", "#0000FF"))
 })
+
+test_that("Background stripes can use an aligned color palette directly", {
+  fn <- fmt_bg
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(values)) && identical(x, table))
+      stop("matched the same ordered background color labels")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  environment(fn)$fmt_bg <- fn
+  d <- data.frame(x = factor(rep(c("C", "A", "B"), 10L), levels = c("C", "A", "B")),
+                  y = seq_len(30L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  colors <- c(C = "#112233AA", A = "red", B = "blue")
+  show <- function(f) bg_fills(f(p, palcolor = colors))
+  expect_identical(show(fn), show(fmt_bg))
+})

@@ -5385,7 +5385,8 @@ fmt_bg <- function(plot,
             positions <- positions[index]
             values <- values[index]
           }
-          fills <- unname(colors[match(values, names(colors))])
+          fills <- if (identical(values, names(colors))) unname(colors) else
+            unname(colors[match(values, names(colors))])
           if (anyNA(values)) fills[is.na(values)] <- "grey80"
           before <- positions[-length(positions)]
           after <- positions[-1L]
