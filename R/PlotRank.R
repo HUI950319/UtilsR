@@ -507,8 +507,16 @@ PlotRank <- function(
         if (length(grps) == 1L && !anyNA(grouping)) {
           list(seq_along(grouping))
         } else {
-          codes <- vctrs::vec_group_loc(as.integer(grouping))
-          codes$loc[match(seq_along(grps), codes$key)]
+          raw_codes <- as.integer(grouping)
+          first <- if (length(raw_codes) >= 1024L) raw_codes[[1L]]
+          if (length(first) && isTRUE(min(raw_codes) == first && max(raw_codes) == first)) {
+            rows <- vector("list", length(grps))
+            rows[[first]] <- seq_along(grouping)
+            rows
+          } else {
+            codes <- vctrs::vec_group_loc(raw_codes)
+            codes$loc[match(seq_along(grps), codes$key)]
+          }
         }
       } else if (typed_default || !is.object(grouping) || is.factor(grouping)) {
         locations <- vctrs::vec_group_loc(grouping)

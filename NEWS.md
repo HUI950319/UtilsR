@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank plot inputs with a single occupied factor panel reuse the original score vector while retaining unused panel levels.
+
 * Unstratified rank correlations group pivot rows with the original item vector.
 
 * `PlotDumbbell()` selects a single endpoint in integer64 precision and keeps the last tied row.

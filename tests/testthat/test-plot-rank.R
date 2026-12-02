@@ -1196,3 +1196,19 @@ test_that("Repeated ranked pathway labels preserve all rows after shared cleanin
   expect_identical(run(f), run(PlotRank))
   expect_identical(head(run(PlotRank)$Label, 2L), c("GENE B", "GENE A"))
 })
+
+test_that("A single occupied rank panel keeps unused factor levels", {
+  n <- 1200L
+  d <- data.frame(group = factor(rep("shown", n), c("unused", "shown", "empty")),
+                  label = paste0("gene", seq_len(n)), score = seq_len(n))
+  run <- function() .pr_parse(d, "group", "label", "score", NULL)
+  want <- run()
+  locations <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (length(x) == n) stop("grouped all rows of one occupied rank panel")
+    locations(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(names(want), levels(d$group))
+  expect_length(want$shown, n)
+})
