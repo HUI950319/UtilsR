@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell insets reuse typed endpoint vectors when both share the same native date or duration representation.
+
 * `PlotRank()` cleans repeated pathway labels once while preserving every displayed rank.
 
 * Console clipping and control escaping reuse homogeneous UTF-8 labels while retaining their characters and widths.

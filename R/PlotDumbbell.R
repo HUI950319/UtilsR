@@ -761,7 +761,12 @@ PlotDumbbell <- function(
   ids <- seq_len(nrow(data))
   plain_integer64 <- integer64_pair && identical(attributes(x_values), list(class = "integer64")) &&
     identical(attributes(xend_values), list(class = "integer64"))
-  if (plain_integer64 || (is.numeric(x_values) && is.numeric(xend_values) &&
+  time_class <- class(x_values)
+  native_time_pair <- (identical(time_class, "Date") || identical(time_class, "difftime") ||
+    identical(time_class, c("POSIXct", "POSIXt"))) &&
+    all(names(attributes(x_values)) %in% c("class", "tzone", "units")) &&
+    identical(attributes(x_values), attributes(xend_values))
+  if (plain_integer64 || native_time_pair || (is.numeric(x_values) && is.numeric(xend_values) &&
       is.null(attributes(x_values)) && is.null(attributes(xend_values)))) {
     groups <- structure(rep(1:2, each = length(ids)), levels = group_keys, class = "factor")
     values <- if (plain_integer64) {

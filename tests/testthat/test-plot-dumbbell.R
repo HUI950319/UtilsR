@@ -1368,3 +1368,18 @@ test_that("Paired integer64 insets reuse the main plot differences", {
                               inset_plot = "auto", inset_test = "t.test"))
   expect_identical(calls, 1L)
 })
+
+test_that("Paired date inset data retains the native endpoint classes", {
+  date <- as.Date("2024-01-01") + 1:8
+  stamp <- as.POSIXct(date, tz = "UTC")
+  intervals <- as.difftime(1:8, units = "days")
+  f <- .build_dumbbell_inset
+  environment(f) <- list2env(list(rbind = function(...) stop("bound separate native date endpoint frames")),
+                             parent = environment(f))
+  run <- function(fn, start, end) fn(data.frame(start, end), "start", "end", "a", "b",
+    "red", "blue", "boxplot", "none", FALSE, FALSE, ggplot2::theme_minimal())$data
+  for (start in list(date, stamp, intervals)) {
+    end <- rev(start)
+    expect_identical(run(f, start, end), run(.build_dumbbell_inset, start, end))
+  }
+})
