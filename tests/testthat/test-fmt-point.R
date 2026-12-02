@@ -1684,3 +1684,18 @@ test_that("A single large filled double shape draws without a row membership tes
   expect_s3_class(draw(f), "points")
   expect_identical(draw(f)$pch, draw(.fmt_point_draw_panel)$pch)
 })
+
+test_that("Removing constant point strata preserves lexical sample order", {
+  n <- 1440L
+  d <- data.frame(x = seq_len(n), g = factor(rep(1:12, length.out = n), 1:12),
+                  region = "all", year = 2026L)
+  run <- function() .fmt_point_sample(d, ggplot2::aes(group = g), 3L, 42L,
+    facets = ggplot2::vars(region, year), facet_columns = c("region", "year"))
+  expected <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(names(x), c("s1", "s2", "s3"))) stop("hashed constant point strata")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})
