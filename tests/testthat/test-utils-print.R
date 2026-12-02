@@ -2868,3 +2868,22 @@ test_that("Repeated p-value text can follow unique leading rows", {
   }, .package = "UtilsR")
   expect_identical(._p_cells(x), want)
 })
+
+test_that("Repeated UTF-8 console labels retain clipping and escapes", {
+  x <- enc2utf8(rep(c("\u6e56\u5357\u957f\u6c99", "\u4e2d\u5357\u5927\u5b66"), 768L))
+  names(x) <- as.character(seq_along(x))
+  original <- ._pr_trim
+  want <- original(x, 5L)
+  environment(original) <- list2env(list(
+    unique = function(x, ...) {
+      if (length(x) == 128L) counts$sampled <- TRUE
+      base::unique(x, ...)
+    }
+  ), parent = environment(original))
+  counts <- new.env(parent = emptyenv())
+  counts$sampled <- FALSE
+  expect_identical(original(x, 5L), want)
+  expect_true(counts$sampled, info = "repeated UTF-8 labels were processed separately")
+  with_controls <- paste0(x, "\t")
+  expect_identical(._pr_escape(with_controls), paste0(x, "\\t"))
+})

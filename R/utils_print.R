@@ -73,6 +73,12 @@
   v
 }
 
+._pr_shared_encoding <- function(text) {
+  encoding <- Encoding(text)
+  first <- encoding[[1L]]
+  first %in% c("unknown", "UTF-8") && all(encoding == first)
+}
+
 # Escape layout controls without changing literal backslashes or ANSI styles.
 ._pr_escape <- function(text) {
   from <- c("\n", "\r", "\t", "\b", "\f", "\v")
@@ -83,7 +89,7 @@
     if (is.vector(text)) {
       values <- text[affected]
       lookup <- NULL
-      if (length(values) > 1024L && all(Encoding(values) == "unknown") &&
+      if (length(values) > 1024L && ._pr_shared_encoding(values) &&
           length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
         first <- values[[1L]]
         keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
@@ -105,7 +111,7 @@
 ._pr_trim <- function(text, width) {
   working <- text
   if (is.character(text) && !is.object(text) && is.null(dim(text)) && length(text) > 1024L &&
-      length(width) == 1L && all(Encoding(text) == "unknown") &&
+      length(width) == 1L && ._pr_shared_encoding(text) &&
       length(unique(text[seq.int(1L, length(text), length.out = 128L)])) < 64L) {
     first <- text[[1L]]
     keys <- if (!is.na(first) && identical(first, text[[length(text)]]) &&
