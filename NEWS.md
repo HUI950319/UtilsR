@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter groups match integer64 keys before formatting the level labels, including explicitly ordered levels.
+
 * Jaccard matrices reuse equality groups for singleton typed features while retaining integer64 and time-span precision.
 
 * `fct_to_combine()` reuses a single observed level when other rows are missing.

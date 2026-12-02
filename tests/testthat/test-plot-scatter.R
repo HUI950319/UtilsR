@@ -2519,3 +2519,19 @@ test_that("Large distinct ordered scatter strings use their existing positions",
   expect_identical(levels(fn(v)), unname(v))
   expect_identical(as.integer(fn(v)), seq_along(v))
 })
+
+test_that("Exact scatter group keys preserve supplied integer64 level order", {
+  skip_if_not_installed("bit64")
+  levels <- bit64::as.integer64(c("9007199254740993", "9007199254740992", NA, "9007199254740994"))
+  values <- levels[rep(c(2L, 1L, 3L), 540L)]
+  names(values) <- paste0("row", seq_along(values))
+  fn <- .scatter_group_factor
+  environment(fn) <- list2env(list(.butterfly_category_labels = function(x) {
+    if (inherits(x, "integer64")) stop("formatted all integer64 scatter group rows")
+    .butterfly_category_labels(x)
+  }), parent = environment(fn))
+  out <- fn(values, levels)
+  expect_identical(out, .scatter_group_factor(values, levels))
+  expect_identical(base::levels(out), as.character(levels[c(1L, 2L, 4L)]))
+  expect_identical(names(out), names(values))
+})

@@ -665,6 +665,13 @@ PlotScatter1 <- function(
   }
   if (inherits(value, "haven_labelled_spss")) value <- .scatter_axis_values(value)
   if (inherits(levels, "haven_labelled_spss")) levels <- .scatter_axis_values(levels)
+  if (identical(class(value), "integer64") && identical(class(levels), "integer64") &&
+      !anyDuplicated(levels)) {
+    keys <- if (anyNA(levels)) levels[!is.na(levels)] else levels
+    codes <- vctrs::vec_match(value, keys, na_equal = FALSE)
+    names(codes) <- names(value)
+    return(structure(codes, levels = unname(as.character(keys)), class = "factor"))
+  }
   if (inherits(value, "integer64") && is.numeric(levels) && !is.object(levels) && !is.complex(levels)) {
     valid <- is.finite(levels) & levels == trunc(levels) & levels > -2^63 & levels < 2^63
     keys <- bit64::as.integer64(replace(levels, !valid, NA_real_))
