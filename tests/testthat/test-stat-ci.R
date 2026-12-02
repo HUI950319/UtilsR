@@ -556,3 +556,19 @@ test_that("Positive interval text skips negative-zero cleanup", {
   expect_identical(fn(x, x / 2, x + 1, sep = " to "), stat_ci(x, x / 2, x + 1, sep = " to "))
   expect_identical(fn(-0.0001, -0, 1, digits = 2L), stat_ci(0, 0, 1, digits = 2L))
 })
+
+test_that("Entirely missing CI components retain all output names", {
+  n <- 1500L
+  x <- stats::setNames(seq_len(n), paste0("r", seq_len(n)))
+  absent <- rep(c(NA_real_, NaN), n / 2L)
+  fn <- stat_ci
+  environment(fn) <- list2env(list("is.na" = function(x) {
+    if (identical(substitute(x), quote(incomplete_inputs[[1L]])) && length(x) == n)
+      stop("allocated a row mask for wholly missing interval data")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(x, absent), stat_ci(x, absent))
+  expect_identical(fn(x, x / 3, absent), stats::setNames(rep.int(NA_character_, n), names(x)))
+  absent[7L] <- Inf
+  expect_true(!is.na(stat_ci(x, absent)[7L]))
+})
