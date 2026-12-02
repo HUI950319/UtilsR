@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missing-data matrices expand one mask directly for columns with identical partially missing rows.
+
 * Sparse factor recodes reuse the observed level code while preserving coded and genuine missing rows.
 
 * Scatter groups match integer64 keys before formatting the level labels, including explicitly ordered levels.

@@ -860,3 +860,17 @@ test_that("Complete native time columns are skipped by missingness plots and cou
   d$day[1L] <- NA
   expect_identical(count(d$day), 1L)
 })
+
+test_that("Repeated partial missingness uses one mask in the matrix", {
+  n <- 1250L
+  mask <- rep(c(FALSE, TRUE), n / 2L)
+  keys <- LETTERS[1:6]
+  masks <- vctrs::new_data_frame(stats::setNames(rep(list(mask), 6L), keys), n = n)
+  fn <- .plt_na_plot
+  environment(fn) <- list2env(list(rbind = function(...) stop("bound identical missingness masks")),
+                             parent = environment(fn))
+  run <- function(f) f(masks, NULL, keys, keys, stats::setNames(keys, keys),
+    stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL)$data
+  expect_identical(run(fn), run(.plt_na_plot))
+  expect_identical(run(fn)$isna, rep(mask, each = length(keys)))
+})
