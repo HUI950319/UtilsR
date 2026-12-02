@@ -2275,3 +2275,16 @@ test_that("Uniform inspection text uses its first level throughout", {
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Descending distinct inspection values display the same low-end preview", {
+  d <- data.frame(measure = 9000:1)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
+      stop("collected distinct keys for a descending inspection preview")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+  expect_true(any(grepl("8992 more", run(f), fixed = TRUE)))
+})
