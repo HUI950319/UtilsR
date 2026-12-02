@@ -205,7 +205,10 @@
       start <- match.call(ggplot2::stage, expr)[["start"]]
       return(mapping_is_late(start))
     }
-    any(vapply(as.list(expr)[-1L], mapping_is_late, logical(1)))
+    for (part in as.list(expr)[-1L]) {
+      if (mapping_is_late(part)) return(TRUE)
+    }
+    FALSE
   }
 
   layers <- if (length(plot$layers)) plot$layers else list(NULL)

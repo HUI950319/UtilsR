@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Position scale inference defers once it encounters a computed aesthetic within a nested expression.
+
 * `fmt_scale()` and `fmt_expand()` discover the position scale after ggplot2 applies a layer's panel selection.
 
 * Console tables reuse sorted, distinct highlight indices already within the displayed rows.

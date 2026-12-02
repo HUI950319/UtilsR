@@ -722,3 +722,14 @@ test_that("Position formatting follows the native scale after a layer is filtere
       panel_scales_x[[1L]]$get_limits(), c("A", "B"))
   }
 })
+
+test_that("One computed scale argument is enough to defer the position constructor", {
+  p <- ggplot2::ggplot(data.frame(raw = 1:10), ggplot2::aes(x = after_stat(x) + abs(raw))) +
+    ggplot2::geom_histogram(binwidth = 1)
+  f <- .detect_scale_type
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(FUN), quote(mapping_is_late))) stop("visited every later scale argument")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  expect_null(f(p, "x", defer = TRUE))
+})
