@@ -3247,3 +3247,21 @@ test_that("One observed error-bar group ignores its unused declared levels", {
   expect_identical(f(v, g), .con_bar_range(v, g))
   expect_equal(f(v, g)[2L], max(v, mean(v) + stats::sd(v)))
 })
+
+test_that("Partially observed stacked features keep their flattened original row IDs", {
+  d <- data.frame(x = c(1L, NA_integer_, 3:16), y = cos(1:16), z = (1:16) / 3,
+                  g = factor(rep(c("A", "B"), 8L), c("B", "unused", "A")))
+  d$z[5L] <- Inf
+  draw <- function() con_plot(d, c("x", "y", "z"), "g", type = "box", stack = TRUE)$data
+  want <- draw()
+  fn <- .plt_con_stacked
+  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind) && length(args) == 3L && "feature" %in% names(args[[1L]]))
+      stop("bound partially observed feature frames")
+    base::do.call(what, args, ...)
+  }), parent = environment(fn))
+  local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
+  expect_identical(draw(), want)
+  expect_absent <- setdiff(as.character(seq_len(48L)), row.names(want))
+  expect_identical(expect_absent, c("2", "37"))
+})

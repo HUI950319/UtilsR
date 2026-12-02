@@ -1858,10 +1858,18 @@ plt_con <- function(data,
     all(vapply(features, function(x) {
       is.null(attributes(x)) && (is.integer(x) || is.double(x))
     }, logical(1)))
-  if (complete && plain) {
+  if (plain && (complete || all(selected > 0L))) {
+    values <- if (complete) features else Map(function(value, at) {
+      if (is.null(at)) value else value[at]
+    }, features, rows)
+    group_codes <- if (complete) rep(groups, times = length(stat.by)) else {
+      raw <- as.integer(groups)
+      parts <- lapply(rows, function(at) if (is.null(at)) raw else raw[at])
+      structure(unlist(parts, use.names = FALSE), levels = levels(groups), class = "factor")
+    }
     dat_long <- data.frame(
-      value = unlist(features, use.names = FALSE),
-      group.by = rep(groups, times = length(stat.by)),
+      value = unlist(values, use.names = FALSE),
+      group.by = group_codes,
       feature = structure(rep.int(seq_along(stat.by), selected), levels = stat.by, class = "factor")
     )
   } else {

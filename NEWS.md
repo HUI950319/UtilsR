@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Stacked continuous plots assemble complete-size slices directly when every ordinary feature contributes observations.
+
 * Nested grid unit validation processes each operand vector together while rejecting nonfinite components.
 
 * `stat_pval()` reuses validated bound strings directly when every row is a bound.
