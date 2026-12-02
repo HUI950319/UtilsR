@@ -3828,3 +3828,16 @@ test_that("Uniform translucent previews retain the text contrast per tile", {
   expect_identical(run(fn), run(.pal_show_colors))
   expect_identical(head(run(fn)$fg, 3L), c("#FFFFFF", "#000000", "#000000"))
 })
+
+test_that("Registered diverging palette names are retrieved through one exact lookup", {
+  keys <- c("Vik", "Cork", "Purple-Brown", "Green-Brown", "teal_pink", "purple_gold",
+            "green_orange", "nejm_div", "jama_div", "npg_teal_div")
+  f <- pal_get
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(table), quote(names(pals)))) stop("tested palette membership before lookup")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  expect_identical(lapply(keys, f, reverse = TRUE, alpha = .6),
+                   lapply(keys, pal_get, reverse = TRUE, alpha = .6))
+  expect_identical(f("red"), pal_get("red"))
+})

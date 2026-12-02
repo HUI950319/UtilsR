@@ -624,8 +624,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   # `palette_list` reference errors with "object not found" in that path.
   pals <- getExportedValue("UtilsR", "palette_list")
 
-  if (length(palette) == 1L && palette %in% names(pals)) {
-    cols <- pals[[palette]]
+  position <- if (length(palette) == 1L) match(palette, names(pals), nomatch = 0L) else 0L
+  if (position > 0L) {
+    cols <- pals[[position]]
   } else if (all(valid_colours <- is_colour(palette))) {
     # Literal colours. The registry is checked first, so a palette name is
     # never shadowed by an R colour name that happens to match.
