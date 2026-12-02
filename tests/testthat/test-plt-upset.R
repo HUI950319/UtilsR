@@ -1599,3 +1599,18 @@ test_that("Unequal sparse UpSet sets count overlaps in either input order", {
   expect_identical(f(list(B = large, Empty = integer(), A = small)), 3L)
   expect_identical(f(list(B = c(15L, 19L), A = large)), 2L)
 })
+
+test_that("Factor set lists preserve coded missing membership without remapping aligned levels", {
+  levels <- c(sprintf("key%04d", seq_len(1400L)), NA_character_)
+  a <- ordered(c("key0001", NA, "key1000", "key1250"), levels = levels, exclude = NULL)
+  b <- ordered(c(NA, "key0100", "key0010"), levels = levels, exclude = NULL)
+  is.na(a)[4L] <- TRUE
+  input <- list(A = a, B = b)
+  f <- plt_upset
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(base::levels(x))) && identical(x, table))
+      stop("rematched the same UpSet factor level dictionary")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(input, output = "data"), plt_upset(input, output = "data"))
+})

@@ -306,9 +306,11 @@ plt_upset <- function(data,
     prototype <- unlist(data, use.names = FALSE)
     codes <- NULL
     if (all(factor_members) && any(vapply(data, function(x) anyNA(base::levels(x)), logical(1)))) {
+      prototype_levels <- base::levels(prototype)
       codes <- lapply(data, function(x) {
-        value <- match(base::levels(x), base::levels(prototype))[as.integer(x)]
-        value
+        current <- base::levels(x)
+        rows <- as.integer(x)
+        if (identical(current, prototype_levels)) rows else match(current, prototype_levels)[rows]
       })
       all_elements <- structure(unique(unlist(codes, use.names = FALSE)), levels = base::levels(prototype),
                                 class = class(prototype))
