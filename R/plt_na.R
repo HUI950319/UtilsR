@@ -138,7 +138,9 @@ plt_na <- function(
     }
     known_missing <- if (ordinary_factor) {
       anyNA(unclass(x))
-    } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) anyNA(x)
+    } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) {
+      anyNA(x)
+    } else .native_time_na(x)
     if (isFALSE(known_missing)) return(if (keep_masks) NULL else 0L)
     mask <- is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {

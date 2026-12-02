@@ -838,3 +838,25 @@ test_that("Factor columns with only true missing codes reuse the shared mask", {
   d$a[2L] <- "a"
   expect_equal(plt_na(d, output = "percentage")$data$num, c(1L, 1799L, 1800L))
 })
+
+test_that("Complete native time columns are skipped by missingness plots and counts", {
+  n <- 1600L
+  d <- data.frame(day = as.Date("2026-01-01") + seq_len(n),
+                  clock = as.POSIXct("2026-01-01", tz = "UTC") + seq_len(n),
+                  duration = as.difftime(seq_len(n), units = "secs"),
+                  outcome = rep(c(1, NA_real_), n / 2L))
+  guard <- function(f) {
+    environment(f) <- list2env(list(is.na = function(x) {
+      if (inherits(x, c("Date", "POSIXct", "difftime")) && length(x) == n && !anyNA(x))
+        stop("built missingness flags for a complete native time column")
+      base::is.na(x)
+    }), parent = environment(f))
+    f
+  }
+  want <- suppressMessages(plt_na(d, output = "percentage"))$data
+  expect_identical(suppressMessages(guard(plt_na)(d, output = "percentage"))$data, want)
+  count <- guard(.count_missing_values)
+  expect_identical(vapply(d[1:3], count, integer(1), USE.NAMES = FALSE), rep.int(0L, 3L))
+  d$day[1L] <- NA
+  expect_identical(count(d$day), 1L)
+})

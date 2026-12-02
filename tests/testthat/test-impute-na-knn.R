@@ -12,7 +12,9 @@ test_that("impute_na_knn restores SPSS missingness before cold donor checks", {
   skip_if_not_installed("VIM")
   fn <- impute_na_knn
   counter <- .count_missing_values
-  environment(counter) <- baseenv()
+  time_na <- .native_time_na
+  environment(time_na) <- baseenv()
+  environment(counter) <- list2env(list(.native_time_na = time_na), parent = baseenv())
   environment(fn) <- list2env(list(.count_missing_values = counter), parent = asNamespace("stats"))
   directory <- withr::local_tempdir()
   fixture <- file.path(directory, "fixture.rds")

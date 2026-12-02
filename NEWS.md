@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness reports detect complete Date, POSIXct and difftime columns without building boolean row masks.
+
 * Raster dimensions with an identical request in every panel are assigned by cell without a conflict sort.
 
 * Raster layout measurement reads the type of equal native grid units once for an entire axis.
