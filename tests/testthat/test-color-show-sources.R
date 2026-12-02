@@ -3768,3 +3768,15 @@ test_that("Uniform discrete palette labels need no full lookup", {
   expect_identical(f(x), "")
   expect_identical(f(c(NA_character_, "")), "")
 })
+
+test_that("Uniform translucent previews retain the text contrast per tile", {
+  colors <- rep(c("#000000CC", "#FFFFFFCC", "#6899C0CC"), 400L)
+  fn <- .pal_show_colors
+  environment(fn) <- list2env(list(.pal_linear_channel = function(x) {
+    if (length(x) == length(colors)) stop("linearized the entire uniform-alpha preview channel")
+    .pal_linear_channel(x)
+  }), parent = environment(fn))
+  run <- function(f) f(colors, output = "gg", ncol = 40L, max_colors = length(colors))$data
+  expect_identical(run(fn), run(.pal_show_colors))
+  expect_identical(head(run(fn)$fg, 3L), c("#FFFFFF", "#000000", "#000000"))
+})

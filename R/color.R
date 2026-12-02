@@ -2032,9 +2032,17 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
 
   # Compute luminance for text contrast
   alpha_bytes <- rgba[4L, ]
-  translucent <- if (length(alpha_bytes) && min(alpha_bytes) < 255L) alpha_bytes != 255L
+  low_alpha <- if (length(alpha_bytes)) min(alpha_bytes)
+  linear_bytes <- if (n >= 1024L && low_alpha == max(alpha_bytes)) {
+    bytes <- (0:255) / 255
+    if (low_alpha < 255L) {
+      opacity <- low_alpha / 255
+      bytes <- bytes * opacity + 1 - opacity
+    }
+    .pal_linear_channel(bytes)
+  }
+  translucent <- if (is.null(linear_bytes) && length(low_alpha) && low_alpha < 255L) alpha_bytes != 255L
   alpha <- if (length(translucent)) alpha_bytes[translucent] / 255
-  linear_bytes <- if (n >= 1024L && !length(translucent)) .pal_linear_channel((0:255) / 255)
   channel <- function(i) {
     if (!is.null(linear_bytes)) return(linear_bytes[rgba[i, ] + 1L])
     v <- rgba[i, ] / 255

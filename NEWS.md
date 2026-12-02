@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette previews reuse a byte lookup when all tiles share an opacity, including translucent colors.
+
 * Jaccard similarity skips global membership indexing when large numeric sets have disjoint ranges.
 
 * `fmt_bg()` reuses colors directly when their labels match the trained scale order.
