@@ -152,10 +152,19 @@ fct_cat <- function(x, ...,
   # 2. groups
   if (!is.null(groups)) {
     n_levels <- nlevels(x)
-    for (i in seq_along(groups)) {
-      groups[[i]] <- .check_integer_index(groups[[i]], paste0("groups$", names(groups)[i]), n_levels)
+    indices <- NULL
+    if (length(groups) >= 1024L && all(vapply(groups, function(i) {
+      is.integer(i) && length(i) == 1L && is.null(attributes(i))
+    }, logical(1L)))) {
+      codes <- unlist(groups, use.names = FALSE)
+      if (isTRUE(min(codes) >= 1L && max(codes) <= n_levels)) indices <- codes
     }
-    return(.recode_factor(x, groups, checked_indices = TRUE))
+    if (is.null(indices)) {
+      for (i in seq_along(groups)) {
+        groups[[i]] <- .check_integer_index(groups[[i]], paste0("groups$", names(groups)[i]), n_levels)
+      }
+    }
+    return(.recode_factor(x, groups, checked_indices = TRUE, indices = indices))
   }
 
   # 3. new_labels

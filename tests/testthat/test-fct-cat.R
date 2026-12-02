@@ -1417,3 +1417,17 @@ test_that("Long double-stored factor indices retain value and validate their ran
   expect_error(.check_integer_index(c(x[-1L], 1.5), "ref_idx", 1200L), "finite integer")
   expect_error(.check_integer_index(x, "ref_idx", 1199L), "between")
 })
+
+test_that("Many scalar factor groups keep their recoded order and validation", {
+  n <- 1230L
+  x <- ordered(seq_len(n), levels = seq_len(n))
+  names(x) <- paste0("r", seq_len(n))
+  groups <- stats::setNames(as.list(rev(seq_len(n))), sprintf("label%04d", seq_len(n)))
+  f <- fct_cat
+  environment(f) <- list2env(list(.check_integer_index = function(...) {
+    stop("validated each scalar grouping separately")
+  }), parent = environment(f))
+  expect_identical(f(x, groups = groups), fct_cat(x, groups = groups))
+  groups[[321L]] <- NA_integer_
+  expect_error(fct_cat(x, groups = groups), "label0321")
+})
