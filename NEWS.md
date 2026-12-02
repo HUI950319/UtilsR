@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Ungrouped violin butterflies reuse numeric wide columns while keeping padding and column order.
+
 * Variable inspection reads its ascending preview directly from a complete strictly descending measurement column.
 
 * Variable inspection reuses a repeated character key for summaries and frequency listings.

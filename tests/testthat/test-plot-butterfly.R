@@ -1697,3 +1697,19 @@ test_that("Uniform numeric category labels preserve the original values and name
   x[6L] <- NA_real_
   expect_identical(fn(x), .butterfly_category_labels(x))
 })
+
+test_that("Wide butterfly columns retain category order and padded rows", {
+  data <- data.frame(stat = c("c", "a", "a", "c", "a", "a", "c", "c", "a"),
+    value = c(13L, 18L, 21L, 32L, 37L, 39L, 42L, 46L, 51L), group = rep(c("L", "R"), c(4L, 5L)))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(as.data.frame = function(x, ...) {
+    if (identical(substitute(x), quote(unname(mat)))) stop("coerced ordinary wide butterfly columns")
+    base::as.data.frame(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    p <- butterfly_without_text_warning(fn(data, stat.by = "stat", value.by = "value", group.by = "group",
+                                           type = "violin"))
+    lapply(1:2, function(i) p[[i]]$data)
+  }
+  expect_identical(run(f), run(PlotButterfly2))
+})

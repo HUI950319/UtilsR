@@ -304,8 +304,12 @@ PlotButterfly2 <- function(
         if (length(idx) < length(padding)) idx <- idx[padding]
         scores[idx]
       })
+      names(mat) <- categories[common]
+      if (all(vapply(mat, function(x) is.null(attributes(x)), logical(1L)))) {
+        return(vctrs::new_data_frame(mat, n = length(padding)))
+      }
       out <- as.data.frame(unname(mat))
-      names(out) <- categories[common]
+      names(out) <- names(mat)
       out
     }
 
