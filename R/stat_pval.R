@@ -409,6 +409,14 @@ stat_pval <- function(x,
   if (is.character(text) && is.null(attributes(text)) && length(text) > 1024L) {
     edge <- "^[\\h\\v]|[\\h\\v]\\z"
     probe <- text[seq.int(1L, length(text), length.out = 128L)]
+    if (length(unique(probe)) < 32L && ._pr_shared_encoding(text)) {
+      keys <- unique(text)
+      if (length(keys) < length(text) / 2L) {
+        trimmed <- gsub(trim, "", keys, perl = TRUE)
+        return(if (length(keys) == 1L) rep.int(trimmed, length(text)) else
+          trimmed[match(text, keys)])
+      }
+    }
     if (!any(grepl(edge, probe, perl = TRUE))) {
       rows <- grep(edge, text, perl = TRUE)
       if (!length(rows)) return(text)

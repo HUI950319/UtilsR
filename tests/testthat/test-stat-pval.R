@@ -1421,3 +1421,15 @@ test_that("Ordinary missing decimal tokens do not require another full text scan
   }), parent = environment(f))
   expect_identical(f(x), as.numeric(x))
 })
+
+test_that("Repeated UTF-8 probability padding is trimmed once per spelling", {
+  x <- enc2utf8(rep(c("\u00a00.004\u2003", "\u2002>=0.05\u00a0"), 712L))
+  f <- .trim_pvalue_space
+  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (identical(substitute(pattern), quote(trim)) && length(x) > 1024L)
+      stop("trimmed every repeated probability label")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .trim_pvalue_space(x))
+  expect_identical(unique(f(x)), c("0.004", ">=0.05"))
+})
