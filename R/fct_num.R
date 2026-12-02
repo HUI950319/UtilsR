@@ -229,12 +229,14 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       (!is.unsorted(x) ||
        (x[[1L]] > x[[n]] && (descending <- !is.unsorted(-as.double(x)))))
     cumulative <- NULL
-    if (integer_quantiles && !ordered_x && !has_na && n >= 4096L) {
-      start <- min(x)
-      span <- as.double(max(x)) - start
+    observed_n <- n
+    if (integer_quantiles && !ordered_x && n >= 4096L) {
+      start <- min(x, na.rm = has_na)
+      span <- as.double(max(x, na.rm = has_na)) - start
       if (span < 4096L && span < n / 8L) {
         bins <- if (start == 1L) x else x - start + 1L
         cumulative <- cumsum(tabulate(bins, nbins = span + 1L))
+        observed_n <- cumulative[[length(cumulative)]]
       }
     }
     bin_breaks <- if (ordered_x || !is.null(cumulative)) {
@@ -244,7 +246,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       } else if (descending) {
         function(i) x[n + 1 - i]
       } else function(i) x[i]
-      index <- 1 + (n - 1) * probs
+      index <- 1 + (observed_n - 1) * probs
       lower <- floor(index)
       values <- value_at(lower)
       fractional <- which(index > lower)

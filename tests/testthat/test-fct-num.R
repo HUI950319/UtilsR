@@ -580,3 +580,18 @@ test_that("Compact unordered integer quantiles reuse exact type-seven order stat
                         .package = "stats")
   expect_identical(list(fct_num(input, nbins = 5L), fct_num(a, nbins = 5L)), expected)
 })
+
+test_that("Compact integer quantiles preserve the observed sample size with missing rows", {
+  x <- rep(-24:24, 500L)
+  x[seq.int(1L, length(x), by = 4L)] <- NA_integer_
+  names(x) <- paste0("item", seq_along(x))
+  expected <- fct_num(x, nbins = 11L)
+  q <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) >= 4096L && is.integer(x) && anyNA(x))
+      stop("sorted nonmissing values of a compact survey column")
+    q(x, ...)
+  }, .package = "stats")
+  expect_identical(fct_num(x, nbins = 11L), expected)
+  expect_identical(is.na(fct_num(x, nbins = 11L)), unname(is.na(x)))
+})

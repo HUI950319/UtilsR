@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` reads quantiles from integer bins using the number of nonmissing observations.
+
 * Key-value printing converts long ordinary vectors together while preserving display precision and missing values.
 
 * Rank inputs reuse the keys from native Date grouping while preserving the first-seen order.
