@@ -1410,3 +1410,14 @@ test_that("All-bound p-value strings retain their labels and map validation", {
   }
   expect_error(fn(input, mode = "stars", map_signif = c("x" = 1.1)), "map_signif")
 })
+
+test_that("Ordinary missing decimal tokens do not require another full text scan", {
+  x <- rep(c("0.125", NA_character_, "0.6", "1e-9"), 600L)
+  f <- .parse_decimal_tokens
+  environment(f) <- list2env(list("is.na" = function(x) {
+    if (identical(substitute(x), quote(text)) && length(x) > 1024L)
+      stop("rechecked all decimal text for an ordinary missing value")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), as.numeric(x))
+})

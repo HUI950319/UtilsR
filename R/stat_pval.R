@@ -444,9 +444,15 @@ stat_pval <- function(x,
 .parse_decimal_tokens <- function(text) {
   value <- as.numeric(text)
   if (!anyNA(value)) return(value)
-  at <- which(is.nan(value) & !is.na(text))
+  at <- which(is.nan(value))
   if (!length(at)) return(value)
   endpoint <- text[at]
+  if (anyNA(endpoint)) {
+    keep <- !is.na(endpoint)
+    at <- at[keep]
+    endpoint <- endpoint[keep]
+  }
+  if (!length(at)) return(value)
   parts <- .pvalue_decimal_parts(endpoint)
   mantissa <- parts$mantissa
   exponent <- parts$exponent

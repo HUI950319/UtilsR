@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Decimal parsing checks source tokens only where a numeric conversion produced NaN.
+
 * `palette_list` registers ten 11-colour diverging palettes, cool colours first: `Vik`, `Cork`, `Purple-Brown` and `Green-Brown` from colorspace, `teal_pink`, `purple_gold` and `green_orange` from `pal_heat`, and the ggsci journal pairs `nejm_div`, `jama_div` and `npg_teal_div`. `pal_get()` and `pal_list()` find them by name, 270 palettes in all.
 
 * Circular rank plots preserve factor sector order and unused-level behavior using the selected rows' sector codes.
