@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console glimpses select only the displayed counts for wide character dictionaries and preserve the top label.
+
 * `fct_num()` reads quantiles from integer bins using the number of nonmissing observations.
 
 * Key-value printing converts long ordinary vectors together while preserving display precision and missing values.

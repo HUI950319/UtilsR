@@ -1607,7 +1607,13 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         top <- which.max(tab)
         lab <- names(tab)[top]
         share <- tab[[top]]
-        if (k > bins) tab <- sort(tab, decreasing = TRUE)[seq_len(bins)]
+        if (k > bins && bins < k / 8) {
+          first <- k - bins + 1L
+          largest <- sort.int(as.vector(tab), partial = first)[seq.int(first, k)]
+          tab <- sort(largest, decreasing = TRUE)
+        } else if (k > bins) {
+          tab <- sort(tab, decreasing = TRUE)[seq_len(bins)]
+        }
       }
       if (is.na(lab)) lab <- "<NA>" else if (!nzchar(lab)) lab <- "\"\""
       lab <- ._pr_escape(lab)

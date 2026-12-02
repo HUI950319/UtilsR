@@ -2902,3 +2902,16 @@ test_that("Named atomic key-value rows retain decimal precision and missing disp
   }), parent = environment(fn))
   expect_identical(lapply(inputs, fn, width = 38L), expected)
 })
+
+test_that("Wide character glimpses sort only ranked displayed counts", {
+  x <- c(rep(sprintf("id%05d", 1:1800), each = 2L), rep("id00012", 13L), NA_character_)
+  d <- data.frame(x = x)
+  f <- pr_spark
+  environment(f) <- list2env(list(sort = function(x, ...) {
+    if (identical(substitute(x), quote(tab)) && length(x) > 1024L)
+      stop("sorted every long glimpse tally")
+    base::sort(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d, bins = 8L)), capture.output(pr_spark(d, bins = 8L)))
+  expect_true(any(grepl("id00012", capture.output(f(d, bins = 8L)), fixed = TRUE)))
+})
