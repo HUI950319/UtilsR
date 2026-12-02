@@ -669,3 +669,18 @@ test_that("Native date-time references retain coordinates across sibling plots",
   expect_identical(lapply(actual, layer), lapply(expected, layer))
   expect_identical(reads, 1L)
 })
+
+test_that("Dynamic reference facets stop inspecting expression siblings", {
+  input <- data.frame(x = 1:6, y = 2:7, group = rep(c("A", "B"), each = 3L))
+  key <- "group"
+  p <- ggplot2::ggplot(input, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(paste(get(key), group)))
+  f <- fmt_ref
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(FUN), quote(dynamic_facet))) stop("visited remaining dynamic facet expression siblings")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  q <- f(p, x = c(1, 3))
+  expect_length(q$layers, 3L)
+  expect_identical(unname(vapply(q$layers[-1L], function(x) x$data$xintercept, numeric(1))), c(1, 3))
+})

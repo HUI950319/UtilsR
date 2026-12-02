@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reference lines stop inspecting a facet expression once it requires the native layer path.
+
 * `fmt_ref()` reuses batch data across plot leaves for native POSIXct and difftime positions.
 
 * Missingness reports detect complete Date, POSIXct and difftime columns without building boolean row masks.

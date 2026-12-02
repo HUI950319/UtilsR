@@ -1680,7 +1680,10 @@ fmt_ref <- function(plot,
         (length(expr) < 2L || !is.character(expr[[2L]]))) return(TRUE)
     if (identical(lookup, "[[") && length(expr) == 3L &&
         identical(expr[[2L]], quote(.data)) && !is.character(expr[[3L]])) return(TRUE)
-    any(vapply(as.list(expr)[-1L], dynamic_facet, logical(1)))
+    for (arg in as.list(expr)[-1L]) {
+      if (dynamic_facet(arg)) return(TRUE)
+    }
+    FALSE
   }
   for (i in seq_along(plots)) {
     native <- !batch_dots
