@@ -36,6 +36,12 @@ Unlike the categorical palettes here, these are meant to be interpolated:
 pass one to \code{ggplot2::scale_fill_gradientn()} or
 \code{grDevices::colorRampPalette()} rather than mapping the five colours
 to five levels.
+
+The registry \code{\link{palette_list}} also holds 11-colour versions of
+\code{teal_pink}, \code{purple_gold} and \code{green_orange} under the
+same names, so \code{pal_get("teal_pink")} returns
+\code{pal_get(pal_heat$teal_pink, n = 11)}. Pass the other gradients as
+\code{pal_heat$<name>}.
 }
 \examples{
 names(pal_heat)

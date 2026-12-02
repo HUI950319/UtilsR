@@ -67,7 +67,7 @@ A character vector of R colours (hex codes or colour names), or --
   interpolation or alpha adjustment is needed.
 }
 \description{
-Retrieve colours from the built-in palette collection (260 palettes).
+Retrieve colours from the built-in palette collection (270 palettes).
 Supports discrete mapping (factor/character input) and continuous
 interpolation (numeric input or \code{n} parameter).
 }

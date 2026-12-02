@@ -313,6 +313,54 @@ test_that("pal_heat holds eleven five-colour diverging gradients", {
                    c(rdbu[7], rdbu[6], "#ffffff", rdbu[2], rdbu[1]))
 })
 
+test_that("palette_list registers eleven-colour diverging palettes by name", {
+  # Cool colours first, as their sources give them.
+  expected <- list(
+    Vik = c("#002E60", "#005488", "#2D7CAD", "#7CA4C9", "#B8CCE3", "#F1F1F1",
+            "#DBC7B1", "#BB9B70", "#966F1E", "#6C4500", "#3E2000"),
+    Cork = c("#00294D", "#13507C", "#4879A9", "#87A2C5", "#BECBDF", "#F1F1F1",
+             "#BBD0B9", "#82AA7E", "#46833E", "#1C580E", "#002F00"),
+    `Purple-Brown` = c("#312A56", "#5B528F", "#867BCD", "#B1A9EA", "#D9D5FB",
+                       "#F9F9F9", "#F6D2BE", "#DDA57E", "#B8773A", "#7F4F21",
+                       "#492900"),
+    `Green-Brown` = c("#004B40", "#007D6F", "#00AB9C", "#6CCFC3", "#BAEAE4",
+                      "#F6F6F6", "#F3DEC6", "#DBB98C", "#B98E45", "#886204",
+                      "#533600"),
+    teal_pink = c("#0C4B61", "#247679", "#3CA191", "#6CC5B0", "#B5E2D7",
+                  "#FFFFFF", "#F5CFDA", "#EC9FB6", "#D97393", "#BB4B74",
+                  "#9D2454"),
+    purple_gold = c("#381A4E", "#502E66", "#68417F", "#8F6FA3", "#C7B7D1",
+                    "#FFFFFF", "#F1DDBC", "#E4BB7A", "#D09D4D", "#B68133",
+                    "#9C661A"),
+    green_orange = c("#174E33", "#2B794F", "#40A46B", "#6FC793", "#B7E3C9",
+                     "#FFFFFF", "#F7D0AE", "#F0A15E", "#D67932", "#AB5729",
+                     "#7F3621"),
+    nejm_div = c("#023F66", "#025285", "#0167A4", "#558AC2", "#AABFDC",
+                 "#F7F7F7", "#E9AD9F", "#CE644E", "#AB3625", "#8A2A1D",
+                 "#6B1F15"),
+    jama_div = c("#005773", "#007399", "#0091C0", "#5EB1DC", "#B1D3E9",
+                 "#F7F7F7", "#F4CCAD", "#E7A367", "#CA8037", "#A3641E",
+                 "#7E4801"),
+    npg_teal_div = c("#005747", "#007360", "#009079", "#54B19C", "#A9D4C8",
+                     "#F7F7F7", "#FBB5A5", "#F07159", "#D2422C", "#AB311D",
+                     "#85200D")
+  )
+  for (nm in names(expected)) {
+    expect_identical(attr(palette_list[[nm]], "type"), "continuous", info = nm)
+    expect_identical(pal_get(nm), expected[[nm]], info = nm)
+    expect_identical(pal_get(nm, reverse = TRUE), rev(expected[[nm]]), info = nm)
+    capture.output(listed <- pal_list(pattern = paste0("^", nm, "$"), show = FALSE))
+    expect_named(listed, nm)
+  }
+  # No two registered names differ only in case.
+  expect_identical(anyDuplicated(tolower(names(palette_list))), 0L)
+  # The pal_heat names resolve to their 11-colour ramps; pal_heat keeps 5.
+  for (nm in c("teal_pink", "purple_gold", "green_orange")) {
+    expect_identical(pal_get(nm), pal_get(pal_heat[[nm]], n = 11), info = nm)
+    expect_length(pal_heat[[nm]], 5L)
+  }
+})
+
 test_that("pal_get takes a colour vector as well as a registered name", {
   cols <- c("#2166ac", "#ffffff", "#b2182b")
 

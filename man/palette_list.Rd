@@ -4,15 +4,38 @@
 \alias{palette_list}
 \title{Built-in Palette Collection}
 \format{
-A named list of 260 character vectors.
+A named list of 270 character vectors.
 }
 \description{
-A named list of 260 colour palettes from RColorBrewer, ggsci, viridis,
+A named list of 270 colour palettes from RColorBrewer, ggsci, viridis,
 rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 Each element is a character vector of hex colours with a \code{"type"}
 attribute (\code{"discrete"} or \code{"continuous"}).
 }
+\details{
+The UtilsR built-in palettes include ten fixed 11-colour diverging
+  palettes of type \code{"continuous"}. Each runs from its cool end to its
+  warm end with a near-white sixth colour; RColorBrewer's diverging palettes
+  start at the warm end instead. Their sources:
+  \describe{
+    \item{\code{Vik}, \code{Cork}, \code{Purple-Brown}, \code{Green-Brown}}{
+      \code{colorspace::diverging_hcl(11, "<name>")}; \code{Vik} and
+      \code{Cork} are HCL approximations of Crameri's scientific colour
+      maps.}
+    \item{\code{teal_pink}, \code{purple_gold}, \code{green_orange}}{
+      \code{pal_get(pal_heat$<name>, n = 11)}, from the
+      \code{\link{pal_heat}} gradients of the same names.}
+    \item{\code{nejm_div}, \code{jama_div}, \code{npg_teal_div}}{two ggsci
+      journal colours \code{a} and \code{b} spread over
+      \code{grDevices::colorRampPalette(c(colorspace::darken(a, 0.45), a,
+      "#F7F7F7", b, colorspace::darken(b, 0.45)), space = "Lab")(11)}:
+      NEJM \code{"#0072B5"} and \code{"#BC3C29"}, JAMA \code{"#00A1D5"}
+      and \code{"#DF8F44"}, NPG \code{"#00A087"} and \code{"#E64B35"}.}
+  }
+}
 \examples{
 length(palette_list)
 names(palette_list)[1:10]
+pal_get("Vik")
+pal_get("nejm_div", reverse = TRUE)
 }

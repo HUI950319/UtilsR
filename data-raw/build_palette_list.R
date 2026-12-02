@@ -294,6 +294,57 @@ for (nm in names(builtin)) {
   palette_list[[nm]] <- builtin[[nm]]
 }
 
+# --- 11. UtilsR eleven-colour diverging palettes ---
+# Fixed 11-colour copies, cool colours first as their sources give them
+# (RColorBrewer's diverging palettes start warm). Entry 6 is the near-white
+# middle. Derivations (verified with colorspace 2.1.2):
+# - Vik, Cork, Purple-Brown, Green-Brown: colorspace::diverging_hcl(11, "<name>");
+#   Vik and Cork are HCL approximations of Crameri's scientific colour maps.
+# - teal_pink, purple_gold, green_orange: UtilsR::pal_get(UtilsR::pal_heat$<name>, n = 11).
+# - nejm_div, jama_div, npg_teal_div: two ggsci journal colours a and b in
+#   grDevices::colorRampPalette(c(colorspace::darken(a, 0.45), a, "#F7F7F7", b,
+#   colorspace::darken(b, 0.45)), space = "Lab")(11), with NEJM a = "#0072B5",
+#   b = "#BC3C29"; JAMA "#00A1D5", "#DF8F44"; NPG "#00A087", "#E64B35".
+diverging11 <- list(
+  Vik = c("#002E60", "#005488", "#2D7CAD", "#7CA4C9", "#B8CCE3", "#F1F1F1",
+          "#DBC7B1", "#BB9B70", "#966F1E", "#6C4500", "#3E2000"),
+  Cork = c("#00294D", "#13507C", "#4879A9", "#87A2C5", "#BECBDF", "#F1F1F1",
+           "#BBD0B9", "#82AA7E", "#46833E", "#1C580E", "#002F00"),
+  `Purple-Brown` = c("#312A56", "#5B528F", "#867BCD", "#B1A9EA", "#D9D5FB",
+                     "#F9F9F9", "#F6D2BE", "#DDA57E", "#B8773A", "#7F4F21",
+                     "#492900"),
+  `Green-Brown` = c("#004B40", "#007D6F", "#00AB9C", "#6CCFC3", "#BAEAE4",
+                    "#F6F6F6", "#F3DEC6", "#DBB98C", "#B98E45", "#886204",
+                    "#533600"),
+  teal_pink = c("#0C4B61", "#247679", "#3CA191", "#6CC5B0", "#B5E2D7",
+                "#FFFFFF", "#F5CFDA", "#EC9FB6", "#D97393", "#BB4B74",
+                "#9D2454"),
+  purple_gold = c("#381A4E", "#502E66", "#68417F", "#8F6FA3", "#C7B7D1",
+                  "#FFFFFF", "#F1DDBC", "#E4BB7A", "#D09D4D", "#B68133",
+                  "#9C661A"),
+  green_orange = c("#174E33", "#2B794F", "#40A46B", "#6FC793", "#B7E3C9",
+                   "#FFFFFF", "#F7D0AE", "#F0A15E", "#D67932", "#AB5729",
+                   "#7F3621"),
+  nejm_div = c("#023F66", "#025285", "#0167A4", "#558AC2", "#AABFDC",
+               "#F7F7F7", "#E9AD9F", "#CE644E", "#AB3625", "#8A2A1D",
+               "#6B1F15"),
+  jama_div = c("#005773", "#007399", "#0091C0", "#5EB1DC", "#B1D3E9",
+               "#F7F7F7", "#F4CCAD", "#E7A367", "#CA8037", "#A3641E",
+               "#7E4801"),
+  npg_teal_div = c("#005747", "#007360", "#009079", "#54B19C", "#A9D4C8",
+                   "#F7F7F7", "#FBB5A5", "#F07159", "#D2422C", "#AB311D",
+                   "#85200D")
+)
+clash <- names(diverging11)[tolower(names(diverging11)) %in% tolower(names(palette_list))]
+if (length(clash)) {
+  stop("Diverging palette names already registered: ", paste(clash, collapse = ", "),
+       call. = FALSE)
+}
+for (nm in names(diverging11)) {
+  attr(diverging11[[nm]], "type") <- "continuous"
+  palette_list[[nm]] <- diverging11[[nm]]
+}
+
 # --- Summary ---
 missing_collections <- names(source_counts)[source_counts == 0L]
 if (length(missing_collections)) {

@@ -5,7 +5,7 @@
 # Architecture (3 layers):
 #
 #   L0  palette data (plain objects, not functions)
-#         palette_list  -- 260 named palettes, each with a "type" attribute
+#         palette_list  -- 270 named palettes, each with a "type" attribute
 #         pal_lancet / pal_bar / pal_paraSC / pal_other / pal_heat
 #
 #   L1  lookup + extraction                         -- public API
@@ -35,15 +35,37 @@
 
 #' Built-in Palette Collection
 #'
-#' A named list of 260 colour palettes from RColorBrewer, ggsci, viridis,
+#' A named list of 270 colour palettes from RColorBrewer, ggsci, viridis,
 #' rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 #' Each element is a character vector of hex colours with a \code{"type"}
 #' attribute (\code{"discrete"} or \code{"continuous"}).
 #'
-#' @format A named list of 260 character vectors.
+#' @details The UtilsR built-in palettes include ten fixed 11-colour diverging
+#'   palettes of type \code{"continuous"}. Each runs from its cool end to its
+#'   warm end with a near-white sixth colour; RColorBrewer's diverging palettes
+#'   start at the warm end instead. Their sources:
+#'   \describe{
+#'     \item{\code{Vik}, \code{Cork}, \code{Purple-Brown}, \code{Green-Brown}}{
+#'       \code{colorspace::diverging_hcl(11, "<name>")}; \code{Vik} and
+#'       \code{Cork} are HCL approximations of Crameri's scientific colour
+#'       maps.}
+#'     \item{\code{teal_pink}, \code{purple_gold}, \code{green_orange}}{
+#'       \code{pal_get(pal_heat$<name>, n = 11)}, from the
+#'       \code{\link{pal_heat}} gradients of the same names.}
+#'     \item{\code{nejm_div}, \code{jama_div}, \code{npg_teal_div}}{two ggsci
+#'       journal colours \code{a} and \code{b} spread over
+#'       \code{grDevices::colorRampPalette(c(colorspace::darken(a, 0.45), a,
+#'       "#F7F7F7", b, colorspace::darken(b, 0.45)), space = "Lab")(11)}:
+#'       NEJM \code{"#0072B5"} and \code{"#BC3C29"}, JAMA \code{"#00A1D5"}
+#'       and \code{"#DF8F44"}, NPG \code{"#00A087"} and \code{"#E64B35"}.}
+#'   }
+#'
+#' @format A named list of 270 character vectors.
 #' @examples
 #' length(palette_list)
 #' names(palette_list)[1:10]
+#' pal_get("Vik")
+#' pal_get("nejm_div", reverse = TRUE)
 #' @name palette_list
 NULL
 
@@ -239,6 +261,12 @@ pal_other <- list(
 #' \code{grDevices::colorRampPalette()} rather than mapping the five colours
 #' to five levels.
 #'
+#' The registry \code{\link{palette_list}} also holds 11-colour versions of
+#' \code{teal_pink}, \code{purple_gold} and \code{green_orange} under the
+#' same names, so \code{pal_get("teal_pink")} returns
+#' \code{pal_get(pal_heat$teal_pink, n = 11)}. Pass the other gradients as
+#' \code{pal_heat$<name>}.
+#'
 #' @format A named list of 11 character vectors, 5 hex colours each, named by
 #'   the two hues each gradient runs between:
 #'   \describe{
@@ -282,7 +310,7 @@ pal_heat <- list(
 
 #' List Registered Palettes
 #'
-#' Browse palettes from the built-in collection (260 palettes from
+#' Browse palettes from the built-in collection (270 palettes from
 #' RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 #' colorspace, and UtilsR built-in). Use \code{pattern} to filter.
 #' Prints palette headings and optional swatches in the console. For a gt table
@@ -291,6 +319,9 @@ pal_heat <- list(
 #' @details Only palettes in \code{\link{palette_list}} are listed. Separate
 #'   collections such as \code{\link{pal_heat}} and unregistered entries of
 #'   \code{\link{pal_other}} are accessed directly rather than by registry name.
+#'   The registry holds 11-colour versions of three \code{pal_heat} gradients
+#'   under their own names: \code{teal_pink}, \code{purple_gold} and
+#'   \code{green_orange}.
 #'
 #'   Palette names are kept in full on narrow consoles. Colour counts and types
 #'   move to a separate line when they do not fit in a heading.
@@ -367,7 +398,7 @@ pal_list <- function(pattern = NULL, type = c("all", "discrete", "continuous"),
 
 #' Get Colours from a Named Palette
 #'
-#' Retrieve colours from the built-in palette collection (260 palettes).
+#' Retrieve colours from the built-in palette collection (270 palettes).
 #' Supports discrete mapping (factor/character input) and continuous
 #' interpolation (numeric input or \code{n} parameter).
 #'

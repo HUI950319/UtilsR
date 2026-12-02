@@ -25,7 +25,7 @@ Invisibly returns a named list of matching palettes. If no palettes
   match, the function emits a message and returns an empty list invisibly.
 }
 \description{
-Browse palettes from the built-in collection (260 palettes from
+Browse palettes from the built-in collection (270 palettes from
 RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 colorspace, and UtilsR built-in). Use \code{pattern} to filter.
 Prints palette headings and optional swatches in the console. For a gt table
@@ -35,6 +35,9 @@ or ggplot preview, use \code{\link{pal_show}()}.
 Only palettes in \code{\link{palette_list}} are listed. Separate
   collections such as \code{\link{pal_heat}} and unregistered entries of
   \code{\link{pal_other}} are accessed directly rather than by registry name.
+  The registry holds 11-colour versions of three \code{pal_heat} gradients
+  under their own names: \code{teal_pink}, \code{purple_gold} and
+  \code{green_orange}.
 
   Palette names are kept in full on narrow consoles. Colour counts and types
   move to a separate line when they do not fit in a heading.
