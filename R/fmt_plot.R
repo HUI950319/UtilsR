@@ -1648,7 +1648,8 @@ fmt_ref <- function(plot,
         do.call(geom, args, envir = baseenv())
       }))
     }
-    cacheable <- !is.object(values) || identical(class(values), "Date")
+    cacheable <- !is.object(values) || identical(class(values), "Date") ||
+      identical(class(values), c("POSIXct", "POSIXt")) || identical(class(values), "difftime")
     if (cacheable && !is.null(reference_args[[axis]])) {
       return(list(do.call(geom, reference_args[[axis]], envir = baseenv())))
     }

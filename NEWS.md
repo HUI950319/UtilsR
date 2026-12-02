@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_ref()` reuses batch data across plot leaves for native POSIXct and difftime positions.
+
 * Missingness reports detect complete Date, POSIXct and difftime columns without building boolean row masks.
 
 * Raster dimensions with an identical request in every panel are assigned by cell without a conflict sort.

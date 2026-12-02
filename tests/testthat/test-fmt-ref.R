@@ -647,3 +647,25 @@ test_that("Reference line colours validate each repeated token once", {
   colors[23L] <- "invalid token"
   expect_error(fmt_ref(stop("plot forced"), x = seq_along(colors), color = colors), "valid R colours")
 })
+
+test_that("Native date-time references retain coordinates across sibling plots", {
+  d <- data.frame(time = as.POSIXct("2026-01-01", tz = "UTC") + 1:7 * 3600, y = 7:1)
+  p <- ggplot2::ggplot(d, ggplot2::aes(time, y)) + ggplot2::geom_point()
+  charts <- list(p, p, p)
+  f <- fmt_ref
+  reads <- 0L
+  environment(f) <- list2env(list(data.frame = function(...) {
+    data <- base::data.frame(...)
+    if (inherits(data[[".fmt_ref_intercept"]], "POSIXct")) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("rebuilt the same native date-time lines")
+    }
+    data
+  }), parent = environment(f))
+  ref <- d$time[c(3L, 5L)]
+  actual <- f(charts, x = ref)
+  expected <- fmt_ref(charts, x = ref)
+  layer <- function(p) ggplot2::layer_data(p, 2L)
+  expect_identical(lapply(actual, layer), lapply(expected, layer))
+  expect_identical(reads, 1L)
+})
