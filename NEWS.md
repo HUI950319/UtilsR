@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` reuses validated bound strings directly when every row is a bound.
+
 * UpSet sizing counts overlaps by searching the smaller set when two row memberships have very different lengths.
 
 * Missing-data matrices expand one mask directly for columns with identical partially missing rows.

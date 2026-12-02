@@ -321,6 +321,10 @@ stat_pval <- function(x,
     if (mode == "stars") .add_stars(x_num, map_signif)
     return(stats::setNames(character(), input_names))
   }
+  if (length(bound_at) == length(x_num)) {
+    if (mode == "stars") .add_stars(numeric(), map_signif)
+    return(stats::setNames(text, input_names))
+  }
   # Reuse formatting work only for repeated ordinary numeric P-values.
   expand <- NULL
   repeat_one <- FALSE

@@ -1397,3 +1397,16 @@ test_that("Completely missing p-value vectors preserve names without formatting 
   expect_identical(f(rep(c(NaN, NA_real_), 750L), mode = "plain"), unname(v))
   expect_error(f(v, mode = "stars", map_signif = c(star = Inf)), "map_signif")
 })
+
+test_that("All-bound p-value strings retain their labels and map validation", {
+  input <- c(a = " < 0.1 ", b = "\u22650.01", c = "> 0.4", d = "<=1")
+  fn <- stat_pval
+  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "%%.%df")) stop("prepared numeric formats for all-bound probability text")
+    base::sprintf(fmt, ...)
+  }), parent = environment(fn))
+  for (mode in c("stars", "pvalue", "plain")) {
+    expect_identical(fn(input, mode = mode), stat_pval(input, mode = mode))
+  }
+  expect_error(fn(input, mode = "stars", map_signif = c("x" = 1.1)), "map_signif")
+})
