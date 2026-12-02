@@ -2,6 +2,303 @@
 
 ## UtilsR 0.6.23
 
+- Circular rank plots preserve factor sector order and unused-level
+  behavior using the selected rows’ sector codes.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  preserves first-seen logical group order without deduplicating
+  complete binary input.
+
+- Stacked continuous plots assemble ordinary ordered group codes with
+  the native class and levels.
+
+- Combination factors encode compact whole-valued double columns
+  directly and retain the labels of observed tuples.
+
+- CI formatting returns the known missing result when an ordinary
+  numeric component contains no observed values.
+
+- Ungrouped violin butterflies reuse numeric wide columns while keeping
+  padding and column order.
+
+- Variable inspection reads its ascending preview directly from a
+  complete strictly descending measurement column.
+
+- Variable inspection reuses a repeated character key for summaries and
+  frequency listings.
+
+- Console glimpses select only the displayed counts for wide character
+  dictionaries and preserve the top label.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  reads quantiles from integer bins using the number of nonmissing
+  observations.
+
+- Key-value printing converts long ordinary vectors together while
+  preserving display precision and missing values.
+
+- Rank inputs reuse the keys from native Date grouping while preserving
+  the first-seen order.
+
+- Butterfly and shared category display preserve uniform ordinary
+  numeric labels directly.
+
+- Point sampling omits constant strata from row grouping and preserves
+  the full lexical key order and seed behavior.
+
+- Stacked continuous plots assemble complete-size slices directly when
+  every ordinary feature contributes observations.
+
+- Nested grid unit validation processes each operand vector together
+  while rejecting nonfinite components.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses validated bound strings directly when every row is a bound.
+
+- UpSet sizing counts overlaps by searching the smaller set when two row
+  memberships have very different lengths.
+
+- Missing-data matrices expand one mask directly for columns with
+  identical partially missing rows.
+
+- Sparse factor recodes reuse the observed level code while preserving
+  coded and genuine missing rows.
+
+- Scatter groups match integer64 keys before formatting the level
+  labels, including explicitly ordered levels.
+
+- Jaccard matrices reuse equality groups for singleton typed features
+  while retaining integer64 and time-span precision.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  reuses a single observed level when other rows are missing.
+
+- Palette previews reuse a byte lookup when all tiles share an opacity,
+  including translucent colors.
+
+- Jaccard similarity skips global membership indexing when large numeric
+  sets have disjoint ranges.
+
+- [`fmt_bg()`](https://hui950319.github.io/UtilsR/reference/fmt_bg.md)
+  reuses colors directly when their labels match the trained scale
+  order.
+
+- Rank plot inputs with a single occupied factor panel reuse the
+  original score vector while retaining unused panel levels.
+
+- Unstratified rank correlations group pivot rows with the original item
+  vector.
+
+- [`PlotDumbbell()`](https://hui950319.github.io/UtilsR/reference/PlotDumbbell.md)
+  selects a single endpoint in integer64 precision and keeps the last
+  tied row.
+
+- Dumbbell insets reuse typed endpoint vectors when both share the same
+  native date or duration representation.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  cleans repeated pathway labels once while preserving every displayed
+  rank.
+
+- Console clipping and control escaping reuse homogeneous UTF-8 labels
+  while retaining their characters and widths.
+
+- Console p-value formatting recognizes repeated text in later rows
+  without reparsing every cell.
+
+- [`fmt_his()`](https://hui950319.github.io/UtilsR/reference/fmt_his.md)
+  uses direct facet layout positions when all histogram panels follow
+  layout order.
+
+- [`fmt_his()`](https://hui950319.github.io/UtilsR/reference/fmt_his.md)
+  avoids splitting rows when every histogram panel represents exactly
+  one bin.
+
+- Reference lines stop inspecting a facet expression once it requires
+  the native layer path.
+
+- [`fmt_ref()`](https://hui950319.github.io/UtilsR/reference/fmt_ref.md)
+  reuses batch data across plot leaves for native POSIXct and difftime
+  positions.
+
+- Missingness reports detect complete Date, POSIXct and difftime columns
+  without building boolean row masks.
+
+- Raster dimensions with an identical request in every panel are
+  assigned by cell without a conflict sort.
+
+- Raster layout measurement reads the type of equal native grid units
+  once for an entire axis.
+
+- Grid unit validation reuses the numeric storage of native simple units
+  without conversion.
+
+- Continuous bar bounds avoid constructing a split table for a complete
+  factor with one occupied level.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  selects one integer64 score by its exact maximum without ranking all
+  observations.
+
+- UpSet membership uses observed row codes when all of an ordinary
+  factor’s levels are selected.
+
+- UpSet intersection counts reuse one combination when three or more
+  nonempty memberships cover the same rows.
+
+- Continuous bar ranges use observed endpoints directly when each
+  ordered character group has one value.
+
+- Continuous dot counts drop a large ordinary grouping key when only one
+  of its declared levels is observed.
+
+- [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
+  tabulates small factor grids directly for large bar-plot inputs.
+
+- Sparse categorical tables recognize unique packed factor coordinates
+  without hashing the whole grid.
+
+- [`plt_cat()`](https://hui950319.github.io/UtilsR/reference/plt_cat.md)
+  counts large two-way factor tables directly when the declared category
+  grid is small.
+
+- [`fmt_axisText()`](https://hui950319.github.io/UtilsR/reference/fmt_axisText.md)
+  reuses axis element names and physical sides across plot leaves and
+  guide themes.
+
+- Filled point rendering reuses a known uniform double shape without
+  mapping every row again.
+
+- [`PlotButterfly2()`](https://hui950319.github.io/UtilsR/reference/PlotButterfly2.md)
+  reuses encounter-order group encoding for large plain character fills.
+
+- [`PlotButterfly2()`](https://hui950319.github.io/UtilsR/reference/PlotButterfly2.md)
+  reads category labels after reducing ordinary factor codes to their
+  observed values.
+
+- [`fmt_legend()`](https://hui950319.github.io/UtilsR/reference/fmt_legend.md)
+  reuses existing patchwork child lists when checking inside guides and
+  synchronizing collected themes.
+
+- Comparison fallback validates matching mapped layer sources as they
+  are encountered.
+
+- Comparison validation uses complete-length factor mappings directly
+  when their codes already align with the data.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  ignores fallback layers with positions fixed outside the mapping
+  unless the comparison explicitly supplies that mapping.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  reuses min–max coordinates when centering at the observed minimum
+  already produced the target range.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  avoids allocating sign and absolute value vectors on large positive
+  axes containing missing cells.
+
+- Palette mapping avoids deduplicating a large character vector with one
+  observed label.
+
+- Palette ramps skip a redundant RGBA conversion for large vectors of
+  opaque hex stops.
+
+- Palette previews reuse their already normalized continuous positions
+  without normalizing the ramp a second time.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  formats large fully missing plain vectors directly while validating
+  significance maps.
+
+- Interval diagnostics compute logarithmic differences directly when all
+  ratios are outside the close-input range.
+
+- Interval parsing avoids rescanning unchanged rows for each Unicode
+  dash and punctuation rule.
+
+- `check_na(show_all = TRUE)` keeps input column order directly when all
+  missing and special counts tie.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  uses validated object positions directly when selectors are entirely
+  numeric.
+
+- KNN reuses already distinct numeric predictor codes when checking
+  labelled category identity.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  checks the observed donor counts before loading VIM.
+
+- Alluvial diagrams preserve large ordered unique text categories
+  without building a grouping dictionary.
+
+- Alluvial diagrams reuse sorted distinct factor codes when only a
+  subset of a wide dictionary is observed.
+
+- Sparse Jaccard intersections use integer pair keys when all matrix
+  slots fit in the integer range.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  fills shared one-member sets as blocks without testing pairwise
+  overlap.
+
+- [`fmt_bg()`](https://hui950319.github.io/UtilsR/reference/fmt_bg.md)
+  respects a layer’s explicit null axis mapping when choosing colors
+  from effective discrete levels.
+
+- [`fmt_axisTile()`](https://hui950319.github.io/UtilsR/reference/fmt_axisTile.md)
+  leaves an explicitly disabled scale axis hidden unless a plot guide
+  overrides it.
+
+- Distribution heatmaps recognize unique ordered factor coordinates
+  without hashing all observed cells.
+
+- Console p-value cells refine a small set of repeated near-threshold
+  values only once.
+
+- Console messages search only lines that can contain a Windows line
+  ending before splitting them.
+
+- Console messages reuse wrapped lines when a large message repeats a
+  small set of text lines.
+
+- Scatter grouping reuses strictly ordered distinct character values
+  without encoding group keys.
+
+- Scatter plots keep one declared factor level without rediscovering it
+  from all the grouping rows.
+
+- [`fmt_legend()`](https://hui950319.github.io/UtilsR/reference/fmt_legend.md)
+  leaves patchwork guide collection active for an inside guide with no
+  discrete breaks.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  reuses compact integer factor encoding when only one integer vector is
+  supplied.
+
+- Numeric factor conversion uses compact bins for exactly integral
+  double codes within the integer range.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  computes type-7 breaks for large unordered integer columns from
+  bounded frequency tables.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  counts observed combinations of five to eight logical columns directly
+  on large inputs.
+
+- Point rendering resolves a small dictionary of repeated shape names
+  before expanding the mapped shapes.
+
+- [`grob_as()`](https://hui950319.github.io/UtilsR/reference/grob_as.md)
+  reports an unavailable patchwork backend before initializing a
+  graphics device.
+
+- [`fmt_bg()`](https://hui950319.github.io/UtilsR/reference/fmt_bg.md)
+  ignores position mappings superseded by a fixed axis aesthetic when
+  choosing the stripe palette.
+
 - [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
   reads complete sorted character fill labels directly when validating a
   named palette.
