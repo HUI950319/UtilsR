@@ -1853,7 +1853,7 @@ plt_con <- function(data,
   selected[vapply(rows, is.null, logical(1))] <- n
   groups <- data[[group.by]]
   complete <- all(selected == n)
-  plain <- identical(class(groups), "factor") &&
+  plain <- (identical(class(groups), "factor") || identical(class(groups), c("ordered", "factor"))) &&
     identical(names(attributes(groups)), c("levels", "class")) &&
     all(vapply(features, function(x) {
       is.null(attributes(x)) && (is.integer(x) || is.double(x))
@@ -1865,7 +1865,7 @@ plt_con <- function(data,
     group_codes <- if (complete) rep(groups, times = length(stat.by)) else {
       raw <- as.integer(groups)
       parts <- lapply(rows, function(at) if (is.null(at)) raw else raw[at])
-      structure(unlist(parts, use.names = FALSE), levels = levels(groups), class = "factor")
+      structure(unlist(parts, use.names = FALSE), levels = levels(groups), class = class(groups))
     }
     dat_long <- data.frame(
       value = unlist(values, use.names = FALSE),

@@ -3265,3 +3265,18 @@ test_that("Partially observed stacked features keep their flattened original row
   expect_absent <- setdiff(as.character(seq_len(48L)), row.names(want))
   expect_identical(expect_absent, c("2", "37"))
 })
+
+test_that("Ordered stacked group columns retain their data and scale order", {
+  d <- data.frame(x = 1:14, y = seq(4, 17) / 2,
+                  g = ordered(rep(c("last", "first"), 7L), c("first", "unused", "last")))
+  run <- function() con_plot(d, c("x", "y"), "g", type = "box", stack = TRUE)$data
+  want <- run()
+  fn <- .plt_con_stacked
+  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind) && length(args) == 2L && "feature" %in% names(args[[1L]]))
+      stop("bound ordinary ordered feature frames")
+    base::do.call(what, args, ...)
+  }), parent = environment(fn))
+  local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
+  expect_identical(run(), want)
+})

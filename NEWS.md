@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Stacked continuous plots assemble ordinary ordered group codes with the native class and levels.
+
 * Combination factors encode compact whole-valued double columns directly and retain the labels of observed tuples.
 
 * CI formatting returns the known missing result when an ordinary numeric component contains no observed values.
