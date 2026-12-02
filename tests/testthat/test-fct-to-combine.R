@@ -1024,3 +1024,18 @@ test_that("One observed combination encodes missing rows without matching a leve
   }), parent = environment(f))
   expect_identical(f(x), factor(values))
 })
+
+test_that("Compact whole-valued double tuples preserve each level and missing row", {
+  x <- rep(c(-12, -8, 2, -8, NA_real_), 510L)
+  y <- rep(c("a", "b", "a"), length.out = length(x))
+  want <- fct_to_combine(x, y)
+  unique <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (length(x) > 1024L && is.double(x) && all(x == trunc(x), na.rm = TRUE))
+      stop("hashed compact whole-valued double combination keys")
+    unique(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, y), want)
+  x[12L] <- 1.5
+  expect_identical(as.character(fct_to_combine(x, y)[12L]), paste(x[12L], y[12L], sep = " & "))
+})

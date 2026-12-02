@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Combination factors encode compact whole-valued double columns directly and retain the labels of observed tuples.
+
 * CI formatting returns the known missing result when an ordinary numeric component contains no observed values.
 
 * Ungrouped violin butterflies reuse numeric wide columns while keeping padding and column order.

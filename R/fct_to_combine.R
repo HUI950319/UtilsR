@@ -320,13 +320,17 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.logical(v) && !is.object(v)) {
       return(list(codes = v + 1L, labels = c("FALSE", "TRUE")))
     }
-    if (is.integer(v) && !is.object(v) && length(v) > 1024L) {
+    if (!is.object(v) && (is.integer(v) || is.double(v)) && length(v) > 1024L &&
+        (is.integer(v) || isTRUE(v[[1L]] == trunc(v[[1L]])))) {
       lower <- min(Inf, v, na.rm = TRUE)
       if (is.finite(lower)) {
-        lower <- as.integer(lower)
         upper <- max(v, na.rm = TRUE)
-        if (as.double(upper) - lower < 4096L) {
-          codes <- if (lower == 1L) v else v - lower + 1L
+        compact <- upper - lower < 4096L &&
+          lower >= -.Machine$integer.max && upper <= .Machine$integer.max
+        if (compact && (is.integer(v) || all(v == trunc(v), na.rm = TRUE))) {
+          lower <- as.integer(lower)
+          codes <- if (is.integer(v)) v else as.integer(v)
+          if (lower != 1L) codes <- codes - lower + 1L
           return(list(codes = codes, labels = as.character(seq.int(lower, upper))))
         }
       }
