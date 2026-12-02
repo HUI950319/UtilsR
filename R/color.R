@@ -2052,8 +2052,18 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
 
   # Get labels: use names if available, otherwise hex codes
   color_names <- names(colors)
-  rgba <- unname(grDevices::col2rgb(colors, alpha = TRUE))
-  hex <- .pal_hex(colors, rgba)
+  keys <- colors
+  color_index <- NULL
+  if (!is.object(colors) && n >= 1024L && .pal_use_unique(colors)) {
+    distinct <- unique(colors)
+    if (length(distinct) < n / 2L) {
+      color_index <- match(colors, distinct)
+      keys <- distinct
+    }
+  }
+  rgba <- unname(grDevices::col2rgb(keys, alpha = TRUE))
+  hex <- .pal_hex(keys, rgba)
+  if (!is.null(color_index)) hex <- hex[color_index]
 
   has_name <- if (is.null(color_names)) FALSE else
     grepl("[^\\h\\v]", color_names, perl = TRUE)
@@ -2064,7 +2074,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   # Compute luminance for text contrast
   alpha_bytes <- rgba[4L, ]
   low_alpha <- if (length(alpha_bytes)) min(alpha_bytes)
-  linear_bytes <- if (n >= 1024L && low_alpha == max(alpha_bytes)) {
+  linear_bytes <- if (length(alpha_bytes) >= 1024L && low_alpha == max(alpha_bytes)) {
     bytes <- (0:255) / 255
     if (low_alpha < 255L) {
       opacity <- low_alpha / 255
@@ -2083,6 +2093,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
   luminance <- 0.2126 * channel(1L) + 0.7152 * channel(2L) + 0.0722 * channel(3L)
   fg_colors <- ifelse(luminance > 0.179, "#000000", "#FFFFFF")
+  if (!is.null(color_index)) fg_colors <- fg_colors[color_index]
 
   # --- ggplot output ---
   if (output == "gg") {

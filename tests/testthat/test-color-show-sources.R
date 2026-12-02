@@ -3881,3 +3881,17 @@ test_that("Explicit palette preview names keep their first occurrence and warnin
   expect_identical(f(names, output = "gg")$data, pal_show(names, output = "gg")$data)
   expect_warning(f(c(names, "mystery"), output = "gg"), "mystery")
 })
+
+test_that("Repeated swatches preserve each displayed label and composited foreground", {
+  colors <- stats::setNames(rep(c("#000000AA", "#FFFFFFAA", "blue", "red"), 384L),
+                           paste0("label", seq_len(1536L)))
+  run <- function() .pal_show_colors(colors, ncol = 30L, max_colors = length(colors))$data
+  expected <- run()
+  decode <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) == length(colors)) stop("decoded every repeated preview color")
+    decode(col, ...)
+  }, .package = "grDevices")
+  expect_identical(run(), expected)
+  expect_identical(head(expected$label, 4L), names(colors)[1:4])
+})
