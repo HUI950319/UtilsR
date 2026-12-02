@@ -326,10 +326,18 @@ PlotCircleLollipop <- function(
   }
 
   # ---- Normalise to standard column names ----
-  direct_groups <- is.null(group_levels) && !is.factor(data[[group_col]]) && !anyNA(group_labels)
-  selected_groups <- if (is.null(selected)) group_ids else group_ids[selected]
-  group <- if (direct_groups) structure(selected_groups, levels = group_labels, class = "factor") else
-    group_labels[selected_groups]
+  group_column <- data[[group_col]]
+  sector_factor <- is.null(group_levels) &&
+    (identical(class(group_column), "factor") || identical(class(group_column), c("ordered", "factor"))) &&
+    !anyNA(levels(group_column))
+  direct_groups <- is.null(group_levels) && !is.factor(group_column) && !anyNA(group_labels)
+  group <- if (sector_factor) {
+    structure(as.integer(group_column), levels = levels(group_column), class = "factor")
+  } else {
+    selected_groups <- if (is.null(selected)) group_ids else group_ids[selected]
+    if (direct_groups) structure(selected_groups, levels = group_labels, class = "factor") else
+      group_labels[selected_groups]
+  }
   df <- data.frame(
     group = group,
     name  = as.character(.butterfly_category_labels(data[[name_col]])),
@@ -349,9 +357,9 @@ PlotCircleLollipop <- function(
       group_levels[found] <- group_labels[ids[found]]
     }
     df$group <- factor(df$group, levels = group_levels)
-  } else if (is.factor(data[[group_col]])) {
-    df$group <- factor(df$group, levels = levels(data[[group_col]]))
-  } else if (!direct_groups) {
+  } else if (is.factor(group_column) && !sector_factor) {
+    df$group <- factor(df$group, levels = levels(group_column))
+  } else if (!direct_groups && !sector_factor) {
     df$group <- factor(df$group, levels = group_labels[!is.na(group_labels)])
   }
   if (anyNA(df$group))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Circular rank plots preserve factor sector order and unused-level behavior using the selected rows' sector codes.
+
 * `PlotScatter3()` preserves first-seen logical group order without deduplicating complete binary input.
 
 * Stacked continuous plots assemble ordinary ordered group codes with the native class and levels.

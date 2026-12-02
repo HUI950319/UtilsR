@@ -1983,3 +1983,26 @@ test_that("Top one circular integer64 item keeps the exact greatest score and fi
                                    show_yaxis = FALSE))
   expect_identical(intersect(seen, d$name), "first maximum")
 })
+
+test_that("Circular ranking uses native sector codes in the requested factor order", {
+  withr::local_pdf(NULL)
+  d <- data.frame(group = ordered(rep(c("second", "first"), each = 5L),
+    c("first", "unused", "second")), name = letters[1:10], value = c(3, 8, 7, 1, 5, 9, 6, 10, 4, 2))
+  fn <- PlotCircleLollipop
+  environment(fn) <- list2env(list(factor = function(x, ...) {
+    if (identical(substitute(x), quote(df$group))) stop("rebuilt circular sectors from factor labels")
+    base::factor(x, ...)
+  }), parent = environment(fn))
+  original <- circlize::circos.points
+  drawn <- list()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    drawn[[length(drawn) + 1L]] <<- list(x = x, y = y)
+    original(x, y, ...)
+  }, .package = "circlize")
+  run <- function(f) {
+    drawn <<- list()
+    f(d, top_n = 2L, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
+    drawn
+  }
+  expect_identical(run(fn), run(PlotCircleLollipop))
+})
