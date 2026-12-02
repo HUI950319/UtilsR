@@ -2915,3 +2915,16 @@ test_that("Wide character glimpses sort only ranked displayed counts", {
   expect_identical(capture.output(f(d, bins = 8L)), capture.output(pr_spark(d, bins = 8L)))
   expect_true(any(grepl("id00012", capture.output(f(d, bins = 8L)), fixed = TRUE)))
 })
+
+test_that("Sorted table highlight indices keep the same marked rows", {
+  d <- data.frame(id = seq_len(22L), label = rep(c("a", "b"), 11L))
+  rows <- stats::setNames(seq(2L, 20L, 2L), letters[1:10])
+  f <- pr_table
+  environment(f) <- list2env(list(sort = function(x, ...) {
+    if (identical(unname(x), unname(rows))) stop("sorted already ordered table highlights")
+    base::sort(x, ...)
+  }), parent = environment(f))
+  draw <- function(f, rows) capture.output(f(d, highlight = rows, n = NULL, width = 48L))
+  expect_identical(draw(f, rows), draw(pr_table, rows))
+  expect_identical(draw(f, c(30L, 2L, 2L)), draw(pr_table, 2L))
+})

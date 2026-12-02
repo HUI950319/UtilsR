@@ -757,6 +757,10 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   at <- if (is.logical(highlight)) {
     if (length(highlight) > nrow(data)) highlight <- highlight[seq_len(nrow(data))]
     which(highlight)
+  } else if (!is.object(highlight) && length(highlight) &&
+             isTRUE(highlight[[1L]] >= 1L && highlight[[length(highlight)]] <= nrow(data)) &&
+             isFALSE(is.unsorted(highlight, strictly = TRUE))) {
+    unname(highlight)
   } else {
     sort(unique(highlight[highlight >= 1L & highlight <= nrow(data)]))
   }
