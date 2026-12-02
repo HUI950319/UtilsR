@@ -2535,3 +2535,23 @@ test_that("Exact scatter group keys preserve supplied integer64 level order", {
   expect_identical(base::levels(out), as.character(levels[c(1L, 2L, 4L)]))
   expect_identical(names(out), names(values))
 })
+
+test_that("Complete binary scatter groups retain their first-seen order", {
+  n <- 1100L
+  d <- data.frame(x = seq_len(n), y = seq_len(n) + cos(seq_len(n)),
+                  flag = rep(c(TRUE, FALSE), n / 2L))
+  run <- function() PlotScatter3(d, "x", "y", "flag", test_method = "none", cor_method = "none",
+                                  hist_x_limits = c(-2, 2), hist_bins = 16L,
+                                  theme_use = ggplot2::theme_classic())[[1L]]$data
+  expected <- run()
+  original <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && is.logical(x) && length(x) == n)
+      stop("hashed complete binary scatter labels")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_identical(levels(expected$flag), c("TRUE", "FALSE"))
+  d$flag[] <- FALSE
+  expect_error(run(), "exactly 2 levels")
+})

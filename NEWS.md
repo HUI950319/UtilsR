@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` preserves first-seen logical group order without deduplicating complete binary input.
+
 * Stacked continuous plots assemble ordinary ordered group codes with the native class and levels.
 
 * Combination factors encode compact whole-valued double columns directly and retain the labels of observed tuples.

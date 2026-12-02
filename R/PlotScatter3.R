@@ -266,8 +266,13 @@ PlotScatter3 <- function(
     if (inherits(group_values, "haven_labelled_spss")) group_values <- .scatter_axis_values(group_values)
     ordinary <- identical(class(group_values), "factor") ||
       identical(class(group_values), c("ordered", "factor"))
-    if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L &&
-        !anyNA(unclass(group_values)) && min(unclass(group_values)) != max(unclass(group_values))) {
+    if (is.logical(group_values) && !is.object(group_values) &&
+        length(group_values) >= 1024L && !anyNA(group_values)) {
+      first <- group_values[[1L]]
+      both <- if (first) !all(group_values) else any(group_values)
+      group_levels <- if (both) c(first, !first) else first
+    } else if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L &&
+               !anyNA(unclass(group_values)) && min(unclass(group_values)) != max(unclass(group_values))) {
       first <- as.integer(group_values[[1L]])
       group_levels <- structure(c(first, 3L - first),
                                 levels = levels(group_values), class = class(group_values))
