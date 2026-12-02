@@ -1076,3 +1076,17 @@ test_that("One-bin histogram facets reuse the position of each bin", {
   expect_identical(run(f), want)
   expect_equal(nrow(want), 8L)
 })
+
+test_that("Histogram panels aligned to the layout need no matching permutation", {
+  d <- data.frame(x = rep(1:4, 7L), y = 1:28, g = rep(letters[1:7], each = 4L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
+  f <- fmt_his
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(panels)) && identical(x, table))
+      stop("matched histogram panels already in facet order")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  run <- function(fn) ggplot2::ggplot_build(suppressMessages(fn(p, binwidth = 1)))$data[[2L]]
+  expect_identical(run(f), run(fmt_his))
+})

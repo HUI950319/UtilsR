@@ -5722,7 +5722,8 @@ fmt_his <- function(plot,
               panel_codes <- structure(codes, levels = as.character(panels), class = "factor")
               split(seq_len(nrow(data)), panel_codes)
             }
-            indices <- match(panels, as.integer(layout$PANEL))
+            layout_ids <- as.integer(layout$PANEL)
+            indices <- if (identical(panels, layout_ids)) seq_along(panels) else match(panels, layout_ids)
             bins <- data[[if (spec$type == "histogram") "count" else "density"]]
             coord <- self$his_coord
             flipped <- inherits(coord, "CoordFlip")
