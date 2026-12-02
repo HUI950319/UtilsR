@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank inputs reuse the keys from native Date grouping while preserving the first-seen order.
+
 * Butterfly and shared category display preserve uniform ordinary numeric labels directly.
 
 * Point sampling omits constant strata from row grouping and preserves the full lexical key order and seed behavior.

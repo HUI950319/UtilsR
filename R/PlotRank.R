@@ -483,7 +483,8 @@ PlotRank <- function(
         stop("Package 'bit64' is required for integer64 grouping columns.", call. = FALSE)
       plain_default <- is.null(groups) && !is.object(grouping) &&
         (is.numeric(grouping) || is.character(grouping) || is.logical(grouping))
-      scalar_time <- identical(class(grouping), c("POSIXct", "POSIXt")) ||
+      scalar_time <- identical(class(grouping), "Date") ||
+        identical(class(grouping), c("POSIXct", "POSIXt")) ||
         identical(class(grouping), c("POSIXlt", "POSIXt")) ||
         identical(class(grouping), "difftime")
       indexed_default <- plain_default || (is.null(groups) && scalar_time)

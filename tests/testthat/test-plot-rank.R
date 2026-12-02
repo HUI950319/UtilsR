@@ -1212,3 +1212,17 @@ test_that("A single occupied rank panel keeps unused factor levels", {
   expect_identical(names(want), levels(d$group))
   expect_length(want$shown, n)
 })
+
+test_that("Native Date rank panels retain their first-seen labels and scores", {
+  day <- as.Date("2024-01-01") + rep(c(10, 3, NA, 2), 450L)
+  d <- data.frame(g = day, label = paste0("feature", seq_along(day)), score = seq_along(day))
+  f <- .pr_parse
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(grouping)) && identical(class(x), "Date"))
+      stop("discovered Date panel keys separately from their row locations")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  want <- .pr_parse(d, "g", "label", "score", NULL)
+  expect_identical(f(d, "g", "label", "score", NULL), want)
+  expect_identical(names(want), as.character(unique(day)))
+})
