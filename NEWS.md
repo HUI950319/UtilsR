@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly2()` recognizes a single native label colour before recycling to the number of variables.
+
 * `check_size()` uses the original class name directly for objects with one class.
 
 * `PlotCircleLollipop()` takes a capped prefix directly when all scores of the only sector tie.

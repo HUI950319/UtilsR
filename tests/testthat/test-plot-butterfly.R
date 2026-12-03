@@ -1766,3 +1766,16 @@ test_that("Butterfly grid labels follow ordered factor codes directly", {
   expect_identical(run(f)[[1L]]$data, run(PlotButterfly)[[1L]]$data)
   expect_identical(run(f)[[2L]]$data, run(PlotButterfly)[[2L]]$data)
 })
+
+test_that("Uniform butterfly side colours collapse before recycling to the grid", {
+  d <- data.frame(category = rep(letters[1:8], each = 8L), side = rep(c("L", "R"), 32L),
+                  value = seq_len(64L))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+    if (identical(substitute(x), quote(text.colors))) stop("recycled uniform butterfly label colours")
+    base::rep_len(x, length.out)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "category", "value", "side", fill.by = "category", type = "box",
+                          text.colors = c("red", "red"))
+  expect_identical(run(f)[[1L]]$theme$axis.text.y, run(PlotButterfly2)[[1L]]$theme$axis.text.y)
+})

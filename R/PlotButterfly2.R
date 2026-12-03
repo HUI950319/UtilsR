@@ -441,11 +441,17 @@ PlotButterfly2 <- function(
   # ---- Per-variable y-axis label colours ----
   nvar <- length(var_order)
   if (is.null(text.colors)) text.colors <- "black"
-  if (length(text.colors) != 1L && length(text.colors) < nvar) {
-    text.colors <- rep_len(text.colors, nvar)
-  }
-  if (length(text.colors) > 1L && length(unique(text.colors)) == 1L) {
+  if (length(text.colors) > 1L && is.character(text.colors) && is.null(attributes(text.colors)) &&
+      !is.na(text.colors[[1L]]) && Encoding(text.colors[[1L]]) != "bytes" &&
+      isTRUE(all(text.colors == text.colors[[1L]]))) {
     text.colors <- text.colors[1L]
+  } else {
+    if (length(text.colors) != 1L && length(text.colors) < nvar) {
+      text.colors <- rep_len(text.colors, nvar)
+    }
+    if (length(text.colors) > 1L && length(unique(text.colors)) == 1L) {
+      text.colors <- text.colors[1L]
+    }
   }
 
   if (is.null(xlab)) xlab <- value_name
