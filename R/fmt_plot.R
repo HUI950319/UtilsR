@@ -5757,12 +5757,13 @@ fmt_his <- function(plot,
               if (any(!is.finite(bounds))) cli::cli_abort("{.arg y_rescale} must be finite on the plot's y scale.")
               values <- if (single_panel) bins else bins[rows]
               peak <- max(values)
-              if (!is.finite(peak) || !is.finite(min(values))) {
+              lowest <- if (is.finite(peak)) min(values) else NA_real_
+              if (!is.finite(lowest)) {
                 finite <- is.finite(values)
                 if (!any(finite)) next
                 peak <- max(values[finite])
               }
-              height <- if (peak > 0) values / peak else numeric(length(values))
+              height <- if (peak <= 0) 0 else if (isTRUE(lowest == peak)) 1 else values / peak
               plotted_y <- interpolate(bounds, height)
               if (single_panel) {
                 data$y <- plotted_y

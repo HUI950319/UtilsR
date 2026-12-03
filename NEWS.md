@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Histogram overlays reuse a scalar height when the bins have the same finite count.
+
 * Categorical axes keep one observed factor level directly when the other rows are missing.
 
 * Categorical counts reuse the order established by packed two-axis cell indices.

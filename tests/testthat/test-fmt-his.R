@@ -1090,3 +1090,18 @@ test_that("Histogram panels aligned to the layout need no matching permutation",
   run <- function(fn) ggplot2::ggplot_build(suppressMessages(fn(p, binwidth = 1)))$data[[2L]]
   expect_identical(run(f), run(fmt_his))
 })
+
+test_that("Uniform nonzero histogram bins use the same overlay coordinate", {
+  d <- data.frame(x = rep(1:8, each = 12L), y = seq_len(96L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_his
+  environment(f) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote(values)) && length(e1) > 1L && min(e1) == max(e1))
+      stop("divided each uniform histogram bin")
+    base::"/"(e1, e2)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  draw <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1))$data[[2L]]
+  expect_identical(draw(f), draw(fmt_his))
+  expect_length(unique(draw(f)$y), 1L)
+})
