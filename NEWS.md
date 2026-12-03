@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard matrices count the overlapping members of a sparse set directly inside a dense integer interval.
+
 * `PlotRank()` can assign ordinary constant group rows without building group locations.
 
 * `fmt_point()` samples a single varying stratum without wrapping its keys in a row-sized data frame.

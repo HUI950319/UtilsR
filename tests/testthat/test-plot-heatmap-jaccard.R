@@ -1508,3 +1508,22 @@ test_that("Ordered Jaccard groups with one row keep identical membership matrice
   dimnames(expected) <- list(group, group)
   expect_identical(f(d, return_type = "data"), expected)
 })
+
+test_that("One dense integer Jaccard set counts sparse observations in either group order", {
+  dense <- seq.int(2000L, 8000L)
+  sparse <- seq.int(1L, 10000L, by = 3L)
+  d <- data.frame(group = rep(c("A", "B"), c(length(dense), length(sparse))),
+                  feature = c(dense, sparse))
+  wanted <- length(intersect(dense, sparse)) / length(union(dense, sparse))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
+      stop("hashed a dense integer Jaccard interval")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  for (data in list(d, d[rev(seq_len(nrow(d))), ])) {
+    mat <- f(data, group_col = "group", name_col = "feature", return_type = "data")
+    expect_equal(unname(mat[1L, 2L]), wanted)
+    expect_identical(mat, t(mat))
+  }
+})
