@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_cat()` skips row tallies when the declared factor levels and possible missing group are within the safety limit.
+
 * `PlotDumbbell()` uses a repeated unit code for one observed native category in a sparse factor.
 
 * `stat_ci()` formats distinct descending native interval rows without probing tuple repetition.

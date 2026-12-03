@@ -2795,3 +2795,16 @@ test_that("Percentages reuse contiguous grouped count totals across unobserved l
   run <- function(fn) fn(d, "stat", "grp", stat = "percent", keep_empty = FALSE)
   expect_identical(run(f), run(.prepare_cat_data))
 })
+
+test_that("Known small factor dictionaries need no high-cardinality row scan", {
+  d <- data.frame(x = factor(rep(c("A", "B", NA), 400L), levels = c("B", "unused", "A")))
+  f <- plt_cat
+  environment(f) <- list2env(list(.factor_tally = function(x) {
+    if (identical(substitute(x), quote(x))) stop("tallied a factor with a known small level bound")
+    UtilsR:::.factor_tally(x)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, stat.by = "x", type = "bar", NA_stat = TRUE)$data
+  expect_identical(run(f), run(plt_cat))
+  wide <- data.frame(x = factor(seq_len(101L)))
+  expect_error(plt_cat(wide, stat.by = "x", type = "bar", keep_empty = FALSE), "> 100")
+})

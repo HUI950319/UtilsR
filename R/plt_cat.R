@@ -442,6 +442,8 @@ plt_cat <- function(data,
         missing <- is.na(x)
         length(unique(.cat_time_key(x[!missing]))) + as.integer(NA_stat && any(missing))
       } else if (is.factor(x)) {
+        possible <- nlevels(x) + as.integer(NA_stat)
+        if (possible <= 100L) return(possible)
         observed <- .factor_tally(x)
         labels <- levels(x)[observed$codes]
         sum(!is.na(labels)) +
