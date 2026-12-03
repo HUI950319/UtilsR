@@ -628,6 +628,12 @@ PlotScatter2 <- function(
 #' @keywords internal
 .make_scatter2_legend <- function(margin_vars, base_size) {
   legend_grobs <- list()
+  legend_theme <- if (length(margin_vars)) ggplot2::theme(
+    legend.position = "right",
+    legend.title = ggplot2::element_text(size = base_size * 0.75, face = "bold"),
+    legend.text = ggplot2::element_text(size = base_size * 0.6),
+    legend.background = ggplot2::element_blank()
+  )
 
   for (mv in margin_vars) {
     fill_vals <- mv$fill
@@ -653,14 +659,7 @@ PlotScatter2 <- function(
           keyheight = ggplot2::unit(0.5, "cm")
         )
       ) +
-      ggplot2::theme(
-        legend.position = "right",
-        legend.title = ggplot2::element_text(
-          size = base_size * 0.75, face = "bold"
-        ),
-        legend.text = ggplot2::element_text(size = base_size * 0.6),
-        legend.background = ggplot2::element_blank()
-      )
+      legend_theme
 
     g <- ggplot2::ggplotGrob(p_dummy)
     legend_idx <- match("guide-box-right", g$layout$name)

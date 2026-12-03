@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter2()` creates one fill legend theme for all marginal guides.
+
 * `PlotCircleLollipop()` selects top entries directly from a strictly increasing score column in a single sector.
 
 * `plt_upset(output = "data")` avoids counting every bit pattern when one membership can vary.

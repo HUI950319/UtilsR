@@ -2603,3 +2603,22 @@ test_that("Whole double scatter level selectors retain integer membership and or
   expect_identical(f(values, levels), .scatter_group_factor(values, levels))
   expect_identical(base::levels(f(values, levels)), as.character(levels))
 })
+
+test_that("Scatter marginal guides share one theme and retain both named legends", {
+  margin_vars <- list(list(label = "Site", fill = c(A = "#A62541", B = "#34BA66")),
+                      list(label = "Batch", fill = c(X = "#325ECB", Y = "#23BEAD")))
+  calls <- 0L
+  old_theme <- ggplot2::theme
+  local_mocked_bindings(theme = function(...) {
+    args <- list(...)
+    if (identical(args$legend.position, "right") && identical(args$legend.title$size, 9)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("rebuilt the scatter marginal legend theme")
+    }
+    old_theme(...)
+  }, .package = "ggplot2")
+  plot <- .make_scatter2_legend(margin_vars, 12)
+  labels <- scatter_grob_labels(ggplot2::ggplotGrob(plot))
+  expect_true(all(c("Site", "Batch", "A", "B", "X", "Y") %in% labels))
+  expect_identical(calls, 1L)
+})
