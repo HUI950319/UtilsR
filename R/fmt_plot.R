@@ -1485,6 +1485,13 @@ fmt_legend <- function(plot,
       if (standard && inherits(active_scale, "ScaleDiscrete")) {
         breaks <- active_scale$breaks
         if (is.atomic(breaks) && !inherits(breaks, "waiver") && !length(breaks)) next
+        limits <- active_scale$limits
+        if (is.vector(breaks, mode = "character") && is.vector(limits, mode = "character") &&
+            !any(breaks %in% limits) &&
+            identical(environment(active_scale$get_limits)[["f"]],
+                      environment(ggplot2::ScaleDiscrete$get_limits)[["f"]]) &&
+            identical(environment(active_scale$get_breaks)[["f"]],
+                      environment(ggplot2::ScaleDiscrete$get_breaks)[["f"]])) next
       }
       position <- if (inherits(guide, "Guide")) guide$params$position else NULL
       position <- position %||% plot_position

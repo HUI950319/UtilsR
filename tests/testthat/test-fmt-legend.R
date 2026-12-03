@@ -1431,3 +1431,22 @@ test_that("Distinct legend themes share one list of supported size fields", {
   run <- function(fn) lapply(fn(plots, scale = .8), function(p) p$theme)
   expect_identical(run(f), run(fmt_legend))
 })
+
+test_that("Empty inside legend breaks outside fixed limits do not block collection", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, disp, colour = factor(cyl))) + ggplot2::geom_point()
+  inside <- p + ggplot2::scale_colour_discrete(limits = "4", breaks = "6") +
+    ggplot2::theme(legend.position = "inside")
+  expect_no_warning(out <- fmt_legend(inside + p, collect = TRUE))
+  expect_identical(out$patches$layout$guides, "collect")
+  expect_equal(sum(legend_test_labels(patchwork::patchworkGrob(out)) == "factor(cyl)"), 1L)
+  custom <- ggplot2::ggproto(NULL, ggplot2::scale_colour_discrete(limits = "4", breaks = "6"),
+                            get_limits = function(self) "6")
+  custom_inside <- p + custom + ggplot2::theme(legend.position = "inside")
+  expect_warning(custom_keep <- fmt_legend(custom_inside + p, collect = TRUE),
+                 "Guide collection is skipped")
+  expect_identical(custom_keep$patches$layout$guides, "keep")
+  drawn <- p + ggplot2::scale_colour_discrete(limits = "4", breaks = "4") +
+    ggplot2::theme(legend.position = "inside")
+  expect_warning(keep <- fmt_legend(drawn + p, collect = TRUE), "Guide collection is skipped")
+  expect_identical(keep$patches$layout$guides, "keep")
+})

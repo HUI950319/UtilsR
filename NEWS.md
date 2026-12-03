@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_legend()` preserves guide collection when a standard inside legend has no breaks within its explicit limits.
+
 * Missingness plots use an already aligned label vector without rematching column names.
 
 * Confidence interval parsing reads the one-character brackets directly from their capture positions.
