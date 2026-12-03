@@ -623,3 +623,14 @@ test_that("Descending numeric cut points require no general sort", {
   expect_identical(f(x, breaks = breaks + 0.25), fct_num(x, breaks = rev(breaks + 0.25)))
   expect_error(f(x, breaks = c(breaks, 1L)), "distinct values")
 })
+
+test_that("Ordered quantile cuts reuse the contiguous observed values between missing edges", {
+  core <- seq_len(1400L) / 8
+  inputs <- list(c(rep.int(NA_real_, 32L), core, NaN),
+                 c(NA_real_, rev(core), rep.int(NA_real_, 31L)))
+  calc <- function(x) fct_num(x, nbins = 5L, type = "quantile")
+  want <- lapply(inputs, calc)
+  local_mocked_bindings(quantile = function(...) stop("sorted an ordered quantile column with missing edges"),
+                        .package = "stats")
+  expect_identical(lapply(inputs, calc), want)
+})

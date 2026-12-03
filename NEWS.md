@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_num()` computes quantile cuts directly from a long ordered column with missing values only at its edges.
+
 * P-value whitespace trimming checks one native representative when every input string is identical.
 
 * `fmt_legend()` skips unscaled-stage classification on positional mappings when checking for an inside legend.

@@ -230,12 +230,20 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   if (type == "quantile") {
     probs <- seq(0, 1, length.out = nbins + 1L)
     n <- length(x)
+    source <- x
+    if (plain_x && has_na && n >= 1024L && (is.na(x[[1L]]) || is.na(x[[n]]))) {
+      observed <- which(!is.na(x))
+      if (length(observed) >= 1024L &&
+          observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
+        source <- x[observed]
+      }
+    }
+    observed_n <- length(source)
     descending <- FALSE
-    ordered_x <- plain_x && !has_na && n >= 1024L &&
-      (!is.unsorted(x) ||
-       (x[[1L]] > x[[n]] && (descending <- !is.unsorted(-as.double(x)))))
+    ordered_x <- plain_x && (!has_na || observed_n < n) && observed_n >= 1024L &&
+      (!is.unsorted(source) ||
+       (source[[1L]] > source[[observed_n]] && (descending <- !is.unsorted(-as.double(source)))))
     cumulative <- NULL
-    observed_n <- n
     if (integer_quantiles && !ordered_x && n >= 4096L) {
       start <- min(x, na.rm = has_na)
       span <- as.double(max(x, na.rm = has_na)) - start
@@ -250,8 +258,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       value_at <- if (!is.null(cumulative)) {
         function(i) start + findInterval(i - 1, cumulative)
       } else if (descending) {
-        function(i) x[n + 1 - i]
-      } else function(i) x[i]
+        function(i) source[observed_n + 1 - i]
+      } else function(i) source[i]
       index <- 1 + (observed_n - 1) * probs
       lower <- floor(index)
       values <- value_at(lower)
