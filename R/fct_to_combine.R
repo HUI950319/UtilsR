@@ -352,6 +352,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
         isFALSE(is.unsorted(v, strictly = TRUE))) {
       return(list(codes = seq_along(v), labels = as.character(v)))
     }
+    if (!is.object(v) && (is.integer(v) || is.double(v)) && length(v) >= 1024L &&
+        isTRUE(v[[1L]] > v[[length(v)]]) && isFALSE(is.unsorted(-v, strictly = TRUE))) {
+      return(list(codes = seq.int(length(v), 1L), labels = as.character(rev(v))))
+    }
     # Keep value identity separate from potentially rounded display labels.
     values <- vctrs::vec_unique(v)
     # Base ordering interprets integer64 storage as doubles, including NaN.

@@ -1055,3 +1055,16 @@ test_that("Ordered unique wide factor tuples need no hashing or sorting", {
   expect_identical(unname(which(is.na(expected))), 907L)
   expect_length(levels(expected), n - 1L)
 })
+
+test_that("Descending double combination keys retain exact values and level order", {
+  x <- seq.int(1430L, 1L) / 8 + .03125
+  g <- factor(rep(c("B", "A"), length.out = length(x)))
+  expected <- fct_to_combine(x, g)
+  orig <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (is.double(x) && length(x) >= 1024L) stop("hashed a distinct descending combination column")
+    orig(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, g), expected)
+  expect_identical(as.character(expected), paste(x, g, sep = " & "))
+})

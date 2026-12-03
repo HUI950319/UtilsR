@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` reuses the reverse order of a distinct numeric combination column.
+
 * Probability-only confidence interval results avoid adjusting an unused display precision.
 
 * Confidence interval parsing constructs a complete validity vector without scanning the opening brackets again.
