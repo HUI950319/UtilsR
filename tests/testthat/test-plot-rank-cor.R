@@ -1849,3 +1849,19 @@ test_that("Integer rank correlation scores do not need signed-zero indexing", {
   dbl$score[1L] <- -0
   expect_true(identical(draw(original, dbl), draw(original, d), num.eq = FALSE))
 })
+
+test_that("Two complete factor methods can reuse their original rank codes", {
+  d <- data.frame(item = rep(paste0("a", seq_len(560L)), 2L),
+                  method = ordered(rep(c("m1", "m2"), each = 560L), c("m2", "m1")),
+                  score = c(seq_len(560L), 560:1))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(.factor_tally = function(x) {
+    if (identical(substitute(x), quote(method_values))) stop("tallied two declared rank methods")
+    UtilsR:::.factor_tally(x)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
+    p$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})

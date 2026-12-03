@@ -260,7 +260,13 @@ PlotRankCor <- function(
   method_values <- data[[method.by]]
   method_factor <- (identical(class(method_values), "factor") ||
     identical(class(method_values), c("ordered", "factor"))) && !anyNA(levels(method_values))
-  method_tally <- if (method_factor) .factor_tally(method_values)
+  method_tally <- if (method_factor) {
+    codes <- as.integer(method_values)
+    if (length(codes) >= 1024L && nlevels(method_values) == 2L &&
+        isTRUE(min(codes) == 1L && max(codes) == 2L)) {
+      list(codes = 1:2, row_codes = codes)
+    } else .factor_tally(method_values)
+  }
   method_ids <- if (!is.object(method_values) &&
                     typeof(method_values) %in% c("character", "integer", "double", "logical"))
     vctrs::vec_group_id(method_values)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` uses the declared order and native codes of two fully observed factor methods.
+
 * `PlotRank()` reuses the full row index for one uniform native text group.
 
 * `pr_spark()` recognizes a long strictly ordered character identifier column without duplicate tracking.
