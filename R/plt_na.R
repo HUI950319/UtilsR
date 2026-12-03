@@ -365,7 +365,10 @@ plt_na <- function(
         dim(value) <- NULL
       }
     }
-    labels <- factor(unname(variable_keys[missing_vars]), levels = variable_levels)
+    axis_labels <- unname(variable_keys[missing_vars])
+    labels <- if (identical(axis_labels, variable_levels)) {
+      structure(seq_along(axis_labels), levels = variable_levels, class = "factor")
+    } else factor(axis_labels, levels = variable_levels)
     matrix_data <- tibble::tibble(
       id = row_ids,
       name = rep.int(missing_vars, n),

@@ -874,3 +874,17 @@ test_that("Repeated partial missingness uses one mask in the matrix", {
   expect_identical(run(fn), run(.plt_na_plot))
   expect_identical(run(fn)$isna, rep(mask, each = length(keys)))
 })
+
+test_that("Aligned missing-matrix levels retain the original column identities", {
+  keys <- sprintf("field%03d", seq_len(36L))
+  mask <- c(TRUE, FALSE, FALSE, TRUE)
+  masks <- vctrs::new_data_frame(stats::setNames(rep(list(mask), length(keys)), keys), n = length(mask))
+  f <- .plt_na_plot
+  environment(f) <- list2env(list(factor = function(x, levels, ...) {
+    if (identical(x, keys) && identical(levels, keys)) stop("matched missing-matrix labels already in order")
+    base::factor(x, levels = levels, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(masks, NULL, keys, keys, stats::setNames(keys, keys),
+    stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL))$data
+  expect_identical(draw(f), draw(.plt_na_plot))
+})
