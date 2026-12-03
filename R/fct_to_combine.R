@@ -427,18 +427,21 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
   }
   names(codes) <- paste0("v", seq_along(codes))
-  ids <- if (!is.null(packed_wide)) {
+  ordered_tuples <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
+  ids <- if (ordered_tuples) {
+    seq_len(group_n)
+  } else if (!is.null(packed_wide)) {
     vctrs::vec_group_id(packed_wide)
   } else if (length(codes) == 1L) {
     vctrs::vec_group_id(codes[[1L]])
   } else {
     vctrs::vec_group_id(vctrs::new_data_frame(codes, n = group_n))
   }
-  keys <- attr(ids, "n")
+  keys <- if (ordered_tuples) group_n else attr(ids, "n")
   first <- if (keys != group_n) {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
-  ord <- if (keys < 2L) seq_len(keys) else {
+  ord <- if (ordered_tuples) ids else if (keys < 2L) seq_len(keys) else {
     if (is.null(packed_wide)) {
       ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])
       do.call(order, unname(ordering_codes))

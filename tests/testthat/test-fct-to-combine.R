@@ -1039,3 +1039,19 @@ test_that("Compact whole-valued double tuples preserve each level and missing ro
   x[12L] <- 1.5
   expect_identical(as.character(fct_to_combine(x, y)[12L]), paste(x[12L], y[12L], sep = " & "))
 })
+
+test_that("Ordered unique wide factor tuples need no hashing or sorting", {
+  n <- 2304L
+  a <- factor(rep(seq_len(48L), each = 48L), levels = seq_len(72L))
+  b <- factor(rep(seq_len(48L), 48L), levels = seq_len(72L))
+  a[[907L]] <- NA
+  expected <- fct_to_combine(a, b)
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) == n - 1L) stop("hashed ordered wide factor tuples")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(a, b), expected)
+  expect_identical(unname(which(is.na(expected))), 907L)
+  expect_length(levels(expected), n - 1L)
+})
