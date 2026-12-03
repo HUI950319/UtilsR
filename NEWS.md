@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot plots reuse the only bin centre when all native values lie inside its two endpoints.
+
 * Grouped categorical percentages reuse the ordered runs of group codes when summing many cells.
 
 * Console control escaping reuses the existing character vector when every element needs escaping.

@@ -3349,3 +3349,13 @@ test_that("Constancy of a native numeric bar group avoids grouping all rows", {
                         .package = "vctrs")
   expect_identical(.con_bar_range(x, g), want)
 })
+
+test_that("One complete dot interval uses one centre without binning rows", {
+  x <- seq(-.5, 1, length.out = 1400L)
+  f <- .con_dot_bins
+  environment(f) <- list2env(list(.bincode = function(...) stop("binned observations in one dot interval")),
+                             parent = environment(f))
+  expect_identical(f(x, c(-.5, 1)), rep.int(.25, length(x)))
+  fallback <- c(x, NA_real_, 2)
+  expect_identical(.con_dot_bins(fallback, c(-.5, 1)), c(rep.int(.25, length(x)), NA_real_, NA_real_))
+})

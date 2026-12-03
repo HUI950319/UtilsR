@@ -853,14 +853,18 @@ plt_con <- function(data,
 
 .con_dot_bins <- function(values, breaks = .con_dot_breaks(values)) {
   if (length(breaks) == 1L) return(rep.int(breaks[[1L]], length(values)))
-  ids <- .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
+  one_bin <- length(breaks) == 2L && !is.object(breaks) && is.numeric(breaks) &&
+    !is.complex(breaks) && is.numeric(values) && !is.complex(values) &&
+    !is.object(values) && length(values) >= 1024L &&
+    isTRUE(min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
+  ids <- if (!one_bin) .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
   lower <- breaks[-length(breaks)]
   upper <- breaks[-1L]
   midpoints <- lower / 2 + upper / 2
   tiny <- which(abs(lower) < 2 * .Machine$double.xmin &
                 abs(upper) < 2 * .Machine$double.xmin)
   if (length(tiny)) midpoints[tiny] <- (lower[tiny] + upper[tiny]) / 2
-  midpoints[ids]
+  if (one_bin) rep.int(midpoints, length(values)) else midpoints[ids]
 }
 
 .con_dot_counts <- function(data, by) {
