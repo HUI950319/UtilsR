@@ -144,6 +144,10 @@ plt_na <- function(
     if (isFALSE(known_missing)) return(if (keep_masks) NULL else 0L)
     mask <- is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {
+      if (isTRUE(known_missing) && is.null(attributes(mask)) && all(mask)) {
+        if (is.null(all_missing_mask)) all_missing_mask <<- mask
+        return(all_missing_mask)
+      }
       if (isTRUE(known_missing) || any(mask)) mask else NULL
     } else sum(mask)
   }

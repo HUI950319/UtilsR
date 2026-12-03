@@ -933,3 +933,16 @@ test_that("Already ordered missingness variables do not copy their entire name i
   run <- function(fn) suppressMessages(fn(d, output = "percentage"))$data
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Fully missing numeric and logical columns share the retained matrix mask", {
+  n <- 1600L
+  d <- data.frame(a = rep.int(NA_real_, n), b = rep.int(NA, n),
+                  c = factor(rep.int(NA_character_, n)), mixed = rep(c(NA, 1), n / 2))
+  f <- plt_na
+  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data),
+                             parent = environment(f))
+  masks <- f(d, output = "matrix")
+  expect_identical(unname(as.list(masks)), unname(lapply(d, is.na)))
+  expect_length(unique(vapply(masks[c("a", "b", "c")], rlang::obj_address, "")), 1L)
+  expect_false(identical(rlang::obj_address(masks$a), rlang::obj_address(masks$mixed)))
+})
