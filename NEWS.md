@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotCircleLollipop()` takes a capped prefix directly when all scores of the only sector tie.
+
 * `fmt_point()` reuses dense filled point codes when the observed symbols all have filled counterparts.
 
 * Table highlighting reuses row positions for complete matching factor columns with sparse levels.

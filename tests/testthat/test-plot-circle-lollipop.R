@@ -2068,3 +2068,16 @@ test_that("Ascending circular scores give the same top observations without rank
   expect_identical(drawn, want)
   expect_length(drawn, 4L)
 })
+
+test_that("Tied scores keep the first requested circular entries", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = "A", name = sprintf("row%05d", 1:9000), value = 3.5)
+  withr::local_pdf(NULL)
+  seen <- character()
+  local_mocked_bindings(circos.text = function(x, y, labels, ...) {
+    seen <<- c(seen, labels)
+  }, .package = "circlize")
+  local_mocked_bindings(slice_max = function(...) stop("ranked tied circular scores"), .package = "dplyr")
+  PlotCircleLollipop(d, top_n = 4L, show_labels = TRUE, show_links = FALSE, show_yaxis = FALSE)
+  expect_identical(intersect(seen, d$name), d$name[1:4])
+})
