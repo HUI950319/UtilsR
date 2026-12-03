@@ -1280,3 +1280,17 @@ test_that("Ranked scores in one long textual group use the original positions", 
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Unique ordered rank factor groups use their one stored row position", {
+  n <- 1120L
+  d <- data.frame(cell_type = factor(seq.int(1L, 2L * n, by = 2L), levels = seq_len(2L * n)),
+                  gene = paste0("name", seq_len(n)), importance = seq_len(n))
+  run <- function() PlotRank(d, max_show = 1L, return_type = "data")
+  want <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("hashed strictly ordered rank group codes")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})

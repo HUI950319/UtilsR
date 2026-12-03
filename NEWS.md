@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` avoids hashing complete, increasing factor group codes when each group has one row.
+
 * Continuous comparison preparation reuses the original pairs when all requested comparisons are valid.
 
 * Confidence interval parsing skips combining encoding masks for complete valid strings.

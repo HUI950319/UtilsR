@@ -1144,9 +1144,10 @@ plt_con <- function(data,
   test_cache <- vector("list", length(comparisons))
   if (length(available_indices)) {
     test_params <- ggpubr::stat_compare_means(
-      comparisons = comparisons[available_indices], method = method)$stat_params
+      comparisons = if (all_available) comparisons else comparisons[available_indices],
+      method = method)$stat_params
     test <- .con_pairwise_test(test_params[["test"]])
-    used_groups <- unique(unlist(pairs[available_indices], use.names = FALSE))
+    used_groups <- unique(unlist(if (all_available) pairs else pairs[available_indices], use.names = FALSE))
     group_ids <- if (!ordinary_factor) {
       match(groups, used_groups)
     } else if (length(group_levels) <= length(groups)) {
