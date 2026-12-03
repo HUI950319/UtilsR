@@ -3021,3 +3021,16 @@ test_that("Uniform logical table highlighting uses positions in the displayed pr
   run <- function(fn) capture.output(fn(d, highlight = selected, n = 40L, width = 42L))
   expect_identical(run(f), run(pr_table))
 })
+
+test_that("Control escaping can process the original complete character vector", {
+  x <- stats::setNames(c("line\none", "part\ttwo", "end\r"), c("a", "b", "c"))
+  f <- ._pr_escape
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    expr <- as.list(substitute(list(...)))[-1L]
+    if (identical(substitute(x), quote(text)) && identical(expr, list(quote(affected))) && length(list(...)[[1L]]) == length(x))
+      stop("gathered every control-bearing row")
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  expect_identical(f(x), ._pr_escape(x))
+  expect_identical(f(c(x, d = "ordinary")), ._pr_escape(c(x, d = "ordinary")))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console control escaping reuses the existing character vector when every element needs escaping.
+
 * `lv()` counts and previews long ordered integer columns without hashing repeated observations.
 
 * `plt_upset()` uses a small membership table for long native factor inputs and factor queries with identical levels.

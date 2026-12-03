@@ -87,7 +87,7 @@
     affected <- grep("[\n\r\t\b\f\v]", text, perl = TRUE, useBytes = TRUE)
     if (!length(affected)) return(text)
     if (is.vector(text)) {
-      values <- text[affected]
+      values <- if (length(affected) == length(text)) text else text[affected]
       lookup <- NULL
       if (length(values) > 1024L && ._pr_shared_encoding(values) &&
           length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
