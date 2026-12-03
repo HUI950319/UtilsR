@@ -403,8 +403,9 @@ PlotScatter2 <- function(
   }
 
   # Theme
+  base_theme <- ggplot2::theme_test(base_size = base_size)
   p_main <- p_main +
-    ggplot2::theme_test(base_size = base_size) +
+    base_theme +
     ggplot2::theme(
       axis.text = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
@@ -461,7 +462,7 @@ PlotScatter2 <- function(
         ggplot2::coord_flip(ylim = main_ranges$x.range) +
         ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = 0)) +
         ggplot2::scale_fill_manual(values = fill_vals) +
-        ggplot2::theme_test(base_size = base_size) +
+        base_theme +
         ggplot2::theme(
           axis.title.x = ggplot2::element_blank(),
           axis.text.x = if (show_axis_text) {
@@ -511,7 +512,7 @@ PlotScatter2 <- function(
       }
 
       p <- p +
-        ggplot2::theme_test(base_size = base_size) +
+        base_theme +
         ggplot2::theme(
           axis.title.y = ggplot2::element_blank(),
           axis.text.y = if (show_axis_text) {

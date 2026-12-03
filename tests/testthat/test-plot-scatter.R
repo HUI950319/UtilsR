@@ -2570,3 +2570,23 @@ test_that("Dense scatter factors keep observed order without rehashing the strin
   expect_identical(levels(f(x)), c("a", "b", "c"))
   expect_identical(names(f(x)), names(x))
 })
+
+test_that("Scatter and marginal panels share one base theme construction", {
+  d <- data.frame(x = 1:20, y = sin(1:20), group = rep(c("A", "B"), 10L),
+                  shape = rep(letters[1:4], each = 5L))
+  draw <- function() PlotScatter2(d, "x", "y", "group", group2 = "shape", show_cor = FALSE)
+  expected <- draw()
+  theme <- ggplot2::theme_test
+  calls <- 0L
+  local_mocked_bindings(theme_test = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(base_size))) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("built the scatter base theme again for a margin")
+    }
+    theme(...)
+  }, .package = "ggplot2")
+  actual <- draw()
+  expect_identical(lapply(seq_len(length(actual)), function(i) actual[[i]]$theme),
+                   lapply(seq_len(length(expected)), function(i) expected[[i]]$theme))
+  expect_identical(calls, 1L)
+})

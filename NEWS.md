@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter2()` constructs its shared base theme once for the scatter and marginal plots.
+
 * Rank plots concatenate ordinary ranked columns while retaining the data-frame row names and group order.
 
 * Axis tile guides reuse break indices directly when their trained limits and ordered break labels agree.
