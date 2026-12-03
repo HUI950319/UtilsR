@@ -496,8 +496,11 @@ PlotRank <- function(
       indexed_default <- plain_default || (is.null(groups) && scalar_time)
       locations <- if (indexed_default) {
         n <- length(grouping)
-        constant <- plain_default && n >= 1024L && !is.character(grouping) &&
-          isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
+        constant <- plain_default && n >= 1024L && if (is.character(grouping)) {
+          first <- grouping[[1L]]
+          !is.na(first) && identical(first, grouping[[n]]) && ._pr_shared_encoding(grouping) &&
+            isTRUE(all(grouping == first))
+        } else isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
         if (constant) list(key = grouping[1L], loc = list(seq_len(n))) else
           vctrs::vec_group_loc(grouping)
       }

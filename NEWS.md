@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` reuses the full row index for one uniform native text group.
+
 * `pr_spark()` recognizes a long strictly ordered character identifier column without duplicate tracking.
 
 * `pr_spark()` draws equal categorical frequencies without sorting the observed counts.

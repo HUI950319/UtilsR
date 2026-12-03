@@ -1267,3 +1267,16 @@ test_that("Identical rank labels need no table lookup after cleanup", {
   run <- function(fn) fn(x, max_show = length(x), return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
+
+test_that("Ranked scores in one long textual group use the original positions", {
+  n <- 1400L
+  d <- data.frame(cell_type = rep.int("one group", n), gene = paste0("g", seq_len(n)), importance = seq_len(n))
+  run <- function() PlotRank(d, max_show = 8L, return_type = "data")
+  want <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(grouping))) stop("grouped every copy of one rank label")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})
