@@ -2998,3 +2998,14 @@ test_that("An identical key-value body is reused with its newline and indent", {
   }), parent = environment(f))
   expect_identical(f(x, width = 27L), ._kv_lines(x, width = 27L))
 })
+
+test_that("Long sorted integer sparkline columns avoid a row-level category lookup", {
+  d <- data.frame(x = rep(c(1L, 60L, 250L), c(350L, 780L, 549L)))
+  expected <- capture.output(pr_spark(d, bins = 8L))
+  f <- pr_spark
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) == nrow(d)) stop("deduplicated every ordered sparkline observation")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d, bins = 8L)), expected)
+})

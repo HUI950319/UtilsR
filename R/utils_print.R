@@ -1476,10 +1476,16 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         if (length(x) >= 1024L && length(probe) < length(x)) {
           u <- unique(x[seq.int(1L, length(x), length.out = min(length(x), 4 * (bins + 1)))])
         }
-        if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
-        if (length(u) <= bins) {
-          u <- sort(u)
-          return(tabulate(match(x, u), nbins = length(u)))
+        if (whole && length(u) <= bins && length(x) >= 1024L &&
+            isFALSE(is.unsorted(x))) {
+          ends <- c(which(diff(x) != 0L), length(x))
+          if (length(ends) <= bins) return(diff(c(0L, ends)))
+        } else {
+          if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
+          if (length(u) <= bins) {
+            u <- sort(u)
+            return(tabulate(match(x, u), nbins = length(u)))
+          }
         }
       }
     }
