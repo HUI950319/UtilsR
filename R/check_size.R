@@ -284,12 +284,14 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   # all-zero sizes stay white.
   size_colors <- function(x) {
     if (length(x) == 0L) return(character())
-    log_size <- log10(x * 1024^2 + 1)
+    uniform <- length(x) >= 32L && isTRUE(x[[1L]] == x[[length(x)]] && min(x) == max(x))
+    log_size <- log10((if (uniform) x[[1L]] else x) * 1024^2 + 1)
     domain <- range(log_size)
     if (domain[[1L]] == domain[[2L]]) {
       domain <- c(0, if (domain[[2L]] > 0) domain[[2L]] else 1)
     }
-    scales::col_numeric(c("#FFFFFF", "#FF0000"), domain = domain)(log_size)
+    color <- scales::col_numeric(c("#FFFFFF", "#FF0000"), domain = domain)(log_size)
+    if (uniform) rep.int(color, length(x)) else color
   }
   environment(size_colors) <- baseenv()
 

@@ -728,3 +728,18 @@ test_that("Object size indices reuse the available-name validation", {
   expect_identical(a[["_data"]], b[["_data"]])
   expect_warning(f(2L, "absent", envir = e), "Objects not found")
 })
+
+test_that("Equal object sizes get the same color without remapping every row", {
+  n <- 64L
+  e <- list2env(stats::setNames(rep(list(raw(128L)), n), paste0("entry", seq_len(n))))
+  expected <- check_size(envir = e)[["_styles"]]
+  palette <- scales::col_numeric
+  local_mocked_bindings(col_numeric = function(...) {
+    f <- palette(...)
+    function(x) {
+      if (length(x) == n && min(x) == max(x)) stop("shaded each equal object size")
+      f(x)
+    }
+  }, .package = "scales")
+  expect_identical(check_size(envir = e)[["_styles"]], expected)
+})

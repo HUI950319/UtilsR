@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Object inventories reuse one color for equal sizes while preserving the anchored white-to-red scale.
+
 * Console object summaries convert ordinary logical previews together with the same literal missing display.
 
 * KNN restoration reuses the donor preflight's missing positions for native time and integer64 columns.
