@@ -179,7 +179,7 @@ plt_na <- function(
     (length(counts) >= 32L &&
        !is.unsorted(if (descending) -counts else counts))
   ordering <- if (ordered) seq_along(counts) else order(counts, decreasing = descending)
-  ordered_names <- names(counts)[ordering]
+  ordered_names <- if (ordered) names(counts) else names(counts)[ordering]
   display_labels <- map_name(ordered_names)
   variable_levels <- if (anyDuplicated(display_labels)) make.unique(display_labels) else display_labels
   names(display_labels) <- variable_levels
@@ -203,7 +203,7 @@ plt_na <- function(
         isna <- included %% 2L == 0L
       }
     }
-    codes <- if (is.unsorted(ordering)) {
+    codes <- if (!ordered && is.unsorted(ordering)) {
       inverse <- integer(length(ordering))
       inverse[ordering] <- seq_along(ordering)
       inverse

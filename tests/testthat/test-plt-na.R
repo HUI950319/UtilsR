@@ -920,3 +920,16 @@ test_that("An aligned missingness label map retains replacements and fallback na
   expect_identical(run(f)$data, run(plt_na)$data)
   expect_setequal(levels(run(f)$data$label), c("First", "second"))
 })
+
+test_that("Already ordered missingness variables do not copy their entire name index", {
+  d <- as.data.frame(stats::setNames(rep(list(c(NA_real_, 3, 7)), 60L), sprintf("p%03d", 1:60)))
+  f <- plt_na
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    index <- as.list(substitute(list(...)))[-1L]
+    if (identical(substitute(x), quote(names(counts))) && identical(index, list(quote(ordering))))
+      stop("gathered names in existing missingness order")
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, output = "percentage"))$data
+  expect_identical(run(f), run(plt_na))
+})

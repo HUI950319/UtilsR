@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_na()` reuses variable names and codes when the count order matches the existing summary order.
+
 * `fmt_ref()` validates a representative colour when all reference lines have the same native colour value.
 
 * `fct_num()` shares one bounded bin code when all native observations lie on the same side of a single cut.
