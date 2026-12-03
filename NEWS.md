@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_dist()` skips row-level label selection when every share meets a positive threshold.
+
 * `plt_dist()` calculates an observed stack total without grouping unused axis or facet levels.
 
 * `PlotDumbbell()` keeps preordered factor rows while removing unused category levels directly.

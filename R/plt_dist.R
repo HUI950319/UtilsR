@@ -624,7 +624,8 @@ plt_dist <- function(data,
     label_text <- NULL
     if (label_args$style != "none") {
       proportions <- plotdata[[prop_name]]
-      complete <- label_args$min_pct == 0
+      complete <- label_args$min_pct == 0 ||
+        (length(proportions) >= 32L && isTRUE(min(proportions) >= label_args$min_pct))
       visible <- if (!complete) which(proportions >= label_args$min_pct)
       if (complete || length(visible)) {
         complete <- complete || length(visible) == nrow(plotdata)

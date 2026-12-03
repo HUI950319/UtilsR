@@ -1328,3 +1328,20 @@ test_that("Unused distribution axis and facet levels need no denominator group l
   expect_identical(run(), want)
   expect_identical(want$prop, c(.25, .75))
 })
+
+test_that("A positive label threshold needs no row mask when all stack segments qualify", {
+  d <- data.frame(x = factor(rep(seq_len(64L), each = 2L)),
+                  fill = factor(rep(c("A", "B"), 64L)))
+  f <- plt_dist
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(proportions >= label_args$min_pct)))
+      stop("built a visibility mask for qualifying distribution labels")
+    base::which(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  render <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar",
+    label_args = list(style = "percent", min_pct = .5)))$data
+  expect_identical(render(f), render(plt_dist))
+  expect_length(unique(render(f)$.lab), 1L)
+  expect_false(anyNA(render(f)$.lab))
+})
