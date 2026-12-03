@@ -1508,6 +1508,7 @@ plt_con <- function(data,
       !anyNA(levels(groups)) && !anyDuplicated(groups)) {
     return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
   }
+  if (identical(class(groups), c("mapped_discrete", "numeric"))) groups <- unclass(groups)
   ordered_keys <- is.numeric(groups) || (is.character(groups) && length(groups) >= 1024L)
   if (!is.object(values) && !is.object(groups) && ordered_keys &&
       isFALSE(is.unsorted(groups, strictly = TRUE))) {

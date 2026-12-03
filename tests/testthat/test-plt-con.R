@@ -3314,3 +3314,18 @@ test_that("A numeric grouping dictionary is reused when labels do not collide", 
   expect_identical(run(f), run(plt_con))
   expect_identical(reads, 1L)
 })
+
+test_that("Trained discrete axis coordinates preserve bar ranges without a second dictionary", {
+  d <- data.frame(g = rep(c("A", "B"), each = 3L), val = c(1.7, .4, 2.1, 7.5, 3.1, 10))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, val)) + ggplot2::geom_point()
+  groups <- ggplot2::ggplot_build(p)$data[[1L]]$x
+  want <- range(c(0, d$val, mean(d$val[4:6]) + c(-1, 1) * stats::sd(d$val[4:6])))
+  f <- .con_bar_range
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(groups)) && inherits(x, "mapped_discrete"))
+      stop("rematched trained discrete bar coordinates")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_equal(f(d$val, groups), want)
+  expect_identical(f(d$val, groups), .con_bar_range(d$val, groups))
+})
