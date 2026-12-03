@@ -282,7 +282,8 @@
       length(unique(vals[seq.int(1L, length(vals), length.out = 64L)])) < 32L &&
       ._pr_shared_encoding(vals)) unique(vals)
   wrapped <- if (length(distinct) && length(distinct) < length(vals) / 2L) {
-    lapply(distinct, wrap_value)[match(vals, distinct)]
+    bodies <- lapply(distinct, wrap_value)
+    if (length(distinct) == 1L) rep.int(bodies, length(vals)) else bodies[match(vals, distinct)]
   }
   unlist(lapply(seq_along(keys), function(i) {
     body <- if (is.null(wrapped)) wrap_value(vals[[i]]) else wrapped[[i]]

@@ -2987,3 +2987,14 @@ test_that("Plain BMP Han wrapping preserves display columns at odd and even widt
   expect_identical(lapply(widths, function(w) ._pr_wrap(text, w)), want)
   expect_identical(paste0(._pr_wrap(paste0("A", text), 11), collapse = ""), paste0("A", text))
 })
+
+test_that("An identical key-value body is reused with its newline and indent", {
+  x <- stats::setNames(rep.int("alpha\r\nbeta gamma delta", 180L), paste0("key", seq_len(180L)))
+  f <- ._kv_lines
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(vals)) && length(table) == 1L)
+      stop("matched every copy of the same key-value body")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, width = 27L), ._kv_lines(x, width = 27L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Key-value output shares one wrapped body when every named value has the same text.
+
 * `lv()` uses consecutive counts for sorted repeated numeric observations in a discrete preview.
 
 * Sparse ordered observations use run sizes for factor frequencies, including an observed explicit NA level.
