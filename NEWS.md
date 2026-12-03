@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_spark()` draws equal categorical frequencies without sorting the observed counts.
+
 * Factor index validation returns checked native integer vectors without scanning again for missing positions.
 
 * Factor recoding reuses group labels directly when the caller supplied validated singleton codes.

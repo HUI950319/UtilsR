@@ -3034,3 +3034,14 @@ test_that("Control escaping can process the original complete character vector",
   expect_identical(f(x), ._pr_escape(x))
   expect_identical(f(c(x, d = "ordinary")), ._pr_escape(c(x, d = "ordinary")))
 })
+
+test_that("Equal factor frequencies can supply all sparkline bars directly", {
+  d <- data.frame(v = factor(rep.int(1:250, 4L), levels = seq_len(300L)))
+  f <- pr_spark
+  environment(f) <- list2env(list(sort.int = function(x, ...) {
+    if (identical(substitute(x), quote(counts)) && length(x) == 250L)
+      stop("sorted equal factor sparkline heights")
+    base::sort.int(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})
