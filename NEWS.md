@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` uses a repeated unit code for one observed native category in a sparse factor.
+
 * `stat_ci()` formats distinct descending native interval rows without probing tuple repetition.
 
 * Continuous plot quantile limits reuse a scalar for a complete constant native numeric column.

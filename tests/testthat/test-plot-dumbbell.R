@@ -1472,3 +1472,18 @@ test_that("Capped reverse-ordered dumbbells read only requested row positions", 
     expect_identical(draw(f), draw(PlotDumbbell))
   }
 })
+
+test_that("Long sparse dumbbell factors keep just their observed category", {
+  n <- 1400L
+  d <- data.frame(start = seq_len(n), end = seq_len(n) + 0.5,
+                  category = ordered(rep.int("Shown", n), c("Unused", "Shown")))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n && length(table) == 1L)
+      stop("matched a uniform dumbbell category")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressWarnings(fn(d, sort_by = "none", legend_pos = "none"))$data
+  expect_identical(run(f), run(PlotDumbbell))
+  expect_identical(levels(run(f)$category), "Shown")
+})
