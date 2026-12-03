@@ -1828,3 +1828,24 @@ test_that("Long rank method groups preserve ascending descending and equal ranki
     expect_identical(run(f), run(PlotRankCor))
   }
 })
+
+test_that("Integer rank correlation scores do not need signed-zero indexing", {
+  d <- data.frame(item = rep(letters[1:6], 2L), method = rep(c("M1", "M2"), each = 6L),
+                  score = c(0:5, 5:0))
+  original <- PlotRankCor
+  f <- original
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(scores == 0))) stop("scanned integer scores for signed zero")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn, d) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+                                     use_rank = FALSE, show.label = FALSE)))
+    p$data
+  }
+  expect_identical(draw(f, d), draw(original, d))
+  dbl <- d
+  dbl$score <- as.double(d$score)
+  dbl$score[1L] <- -0
+  expect_true(identical(draw(original, dbl), draw(original, d), num.eq = FALSE))
+})

@@ -407,7 +407,7 @@ PlotRankCor <- function(
       if (singletons) {
         means <- as.double(values)
         if (anyNA(means)) means[is.na(means)] <- NaN
-        means[which(means == 0)] <- 0
+        if (!is.integer(values)) means[which(means == 0)] <- 0
         agg_values[[ec]] <- means
         next
       }
@@ -454,7 +454,7 @@ PlotRankCor <- function(
     pivot_data <- if (complete) pivot_data[pivot_keys] else pivot_data[first, pivot_keys, drop = FALSE]
     scores <- as.double(if (complete) values else values[first])
     if (anyNA(scores)) scores[is.na(scores)] <- NaN
-    if (length(scores) && !isTRUE(min(scores) > 0 || max(scores) < 0))
+    if (!is.integer(values) && length(scores) && !isTRUE(min(scores) > 0 || max(scores) < 0))
       scores[which(scores == 0)] <- 0
     if (!complete) {
       repeated <- tabulate(ids, nbins = n_keys) > 1L

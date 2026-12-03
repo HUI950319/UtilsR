@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` skips signed-zero normalization when aggregation inputs use integer storage.
+
 * Palette previews reuse one colour index when every swatch holds the same native colour.
 
 * `PlotButterfly()` reuses increasing observed factor codes when constructing the butterfly grid.
