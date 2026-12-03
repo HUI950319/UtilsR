@@ -429,7 +429,9 @@ stat_pval <- function(x,
     edge <- "^[\\h\\v]|[\\h\\v]\\z"
     probe <- text[seq.int(1L, length(text), length.out = 128L)]
     if (length(unique(probe)) < 32L && ._pr_shared_encoding(text)) {
-      keys <- unique(text)
+      first <- text[[1L]]
+      keys <- if (!is.na(first) && identical(first, text[[length(text)]]) &&
+                  isTRUE(all(text == first))) first else unique(text)
       if (length(keys) < length(text) / 2L) {
         trimmed <- gsub(trim, "", keys, perl = TRUE)
         return(if (length(keys) == 1L) rep.int(trimmed, length(text)) else

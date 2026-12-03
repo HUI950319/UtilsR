@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* P-value whitespace trimming checks one native representative when every input string is identical.
+
 * `fmt_legend()` skips unscaled-stage classification on positional mappings when checking for an inside legend.
 
 * `PlotScatter3()` reads adjacent native integer group levels in their first observed order without a uniqueness dictionary.

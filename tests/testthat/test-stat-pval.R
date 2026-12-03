@@ -1480,3 +1480,14 @@ test_that("Repeated textual P value endpoints need only one representative strin
   expect_identical(f(d), stat_pval(d))
   expect_identical(names(f(d)), names(d))
 })
+
+test_that("Uniform Unicode P value whitespace is trimmed only once without a full lookup", {
+  d <- rep.int(enc2utf8("\u00a00.0125\u2003"), 1400L)
+  f <- .trim_pvalue_space
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(text)) && length(x) == length(d))
+      stop("deduplicated an identical probability whitespace buffer")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d), rep.int("0.0125", length(d)))
+})
