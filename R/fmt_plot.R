@@ -1240,6 +1240,13 @@ fmt_legend <- function(plot,
     if (identical(params, guide$params)) return(guide)
     do.call(ggplot2::ggproto, list(NULL, guide, params = params), envir = baseenv())
   }
+  size_elements <- if (scaling) {
+    units <- c("legend.key.size", "legend.key.width", "legend.key.height",
+               "legend.key.spacing", "legend.key.spacing.x", "legend.key.spacing.y",
+               "legend.spacing", "legend.spacing.x", "legend.spacing.y",
+               "legend.box.spacing", "legend.margin", "legend.box.margin")
+    intersect(units, names(ggplot2::get_element_tree()))
+  }
   last_legend_theme <- last_scaled_theme <- NULL
   scaled_theme <- function(th) {
     if (identical(th, last_legend_theme)) return(last_scaled_theme)
@@ -1259,11 +1266,7 @@ fmt_legend <- function(plot,
           scale_args[[element]] <- styled
         }
       }
-      unit_elements <- c("legend.key.size", "legend.key.width", "legend.key.height",
-                         "legend.key.spacing", "legend.key.spacing.x", "legend.key.spacing.y",
-                         "legend.spacing", "legend.spacing.x", "legend.spacing.y",
-                         "legend.box.spacing", "legend.margin", "legend.box.margin")
-      for (element in intersect(unit_elements, names(ggplot2::get_element_tree()))) {
+      for (element in size_elements) {
         if (element %in% c("legend.key.width", "legend.key.height") &&
             inherits(th[[element]], "rel")) next
         if (!is.null(th[[element]])) scale_args[[element]] <- get_unit(th, element) * factor

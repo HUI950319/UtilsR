@@ -1415,3 +1415,19 @@ test_that("Legend row or position formatting skips the resize theme merge", {
   run <- function(fn) lapply(fn(plots, legend.position = "bottom", nrow = 2L), function(p) p$theme)
   expect_identical(run(f), run(fmt_legend))
 })
+
+test_that("Distinct legend themes share one list of supported size fields", {
+  plots <- lapply(c(2, 5, 8), function(size) legend_test_plot() +
+                  ggplot2::theme(legend.key.width = grid::unit(size, "mm")))
+  f <- fmt_legend
+  lookups <- 0L
+  environment(f) <- list2env(list(intersect = function(x, y, ...) {
+    if (length(x) && identical(x[[1L]], "legend.key.size")) {
+      lookups <<- lookups + 1L
+      if (lookups > 1L) stop("repeated registered legend size lookup")
+    }
+    base::intersect(x, y, ...)
+  }), parent = environment(f))
+  run <- function(fn) lapply(fn(plots, scale = .8), function(p) p$theme)
+  expect_identical(run(f), run(fmt_legend))
+})

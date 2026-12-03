@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Legend scaling checks registered size elements once for all plot panels.
+
 * Legend positions and row counts avoid merging a full theme when they do not resize the guide.
 
 * Rank correlations assign average ranks to a constant method and reuse integer rank sequences for ordered distinct scores.
