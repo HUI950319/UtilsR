@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` repeats one cleaned label without matching it back to identical observations.
+
 * `PlotRankCor()` skips signed-zero normalization when aggregation inputs use integer storage.
 
 * Palette previews reuse one colour index when every swatch holds the same native colour.

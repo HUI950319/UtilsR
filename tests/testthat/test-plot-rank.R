@@ -1255,3 +1255,15 @@ test_that("One ordinary rank group keeps its score storage and feature names", {
   expect_identical(run(), expected)
   expect_identical(expected[[1L]], stats::setNames(d$score, d$feature))
 })
+
+test_that("Identical rank labels need no table lookup after cleanup", {
+  x <- stats::setNames(seq_len(1300L), rep.int("HALLMARK_A_pathway (15g)", 1300L))
+  f <- PlotRank
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(labels)) && length(x) > 1000L && length(table) == 1L)
+      stop("matched an identical clean rank label")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(x, max_show = length(x), return_type = "data")
+  expect_identical(run(f), run(PlotRank))
+})

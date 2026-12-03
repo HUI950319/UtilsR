@@ -224,7 +224,7 @@ PlotRank <- function(
         length(unique(labels[seq.int(1L, length(labels), length.out = 128L)])) < 64L) {
       keys <- unique(labels)
       if (length(keys) < length(labels) / 2L) {
-        from <- match(labels, keys)
+        from <- if (length(keys) == 1L) rep.int(1L, length(labels)) else match(labels, keys)
         labels <- keys
       }
     }
