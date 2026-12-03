@@ -763,8 +763,8 @@ fmt_tag <- function(plot,
   digits <- (index - 1L) %/% 26L - 1L
   repeat {
     labels[index] <- paste0(LETTERS[digits %% 26L + 1L], labels[index])
+    if (digits[[length(digits)]] < 26L) break
     longer <- which(digits >= 26L)
-    if (!length(longer)) break
     index <- index[longer]
     digits <- digits[longer] %/% 26L - 1L
   }

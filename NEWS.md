@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_tag()` stops extending automatic labels once the last remaining digit fits in the alphabet.
+
 * `pr_tree()` takes the direct path for standard attributes on ordinary displayed nodes.
 
 * `lv()` counts strictly increasing native numeric group identities using the ordered input.

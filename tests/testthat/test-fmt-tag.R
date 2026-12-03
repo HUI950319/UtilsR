@@ -660,3 +660,14 @@ test_that("Long automatic tags use the alphabet directly", {
   }, character(1L))
   expect_identical(f(2400L), expected)
 })
+
+test_that("Automatic tags avoid a final empty continuation scan", {
+  f <- .fmt_tag_labels
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(digits >= 26L)) && !any(x))
+      stop("scanned completed automatic tag digits")
+    base::which(x, ...)
+  }), parent = environment(f))
+  for (n in c(702L, 703L, 2500L)) expect_identical(f(n), .fmt_tag_labels(n))
+  expect_identical(tail(f(703L), 3L), c("ZY", "ZZ", "AAA"))
+})
