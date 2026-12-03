@@ -204,11 +204,15 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   total_missing_vars <- sum(res_na$missing_count > 0)
   total_special_vars <- sum(res_na$special_count > 0)
+  count_label <- function(count, pct, nonzero) {
+    if (!nonzero) return(sprintf("%.0f (%s)", 0, format_pct(0, 1L)))
+    sprintf("%.0f (%s)", count, format_pct(pct, 1L))
+  }
 
   display <- data.frame(
     variable = res_na$variable,
-    missing_combined = sprintf("%.0f (%s)", missing_count, format_pct(res_na$missing_percentage, 1L)),
-    special_combined = sprintf("%.0f (%s)", special_count, format_pct(res_na$special_percentage, 1L)),
+    missing_combined = count_label(missing_count, res_na$missing_percentage, total_missing_vars),
+    special_combined = count_label(special_count, res_na$special_percentage, total_special_vars),
     data_type = res_na$data_type,
     stringsAsFactors = FALSE
   )

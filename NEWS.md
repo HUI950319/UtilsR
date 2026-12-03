@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The data quality table formats a zero-valued measure once when no column contains that kind of missingness.
+
 * `check_na()` reuses the current column order when the primary missing counts already determine it.
 
 * Key-value reports reuse wrapped lines for repeated display values while retaining each original label.

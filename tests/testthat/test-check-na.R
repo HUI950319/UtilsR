@@ -1318,3 +1318,17 @@ test_that("Descending quality counts preserve the original ranked columns", {
   expect_identical(run(f), run(check_na))
   expect_identical(run(f)$variable, names(d))
 })
+
+test_that("Quality tables reuse the exact zero measure across columns", {
+  d <- as.data.frame(stats::setNames(rep(list(c(NA_integer_, 1L, 2L)), 44L), paste0("x", 1:44)))
+  f <- check_na
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    args <- list(...)
+    if (identical(fmt, "%.0f (%s)") && length(args[[1L]]) == 44L && all(args[[1L]] == 0))
+      stop("reformatted zero quality counts for every column")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, show_all = TRUE))[["_data"]]
+  expect_identical(run(f), run(check_na))
+  expect_identical(unique(run(f)$special_combined), "0 (0.0%)")
+})
