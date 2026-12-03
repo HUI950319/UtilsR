@@ -1068,3 +1068,18 @@ test_that("Descending double combination keys retain exact values and level orde
   expect_identical(fct_to_combine(x, g), expected)
   expect_identical(as.character(expected), paste(x, g, sep = " & "))
 })
+
+test_that("Sorted wide tuple repeats can be encoded without a dictionary", {
+  a <- factor(rep(seq_len(90L), each = 120L))
+  b <- factor(rep(rep(seq_len(60L), 90L), each = 2L))
+  a[17L] <- NA
+  want <- fct_to_combine(a, b)
+  vctrs_group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(packed_wide))) stop("hashed sorted repeated wide tuples")
+    vctrs_group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(a, b), want)
+  expect_identical(as.integer(want[1:4]), c(1L, 1L, 2L, 2L))
+  expect_true(is.na(want[17L]))
+})

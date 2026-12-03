@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` assigns codes directly to consecutive repeats in sorted wide factor tuples.
+
 * Continuous bar range calculation reuses observations in one long numeric group.
 
 * Continuous dot plots assign unit counts directly when the only varying native key is strictly ordered.
