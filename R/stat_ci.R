@@ -141,7 +141,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
         return(rep.int(text, n))
       }
       distinct_rows <- any(vapply(args[varying[!constant]], function(x) {
-        is.numeric(x) && isFALSE(is.unsorted(x, strictly = TRUE))
+        is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
+          (isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-as.double(x), strictly = TRUE))))
       }, logical(1L)))
       if (!distinct_rows) {
         key_args <- args[varying[!constant]]

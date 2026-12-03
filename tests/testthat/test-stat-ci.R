@@ -599,3 +599,13 @@ test_that("Repeated interval rows do not include constant fields in their dictio
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("A descending distinct estimate identifies each confidence interval by itself", {
+  e <- seq.int(1490L, 1L)
+  low <- rep.int(0, length(e))
+  high <- rep.int(1600, length(e))
+  expected <- stat_ci(e, low, high, digits = 0L, sep = ", ")
+  local_mocked_bindings(vec_group_id = function(...) stop("sampled distinct descending interval rows"),
+                        .package = "vctrs")
+  expect_identical(stat_ci(e, low, high, digits = 0L, sep = ", "), expected)
+})
