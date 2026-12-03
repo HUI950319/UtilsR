@@ -1241,3 +1241,17 @@ test_that("Rank panels with automatic row names retain their full output shape",
     expect_identical(draw(f), draw(PlotRank))
   }
 })
+
+test_that("One ordinary rank group keeps its score storage and feature names", {
+  d <- data.frame(group = rep(c(-0, 0), 800L), feature = sprintf("s%04d", seq_len(1600L)),
+                  score = seq_len(1600L))
+  run <- function() .pr_parse(d, "group", "feature", "score", NULL)
+  expected <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(x, d$group)) stop("grouped an ordinary constant rank key")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_identical(expected[[1L]], stats::setNames(d$score, d$feature))
+})

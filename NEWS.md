@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` can assign ordinary constant group rows without building group locations.
+
 * `fmt_point()` samples a single varying stratum without wrapping its keys in a row-sized data frame.
 
 * `fmt_raster()` resolves nested panel order without allocating traversal offsets for decorative entries.

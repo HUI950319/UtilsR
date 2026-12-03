@@ -494,7 +494,13 @@ PlotRank <- function(
         identical(class(grouping), c("POSIXlt", "POSIXt")) ||
         identical(class(grouping), "difftime")
       indexed_default <- plain_default || (is.null(groups) && scalar_time)
-      locations <- if (indexed_default) vctrs::vec_group_loc(grouping)
+      locations <- if (indexed_default) {
+        n <- length(grouping)
+        constant <- plain_default && n >= 1024L && !is.character(grouping) &&
+          isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
+        if (constant) list(key = grouping[1L], loc = list(seq_len(n))) else
+          vctrs::vec_group_loc(grouping)
+      }
       grps <- if (indexed_default) locations$key else if (is.factor(grouping)) levels(grouping)
         else unique(grouping)
       group_labels <- as.character(grps)
