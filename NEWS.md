@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster panel sizing uses one integer key when only the start or end of a shared span can vary.
+
 * `fct_to_group()` names a long unnamed sequence of scalar groups directly from the validated integer codes.
 
 * `stat_ci()` omits confirmed constant fields from the dictionary of repeated formatting tuples.

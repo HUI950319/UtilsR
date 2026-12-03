@@ -1455,3 +1455,19 @@ test_that("Sparse nested raster panels keep their depth-first dimension order", 
   images <- raster_find_grobs(patchwork::patchworkGrob(p), "rastergrob")
   expect_identical(unname(vapply(images, function(g) ncol(g$raster), integer(1))), c(10L, 15L, 20L))
 })
+
+test_that("Shared raster span endpoints require only one grouping key", {
+  n <- 12L
+  gt <- list(layout = data.frame(l = rep.int(1L, n), r = rep(c(2L, 4L), n / 2)))
+  resolve <- function() .resolve_panel_size(gt, seq_len(n), "width", NULL, "in",
+                                              cell_sizes = c(0.2, 0.4, 2, 1))
+  want <- resolve()
+  group_id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("from", "to")))
+      stop("grouped a fixed raster endpoint")
+    group_id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(resolve(), want)
+  expect_equal(resolve()[1:2], c(0.6, 3.6))
+})

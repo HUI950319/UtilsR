@@ -629,7 +629,12 @@ fmt_raster <- function(
       span_ids <- if (length(spanning) >= 8L) {
         first_cells <- if (length(spanning) == length(from)) from else from[spanning]
         if (is.unsorted(first_cells, strictly = TRUE)) {
-          vctrs::vec_group_id(vctrs::new_data_frame(list(from = first_cells, to = to[spanning])))
+          last_cells <- to[spanning]
+          if (min(first_cells) == max(first_cells)) {
+            vctrs::vec_group_id(last_cells)
+          } else if (min(last_cells) == max(last_cells)) {
+            vctrs::vec_group_id(first_cells)
+          } else vctrs::vec_group_id(vctrs::new_data_frame(list(from = first_cells, to = last_cells)))
         }
       }
       same_spans <- !is.null(span_ids) && attr(span_ids, "n") < length(spanning)
