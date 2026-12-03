@@ -1822,3 +1822,19 @@ test_that("Alluvial counts skip unused levels of a long uniform ordered factor",
   expect_identical(draw(f), draw(plt_alluvial))
   expect_equal(sum(draw(f)$count), nrow(d))
 })
+
+test_that("Consecutive alluvial facet-category pairs retain their stratum counts", {
+  skip_if_not_installed("ggalluvial")
+  d <- expand.grid(x = factor(letters[1:10]), facet = factor(1:4))
+  d <- d[rep(seq_len(nrow(d)), each = 30L), , drop = FALSE]
+  d$g <- factor(rep(c("one", "two"), nrow(d) / 2))
+  run <- function() plt_alluvial(d, "x", "g", facet = "facet", label_args = list(style = "none"))$data
+  want <- run()
+  orig <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("hashed ordered repeated alluvial pairs")
+    orig(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})

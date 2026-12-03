@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` counts repeated ordered facet-category pairs without hashing their packed codes.
+
 * Scatter group conversion directly codes increasing unique observed factor levels.
 
 * `plt_cat()` skips row tallies when the declared factor levels and possible missing group are within the safety limit.
