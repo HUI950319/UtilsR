@@ -630,11 +630,8 @@ stat_ci_parse <- function(x,
   }
 
   trailing <- restore(has_trailing, FALSE)
-  valid <- if (need_style) !is.na(open) else {
-    mask <- rep.int(complete, n)
-    if (!complete) mask[hit] <- TRUE
-    mask
-  }
+  valid <- rep.int(complete, n)
+  if (!complete) valid[hit] <- TRUE
   list(estimate = est, lower = lo, upper = hi, digits = d,
        open = open, sep = separator, close = close, valid = valid,
        unit = unit, trailing = trailing)

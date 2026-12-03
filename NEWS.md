@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence interval parsing constructs a complete validity vector without scanning the opening brackets again.
+
 * `check_size()` keeps the original row order when byte sizes already descend and ties are adjacent.
 
 * Console messages check for missing labels before replacing them.

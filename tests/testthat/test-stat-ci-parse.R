@@ -2028,3 +2028,15 @@ test_that("Linear confidence estimates away from zero need no null index", {
   }
   expect_identical(stat_ci_parse("0 (-1, 1)", exp = FALSE, output = "p"), 1)
 })
+
+test_that("Fully parsed confidence interval styles reuse the known complete matches", {
+  raw <- c("2.0 (1.0, 3.0)", "4.0 [3.0 to 5.0]", "6.0 (4.0; 8.0)")
+  f <- .ci_extract
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(open))) stop("rescanned the parsed opening brackets")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(raw), .ci_extract(raw))
+  expect_identical(f(raw)$valid, rep(TRUE, 3L))
+  expect_identical(f(c(raw, "10 (8, 11]", NA))$valid, c(rep(TRUE, 3L), FALSE, FALSE))
+})
