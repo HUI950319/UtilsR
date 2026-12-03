@@ -1229,7 +1229,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (inherits(data[[group_var]], "integer64") && !requireNamespace("bit64", quietly = TRUE))
       cli::cli_abort("Inspecting integer64 groups requires the {.pkg bit64} package.")
     by_values <- .label_na_level(.spss_missing_to_na(data[[group_var]]))
-    distinct <- if (!is.object(by_values)) unique(by_values)
+    distinct <- if (!is.object(by_values)) {
+      if (is.numeric(by_values) && length(by_values) >= 1024L &&
+          isFALSE(is.unsorted(by_values, strictly = TRUE))) by_values else unique(by_values)
+    }
     n_by <- if (is.factor(by_values)) nlevels(by_values) else
       if (!is.null(distinct)) sum(!is.na(distinct)) else length(unique(by_values[!is.na(by_values)]))
     if (n_by > 100L) {

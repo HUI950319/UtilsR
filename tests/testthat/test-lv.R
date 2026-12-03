@@ -2336,3 +2336,15 @@ test_that("Inspection previews for long sorted repeated integers skip a row dict
   capture <- function(fn) capture.output(fn(d))
   expect_identical(capture(f), capture(lv.data.frame))
 })
+
+test_that("Native sorted inspection groups report exact group cardinality without hashing", {
+  skip_if_not_installed("gtsummary")
+  d <- data.frame(id = seq_len(1260L), value = rep(c("a", "b"), 630L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(by_values)) && length(x) == nrow(d))
+      stop("deduplicated sorted inspection group identities")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_error(f(d, group = "id"), "1260 distinct values")
+})

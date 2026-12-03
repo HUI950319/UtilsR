@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` counts strictly increasing native numeric group identities using the ordered input.
+
 * `impute_na_knn()` stops retaining an observed-row mask after complementarily missing columns cover every row.
 
 * Missing-value counting recognizes fully missing native numeric vectors without constructing their missing mask.
