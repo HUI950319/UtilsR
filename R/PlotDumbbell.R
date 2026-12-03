@@ -387,7 +387,10 @@ PlotDumbbell <- function(
       isTRUE(codes[1L] == 1L && codes[length(codes)] == length(display_levels)) &&
       isFALSE(is.unsorted(codes, strictly = TRUE))
     updated <- codes
-    if (!sequential) {
+    if (!sequential && length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))) {
+      updated <- seq_along(codes)
+      display_levels <- display_levels[codes]
+    } else if (!sequential) {
       observed <- unique(codes)
       if (anyNA(observed)) observed <- observed[!is.na(observed)]
       complete_order <- length(observed) == length(display_levels) && !is.unsorted(observed)

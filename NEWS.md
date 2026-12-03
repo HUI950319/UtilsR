@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` keeps preordered factor rows while removing unused category levels directly.
+
 * `stat_ci_parse()` avoids a null lookup when every estimate is strictly on one side of zero.
 
 * `stat_ci_parse()` reuses the working scale for ordinary finite standard errors.

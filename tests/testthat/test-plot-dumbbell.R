@@ -1439,3 +1439,19 @@ test_that("Shared dumbbell endpoints draw both existing mean guides", {
   expect_identical(lines(draw(f)), lines(draw(PlotDumbbell)))
   expect_identical(calls, 1L)
 })
+
+test_that("Ordered sparse dumbbell factors keep their existing row and category order", {
+  n <- 1100L
+  category <- structure(seq.int(2L, 2L * n, by = 2L), levels = sprintf("c%04d", seq_len(2L * n)),
+                        class = c("ordered", "factor"))
+  d <- data.frame(category = category, start = seq_len(n) / 3, end = seq_len(n) / 2)
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("deduplicated already distinct sparse dumbbell categories")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, sort_by = "none", legend_pos = "none"))$data
+  expect_identical(run(f), run(PlotDumbbell))
+  expect_identical(levels(run(f)$category), as.character(category))
+})
