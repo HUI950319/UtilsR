@@ -3340,3 +3340,12 @@ test_that("Strictly ordered numeric dot-count keys use unit counts directly", {
   expect_identical(.con_dot_counts(d["ybin"], "ybin"), want[c("ybin", "n")])
   expect_identical(.con_dot_counts(d, names(d)), want)
 })
+
+test_that("Constancy of a native numeric bar group avoids grouping all rows", {
+  x <- rep(c(-10, -1, 16, NA_real_, Inf), 240L)
+  g <- rep.int(42, length(x))
+  want <- .con_bar_range(x, g)
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed a constant numeric bar group"),
+                        .package = "vctrs")
+  expect_identical(.con_bar_range(x, g), want)
+})

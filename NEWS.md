@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar range calculation reuses observations in one long numeric group.
+
 * Continuous dot plots assign unit counts directly when the only varying native key is strictly ordered.
 
 * `stat_pval()` reuses one significance marker for complete inputs strictly within the same band.
