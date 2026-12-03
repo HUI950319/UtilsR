@@ -1166,7 +1166,11 @@ plt_cat <- function(data,
   # Repeated compound values need formatting only once per component tuple.
   lookup <- NULL
   n <- length(parts[[1L]])
-  if (n > 1024L) {
+  if (n > 1024L && all(vapply(parts, function(value) {
+    isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))
+  }, logical(1)))) {
+    parts <- lapply(parts, "[", 1L)
+  } else if (n > 1024L) {
     names(parts) <- paste0("p", seq_along(parts))
     sample <- seq.int(1L, n, length.out = 128L)
     if (vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample))) < 64L) {

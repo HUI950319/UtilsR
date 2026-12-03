@@ -2808,3 +2808,18 @@ test_that("Known small factor dictionaries need no high-cardinality row scan", {
   wide <- data.frame(x = factor(seq_len(101L)))
   expect_error(plt_cat(wide, stat.by = "x", type = "bar", keep_empty = FALSE), "> 100")
 })
+
+test_that("Uniform compound times can be formatted without sampling tuple groups", {
+  skip_if_not_installed("lubridate")
+  p <- lubridate::period(month = rep.int(2L, 1400L), day = 3L)
+  start <- lubridate::ymd("2020-02-03", quiet = TRUE)
+  i <- lubridate::interval(rep.int(start, 1400L), rep.int(start + 3, 1400L))
+  expected <- list(.cat_time_key(p), .cat_time_key(i))
+  original <- vctrs::vec_unique_count
+  local_mocked_bindings(vec_unique_count = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == 128L && ncol(x) >= 2L)
+      stop("sampled a uniform compound time tuple")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(list(.cat_time_key(p), .cat_time_key(i)), expected)
+})
