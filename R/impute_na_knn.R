@@ -145,11 +145,15 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     cli::cli_abort("Columns {.val {names(data_for_impute)[unsupported]}} use unsupported storage or calendar spans; convert them explicitly before KNN imputation.")
   }
 
-  donor_counts <- vapply(
-    data_for_impute[vars_with_missing],
-    function(x) length(x) - sum(is.na(x)),
-    integer(1)
-  )
+  restore_rows <- list()
+  donor_counts <- vapply(vars_with_missing, function(var) {
+    x <- data_for_impute[[var]]
+    missing <- is.na(x)
+    if (integer64_cols[[var]] || inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
+      restore_rows[[var]] <<- which(missing)
+    }
+    length(x) - sum(missing)
+  }, integer(1))
   insufficient <- donor_counts < k
   if (any(insufficient)) {
     details <- paste(
@@ -439,7 +443,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   for (var_name in names(integer64_original)) {
     original <- integer64_original[[var_name]]
     if (var_name %in% vars_with_missing) {
-      missing <- is.na(original)
+      missing <- restore_rows[[var_name]]
       original[missing] <- bit64::as.integer64(result[[var_name]][missing])
       attributes(original) <- attributes(integer64_original[[var_name]])
     }
@@ -451,7 +455,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       result[[var_name]] <- original
       next
     }
-    missing <- is.na(original)
+    missing <- restore_rows[[var_name]]
     values <- result[[var_name]][missing]
     if (inherits(original, "Date")) {
       values <- as.Date(values, origin = "1970-01-01")

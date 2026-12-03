@@ -1245,3 +1245,19 @@ test_that("Ordered complete labelled predictors skip matching every numeric code
   expect_identical(output$predictor, d$predictor)
   expect_identical(output$value[1L], 4)
 })
+
+test_that("Typed KNN restoration reuses the original donor missing positions", {
+  skip_if_not_installed("VIM")
+  skip_if_not_installed("bit64")
+  d <- data.frame(day = as.Date("2024-04-01") + c(1:4, NA, 6:8),
+                  count = bit64::as.integer64(c(1L, NA_integer_, 3:8)),
+                  predictor = 1:8)
+  expected <- impute_na_knn(d, k = 1, verbose = FALSE)
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(original)) && inherits(x, c("Date", "integer64")))
+      stop("rescanned missing rows of a typed KNN column")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1, verbose = FALSE), expected)
+})
