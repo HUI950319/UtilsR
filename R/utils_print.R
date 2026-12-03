@@ -957,7 +957,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       encodeString(first, quote = "\"")
     } else if (is.factor(first)) {
       encodeString(as.character(first))
-    } else if (is.integer(first) && !is.object(first)) {
+    } else if ((is.integer(first) || is.logical(first)) && !is.object(first)) {
       as.character(first)
     } else if (is.numeric(first) && !is.object(first)) {
       # format() keeps the integer part, which signif() rounded (1234.5678

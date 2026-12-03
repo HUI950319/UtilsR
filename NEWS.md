@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console object summaries convert ordinary logical previews together with the same literal missing display.
+
 * KNN restoration reuses the donor preflight's missing positions for native time and integer64 columns.
 
 * `lv()` counts compact ordinary integer ranges through bins while preserving missingness and ascending labels.

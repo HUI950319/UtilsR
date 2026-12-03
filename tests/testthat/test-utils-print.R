@@ -2943,3 +2943,14 @@ test_that("Repeated key-value text keeps the continuation indent and distinct ke
   }), parent = environment(f))
   expect_identical(f(x, width = 26L), expected)
 })
+
+test_that("Logical previews keep TRUE FALSE and missing names", {
+  x <- stats::setNames(c(TRUE, FALSE, NA, FALSE, TRUE), c("first", "", "third", "", "fifth"))
+  f <- ._obj_desc
+  environment(f) <- list2env(list(format = function(x, ...) {
+    if (is.logical(x)) stop("formatted a logical preview cell separately")
+    base::format(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ._obj_desc(x))
+  expect_match(f(x), "third = NA", fixed = TRUE)
+})
