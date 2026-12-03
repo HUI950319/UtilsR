@@ -2954,3 +2954,21 @@ test_that("Logical previews keep TRUE FALSE and missing names", {
   expect_identical(f(x), ._obj_desc(x))
   expect_match(f(x), "third = NA", fixed = TRUE)
 })
+
+test_that("Wholly missing numeric table columns render identical styled labels", {
+  d <- data.frame(a = rep(c(NA_real_, NaN), 80L), id = seq_len(160L))
+  f <- pr_table
+  environment(f) <- list2env(list(formatC = function(x, ...) {
+    if (length(x) && is.double(x) && all(is.na(x)))
+      stop("formatted a wholly missing numeric column")
+    base::formatC(x, ...)
+  }), parent = environment(f))
+  for (colours in c(1L, 256L)) {
+    withr::local_options(cli.num_colors = colours)
+    expect_identical(capture.output(f(d, n = NULL, width = 40)),
+                     capture.output(pr_table(d, n = NULL, width = 40)))
+  }
+  d$a[1L] <- Inf
+  expect_identical(capture.output(f(d, n = NULL, width = 40)),
+                   capture.output(pr_table(d, n = NULL, width = 40)))
+})

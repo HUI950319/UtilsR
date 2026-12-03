@@ -796,6 +796,9 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       }, character(1)))
     }
     if (is.double(v) && is.numeric(v) && !is.object(v)) {
+      if (length(v) >= 64L && is.na(v[[1L]]) && all(is.na(v))) {
+        return(rep.int(cli::col_grey("NA"), length(v)))
+      }
       bounds <- if (length(v)) c(min(v), max(v)) else c(Inf, -Inf)
       finite <- if (all(is.finite(bounds)) || !length(v)) TRUE else is.finite(v)
       fin <- if (length(finite) == 1L && isTRUE(finite)) v else {

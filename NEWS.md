@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_table()` renders numeric columns containing only `NA` or `NaN` with one formatted missing label.
+
 * `fct_num()` reuses descending cut-point order while retaining exact labels and duplicate errors.
 
 * Explicit scatter levels stored as ordinary whole doubles reuse native integer matching.
