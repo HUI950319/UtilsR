@@ -3298,3 +3298,19 @@ test_that("Repeated native time categories format their complete dictionary once
     expect_identical(nlevels(want$group.by), 3L)
   }
 })
+
+test_that("A numeric grouping dictionary is reused when labels do not collide", {
+  d <- data.frame(x = seq_len(1200L), g = rep(c(8.25, -7.5, NA_real_, 0.125), 300L))
+  f <- plt_con
+  reads <- 0L
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && length(x) >= 1024L) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("rebuilt the checked numeric category dictionary")
+    }
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "x", "g", type = "box", combine = FALSE))[[1L]]$data
+  expect_identical(run(f), run(plt_con))
+  expect_identical(reads, 1L)
+})

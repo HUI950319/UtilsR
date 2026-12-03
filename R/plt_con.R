@@ -427,6 +427,7 @@ plt_con <- function(data,
   for (col in unique(c(group.by, split.by, bg.by))) {
     if (!is.null(col) && col %in% names(data) && !is.factor(data[[col]])) {
       value <- data[[col]]
+      value_levels <- NULL
       if (inherits(value, "haven_labelled")) {
         loadNamespace("labelled")
         missing_value <- is.na(value)
@@ -470,9 +471,11 @@ plt_con <- function(data,
             sprintf("%.17g%+.17gi", Re(distinct[collision]), Im(distinct[collision]))
           } else sprintf("%.17g", distinct[collision])
           value <- labels[match(value, distinct)]
+        } else {
+          value_levels <- distinct
         }
       }
-      data[[col]] <- factor(value, levels = unique(value))
+      data[[col]] <- factor(value, levels = value_levels %||% unique(value))
     }
   }
 
