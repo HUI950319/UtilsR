@@ -2012,3 +2012,19 @@ test_that("Stable ordinary linear intervals do not inspect row-level rescaling f
   expect_identical(f(text, exp = FALSE, output = "p"), want)
   expect_true(all(want >= 0 & want <= 1))
 })
+
+test_that("Linear confidence estimates away from zero need no null index", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(e_s == 0)))
+      stop("looked for null estimates outside the working-scale range")
+    base::which(x, ...)
+  }), parent = environment(f))
+  for (sgn in c(-1, 1)) {
+    x <- sgn * seq(0.01, 0.9, length.out = 1300L)
+    text <- sprintf("%.6f (%.6f, %.6f)", x, x - .1, x + .1)
+    expect_identical(f(text, exp = FALSE, output = "p"),
+                     stat_ci_parse(text, exp = FALSE, output = "p"))
+  }
+  expect_identical(stat_ci_parse("0 (-1, 1)", exp = FALSE, output = "p"), 1)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci_parse()` avoids a null lookup when every estimate is strictly on one side of zero.
+
 * `stat_ci_parse()` reuses the working scale for ordinary finite standard errors.
 
 * `PlotScatter2()` creates one fill legend theme for all marginal guides.

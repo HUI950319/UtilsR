@@ -333,7 +333,8 @@ stat_ci_parse <- function(x,
         value <- e_s / se
         if (adjust) value / ratio else value
       }
-      null <- which(e_s == 0)
+      null <- if (length(e_s) > 1024L && isTRUE(min(e_s) > 0 || max(e_s) < 0)) integer() else
+        which(e_s == 0)
       if (length(null)) z[null] <- 0
       pval <- 2 * pnorm(-abs(z))
       if (!all_valid) pval[!valid] <- NA_real_
