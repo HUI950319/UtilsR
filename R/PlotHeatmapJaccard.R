@@ -589,6 +589,14 @@ PlotHeatmapJaccard <- function(
   # ---- 7. Optional cell labels ----
   if (text_size > 0) {
     format_scores <- function(values) {
+      if (length(values) > 1024L) {
+        lower <- min(Inf, values, na.rm = TRUE)
+        if (lower == max(-Inf, values, na.rm = TRUE)) {
+          labels <- rep.int(sprintf("%.2f", lower), length(values))
+          if (anyNA(values)) labels[is.na(values)] <- ""
+          return(labels)
+        }
+      }
       distinct <- if (length(values) > 1024L && .pal_use_unique(values)) unique(values) else values
       if (length(distinct) >= length(values) / 2) distinct <- values
       labels <- sprintf("%.2f", distinct)

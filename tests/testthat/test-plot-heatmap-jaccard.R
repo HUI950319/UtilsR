@@ -1556,3 +1556,21 @@ test_that("Jaccard feature lists retain integer members in sorted repeated sets"
   }), parent = environment(f))
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
+
+test_that("A uniform off-diagonal Jaccard matrix needs one formatted cell score", {
+  n <- 38L
+  lv <- paste0("g", seq_len(n))
+  mat <- matrix(0, n, n, dimnames = list(lv, lv))
+  diag(mat) <- 1
+  style <- list(title = "Jaccard", midpoint = .1, text_size = 3, show_diag = FALSE,
+                low_color = "white", high_color = "red", show_strip = FALSE)
+  f <- .build_jaccard_plot
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == n * n)
+      stop("deduplicated one observed Jaccard score")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) ggplot2::layer_data(fn(mat, lv, style), 2L)$label
+  expect_identical(draw(f), draw(.build_jaccard_plot))
+  expect_identical(sum(draw(f) == ""), n)
+})
