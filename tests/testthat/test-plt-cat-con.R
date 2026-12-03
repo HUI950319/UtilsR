@@ -2708,3 +2708,17 @@ test_that("Packed distinct categorical cells retain the original counts without 
   expect_identical(fn(d, "a", "b", stat = "count"), expected)
   expect_identical(expected$n, rep.int(1L, nrow(d)))
 })
+
+test_that("Packed distinct categorical cells already determine grouped order", {
+  n <- 192L
+  x <- factor(seq_len(96L), levels = 1:110)
+  d <- data.frame(x = rep(x, 2L), g = factor(rep(c("A", "B"), each = length(x))))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (identical(args[[1L]], quote(group_code))) stop("sorted already ordered packed category cells")
+    base::order(...)
+  }), parent = environment(f))
+  expect_identical(f(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
+  expect_identical(f(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
+})

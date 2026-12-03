@@ -935,6 +935,7 @@ plt_cat <- function(data,
     slots <- prod(as.double(dimensions))
     bounded <- length(stat_code) >= 4096L && slots <= 4096L &&
       slots <= length(stat_code) / 4L
+    ordered_cells <- FALSE
     if (slots == 1 && length(stat_code) && identical(class(data[[stat.by]]), "factor") &&
         identical(class(data[[group.by]]), "factor")) {
       counts <- length(stat_code)
@@ -954,7 +955,8 @@ plt_cat <- function(data,
         vctrs::vec_group_id(group_code)
       } else if (slots <= .Machine$integer.max) {
         cells <- stat_code + (group_code - 1L) * dimensions[1L]
-        if (length(cells) >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))) {
+        ordered_cells <- length(cells) >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
+        if (ordered_cells) {
           structure(seq_along(cells), n = length(cells))
         } else vctrs::vec_group_id(cells)
       } else if (slots <= 2^53) {
@@ -972,7 +974,7 @@ plt_cat <- function(data,
         counts <- tabulate(ids, distinct)
       }
     }
-    order_at <- if (bounded) NULL else if (dimensions[1L] == 1L) {
+    order_at <- if (bounded || ordered_cells) NULL else if (dimensions[1L] == 1L) {
       if (is.unsorted(group_code)) order(group_code)
     } else if (dimensions[2L] == 1L) {
       if (is.unsorted(stat_code)) order(stat_code)
