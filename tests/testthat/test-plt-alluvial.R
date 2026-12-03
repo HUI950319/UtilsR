@@ -1789,3 +1789,20 @@ test_that("Distinct ordered alluvial categories already establish facet pair ord
   expect_identical(run(f), expected)
   expect_identical(sum(expected$count), n)
 })
+
+test_that("Every observed single-group alluvial stratum qualifies for its label", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(x = factor(c("b", "a", "b"), levels = c("unused", "a", "b")),
+                  g = factor("case"), facet = c("x", "y", "x"))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(stat$count > 0 & stat$percent >= label_args$min_pct)))
+      stop("filtered positive labels in a single-group alluvial plot")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, "x", "g", facet = "facet",
+      label_args = list(style = "count", min_pct = 1)))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_setequal(draw(f)$.label, c("case (1)", "case (2)"))
+})

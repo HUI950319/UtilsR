@@ -590,8 +590,9 @@ plt_alluvial <- function(
 
   stat$.label <- NA_character_
   show_label <- if (label_args$style != "none") {
-    if (label_args$min_pct == 0) which(stat$count > 0) else
-      which(stat$count > 0 & stat$percent >= label_args$min_pct)
+    if (n_groups == 1L) seq_len(nrow(stat)) else if (label_args$min_pct == 0) {
+      which(stat$count > 0)
+    } else which(stat$count > 0 & stat$percent >= label_args$min_pct)
   }
   if (length(show_label)) {
     style <- label_args$style
