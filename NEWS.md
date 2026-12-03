@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `impute_na_knn()` stops retaining an observed-row mask after complementarily missing columns cover every row.
+
 * Missing-value counting recognizes fully missing native numeric vectors without constructing their missing mask.
 
 * `plt_na()` reuses variable names and codes when the count order matches the existing summary order.

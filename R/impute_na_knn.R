@@ -331,7 +331,10 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     for (column in data_for_impute) {
       present <- !is.na(column)
       observed <- if (is.null(observed)) present else observed | present
-      if (all(observed)) break
+      if (all(observed)) {
+        observed <- TRUE
+        break
+      }
     }
     observed
   }

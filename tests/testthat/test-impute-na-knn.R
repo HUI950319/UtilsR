@@ -1261,3 +1261,17 @@ test_that("Typed KNN restoration reuses the original donor missing positions", {
   }), parent = environment(f))
   expect_identical(f(d, k = 1, verbose = FALSE), expected)
 })
+
+test_that("KNN keeps full row coverage without rechecking the completed mask", {
+  skip_if_not_installed("VIM")
+  d <- data.frame(a = c(1, NA, 3, 4, 5), b = c(NA, 2, 3, 4, 5))
+  want <- impute_na_knn(d, k = 1L, verbose = FALSE)
+  f <- impute_na_knn
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    expr <- as.list(substitute(list(...)))[-1L]
+    if (identical(expr, list(quote(observed_rows))) && length(list(...)[[1L]]) == nrow(d))
+      stop("rescanned full KNN observation coverage")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1L, verbose = FALSE), want)
+})
