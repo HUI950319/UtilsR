@@ -1226,3 +1226,18 @@ test_that("Native Date rank panels retain their first-seen labels and scores", {
   expect_identical(f(d, "g", "label", "score", NULL), want)
   expect_identical(names(want), as.character(unique(day)))
 })
+
+test_that("Rank panels with automatic row names retain their full output shape", {
+  d <- matrix(seq_len(1280L), nrow = 160L, dimnames = list(NULL, paste0("panel", 1:8)))
+  inputs <- list(d, structure(d + 0.125, dimnames = dimnames(d)))
+  f <- PlotRank
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind) && identical(substitute(args), quote(all_df)))
+      stop("bound ranked panels with automatic row names")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  for (x in inputs) {
+    draw <- function(fn) fn(x, top_n = 5L, max_show = 32L, return_type = "data")
+    expect_identical(draw(f), draw(PlotRank))
+  }
+})

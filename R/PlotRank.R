@@ -299,8 +299,14 @@ PlotRank <- function(
       stringsAsFactors = FALSE
     )
   })
-  plot_df <- if (length(all_df) == 1L && !is.object(all_df[[1L]]$Score)) all_df[[1L]] else
-    do.call(rbind, all_df)
+  native <- vapply(all_df, function(part) !is.object(part$Score), logical(1L))
+  plot_df <- if (length(all_df) == 1L && native[[1L]]) {
+    all_df[[1L]]
+  } else if (all(native) && all(vapply(all_df, .row_names_info, integer(1L), type = 1L) < 0L)) {
+    columns <- names(all_df[[1L]])
+    ranked <- lapply(columns, function(column) unlist(lapply(all_df, "[[", column), use.names = FALSE))
+    vctrs::new_data_frame(stats::setNames(ranked, columns))
+  } else do.call(rbind, all_df)
 
   # ---- Per-group value scaling (value_scale) ----
   scale_scores <- function(x, rng) {
