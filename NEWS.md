@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_com()` derives ungrouped layout families directly from finite source rows.
+
 * `plt_con()` reuses the grouping dictionary after verifying numeric display labels.
 
 * `plt_con()` formats distinct Date and date-time group keys once while preserving display collisions.

@@ -1181,3 +1181,16 @@ test_that("Equivalent mapped layers share one comparison source", {
   other <- ggplot2::geom_point(ggplot2::aes(g, v), data = transform(d, v = v + 1L))
   expect_error(f(p + other), "Statistical layer sources are ambiguous")
 })
+
+test_that("Ungrouped comparison layout vectors need no synthetic grouping rows", {
+  p <- com_plot()
+  f <- fmt_com
+  environment(f) <- list2env(list(rep = function(x, ...) {
+    if (identical(x, "")) stop("repeated an ungrouped comparison context")
+    base::rep(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) com_y(fn(p, com_method = "all", label.y = c(8, 9, 10),
+                               step.increase = 0, tip.length = 0))
+  expect_identical(run(f), run(fmt_com))
+  expect_equal(run(f)$y, c(8, 9, 10))
+})

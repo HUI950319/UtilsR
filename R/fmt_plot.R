@@ -4817,7 +4817,7 @@ fmt_com <- function(plot,
         if (length(value) == n && is.null(attributes(value))) value else rep(value, length.out = n)
       }
       axis_values <- full_length(mapped_values$x)
-      group_values <- if (grouped) full_length(mapped_values$group) else rep("", n)
+      group_values <- if (grouped) full_length(mapped_values$group)
       finite <- is.finite(full_length(mapped_values$y))
       axis_scale <- p$scales$get_scales("x")
       axis_scale <- if (is.null(axis_scale)) ggplot2::scale_x_discrete() else axis_scale$clone()
@@ -4827,7 +4827,7 @@ fmt_com <- function(plot,
       if (is.numeric(ref_group) && !compare_group && !panel_reference)
         axis_order <- as.character(reference_build$layout$panel_scales_x[[1L]]$get_limits())
       layout_order <- if (compare_group) group_labels else axis_order
-      context <- as.character(if (!grouped) rep("", n) else if (compare_group) axis_values else group_values)
+      context <- if (grouped) as.character(if (compare_group) axis_values else group_values)
       contexts <- if (!grouped) "" else if (compare_group) axis_order else group_labels
       values <- as.character(if (compare_group) group_values else axis_values)
       add_pairs <- function(value, subset, declared = FALSE, pair_order = layout_order) {
@@ -4860,10 +4860,12 @@ fmt_com <- function(plot,
       } else {
         panels <- if (length(facet_values)) do.call(interaction,
           c(lapply(facet_values, function(value) factor(vctrs::vec_group_id(rep(value, length.out = n)), exclude = NULL)), list(drop = TRUE)))
-        context_id <- match(context, contexts)
-        observed <- which(finite & !is.na(context) & !is.na(context_id))
-        context_rows <- split(observed, structure(context_id[observed],
-          levels = as.character(seq_along(contexts)), class = "factor"))
+        context_rows <- if (grouped) {
+          context_id <- match(context, contexts)
+          observed <- which(finite & !is.na(context) & !is.na(context_id))
+          split(observed, structure(context_id[observed],
+            levels = as.character(seq_along(contexts)), class = "factor"))
+        } else list(which(finite))
         for (i in seq_along(contexts)) {
           rows <- context_rows[[i]]
           if (!length(rows)) next
