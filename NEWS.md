@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor recoding reuses group labels directly when the caller supplied validated singleton codes.
+
 * `plt_dist()` builds bar proportions directly from sorted native stack runs.
 
 * Palette interpolation avoids sampling for repeated values when raw numeric positions already strictly increase.

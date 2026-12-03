@@ -1472,3 +1472,19 @@ test_that("Native sorted integer categories use run codes even across wide range
   expect_identical(as.integer(want), rep(1:4, each = 420L))
   expect_identical(names(want), names(x))
 })
+
+test_that("Verified singleton recodes never recycle one label per original level", {
+  f <- .recode_factor
+  environment(f) <- list2env(list(rep = function(x, ...) {
+    if (identical(substitute(x), quote(names(newlevels)))) stop("repeated validated singleton labels")
+    base::rep(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "c", NA, "b"))
+  groups <- list(first = 1L, second = 2L, last = 3L)
+  expect_identical(f(x, groups, checked_indices = TRUE, indices = 1:3), fct_to_group(x, groups))
+  labels <- sprintf("level%03d", seq_len(150L))
+  wide <- factor(labels[1:5], levels = labels)
+  mixed <- list(first = labels[1:2], second = labels[[3L]], last = 4L)
+  expect_identical(as.character(.recode_factor(wide, mixed)),
+                   c("first", "first", "second", "last", labels[[5L]]))
+})

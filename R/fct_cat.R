@@ -283,10 +283,10 @@ fct_cat <- function(x, ...,
       literal <- which(vapply(newlevels, function(x) is.character(x) && !is.object(x), logical(1L)))
       if (length(literal) > 1L) {
         sizes <- lengths(newlevels[literal])
-        indices <- match(unlist(newlevels[literal], use.names = FALSE), lvls)
+        literal_positions <- match(unlist(newlevels[literal], use.names = FALSE), lvls)
         ends <- cumsum(sizes)
         matches[literal] <- Map(function(n, end) {
-          if (n) indices[seq.int(end - n + 1L, end)] else integer()
+          if (n) literal_positions[seq.int(end - n + 1L, end)] else integer()
         }, sizes, ends)
       }
     }
@@ -311,7 +311,7 @@ fct_cat <- function(x, ...,
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }
 
-  mapped <- rep(names(newlevels), lengths(newlevels))
+  mapped <- if (is.null(indices)) rep(names(newlevels), lengths(newlevels)) else names(newlevels)
   if (length(lvls) > length(x)) {
     if (is.null(tally)) tally <- .factor_tally(x)
     observed <- tally$codes
