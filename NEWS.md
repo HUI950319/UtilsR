@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence interval parsing skips combining encoding masks for complete valid strings.
+
 * `PlotHeatmapJaccard()` repeats one formatted similarity value around missing cells without searching for duplicate scores.
 
 * `PlotDumbbell()` uses direct coordinates for delta labels when both endpoints refer to the same native numeric column.

@@ -2069,3 +2069,13 @@ test_that("Bracket fields keep their paired style without looking up widths", {
   expect_identical(f(x), .ci_extract(x))
   expect_identical(f(x[1:3]), .ci_extract(x[1:3]))
 })
+
+test_that("Valid confidence text does not construct a combined invalid-encoding mask", {
+  f <- .ci_extract
+  environment(f) <- list2env(stats::setNames(list(function(e1, e2) {
+    if (identical(substitute(e1), quote(!validEnc(x)))) stop("built an unused invalid interval encoding mask")
+    base::`|`(e1, e2)
+  }), "|"), parent = environment(f))
+  d <- c("1.2 [1.1, 1.4]", "3.5 (2.5, 4.6)", NA_character_)
+  expect_identical(f(d), .ci_extract(d))
+})

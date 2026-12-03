@@ -465,8 +465,9 @@ stat_ci_parse <- function(x,
 }
 
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
-  bad <- !validEnc(x) | Encoding(x) == "bytes"
-  if (any(bad)) x[bad] <- NA_character_
+  valid_encoding <- validEnc(x)
+  bytes <- Encoding(x) == "bytes"
+  if (!all(valid_encoding) || any(bytes)) x[!valid_encoding | bytes] <- NA_character_
   n <- length(x)
   if (n > 1024L) {
     probe <- unique(x[seq.int(1L, n, length.out = 1024L)])
