@@ -886,7 +886,15 @@ plt_con <- function(data,
     }
     if (any(constant) && !all(constant)) keys <- groups[!constant]
   }
-  ids <- vctrs::vec_group_id(if (length(keys) == 1L) keys[[1L]] else keys)
+  only_key <- if (length(keys) == 1L) keys[[1L]]
+  if (length(only_key) >= 1024L && is.numeric(only_key) && !is.object(only_key) &&
+      isFALSE(is.unsorted(only_key, strictly = TRUE))) {
+    counts <- as.data.frame(groups)
+    counts$n <- rep.int(1L, nrow(counts))
+    rownames(counts) <- NULL
+    return(counts)
+  }
+  ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else keys)
   n_keys <- attr(ids, "n")
   if (n_keys == length(ids)) {
     counts <- as.data.frame(groups)
@@ -896,7 +904,6 @@ plt_con <- function(data,
     counts <- as.data.frame(groups[first, , drop = FALSE])
     counts$n <- tabulate(ids, n_keys)
   }
-  only_key <- if (length(keys) == 1L) keys[[1L]]
   ordinary_key <- (!is.object(only_key) &&
     (is.numeric(only_key) || is.character(only_key) || is.logical(only_key))) ||
     ((identical(class(only_key), "factor") || identical(class(only_key), c("ordered", "factor"))) &&

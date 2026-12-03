@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot plots assign unit counts directly when the only varying native key is strictly ordered.
+
 * `stat_pval()` reuses one significance marker for complete inputs strictly within the same band.
 
 * `PlotDumbbell()` reads a capped tail directly from strictly reverse-ordered numeric endpoints.

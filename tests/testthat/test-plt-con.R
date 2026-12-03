@@ -3329,3 +3329,14 @@ test_that("Trained discrete axis coordinates preserve bar ranges without a secon
   expect_equal(f(d$val, groups), want)
   expect_identical(f(d$val, groups), .con_bar_range(d$val, groups))
 })
+
+test_that("Strictly ordered numeric dot-count keys use unit counts directly", {
+  n <- 1200L
+  d <- data.frame(g = factor(rep("A", n)), ybin = seq_len(n) / 20)
+  want <- d
+  want$n <- rep.int(1L, n)
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed unique ordered dot counts"),
+                        .package = "vctrs")
+  expect_identical(.con_dot_counts(d["ybin"], "ybin"), want[c("ybin", "n")])
+  expect_identical(.con_dot_counts(d, names(d)), want)
+})
