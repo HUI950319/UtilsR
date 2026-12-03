@@ -372,10 +372,14 @@ fct_cat <- function(x, ...,
   }
   ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
   if (ordinary && n_lvl <= length(x) && !anyDuplicated(ref_idx)) {
-    if (n_lvl == 1L && !anyNA(unclass(x))) {
-      if (identical(lvls, ref_name)) return(x)
-      attributes(x) <- .factor_attributes(x, ref_name, old_levels = lvls)
-      return(x)
+    if (n_lvl == 1L) {
+      codes <- unclass(x)
+      if (identical(lvls, ref_name) &&
+          (!is.na(codes[[1L]]) || max(0L, codes, na.rm = TRUE) == 1L)) return(x)
+      if (!anyNA(codes)) {
+        attributes(x) <- .factor_attributes(x, ref_name, old_levels = lvls)
+        return(x)
+      }
     }
     if (n_lvl > 1L && length(ref_idx) == n_lvl && length(x) >= 1024L) {
       codes <- unclass(x)

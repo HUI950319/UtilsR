@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Binary recoding retains the original factor when the only level is the reference and is observed.
+
 * Reordering a sparse factor reuses the one observed level's position, including when some factor codes are missing.
 
 * `fmt_scale()` updates a literal title directly on an existing scale after validating the argument name.

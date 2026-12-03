@@ -1445,3 +1445,16 @@ test_that("Sparse factor reordering keeps the single observed code and missing n
   expect_identical(f(x, target), .relevel_factor(x, target))
   expect_identical(as.integer(f(x, target)), rep(c(1200L, NA_integer_), 550L))
 })
+
+test_that("A partly missing binary reference factor keeps its existing code metadata", {
+  x <- ordered(rep(c(NA_character_, "seen"), 600L), levels = "seen")
+  names(x) <- paste0("r", seq_along(x))
+  attr(x, "scores") <- 2
+  f <- .do_binary
+  environment(f) <- list2env(list(tabulate = function(...) stop("tabulated the only binary reference level")),
+                             parent = environment(f))
+  expect_identical(f(x, 1L), x)
+  expect_identical(fct_cat(x, ref_idx = 1L), x)
+  is.na(x) <- seq_along(x)
+  expect_length(levels(fct_cat(x, ref_idx = 1L)), 0L)
+})
