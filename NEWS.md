@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Grouped categorical percentages reuse the ordered runs of group codes when summing many cells.
+
 * Console control escaping reuses the existing character vector when every element needs escaping.
 
 * `lv()` counts and previews long ordered integer columns without hashing repeated observations.

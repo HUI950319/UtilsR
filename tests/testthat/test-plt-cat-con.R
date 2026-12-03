@@ -2784,3 +2784,14 @@ test_that("Identical categorical UpSet membership bits require no row dictionary
   expect_identical(draw(), want)
   expect_identical(draw()$intersection[[1L]], "a")
 })
+
+test_that("Percentages reuse contiguous grouped count totals across unobserved levels", {
+  d <- expand.grid(stat = factor(seq_len(140L)),
+                   grp = factor(seq.int(2L, 24L, by = 2L), levels = 1:25))
+  d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), , drop = FALSE]
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(rowsum = function(...) stop("hashed grouped categorical totals")),
+                             parent = environment(f))
+  run <- function(fn) fn(d, "stat", "grp", stat = "percent", keep_empty = FALSE)
+  expect_identical(run(f), run(.prepare_cat_data))
+})

@@ -1000,10 +1000,16 @@ plt_cat <- function(data,
         df$value <- if (!length(j)) logical() else if (j[1L] == j[length(j)]) {
           df$n / sum(df$n) * 100
         } else {
-          totals <- rowsum(as.double(df$n), j, reorder = FALSE)
-          positions <- if (nrow(totals) == j[length(j)]) j else
-            match(j, as.integer(rownames(totals)))
-          total <- unname(totals[positions, 1L])
+          total <- if (length(j) >= 1024L) {
+            ends <- c(which(diff(j) != 0L), length(j))
+            sums <- diff(c(0, cumsum(as.double(df$n))[ends]))
+            rep.int(sums, diff(c(0L, ends)))
+          } else {
+            totals <- rowsum(as.double(df$n), j, reorder = FALSE)
+            positions <- if (nrow(totals) == j[length(j)]) j else
+              match(j, as.integer(rownames(totals)))
+            unname(totals[positions, 1L])
+          }
           df$n / total * 100
         }
         df$label_text <- sprintf("%.1f%%", df$value)
