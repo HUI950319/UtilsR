@@ -50,7 +50,97 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.23" id="utilsr-0623">UtilsR 0.6.23<a class="anchor" aria-label="anchor" href="#utilsr-0623"></a></h2>
-<ul><li><p><code>palette_list</code> registers ten 11-colour diverging palettes, cool colours first: <code>Vik</code>, <code>Cork</code>, <code>Purple-Brown</code> and <code>Green-Brown</code> from colorspace, <code>teal_pink</code>, <code>purple_gold</code> and <code>green_orange</code> from <code>pal_heat</code>, and the ggsci journal pairs <code>nejm_div</code>, <code>jama_div</code> and <code>npg_teal_div</code>. <code><a href="../reference/pal_get.html">pal_get()</a></code> and <code><a href="../reference/pal_list.html">pal_list()</a></code> find them by name, 270 palettes in all.</p></li>
+<ul><li><p>Continuous bar range calculations use plain numeric positions from a trained discrete ggplot2 axis.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> draws already qualifying node labels without indexing a threshold mask.</p></li>
+<li><p>Palette previews reuse the label presence of repeated identical names while keeping the displayed hex and alpha.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> skips row-level label selection when every share meets a positive threshold.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> calculates an observed stack total without grouping unused axis or facet levels.</p></li>
+<li><p><code><a href="../reference/PlotDumbbell.html">PlotDumbbell()</a></code> keeps preordered factor rows while removing unused category levels directly.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids a null lookup when every estimate is strictly on one side of zero.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> reuses the working scale for ordinary finite standard errors.</p></li>
+<li><p><code><a href="../reference/PlotScatter2.html">PlotScatter2()</a></code> creates one fill legend theme for all marginal guides.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> selects top entries directly from a strictly increasing score column in a single sector.</p></li>
+<li><p><code>plt_upset(output = "data")</code> avoids counting every bit pattern when one membership can vary.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> preserves the seeded sample and order of distinct descending numeric strata.</p></li>
+<li><p><code><a href="../reference/fmt_flatten.html">fmt_flatten()</a></code> builds ordinary plot and grob cells directly when no child is a patchwork or inset.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> formats a constant nonzero numeric vector without sampling a dictionary.</p></li>
+<li><p>Repeated identical console messages reuse the wrapped lines directly.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> reports unsupported complex statistics with an argument-specific error.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> formats strictly ordered estimates without sampling redundant tuple keys.</p></li>
+<li><p>Missingness plot columns retain their alphabetical tie order when counts already follow the requested direction.</p></li>
+<li><p>Jaccard matrices count the overlapping members of a sparse set directly inside a dense integer interval.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> can assign ordinary constant group rows without building group locations.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> samples a single varying stratum without wrapping its keys in a row-sized data frame.</p></li>
+<li><p><code><a href="../reference/fmt_raster.html">fmt_raster()</a></code> resolves nested panel order without allocating traversal offsets for decorative entries.</p></li>
+<li><p><code>check_na(special = character())</code> counts missing entries directly for each column.</p></li>
+<li><p>Console wrapping splits unstyled BMP Han text directly while preserving character boundaries.</p></li>
+<li><p><code><a href="../reference/PlotButterfly.html">PlotButterfly()</a></code> reuses observed category labels when the same column also determines fill.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> derives ungrouped layout families directly from finite source rows.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> reuses the grouping dictionary after verifying numeric display labels.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> formats distinct Date and date-time group keys once while preserving display collisions.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> resolves an aligned named fill palette directly, keeping category order and alpha.</p></li>
+<li><p>Shared time keys format repeated native values once, including signed zero.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> selects all observed single-group strata for labels without building a count mask.</p></li>
+<li><p>UpSet row codes combine identical partial memberships with their original set bits.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> avoids hashing ordered unique combinations in a wide packed dictionary.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> renders numeric columns containing only <code>NA</code> or <code>NaN</code> with one formatted missing label.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> reuses descending cut-point order while retaining exact labels and duplicate errors.</p></li>
+<li><p>Explicit scatter levels stored as ordinary whole doubles reuse native integer matching.</p></li>
+<li><p>Circular score scaling avoids slicing displayed values when the sector contains every displayed row.</p></li>
+<li><p>Circular score scaling initializes the exact integer64 span limit only if a sector needs it.</p></li>
+<li><p>UpSet sizing reads overlaps from ordered member boundaries when one of two sets is a contiguous range.</p></li>
+<li><p>Dense grouped counts tabulate the varying factor directly when the other axis has one level.</p></li>
+<li><p>Binary recoding retains the original factor when the only level is the reference and is observed.</p></li>
+<li><p>Reordering a sparse factor reuses the one observed level’s position, including when some factor codes are missing.</p></li>
+<li><p><code><a href="../reference/fmt_scale.html">fmt_scale()</a></code> updates a literal title directly on an existing scale after validating the argument name.</p></li>
+<li><p>Dumbbell mean guides reuse the mean directly when both endpoints select the same column.</p></li>
+<li><p>Missing-data matrices reuse their displayed factor indices when variable names and labels already align.</p></li>
+<li><p>Histogram overlays reuse a scalar height when the bins have the same finite count.</p></li>
+<li><p>Categorical axes keep one observed factor level directly when the other rows are missing.</p></li>
+<li><p>Categorical counts reuse the order established by packed two-axis cell indices.</p></li>
+<li><p><code><a href="../reference/PlotScatter2.html">PlotScatter2()</a></code> constructs its shared base theme once for the scatter and marginal plots.</p></li>
+<li><p>Rank plots concatenate ordinary ranked columns while retaining the data-frame row names and group order.</p></li>
+<li><p>Axis tile guides reuse break indices directly when their trained limits and ordered break labels agree.</p></li>
+<li><p>Point styling converts a uniformly repeated ordinary glyph or numeric shape string only once.</p></li>
+<li><p>Legend scaling checks registered size elements once for all plot panels.</p></li>
+<li><p>Legend positions and row counts avoid merging a full theme when they do not resize the guide.</p></li>
+<li><p>Rank correlations assign average ranks to a constant method and reuse integer rank sequences for ordered distinct scores.</p></li>
+<li><p>Rank correlations identify the method partitions using the method column directly for an unstratified analysis.</p></li>
+<li><p>Dumbbell plots select one Date, date-time or duration endpoint directly and preserve stable endpoint ties.</p></li>
+<li><p>Scatter groups with ordinary factors reuse observed codes, preserving first-seen order and missing positions.</p></li>
+<li><p>Object inventories reuse one color for equal sizes while preserving the anchored white-to-red scale.</p></li>
+<li><p>Console object summaries convert ordinary logical previews together with the same literal missing display.</p></li>
+<li><p>KNN restoration reuses the donor preflight’s missing positions for native time and integer64 columns.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> counts compact ordinary integer ranges through bins while preserving missingness and ascending labels.</p></li>
+<li><p>The data quality table formats a zero-valued measure once when no column contains that kind of missingness.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> reuses the current column order when the primary missing counts already determine it.</p></li>
+<li><p>Key-value reports reuse wrapped lines for repeated display values while retaining each original label.</p></li>
+<li><p>Position scale formatting defers inferred <code>PANEL</code> mappings until ggplot2 supplies the panel column.</p></li>
+<li><p>Sankey stages with a dense factor dictionary keep coded NA levels separate from genuinely absent rows.</p></li>
+<li><p>Reference line preparation reads bare facet columns directly while preserving reserved-name collision handling.</p></li>
+<li><p>Alluvial facet pairs skip sorting when each category contributes one pair in display order.</p></li>
+<li><p>Jaccard grouping uses row positions directly when each ordered group contributes one row.</p></li>
+<li><p><code><a href="../reference/PlotButterfly2.html">PlotButterfly2()</a></code> accepts registry palette names in namespace-only calls.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> accepts named palettes when called by namespace before UtilsR is attached.</p></li>
+<li><p><code><a href="../reference/pal_get.html">pal_get()</a></code> reads the named registry only for a single possible registered name.</p></li>
+<li><p>UpSet data-frame membership tests a single ordinary numeric level directly, including columns with missing observations.</p></li>
+<li><p>UpSet member lists reuse native factor codes when their dictionaries, including an explicit missing level, already agree.</p></li>
+<li><p>Large literal colour previews reuse RGB and contrast values for repeated swatches while preserving names and alpha.</p></li>
+<li><p>Explicit <code><a href="../reference/pal_show.html">pal_show()</a></code> selections reuse their registry matches and retain caller order and unknown-name diagnostics.</p></li>
+<li><p><code><a href="../reference/pal_show.html">pal_show()</a></code> inspects type attributes only for palettes whose names match the requested pattern.</p></li>
+<li><p>Palette tables format accessible swatch markup together while preserving colour and alpha text.</p></li>
+<li><p><code><a href="../reference/pal_get.html">pal_get()</a></code> retrieves a registered palette directly from its exact registry position.</p></li>
+<li><p>Position scale inference defers once it encounters a computed aesthetic within a nested expression.</p></li>
+<li><p><code><a href="../reference/fmt_scale.html">fmt_scale()</a></code> and <code><a href="../reference/fmt_expand.html">fmt_expand()</a></code> discover the position scale after ggplot2 applies a layer’s panel selection.</p></li>
+<li><p>Console tables reuse sorted, distinct highlight indices already within the displayed rows.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> skips decimal collision checks when distinct integer cut points already guarantee distinct text.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> validates large lists of ordinary scalar group indices together, retaining individual errors for invalid entries.</p></li>
+<li><p>Factor helpers validate complete double-stored integer indices without a separate finite-value mask.</p></li>
+<li><p>CI scale inference avoids row-sized overflow flags for complete finite intervals.</p></li>
+<li><p>CI parsing leaves rows with mismatched brackets unparsed without attempting decimal conversion.</p></li>
+<li><p>Probability text with repeated padding trims each source spelling once.</p></li>
+<li><p>Decimal parsing checks source tokens only where a numeric conversion produced NaN.</p></li>
+<li><p><code>palette_list</code> registers ten 11-colour diverging palettes, cool colours first: <code>Vik</code>, <code>Cork</code>, <code>Purple-Brown</code> and <code>Green-Brown</code> from colorspace, <code>teal_pink</code>, <code>purple_gold</code> and <code>green_orange</code> from <code>pal_heat</code>, and the ggsci journal pairs <code>nejm_div</code>, <code>jama_div</code> and <code>npg_teal_div</code>. <code><a href="../reference/pal_get.html">pal_get()</a></code> and <code><a href="../reference/pal_list.html">pal_list()</a></code> find them by name, 270 palettes in all.</p></li>
 <li><p>Circular rank plots preserve factor sector order and unused-level behavior using the selected rows’ sector codes.</p></li>
 <li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> preserves first-seen logical group order without deduplicating complete binary input.</p></li>
 <li><p>Stacked continuous plots assemble ordinary ordered group codes with the native class and levels.</p></li>

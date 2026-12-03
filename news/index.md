@@ -2,6 +2,310 @@
 
 ## UtilsR 0.6.23
 
+- Continuous bar range calculations use plain numeric positions from a
+  trained discrete ggplot2 axis.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  draws already qualifying node labels without indexing a threshold
+  mask.
+
+- Palette previews reuse the label presence of repeated identical names
+  while keeping the displayed hex and alpha.
+
+- [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
+  skips row-level label selection when every share meets a positive
+  threshold.
+
+- [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
+  calculates an observed stack total without grouping unused axis or
+  facet levels.
+
+- [`PlotDumbbell()`](https://hui950319.github.io/UtilsR/reference/PlotDumbbell.md)
+  keeps preordered factor rows while removing unused category levels
+  directly.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids a null lookup when every estimate is strictly on one side of
+  zero.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  reuses the working scale for ordinary finite standard errors.
+
+- [`PlotScatter2()`](https://hui950319.github.io/UtilsR/reference/PlotScatter2.md)
+  creates one fill legend theme for all marginal guides.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  selects top entries directly from a strictly increasing score column
+  in a single sector.
+
+- `plt_upset(output = "data")` avoids counting every bit pattern when
+  one membership can vary.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  preserves the seeded sample and order of distinct descending numeric
+  strata.
+
+- [`fmt_flatten()`](https://hui950319.github.io/UtilsR/reference/fmt_flatten.md)
+  builds ordinary plot and grob cells directly when no child is a
+  patchwork or inset.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  formats a constant nonzero numeric vector without sampling a
+  dictionary.
+
+- Repeated identical console messages reuse the wrapped lines directly.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reports unsupported complex statistics with an argument-specific
+  error.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  formats strictly ordered estimates without sampling redundant tuple
+  keys.
+
+- Missingness plot columns retain their alphabetical tie order when
+  counts already follow the requested direction.
+
+- Jaccard matrices count the overlapping members of a sparse set
+  directly inside a dense integer interval.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  can assign ordinary constant group rows without building group
+  locations.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  samples a single varying stratum without wrapping its keys in a
+  row-sized data frame.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  resolves nested panel order without allocating traversal offsets for
+  decorative entries.
+
+- `check_na(special = character())` counts missing entries directly for
+  each column.
+
+- Console wrapping splits unstyled BMP Han text directly while
+  preserving character boundaries.
+
+- [`PlotButterfly()`](https://hui950319.github.io/UtilsR/reference/PlotButterfly.md)
+  reuses observed category labels when the same column also determines
+  fill.
+
+- [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md)
+  derives ungrouped layout families directly from finite source rows.
+
+- [`plt_con()`](https://hui950319.github.io/UtilsR/reference/plt_con.md)
+  reuses the grouping dictionary after verifying numeric display labels.
+
+- [`plt_con()`](https://hui950319.github.io/UtilsR/reference/plt_con.md)
+  formats distinct Date and date-time group keys once while preserving
+  display collisions.
+
+- [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
+  resolves an aligned named fill palette directly, keeping category
+  order and alpha.
+
+- Shared time keys format repeated native values once, including signed
+  zero.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  selects all observed single-group strata for labels without building a
+  count mask.
+
+- UpSet row codes combine identical partial memberships with their
+  original set bits.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids hashing ordered unique combinations in a wide packed
+  dictionary.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  renders numeric columns containing only `NA` or `NaN` with one
+  formatted missing label.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  reuses descending cut-point order while retaining exact labels and
+  duplicate errors.
+
+- Explicit scatter levels stored as ordinary whole doubles reuse native
+  integer matching.
+
+- Circular score scaling avoids slicing displayed values when the sector
+  contains every displayed row.
+
+- Circular score scaling initializes the exact integer64 span limit only
+  if a sector needs it.
+
+- UpSet sizing reads overlaps from ordered member boundaries when one of
+  two sets is a contiguous range.
+
+- Dense grouped counts tabulate the varying factor directly when the
+  other axis has one level.
+
+- Binary recoding retains the original factor when the only level is the
+  reference and is observed.
+
+- Reordering a sparse factor reuses the one observed level’s position,
+  including when some factor codes are missing.
+
+- [`fmt_scale()`](https://hui950319.github.io/UtilsR/reference/fmt_scale.md)
+  updates a literal title directly on an existing scale after validating
+  the argument name.
+
+- Dumbbell mean guides reuse the mean directly when both endpoints
+  select the same column.
+
+- Missing-data matrices reuse their displayed factor indices when
+  variable names and labels already align.
+
+- Histogram overlays reuse a scalar height when the bins have the same
+  finite count.
+
+- Categorical axes keep one observed factor level directly when the
+  other rows are missing.
+
+- Categorical counts reuse the order established by packed two-axis cell
+  indices.
+
+- [`PlotScatter2()`](https://hui950319.github.io/UtilsR/reference/PlotScatter2.md)
+  constructs its shared base theme once for the scatter and marginal
+  plots.
+
+- Rank plots concatenate ordinary ranked columns while retaining the
+  data-frame row names and group order.
+
+- Axis tile guides reuse break indices directly when their trained
+  limits and ordered break labels agree.
+
+- Point styling converts a uniformly repeated ordinary glyph or numeric
+  shape string only once.
+
+- Legend scaling checks registered size elements once for all plot
+  panels.
+
+- Legend positions and row counts avoid merging a full theme when they
+  do not resize the guide.
+
+- Rank correlations assign average ranks to a constant method and reuse
+  integer rank sequences for ordered distinct scores.
+
+- Rank correlations identify the method partitions using the method
+  column directly for an unstratified analysis.
+
+- Dumbbell plots select one Date, date-time or duration endpoint
+  directly and preserve stable endpoint ties.
+
+- Scatter groups with ordinary factors reuse observed codes, preserving
+  first-seen order and missing positions.
+
+- Object inventories reuse one color for equal sizes while preserving
+  the anchored white-to-red scale.
+
+- Console object summaries convert ordinary logical previews together
+  with the same literal missing display.
+
+- KNN restoration reuses the donor preflight’s missing positions for
+  native time and integer64 columns.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) counts
+  compact ordinary integer ranges through bins while preserving
+  missingness and ascending labels.
+
+- The data quality table formats a zero-valued measure once when no
+  column contains that kind of missingness.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  reuses the current column order when the primary missing counts
+  already determine it.
+
+- Key-value reports reuse wrapped lines for repeated display values
+  while retaining each original label.
+
+- Position scale formatting defers inferred `PANEL` mappings until
+  ggplot2 supplies the panel column.
+
+- Sankey stages with a dense factor dictionary keep coded NA levels
+  separate from genuinely absent rows.
+
+- Reference line preparation reads bare facet columns directly while
+  preserving reserved-name collision handling.
+
+- Alluvial facet pairs skip sorting when each category contributes one
+  pair in display order.
+
+- Jaccard grouping uses row positions directly when each ordered group
+  contributes one row.
+
+- [`PlotButterfly2()`](https://hui950319.github.io/UtilsR/reference/PlotButterfly2.md)
+  accepts registry palette names in namespace-only calls.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  accepts named palettes when called by namespace before UtilsR is
+  attached.
+
+- [`pal_get()`](https://hui950319.github.io/UtilsR/reference/pal_get.md)
+  reads the named registry only for a single possible registered name.
+
+- UpSet data-frame membership tests a single ordinary numeric level
+  directly, including columns with missing observations.
+
+- UpSet member lists reuse native factor codes when their dictionaries,
+  including an explicit missing level, already agree.
+
+- Large literal colour previews reuse RGB and contrast values for
+  repeated swatches while preserving names and alpha.
+
+- Explicit
+  [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  selections reuse their registry matches and retain caller order and
+  unknown-name diagnostics.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  inspects type attributes only for palettes whose names match the
+  requested pattern.
+
+- Palette tables format accessible swatch markup together while
+  preserving colour and alpha text.
+
+- [`pal_get()`](https://hui950319.github.io/UtilsR/reference/pal_get.md)
+  retrieves a registered palette directly from its exact registry
+  position.
+
+- Position scale inference defers once it encounters a computed
+  aesthetic within a nested expression.
+
+- [`fmt_scale()`](https://hui950319.github.io/UtilsR/reference/fmt_scale.md)
+  and
+  [`fmt_expand()`](https://hui950319.github.io/UtilsR/reference/fmt_expand.md)
+  discover the position scale after ggplot2 applies a layer’s panel
+  selection.
+
+- Console tables reuse sorted, distinct highlight indices already within
+  the displayed rows.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  skips decimal collision checks when distinct integer cut points
+  already guarantee distinct text.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  validates large lists of ordinary scalar group indices together,
+  retaining individual errors for invalid entries.
+
+- Factor helpers validate complete double-stored integer indices without
+  a separate finite-value mask.
+
+- CI scale inference avoids row-sized overflow flags for complete finite
+  intervals.
+
+- CI parsing leaves rows with mismatched brackets unparsed without
+  attempting decimal conversion.
+
+- Probability text with repeated padding trims each source spelling
+  once.
+
+- Decimal parsing checks source tokens only where a numeric conversion
+  produced NaN.
+
 - `palette_list` registers ten 11-colour diverging palettes, cool
   colours first: `Vik`, `Cork`, `Purple-Brown` and `Green-Brown` from
   colorspace, `teal_pink`, `purple_gold` and `green_orange` from
