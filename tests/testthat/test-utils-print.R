@@ -2928,3 +2928,18 @@ test_that("Sorted table highlight indices keep the same marked rows", {
   expect_identical(draw(f, rows), draw(pr_table, rows))
   expect_identical(draw(f, c(30L, 2L, 2L)), draw(pr_table, 2L))
 })
+
+test_that("Repeated key-value text keeps the continuation indent and distinct keys", {
+  n <- 180L
+  x <- stats::setNames(rep(c("first line\r\nsecond line with words",
+      "other text for repeated outputs"), length.out = n), paste0("row", seq_len(n)))
+  expected <- ._kv_lines(x, width = 26L)
+  f <- ._kv_lines
+  wrap_count <- 0L
+  environment(f) <- list2env(list(._pr_wrap = function(...) {
+    wrap_count <<- wrap_count + 1L
+    if (wrap_count > 6L) stop("rewrapped the same key-value text")
+    ._pr_wrap(...)
+  }), parent = environment(f))
+  expect_identical(f(x, width = 26L), expected)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Key-value reports reuse wrapped lines for repeated display values while retaining each original label.
+
 * Position scale formatting defers inferred `PANEL` mappings until ggplot2 supplies the panel column.
 
 * Sankey stages with a dense factor dictionary keep coded NA levels separate from genuinely absent rows.

@@ -263,15 +263,23 @@
   keys <- cli::col_grey(cli::ansi_align(keys, kw))
   avail <- max(1L, width - kw - 2L)
   lead  <- strrep(" ", kw + 2)
-  unlist(lapply(seq_along(keys), function(i) {
-    value <- vals[[i]]
+  wrap_value <- function(value) {
     segs <- if (grepl("\n", value, fixed = TRUE)) {
       value <- gsub("\r\n", "\n", value, fixed = TRUE)
       cli::ansi_strsplit(paste0(value, "\n"), "\n", fixed = TRUE)[[1L]]
     } else value
-    body <- unlist(lapply(if (length(segs)) segs else "", function(s) {
+    unlist(lapply(if (length(segs)) segs else "", function(s) {
       if (nzchar(cli::ansi_strip(s))) ._pr_wrap(s, width = avail) else ""
     }))
+  }
+  distinct <- if (length(vals) >= 128L &&
+      length(unique(vals[seq.int(1L, length(vals), length.out = 64L)])) < 32L &&
+      ._pr_shared_encoding(vals)) unique(vals)
+  wrapped <- if (length(distinct) && length(distinct) < length(vals) / 2L) {
+    lapply(distinct, wrap_value)[match(vals, distinct)]
+  }
+  unlist(lapply(seq_along(keys), function(i) {
+    body <- if (is.null(wrapped)) wrap_value(vals[[i]]) else wrapped[[i]]
     c(paste0(keys[i], "  ", body[1]),
       if (length(body) > 1L) paste0(lead, body[-1]))
   }))
