@@ -1671,3 +1671,20 @@ test_that("One varying UpSet membership keeps frequency ties and the None group 
     }
   }
 })
+
+test_that("Full and empty UpSet set lists reuse the same membership vectors", {
+  values <- sprintf("key%04d", seq_len(1200L))
+  sets <- list(all_a = values, empty_a = character(), all_b = values, empty_b = character())
+  f <- plt_upset
+  seen <- integer(2L)
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, "Yes") || identical(x, "No")) {
+      which <- if (x == "Yes") 1L else 2L
+      seen[which] <<- seen[which] + 1L
+      if (seen[which] > 1L) stop("rebuilt a full or empty UpSet column")
+    }
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expect_identical(f(sets, output = "data"), plt_upset(sets, output = "data"))
+  expect_identical(seen, c(1L, 1L))
+})

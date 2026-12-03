@@ -351,14 +351,21 @@ plt_upset <- function(data,
     if (output %in% c("data", "all")) {
       df_bin <- data.frame(.element = all_elements, stringsAsFactors = FALSE)
       names(df_bin) <- tail(make.unique(c(names(data), ".element")), 1L)
+      n <- length(all_elements)
+      sizes <- lengths(set_list)
+      full_membership <- if (n && any(sizes == n)) rep.int("Yes", n)
+      empty_membership <- if (n && any(sizes == 0L)) rep.int("No", n)
       for (nm in names(data)) {
         rows <- set_list[[nm]]
-        n <- length(all_elements)
-        if (n && length(rows) == n) {
-          membership <- rep.int("Yes", n)
+        if (!n) {
+          membership <- logical()
+        } else if (length(rows) == n) {
+          membership <- full_membership
+        } else if (!length(rows)) {
+          membership <- empty_membership
         } else {
-          membership <- if (n) rep.int("No", n) else logical()
-          if (length(rows)) membership[rows] <- "Yes"
+          membership <- rep.int("No", n)
+          membership[rows] <- "Yes"
         }
         df_bin[[nm]] <- membership
       }
