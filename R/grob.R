@@ -467,7 +467,13 @@ grob_insert <- function(
       below <- lowest - abs(lowest) * .Machine$double.eps
     }
     z_val <- max(min(0, below), backgrounds, na.rm = TRUE)
-    if ((!is.finite(below) || has_background) && any(!is.na(foreground_z))) {
+    if (!is.finite(below) && !has_background) {
+      first <- match(lowest, depth)
+      if (!is.na(first)) {
+        z_val <- lowest
+        before <- if (complete) first else overlapping[first]
+      }
+    } else if ((!is.finite(below) || has_background) && any(!is.na(foreground_z))) {
       same_order <- which(depth == lowest)
       back <- same_order[background[same_order]]
       front <- same_order[!background[same_order]]

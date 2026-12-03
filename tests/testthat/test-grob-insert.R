@@ -535,3 +535,18 @@ test_that("compound grob validation stops when a nested unit is nonfinite", {
   expect_false(fn(bad))
   expect_true(fn(grid::unit(1, "npc") + grid::unit(4, "mm")))
 })
+
+test_that("An inset without a table background locates the first tied depth", {
+  a <- grid::rectGrob(name = "foreground-a")
+  b <- grid::rectGrob(name = "foreground-b")
+  table <- gtable::gtable_add_grob(gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in")),
+                                  list(a, b), t = 1L, l = 1L, name = c("a", "b"))
+  table$layout$z <- c(-Inf, -Inf)
+  f <- grob_insert
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(depth == lowest))) stop("collected all lowest inset depths")
+    base::which(x, ...)
+  }), parent = environment(f))
+  out <- f(table, grid::textGrob("Inset"), align_to = "full", on_top = FALSE)
+  expect_identical(out$layout$name, c("inset", "a", "b"))
+})
