@@ -684,3 +684,19 @@ test_that("Dynamic reference facets stop inspecting expression siblings", {
   expect_length(q$layers, 3L)
   expect_identical(unname(vapply(q$layers[-1L], function(x) x$data$xintercept, numeric(1))), c(1, 3))
 })
+
+test_that("Simple reference facets keep native behavior for reserved symbolic columns", {
+  d <- data.frame(x = 1:8, y = 1:8, g = rep(c("A", "B"), each = 4L))
+  d[[".fmt_ref_intercept"]] <- d$g
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_ref
+  environment(f) <- list2env(list(deparse = function(expr, ...) {
+    if (is.symbol(expr)) stop("deparsed a simple reference facet name")
+    base::deparse(expr, ...)
+  }), parent = environment(f))
+  for (facets in list(ggplot2::vars(g), ggplot2::vars(title = .fmt_ref_intercept))) {
+    q <- p + ggplot2::facet_wrap(facets)
+    expect_identical(ggplot2::ggplot_build(f(q, x = c(1, 4)))$data,
+                     ggplot2::ggplot_build(fmt_ref(q, x = c(1, 4)))$data)
+  }
+})

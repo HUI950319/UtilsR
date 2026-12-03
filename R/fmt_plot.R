@@ -1696,10 +1696,12 @@ fmt_ref <- function(plot,
         if (!native) {
           for (facet in facets) {
             expr <- rlang::get_expr(facet)
-            if (dynamic_facet(expr) || any(grepl(".fmt_ref_", deparse(expr), fixed = TRUE))) {
-              native <- TRUE
-              break
+            native <- dynamic_facet(expr)
+            if (!native) {
+              label <- if (is.symbol(expr) && !rlang::is_missing(expr)) as.character(expr) else deparse(expr)
+              native <- any(grepl(".fmt_ref_", label, fixed = TRUE))
             }
+            if (native) break
           }
         }
       }
