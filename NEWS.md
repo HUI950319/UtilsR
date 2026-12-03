@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` parses an identical long native text input once while preserving the original names.
+
 * `pr_table()` reuses all displayed row positions when each logical highlight is true.
 
 * `plt_upset()` applies one bit mask for multiple identical partial membership sets.

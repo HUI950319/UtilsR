@@ -1468,3 +1468,15 @@ test_that("Probabilities strictly inside one middle band can share their markers
   tie <- replace(text, 99L, "0.0500000000000000001")
   expect_identical(stat_pval(tie)[99L], stat_pval("0.0500000000000000001"))
 })
+
+test_that("Repeated textual P value endpoints need only one representative string", {
+  d <- stats::setNames(rep.int(" 0.001000000000000001 ", 1250L), paste0("r", 1:1250))
+  f <- stat_pval
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == length(d))
+      stop("hashed a uniform text probability")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d), stat_pval(d))
+  expect_identical(names(f(d)), names(d))
+})
