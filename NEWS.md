@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor releveling reuses the new positions directly when observed codes already identify rows in level order.
+
 * Categorical time keys skip tuple grouping for a long uniform period or interval.
 
 * Discrete colour lookup keeps a long descending native integer sequence without building a uniqueness dictionary.

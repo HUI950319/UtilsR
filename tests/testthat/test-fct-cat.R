@@ -1500,3 +1500,17 @@ test_that("Valid native integer indexes use inclusive bounds without a separate 
   expect_identical(f(x, "x", 1300L), unname(x))
   expect_error(f(replace(x, 21L, NA_integer_), "x", 1300L), "finite integer")
 })
+
+test_that("Strictly ordered sparse rows reuse the level reordering positions", {
+  n <- 1300L
+  x <- ordered(seq.int(1L, 2L * n, by = 2L), levels = seq_len(2L * n))
+  names(x) <- paste0("r", seq_along(x))
+  f <- .relevel_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)) && length(x) == n)
+      stop("matched aligned sparse relevel codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  perm <- rev(seq_len(nlevels(x)))
+  expect_identical(f(x, levels(x)[perm], perm), .relevel_factor(x, levels(x)[perm], perm))
+})
