@@ -2324,3 +2324,15 @@ test_that("Sorted numerical codes in inspection are counted by their run sizes",
   }
   expect_identical(draw(), want)
 })
+
+test_that("Inspection previews for long sorted repeated integers skip a row dictionary", {
+  d <- data.frame(x = rep(seq_len(14L), each = 650L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
+      stop("deduplicated every ordered inspection observation")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  capture <- function(fn) capture.output(fn(d))
+  expect_identical(capture(f), capture(lv.data.frame))
+})

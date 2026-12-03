@@ -449,6 +449,11 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                    isFALSE(is.unsorted(-col_data, strictly = TRUE))) {
           n_unique <- length(col_data)
           unique_values <- unname(col_data[seq.int(n_unique, by = -1L, length.out = 8L)])
+        } else if (!n_na && is.integer(col_data) && isFALSE(is.unsorted(col_data))) {
+          n <- length(col_data)
+          ends <- c(which(col_data[-1L] != col_data[-n]), n)
+          n_unique <- length(ends)
+          unique_values <- unname(col_data[utils::head(ends, if (n_unique > 10L) 8L else n_unique)])
         } else {
           distinct <- unique(col_data)
           if (n_na) distinct <- distinct[!is.na(distinct)]
