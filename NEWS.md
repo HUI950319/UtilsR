@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Alluvial facet pairs skip sorting when each category contributes one pair in display order.
+
 * Jaccard grouping uses row positions directly when each ordered group contributes one row.
 
 * `PlotButterfly2()` accepts registry palette names in namespace-only calls.

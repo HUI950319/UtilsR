@@ -1769,3 +1769,23 @@ test_that("Distinct sorted alluvial text categories keep their own codes", {
   expect_identical(draw(), expected)
   expect_equal(nrow(expected), nrow(d))
 })
+
+test_that("Distinct ordered alluvial categories already establish facet pair order", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  n <- 144L
+  d <- data.frame(category = factor(sprintf("g%03d", seq_len(n))),
+    group = factor(rep(c("A", "B"), n / 2L)), facet = rep(c("X", "Y"), n / 2L))
+  run <- function(f) suppressMessages(f(d, "category", "group", facet = "facet",
+     stratum_args = list(gap = 0), label_args = list(style = "none")))$data
+  f <- plt_alluvial
+  environment(f) <- list2env(list(order = function(...) {
+    exprs <- as.list(substitute(list(...)))[-1L]
+    if (identical(exprs[[1L]], quote(category_codes)))
+      stop("sorted alluvial facet pairs already ordered by category")
+    base::order(...)
+  }), parent = environment(f))
+  expected <- run(plt_alluvial)
+  expect_identical(run(f), expected)
+  expect_identical(sum(expected$count), n)
+})

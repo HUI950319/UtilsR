@@ -545,8 +545,10 @@ plt_alluvial <- function(
       plot_input[!duplicated(pair_id, nmax = n_pairs), pair_columns]
     facet_codes <- as.integer(pairs$.facet)
     category_codes <- as.integer(pairs$.cat_var)
-    pair_order <- order(category_codes, facet_codes)
-    if (is.unsorted(pair_order)) {
+    pair_order <- if (!isFALSE(is.unsorted(category_codes, strictly = TRUE))) {
+      order(category_codes, facet_codes)
+    }
+    if (length(pair_order) && is.unsorted(pair_order)) {
       facet_codes <- facet_codes[pair_order]
       category_codes <- category_codes[pair_order]
       pair_rank <- integer(length(pair_order))
