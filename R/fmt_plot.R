@@ -6021,6 +6021,13 @@ fmt_his <- function(plot,
     })
   }
   if (is.null(scale)) return(construct(args))
+  if (identical(arg_names, "name") &&
+      (is.null(args$name) || (is.character(args$name) && is.null(attributes(args$name)) &&
+                             length(args$name) == 1L))) {
+    if (fields_only) return(args)
+    scale$name <- args$name
+    return(scale)
+  }
   arg_fields <- list(transform = "trans",
                      sec.axis = "secondary.axis", date_breaks = "breaks",
                      date_labels = "labels", date_minor_breaks = "minor_breaks",

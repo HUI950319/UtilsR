@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_scale()` updates a literal title directly on an existing scale after validating the argument name.
+
 * Dumbbell mean guides reuse the mean directly when both endpoints select the same column.
 
 * Missing-data matrices reuse their displayed factor indices when variable names and labels already align.

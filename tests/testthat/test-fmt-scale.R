@@ -747,3 +747,21 @@ test_that("Position formatters see the panel variable supplied by ggplot2", {
     }
   }
 })
+
+test_that("Existing position scales accept plain titles without reconstruction", {
+  f <- .update_position_scale
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(substitute(what), quote(fn))) stop("rebuilt a position scale for its literal title")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  testthat::local_mocked_bindings(.update_position_scale = f, .package = "UtilsR")
+  p <- ggplot2::ggplot(data.frame(x = 1:7, y = 2:8), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + ggplot2::scale_x_log10(breaks = c(1, 2, 4))
+  for (title in list("Adjusted title", NULL)) {
+    q <- fmt_scale(p, x = list(name = title))
+    scale <- q$scales$get_scales("x")
+    expect_identical(scale$name, title)
+    expect_identical(scale$breaks, p$scales$get_scales("x")$breaks)
+    expect_identical(scale$trans$name, p$scales$get_scales("x")$trans$name)
+  }
+})
