@@ -1292,3 +1292,21 @@ test_that("Large bounded distribution stacks retain native count columns and ord
   expect_identical(run(), expected)
   expect_equal(sum(expected$n), nrow(d))
 })
+
+test_that("An aligned distribution palette reaches the resolver without subsetting", {
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  cols <- c(b = "#31ab2280", a = "red")
+  d <- data.frame(x = factor(c("one", "two", "two")),
+                  fill = factor(c("a", "b", "b"), levels = names(cols)))
+  f <- plt_dist
+  environment(f) <- list2env(list(.resolve_color_values = function(x, ...) {
+    if (identical(substitute(x), quote(color[idx])) && identical(x, cols))
+      stop("copied an aligned distribution palette")
+    .resolve_color_values(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn, color) suppressMessages(fn(d, c("x", "fill"), type = "bar",
+    color = color, label_args = list(style = "none")))
+  expect_identical(draw(f, cols)$scales$get_scales("fill")$palette(2),
+                   draw(plt_dist, cols)$scales$get_scales("fill")$palette(2))
+  expect_error(draw(f, cols[1L]), "missing")
+})
