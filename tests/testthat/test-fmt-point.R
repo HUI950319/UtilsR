@@ -1727,3 +1727,17 @@ test_that("Single varying point strata preserve lexical order and seeded rows", 
   expect_identical(run(), expected)
   expect_identical(nrow(expected), 48L)
 })
+
+test_that("Descending unique point strata retain ascending singleton group order", {
+  n <- 1420L
+  d <- data.frame(g = seq.int(n, 1L) / 8, feature = paste0("f", seq_len(n)))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.double(x) && length(x) == n)
+      stop("collected distinct keys for descending point strata")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, ggplot2::aes(group = g), 1L, 23L)
+  expect_identical(draw(f), draw(.fmt_point_sample))
+  expect_identical(draw(f)$g, rev(d$g))
+})

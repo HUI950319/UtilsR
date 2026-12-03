@@ -574,6 +574,9 @@ fmt_point <- function(plot,
       if (is.numeric(x)) {
         if (!is.object(x) && isFALSE(is.unsorted(x, strictly = TRUE))) {
           x <- seq_along(x)
+        } else if (!is.object(x) && length(x) >= 1024L &&
+                   isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-x, strictly = TRUE))) {
+          x <- seq.int(length(x), 1L)
         } else {
           # Keep exact values in legacy factor order, including NaN and NA.
           values <- sort(unique(x), na.last = TRUE)

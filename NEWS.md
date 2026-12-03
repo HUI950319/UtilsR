@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` preserves the seeded sample and order of distinct descending numeric strata.
+
 * `fmt_flatten()` builds ordinary plot and grob cells directly when no child is a patchwork or inset.
 
 * `stat_pval()` formats a constant nonzero numeric vector without sampling a dictionary.
