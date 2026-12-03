@@ -464,7 +464,7 @@ PlotCircleLollipop <- function(
     scaled <- numeric(nrow(df))
     for (i in seq_along(sector_rows)) {
       rows <- sector_rows[[i]]
-      values <- df$value[rows]
+      values <- if (length(rows) == nrow(df)) df$value else df$value[rows]
       reference <- if (is.null(original_rows)) values else {
         reference_rows <- original_rows[[group_indices[i]]]
         if (length(reference_rows) == length(numeric_values)) numeric_values else
@@ -479,7 +479,7 @@ PlotCircleLollipop <- function(
     # Scale using only the displayed (post-top_n) values within each group
     scaled <- numeric(nrow(df))
     for (rows in sector_rows) {
-      values <- df$value[rows]
+      values <- if (length(rows) == nrow(df)) df$value else df$value[rows]
       bounds <- score_range(values)
       scaled[rows] <- scale_values(values, bounds[1L], bounds[2L])
     }

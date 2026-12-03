@@ -2021,3 +2021,27 @@ test_that("Same-sign circular integer64 sectors need no overflow-limit conversio
   expect_no_error(PlotCircleLollipop(d, value_scale = "group", show_labels = FALSE,
                                     show_links = FALSE, show_yaxis = FALSE))
 })
+
+test_that("One complete circular sector reuses displayed values in both scaling modes", {
+  withr::local_pdf(NULL)
+  d <- data.frame(group = "same", name = letters[1:6], value = c(1, 9, 4, 5, 6, 2))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(x), quote(df$value)) &&
+        identical(substitute(i), quote(rows)) && length(i) == length(x))
+      stop("sliced the complete circular score vector")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  original <- circlize::circos.points
+  drawn <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    drawn <<- c(drawn, y)
+    original(x, y, ...)
+  }, .package = "circlize")
+  run <- function(fn, scale) {
+    drawn <<- numeric()
+    fn(d, value_scale = scale, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
+    drawn
+  }
+  for (scale in c("group", "top_n")) expect_identical(run(f, scale), run(PlotCircleLollipop, scale))
+})
