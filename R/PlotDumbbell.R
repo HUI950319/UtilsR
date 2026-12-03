@@ -532,7 +532,10 @@ PlotDumbbell <- function(
   # ---- Delta labels ----
   if (show_delta) {
     data[[delta_label_var]] <- round(data[[delta_var]], delta_digits)
-    data[[delta_x_var]] <- .dumbbell_endpoint_max(data[[x_col]], data[[xend_col]])
+    endpoint <- data[[x_col]]
+    data[[delta_x_var]] <- if (x_col == xend_col && !is.object(endpoint) && is.numeric(endpoint)) {
+      endpoint
+    } else .dumbbell_endpoint_max(endpoint, data[[xend_col]])
     p <- p +
       ggplot2::geom_text(
         data = data,

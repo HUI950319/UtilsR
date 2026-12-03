@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` uses direct coordinates for delta labels when both endpoints refer to the same native numeric column.
+
 * UpSet intersection counting recognizes when one sorted sparse membership is a prefix of another.
 
 * Factor releveling reuses the new positions directly when observed codes already identify rows in level order.

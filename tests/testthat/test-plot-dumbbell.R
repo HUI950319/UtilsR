@@ -1487,3 +1487,17 @@ test_that("Long sparse dumbbell factors keep just their observed category", {
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), "Shown")
 })
+
+test_that("Identical numeric endpoint selectors reuse the delta label position", {
+  d <- data.frame(t = c(-3, 2, 7), category = letters[1:3])
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(.dumbbell_endpoint_max = function(...) {
+    stop("compared identical dumbbell endpoint coordinates")
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(d, x_col = "t", xend_col = "t", sort_by = "none", show_delta = TRUE, legend_pos = "none")
+    labels <- Filter(function(layer) inherits(layer$geom, "GeomText"), p$layers)
+    labels[[1L]]$data
+  }
+  expect_identical(draw(f), draw(PlotDumbbell))
+})
