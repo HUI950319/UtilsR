@@ -2753,3 +2753,19 @@ test_that("One-axis dense categorical counts use the varying factor codes", {
     expect_identical(f(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
   }
 })
+
+test_that("Uniform native time values retain exact keys without a dictionary", {
+  fn <- .cat_time_key
+  environment(fn) <- list2env(list(.pal_use_unique = function(x, ...) {
+    if (isTRUE(min(x) == max(x))) stop("sampled identical native time keys")
+    .pal_use_unique(x, ...)
+  }), parent = environment(fn))
+  zero <- structure(rep(c(-0, 0), 601L), class = "Date")
+  epoch <- structure(rep(1722222222.125, 1202L), class = c("POSIXct", "POSIXt"), tzone = "UTC")
+  elapsed <- as.difftime(rep(1.25, 1202L), units = "mins")
+  expect_identical(fn(zero), rep.int("0", length(zero)))
+  expect_identical(fn(epoch), .cat_time_key(epoch))
+  expect_identical(fn(elapsed, "secs"), rep.int("75", length(elapsed)))
+  epoch[100L] <- NA
+  expect_identical(fn(epoch), .cat_time_key(epoch))
+})

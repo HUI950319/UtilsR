@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Shared time keys format repeated native values once, including signed zero.
+
 * `plt_alluvial()` selects all observed single-group strata for labels without building a count mask.
 
 * UpSet row codes combine identical partial memberships with their original set bits.

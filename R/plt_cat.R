@@ -1141,11 +1141,16 @@ plt_cat <- function(data,
   }
   if (length(parts) == 1L) {
     value <- parts[[1L]]
-    if (length(value) > 1024L && .pal_use_unique(value)) {
-      keys <- unique(value)
-      if (length(keys) < length(value) / 2) {
-        text <- sprintf("%.17g", keys + 0)
-        return(if (length(keys) == 1L) rep.int(text, length(value)) else text[match(value, keys)])
+    if (length(value) > 1024L) {
+      if (isTRUE(min(value) == max(value))) {
+        return(rep.int(sprintf("%.17g", value[[1L]] + 0), length(value)))
+      }
+      if (.pal_use_unique(value)) {
+        keys <- unique(value)
+        if (length(keys) < length(value) / 2) {
+          text <- sprintf("%.17g", keys + 0)
+          return(if (length(keys) == 1L) rep.int(text, length(value)) else text[match(value, keys)])
+        }
       }
     }
     return(sprintf("%.17g", value + 0))
