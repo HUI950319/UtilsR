@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell mean guides reuse the mean directly when both endpoints select the same column.
+
 * Missing-data matrices reuse their displayed factor indices when variable names and labels already align.
 
 * Histogram overlays reuse a scalar height when the bins have the same finite count.

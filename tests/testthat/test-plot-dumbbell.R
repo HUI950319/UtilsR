@@ -1423,3 +1423,19 @@ test_that("One native-time dumbbell row preserves the last tied endpoint", {
     }
   }
 })
+
+test_that("Shared dumbbell endpoints draw both existing mean guides", {
+  d <- data.frame(endpoint = 1:12, category = letters[1:12])
+  f <- PlotDumbbell
+  calls <- 0L
+  environment(f) <- list2env(list(.mean_plot_values = function(x, ...) {
+    calls <<- calls + 1L
+    if (calls > 1L) stop("recomputed the same dumbbell endpoint mean")
+    .mean_plot_values(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, x_col = "endpoint", xend_col = "endpoint", show_mean = TRUE)
+  lines <- function(p) lapply(Filter(function(l) inherits(l$geom, "GeomVline"), p$layers),
+                            function(l) l$data)
+  expect_identical(lines(draw(f)), lines(draw(PlotDumbbell)))
+  expect_identical(calls, 1L)
+})

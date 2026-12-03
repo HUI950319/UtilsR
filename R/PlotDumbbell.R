@@ -500,7 +500,8 @@ PlotDumbbell <- function(
 
   if (show_mean_lines) {
     mean_x    <- .mean_plot_values(data[[mean_cols[1L]]])
-    mean_xend <- .mean_plot_values(data[[mean_cols[2L]]])
+    mean_xend <- if (mean_cols[1L] == mean_cols[2L]) mean_x else
+      .mean_plot_values(data[[mean_cols[2L]]])
     p <- p +
       ggplot2::geom_vline(
         xintercept = mean_x, linetype = "dashed",
