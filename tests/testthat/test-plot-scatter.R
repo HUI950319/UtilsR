@@ -2638,3 +2638,17 @@ test_that("Logical scatter group discovery retains the first nonmissing directio
   expect_identical(draw(), want)
   expect_identical(levels(want$flag), c("TRUE", "FALSE"))
 })
+
+test_that("Strictly ordered observed scatter codes preserve names without a row lookup", {
+  n <- 1200L
+  x <- ordered(seq.int(1L, 2L * n, by = 2L), levels = seq_len(2L * n))
+  names(x) <- paste0("n", seq_along(x))
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes)) && length(x) == n)
+      stop("hashed strictly ordered scatter factor codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .scatter_group_factor(x))
+  expect_identical(names(f(x)), names(x))
+})
