@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_legend()` skips unscaled-stage classification on positional mappings when checking for an inside legend.
+
 * `PlotScatter3()` reads adjacent native integer group levels in their first observed order without a uniqueness dictionary.
 
 * `PlotRankCor()` uses the declared order and native codes of two fully observed factor methods.

@@ -1447,6 +1447,7 @@ fmt_legend <- function(plot,
     mapped <- lapply(p$layers, function(layer) {
       if (identical(layer$show.legend, FALSE)) return(NULL)
       mapping <- .legend_layer_mapping(layer, p$mapping)
+      mapping <- mapping[is_legend_aes(names(mapping))]
       asis <- vapply(mapping, function(value) {
         unscaled_mapping(rlang::get_expr(value), rlang::get_env(value, default = baseenv()))
       }, logical(1))

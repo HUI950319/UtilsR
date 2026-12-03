@@ -1450,3 +1450,17 @@ test_that("Empty inside legend breaks outside fixed limits do not block collecti
   expect_warning(keep <- fmt_legend(drawn + p, collect = TRUE), "Guide collection is skipped")
   expect_identical(keep$patches$layout$guides, "keep")
 })
+
+test_that("Positional stages do not require classification when collecting legends", {
+  base <- ggplot2::ggplot(mtcars, ggplot2::aes(ggplot2::stage(start = mpg), wt, colour = factor(cyl))) +
+    ggplot2::geom_point()
+  inside <- base + ggplot2::theme(legend.position = "inside")
+  f <- fmt_legend
+  environment(f) <- list2env(list(match.call = function(definition, ...) {
+    if (identical(definition, ggplot2::stage)) stop("classified a positional legend stage")
+    base::match.call(definition, ...)
+  }), parent = environment(f))
+  collect <- function(fn) suppressWarnings(fn(inside + base, collect = TRUE))$patches$layout$guides
+  expect_identical(collect(f), collect(fmt_legend))
+  expect_identical(collect(f), "keep")
+})
