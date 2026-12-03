@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` reads consecutive repeated sorted integer feature IDs without hashing the full set.
+
 * `PlotRank()` repeats one cleaned label without matching it back to identical observations.
 
 * `PlotRankCor()` skips signed-zero normalization when aggregation inputs use integer storage.

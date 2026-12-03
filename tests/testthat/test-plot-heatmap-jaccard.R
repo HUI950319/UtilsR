@@ -1544,3 +1544,15 @@ test_that("Jaccard grouping checks the observed wide factor dictionary only", {
   expect_equal(draw(f)["B", "A"], 0.5)
   expect_equal(draw(f)["No rows", "No rows"], 0)
 })
+
+test_that("Jaccard feature lists retain integer members in sorted repeated sets", {
+  d <- data.frame(cell_type = rep(c("A", "B"), each = 1600L),
+                  gene = rep(c(-2147483647L, 12L, 19L, 2147483647L), each = 800L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 1600L)
+      stop("hashed a sorted repeated Jaccard feature set")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
+})
