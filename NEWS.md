@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical axes keep one observed factor level directly when the other rows are missing.
+
 * Categorical counts reuse the order established by packed two-axis cell indices.
 
 * `PlotScatter2()` constructs its shared base theme once for the scatter and marginal plots.

@@ -2722,3 +2722,17 @@ test_that("Packed distinct categorical cells already determine grouped order", {
   expect_identical(f(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
   expect_identical(f(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
 })
+
+test_that("A single observed categorical axis level preserves missing names and class", {
+  lvls <- paste0("level", seq_len(2600L))
+  x <- ordered(rep(c("level1200", NA_character_), 600L), levels = lvls)
+  names(x) <- paste0("row", seq_along(x))
+  f <- .cat_axis_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed))) stop("matched all categorical axis codes to one level")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .cat_axis_factor(x))
+  expect_identical(levels(f(x)), "level1200")
+  expect_identical(names(f(x)), names(x))
+})
