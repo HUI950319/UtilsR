@@ -1157,7 +1157,9 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
     if (!length(attrs) || isS4(v) || is.environment(v) || is.function(v)) return(character())
     properties <- if ("S7_class" %in% attrs)
       names(attr(attr(v, "S7_class", exact = TRUE), "properties", exact = TRUE))
-    a <- setdiff(attrs, if (length(properties)) c(standard, properties) else standard)
+    standard_attrs <- if (length(properties)) c(standard, properties) else standard
+    if (all(attrs %in% standard_attrs)) return(character())
+    a <- setdiff(attrs, standard_attrs)
     if (length(a) > 3L) c(a[1:3], cli::symbol$ellipsis) else a
   }
   rows <- new.env(parent = emptyenv())

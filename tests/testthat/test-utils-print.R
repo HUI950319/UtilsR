@@ -3056,3 +3056,15 @@ test_that("Sorted character identifiers do not need duplicate tracking in sparkl
   }), parent = environment(f))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Standard tree attributes need no separate attribute dictionary", {
+  d <- list(a = ordered("b"), b = list(extra = structure(1, quality = "good")), at = Sys.Date())
+  f <- pr_tree
+  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+    if (identical(substitute(x), quote(attrs)) &&
+        any(grepl("standard", deparse(substitute(y)), fixed = TRUE)) && all(x %in% y))
+      stop("used a set difference for standard tree attributes")
+    base::setdiff(x, y, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d, attrs = TRUE)), capture.output(pr_tree(d, attrs = TRUE)))
+})

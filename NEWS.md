@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_tree()` takes the direct path for standard attributes on ordinary displayed nodes.
+
 * `lv()` counts strictly increasing native numeric group identities using the ordered input.
 
 * `impute_na_knn()` stops retaining an observed-row mask after complementarily missing columns cover every row.
