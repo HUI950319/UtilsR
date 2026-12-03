@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_upset(output = "data")` avoids counting every bit pattern when one membership can vary.
+
 * `fmt_point()` preserves the seeded sample and order of distinct descending numeric strata.
 
 * `fmt_flatten()` builds ordinary plot and grob cells directly when no child is a patchwork or inset.

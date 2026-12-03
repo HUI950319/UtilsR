@@ -1657,3 +1657,17 @@ test_that("Identical partial UpSet memberships add both bits in one pass", {
   expect_identical(.upset_row_codes(sets, n), replace(replace(rep.int(2L, n),
     members, 3L), members - 1L, 10L))
 })
+
+test_that("One varying UpSet membership keeps frequency ties and the None group position", {
+  f <- plt_upset
+  environment(f) <- list2env(list(.upset_row_codes = function(...) stop("counted all bit patterns for one varying set")),
+                            parent = environment(f))
+  for (full in c(0L, 1L)) {
+    for (count in c(120L, 200L, 270L)) {
+      d <- data.frame(A = rep.int(full, 400L), B = as.integer(seq_len(400L) <= count), C = 0L)
+      draw <- function(fn) fn(d, vars = names(d), levels = 1L, output = "data")
+      expect_identical(draw(f), draw(plt_upset))
+      expect_identical(tail(levels(draw(f)$intersect_group), 1L), "None")
+    }
+  }
+})

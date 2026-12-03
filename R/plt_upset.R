@@ -476,16 +476,26 @@ plt_upset <- function(data,
     region_names <- unlist(lapply(combinations, `[[`, "labels"), use.names = FALSE)
     group_names <- make.unique(c(region_names, "None"))
     sizes <- lengths(set_list)
-    if (output == "data" && all(sizes %in% c(0L, nrow(data)))) {
-      region <- sum(bits[sizes > 0L])
-      if (region) {
-        first <- match(region, codes)
-        group_names <- c(group_names[first], group_names[-first])
+    if (output == "data") {
+      n <- nrow(data)
+      partial <- which(sizes > 0L & sizes < n)
+      if (length(partial) <= 1L) {
+        region <- sum(bits[sizes == n & sizes > 0L])
+        observed <- if (region) region else integer()
+        if (length(partial)) {
+          added <- region + bits[[partial]]
+          observed <- if (sizes[[partial]] <= n - sizes[[partial]]) {
+            c(observed, added)
+          } else c(added, observed)
+        }
+        first <- match(observed, codes)
+        group_names <- group_names[c(first, setdiff(seq_along(codes), first), length(group_names))]
+        group_code <- if (region) match(region, observed) else length(group_names)
+        membership <- rep.int(group_code, n)
+        if (length(partial)) membership[set_list[[partial]]] <- match(added, observed)
+        data$intersect_group <- structure(membership, levels = group_names, class = "factor")
+        return(data)
       }
-      group_code <- if (region) 1L else length(group_names)
-      data$intersect_group <- structure(rep.int(group_code, nrow(data)),
-                                        levels = group_names, class = "factor")
-      return(data)
     }
     row_codes <- .upset_row_codes(set_list, nrow(data))
     row_keys <- row_codes + 1L
