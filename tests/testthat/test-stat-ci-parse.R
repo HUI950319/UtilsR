@@ -2055,3 +2055,17 @@ test_that("Probability-only intervals do not increase unused precision", {
   }
   expect_identical(stat_ci_parse("2 (1, 3)", exp = FALSE, level = .95), "2.0 (1.0, 3.0)")
 })
+
+test_that("Bracket fields keep their paired style without looking up widths", {
+  x <- c("2.50 (1.25, 3.75)", "2 [1 to 3]", "3 \uff082\uff0c4\uff09", "3 (2, 4]", NA)
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, j, ...) {
+    if (identical(substitute(x), quote(lengths)) && !missing(j) && j %in% c(2L, 6L))
+      stop("looked up widths of single confidence brackets")
+    call <- sys.call()
+    call[[1L]] <- base::`[`
+    eval(call, parent.frame())
+  }), parent = environment(f))
+  expect_identical(f(x), .ci_extract(x))
+  expect_identical(f(x[1:3]), .ci_extract(x[1:3]))
+})

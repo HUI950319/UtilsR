@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Confidence interval parsing reads the one-character brackets directly from their capture positions.
+
 * UpSet data output shares completed membership columns for entirely present or absent sets.
 
 * Jaccard heatmaps match observed factor groups directly when the declared levels span many unused labels.
