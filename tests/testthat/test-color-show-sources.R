@@ -3923,3 +3923,16 @@ test_that("Repeated palette names keep visible labels or the original hexadecima
     expect_identical(run(f)$has_name, rep.int(name == "cohort A", length(colours)))
   }
 })
+
+test_that("One preview colour does not need a match for every swatch", {
+  n <- 1140L
+  x <- rep.int("#526174", n)
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(colors)) && length(x) == n && length(table) == 1L)
+      stop("matched every uniform palette swatch")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(x, ncol = 30L, max_colors = n)$data
+  expect_identical(run(f), run(.pal_show_colors))
+})

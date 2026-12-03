@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette previews reuse one colour index when every swatch holds the same native colour.
+
 * `PlotButterfly()` reuses increasing observed factor codes when constructing the butterfly grid.
 
 * `plt_sankey()` fills only missing name captions when the display style is name.

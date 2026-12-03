@@ -2057,7 +2057,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   if (!is.object(colors) && n >= 1024L && .pal_use_unique(colors)) {
     distinct <- unique(colors)
     if (length(distinct) < n / 2L) {
-      color_index <- match(colors, distinct)
+      color_index <- if (length(distinct) == 1L) rep.int(1L, n) else match(colors, distinct)
       keys <- distinct
     }
   }
