@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_upset()` uses a small membership table for long native factor inputs and factor queries with identical levels.
+
 * `stat_pval()` parses an identical long native text input once while preserving the original names.
 
 * `pr_table()` reuses all displayed row positions when each logical highlight is true.

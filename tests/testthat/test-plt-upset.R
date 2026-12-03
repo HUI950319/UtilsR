@@ -1699,3 +1699,18 @@ test_that("Three identical partial memberships require only a single row assignm
   want[a] <- 23L
   expect_identical(f(sets), want)
 })
+
+test_that("Aligned factor queries keep missing and NA-labelled membership distinct", {
+  lv <- c("a", "b", "c", NA_character_)
+  keys <- structure(c(rep(c(1L, 2L, 3L, 4L), 300L), NA_integer_), levels = lv, class = "factor")
+  accept <- structure(c(2L, NA_integer_), levels = lv, class = "factor")
+  d <- data.frame(a = keys, b = keys)
+  fn <- plt_upset
+  environment(fn) <- list2env(stats::setNames(list(function(x, table) {
+    if (identical(substitute(x), quote(as.integer(values))) && length(x) >= 1024L)
+      stop("matched each row against aligned factor codes")
+    match(x, table, nomatch = 0L) > 0L
+  }), "%in%"), parent = environment(fn))
+  draw <- function(f) f(d, vars = c("a", "b"), levels = accept, output = "data")
+  expect_identical(draw(fn), draw(plt_upset))
+})

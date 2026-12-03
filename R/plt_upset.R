@@ -268,7 +268,15 @@ plt_upset <- function(data,
     }
     if (is.factor(values) && is.factor(query)) {
       if (identical(base::levels(values), base::levels(query))) {
-        return(as.integer(values) %in% as.integer(query))
+        codes <- as.integer(values)
+        wanted <- as.integer(query)
+        n_levels <- nlevels(values)
+        if (length(codes) >= 1024L && n_levels <= 4096L) {
+          selected <- (tabulate(wanted, nbins = n_levels) > 0L)[codes]
+          if (anyNA(selected)) selected[is.na(selected)] <- anyNA(wanted)
+          return(selected)
+        }
+        return(codes %in% wanted)
       }
       query_codes <- match(base::levels(query), base::levels(values), nomatch = 0L)
       return(as.integer(values) %in% query_codes[as.integer(query)])
