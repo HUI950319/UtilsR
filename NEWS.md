@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Discrete colour lookup keeps a long descending native integer sequence without building a uniqueness dictionary.
+
 * `fmt_tag()` stops extending automatic labels once the last remaining digit fits in the alphabet.
 
 * `pr_tree()` takes the direct path for standard attributes on ordinary displayed nodes.

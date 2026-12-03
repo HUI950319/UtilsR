@@ -3947,3 +3947,14 @@ test_that("Increasing finite palette positions need no repeated-value probe", {
   x <- seq(0, 1, length.out = 1200L)
   expect_identical(f(x, FALSE), .pal_positions(x, FALSE))
 })
+
+test_that("Distinct descending integer palette keys keep their original order", {
+  x <- stats::setNames(seq.int(1300L, -190L), paste0("r", 1:1491))
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.integer(x) && length(x) == 1491L) stop("deduplicated descending integer palette keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .pal_discrete_levels(x))
+  expect_identical(f(x)[1:3], c("1300", "1299", "1298"))
+})

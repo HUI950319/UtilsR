@@ -880,8 +880,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           isTRUE(all(x == first))) return(first)
     }
     unique(x)
-  } else if (!is.object(x) && is.numeric(x) && !is.complex(x) &&
-             is.null(dim(x)) && isFALSE(is.unsorted(x, strictly = TRUE))) {
+  } else if (!is.object(x) && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&
+             (isFALSE(is.unsorted(x, strictly = TRUE)) ||
+              (is.integer(x) && length(x) >= 1024L && isTRUE(x[[1L]] > x[[length(x)]]) &&
+               isFALSE(is.unsorted(-x, strictly = TRUE))))) {
     x
   } else {
     unique(if (!is.object(x) && !anyNA(x)) x else x[!is.na(x)])
