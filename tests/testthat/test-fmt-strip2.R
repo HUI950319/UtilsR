@@ -1343,3 +1343,17 @@ test_that("Partial strip labels keep cross-variable text", {
                    list(c("one", "B-Y"), c("tag X", "tag Y")))
   expect_s3_class(ggplot2::ggplotGrob(changed), "gtable")
 })
+
+test_that("Exact named strip replacements reuse the supplied label sequence", {
+  d <- data.frame(f = letters[1:4])
+  labels <- c(a = "first", b = NA, c = "third", d = "fourth")
+  f <- .fmt_strip_labeller
+  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+    if (identical(substitute(x), quote(names(replacement))) && identical(x, y))
+      stop("compared already aligned strip label keys")
+    base::setdiff(x, y, ...)
+  }), parent = environment(f))
+  apply_labels <- function(fn) fn(ggplot2::label_value, "f", labels)(d)
+  expect_identical(apply_labels(f), apply_labels(.fmt_strip_labeller))
+  expect_identical(apply_labels(f)$f, c("first", "b", "third", "fourth"))
+})

@@ -2051,11 +2051,15 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
       if (length(levels) != length(values[[variable]])) mapped <- mapped[match(values[[variable]], levels)]
     } else {
       keys <- as.character(values[[variable]])
-      unmatched <- setdiff(names(replacement), keys)
-      if (length(unmatched)) {
-        cli::cli_warn("{.arg label} names {.val {unmatched}} match no level of {.field {variable}}.")
+      mapped <- if (identical(keys, names(replacement)) && !anyDuplicated(keys)) {
+        unname(replacement)
+      } else {
+        unmatched <- setdiff(names(replacement), keys)
+        if (length(unmatched)) {
+          cli::cli_warn("{.arg label} names {.val {unmatched}} match no level of {.field {variable}}.")
+        }
+        unname(replacement[keys])
       }
-      mapped <- unname(replacement[keys])
       if (anyNA(mapped)) {
         kept <- is.na(mapped)
         if (length(values) > 1L) out <- original(values)

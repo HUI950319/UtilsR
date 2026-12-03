@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_strip()` reuses aligned named facet labels while still restoring labels for missing replacements.
+
 * `PlotButterfly2()` recognizes a single native label colour before recycling to the number of variables.
 
 * `check_size()` uses the original class name directly for objects with one class.
