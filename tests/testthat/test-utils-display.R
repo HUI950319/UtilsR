@@ -1719,3 +1719,18 @@ test_that("Wrapping many uniform messages never builds the full line dictionary"
   expect_length(actual, length(lines))
   expect_identical(actual, run(.cat_message))
 })
+
+test_that("A fully matched sparse factor table does not index missing row positions", {
+  skip_if_not_installed("gt")
+  d <- data.frame(cell = factor(rep(c("matchOne", "matchTwo"), 42L),
+                   levels = c("matchOne", "matchTwo", paste0("spare", 1:512))))
+  f <- .cat_tb
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(!is.na(codes)))) stop("indexed complete sparse factor rows")
+    base::which(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, highlight_pattern = "^match", theme = "none")[["_styles"]]
+  expect_identical(run(f), run(.cat_tb))
+  d$cell[19L] <- NA
+  expect_false(19L %in% .cat_tb(d, highlight_pattern = "^match", theme = "none")[["_styles"]]$rownum)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Table highlighting reuses row positions for complete matching factor columns with sparse levels.
+
 * Console messages detect long identical native lines before constructing a wrapping dictionary.
 
 * `fct_cat()` builds factor codes from consecutive integer category runs when ordered values extend beyond a compact bin range.
