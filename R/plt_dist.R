@@ -590,8 +590,13 @@ plt_dist <- function(data,
     x_group <- plotdata[[x_var]]
     facet_group <- if (!is.null(facet)) plotdata[[facet]]
     single_level <- function(x) {
-      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
-        nlevels(x) == 1L && !is.na(levels(x)[1L]) && !anyNA(x)
+      if (!(identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) ||
+          !length(x)) return(FALSE)
+      codes <- as.integer(x)
+      first <- codes[[1L]]
+      !is.na(first) && !is.na(levels(x)[first]) &&
+        (nlevels(x) == 1L && !anyNA(codes) ||
+         isTRUE(first == codes[[length(x)]] && min(codes) == max(codes)))
     }
     shared_facet <- is.null(facet) || single_level(facet_group)
     one_total <- shared_facet && single_level(x_group)

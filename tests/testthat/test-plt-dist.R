@@ -1310,3 +1310,21 @@ test_that("An aligned distribution palette reaches the resolver without subsetti
                    draw(plt_dist, cols)$scales$get_scales("fill")$palette(2))
   expect_error(draw(f, cols[1L]), "missing")
 })
+
+test_that("Unused distribution axis and facet levels need no denominator group lookup", {
+  d <- data.frame(x = factor("kept", levels = c("early", "kept", "late")),
+                  y = c("b", "a", "b", "b"),
+                  panel = factor("observed", levels = c("observed", "omitted")))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  run <- function() suppressMessages(plt_dist(d, c("x", "y"), facet = "panel",
+                                             type = "bar", label_args = list(style = "none")))$data
+  want <- run()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("x", "panel")))
+      stop("grouped the only observed distribution axis and facet")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(want$prop, c(.25, .75))
+})
