@@ -1809,3 +1809,22 @@ test_that("Unstratified ranking uses a single method vector", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Long rank method groups preserve ascending descending and equal rankings", {
+  n <- 144L
+  id <- sprintf("g%03d", seq_len(n))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(rank = function(x, ...) {
+    if (identical(substitute(x), quote(-scores[idx])) && length(x) == n)
+      stop("sorted native rank groups that already determine their ranks")
+    base::rank(x, ...)
+  }), parent = environment(f))
+  for (value in list(c(seq_len(n), n:1), c(rep.int(4, n), n:1))) {
+    d <- data.frame(id = rep(id, 2L), value = value, method = rep(c("A", "B"), each = n))
+    run <- function(fn) {
+      invisible(capture.output(p <- fn(d, "id", "value", method.by = "method", show.label = FALSE)))
+      p$data
+    }
+    expect_identical(run(f), run(PlotRankCor))
+  }
+})

@@ -360,7 +360,17 @@ PlotRankCor <- function(
       rank_rows <- rank_rows[rank_sizes > 2L]
     }
     for (idx in rank_rows) {
-      ranks[idx] <- rank(-scores[idx], ties.method = "average", na.last = "keep")
+      values <- scores[idx]
+      n <- length(values)
+      ordinary <- !is.object(values) && n >= 128L
+      ranks[idx] <- if (ordinary && isTRUE(min(values) == max(values))) {
+        (n + 1) / 2
+      } else if (ordinary && isFALSE(is.unsorted(values, strictly = TRUE))) {
+        seq.int(n, 1L)
+      } else if (ordinary && isTRUE(values[[1L]] > values[[n]]) &&
+                 isFALSE(is.unsorted(-as.double(values), strictly = TRUE))) {
+        seq_len(n)
+      } else rank(-values, ties.method = "average", na.last = "keep")
     }
     rank_long[[plot_value]] <- ranks
   } else {
