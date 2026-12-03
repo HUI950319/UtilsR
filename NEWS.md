@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci()` omits confirmed constant fields from the dictionary of repeated formatting tuples.
+
 * `fmt_com()` reads the two observed levels of a complete binary factor without deduplicating all rows.
 
 * `fmt_bg()` takes complete strictly ordered native character categories in their existing order.

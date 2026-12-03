@@ -144,7 +144,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
         is.numeric(x) && isFALSE(is.unsorted(x, strictly = TRUE))
       }, logical(1L)))
       if (!distinct_rows) {
-        keys <- stats::setNames(args[varying], paste0("v", seq_along(varying)))
+        key_args <- args[varying[!constant]]
+        keys <- stats::setNames(key_args, paste0("v", seq_along(key_args)))
         probe <- lapply(keys, `[`, seq.int(1L, n, length.out = 1024L))
         probe_ids <- vctrs::vec_group_id(vctrs::new_data_frame(probe))
         if (attr(probe_ids, "n") < length(probe_ids) / 2) {

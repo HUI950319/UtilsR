@@ -585,3 +585,17 @@ test_that("An ordered CI column already identifies every formatting row", {
   expect_identical(run(), expected)
   expect_identical(names(run()), names(x))
 })
+
+test_that("Repeated interval rows do not include constant fields in their dictionary", {
+  n <- 1420L
+  values <- rep(c(2, 4, 6, 8), length.out = n)
+  run <- function() stat_ci(values, rep.int(1.125, n), rep.int(9, n), digits = 3L)
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) >= 1024L && ncol(x) > 1L)
+      stop("hashed constant interval fields")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})
