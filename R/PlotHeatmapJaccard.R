@@ -238,8 +238,13 @@ PlotHeatmapJaccard <- function(
     ids <- if (integer64_groups || time_groups) {
       vctrs::vec_match(keys, labels)
     } else if (factor_groups) {
-      if (identical(levels(keys), labels)) as.integer(keys) else
-        match(levels(keys), labels)[as.integer(keys)]
+      if (identical(levels(keys), labels)) {
+        as.integer(keys)
+      } else if (nlevels(keys) >= 1024L && nlevels(keys) > 4 * length(keys)) {
+        tally <- .factor_tally(keys)
+        matched <- match(levels(keys)[tally$codes], labels)
+        matched[match(tally$row_codes, tally$codes)]
+      } else match(levels(keys), labels)[as.integer(keys)]
     } else {
       match(keys, labels)
     }

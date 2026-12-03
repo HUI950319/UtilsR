@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard heatmaps match observed factor groups directly when the declared levels span many unused labels.
+
 * Key-value output shares one wrapped body when every named value has the same text.
 
 * `lv()` uses consecutive counts for sorted repeated numeric observations in a discrete preview.

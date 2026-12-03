@@ -1527,3 +1527,20 @@ test_that("One dense integer Jaccard set counts sparse observations in either gr
     expect_identical(mat, t(mat))
   }
 })
+
+test_that("Jaccard grouping checks the observed wide factor dictionary only", {
+  keys <- c("A", "B", "C", "No rows", sprintf("unused%05d", seq_len(2700L)))
+  d <- data.frame(group = ordered(rep(c("B", "C", "A", "B"), 70L), levels = keys),
+                  feature = rep(c("p", "q", "r", "r"), 70L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(levels(keys))) && length(x) > 1024L)
+      stop("matched unused Jaccard group labels")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, group_col = "group", name_col = "feature",
+                          group_levels = c("B", "A", "No rows"), return_type = "data")
+  expect_identical(draw(f), draw(PlotHeatmapJaccard))
+  expect_equal(draw(f)["B", "A"], 0.5)
+  expect_equal(draw(f)["No rows", "No rows"], 0)
+})
