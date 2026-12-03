@@ -3936,3 +3936,14 @@ test_that("One preview colour does not need a match for every swatch", {
   run <- function(fn) fn(x, ncol = 30L, max_colors = n)$data
   expect_identical(run(f), run(.pal_show_colors))
 })
+
+test_that("Increasing finite palette positions need no repeated-value probe", {
+  .pal_positions <- .pal_numeric_positions
+  f <- .pal_positions
+  environment(f) <- list2env(list(.pal_use_unique = function(values) {
+    if (identical(substitute(values), quote(values))) stop("probed strictly increasing colour positions")
+    FALSE
+  }), parent = environment(f))
+  x <- seq(0, 1, length.out = 1200L)
+  expect_identical(f(x, FALSE), .pal_positions(x, FALSE))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette interpolation avoids sampling for repeated values when raw numeric positions already strictly increase.
+
 * `grob_insert()` locates the first tied foreground grob when a nonfinite depth needs an explicit draw order.
 
 * Raster formatting keeps all vector children in their original order when it only needs to add a panel background.

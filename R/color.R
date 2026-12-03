@@ -737,7 +737,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     return(list(n = n, placed = placed, at = 0.5, index = NULL))
   }
   lookup <- NULL
-  if (.pal_use_unique(values)) {
+  ordered <- is.numeric(values) && length(values) >= 1024L &&
+    isFALSE(is.unsorted(values, strictly = TRUE))
+  if (!ordered && .pal_use_unique(values)) {
     ids <- vctrs::vec_group_id(values)
     n_keys <- attr(ids, "n")
     if (n_keys < length(values) / 2) {
