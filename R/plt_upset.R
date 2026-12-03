@@ -693,6 +693,11 @@ plt_upset <- function(data,
   codes <- rep.int(full_code, n)
   if (all(full)) return(codes)
   partial <- which(!full & sizes > 0L)
+  if (length(partial) == 2L && sizes[partial[1L]] == sizes[partial[2L]] &&
+      identical(sets[[partial[1L]]], sets[[partial[2L]]])) {
+    codes[sets[[partial[1L]]]] <- full_code + sum(bits[partial])
+    return(codes)
+  }
   if (length(partial)) {
     first <- partial[[1L]]
     codes[sets[[first]]] <- full_code + bits[[first]]

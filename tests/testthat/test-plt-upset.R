@@ -1642,3 +1642,18 @@ test_that("One contiguous UpSet membership counts the sparse rows inside its bou
   expect_identical(f(list(b, a)), 3L)
   expect_identical(f(list(a, b[b > 2200L & b < 5800L])), 2L)
 })
+
+test_that("Identical partial UpSet memberships add both bits in one pass", {
+  n <- 3000L
+  members <- seq.int(3L, n, by = 3L)
+  sets <- list(A = members, B = seq_len(n), C = integer(), D = members)
+  f <- .upset_row_codes
+  environment(f) <- list2env(list(bitwOr = function(...) stop("updated identical membership twice")),
+                            parent = environment(f))
+  want <- rep.int(2L, n)
+  want[members] <- 11L
+  expect_identical(f(sets, n), want)
+  sets$D <- members - 1L
+  expect_identical(.upset_row_codes(sets, n), replace(replace(rep.int(2L, n),
+    members, 3L), members - 1L, 10L))
+})
