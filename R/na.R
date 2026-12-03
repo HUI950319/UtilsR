@@ -327,7 +327,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 .count_missing_values <- function(x) {
   if (!is.object(x) && !isS4(x)) {
     if (is.expression(x)) x <- as.list(x)
-    return(if (anyNA(x)) sum(is.na(x)) else 0L)
+    if (!anyNA(x)) return(0L)
+    n <- length(x)
+    if (n >= 1024L && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&
+        is.na(x[[1L]]) && is.na(x[[n]]) &&
+        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(n)
+    return(sum(is.na(x)))
   }
   if (inherits(x, "haven_labelled")) loadNamespace("labelled")
   if (inherits(x, "integer64") && !requireNamespace("bit64", quietly = TRUE)) {

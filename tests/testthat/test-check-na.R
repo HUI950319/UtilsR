@@ -1372,3 +1372,14 @@ test_that("Sorted repeated sparse factor codes use their consecutive counts", {
   expect_identical(want$codes, c(1L, 7000L, 12000L, k))
   expect_identical(want$counts, c(640L, 500L, 680L, 600L))
 })
+
+test_that("All-missing numeric counts require no vector mask and retain infinities as observations", {
+  x <- rep(c(NA_real_, NaN), 700L)
+  f <- .count_missing_values
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (length(x) == 1400L && all(base::is.na(x))) stop("made a mask for an entirely missing numeric vector")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), length(x))
+  for (v in c(-Inf, Inf, 0)) expect_identical(f(replace(x, 51L, v)), length(x) - 1L)
+})
