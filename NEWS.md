@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet sizing reads overlaps from ordered member boundaries when one of two sets is a contiguous range.
+
 * Dense grouped counts tabulate the varying factor directly when the other axis has one level.
 
 * Binary recoding retains the original factor when the only level is the reference and is observed.

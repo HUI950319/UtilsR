@@ -1629,3 +1629,16 @@ test_that("Numeric scalar UpSet membership keeps mixed storage and missing rows"
                      plt_upset(d, vars = c("A", "B"), levels = levels, output = "data"))
   }
 })
+
+test_that("One contiguous UpSet membership counts the sparse rows inside its boundaries", {
+  a <- seq.int(2100L, 6080L)
+  b <- seq.int(1L, 8001L, by = 3L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(left))) stop("matched overlapping members against a contiguous interval")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  expect_identical(f(list(a, b)), 3L)
+  expect_identical(f(list(b, a)), 3L)
+  expect_identical(f(list(a, b[b > 2200L & b < 5800L])), 2L)
+})
