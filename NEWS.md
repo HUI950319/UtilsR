@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous plot quantile limits reuse a scalar for a complete constant native numeric column.
+
 * Continuous dot plots reuse the only bin centre when all native values lie inside its two endpoints.
 
 * Grouped categorical percentages reuse the ordered runs of group codes when summing many cells.

@@ -837,6 +837,11 @@ plt_con <- function(data,
       length(probs) && all(probs %in% c(0, 1))) {
     return(c("0%" = min(values), "100%" = max(values))[probs + 1L])
   }
+  if (!remove_missing && is.numeric(values) && !is.complex(values) && length(values) >= 1024L &&
+      (is.integer(values) || values[[1L]] != 0) &&
+      isTRUE(values[[1L]] == values[[length(values)]] && min(values) == max(values))) {
+    values <- values[[1L]]
+  }
   stats::quantile(values, probs, na.rm = remove_missing)
 }
 

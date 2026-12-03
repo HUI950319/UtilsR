@@ -3359,3 +3359,18 @@ test_that("One complete dot interval uses one centre without binning rows", {
   fallback <- c(x, NA_real_, 2)
   expect_identical(.con_dot_bins(fallback, c(-.5, 1)), c(rep.int(.25, length(x)), NA_real_, NA_real_))
 })
+
+test_that("Constant continuous groups preserve the quantile labels without sorting rows", {
+  v <- rep.int(-3.25, 1400L)
+  probs <- c("q25", "q75", "q8")
+  want <- stats::quantile(v, c(.25, .75, .08))
+  signed_zero <- rep(c(-0, 0), length.out = length(v))
+  expect_true(identical(.con_quantile_limits(signed_zero, probs),
+                        stats::quantile(signed_zero, c(.25, .75, .08)), num.eq = FALSE))
+  original <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) == length(v)) stop("passed constant values through full quantiles")
+    original(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(v, probs), want)
+})
