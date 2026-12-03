@@ -5514,7 +5514,9 @@ fmt_bg <- function(plot,
     } else if (is.factor(axis_values)) {
       levels(droplevels(axis_values))
     } else if (is.character(axis_values) && !is.object(axis_values) && is.null(dim(axis_values))) {
-      sort(unique(axis_values), na.last = NA)
+      if (length(axis_values) >= 1024L && isFALSE(is.unsorted(axis_values, strictly = TRUE))) {
+        unname(axis_values)
+      } else sort(unique(axis_values), na.last = NA)
     } else {
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }

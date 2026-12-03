@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_bg()` takes complete strictly ordered native character categories in their existing order.
+
 * `fmt_strip()` reuses aligned named facet labels while still restoring labels for missing replacements.
 
 * `PlotButterfly2()` recognizes a single native label colour before recycling to the number of variables.

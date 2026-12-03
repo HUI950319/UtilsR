@@ -816,3 +816,17 @@ test_that("Background stripes can use an aligned color palette directly", {
   show <- function(f) bg_fills(f(p, palcolor = colors))
   expect_identical(show(fn), show(fmt_bg))
 })
+
+test_that("Ordered character background categories need no distinct-level sort", {
+  d <- data.frame(x = sprintf("x%05d", 1:1100), y = 1:1100)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_bg
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(axis_values)) && length(x) >= 1024L)
+      stop("deduplicated ordered character background categories")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) bg_fills(fn(p, palcolor = c("red", "blue")))
+  expect_identical(run(f), run(fmt_bg))
+  expect_length(run(f), nrow(d))
+})
