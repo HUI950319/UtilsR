@@ -1711,3 +1711,19 @@ test_that("Repeated point glyphs and digit shapes retain their visible shape", {
   }), parent = environment(f))
   expect_identical(lapply(inputs, f), lapply(inputs, .shape_convert))
 })
+
+test_that("Single varying point strata preserve lexical order and seeded rows", {
+  d <- data.frame(id = seq_len(1800L), g = ordered(rep(letters[1:12], 150L)),
+                  panel = factor("one"))
+  run <- function() .fmt_point_sample(d, ggplot2::aes(group = g), 4L, 410L,
+    facets = ggplot2::vars(panel), facet_columns = "panel")
+  expected <- run()
+  original <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (is.data.frame(x) && ncol(x) == 1L && nrow(x) == nrow(d))
+      stop("constructed a frame for one varying point stratum")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_identical(nrow(expected), 48L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` samples a single varying stratum without wrapping its keys in a row-sized data frame.
+
 * `fmt_raster()` resolves nested panel order without allocating traversal offsets for decorative entries.
 
 * `check_na(special = character())` counts missing entries directly for each column.

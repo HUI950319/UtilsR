@@ -644,13 +644,14 @@ fmt_point <- function(plot,
       names(codes) <- paste0("s", seq_along(codes))
       reduce <- any(constant) && !all(constant)
       varying <- if (reduce) codes[!constant] else codes
-      groups <- vctrs::vec_group_loc(vctrs::new_data_frame(varying))
+      one_key <- length(varying) == 1L
+      groups <- vctrs::vec_group_loc(if (one_key) varying[[1L]] else vctrs::new_data_frame(varying))
       rows <- groups$loc
       if (length(rows) > 1L) {
         # Format only distinct keys, retaining legacy lexical group order.
         columns <- if (reduce) {
           out <- lapply(codes, function(x) x[[1L]])
-          out[!constant] <- unname(as.list(groups$key))
+          out[!constant] <- if (one_key) list(groups$key) else unname(as.list(groups$key))
           out
         } else groups$key
         keys <- do.call(paste, c(unname(columns), sep = ":"))
