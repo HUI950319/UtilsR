@@ -2006,3 +2006,18 @@ test_that("Circular ranking uses native sector codes in the requested factor ord
   }
   expect_identical(run(fn), run(PlotCircleLollipop))
 })
+
+test_that("Same-sign circular integer64 sectors need no overflow-limit conversion", {
+  skip_if_not_installed("bit64")
+  withr::local_pdf(NULL)
+  values <- bit64::as.integer64(c("9007199254740992", "9007199254740993", "9007199254740995",
+                                   "-9007199254740999", "-9007199254740997", "-9007199254740995"))
+  d <- data.frame(group = rep(c("positive", "negative"), each = 3L), name = letters[1:6], value = values)
+  convert <- bit64::as.integer64
+  local_mocked_bindings(as.integer64 = function(x, ...) {
+    if (identical(x, "9223372036854775807")) stop("decoded the integer64 overflow cap without a mixed sign")
+    convert(x, ...)
+  }, .package = "bit64")
+  expect_no_error(PlotCircleLollipop(d, value_scale = "group", show_labels = FALSE,
+                                    show_links = FALSE, show_yaxis = FALSE))
+})

@@ -410,14 +410,18 @@ PlotCircleLollipop <- function(
     bounds <- suppressWarnings(range(x, na.rm = TRUE))
     if (bounds[1L] == Inf) c(NA_real_, NA_real_) else bounds
   }
+  maximum_integer64 <- NULL
   scale_integer64 <- function(x, reference = x) {
     if ((is.object(reference) && !identical(class(reference), "integer64") || anyNA(reference)) &&
         all(is.na(reference))) return(rep(NA_real_, length(x)))
     lo <- min(reference, na.rm = TRUE)
     hi <- max(reference, na.rm = TRUE)
     if (hi == lo) return(as.numeric(x - lo))
-    maximum <- bit64::as.integer64("9223372036854775807")
-    if (lo >= 0 || hi <= 0 || hi <= maximum + lo) {
+    same_sign <- lo >= 0 || hi <= 0
+    if (!same_sign && is.null(maximum_integer64)) {
+      maximum_integer64 <<- bit64::as.integer64("9223372036854775807")
+    }
+    if (same_sign || hi <= maximum_integer64 + lo) {
       shifted <- x - lo
       span <- hi - lo
       return(suppressWarnings(as.numeric(shifted) / as.numeric(span)))

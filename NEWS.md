@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Circular score scaling initializes the exact integer64 span limit only if a sector needs it.
+
 * UpSet sizing reads overlaps from ordered member boundaries when one of two sets is a contiguous range.
 
 * Dense grouped counts tabulate the varying factor directly when the other axis has one level.
