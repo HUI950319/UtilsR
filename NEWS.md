@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_sankey()` draws already qualifying node labels without indexing a threshold mask.
+
 * Palette previews reuse the label presence of repeated identical names while keeping the displayed hex and alpha.
 
 * `plt_dist()` skips row-level label selection when every share meets a positive threshold.

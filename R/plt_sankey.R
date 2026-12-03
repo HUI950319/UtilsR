@@ -401,8 +401,11 @@ plt_sankey <- function(data,
     plot <- plot + ggplot2::scale_x_discrete(labels = var_labels)
   }
 
-  eligible_labels <- if (show_text != "none") node_pct >= label_args$min_pct
-  if (any(eligible_labels)) {
+  eligible_labels <- if (show_text != "none" && label_args$min_pct > 0 &&
+                         !isTRUE(min(node_pct) >= label_args$min_pct)) {
+    node_pct >= label_args$min_pct
+  }
+  if (show_text != "none" && (is.null(eligible_labels) || any(eligible_labels))) {
     # Filter labels only after node positions have been computed from all rows.
     nodes <- plot
     nodes$layers <- plot$layers[2L]
@@ -413,7 +416,7 @@ plt_sankey <- function(data,
     } else match(as.character(node), all_levels)
     labels <- unname(node_labels[positions])
     keep <- !is.na(labels)
-    if (label_args$min_pct > 0) keep <- keep & unname(eligible_labels[positions])
+    if (!is.null(eligible_labels)) keep <- keep & unname(eligible_labels[positions])
     if (!all(keep)) {
       label_data <- label_data[keep, , drop = FALSE]
       positions <- positions[keep]

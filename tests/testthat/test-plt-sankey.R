@@ -1331,3 +1331,23 @@ test_that("Sankey stage indices distinguish missing rows from an explicit NA lev
     show_text = "none", theme_use = ggplot2::theme_void()))$data
   for (reverse in c(FALSE, TRUE)) expect_identical(run(f, reverse), run(plt_sankey, reverse))
 })
+
+test_that("Sankey labels retain node positions when all shares meet a positive cutoff", {
+  skip_if_not_installed("ggsankey")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(first = factor(rep(c("a", "b"), 6L)),
+                  last = factor(rep(c("X", "Y", "Y", "X"), 3L)))
+  f <- plt_sankey
+  environment(f) <- list2env(list(unname = function(obj, ...) {
+    if (identical(substitute(obj), quote(eligible_labels[positions])))
+      stop("reapplied a threshold to qualifying Sankey labels")
+    base::unname(obj, ...)
+  }), parent = environment(f))
+  run <- function(fn, min_pct) {
+    p <- suppressMessages(fn(d, names(d), show_text = "name",
+      label_args = list(min_pct = min_pct), palette = "#353EAA", theme_use = ggplot2::theme_void()))
+    p$layers[[length(p$layers)]]$data
+  }
+  expect_identical(run(f, .5), run(plt_sankey, .5))
+  expect_setequal(run(f, .5)$label, c("a", "b", "X", "Y"))
+})
