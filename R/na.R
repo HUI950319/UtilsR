@@ -146,19 +146,26 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     return(invisible(NULL))
   }
 
-  counts <- vapply(data, function(x) {
-    ordinary_factor <- is.factor(x) &&
+  ordinary_factor <- function(x) {
+    is.factor(x) &&
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
-    if (!ordinary_factor) return(c(.count_missing_values(x), .count_special_values(x, special)))
-    if (!is.null(special) && !length(special)) {
+  }
+  if (!is.null(special) && !length(special)) {
+    missing_count <- vapply(data, function(x) {
+      if (!ordinary_factor(x)) return(.count_missing_values(x))
       codes <- unclass(x)
-      return(c(if (anyNA(codes)) sum(is.na(codes)) else 0L, 0))
-    }
-    tally <- .factor_tally(x)
-    c(length(x) - sum(tally$counts), .count_special_values(x, special, tally = tally))
-  }, numeric(2L), USE.NAMES = FALSE)
-  missing_count <- counts[1L, ]
-  special_count <- counts[2L, ]
+      if (anyNA(codes)) sum(is.na(codes)) else 0L
+    }, numeric(1L), USE.NAMES = FALSE)
+    special_count <- rep.int(0, ncol(data))
+  } else {
+    counts <- vapply(data, function(x) {
+      if (!ordinary_factor(x)) return(c(.count_missing_values(x), .count_special_values(x, special)))
+      tally <- .factor_tally(x)
+      c(length(x) - sum(tally$counts), .count_special_values(x, special, tally = tally))
+    }, numeric(2L), USE.NAMES = FALSE)
+    missing_count <- counts[1L, ]
+    special_count <- counts[2L, ]
+  }
   rows <- if (show_all) {
     same <- min(missing_count) == max(missing_count) && min(special_count) == max(special_count)
     descending <- length(missing_count) >= 32L &&

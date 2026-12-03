@@ -1332,3 +1332,19 @@ test_that("Quality tables reuse the exact zero measure across columns", {
   expect_identical(run(f), run(check_na))
   expect_identical(unique(run(f)$special_combined), "0 (0.0%)")
 })
+
+test_that("Disabling special markers counts missing data without scanning sentinel values", {
+  d <- data.frame(text = c("unknown", NA, ""), num = c(1, NaN, NA_real_),
+                  day = as.Date(c("2024-01-01", NA, "2024-01-03")),
+                  group = ordered(c("unknown", "alpha", NA)))
+  f <- check_na
+  environment(f) <- list2env(list(.count_special_values = function(...) {
+    stop("counted disabled special markers")
+  }), parent = environment(f))
+  capture.output(expected <- check_na(d, special = character(), show_all = TRUE))
+  capture.output(actual <- f(d, special = character(), show_all = TRUE))
+  actual <- actual[["_data"]]
+  expect_identical(actual, expected[["_data"]])
+  expect_identical(actual$missing_combined, c("2 (66.7%)", rep("1 (33.3%)", 3L)))
+  expect_identical(actual$special_combined, rep("0 (0.0%)", 4L))
+})

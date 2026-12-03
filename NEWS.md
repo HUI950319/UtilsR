@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_na(special = character())` counts missing entries directly for each column.
+
 * Console wrapping splits unstyled BMP Han text directly while preserving character boundaries.
 
 * `PlotButterfly()` reuses observed category labels when the same column also determines fill.
