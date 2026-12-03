@@ -331,10 +331,13 @@ plt_sankey <- function(data,
     }
     if (!missing && length(observed) == nlevels(value)) {
       node_codes <- if (reverse_levels && length(observed) > 1L) length(observed) - codes + 1L else codes
-    } else if (!missing && nlevels(value) <= total) {
+    } else if (nlevels(value) <= total && (!missing || length(observed) >= 1024L)) {
       lookup <- rep.int(NA_integer_, nlevels(value))
-      lookup[observed] <- seq_along(observed)
+      positions <- seq_along(observed)
+      valid <- if (missing) positions[-length(positions)] else positions
+      lookup[observed[valid]] <- valid
       node_codes <- lookup[codes]
+      if (missing) node_codes <- pmin.int(node_codes, length(observed), na.rm = TRUE)
     } else {
       node_codes <- match(codes, observed)
     }

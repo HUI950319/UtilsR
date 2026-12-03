@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sankey stages with a dense factor dictionary keep coded NA levels separate from genuinely absent rows.
+
 * Reference line preparation reads bare facet columns directly while preserving reserved-name collision handling.
 
 * Alluvial facet pairs skip sorting when each category contributes one pair in display order.

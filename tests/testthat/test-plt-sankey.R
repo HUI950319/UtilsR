@@ -1313,3 +1313,21 @@ test_that("Sankey named and literal palettes use the exported catalogue directly
                      draw(plt_sankey, palette)$scales$get_scales("fill")$palette(4L))
   }
 })
+
+test_that("Sankey stage indices distinguish missing rows from an explicit NA level", {
+  skip_if_not_installed("ggsankey")
+  k <- 1300L
+  a <- structure(rep(c(seq_len(k + 1L), NA_integer_), 4L),
+    levels = c(sprintf("g%04d", seq_len(k)), NA_character_, "unused"),
+    class = c("ordered", "factor"))
+  d <- data.frame(a = a, b = factor(rep(c("x", "y"), length.out = length(a))))
+  f <- plt_sankey
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("matched all rows to a compact Sankey stage")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(f, reverse) suppressMessages(f(d, c("a", "b"), reverse_levels = reverse,
+    show_text = "none", theme_use = ggplot2::theme_void()))$data
+  for (reverse in c(FALSE, TRUE)) expect_identical(run(f, reverse), run(plt_sankey, reverse))
+})
