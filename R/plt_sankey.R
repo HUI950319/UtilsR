@@ -368,7 +368,8 @@ plt_sankey <- function(data,
       grDevices::colorRampPalette(as.character(pal_get(paste0("hcl_", name), n = 5))[2:4])
     })
     mycol <- unlist(Map(function(ramp, n) ramp(n), ramps[stage_palette], node_counts))
-  } else if (length(palette) == 1 && palette %in% names(palette_list)) {
+  } else if (length(palette) == 1L &&
+             palette %in% names(getExportedValue("UtilsR", "palette_list"))) {
     mycol <- as.character(pal_get(palette, n = length(all_levels)))
   } else {
     mycol <- rep_len(as.character(palette), length(all_levels))

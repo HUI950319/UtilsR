@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_sankey()` accepts named palettes when called by namespace before UtilsR is attached.
+
 * `pal_get()` reads the named registry only for a single possible registered name.
 
 * UpSet data-frame membership tests a single ordinary numeric level directly, including columns with missing observations.

@@ -1297,3 +1297,19 @@ test_that("Single-category Sankey stages reuse their offset code", {
   expect_identical(out$data, run(plt_sankey)$data)
   expect_identical(as.integer(out$data$node), rep(c(1L, 2L), 2100L))
 })
+
+test_that("Sankey named and literal palettes use the exported catalogue directly", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(before = rep(c("A", "B"), 6L), after = rep(c("X", "Y"), each = 6L))
+  f <- plt_sankey
+  e <- new.env(parent = environment(f))
+  makeActiveBinding("palette_list", function() stop("used a bare Sankey palette list"), e)
+  environment(f) <- e
+  draw <- function(fn, palette) suppressMessages(fn(d, c("before", "after"),
+    palette = palette, show_text = "none", theme_use = ggplot2::theme_void()))
+  for (palette in c("RdBu", "#112233AA")) {
+    expect_identical(draw(f, palette)$data, draw(plt_sankey, palette)$data)
+    expect_identical(draw(f, palette)$scales$get_scales("fill")$palette(4L),
+                     draw(plt_sankey, palette)$scales$get_scales("fill")$palette(4L))
+  }
+})
