@@ -69,3 +69,18 @@ test_that("Mixed regrouping names batch singleton suffixes", {
   got <- f(x, groups)
   expect_identical(as.character(got)[c(1L, 2L, 3L, 2049L)], c("g1", "g2/2049", "v0003", "g2/2049"))
 })
+
+test_that("Unnamed scalar group captions use their entire validated index vector", {
+  n <- 1200L
+  d <- factor(seq_len(n))
+  indices <- as.list(seq_len(n))
+  f <- fct_to_group
+  environment(f) <- list2env(list(paste0 = function(...) {
+    expr <- as.list(substitute(list(...)))[-1L]
+    if (identical(expr, list(quote(name_prefix), quote(singleton_indices[unnamed]))))
+      stop("gathered a complete factor group index")
+    base::paste0(...)
+  }), parent = environment(f))
+  expect_identical(f(d, indices), fct_to_group(d, indices))
+  expect_identical(levels(f(d, indices)), paste0("g", seq_len(n)))
+})

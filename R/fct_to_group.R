@@ -81,7 +81,11 @@ fct_to_group <- function(x, g_lis,
 
   # Auto-name unnamed elements; user names take precedence
   if (length(unnamed) && !is.null(singleton_indices)) {
-    cur_names[unnamed] <- paste0(name_prefix, singleton_indices[unnamed])
+    if (is.null(cur_names)) {
+      cur_names <- paste0(name_prefix, singleton_indices)
+    } else {
+      cur_names[unnamed] <- paste0(name_prefix, singleton_indices[unnamed])
+    }
   } else if (length(unnamed)) {
     selected <- g_lis[unnamed]
     sizes <- lengths(selected)

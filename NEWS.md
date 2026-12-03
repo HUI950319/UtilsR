@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_group()` names a long unnamed sequence of scalar groups directly from the validated integer codes.
+
 * `stat_ci()` omits confirmed constant fields from the dictionary of repeated formatting tuples.
 
 * `fmt_com()` reads the two observed levels of a complete binary factor without deduplicating all rows.
