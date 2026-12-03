@@ -530,3 +530,21 @@ test_that("Interleave uneven plot rows without sorting row keys", {
   observed <- vapply(seq_along(plots), function(i) result[[i]]$labels$title, character(1))
   expect_identical(observed, as.character(c(1, 4, 7, 2, 5, 8, 3, 6)))
 })
+
+test_that("Stacking ordinary named and unnamed plot lists does not revisit leaf objects", {
+  p <- ggplot2::ggplot(data.frame(x = 1:2), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  inputs <- rep(list(p), 16L)
+  f <- fmt_flatten
+  environment(f) <- list2env(list(inherits = function(x, what, ...) {
+    if (identical(what, "free_plot") && base::inherits(x, "ggplot"))
+      stop("recursed into an ordinary leaf plot")
+    base::inherits(x, what, ...)
+  }), parent = environment(f))
+  for (cells in list(inputs, stats::setNames(inputs, LETTERS[1:16]))) {
+    got <- f(cells, ncol = 4, select_inds = c(2L, 4L, 13L, 16L))
+    want <- fmt_flatten(cells, ncol = 4, select_inds = c(2L, 4L, 13L, 16L))
+    expect_identical(got$patches$layout, want$patches$layout)
+    expect_identical(lapply(seq_len(length(got)), function(i) got[[i]]$data),
+                     lapply(seq_len(length(want)), function(i) want[[i]]$data))
+  }
+})
