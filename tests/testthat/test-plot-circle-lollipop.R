@@ -2045,3 +2045,26 @@ test_that("One complete circular sector reuses displayed values in both scaling 
   }
   for (scale in c("group", "top_n")) expect_identical(run(f, scale), run(PlotCircleLollipop, scale))
 })
+
+test_that("Ascending circular scores give the same top observations without ranking a table", {
+  skip_if_not_installed("circlize")
+  n <- 8200L
+  d <- data.frame(group = "A", name = paste0("obs", seq_len(n)), value = seq_len(n) / 10)
+  withr::local_pdf(NULL)
+  drawn <- list()
+  original <- circlize::circos.points
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    drawn[[length(drawn) + 1L]] <<- cbind(x, y)
+    original(x, y, ...)
+  }, .package = "circlize")
+  draw <- function(x) PlotCircleLollipop(x, top_n = 4L, value_scale = "top_n",
+    show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)
+  draw(d[n:1L, , drop = FALSE])
+  want <- drawn
+  drawn <- list()
+  local_mocked_bindings(slice_max = function(...) stop("ranked an already ascending circular sector"),
+                        .package = "dplyr")
+  draw(d)
+  expect_identical(drawn, want)
+  expect_length(drawn, 4L)
+})

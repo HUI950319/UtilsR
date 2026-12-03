@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotCircleLollipop()` selects top entries directly from a strictly increasing score column in a single sector.
+
 * `plt_upset(output = "data")` avoids counting every bit pattern when one membership can vary.
 
 * `fmt_point()` preserves the seeded sample and order of distinct descending numeric strata.

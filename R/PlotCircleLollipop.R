@@ -300,6 +300,9 @@ PlotCircleLollipop <- function(
       scores <- data[[value_col]]
       match(TRUE, scores == max(scores, na.rm = TRUE))
     } else if (length(group_labels) == 1L && !integer64_scores && length(numeric_values) >= 8192L &&
+               isFALSE(is.unsorted(numeric_values, strictly = TRUE))) {
+      seq.int(length(numeric_values), by = -1L, length.out = min(top_n, length(numeric_values)))
+    } else if (length(group_labels) == 1L && !integer64_scores && length(numeric_values) >= 8192L &&
                isTRUE(numeric_values[1L] > numeric_values[length(numeric_values)]) &&
                isFALSE(is.unsorted(-numeric_values))) {
       seq_len(min(top_n, length(numeric_values)))
