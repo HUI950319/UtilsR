@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster formatting keeps all vector children in their original order when it only needs to add a panel background.
+
 * `plt_alluvial()` skips the row-level label mask when no positive share can meet the label threshold.
 
 * `plt_alluvial()` counts repeated ordered facet-category pairs without hashing their packed codes.

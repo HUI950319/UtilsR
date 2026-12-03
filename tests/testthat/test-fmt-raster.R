@@ -1471,3 +1471,15 @@ test_that("Shared raster span endpoints require only one grouping key", {
   expect_identical(resolve(), want)
   expect_equal(resolve()[1:2], c(0.6, 3.6))
 })
+
+test_that("Text-only panels can prepend their background without traversing raster runs", {
+  g <- grid::grobTree(grid::textGrob("A", name = "a"), grid::textGrob("B", name = "b"))
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(vector_children))) stop("walked the raster runs of a text-only panel")
+    base::which(x, ...)
+  }), parent = environment(f))
+  out <- f(g, 2, 1, 72, "in", "white")
+  expect_true(inherits(out$children[[1L]], "rect"))
+  expect_identical(unname(as.list(out$children)[-1L]), unname(as.list(g$children)))
+})

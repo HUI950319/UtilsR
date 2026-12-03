@@ -688,11 +688,17 @@ fmt_raster <- function(
   vector_children[other] <- vapply(ordered[other], function(i) {
     .is_text_grob(g$children[[i]], child_names[i])
   }, logical(1))
-  if (!background && native_order && all_visible && all(vector_children)) return(g)
+  vector_only <- native_order && all_visible && all(vector_children)
+  if (vector_only && !background) return(g)
   # A panel background belongs below every run, including vector text.
+  backdrop <- if (background) grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
+  if (vector_only) {
+    children <- do.call(grid::gList, c(list(backdrop), unclass(children)))
+    return(grid::setChildren(g, children))
+  }
   output <- vector("list", length(ordered) + background)
   used <- as.integer(background)
-  if (background) output[[1L]] <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
+  if (background) output[[1L]] <- backdrop
   checked_size <- FALSE
   panel_viewport <- g$vp
   has_viewport <- inherits(panel_viewport, "viewport")
