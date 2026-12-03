@@ -2823,3 +2823,18 @@ test_that("Uniform compound times can be formatted without sampling tuple groups
   }, .package = "vctrs")
   expect_identical(list(.cat_time_key(p), .cat_time_key(i)), expected)
 })
+
+test_that("Empty categorical membership avoids allocating a list for every row", {
+  skip_if_not_installed("ggupset")
+  d <- data.frame(a = rep.int(FALSE, 1200L), b = rep.int(FALSE, 1200L), intersection = 1:1200)
+  f <- .plt_cat_upset
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    index <- as.list(substitute(list(...)))[-1L]
+    if (identical(substitute(x), quote(combinations)) && identical(index, list(quote(groups))))
+      stop("allocated row-level lists for an empty UpSet")
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  run <- function(fn) fn(d, c("a", "b"), c("red", "blue"), "TRUE", allow_empty = TRUE)$data
+  expect_identical(run(f), run(.plt_cat_upset))
+  expect_equal(nrow(run(f)), 0L)
+})

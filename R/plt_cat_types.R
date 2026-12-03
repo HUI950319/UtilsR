@@ -437,8 +437,13 @@
 
   intersection_col <- utils::tail(make.unique(c(names(data), "intersection")), 1L)
   nonempty <- lengths(combinations) > 0L
-  data[[intersection_col]] <- combinations[groups]
-  if (!all(nonempty)) data <- data[nonempty[groups], , drop = FALSE]
+  if (!any(nonempty)) {
+    data <- data[integer(), , drop = FALSE]
+    data[[intersection_col]] <- list()
+  } else {
+    data[[intersection_col]] <- combinations[groups]
+    if (!all(nonempty)) data <- data[nonempty[groups], , drop = FALSE]
+  }
 
   if (nrow(data) == 0) {
     if (allow_empty) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical UpSet plots construct the empty-result schema directly when no observations match any requested set.
+
 * `PlotRank()` avoids hashing complete, increasing factor group codes when each group has one row.
 
 * Continuous comparison preparation reuses the original pairs when all requested comparisons are valid.
