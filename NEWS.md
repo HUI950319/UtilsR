@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness plots use an already aligned label vector without rematching column names.
+
 * Confidence interval parsing reads the one-character brackets directly from their capture positions.
 
 * UpSet data output shares completed membership columns for entirely present or absent sets.

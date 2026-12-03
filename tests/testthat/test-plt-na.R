@@ -904,3 +904,19 @@ test_that("Previously ordered missingness counts keep tie order in both directio
   names(rev_counts) <- names(d)
   expect_identical(run(f, rev_counts, "desc"), run(plt_na, rev_counts, "desc"))
 })
+
+test_that("An aligned missingness label map retains replacements and fallback names", {
+  d <- data.frame(first = c(NA, NA, 1), second = c(1, NA, 2))
+  labels <- c(first = "First", second = NA_character_)
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(name.map)) && identical(i, names(labels)))
+      stop("rematched the aligned missingness labels")
+    call <- sys.call()
+    call[[1L]] <- base::`[`
+    eval(call, parent.frame())
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, name.map = labels, output = "matrix"))
+  expect_identical(run(f)$data, run(plt_na)$data)
+  expect_setequal(levels(run(f)$data$label), c("First", "second"))
+})
