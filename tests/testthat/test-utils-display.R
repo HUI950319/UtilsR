@@ -1704,3 +1704,18 @@ test_that("Complete console messages do not build a missing label mask", {
   msg[22L] <- NA_character_
   expect_identical(render(f, msg), render(.cat_message, msg))
 })
+
+test_that("Wrapping many uniform messages never builds the full line dictionary", {
+  lines <- rep.int("one repeatable message", 1200L)
+  f <- .cat_message
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(lines)) && length(x) == length(lines))
+      stop("deduplicated a uniform message buffer")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.width = 80L)
+  run <- function(fn) cli::cli_fmt(fn(lines, timestamp_format = NULL))
+  actual <- run(f)
+  expect_length(actual, length(lines))
+  expect_identical(actual, run(.cat_message))
+})

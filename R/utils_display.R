@@ -243,7 +243,8 @@ console_width <- function() {
     }
     keys <- if (length(lines) >= 128L && !any(Encoding(lines) == "bytes") &&
                 length(unique(lines[seq.int(1L, length(lines), length.out = 64L)])) < 32L) {
-      distinct <- unique(lines)
+      first <- lines[[1L]]
+      distinct <- if (identical(first, lines[[length(lines)]]) && all(lines == first)) first else unique(lines)
       if (length(distinct) < length(lines) / 2L) distinct
     }
     lines <- if (is.null(keys)) {
