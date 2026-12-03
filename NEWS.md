@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* UpSet intersection counting recognizes when one sorted sparse membership is a prefix of another.
+
 * Factor releveling reuses the new positions directly when observed codes already identify rows in level order.
 
 * Categorical time keys skip tuple grouping for a long uniform period or interval.

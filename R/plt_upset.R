@@ -651,6 +651,11 @@ plt_upset <- function(data,
       diff(findInterval(c(as.double(lo) - 1, hi), sparse))
     } else if (identical(left, right)) {
       length(left)
+    } else if (min(length(left), length(right)) >= 1024L && left[[1L]] == right[[1L]] &&
+               (if (length(left) < length(right)) {
+                 identical(left, right[seq_along(left)])
+               } else identical(right, left[seq_along(right)]))) {
+      min(length(left), length(right))
     } else if (max(length(left), length(right)) >= 1024L &&
                min(length(left), length(right)) <= max(length(left), length(right)) / 64) {
       small_first <- length(left) <= length(right)

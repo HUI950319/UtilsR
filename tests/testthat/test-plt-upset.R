@@ -1714,3 +1714,16 @@ test_that("Aligned factor queries keep missing and NA-labelled membership distin
   draw <- function(f) f(d, vars = c("a", "b"), levels = accept, output = "data")
   expect_identical(draw(fn), draw(plt_upset))
 })
+
+test_that("An aligned sparse subset gives the UpSet overlap without hashing rows", {
+  a <- seq.int(5L, 11004L, by = 4L)
+  z <- c(a, seq.int(11005L, 12000L, by = 4L))
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(stats::setNames(list(function(x, table) {
+    if (identical(substitute(x), quote(left)) && identical(substitute(table), quote(right)))
+      stop("hashed an aligned sparse UpSet prefix")
+    match(x, table, nomatch = 0L) > 0L
+  }), "%in%"), parent = environment(f))
+  expect_identical(f(list(a, z)), 2L)
+  expect_identical(f(list(z, a)), 2L)
+})
