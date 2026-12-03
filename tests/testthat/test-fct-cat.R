@@ -1488,3 +1488,15 @@ test_that("Verified singleton recodes never recycle one label per original level
   expect_identical(as.character(.recode_factor(wide, mixed)),
                    c("first", "first", "second", "last", labels[[5L]]))
 })
+
+test_that("Valid native integer indexes use inclusive bounds without a separate missing check", {
+  x <- stats::setNames(seq_len(1300L), paste0("x", seq_len(1300L)))
+  f <- .check_integer_index
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (is.integer(x) && length(x) == 1300L && !base::anyNA(x))
+      stop("scanned valid native integer indexes for missing values again")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, "x", 1300L), unname(x))
+  expect_error(f(replace(x, 21L, NA_integer_), "x", 1300L), "finite integer")
+})

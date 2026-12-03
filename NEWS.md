@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Factor index validation returns checked native integer vectors without scanning again for missing positions.
+
 * Factor recoding reuses group labels directly when the caller supplied validated singleton codes.
 
 * `plt_dist()` builds bar proportions directly from sorted native stack runs.
