@@ -597,6 +597,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                  isTRUE(x[[1L]] == x[[length(x)]]) && isTRUE(min(x) == max(x))) {
         valid <- x[1L]
         n <- length(x)
+      } else if (is.numeric(x) && length(x) >= 1024L && isFALSE(is.unsorted(x)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        n <- getExportedValue("vctrs", "vec_run_sizes")(x)
+        valid <- x[c(1L, cumsum(n)[-length(n)] + 1L)]
       } else if (is.numeric(x)) {
         low <- if (is.integer(x) && length(x) >= 1024L) min(Inf, x, na.rm = TRUE)
         high <- if (length(low) && is.finite(low)) max(x, na.rm = TRUE)

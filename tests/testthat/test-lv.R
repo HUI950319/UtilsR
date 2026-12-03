@@ -2303,3 +2303,24 @@ test_that("Compact integer frequencies preserve missing counts and negative labe
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Sorted numerical codes in inspection are counted by their run sizes", {
+  codes <- rep(c(-23.25, 0, 5.125, 422.5), c(900L, 261L, 650L, 1100L))
+  d <- data.frame(value = codes)
+  draw <- function(fn = lv) capture.output(suppressMessages(fn(d)))
+  want <- draw()
+  legacy <- lv.data.frame
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  expect_identical(draw(legacy), want)
+  if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    group <- vctrs::vec_group_id
+    local_mocked_bindings(vec_group_id = function(x, ...) {
+      if (identical(substitute(x), quote(x)) && identical(x, codes))
+        stop("hashed ordered numerical inspection frequencies")
+      group(x, ...)
+    }, .package = "vctrs")
+  }
+  expect_identical(draw(), want)
+})
