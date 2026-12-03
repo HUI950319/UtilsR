@@ -174,8 +174,11 @@ plt_na <- function(
 
   counts <- missing_counts[if (length(missing_vars) == 1L) missing_vars else sort(missing_vars, method = "radix")]
   count_bounds <- c(min(counts), max(counts))
-  ordering <- if (count_bounds[1L] == count_bounds[2L]) seq_along(counts) else
-    order(counts, decreasing = sort == "desc")
+  descending <- identical(sort, "desc")
+  ordered <- count_bounds[1L] == count_bounds[2L] ||
+    (length(counts) >= 32L &&
+       !is.unsorted(if (descending) -counts else counts))
+  ordering <- if (ordered) seq_along(counts) else order(counts, decreasing = descending)
   ordered_names <- names(counts)[ordering]
   display_labels <- map_name(ordered_names)
   variable_levels <- if (anyDuplicated(display_labels)) make.unique(display_labels) else display_labels

@@ -888,3 +888,19 @@ test_that("Aligned missing-matrix levels retain the original column identities",
     stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL))$data
   expect_identical(draw(f), draw(.plt_na_plot))
 })
+
+test_that("Previously ordered missingness counts keep tie order in both directions", {
+  counts <- rep(seq_len(20L), each = 2L)
+  d <- as.data.frame(stats::setNames(lapply(counts, function(k) c(rep(NA_integer_, k), seq_len(22L - k))),
+                                    sprintf("g%03d", seq_along(counts))))
+  f <- plt_na
+  environment(f) <- list2env(list(order = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("sorted an already ordered missingness summary")
+    base::order(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, x, direction) fn(x, output = "percentage", sort = direction)$data
+  expect_identical(run(f, d, "asc"), run(plt_na, d, "asc"))
+  rev_counts <- d[rev(seq_along(d))]
+  names(rev_counts) <- names(d)
+  expect_identical(run(f, rev_counts, "desc"), run(plt_na, rev_counts, "desc"))
+})
