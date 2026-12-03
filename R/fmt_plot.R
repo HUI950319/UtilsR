@@ -1629,7 +1629,12 @@ fmt_ref <- function(plot,
     }
     if (is.factor(color)) color <- as.character(color)
     colors_to_check <- if (is.character(color) && length(color) > 1024L &&
-                             .pal_use_unique(color)) unique(color) else color
+                             .pal_use_unique(color)) {
+      first <- color[[1L]]
+      if (!is.object(color) && !is.na(first) && Encoding(first) != "bytes" &&
+          identical(first, color[[length(color)]]) &&
+          isTRUE(all(color == first))) first else unique(color)
+    } else color
     if (!tryCatch({ grDevices::col2rgb(colors_to_check, alpha = TRUE); TRUE },
                   error = function(e) FALSE, warning = function(w) FALSE))
       cli::cli_abort("{.arg color} must contain valid R colours.")

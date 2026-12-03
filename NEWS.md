@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_ref()` validates a representative colour when all reference lines have the same native colour value.
+
 * `fct_num()` shares one bounded bin code when all native observations lie on the same side of a single cut.
 
 * `fct_num()` computes quantile cuts directly from a long ordered column with missing values only at its edges.

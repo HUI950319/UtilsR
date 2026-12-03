@@ -700,3 +700,17 @@ test_that("Simple reference facets keep native behavior for reserved symbolic co
                      ggplot2::ggplot_build(fmt_ref(q, x = c(1, 4)))$data)
   }
 })
+
+test_that("Uniform reference lines only need one validated colour value", {
+  n <- 1250L
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
+  f <- fmt_ref
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(color)) && length(x) == n)
+      stop("deduplicated every uniform reference-line colour")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn, color) ggplot2::layer_data(fn(p, x = seq_len(n) / 40, color = color), 2L)
+  expect_identical(draw(f, rep.int("#451953", n)), draw(fmt_ref, rep.int("#451953", n)))
+  expect_error(draw(f, rep.int("invalid-colour", n)), "valid R colours")
+})
