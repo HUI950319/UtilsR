@@ -345,7 +345,7 @@ PlotButterfly <- function(
 
     # Complete missing stat.by x fill.by x group.by combinations with 0
     all_stats  <- observed_labels(data[[stat.by]])
-    all_fills  <- observed_labels(data[[fill.by]])
+    all_fills  <- if (identical(fill.by, stat.by)) all_stats else observed_labels(data[[fill.by]])
     grid_keys <- unique(c(stat.by, fill.by, group.by))
     grid_values <- list(all_stats, all_fills, groups)[match(grid_keys, c(stat.by, fill.by, group.by))]
     if (prod(lengths(grid_values)) > .Machine$integer.max)

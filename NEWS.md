@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly()` reuses observed category labels when the same column also determines fill.
+
 * `fmt_com()` derives ungrouped layout families directly from finite source rows.
 
 * `plt_con()` reuses the grouping dictionary after verifying numeric display labels.

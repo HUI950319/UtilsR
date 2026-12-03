@@ -1729,3 +1729,24 @@ test_that("Grouped butterflies resolve palette names without an attached registr
                      draw(PlotButterfly2, palette)[[1L]]$scales$get_scales("fill")$palette(2L))
   }
 })
+
+test_that("Butterfly category and fill aliases share one observed label scan", {
+  d <- data.frame(category = factor(rep(c("b", "a", "b"), 20L)), value = seq_len(60L),
+                  side = factor(rep(c("L", "R"), each = 30L)))
+  f <- PlotButterfly
+  scans <- 0L
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(as.integer(x))) && identical(x, as.integer(d$category))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned shared category and fill labels")
+    }
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    p <- butterfly_without_text_warning(fn(d, stat.by = "category", fill.by = "category",
+      value.by = "value", group.by = "side", type = "bar"))
+    lapply(1:2, function(i) p[[i]]$data)
+  }
+  expect_identical(run(f), run(PlotButterfly))
+  expect_identical(scans, 1L)
+})
