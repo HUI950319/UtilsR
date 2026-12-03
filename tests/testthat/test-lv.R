@@ -1212,11 +1212,13 @@ test_that("grouped inspection restores cold integer64 grouping labels", {
   script <- file.path(directory, "verify.R")
   d <- data.frame(y = 1:6)
   d[["g"]] <- bit64::as.integer64(c("-1", "-1", "-2", "-2", NA, NA))
-  saveRDS(list(fn = lv.data.frame, data = d, libs = .libPaths()), fixture)
+  saveRDS(list(fn = lv.data.frame, resolve_vars = .lv_resolve_vars,
+               data = d, libs = .libPaths()), fixture)
   writeLines(c(sprintf("fixture <- readRDS(%s)", deparse(fixture)),
     ".libPaths(fixture[['libs']])",
     "stopifnot(!('bit64' %in% loadedNamespaces()))",
     "fn <- fixture[['fn']]; e <- new.env(parent = environment(fn)); environment(fn) <- e",
+    "e$.lv_resolve_vars <- fixture[['resolve_vars']]",
     "reports <- list(); e$.lv_print_report <- function(x) reports[[length(reports) + 1L]] <<- x",
     "invisible(capture.output(suppressMessages(fn(fixture[['data']], pattern = '^y$', group = 'g'))))",
     "header <- reports[[1L]]$table_styling$header",
@@ -2287,4 +2289,17 @@ test_that("Descending distinct inspection values display the same low-end previe
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
   expect_true(any(grepl("8992 more", run(f), fixed = TRUE)))
+})
+
+test_that("Compact integer frequencies preserve missing counts and negative labels", {
+  d <- data.frame(value = rep(c(1L, -3L, -2L, 1L, NA_integer_), 360L))
+  run <- function() capture.output(suppressMessages(lv(d)))
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.integer(x) && length(x) == nrow(d))
+      stop("hashed compact integer inspection frequencies")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
 })

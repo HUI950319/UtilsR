@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` counts compact ordinary integer ranges through bins while preserving missingness and ascending labels.
+
 * The data quality table formats a zero-valued measure once when no column contains that kind of missingness.
 
 * `check_na()` reuses the current column order when the primary missing counts already determine it.

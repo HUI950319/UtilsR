@@ -598,17 +598,29 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         valid <- x[1L]
         n <- length(x)
       } else if (is.numeric(x)) {
-        ids <- vctrs::vec_group_id(x)
-        distinct <- attr(ids, "n")
-        unique_rows <- distinct == length(x)
-        values <- if (unique_rows) x else if (distinct == 1L) x[1L] else
-          x[!duplicated(ids, nmax = distinct)]
-        observed <- if (anyNA(values) || is.unsorted(values))
-          order(values, na.last = NA, method = "radix")
-        valid <- if (is.null(observed)) values else values[observed]
-        n <- if (unique_rows) rep.int(1L, length(valid)) else {
-          counts <- tabulate(ids, distinct)
-          if (is.null(observed)) counts else counts[observed]
+        low <- if (is.integer(x) && length(x) >= 1024L) min(Inf, x, na.rm = TRUE)
+        high <- if (length(low) && is.finite(low)) max(x, na.rm = TRUE)
+        if (length(high) && high - low < 2048L) {
+          low <- as.integer(low)
+          bins <- if (low == 1L) x else x - low + 1L
+          counts <- tabulate(bins, high - low + 1L)
+          used <- which(counts > 0L)
+          valid <- low - 1 + used
+          valid <- as.integer(valid)
+          n <- counts[used]
+        } else {
+          ids <- vctrs::vec_group_id(x)
+          distinct <- attr(ids, "n")
+          unique_rows <- distinct == length(x)
+          values <- if (unique_rows) x else if (distinct == 1L) x[1L] else
+            x[!duplicated(ids, nmax = distinct)]
+          observed <- if (anyNA(values) || is.unsorted(values))
+            order(values, na.last = NA, method = "radix")
+          valid <- if (is.null(observed)) values else values[observed]
+          n <- if (unique_rows) rep.int(1L, length(valid)) else {
+            counts <- tabulate(ids, distinct)
+            if (is.null(observed)) counts else counts[observed]
+          }
         }
       } else {
         complete <- !anyNA(x)
