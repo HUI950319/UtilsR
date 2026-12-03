@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Rank correlations identify the method partitions using the method column directly for an unstratified analysis.
+
 * Dumbbell plots select one Date, date-time or duration endpoint directly and preserve stable endpoint ties.
 
 * Scatter groups with ordinary factors reuse observed codes, preserving first-seen order and missing positions.

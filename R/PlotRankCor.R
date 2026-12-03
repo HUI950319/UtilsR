@@ -321,7 +321,9 @@ PlotRankCor <- function(
   # Compute plot values: rank or raw value
   rank_long <- data
   if (use_rank) {
-    rank_rows <- vctrs::vec_group_loc(data[unique(c(group.by_internal, method.by_internal))])$loc
+    rank_keys <- unique(c(group.by_internal, method.by_internal))
+    rank_groups <- if (length(rank_keys) == 1L) data[[rank_keys]] else data[rank_keys]
+    rank_rows <- vctrs::vec_group_loc(rank_groups)$loc
     ranks <- rep(NA_real_, nrow(data))
     scores <- data[[value.by]]
     if (!is.object(scores)) {

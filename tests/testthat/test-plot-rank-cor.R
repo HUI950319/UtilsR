@@ -1795,3 +1795,17 @@ test_that("An unstratified rank correlation pivots a single identifier vector", 
   expect_identical(run(), want)
   expect_identical(as.character(want$item), letters[1:4])
 })
+
+test_that("Unstratified ranking uses a single method vector", {
+  d <- data.frame(id = rep(letters[1:8], 2L), value = c(8:1, 1:8),
+                  method = rep(c("one", "two"), each = 8L))
+  draw <- function() PlotRankCor(d, "id", "value", method.by = "method", show.label = FALSE)$data
+  want <- draw()
+  group <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(data[unique(c(group.by_internal, method.by_internal))])))
+      stop("grouped a data frame of just the ranking method")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})
