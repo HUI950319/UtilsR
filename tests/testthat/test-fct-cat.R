@@ -1431,3 +1431,17 @@ test_that("Many scalar factor groups keep their recoded order and validation", {
   groups[[321L]] <- NA_integer_
   expect_error(fct_cat(x, groups = groups), "label0321")
 })
+
+test_that("Sparse factor reordering keeps the single observed code and missing names", {
+  lvls <- sprintf("value%04d", 1:2400)
+  x <- ordered(rep(c(lvls[[1201L]], NA_character_), 550L), levels = lvls)
+  names(x) <- paste0("row", seq_along(x))
+  f <- .relevel_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched sparse relevel rows to one code")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  target <- rev(lvls)
+  expect_identical(f(x, target), .relevel_factor(x, target))
+  expect_identical(as.integer(f(x, target)), rep(c(1200L, NA_integer_), 550L))
+})

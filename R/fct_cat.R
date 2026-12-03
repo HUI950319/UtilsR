@@ -422,8 +422,10 @@ fct_cat <- function(x, ...,
     positions <- if (!is.null(permutation) && !anyDuplicated(old_levels)) {
       match(observed, permutation)
     } else match(old_levels[observed], new_levels)
-    out <- if (length(observed) == 1L && tally$counts[[1L]] == length(x)) {
-      rep.int(positions, length(x))
+    out <- if (length(observed) == 1L) {
+      codes <- rep.int(positions, length(x))
+      if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_
+      codes
     } else positions[match(tally$row_codes, observed)]
   } else if (!is.null(permutation) && ordinary && !anyDuplicated(old_levels)) {
     # Reuse the known level positions rather than matching the string dictionary.
