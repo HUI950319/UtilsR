@@ -1114,7 +1114,6 @@ fmt_legend <- function(plot,
   }
   if (n == 0L) return(plot)
 
-  base_theme <- ggplot2::theme_get()
   is_legend_aes <- .is_legend_aes
   # ---- Rename legend titles per subplot ----
   if (!is.null(title)) {
@@ -1182,6 +1181,8 @@ fmt_legend <- function(plot,
     if (grid::is.unit(el)) el else grid::unit(1.2, "lines")
   }
   scaling <- !is.null(scale)
+  resizing <- scaling || !is.null(scale_width) || !is.null(scale_height)
+  delayedAssign("base_theme", ggplot2::theme_get())
   factor <- if (scaling) scale else 1
   is_position <- function(position, value) identical(unname(position), value)
   style_guide <- function(guide, th) {
@@ -1283,12 +1284,11 @@ fmt_legend <- function(plot,
     last_scaled_theme
   }
   theme_requested <- length(leg_theme) || isTRUE(attr(leg_theme, "complete"))
-  style_requested <- theme_requested || length(guide_args) || scaling ||
-    !is.null(scale_width) || !is.null(scale_height)
+  style_requested <- theme_requested || length(guide_args) || resizing
   if (style_requested) for (i in seq_len(n)) {
     p <- plots[[i]]
     if (theme_requested) p <- p + leg_theme
-    th <- base_theme + p$theme
+    th <- if (resizing) base_theme + p$theme
     if (inherits(p$guides, "Guides")) {
       guides <- p$guides$guides
       selected <- names(guides)[is_legend_aes(names(guides))]
@@ -1308,7 +1308,7 @@ fmt_legend <- function(plot,
       p$scales <- do.call(ggplot2::ggproto, list(NULL, p$scales, scales = scales),
                           envir = baseenv())
     }
-    scaled <- scaled_theme(th)
+    scaled <- if (resizing) scaled_theme(th)
     if (!is.null(scaled)) p <- p + scaled
     plots[[i]] <- p
   }

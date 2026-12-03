@@ -1404,3 +1404,14 @@ test_that("Legend collection reads ordinary patchwork leaves as a list", {
   expect_identical(out$patches$layout$guides, "collect")
   expect_length(as.list(out), 18L)
 })
+
+test_that("Legend row or position formatting skips the resize theme merge", {
+  plots <- list(legend_test_plot(), legend_test_plot() + ggplot2::theme_classic())
+  f <- fmt_legend
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(base_theme))) stop("merged a theme with no legend resizing")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  run <- function(fn) lapply(fn(plots, legend.position = "bottom", nrow = 2L), function(p) p$theme)
+  expect_identical(run(f), run(fmt_legend))
+})
