@@ -131,10 +131,17 @@ stat_pval <- function(x,
     .validate_signif_map(map)
     if (!length(map)) return(NULL)
     if (is.unsorted(map)) map <- sort(map)
-    if (!is.object(pvals) && min(Inf, pvals, na.rm = TRUE) > map[[length(map)]])
-      return(NULL)
-    if (!is.object(pvals) && length(pvals) > 1024L && isTRUE(max(pvals) < map[[1L]])) {
-      return(rep.int(names(map)[[1L]], length(pvals)))
+    if (!is.object(pvals)) {
+      lower <- min(Inf, pvals, na.rm = TRUE)
+      if (lower > map[[length(map)]]) return(NULL)
+      if (length(pvals) > 1024L) {
+        upper <- max(pvals)
+        if (!is.na(upper)) {
+          band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
+          if (band[[1L]] == band[[2L]] && upper < map[[band[[1L]]]])
+            return(rep.int(names(map)[[band[[1L]]]], length(pvals)))
+        }
+      }
     }
     if (is.null(endpoints) && !is.object(pvals) && length(map) == 1L) {
       cutoff <- map[[1L]]

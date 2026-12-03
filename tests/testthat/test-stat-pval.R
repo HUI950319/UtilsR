@@ -1453,3 +1453,18 @@ test_that("Repeated numeric P values keep their names without sampling duplicate
   }
   expect_identical(f(unname(p), mode = "pvalue"), rep.int("0.046", length(p)))
 })
+
+test_that("Probabilities strictly inside one middle band can share their markers", {
+  p <- seq(0.015, 0.045, length.out = 2000L)
+  f <- stat_pval
+  environment(f) <- list2env(list(findInterval = function(x, ...) {
+    if (identical(substitute(x), quote(pvals)) && length(x) == length(p))
+      stop("indexed every P value within one significance band")
+    base::findInterval(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(rep.int("row", length(p)), add_star_p = p), rep.int("row*", length(p)))
+  text <- sprintf("%.9f", p)
+  expect_identical(f(text), stat_pval(text))
+  tie <- replace(text, 99L, "0.0500000000000000001")
+  expect_identical(stat_pval(tie)[99L], stat_pval("0.0500000000000000001"))
+})

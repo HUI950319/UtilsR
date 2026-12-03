@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` reuses one significance marker for complete inputs strictly within the same band.
+
 * `PlotDumbbell()` reads a capped tail directly from strictly reverse-ordered numeric endpoints.
 
 * `plt_alluvial()` encodes a uniformly observed factor without counting its unused levels.
