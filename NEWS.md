@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Explicit scatter levels stored as ordinary whole doubles reuse native integer matching.
+
 * Circular score scaling avoids slicing displayed values when the sector contains every displayed row.
 
 * Circular score scaling initializes the exact integer64 span limit only if a sector needs it.

@@ -644,6 +644,13 @@ PlotScatter1 <- function(
     names(codes) <- names(value)
     return(structure(codes, levels = as.character(levels), class = "factor"))
   }
+  if (is.integer(value) && !is.object(value) && is.double(levels) && !is.object(levels) &&
+      !anyNA(levels) && all(levels >= -.Machine$integer.max & levels <= .Machine$integer.max) &&
+      all(levels == trunc(levels)) && !anyDuplicated(levels)) {
+    codes <- match(value, as.integer(levels))
+    names(codes) <- names(value)
+    return(structure(codes, levels = as.character(levels), class = "factor"))
+  }
   if (!is.object(value) && !is.object(levels) && is.numeric(value) && is.numeric(levels) &&
       !is.complex(value) && !is.complex(levels)) {
     default_levels <- missing(levels)

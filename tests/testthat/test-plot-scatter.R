@@ -2590,3 +2590,16 @@ test_that("Scatter and marginal panels share one base theme construction", {
                    lapply(seq_len(length(expected)), function(i) expected[[i]]$theme))
   expect_identical(calls, 1L)
 })
+
+test_that("Whole double scatter level selectors retain integer membership and order", {
+  values <- stats::setNames(rep(c(2L, 7L, -1L, NA_integer_), 350L), paste0("r", 1:1400))
+  levels <- c(7, 2, 3, -1)
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && length(x) == 1400L)
+      stop("rediscovered integer observations for exact double scatter levels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values, levels), .scatter_group_factor(values, levels))
+  expect_identical(base::levels(f(values, levels)), as.character(levels))
+})
