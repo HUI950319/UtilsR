@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_dist()` omits segment label preparation when all bar shares are below the requested threshold.
+
 * `PlotScatter3()` determines the first observed order of long logical group columns, including missing flags.
 
 * `pr_spark()` counts ordered low-cardinality integer storage without matching each observation.

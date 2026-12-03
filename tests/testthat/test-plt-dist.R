@@ -1345,3 +1345,15 @@ test_that("A positive label threshold needs no row mask when all stack segments 
   expect_length(unique(render(f)$.lab), 1L)
   expect_false(anyNA(render(f)$.lab))
 })
+
+test_that("Below-threshold stacked shares create no visibility positions", {
+  d <- expand.grid(x = paste0("x", 1:18), fill = letters[1:4])
+  draw <- function(fn) fn(d, c("x", "fill"), type = "bar",
+    label_args = list(style = "count_percent", min_pct = 0.6))$data
+  f <- plt_dist
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(proportions >= label_args$min_pct))) stop("indexed hidden segment labels")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(draw(f), draw(plt_dist))
+})
