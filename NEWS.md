@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_table()` reuses all displayed row positions when each logical highlight is true.
+
 * `plt_upset()` applies one bit mask for multiple identical partial membership sets.
 
 * Raster panel sizing uses one integer key when only the start or end of a shared span can vary.

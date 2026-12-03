@@ -771,7 +771,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   colour <- ._pr_colour()
   at <- if (is.logical(highlight)) {
     if (length(highlight) > nrow(data)) highlight <- highlight[seq_len(nrow(data))]
-    which(highlight)
+    if (length(highlight) >= 32L && all(highlight)) seq_along(highlight) else which(highlight)
   } else if (!is.object(highlight) && length(highlight) &&
              isTRUE(highlight[[1L]] >= 1L && highlight[[length(highlight)]] <= nrow(data)) &&
              isFALSE(is.unsorted(highlight, strictly = TRUE))) {

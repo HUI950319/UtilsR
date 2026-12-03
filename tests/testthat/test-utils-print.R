@@ -3009,3 +3009,15 @@ test_that("Long sorted integer sparkline columns avoid a row-level category look
   }), parent = environment(f))
   expect_identical(capture.output(f(d, bins = 8L)), expected)
 })
+
+test_that("Uniform logical table highlighting uses positions in the displayed prefix", {
+  d <- data.frame(a = rep("x", 96L), b = rep("y", 96L))
+  selected <- rep(TRUE, 110L)
+  f <- pr_table
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(highlight)) && all(x)) stop("indexed a fully highlighted table")
+    base::which(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(fn(d, highlight = selected, n = 40L, width = 42L))
+  expect_identical(run(f), run(pr_table))
+})
