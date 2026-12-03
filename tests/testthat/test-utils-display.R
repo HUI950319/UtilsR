@@ -1677,3 +1677,16 @@ test_that("Windows line breaks are normalized without rescanning unrelated messa
   draw <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(msg, timestamp_format = NULL, wrap = FALSE)))
   expect_identical(draw(f), draw(.cat_message))
 })
+
+test_that("Identically wrapped console messages expand directly in chip and text styles", {
+  withr::local_options(width = 34L, cli.num_colors = 1L)
+  lines <- rep("two words are followed by other words beyond the line width", 160L)
+  f <- .cat_message
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(lines)) && length(table) == 1L)
+      stop("rematched identical wrapped messages")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  render <- function(fn, style) cli::ansi_strip(cli::cli_fmt(fn(lines, style = style, timestamp_format = NULL)))
+  for (style in c("chip", "full")) expect_identical(render(f, style), render(.cat_message, style))
+})

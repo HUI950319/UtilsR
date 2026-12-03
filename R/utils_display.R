@@ -246,8 +246,11 @@ console_width <- function() {
       distinct <- unique(lines)
       if (length(distinct) < length(lines) / 2L) distinct
     }
-    chunks <- if (is.null(keys)) lapply(lines, wrap_line) else lapply(keys, wrap_line)[match(lines, keys)]
-    lines <- unlist(chunks)
+    lines <- if (is.null(keys)) {
+      unlist(lapply(lines, wrap_line))
+    } else if (length(keys) == 1L) {
+      rep.int(wrap_line(keys), length(lines))
+    } else unlist(lapply(keys, wrap_line)[match(lines, keys)])
   }
 
   bg    <- ._cli_bg(cfg$type)

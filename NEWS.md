@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Repeated identical console messages reuse the wrapped lines directly.
+
 * `stat_pval()` reports unsupported complex statistics with an argument-specific error.
 
 * `stat_ci()` formats strictly ordered estimates without sampling redundant tuple keys.
