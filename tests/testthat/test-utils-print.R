@@ -2972,3 +2972,18 @@ test_that("Wholly missing numeric table columns render identical styled labels",
   expect_identical(capture.output(f(d, n = NULL, width = 40)),
                    capture.output(pr_table(d, n = NULL, width = 40)))
 })
+
+test_that("Plain BMP Han wrapping preserves display columns at odd and even widths", {
+  text <- strrep("\u4e2d\u6587\u7edf\u8ba1", 32L)
+  widths <- c(2:15, 31L, 128L, 256L, 401L)
+  want <- lapply(widths, function(w) ._pr_wrap(text, w))
+  expect_identical(want[[1L]], strsplit(text, "", fixed = TRUE)[[1L]])
+  wrap <- cli::ansi_strwrap
+  local_mocked_bindings(ansi_strwrap = function(x, width, ...) {
+    if (identical(x, text) && width < nchar(text) * 2L)
+      stop("wrapped plain Han text through ANSI machinery")
+    wrap(x, width = width, ...)
+  }, .package = "cli")
+  expect_identical(lapply(widths, function(w) ._pr_wrap(text, w)), want)
+  expect_identical(paste0(._pr_wrap(paste0("A", text), 11), collapse = ""), paste0("A", text))
+})

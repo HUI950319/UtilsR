@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console wrapping splits unstyled BMP Han text directly while preserving character boundaries.
+
 * `PlotButterfly()` reuses observed category labels when the same column also determines fill.
 
 * `fmt_com()` derives ungrouped layout families directly from finite source rows.

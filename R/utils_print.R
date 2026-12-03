@@ -139,6 +139,12 @@
       first <- seq.int(1L, bytes, by = width)
       return(substring(text, first, first + width - 1L))
     }
+    if (width >= 2L && exdent == 0L && bytes > width &&
+        grepl("^[\u4e00-\u9fff]+$", text, perl = TRUE)) {
+      stride <- width %/% 2L
+      first <- seq.int(1L, nchar(text), by = stride)
+      return(substring(text, first, first + stride - 1L))
+    }
   }
   if (length(text) == 1L && grepl("\033", text, fixed = TRUE) &&
       cli::ansi_nchar(text, type = "width") == 0L) {
