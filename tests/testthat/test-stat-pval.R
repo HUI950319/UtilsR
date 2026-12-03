@@ -1440,3 +1440,16 @@ test_that("Complex P values report the offending real-valued input contract", {
   expect_error(stat_pval("estimate", add_star_p = 0.025 + 0i), "add_star_p.*real")
   expect_identical(stat_pval(1i, add_star_p = 0.025), stat_pval("0+1i", add_star_p = 0.025))
 })
+
+test_that("Repeated numeric P values keep their names without sampling duplicates", {
+  p <- stats::setNames(rep.int(0.04567, 6000L), paste0("p", seq_len(6000L)))
+  f <- stat_pval
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.numeric(x) && length(x) == 1024L) stop("sampled a constant P-value vector")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (mode in c("plain", "stars", "pvalue")) {
+    expect_identical(f(p, mode = mode), stat_pval(p, mode = mode))
+  }
+  expect_identical(f(unname(p), mode = "pvalue"), rep.int("0.046", length(p)))
+})

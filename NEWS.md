@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` formats a constant nonzero numeric vector without sampling a dictionary.
+
 * Repeated identical console messages reuse the wrapped lines directly.
 
 * `stat_pval()` reports unsupported complex statistics with an argument-specific error.
