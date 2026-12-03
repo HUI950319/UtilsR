@@ -240,6 +240,7 @@
       if (defer && !direct_column) return(NULL)
     }
     column <- if (is.symbol(expr)) as.character(expr) else if (direct_column) as.character(expr[[3L]]) else ""
+    if (defer && identical(column, "PANEL")) return(NULL)
     if (defer && is.symbol(expr) &&
         !(is.data.frame(data) && column %in% names(data))) {
       binding_env <- rlang::get_env(var_quo)

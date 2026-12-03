@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Position scale formatting defers inferred `PANEL` mappings until ggplot2 supplies the panel column.
+
 * Sankey stages with a dense factor dictionary keep coded NA levels separate from genuinely absent rows.
 
 * Reference line preparation reads bare facet columns directly while preserving reserved-name collision handling.

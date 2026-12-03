@@ -733,3 +733,17 @@ test_that("One computed scale argument is enough to defer the position construct
   }), parent = environment(f))
   expect_null(f(p, "x", defer = TRUE))
 })
+
+test_that("Position formatters see the panel variable supplied by ggplot2", {
+  d <- data.frame(PANEL = 10:12, y = 1:3)
+  p <- ggplot2::ggplot(d, ggplot2::aes(PANEL, y)) + ggplot2::geom_point()
+  q <- ggplot2::ggplot(d["y"], ggplot2::aes(.data[["PANEL"]], y)) + ggplot2::geom_point()
+  for (plot in list(p, q)) {
+    scale <- function(x) ggplot2::ggplot_build(x)$layout$panel_scales_x[[1L]]
+    expected <- scale(plot)
+    for (changed in list(fmt_scale(plot, x = list(name = "Panels")),
+                         fmt_expand(plot, axis = "x", mult = .1))) {
+      expect_identical(scale(changed)$get_limits(), expected$get_limits())
+    }
+  }
+})
