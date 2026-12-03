@@ -3045,3 +3045,14 @@ test_that("Equal factor frequencies can supply all sparkline bars directly", {
   }), parent = environment(f))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Sorted character identifiers do not need duplicate tracking in sparkline output", {
+  d <- data.frame(id = sprintf("patient-%06d", 1:1300))
+  f <- pr_spark
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(ok)) && length(x) == nrow(d))
+      stop("checked duplicate sorted sparkline identifiers")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

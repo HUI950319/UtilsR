@@ -1625,7 +1625,9 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
             identical(ok[[1L]], ok[[length(ok)]]) && all(ok == ok[[1L]])) {
           tab <- stats::setNames(length(ok), ok[[1L]])
         } else {
-          if (length(ok) > bins && !anyDuplicated(ok)) {
+          ordered <- is.character(ok) && !is.object(ok) && length(ok) >= 1024L &&
+            isFALSE(is.unsorted(ok, strictly = TRUE))
+          if (length(ok) > bins && (ordered || !anyDuplicated(ok))) {
             return(c("", sprintf("%d unique values", length(ok)), na))
           }
           tab <- table(ok)
