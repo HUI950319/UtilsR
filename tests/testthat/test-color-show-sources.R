@@ -3908,3 +3908,18 @@ test_that("Multi-colour literal requests do not require the palette catalog", {
   expect_identical(f(NULL, n = 3L), pal_get(NULL, n = 3L))
   expect_error(f(c("red", "letter")), "neither a palette name")
 })
+
+test_that("Repeated palette names keep visible labels or the original hexadecimal fallback", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(pattern, "[^\\h\\v]") && length(x) > 1024L)
+      stop("classified each repeated swatch name")
+    base::grepl(pattern, x, ...)
+  }), parent = environment(f))
+  for (name in c("cohort A", "  ")) {
+    colours <- stats::setNames(rep(c("#9AC671AA", "red"), 560L), rep.int(name, 1120L))
+    run <- function(fn) fn(colours, ncol = 32L, max_colors = length(colours))$data
+    expect_identical(run(f), run(.pal_show_colors))
+    expect_identical(run(f)$has_name, rep.int(name == "cohort A", length(colours)))
+  }
+})

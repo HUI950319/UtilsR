@@ -2065,8 +2065,15 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   hex <- .pal_hex(keys, rgba)
   if (!is.null(color_index)) hex <- hex[color_index]
 
-  has_name <- if (is.null(color_names)) FALSE else
-    grepl("[^\\h\\v]", color_names, perl = TRUE)
+  name_probe <- color_names
+  if (length(color_names) >= 1024L) {
+    first_name <- color_names[[1L]]
+    if (!is.na(first_name) && identical(first_name, color_names[[length(color_names)]]) &&
+        grepl("^[ -~]*$", first_name, useBytes = TRUE) && isTRUE(all(color_names == first_name))) {
+      name_probe <- first_name
+    }
+  }
+  has_name <- if (is.null(name_probe)) FALSE else grepl("[^\\h\\v]", name_probe, perl = TRUE)
   named <- all(has_name)
   labels <- if (named) color_names else hex
   if (!named && any(has_name)) labels[has_name] <- color_names[has_name]

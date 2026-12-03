@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Palette previews reuse the label presence of repeated identical names while keeping the displayed hex and alpha.
+
 * `plt_dist()` skips row-level label selection when every share meets a positive threshold.
 
 * `plt_dist()` calculates an observed stack total without grouping unused axis or facet levels.
