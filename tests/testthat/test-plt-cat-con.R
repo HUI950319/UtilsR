@@ -2736,3 +2736,20 @@ test_that("A single observed categorical axis level preserves missing names and 
   expect_identical(levels(f(x)), "level1200")
   expect_identical(names(f(x)), names(x))
 })
+
+test_that("One-axis dense categorical counts use the varying factor codes", {
+  n <- 5000L
+  full <- factor(rep(letters[1:8], length.out = n))
+  fixed <- factor(rep.int("single", n))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(stat_code)) && length(e1) == n)
+      stop("packed a dense categorical grid with one varying axis")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  inputs <- list(data.frame(x = full, g = fixed), data.frame(x = fixed, g = full))
+  for (d in inputs) {
+    expect_identical(f(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
+    expect_identical(f(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
+  }
+})

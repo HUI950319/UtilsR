@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dense grouped counts tabulate the varying factor directly when the other axis has one level.
+
 * Binary recoding retains the original factor when the only level is the reference and is observed.
 
 * Reordering a sparse factor reuses the one observed level's position, including when some factor codes are missing.
