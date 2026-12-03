@@ -417,9 +417,11 @@
   if (length(stat.by) <= 31L) {
     sets <- lapply(stat.by, function(s) which(membership(s)))
     codes <- .upset_row_codes(sets, nrow(data))
-    groups <- vctrs::vec_group_id(codes)
+    constant <- length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
+      min(codes) == max(codes)
+    groups <- if (constant) rep.int(1L, length(codes)) else vctrs::vec_group_id(codes)
     bits <- bitwShiftL(1L, seq_along(stat.by) - 1L)
-    n_keys <- attr(groups, "n")
+    n_keys <- if (constant) 1L else attr(groups, "n")
     observed <- if (n_keys == length(codes)) codes else if (n_keys == 1L) codes[1L] else
       codes[!duplicated(groups, nmax = n_keys)]
     combinations <- lapply(observed, function(code) stat.by[bitwAnd(code, bits) != 0L])

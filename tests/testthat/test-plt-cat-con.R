@@ -2769,3 +2769,18 @@ test_that("Uniform native time values retain exact keys without a dictionary", {
   epoch[100L] <- NA
   expect_identical(fn(epoch), .cat_time_key(epoch))
 })
+
+test_that("Identical categorical UpSet membership bits require no row dictionary", {
+  skip_if_not_installed("ggupset")
+  d <- data.frame(a = rep.int(TRUE, 1240L), b = rep.int(FALSE, 1240L))
+  draw <- function() .plt_cat_upset(d, names(d), c("steelblue", "navy"), "TRUE")$data
+  want <- draw()
+  orig <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("hashed an identical UpSet intersection")
+    orig(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+  expect_identical(draw()$intersection[[1L]], "a")
+})
