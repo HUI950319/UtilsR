@@ -2040,3 +2040,18 @@ test_that("Fully parsed confidence interval styles reuse the known complete matc
   expect_identical(f(raw)$valid, rep(TRUE, 3L))
   expect_identical(f(c(raw, "10 (8, 11]", NA))$valid, c(rep(TRUE, 3L), FALSE, FALSE))
 })
+
+test_that("Probability-only intervals do not increase unused precision", {
+  text <- sprintf("%d (%d, %d)", seq_len(240L), seq_len(240L) - 1L, seq_len(240L) + 1L)
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(pmax = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (identical(args, list(quote(d), 1L))) stop("expanded unused confidence display precision")
+    base::pmax(...)
+  }), parent = environment(f))
+  for (output in c("p", "p_star")) {
+    expect_identical(f(text, output = output, exp = FALSE, level = .9),
+                     stat_ci_parse(text, output = output, exp = FALSE, level = .9))
+  }
+  expect_identical(stat_ci_parse("2 (1, 3)", exp = FALSE, level = .95), "2.0 (1.0, 3.0)")
+})

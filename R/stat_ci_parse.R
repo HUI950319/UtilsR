@@ -203,7 +203,7 @@ stat_ci_parse <- function(x,
   }
 
   adjust <- !is.null(level) && level != .95
-  if (!is.null(level) && is.null(digits)) d <- pmax(d, 1L)
+  if (!probability_only && !is.null(level) && is.null(digits)) d <- pmax(d, 1L)
   if (output != "ci" || adjust) {
     # --- Compute SE and p-value on the working scale ---
     z95 <- qnorm(0.975)
