@@ -1838,3 +1838,17 @@ test_that("Consecutive alluvial facet-category pairs retain their stratum counts
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Below-threshold alluvial strata do not allocate label row positions", {
+  skip_if_not_installed("ggalluvial")
+  d <- expand.grid(x = factor(letters[1:15]), g = factor(c("A", "B", "C")))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(stat$count > 0 & stat$percent >= label_args$min_pct)))
+      stop("indexed invisible alluvial labels")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "x", "g", label_args = list(style = "name", min_pct = .7))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_true(all(is.na(draw(f)$.label)))
+})

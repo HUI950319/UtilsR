@@ -600,7 +600,9 @@ plt_alluvial <- function(
   show_label <- if (label_args$style != "none") {
     if (n_groups == 1L) seq_len(nrow(stat)) else if (label_args$min_pct == 0) {
       which(stat$count > 0)
-    } else which(stat$count > 0 & stat$percent >= label_args$min_pct)
+    } else if (nrow(stat) < 32L || max(stat$percent) >= label_args$min_pct) {
+      which(stat$count > 0 & stat$percent >= label_args$min_pct)
+    }
   }
   if (length(show_label)) {
     style <- label_args$style
