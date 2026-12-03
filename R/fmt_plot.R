@@ -4629,7 +4629,12 @@ fmt_com <- function(plot,
         !is.na(x_data) & is.finite(y_data)
       keys <- if (ordinary_factor) keys[available] else x_data[available]
     }
-    observed <- if (ordinary_factor) levels(x_data)[unique(keys)] else unique(as.character(keys))
+    observed <- if (ordinary_factor) {
+      labels <- levels(x_data)
+      pair <- length(keys) >= 1024L && length(labels) == 2L &&
+        isTRUE(min(keys) == 1L && max(keys) == 2L)
+      labels[if (pair) c(keys[[1L]], 3L - keys[[1L]]) else unique(keys)]
+    } else unique(as.character(keys))
     if (length(observed) < 2L)
       cli::cli_abort("Comparisons require at least two observed groups with finite outcomes.")
     if (is.character(ref_group) && !ref_all && !ref_group %in% observed)

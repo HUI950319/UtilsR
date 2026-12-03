@@ -1194,3 +1194,16 @@ test_that("Ungrouped comparison layout vectors need no synthetic grouping rows",
   expect_identical(run(f), run(fmt_com))
   expect_equal(run(f)$y, c(8, 9, 10))
 })
+
+test_that("Two complete comparison factor levels need no row-level uniqueness lookup", {
+  d <- data.frame(g = factor(rep(c("B", "A"), 600L)), y = seq_len(1200L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_boxplot()
+  f <- fmt_com
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && length(x) == nrow(d))
+      stop("deduplicated complete binary comparison groups")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) ggplot2::layer_data(fn(p, method = "t_test"), 2L)
+  expect_identical(run(f), run(fmt_com))
+})
