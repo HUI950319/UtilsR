@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_raster()` resolves nested panel order without allocating traversal offsets for decorative entries.
+
 * `check_na(special = character())` counts missing entries directly for each column.
 
 * Console wrapping splits unstyled BMP Han text directly while preserving character boundaries.

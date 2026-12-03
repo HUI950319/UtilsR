@@ -1434,3 +1434,24 @@ test_that("Identical requests on shared raster cells need no conflict sort", {
   out <- f(gt, 20, rep(.8, 6L), .2, "in", "transparent")
   expect_equal(attr(out, "size"), list(width = .8, height = 1.2, units = "in"))
 })
+
+test_that("Sparse nested raster panels keep their depth-first dimension order", {
+  skip_if_not_installed("ragg")
+  panel <- grid::rectGrob(gp = grid::gpar(fill = "black"))
+  inner <- gtable::gtable(grid::unit(2, "in"), grid::unit(1, "in"))
+  inner <- gtable::gtable_add_grob(inner, panel, t = 1L, l = 1L, name = "panel")
+  gt <- gtable::gtable(grid::unit(rep(2, 3L), "in"), grid::unit(1, "in"))
+  gt <- gtable::gtable_add_grob(gt, list(panel, inner, panel), t = 1L, l = 1:3,
+                               name = c("panel-1", "nested", "panel-2"))
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::nullGrob()), 80L),
+                               t = 1L, l = 1L, name = "decor")
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(cumsum = function(x, ...) {
+    if (identical(substitute(x), quote(c(0L, sizes))) && length(x) > 80L)
+      stop("allocated traversal positions for decorative entries")
+    base::cumsum(x, ...)
+  }), parent = environment(f))
+  p <- f(gt, 20L, c(.5, .75, 1), .4, "in", "transparent")
+  images <- raster_find_grobs(patchwork::patchworkGrob(p), "rastergrob")
+  expect_identical(unname(vapply(images, function(g) ncol(g$raster), integer(1))), c(10L, 15L, 20L))
+})
