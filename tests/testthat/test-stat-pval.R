@@ -1433,3 +1433,10 @@ test_that("Repeated UTF-8 probability padding is trimmed once per spelling", {
   expect_identical(f(x), .trim_pvalue_space(x))
   expect_identical(unique(f(x)), c("0.004", ">=0.05"))
 })
+
+test_that("Complex P values report the offending real-valued input contract", {
+  expect_error(stat_pval(c(0.025 + 0i, 1i)), "x.*real")
+  expect_error(stat_pval(1i, mode = "plain"), "x.*real")
+  expect_error(stat_pval("estimate", add_star_p = 0.025 + 0i), "add_star_p.*real")
+  expect_identical(stat_pval(1i, add_star_p = 0.025), stat_pval("0+1i", add_star_p = 0.025))
+})

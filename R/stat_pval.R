@@ -95,6 +95,10 @@ stat_pval <- function(x,
   if (!is.null(dim(add_star_p))) cli::cli_abort("{.arg add_star_p} must be a vector, not a matrix or array.")
   input_names <- names(x)
   numeric_input <- if (is.null(add_star_p)) x else add_star_p
+  if (length(numeric_input) && is.complex(numeric_input)) {
+    arg <- if (is.null(add_star_p)) "x" else "add_star_p"
+    cli::cli_abort("{.arg {arg}} must contain real, rather than complex, numeric values.")
+  }
   if (inherits(numeric_input, c("integer64", "Date", "POSIXt", "difftime",
                                 "Duration", "Period", "Interval"))) {
     arg <- if (is.null(add_star_p)) "x" else "add_star_p"
