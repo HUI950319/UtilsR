@@ -185,8 +185,9 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     tryCatch({
       obj <- get(x, envir = envir, inherits = FALSE)
       # lobstr needs the values again for a total that counts shared storage once.
+      classes <- class(obj)
       metrics <- list(size = size_bytes(obj) / (1024^2),
-                      class = paste(class(obj), collapse = ", "))
+                      class = if (length(classes) == 1L) classes else paste(classes, collapse = ", "))
       if (method == "lobstr") metrics["value"] <- list(obj)
       metrics
     }, error = function(e) {

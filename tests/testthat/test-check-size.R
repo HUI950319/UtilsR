@@ -756,3 +756,16 @@ test_that("Descending object sizes keep alphabetical ties without sorting twice"
   expect_identical(f(envir = target)[["_data"]], check_size(envir = target)[["_data"]])
   expect_identical(f(envir = target)[["_data"]]$Object[-1L], sort(ls(target)))
 })
+
+test_that("Object size inventories concatenate only compound class names", {
+  e <- list2env(list(chr = "a", integer = 21L, dt = Sys.Date(), ord = ordered("b")))
+  expected <- check_size(envir = e, method = "object.size")[["_data"]]
+  f <- check_size
+  environment(f) <- list2env(list(paste = function(..., collapse = NULL) {
+    args <- list(...)
+    if (identical(collapse, ", ") && length(args) == 1L && length(args[[1L]]) == 1L &&
+        args[[1L]] %in% c("character", "integer", "Date")) stop("pasted a scalar object class")
+    base::paste(..., collapse = collapse)
+  }), parent = environment(f))
+  expect_identical(f(envir = e, method = "object.size")[["_data"]], expected)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_size()` uses the original class name directly for objects with one class.
+
 * `PlotCircleLollipop()` takes a capped prefix directly when all scores of the only sector tie.
 
 * `fmt_point()` reuses dense filled point codes when the observed symbols all have filled counterparts.
