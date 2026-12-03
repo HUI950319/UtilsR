@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console messages check for missing labels before replacing them.
+
 * Continuous bar range calculations use plain numeric positions from a trained discrete ggplot2 axis.
 
 * `plt_sankey()` draws already qualifying node labels without indexing a threshold mask.

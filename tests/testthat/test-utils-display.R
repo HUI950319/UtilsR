@@ -1690,3 +1690,17 @@ test_that("Identically wrapped console messages expand directly in chip and text
   render <- function(fn, style) cli::ansi_strip(cli::cli_fmt(fn(lines, style = style, timestamp_format = NULL)))
   for (style in c("chip", "full")) expect_identical(render(f, style), render(.cat_message, style))
 })
+
+test_that("Complete console messages do not build a missing label mask", {
+  msg <- rep(c("a line", "", "another\tline"), 180L)
+  f <- .cat_message
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(lines)) && !anyNA(x))
+      stop("built missing flags for complete console lines")
+    base::is.na(x)
+  }), parent = environment(f))
+  render <- function(fn, x) cli::ansi_strip(cli::cli_fmt(fn(x, timestamp_format = NULL, wrap = FALSE)))
+  expect_identical(render(f, msg), render(.cat_message, msg))
+  msg[22L] <- NA_character_
+  expect_identical(render(f, msg), render(.cat_message, msg))
+})

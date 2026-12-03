@@ -210,7 +210,7 @@ console_width <- function() {
   style <- match.arg(style)
   # Every element occupies at least one line, including "".
   lines <- as.character(message)
-  lines[is.na(lines)] <- "NA"
+  if (anyNA(lines)) lines[is.na(lines)] <- "NA"
   multiline <- grep("\n", lines, fixed = TRUE)
   if (length(multiline)) {
     windows_lines <- if (length(multiline) == length(lines)) {
