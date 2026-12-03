@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter groups with ordinary factors reuse observed codes, preserving first-seen order and missing positions.
+
 * Object inventories reuse one color for equal sizes while preserving the anchored white-to-red scale.
 
 * Console object summaries convert ordinary logical previews together with the same literal missing display.

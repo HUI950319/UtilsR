@@ -2555,3 +2555,18 @@ test_that("Complete binary scatter groups retain their first-seen order", {
   d$flag[] <- FALSE
   expect_error(run(), "exactly 2 levels")
 })
+
+test_that("Dense scatter factors keep observed order without rehashing the strings", {
+  levs <- c("b", "c", "a", "unused")
+  raw <- rep(c("a", "b", NA, "c"), 360L)
+  x <- ordered(raw, levels = levs)
+  names(x) <- paste0("r", seq_along(x))
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(current_levels))) stop("matched scatter group level strings")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .scatter_group_factor(x))
+  expect_identical(levels(f(x)), c("a", "b", "c"))
+  expect_identical(names(f(x)), names(x))
+})
