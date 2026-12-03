@@ -1699,3 +1699,15 @@ test_that("Removing constant point strata preserves lexical sample order", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Repeated point glyphs and digit shapes retain their visible shape", {
+  inputs <- lapply(c("+", "A", "1"), function(v) stats::setNames(rep.int(v, 1400L),
+                   paste0("point", 1:1400)))
+  f <- .shape_convert
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.character(x) && length(x) == 1400L)
+      stop("decoded every copy of a repeated point glyph")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  expect_identical(lapply(inputs, f), lapply(inputs, .shape_convert))
+})

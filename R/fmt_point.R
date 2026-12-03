@@ -693,8 +693,8 @@ fmt_point <- function(plot,
     n <- length(x)
     if (n >= 1024L && !is.object(x) && is.null(dim(x))) {
       first_shape <- x[[1L]]
-      if (!is.na(first_shape) && nchar(first_shape, type = "bytes") > 1L &&
-          Encoding(first_shape) != "bytes" && identical(first_shape, x[[n]]) &&
+      if (!is.na(first_shape) && Encoding(first_shape) != "bytes" &&
+          identical(first_shape, x[[n]]) &&
           isTRUE(all(x == first_shape))) {
         one <- .shape_convert(first_shape)
         return(if (identical(one, first_shape)) x else rep.int(one, n))

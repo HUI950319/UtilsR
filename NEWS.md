@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Point styling converts a uniformly repeated ordinary glyph or numeric shape string only once.
+
 * Legend scaling checks registered size elements once for all plot panels.
 
 * Legend positions and row counts avoid merging a full theme when they do not resize the guide.
