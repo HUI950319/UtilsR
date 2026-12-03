@@ -1713,3 +1713,19 @@ test_that("Wide butterfly columns retain category order and padded rows", {
   }
   expect_identical(run(f), run(PlotButterfly2))
 })
+
+test_that("Grouped butterflies resolve palette names without an attached registry binding", {
+  d <- data.frame(stat = rep(c("A", "B"), 6L), v = seq_len(12L),
+                  side = rep(c("L", "R"), each = 6L), fill = rep(c("X", "Y"), 6L))
+  f <- PlotButterfly2
+  e <- new.env(parent = environment(f))
+  makeActiveBinding("palette_list", function() stop("used a bare butterfly palette list"), e)
+  environment(f) <- e
+  draw <- function(fn, palette) butterfly_without_text_warning(fn(d, "stat", "v", "side",
+    fill.by = "fill", palette = palette, type = "violin"))
+  for (palette in c("RdBu", "#102030BB")) {
+    expect_identical(draw(f, palette)[[1L]]$data, draw(PlotButterfly2, palette)[[1L]]$data)
+    expect_identical(draw(f, palette)[[1L]]$scales$get_scales("fill")$palette(2L),
+                     draw(PlotButterfly2, palette)[[1L]]$scales$get_scales("fill")$palette(2L))
+  }
+})

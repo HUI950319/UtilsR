@@ -394,7 +394,8 @@ PlotButterfly2 <- function(
     n_fill <- nlevels(data[[fill.by]])
     if (is.null(palette)) {
       cols <- as.character(pal_lancet[seq_len(min(n_fill, length(pal_lancet)))])
-    } else if (length(palette) == 1L && palette %in% names(palette_list)) {
+    } else if (length(palette) == 1L &&
+               palette %in% names(getExportedValue("UtilsR", "palette_list"))) {
       cols <- as.character(pal_get(palette, n = n_fill))
     } else {
       cols <- stats::setNames(as.character(palette), names(palette))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly2()` accepts registry palette names in namespace-only calls.
+
 * `plt_sankey()` accepts named palettes when called by namespace before UtilsR is attached.
 
 * `pal_get()` reads the named registry only for a single possible registered name.
