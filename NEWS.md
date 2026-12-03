@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_con()` formats distinct Date and date-time group keys once while preserving display collisions.
+
 * `plt_dist()` resolves an aligned named fill palette directly, keeping category order and alpha.
 
 * Shared time keys format repeated native values once, including signed zero.

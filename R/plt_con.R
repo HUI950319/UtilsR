@@ -444,8 +444,13 @@ plt_con <- function(data,
         missing_value <- is.na(value)
         time_key <- .cat_time_key(value)
         distinct <- unique(time_key[!missing_value])
-        labels <- as.character(value)
-        labels <- labels[match(distinct, time_key)]
+        first <- match(distinct, time_key)
+        native_time <- identical(class(value), "Date") ||
+          identical(class(value), c("POSIXct", "POSIXt")) ||
+          identical(class(value), c("POSIXlt", "POSIXt"))
+        labels <- if (native_time && length(value) >= 1024L && length(first) < length(value) / 2L) {
+          as.character(value[first])
+        } else as.character(value)[first]
         collision <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
         if (any(collision)) {
           labels[collision] <- paste0(labels[collision], " [", distinct[collision], "]")

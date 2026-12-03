@@ -3280,3 +3280,21 @@ test_that("Ordered stacked group columns retain their data and scale order", {
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   expect_identical(run(), want)
 })
+
+test_that("Repeated native time categories format their complete dictionary once", {
+  times <- as.POSIXct("2024-01-01", tz = "UTC") + c(0, .125, 1, NA_real_)
+  f <- plt_con
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && inherits(x, c("Date", "POSIXt")) &&
+        length(x) >= 1024L) stop("formatted every repeated native time group")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, d) suppressMessages(fn(d, "x", "g", type = "box", combine = FALSE))[[1L]]$data
+  for (g in list(times, as.POSIXlt(times), as.Date("2024-01-01") + c(0, .5, 1, NA))) {
+    d <- data.frame(x = seq_len(1200L))
+    d$g <- rep(g, 300L)
+    want <- run(plt_con, d)
+    expect_identical(run(f, d), want)
+    expect_identical(nlevels(want$group.by), 3L)
+  }
+})
