@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Axis tile guides reuse break indices directly when their trained limits and ordered break labels agree.
+
 * Point styling converts a uniformly repeated ordinary glyph or numeric shape string only once.
 
 * Legend scaling checks registered size elements once for all plot panels.

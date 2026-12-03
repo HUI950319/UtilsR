@@ -4099,7 +4099,9 @@ fmt_axisTile <- function(plot,
         full$.fmt_label <- FALSE
         full$.fmt_break_at <- NA_integer_
       } else {
-        index <- match(values, key$.value)
+        aligned <- is.character(values) && is.character(key$.value) && !is.object(key$.value) &&
+          identical(values, as.vector(key$.value)) && isFALSE(is.unsorted(values, strictly = TRUE))
+        index <- if (aligned) seq_along(values) else match(values, key$.value)
         full$.label <- key$.label[index]
         full$.fmt_label <- !is.na(index)
         full$.fmt_break_at <- index

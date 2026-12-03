@@ -794,3 +794,20 @@ test_that("Axis tiles respect a disabled scale guide and an explicit guide overr
   override <- p + ggplot2::guides(x = ggplot2::guide_axis())
   expect_s3_class(bottom(fmt_axisTile(override, colors)), "absoluteGrob")
 })
+
+test_that("Complete ordered axis tile guides reuse trained labels directly", {
+  f <- .axis_tile_guide
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(values)) && identical(x, as.vector(table)))
+      stop("matched aligned axis tile breaks")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  parent <- ggplot2::ggproto(NULL, ggplot2::GuideAxis)
+  values <- sprintf("category%03d", seq_len(128L))
+  scale <- ggplot2::scale_x_discrete()
+  scale$train(values)
+  settings <- list(mode = "tile", check_names = FALSE)
+  run <- function(fn) fn(parent, settings)$extract_key(scale, "x")
+  expect_identical(run(f), run(.axis_tile_guide))
+  expect_identical(run(f)$.fmt_break_at, seq_along(values))
+})
