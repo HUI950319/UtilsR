@@ -1492,3 +1492,19 @@ test_that("Exact integer64 singleton Jaccard keys use equality blocks", {
   dimnames(want) <- list(group, group)
   expect_identical(PlotHeatmapJaccard(d, return_type = "data"), want)
 })
+
+test_that("Ordered Jaccard groups with one row keep identical membership matrices", {
+  n <- 160L
+  group <- sprintf("g%03d", seq_len(n))
+  feature <- rep(letters[1:5], n / 5L)
+  d <- data.frame(cell_type = factor(group, levels = group), gene = feature)
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(rows)) && length(x) == n)
+      stop("split aligned one-row Jaccard groups")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  expected <- outer(feature, feature, "==") * 1
+  dimnames(expected) <- list(group, group)
+  expect_identical(f(d, return_type = "data"), expected)
+})

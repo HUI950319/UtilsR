@@ -245,6 +245,8 @@ PlotHeatmapJaccard <- function(
     }
     if (n_ct == 1L) {
       list(if (anyNA(ids)) rows[which(ids == 1L)] else rows)
+    } else if (n_ct >= 128L && identical(ids, seq_len(n_ct))) {
+      as.list(rows)
     } else split(rows, structure(ids, levels = as.character(seq_len(n_ct)), class = "factor"))
   } else NULL
   if (return_type == "data" && is.null(filename) && n_ct == 1L && !is.null(group_rows)) {

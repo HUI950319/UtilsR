@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard grouping uses row positions directly when each ordered group contributes one row.
+
 * `PlotButterfly2()` accepts registry palette names in namespace-only calls.
 
 * `plt_sankey()` accepts named palettes when called by namespace before UtilsR is attached.
