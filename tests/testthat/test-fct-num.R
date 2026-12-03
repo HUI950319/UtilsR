@@ -610,3 +610,16 @@ test_that("Wide integer cut dictionaries keep their exact interval labels", {
   expect_identical(fct_num(x, breaks = breaks), want)
   expect_identical(levels(want)[c(1L, 1202L)], c("below_-480", "above_720"))
 })
+
+test_that("Descending numeric cut points require no general sort", {
+  breaks <- seq.int(1400L, 1L)
+  x <- c(-Inf, 1, 1000, 1399.9, Inf, NA_real_)
+  f <- fct_num
+  environment(f) <- list2env(list(sort = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("sorted descending cut points")
+    base::sort(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, breaks = breaks), fct_num(x, breaks = rev(breaks)))
+  expect_identical(f(x, breaks = breaks + 0.25), fct_num(x, breaks = rev(breaks + 0.25)))
+  expect_error(f(x, breaks = c(breaks, 1L)), "distinct values")
+})
