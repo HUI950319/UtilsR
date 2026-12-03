@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_cat()` builds factor codes from consecutive integer category runs when ordered values extend beyond a compact bin range.
+
 * `PlotHeatmapJaccard()` reads consecutive repeated sorted integer feature IDs without hashing the full set.
 
 * `PlotRank()` repeats one cleaned label without matching it back to identical observations.

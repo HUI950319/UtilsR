@@ -500,6 +500,11 @@ fct_cat <- function(x, ...,
                isFALSE(is.unsorted(-as.double(x), strictly = TRUE))) {
       distinct <- rev(x)
       codes <- seq.int(n, 1L)
+    } else if (is.integer(x) && n >= 1024L && isTRUE(as.double(x[[n]]) - x[[1L]] >= 2048) &&
+               isFALSE(is.unsorted(x))) {
+      ends <- c(which(x[-1L] != x[-n]), n)
+      distinct <- x[ends]
+      codes <- rep.int(seq_along(ends), diff(c(0L, ends)))
     } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&

@@ -1458,3 +1458,17 @@ test_that("A partly missing binary reference factor keeps its existing code meta
   is.na(x) <- seq_along(x)
   expect_length(levels(fct_cat(x, ref_idx = 1L)), 0L)
 })
+
+test_that("Native sorted integer categories use run codes even across wide ranges", {
+  x <- rep(c(-2147483647L, 5L, 80000L, 2147483647L), each = 420L)
+  names(x) <- paste0("n", seq_along(x))
+  want <- fct_cat(x)
+  group_id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) > 1600L) stop("hashed wide sorted integer categories")
+    group_id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_cat(x), want)
+  expect_identical(as.integer(want), rep(1:4, each = 420L))
+  expect_identical(names(want), names(x))
+})
