@@ -1348,3 +1348,27 @@ test_that("Disabling special markers counts missing data without scanning sentin
   expect_identical(actual$missing_combined, c("2 (66.7%)", rep("1 (33.3%)", 3L)))
   expect_identical(actual$special_combined, rep("0 (0.0%)", 4L))
 })
+
+test_that("Sorted repeated sparse factor codes use their consecutive counts", {
+  k <- 24000L
+  codes <- rep(c(1L, 7000L, 12000L, k), times = c(640L, 500L, 680L, 600L))
+  levels <- sprintf("level%05d", seq_len(k))
+  levels[k] <- NA_character_
+  x <- structure(codes, levels = levels, class = c("ordered", "factor"))
+  want <- .factor_tally(x)
+  legacy <- .factor_tally
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  expect_identical(legacy(x), want)
+  if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    group <- vctrs::vec_group_id
+    local_mocked_bindings(vec_group_id = function(x, ...) {
+      if (identical(x, codes)) stop("hashed sorted runs in a sparse factor")
+      group(x, ...)
+    }, .package = "vctrs")
+  }
+  expect_identical(.factor_tally(x), want)
+  expect_identical(want$codes, c(1L, 7000L, 12000L, k))
+  expect_identical(want$counts, c(640L, 500L, 680L, 600L))
+})

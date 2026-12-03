@@ -428,6 +428,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       used <- which(counts > 0L)
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
+    if (isFALSE(is.unsorted(row_codes)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      counts <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
+      return(list(codes = row_codes[cumsum(counts)], counts = counts, row_codes = row_codes))
+    }
     ids <- vctrs::vec_group_id(row_codes)
     n_observed <- attr(ids, "n")
     if (n_observed == 1L) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Sparse ordered observations use run sizes for factor frequencies, including an observed explicit NA level.
+
 * `fct_to_combine()` reuses the reverse order of a distinct numeric combination column.
 
 * Probability-only confidence interval results avoid adjusting an unused display precision.
