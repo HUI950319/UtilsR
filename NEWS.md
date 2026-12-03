@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` encodes a uniformly observed factor without counting its unused levels.
+
 * Categorical UpSet plots reuse a known uniform combination of set memberships.
 
 * `fmt_legend()` preserves guide collection when a standard inside legend has no breaks within its explicit limits.

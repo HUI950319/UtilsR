@@ -1806,3 +1806,19 @@ test_that("Every observed single-group alluvial stratum qualifies for its label"
   expect_identical(draw(f), draw(plt_alluvial))
   expect_setequal(draw(f)$.label, c("case (1)", "case (2)"))
 })
+
+test_that("Alluvial counts skip unused levels of a long uniform ordered factor", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(x = ordered(rep("B", 1450L), levels = c("A", "B", "C")),
+                  group = factor(rep(c("one", "two"), 725L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (identical(substitute(nbins), quote(length(value_levels))) && length(bin) >= 1024L &&
+        identical(nbins, 3L)) stop("tallied unused alluvial categories")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, "x", "group", label_args = list(style = "none")))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_equal(sum(draw(f)$count), nrow(d))
+})
