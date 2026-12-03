@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` reads a capped tail directly from strictly reverse-ordered numeric endpoints.
+
 * `plt_alluvial()` encodes a uniformly observed factor without counting its unused levels.
 
 * Categorical UpSet plots reuse a known uniform combination of set memberships.

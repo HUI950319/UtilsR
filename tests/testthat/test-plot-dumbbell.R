@@ -1455,3 +1455,20 @@ test_that("Ordered sparse dumbbell factors keep their existing row and category 
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), as.character(category))
 })
+
+test_that("Capped reverse-ordered dumbbells read only requested row positions", {
+  d <- data.frame(start = seq_len(1600L), end = seq_len(1600L) + 0.25,
+                  category = paste0("c", seq_len(1600L)))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted reverse numeric endpoints")
+    base::order(..., decreasing = decreasing)
+  }), parent = environment(f))
+  for (desc in c(TRUE, FALSE)) {
+    fixture <- if (desc) d else d[nrow(d):1L, , drop = FALSE]
+    draw <- function(fn) fn(fixture, sort_by = "end", sort_descending = desc, top_n = 3L,
+                            legend_pos = "none")$data
+    expect_identical(draw(f), draw(PlotDumbbell))
+  }
+})
