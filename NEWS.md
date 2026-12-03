@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_na()` reuses the current column order when the primary missing counts already determine it.
+
 * Key-value reports reuse wrapped lines for repeated display values while retaining each original label.
 
 * Position scale formatting defers inferred `PANEL` mappings until ggplot2 supplies the panel column.

@@ -1303,3 +1303,18 @@ test_that("Tied missingness columns retain input order without a sorting permuta
   expect_identical(a[["_data"]], b[["_data"]])
   expect_identical(a[["_data"]]$variable, names(d))
 })
+
+test_that("Descending quality counts preserve the original ranked columns", {
+  n <- 40L
+  d <- as.data.frame(stats::setNames(lapply(n:1, function(k) c(rep(NA_integer_, k), seq_len(n - k))),
+                                   paste0("column", n:1)))
+  f <- check_na
+  environment(f) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (identical(args[[1L]], quote(missing_count))) stop("sorted quality rows with determined order")
+    base::order(...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, show_all = TRUE, special = character()))[["_data"]]
+  expect_identical(run(f), run(check_na))
+  expect_identical(run(f)$variable, names(d))
+})

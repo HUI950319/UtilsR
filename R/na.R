@@ -160,9 +160,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   missing_count <- counts[1L, ]
   special_count <- counts[2L, ]
   rows <- if (show_all) {
-    if (min(missing_count) == max(missing_count) && min(special_count) == max(special_count)) {
-      seq_along(missing_count)
-    } else order(missing_count, special_count, decreasing = TRUE)
+    same <- min(missing_count) == max(missing_count) && min(special_count) == max(special_count)
+    descending <- length(missing_count) >= 32L &&
+      isFALSE(is.unsorted(-missing_count, strictly = TRUE))
+    if (same || descending) seq_along(missing_count) else
+      order(missing_count, special_count, decreasing = TRUE)
   } else {
     selected <- which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else
