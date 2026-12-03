@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly()` reuses increasing observed factor codes when constructing the butterfly grid.
+
 * `plt_sankey()` fills only missing name captions when the display style is name.
 
 * `plt_dist()` omits segment label preparation when all bar shares are below the requested threshold.

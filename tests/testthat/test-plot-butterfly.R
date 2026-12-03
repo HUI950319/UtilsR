@@ -1750,3 +1750,19 @@ test_that("Butterfly category and fill aliases share one observed label scan", {
   expect_identical(run(f), run(PlotButterfly))
   expect_identical(scans, 1L)
 })
+
+test_that("Butterfly grid labels follow ordered factor codes directly", {
+  n <- 1100L
+  d <- data.frame(category = factor(seq_len(n), levels = seq_len(2L * n)),
+                  value = seq_len(n) / n, side = rep(c("L", "R"), n / 2))
+  f <- PlotButterfly
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(as.integer(x))) && length(x) == n)
+      stop("hashed every ordered butterfly factor code")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, stat.by = "category", fill.by = "side",
+                         value.by = "value", group.by = "side")
+  expect_identical(run(f)[[1L]]$data, run(PlotButterfly)[[1L]]$data)
+  expect_identical(run(f)[[2L]]$data, run(PlotButterfly)[[2L]]$data)
+})

@@ -291,6 +291,9 @@ PlotButterfly <- function(
 
     observed_labels <- function(x) {
       if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
+        if (length(x) >= 1024L && isFALSE(is.unsorted(unclass(x), strictly = TRUE))) {
+          return(unique(levels(x)[as.integer(x)]))
+        }
         return(unique(levels(x)[unique(as.integer(x))]))
       }
       unique(as.character(x))
