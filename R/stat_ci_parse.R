@@ -258,7 +258,9 @@ stat_ci_parse <- function(x,
     }
     se <- se_of(l_s, h_s)
     work_scale <- 1
-    unstable <- !is.finite(se) | (abs(se) < .Machine$double.xmin & l_s != h_s)
+    stable_se <- isTRUE(min(se) >= .Machine$double.xmin && is.finite(max(se)))
+    unstable <- if (stable_se) FALSE else
+      !is.finite(se) | (abs(se) < .Machine$double.xmin & l_s != h_s)
     needs_bounds <- adjust && (!probability_only || any(d > 7881L, na.rm = TRUE))
     if (adjust) {
       # Near zero, the central normal probability is linear to double precision.
@@ -281,7 +283,7 @@ stat_ci_parse <- function(x,
       adjusted <- adjusted_bounds()
       unstable <- unstable | !is.finite(adjusted$lower) | !is.finite(adjusted$upper)
     }
-    rescale <- which(valid & !is_exp & unstable)
+    rescale <- if (identical(unstable, FALSE)) integer() else which(valid & !is_exp & unstable)
     if (length(rescale)) {
       finite <- is.finite(e_s[rescale]) & is.finite(l_s[rescale]) & is.finite(h_s[rescale])
       rescale <- rescale[finite]

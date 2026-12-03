@@ -1998,3 +1998,17 @@ test_that("Complete finite interval widths avoid row-level overflow flags", {
                      .ci_scale(estimate, lower, upper, unit, exponent, valid))
   }
 })
+
+test_that("Stable ordinary linear intervals do not inspect row-level rescaling flags", {
+  text <- stats::setNames(sprintf("%.3f (%.3f, %.3f)", 1:1300 / 10,
+                                 1:1300 / 10 - .25, 1:1300 / 10 + .25), seq_len(1300L))
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(valid & !is_exp & unstable)))
+      stop("inspected all row-level confidence interval rescaling flags")
+    base::which(x, ...)
+  }), parent = environment(f))
+  want <- stat_ci_parse(text, exp = FALSE, output = "p")
+  expect_identical(f(text, exp = FALSE, output = "p"), want)
+  expect_true(all(want >= 0 & want <= 1))
+})
