@@ -1402,3 +1402,24 @@ test_that("Single dumbbell selection preserves integer64 ties in both directions
     expect_identical(as.character(actual$category), d$category[want])
   }
 })
+
+test_that("One native-time dumbbell row preserves the last tied endpoint", {
+  n <- 1080L
+  v <- rep(c(3, 7, 4), n / 3L)
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(x, ...) {
+    if (inherits(x, c("Date", "POSIXct", "difftime")) && length(x) == n)
+      stop("sorted all native time endpoints for one dumbbell")
+    base::order(x, ...)
+  }), parent = environment(f))
+  for (end in list(as.Date("2024-01-01") + v,
+                   as.POSIXct("2024-01-01", tz = "UTC") + v,
+                   as.difftime(v, units = "hours"))) {
+    start <- if (inherits(end, "difftime")) end - as.difftime(1, units = "hours") else end - 1
+    d <- data.frame(category = paste0("row", seq_len(n)), start, end)
+    for (desc in c(FALSE, TRUE)) {
+      draw <- function(fn) fn(d, top_n = 1L, sort_descending = desc)$data
+      expect_identical(draw(f), draw(PlotDumbbell))
+    }
+  }
+})

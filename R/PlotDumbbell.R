@@ -329,7 +329,9 @@ PlotDumbbell <- function(
       already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
     }
     if (!already_ordered && identical(cap, 1L) && n >= 1024L &&
-        (ordinary_order || identical(class(sort_vals), "integer64")) && !anyNA(sort_vals)) {
+        (ordinary_order || identical(class(sort_vals), "integer64") ||
+         identical(class(sort_vals), "Date") || identical(class(sort_vals), "difftime") ||
+         identical(class(sort_vals), c("POSIXct", "POSIXt"))) && !anyNA(sort_vals)) {
       extreme <- if (sort_descending) min(sort_vals) else max(sort_vals)
       ord <- if (sort_vals[n] == extreme) n else utils::tail(which(sort_vals == extreme), 1L)
     }

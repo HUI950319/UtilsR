@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Dumbbell plots select one Date, date-time or duration endpoint directly and preserve stable endpoint ties.
+
 * Scatter groups with ordinary factors reuse observed codes, preserving first-seen order and missing positions.
 
 * Object inventories reuse one color for equal sizes while preserving the anchored white-to-red scale.
