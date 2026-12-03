@@ -1357,3 +1357,17 @@ test_that("Below-threshold stacked shares create no visibility positions", {
   }), parent = environment(f))
   expect_identical(draw(f), draw(plt_dist))
 })
+
+test_that("Sorted repeated distribution stacks need no group dictionary", {
+  d <- expand.grid(x = factor(seq_len(70L), levels = seq_len(100L)),
+                   fill = factor(seq_len(18L)))
+  d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), , drop = FALSE]
+  run <- function() plt_dist(d, c("x", "fill"), type = "bar", color = grDevices::hcl.colors(18L), label_args = list(style = "none"))$data
+  expected <- run()
+  group_id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(x_group))) stop("hashed ordered distribution stacks")
+    group_id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})

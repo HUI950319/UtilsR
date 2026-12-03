@@ -603,13 +603,20 @@ plt_dist <- function(data,
     singleton_stacks <- !one_total && shared_facet &&
       (identical(class(x_group), "factor") || identical(class(x_group), c("ordered", "factor"))) &&
       isFALSE(is.unsorted(as.integer(x_group), strictly = TRUE))
-    group_id <- if (!one_total && !singleton_stacks) {
+    stack_ends <- if (!one_total && !singleton_stacks && shared_facet && length(x_group) >= 1024L &&
+                      native_factor(x_group) && isFALSE(is.unsorted(as.integer(x_group)))) {
+      c(which(diff(as.integer(x_group)) != 0L), length(x_group))
+    }
+    group_id <- if (!one_total && !singleton_stacks && is.null(stack_ends)) {
       if (shared_facet) vctrs::vec_group_id(x_group) else
         vctrs::vec_group_id(plotdata[c(x_var, facet)])
     }
     counts <- plotdata[[count_name]]
     plotdata[[prop_name]] <- if (one_total) {
       counts / sum(counts)
+    } else if (!is.null(stack_ends)) {
+      totals <- diff(c(0, cumsum(as.double(counts))[stack_ends]))
+      counts / rep.int(totals, diff(c(0L, stack_ends)))
     } else if (singleton_stacks || attr(group_id, "n") == length(counts)) {
       rep.int(1, length(counts))
     } else if (attr(group_id, "n") == 1L) {
