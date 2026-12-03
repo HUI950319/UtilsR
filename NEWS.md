@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous comparison preparation reuses the original pairs when all requested comparisons are valid.
+
 * Confidence interval parsing skips combining encoding masks for complete valid strings.
 
 * `PlotHeatmapJaccard()` repeats one formatted similarity value around missing cells without searching for duplicate scores.

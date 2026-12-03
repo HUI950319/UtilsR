@@ -3374,3 +3374,17 @@ test_that("Constant continuous groups preserve the quantile labels without sorti
   }, .package = "stats")
   expect_identical(.con_quantile_limits(v, probs), want)
 })
+
+test_that("Validated comparison lists can be reused completely", {
+  g <- factor(rep(c("a", "b", "c"), each = 12L))
+  y <- seq_len(length(g)) / 2
+  pairs <- list(c("a", "b"), c("b", "c"))
+  f <- .con_comparisons
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(keep)) && all(x)) stop("reselected all valid comparisons")
+    base::which(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) attr(fn(pairs, g, "y", y, "t.test"), ".con_test_cache")
+  values <- function(fn) vapply(run(fn), function(x) x$p.value, numeric(1L))
+  expect_identical(values(f), values(.con_comparisons))
+})

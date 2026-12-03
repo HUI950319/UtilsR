@@ -1135,7 +1135,8 @@ plt_con <- function(data,
   keep <- vapply(pairs, function(pair) {
     length(pair) == 2L && !anyNA(pair) && all(pair %in% available)
   }, logical(1))
-  available_indices <- which(keep)
+  all_available <- all(keep)
+  available_indices <- if (all_available) seq_along(keep) else which(keep)
   skipped <- length(keep) - length(available_indices)
   if (skipped) {
     cli::cli_warn("Skipping {skipped} comparison{?s} with unavailable groups for {.val {feature}}.")
