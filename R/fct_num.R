@@ -326,7 +326,12 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     codes <- if (!is.object(x) && length(breaks) == 3L &&
                  breaks[1L] == -Inf && breaks[3L] == Inf) {
       # A single unbounded split needs only one direct comparison.
-      unname(1L + (x > breaks[2L]))
+      cutpoint <- breaks[[2L]]
+      same_side <- length(x) >= 1024L && isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint))
+      code <- if (same_side) {
+        if (isTRUE(max(x) <= cutpoint)) 1L else if (isTRUE(min(x) > cutpoint)) 2L
+      }
+      if (is.null(code)) unname(1L + (x > breaks[2L])) else rep.int(code, length(x))
     } else {
       .bincode(x, breaks, right = TRUE, include.lowest = TRUE)
     }

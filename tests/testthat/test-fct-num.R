@@ -634,3 +634,17 @@ test_that("Ordered quantile cuts reuse the contiguous observed values between mi
                         .package = "stats")
   expect_identical(lapply(inputs, calc), want)
 })
+
+test_that("An entirely one-sided numeric bin uses a single repeated code", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(stats::setNames(list(function(e1, e2) {
+    if (identical(substitute(e1), quote(x)) && length(e1) >= 1024L)
+      stop("compared every row in one numeric bin")
+    base::`>`(e1, e2)
+  }), ">"), parent = environment(f))
+  x <- seq_len(1250L)
+  run <- function(fn, x) fn(x, c(-Inf, 1500, Inf), c("low", "high"))
+  expect_identical(run(f, x), run(.fct_num_cut, x))
+  expect_identical(run(f, x + 2000), run(.fct_num_cut, x + 2000))
+  expect_identical(run(f, c(3, NA)), run(.fct_num_cut, c(3, NA)))
+})
