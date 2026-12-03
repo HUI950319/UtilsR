@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci()` formats strictly ordered estimates without sampling redundant tuple keys.
+
 * Missingness plot columns retain their alphabetical tie order when counts already follow the requested direction.
 
 * Jaccard matrices count the overlapping members of a sparse set directly inside a dense integer interval.

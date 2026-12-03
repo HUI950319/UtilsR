@@ -140,17 +140,22 @@ stat_ci <- function(x, y = NULL, z = NULL,
         text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
         return(rep.int(text, n))
       }
-      keys <- stats::setNames(args[varying], paste0("v", seq_along(varying)))
-      probe <- lapply(keys, `[`, seq.int(1L, n, length.out = 1024L))
-      probe_ids <- vctrs::vec_group_id(vctrs::new_data_frame(probe))
-      if (attr(probe_ids, "n") < length(probe_ids) / 2) {
-        ids <- vctrs::vec_group_id(vctrs::new_data_frame(keys))
-        count <- attr(ids, "n")
-        if (count < n / 2) {
-          first <- if (count == 1L) 1L else which(!duplicated(ids, nmax = count))
-          args[varying] <- lapply(args[varying], `[`, first)
-          text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
-          return(if (count == 1L) rep.int(text, n) else text[ids])
+      distinct_rows <- any(vapply(args[varying[!constant]], function(x) {
+        is.numeric(x) && isFALSE(is.unsorted(x, strictly = TRUE))
+      }, logical(1L)))
+      if (!distinct_rows) {
+        keys <- stats::setNames(args[varying], paste0("v", seq_along(varying)))
+        probe <- lapply(keys, `[`, seq.int(1L, n, length.out = 1024L))
+        probe_ids <- vctrs::vec_group_id(vctrs::new_data_frame(probe))
+        if (attr(probe_ids, "n") < length(probe_ids) / 2) {
+          ids <- vctrs::vec_group_id(vctrs::new_data_frame(keys))
+          count <- attr(ids, "n")
+          if (count < n / 2) {
+            first <- if (count == 1L) 1L else which(!duplicated(ids, nmax = count))
+            args[varying] <- lapply(args[varying], `[`, first)
+            text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
+            return(if (count == 1L) rep.int(text, n) else text[ids])
+          }
         }
       }
     }

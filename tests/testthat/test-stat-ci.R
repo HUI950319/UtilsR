@@ -572,3 +572,16 @@ test_that("Entirely missing CI components retain all output names", {
   absent[7L] <- Inf
   expect_true(!is.na(stat_ci(x, absent)[7L]))
 })
+
+test_that("An ordered CI column already identifies every formatting row", {
+  x <- stats::setNames(seq(-1.25, 6, length.out = 1200L), paste0("row", seq_len(1200L)))
+  run <- function() stat_ci(x, x - 0.125, rep.int(10, length(x)), digits = 6, sep = ", ")
+  expected <- run()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == 1024L) stop("sampled already distinct CI formatting rows")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_identical(names(run()), names(x))
+})
