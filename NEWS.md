@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` reuses dense filled point codes when the observed symbols all have filled counterparts.
+
 * Table highlighting reuses row positions for complete matching factor columns with sparse levels.
 
 * Console messages detect long identical native lines before constructing a wrapping dictionary.

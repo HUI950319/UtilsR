@@ -1741,3 +1741,16 @@ test_that("Descending unique point strata retain ascending singleton group order
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(draw(f)$g, rev(d$g))
 })
+
+test_that("Dense convertible point symbols reuse the filled codes around missing values", {
+  x <- rep(c(NA_integer_, 15:20), 180L)
+  want <- .shape_convert(x)
+  f <- .shape_convert
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(converted)) && length(x) > 1024L)
+      stop("indexed fillable point shapes after converting all observed symbols")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), want)
+  expect_identical(f(x)[1:7], c(NA_real_, 22, 21, 24, 23, 21, 21))
+})
