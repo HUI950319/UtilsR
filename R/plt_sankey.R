@@ -306,7 +306,8 @@ plt_sankey <- function(data,
     names_at <- if (!reverse_levels && !missing && length(observed) == nlevels(value)) {
       levels(value)
     } else levels(value)[observed]
-    observed_levels[i] <- if (anyNA(names_at)) sum(!is.na(names_at)) else length(names_at)
+    missing_names <- anyNA(names_at)
+    observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
     proportion <- counts / total
     pct <- if (label_style %in% c("all", "all_wrap", "pct")) {
       if (length(proportion) > 1L && min(proportion) == max(proportion)) {
@@ -318,7 +319,7 @@ plt_sankey <- function(data,
       "all_wrap" = sprintf("%s\n(%s, %s)", names_at, counts, pct),
       "n"    = sprintf("%s (%s)", names_at, counts),
       "pct"  = sprintf("%s (%s)", names_at, pct),
-      "name" = if (anyNA(names_at)) sprintf("%s", names_at) else names_at
+      "name" = if (missing_names) replace(names_at, is.na(names_at), "NA") else names_at
     )
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
     node_labels[[i]] <- stats::setNames(labels, node_levels)

@@ -1351,3 +1351,17 @@ test_that("Sankey labels retain node positions when all shares meet a positive c
   expect_identical(run(f, .5), run(plt_sankey, .5))
   expect_setequal(run(f, .5)$label, c("a", "b", "X", "Y"))
 })
+
+test_that("Sankey name captions can reuse the present names around missing nodes", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(c("one", NA, "two", "NA")), b = ordered(c("x", "x", "y", NA)))
+  f <- plt_sankey
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (identical(fmt, "%s") && identical(args, list(quote(names_at)))) stop("formatted every Sankey name caption")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressWarnings(fn(d, c("a", "b"), show_text = "name"))$data
+  expect_identical(run(f), run(plt_sankey))
+  expect_true("NA" %in% levels(run(f)$label))
+})
