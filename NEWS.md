@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` reads adjacent native integer group levels in their first observed order without a uniqueness dictionary.
+
 * `PlotRankCor()` uses the declared order and native codes of two fully observed factor methods.
 
 * `PlotRank()` reuses the full row index for one uniform native text group.

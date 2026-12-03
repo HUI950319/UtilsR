@@ -2652,3 +2652,20 @@ test_that("Strictly ordered observed scatter codes preserve names without a row 
   expect_identical(f(x), .scatter_group_factor(x))
   expect_identical(names(f(x)), names(x))
 })
+
+test_that("Adjacent integer scatter groups keep their observed order around missing values", {
+  n <- 1200L
+  d <- data.frame(x = seq_len(n), y = seq_len(n) + .25,
+                  g = rep(c(NA_integer_, -6L, -7L), n / 3L))
+  run <- function() suppressWarnings(PlotScatter3(d, "x", "y", "g", test_method = "none",
+                   cor_method = "none"))[[1L]]$data
+  want <- run()
+  original <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && is.integer(x))
+      stop("deduplicated adjacent integer scatter groups")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(levels(want$g), c("-6", "-7"))
+})
