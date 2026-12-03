@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` determines the first observed order of long logical group columns, including missing flags.
+
 * `pr_spark()` counts ordered low-cardinality integer storage without matching each observation.
 
 * `fct_to_combine()` assigns codes directly to consecutive repeats in sorted wide factor tuples.

@@ -2622,3 +2622,19 @@ test_that("Scatter marginal guides share one theme and retain both named legends
   expect_true(all(c("Site", "Batch", "A", "B", "X", "Y") %in% labels))
   expect_identical(calls, 1L)
 })
+
+test_that("Logical scatter group discovery retains the first nonmissing direction", {
+  d <- data.frame(x = seq_len(1440L), y = seq_len(1440L) + 1 / 2,
+                  flag = rep(c(NA, TRUE, FALSE, TRUE), 360L))
+  draw <- function() suppressWarnings(PlotScatter3(d, "x", "y", "flag",
+    test_method = "none", cor_method = "none"))[[1L]]$data
+  want <- draw()
+  orig <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && is.logical(x) && length(x) >= 1024L)
+      stop("deduplicated all observed logical scatter groups")
+    orig(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+  expect_identical(levels(want$flag), c("TRUE", "FALSE"))
+})
