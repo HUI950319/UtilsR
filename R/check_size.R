@@ -209,7 +209,10 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
             call. = FALSE)
   }
   sizes <- object_info$Size
-  if (length(failed) || (length(sizes) > 1L && min(sizes) != max(sizes))) {
+  ordered_sizes <- !length(failed) && (length(sizes) < 2L ||
+    min(sizes) == max(sizes) ||
+    (length(sizes) >= 32L && isFALSE(is.unsorted(-sizes))))
+  if (!ordered_sizes) {
     rows <- order(sizes, decreasing = TRUE, na.last = NA, method = "radix")
     if (length(rows) != nrow(object_info) || is.unsorted(rows)) {
       object_info <- object_info[rows, , drop = FALSE]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `check_size()` keeps the original row order when byte sizes already descend and ties are adjacent.
+
 * Console messages check for missing labels before replacing them.
 
 * Continuous bar range calculations use plain numeric positions from a trained discrete ggplot2 axis.

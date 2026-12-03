@@ -743,3 +743,16 @@ test_that("Equal object sizes get the same color without remapping every row", {
   }, .package = "scales")
   expect_identical(check_size(envir = e)[["_styles"]], expected)
 })
+
+test_that("Descending object sizes keep alphabetical ties without sorting twice", {
+  values <- lapply(rep(seq.int(16L, 1L), each = 2L), function(size) raw(512L * size))
+  target <- list2env(stats::setNames(values, sprintf("value%03d", seq_along(values))))
+  f <- check_size
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(sizes)))
+      stop("sorted a descending size inventory")
+    base::order(...)
+  }), parent = environment(f))
+  expect_identical(f(envir = target)[["_data"]], check_size(envir = target)[["_data"]])
+  expect_identical(f(envir = target)[["_data"]]$Object[-1L], sort(ls(target)))
+})
