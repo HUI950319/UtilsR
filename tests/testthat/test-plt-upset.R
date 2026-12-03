@@ -1688,3 +1688,14 @@ test_that("Full and empty UpSet set lists reuse the same membership vectors", {
   expect_identical(f(sets, output = "data"), plt_upset(sets, output = "data"))
   expect_identical(seen, c(1L, 1L))
 })
+
+test_that("Three identical partial memberships require only a single row assignment", {
+  a <- seq.int(1L, 1200L, by = 2L)
+  sets <- list(a, 1:1200, a, integer(), a)
+  f <- .upset_row_codes
+  environment(f) <- list2env(list(bitwOr = function(...) stop("updated identical partial sets twice")),
+                             parent = environment(f))
+  want <- rep.int(2L, 1200L)
+  want[a] <- 23L
+  expect_identical(f(sets), want)
+})
