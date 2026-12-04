@@ -50,7 +50,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.23" id="utilsr-0623">UtilsR 0.6.23<a class="anchor" aria-label="anchor" href="#utilsr-0623"></a></h2>
-<ul><li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> reuses the same row mask for fully missing factor, numeric and logical columns.</p></li>
+<ul><li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> prints P-values below the smallest displayed step as a bound (<code>&lt;0.001</code> with three digits, followed by <code>***</code> in stars mode) instead of rounding them up to <code>0.001</code>, so P-values just under 0.001 no longer show as <code>0.001***</code> beside <code>0.001**</code> for P-values just above it.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> reuses the same row mask for fully missing factor, numeric and logical columns.</p></li>
 <li><p>Categorical UpSet plots construct the empty-result schema directly when no observations match any requested set.</p></li>
 <li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> avoids hashing complete, increasing factor group codes when each group has one row.</p></li>
 <li><p>Continuous comparison preparation reuses the original pairs when all requested comparisons are valid.</p></li>

@@ -2,6 +2,12 @@
 
 ## UtilsR 0.6.23
 
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  prints P-values below the smallest displayed step as a bound (`<0.001`
+  with three digits, followed by `***` in stars mode) instead of
+  rounding them up to `0.001`, so P-values just under 0.001 no longer
+  show as `0.001***` beside `0.001**` for P-values just above it.
+
 - [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
   reuses the same row mask for fully missing factor, numeric and logical
   columns.

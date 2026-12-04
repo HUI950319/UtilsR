@@ -55,7 +55,7 @@ Other console display:
 path <- tempfile(fileext = ".pdf")
 .cat_saved("the plot has been saved to", path, "7x5 in",
            file.exists(path), "PDF")
-#> [2026-12-03 22:35:42]  ℹ the plot has been saved to: 
-#>                          /tmp/RtmpB2b1qq/file1d883cee00b2.pdf [7x5 in, new 
+#> [2026-12-04 12:55:11]  ℹ the plot has been saved to: 
+#>                          /tmp/Rtmp6vIc6S/file1e361304031c.pdf [7x5 in, new 
 #>                          PDF] 
 ```

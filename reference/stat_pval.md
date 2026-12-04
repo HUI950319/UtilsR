@@ -78,6 +78,10 @@ stat_pval(
 
   :   Plain number formatting.
 
+  In both P-value modes, values below the smallest step shown by
+  `digits` (0.001 for three digits) print as `"<0.001"`, with stars in
+  `"stars"` mode, rather than rounding up to `"0.001"`.
+
 - map_signif:
 
   Named numeric vector of significance thresholds. Default:
