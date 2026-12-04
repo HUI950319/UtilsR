@@ -395,14 +395,18 @@ stat_pval <- function(x,
     }
   }
   fmt <- sprintf("%%.%df", d)
-  out <- sprintf(fmt, format_x)
-  if (mode != "plain" && length(out)) {
+  step <- if (mode != "plain") 10^-d
+  below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
+    isTRUE(max(format_x) < step)
+  out <- if (below_step) {
+    rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
+  } else sprintf(fmt, format_x)
+  if (mode != "plain" && !below_step && length(out)) {
     # Include a small margin for the binary approximation to the decimal boundary.
     magnitude <- if (is.object(format_x)) abs(format_x) else format_x
     cutoff <- 0.5 * 10^-d * (1 + 4 * .Machine$double.eps)
     # P-values below the smallest step (0.001 for three digits) print as that
     # bound rather than rounding up to it, so a shown step never hides P < step.
-    step <- 10^-d
     if (is.object(magnitude) || !isTRUE(min(magnitude) > max(cutoff, step))) {
       below <- if (!is.object(format_x)) {
         if (step == 0) which(magnitude == 0) else which(magnitude < step)

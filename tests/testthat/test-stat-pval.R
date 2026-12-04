@@ -1521,3 +1521,17 @@ test_that("Ordinary probabilities below the display step need no printed zero sc
   expect_identical(f(c("0.00099999999999999999", "0.001"), mode = "pvalue"),
                    c("<0.001", "0.001"))
 })
+
+test_that("Sub-step probability vectors share one bound and retain their significance bands", {
+  p <- seq(0.00001, 0.00099, length.out = 1400L)
+  f <- stat_pval
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (identical(args, list(quote(format_x))) && length(list(...)[[1L]]) >= 1024L)
+      stop("formatted a vector entirely below the smallest step")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  expect_identical(f(p, mode = "pvalue"), rep.int("<0.001", length(p)))
+  map <- c("!" = 0.0005, "*" = 0.05)
+  expect_identical(f(p, map_signif = map), stat_pval(p, map_signif = map))
+})

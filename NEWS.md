@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` repeats the displayed bound directly for large native vectors entirely below their smallest display step.
+
 * `pr_table()` reuses the bound text supplied by `stat_pval()` for ordinary numeric P-value cells.
 
 * `stat_pval()` classifies native probabilities below their display step directly from the numeric values.
