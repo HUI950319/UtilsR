@@ -1507,3 +1507,17 @@ test_that("Uniform Unicode P value whitespace is trimmed only once without a ful
   }), parent = environment(f))
   expect_identical(f(d), rep.int("0.0125", length(d)))
 })
+
+test_that("Ordinary probabilities below the display step need no printed zero scan", {
+  f <- stat_pval
+  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(substitute(x), quote(out[maybe_zero]))) stop("scanned formatted probability zeroes")
+    base::grepl(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(-0, 0.0002, 0.00091, 0.001, NA), mode = "pvalue"),
+                   c("<0.001", "<0.001", "<0.001", "0.001", NA_character_))
+  expect_identical(f(c(0, 1e-320), digits = 325L, mode = "pvalue"),
+                   stat_pval(c(0, 1e-320), digits = 325L, mode = "pvalue"))
+  expect_identical(f(c("0.00099999999999999999", "0.001"), mode = "pvalue"),
+                   c("<0.001", "0.001"))
+})

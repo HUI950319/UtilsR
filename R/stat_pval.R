@@ -404,9 +404,13 @@ stat_pval <- function(x,
     # bound rather than rounding up to it, so a shown step never hides P < step.
     step <- 10^-d
     if (is.object(magnitude) || !isTRUE(min(magnitude) > max(cutoff, step))) {
-      maybe_zero <- which(magnitude <= cutoff)
-      zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
-      below <- c(zero, which(magnitude < step))
+      below <- if (!is.object(format_x)) {
+        if (step == 0) which(magnitude == 0) else which(magnitude < step)
+      } else {
+        maybe_zero <- which(magnitude <= cutoff)
+        zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
+        c(zero, which(magnitude < step))
+      }
       tied <- if (is.character(x)) which(magnitude == step)
       if (length(tied)) {
         # Decimal text can lie below the step yet parse to the step's double.
