@@ -3068,3 +3068,15 @@ test_that("Standard tree attributes need no separate attribute dictionary", {
   }), parent = environment(f))
   expect_identical(capture.output(f(d, attrs = TRUE)), capture.output(pr_tree(d, attrs = TRUE)))
 })
+
+test_that("Console cells reuse the numeric probability formatter below its smallest step", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c(0, 0.00099, 0.001, 0.0499, 0.05, NA_real_)
+  f <- ._p_cells
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(v < 0.001))) stop("indexed sub-step P-value cells again")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ._p_cells(x))
+  expect_identical(f(x)[1:3], c("<0.001***", "<0.001***", "0.001**"))
+})
