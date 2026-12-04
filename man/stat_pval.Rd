@@ -60,7 +60,10 @@ Ignored when \code{add_star_p} is provided.}
   \item{\code{"stars"}}{(default) P-value with significance stars.}
   \item{\code{"pvalue"}}{P-value with \code{"<0.001"} for small values.}
   \item{\code{"plain"}}{Plain number formatting.}
-}}
+}
+In both P-value modes, values below the smallest step shown by
+\code{digits} (0.001 for three digits) print as \code{"<0.001"}, with
+stars in \code{"stars"} mode, rather than rounding up to \code{"0.001"}.}
 
 \item{map_signif}{Named numeric vector of significance thresholds.
 Default: \code{c("***" = 0.001, "**" = 0.01, "*" = 0.05, "." = 0.1)}.

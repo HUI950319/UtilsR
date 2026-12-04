@@ -5,11 +5,27 @@ test_that("default formatting and significance boundaries stay unchanged", {
                    c("***" = 0.001, "**" = 0.01, "*" = 0.05, "." = 0.1))
   expect_identical(stat_pval(c(0.00049, 0.00099, 0.001, 0.001001,
                              0.01, 0.05, 0.050001, 0.1, 0.100001)),
-                   c("<0.001***", "0.001***", "0.001***", "0.001**",
+                   c("<0.001***", "<0.001***", "0.001***", "0.001**",
                      "0.010**", "0.050*", "0.050.", "0.100.", "0.100"))
   expect_identical(stat_pval(1.2345, mode = "plain"), "1.23")
   expect_identical(stat_pval("HR", add_star_p = 0.01, mode = "ignored",
                             digits = "ignored"), "HR**")
+})
+
+test_that("P-values below the smallest displayed step print as that bound", {
+  p <- c(0.00095, 0.000999, 0.001, 0.0012, 0.00149, 0.0015, 0.0003)
+  stars <- c("<0.001***", "<0.001***", "0.001***", "0.001**", "0.001**",
+             "0.002**", "<0.001***")
+  expect_identical(stat_pval(p), stars)
+  expect_identical(stat_pval(p, mode = "pvalue"), sub("[*]+$", "", stars))
+  expect_identical(stat_pval(as.character(p)), stars)
+  expect_identical(stat_pval(rep(p, 200L)), rep(stars, 200L))
+  expect_identical(stat_pval(0.00095, digits = 3, mode = "plain"), "0.001")
+  expect_identical(stat_pval(c(0.0095, 0.01, 0.0001), digits = 2),
+                   c("<0.01**", "0.01**", "<0.01***"))
+  expect_identical(stat_pval(c("0.000999999999999999999", "0.001000000000000000001",
+                               "1e-3", "9.5e-4", "0.1e-2")),
+                   c("<0.001***", "0.001**", "0.001***", "<0.001***", "0.001***"))
 })
 
 test_that("missing values stay missing when stars are appended", {

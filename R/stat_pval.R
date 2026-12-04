@@ -53,6 +53,9 @@
 #'     \item{\code{"pvalue"}}{P-value with \code{"<0.001"} for small values.}
 #'     \item{\code{"plain"}}{Plain number formatting.}
 #'   }
+#'   In both P-value modes, values below the smallest step shown by
+#'   \code{digits} (0.001 for three digits) print as \code{"<0.001"}, with
+#'   stars in \code{"stars"} mode, rather than rounding up to \code{"0.001"}.
 #' @param map_signif Named numeric vector of significance thresholds.
 #'   Default: \code{c("***" = 0.001, "**" = 0.01, "*" = 0.05, "." = 0.1)}.
 #'   Thresholds must be finite, non-missing values between 0 and 1, with
@@ -397,10 +400,24 @@ stat_pval <- function(x,
     # Include a small margin for the binary approximation to the decimal boundary.
     magnitude <- if (is.object(format_x)) abs(format_x) else format_x
     cutoff <- 0.5 * 10^-d * (1 + 4 * .Machine$double.eps)
-    if (is.object(magnitude) || !isTRUE(min(magnitude) > cutoff)) {
+    # P-values below the smallest step (0.001 for three digits) print as that
+    # bound rather than rounding up to it, so a shown step never hides P < step.
+    step <- 10^-d
+    if (is.object(magnitude) || !isTRUE(min(magnitude) > max(cutoff, step))) {
       maybe_zero <- which(magnitude <= cutoff)
       zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
-      if (length(zero)) out[zero] <- paste0("<0.", strrep("0", d - 1L), "1")
+      below <- c(zero, which(magnitude < step))
+      tied <- if (is.character(x)) which(magnitude == step)
+      if (length(tied)) {
+        # Decimal text can lie below the step yet parse to the step's double.
+        parts <- .pvalue_decimal_parts((if (selective) values[format_at] else values)[tied])
+        mantissa <- parts$mantissa
+        decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
+        coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
+        power <- parts$exponent - decimals + nchar(coefficient) - 1L
+        below <- c(below, tied[power < -d])
+      }
+      if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
     }
   }
   if (mode == "stars") {
