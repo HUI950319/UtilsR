@@ -1535,3 +1535,18 @@ test_that("Sub-step probability vectors share one bound and retain their signifi
   map <- c("!" = 0.0005, "*" = 0.05)
   expect_identical(f(p, map_signif = map), stat_pval(p, map_signif = map))
 })
+
+test_that("Scientific-only decimal rows reuse their token and exponent positions", {
+  x <- stats::setNames(sprintf("%de-%d", seq_len(1400L), rep(3:10, length.out = 1400L)),
+                      paste0("r", seq_len(1400L)))
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    expr <- as.list(substitute(list(...)))[-1L]
+    if (identical(substitute(x), quote(text)) && identical(expr, list(quote(scientific))) &&
+        length(list(...)[[1L]]) == length(x)) stop("gathered every scientific token")
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  expect_identical(f(x), .pvalue_decimal_parts(x))
+  x[5:6] <- c(NA, "0.25")
+  expect_identical(f(x), .pvalue_decimal_parts(x))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Probability and interval parsing reuse complete scientific token vectors without extracting every row.
+
 * `stat_pval()` repeats the displayed bound directly for large native vectors entirely below their smallest display step.
 
 * `pr_table()` reuses the bound text supplied by `stat_pval()` for ordinary numeric P-value cells.
