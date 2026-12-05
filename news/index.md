@@ -2,6 +2,49 @@
 
 ## UtilsR 0.6.23
 
+- Compute precision and rounding units without collecting dotted row
+  indices for complete decimal columns.
+
+- Skip string conversion when preparing native integer identifiers for
+  count tables.
+
+- Reuse one rounded confidence value for each displayed precision
+  without grouping duplicate value columns.
+
+- Reuse constant captions across the strata of a single alluvial group.
+
+- Avoid rematching decreasing sparse stage levels while preserving both
+  requested axis directions.
+
+- Reuse a single overlap count for large groups of sets linked by only
+  one shared feature.
+
+- Calculate tied average ranks directly for long ordered score groups.
+
+- Use exact order-statistic positions for large decreasing numeric
+  samples while retaining base quantile behavior for signed zeros.
+
+- Return level-ordered counts for large decreasing factor runs without
+  hashing each row.
+
+- Count runs directly when a sorted sparkline uses a few integer values
+  across a wide range.
+
+- Allow ggplot2 to choose the scale from mapped position aliases even
+  when the primary position is fixed in the same layer.
+
+- Reuse a single label and code for a long complete constant text field
+  in a combined factor.
+
+- Skip row-index allocation when every unlabelled decimal token already
+  has an exponent.
+
+- Keep long decreasing factor axes in row order without building a
+  category lookup.
+
+- Format compound time keys directly when a component is already
+  strictly increasing.
+
 - Skip negative-zero regex processing when no numeric interval component
   can round to a signed zero.
 
