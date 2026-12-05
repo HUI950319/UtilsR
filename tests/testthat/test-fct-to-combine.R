@@ -1122,3 +1122,17 @@ test_that("Descending wide combination tuples preserve their canonical factor le
   expect_identical(fct_to_combine(x, y), expected)
   expect_identical(as.integer(expected), seq.int(n, 1L))
 })
+
+test_that("Constant ASCII combination fields reuse their one label", {
+  n <- 1800L
+  x <- rep.int("Control group", n)
+  y <- factor(rep(c("b", "a", NA_character_), length.out = n))
+  expected <- factor(ifelse(is.na(y), NA_character_, paste(x, y, sep = " & ")))
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) >= 1024L && identical(x[[1L]], "Control group"))
+      stop("grouped every row of a constant combination field")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, y), expected)
+})

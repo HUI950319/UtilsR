@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a single label and code for a long complete constant text field in a combined factor.
+
 * Skip row-index allocation when every unlabelled decimal token already has an exponent.
 
 * Keep long decreasing factor axes in row order without building a category lookup.

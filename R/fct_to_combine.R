@@ -346,6 +346,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
     }
     if (is.character(v) && !is.object(v) && !anyNA(v)) {
+      if (length(v) >= 1024L) {
+        label <- v[[1L]]
+        if (identical(label, v[[length(v)]]) && grepl("^[ -~]*$", label, useBytes = TRUE) &&
+            all(v == label)) {
+          return(list(codes = rep.int(1L, length(v)), labels = label))
+        }
+      }
       if (isFALSE(is.unsorted(v, strictly = TRUE)))
         return(list(codes = seq_along(v), labels = as.character(v)))
       ids <- vctrs::vec_group_id(v)
