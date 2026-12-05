@@ -1879,3 +1879,22 @@ test_that("Logical rank method codes follow the first observed method", {
   expect_identical(quiet_rank_cor(d, use_rank = FALSE)$data, expected)
   expect_true(all(c("TRUE", "FALSE") %in% names(expected)))
 })
+
+test_that("Uniform rank aesthetics share a mean across pooled point groups", {
+  d <- data.frame(item = rep(paste0("point", 1:600L), 2L),
+                  method = rep(c("A", "B"), each = 600L),
+                  score = c(1:600L, (1:600L)^1.1), size = .75)
+  f <- PlotRankCor
+  environment(f) <- list2env(list(as.double = function(x, ...) {
+    if (identical(substitute(x), quote(values[first])) && length(x) == 600L)
+      stop("pooled every copy of one rank aesthetic")
+    base::as.double(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    capture.output(p <- suppressMessages(fn(d, "item", "score", method.by = "method",
+                         use_rank = FALSE, size_by = "size", show.label = FALSE)))
+    p$data
+  }
+  expect_identical(draw(f), draw(PlotRankCor))
+  expect_true(all(draw(f)$size == .75))
+})

@@ -413,6 +413,12 @@ PlotRankCor <- function(
     agg_values <- list()
     for (ec in extra_cols) {
       values <- rank_long[[ec]]
+      if (is.numeric(values) && !is.object(values) && length(values) >= 1024L &&
+          isTRUE(is.finite(values[[1L]]) && values[[1L]] == values[[length(values)]] &&
+                 min(values) == max(values))) {
+        agg_values[[ec]] <- rep.int(as.double(values[[1L]]) + 0, length(group_sizes))
+        next
+      }
       if (!is.numeric(values) || is.object(values) || !any(small)) {
         agg_values[[ec]] <- vapply(agg_groups$loc, function(idx) mean(values[idx], na.rm = TRUE), numeric(1))
         next
