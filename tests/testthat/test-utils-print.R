@@ -3251,3 +3251,16 @@ test_that("Distinct ascending console table values need no duplicate probe", {
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 25L))
   expect_identical(draw(f), draw(pr_table))
 })
+
+test_that("Repeated textual probability cells retain their bound spelling", {
+  n <- 1600L
+  f <- ._p_cells
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(txt)) && length(x) == n)
+      stop("hashed one repeated probability text cell")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (text in c("  <0.001", "0.0499999", "")) {
+    expect_identical(f(rep.int(text, n)), rep.int(._p_cells(text), n))
+  }
+})

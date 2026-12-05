@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Render a long column of identical probability text from one representative while preserving its printed form.
+
 * Use the known uniqueness of ordered feature names when assigning circular colors across sectors.
 
 * Skip the duplicate probe for long strictly increasing numeric console table columns.
