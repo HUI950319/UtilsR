@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use native run sizes for sparse sorted integer codes while preserving names and level order.
+
 * Format each repeated Sankey node share once using the requested accuracy.
 
 * Reuse intact counts, percentages and group columns when all alluvial strata receive a label.

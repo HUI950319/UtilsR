@@ -515,9 +515,11 @@ fct_cat <- function(x, ...,
       codes <- seq.int(n, 1L)
     } else if (is.integer(x) && n >= 1024L && isTRUE(as.double(x[[n]]) - x[[1L]] >= 2048) &&
                isFALSE(is.unsorted(x))) {
-      ends <- c(which(x[-1L] != x[-n]), n)
-      distinct <- x[ends]
-      codes <- rep.int(seq_along(ends), diff(c(0L, ends)))
+      sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        getExportedValue("vctrs", "vec_run_sizes")(x)
+      } else diff(c(0L, which(x[-1L] != x[-n]), n))
+      distinct <- x[cumsum(sizes)]
+      codes <- rep.int(seq_along(sizes), sizes)
     } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&

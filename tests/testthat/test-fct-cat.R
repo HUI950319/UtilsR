@@ -1543,3 +1543,17 @@ test_that("Ordered sparse recodes preserve names and mapped values directly", {
   expect_identical(names(actual), names(x))
   expect_identical(as.character(actual[1:2]), c("A", "A"))
 })
+
+test_that("Sparse integer category runs retain named codes without adjacent slices", {
+  sizes <- c(605L, 520L, 420L)
+  values <- c(-9000L, 44L, 3000L)
+  x <- stats::setNames(rep(values, sizes), paste0("r", seq_len(sum(sizes))))
+  f <- .as_factor
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(x[-1L] != x[-n])))
+      stop("sliced each adjacent integer category row")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+})
