@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Construct ordered numeric sampling groups directly and preserve seeded row choices.
+
 * Avoid rebuilding a panel tree when its ordered visible children already draw as vectors.
 
 * Reuse reference layer data when horizontal and vertical coordinates and recycled styles agree.

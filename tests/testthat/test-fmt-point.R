@@ -1777,3 +1777,17 @@ test_that("Complete mixed point shape names need no missing row mask", {
   expect_identical(f(x), .shape_convert(x))
   expect_identical(f(replace(x, 1L, NA_character_)), .shape_convert(replace(x, 1L, NA_character_)))
 })
+
+test_that("Repeated ordered point samples keep their seeded strata rows", {
+  d <- data.frame(x = seq_len(1800L), y = 3, g = rep(seq(.125, by = .25, length.out = 90L), each = 20L))
+  mapping <- ggplot2::aes(x, y, group = g)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if ("vec_identify_runs" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(x)) && identical(substitute(table), quote(values)))
+      stop("rematched sorted repeated point groups")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  want <- .fmt_point_sample(d, mapping, sample_n = 4, seed = 22)
+  expect_identical(f(d, mapping, sample_n = 4, seed = 22), want)
+})
