@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse average ranks for consecutive equal scores when rank scaling is applied to a correlation axis.
+
 * Reuse formatted labels across repeated counts and percentages in large stacked distributions.
 
 * Construct first-observed scatter factor levels without deduplicating distinct decreasing codes.

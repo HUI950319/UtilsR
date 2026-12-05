@@ -333,6 +333,13 @@ PlotRankCor <- function(
 
   # Compute plot values: rank or raw value
   rank_long <- data
+  # Average one-based positions of tied values in an already ordered vector.
+  rank_runs <- function(values, decreasing) {
+    sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
+    midpoints <- cumsum(sizes) - (sizes - 1) / 2
+    rep(if (decreasing) midpoints else length(values) + 1 - midpoints, times = sizes)
+  }
+
   if (use_rank) {
     rank_keys <- unique(c(group.by_internal, method.by_internal))
     rank_groups <- if (length(rank_keys) == 1L) data[[rank_keys]] else data[rank_keys]
@@ -384,9 +391,7 @@ PlotRankCor <- function(
         if (decreasing) seq_len(n) else seq.int(n, 1L)
       } else if (ordinary && n >= 1024L && isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-        sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
-        midpoints <- cumsum(sizes) - (sizes - 1) / 2
-        rep(if (decreasing) midpoints else n + 1 - midpoints, times = sizes)
+        rank_runs(values, decreasing)
       } else rank(-values, ties.method = "average", na.last = "keep")
     }
     rank_long[[plot_value]] <- ranks
@@ -600,12 +605,16 @@ PlotRankCor <- function(
                      (!complete && !is.object(x) && length(x) >= 1024L &&
                       min(Inf, x, na.rm = TRUE) > 0)) log1p(x) else
         log1p(abs(x)) * sign(x),
-      "rank"   = if (complete && isFALSE(is.unsorted(x, strictly = TRUE))) {
-        as.double(rev(seq_along(x)))
-      } else if (complete && length(x) > 1L && x[[1L]] > x[[length(x)]] &&
-                 isFALSE(is.unsorted(-x, strictly = TRUE))) {
-        as.double(seq_along(x))
-      } else rank(-x, ties.method = "average", na.last = "keep"),
+      "rank"   = {
+        decreasing <- complete && length(x) > 1L && x[[1L]] > x[[length(x)]]
+        ordered <- if (decreasing) -x else x
+        if (complete && isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+          as.double(if (decreasing) seq_along(x) else rev(seq_along(x)))
+        } else if (complete && !is.object(x) && length(x) >= 1024L &&
+                   isFALSE(is.unsorted(ordered)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          rank_runs(x, decreasing)
+        } else rank(-x, ties.method = "average", na.last = "keep")
+      },
       x  # fallback
     )
   }

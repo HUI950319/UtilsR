@@ -1921,3 +1921,22 @@ test_that("Long ordered score ties use consecutive average ranks", {
   expect_identical(actual$A[rows], expected$A)
   expect_identical(actual$B[rows], expected$B)
 })
+
+test_that("Rank-scaled correlation axes preserve tied average positions", {
+  a <- rep(c(-8, -1, 0, 2.5, 10), c(245L, 150L, 290L, 350L, 200L))
+  n <- length(a)
+  d <- data.frame(id = rep(sprintf("g%04d", seq_len(n)), 2L),
+                  score = c(a, rev(a)), method = rep(c("A", "B"), each = n))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(rank = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && length(x) == n)
+      stop("ranked each observation despite consecutive tied scores")
+    base::rank(x, ...)
+  }), parent = environment(f))
+  draw <- function(fun) {
+    invisible(capture.output(p <- fun(d, "id", "score", method.by = "method",
+      use_rank = FALSE, scale_x = "rank", scale_y = "rank", show.label = FALSE)))
+    p$data
+  }
+  expect_identical(draw(f), draw(PlotRankCor))
+})
