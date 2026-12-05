@@ -3496,11 +3496,17 @@ fmt_text <- function(plot,
     if (length(labs_i) > 0L) {
       # ggplot2 leaves no space only for NULL labels; "" keeps an empty row.
       labs_i[vapply(labs_i, identical, logical(1), "")] <- list(NULL)
-      if (!identical(labs_i, last_labels)) {
-        last_labels <- labs_i
-        last_label_layer <- do.call(ggplot2::labs, labs_i, quote = TRUE)
+      current <- p$labels
+      matching <- all(names(labs_i) %in% names(current)) &&
+        all(vapply(names(labs_i), function(key) identical(labs_i[[key]], current[[key]]), logical(1L)))
+      ordinary <- all(class(p) %in% c("gg", "ggplot", "ggplot2::gg", "ggplot2::ggplot", "S7_object"))
+      if (!matching || !ordinary) {
+        if (!identical(labs_i, last_labels)) {
+          last_labels <- labs_i
+          last_label_layer <- do.call(ggplot2::labs, labs_i, quote = TRUE)
+        }
+        p <- p + last_label_layer
       }
-      p <- p + last_label_layer
     }
     if (!is.null(extra_layer))  p <- p + extra_layer
     if (length(styles))         p <- p + style_theme_for(p)

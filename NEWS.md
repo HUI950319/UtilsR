@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse existing explicit labels when text formatting requests the same values.
+
 * Construct descending distinct factor axes directly in existing level order.
 
 * Compute a palette position once per repeated ordered run without hashing every observation.

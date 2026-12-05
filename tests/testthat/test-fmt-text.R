@@ -358,3 +358,16 @@ test_that("text formatting reuses matching label layers across successive plots"
                    c(as.list(titles[1:20]), rep(list(NULL),10L)))
   expect_true(all(vapply(out, function(plot) identical(plot$labels$y, quote(log(beta))), logical(1L))))
 })
+
+test_that("Matching explicit text labels need no new label layer", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) +
+    ggplot2::geom_point() + ggplot2::labs(title = "Current", x = NULL)
+  f <- fmt_text
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, ggplot2::labs)) stop("rebuilt matching explicit label layer")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  actual <- f(list(p, p), title = "Current", xlab = "", axis_titles = NULL)
+  expect_identical(lapply(actual, function(plot) plot$labels), list(p$labels, p$labels))
+  expect_identical(fmt_text(p, title = "New")$labels$title, "New")
+})
