@@ -4049,3 +4049,20 @@ test_that("Palette grid positions reuse a single sequence", {
   shown <- function(fn) fn(shades, output = "gg", ncol = 15, max_colors = n)$data
   expect_identical(shown(f), shown(.pal_show_colors))
 })
+
+test_that("Identical neighboring palettes validate their colours once", {
+  colours <- sprintf("#%06X", seq_len(1250L))
+  f <- .pal_validate_palette
+  calls <- 0L
+  environment(f) <- list2env(list(.pal_are_colors = function(x) {
+    if (identical(x, colours)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("decoded identical adjacent palettes twice")
+    }
+    .pal_are_colors(x)
+  }), parent = environment(f))
+  expect_invisible(f(list(a = colours, b = colours, c = c("black", "white")), allow_list = TRUE))
+  expect_identical(calls, 1L)
+  expect_error(f(list(good = "black", bad = "unknown colour", repeated = "unknown colour"),
+    allow_list = TRUE), "bad")
+})

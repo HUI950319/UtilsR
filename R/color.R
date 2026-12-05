@@ -1144,10 +1144,14 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         !all(vapply(palette, plain_vector, logical(1)))) {
       cli::cli_abort("{.arg palette} lists must be non-empty, uniquely named lists of non-missing character vectors.")
     }
+    previous <- NULL
     for (i in seq_along(palette)) {
-      if (!.pal_are_colors(palette[[i]])) {
+      entries <- palette[[i]]
+      if (identical(entries, previous)) next
+      if (!.pal_are_colors(entries)) {
         cli::cli_abort("Palette {.val {nms[[i]]}} in {.arg palette} contains invalid colours.")
       }
+      previous <- entries
     }
   } else if (!plain_vector(palette)) {
     cli::cli_abort("{.arg palette} must be a non-empty, non-missing character vector without a class or dimensions.")
