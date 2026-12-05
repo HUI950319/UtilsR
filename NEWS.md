@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Calculate stack totals without differencing every sorted factor code.
+
 * Reuse native children during nested grid strip placement with the existing version fallback.
 
 * Read native nested patchwork children directly when determining which axes are outside.

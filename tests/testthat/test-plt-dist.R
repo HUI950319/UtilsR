@@ -1388,3 +1388,18 @@ test_that("A single factor level does not re-encode every distribution cell", {
     expect_equal(sum(draw(f, d)$n), nrow(d))
   }
 })
+
+test_that("Sorted distribution stacks read consecutive factor counts", {
+  d <- expand.grid(x = factor(seq_len(60L)), fill = factor(seq_len(24L)))
+  d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), , drop = FALSE]
+  f <- plt_dist
+  environment(f) <- list2env(list(diff = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(as.integer(x_group)))) stop("differenced every distribution stack row")
+    base::diff(x, ...)
+  }), parent = environment(f))
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  draw <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar", color = "Paired",
+    label_args = list(style = "none")))$data
+  expect_identical(draw(f), draw(plt_dist))
+})
