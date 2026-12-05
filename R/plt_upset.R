@@ -651,20 +651,21 @@ plt_upset <- function(data,
       diff(findInterval(c(as.double(lo) - 1, hi), sparse))
     } else if (identical(left, right)) {
       length(left)
-    } else if (min(length(left), length(right)) >= 1024L && left[[1L]] == right[[1L]] &&
-               (if (length(left) < length(right)) {
-                 identical(left, right[seq_along(left)])
-               } else identical(right, left[seq_along(right)]))) {
-      min(length(left), length(right))
-    } else if (max(length(left), length(right)) >= 1024L &&
-               min(length(left), length(right)) <= max(length(left), length(right)) / 64) {
+    } else {
       small_first <- length(left) <= length(right)
       small <- if (small_first) left else right
       large <- if (small_first) right else left
-      at <- pmax.int(1L, findInterval(small, large))
-      sum(large[at] == small)
-    } else {
-      sum(left %in% right)
+      offset <- if (small[[1L]] == large[[1L]]) 0L else
+        if (small[[length(small)]] == large[[length(large)]]) length(large) - length(small)
+      if (length(small) >= 1024L && !is.null(offset) &&
+          identical(small, large[seq.int(offset + 1L, length.out = length(small))])) {
+        length(small)
+      } else if (length(large) >= 1024L && length(small) <= length(large) / 64) {
+        at <- pmax.int(1L, findInterval(small, large))
+        sum(large[at] == small)
+      } else {
+        sum(left %in% right)
+      }
     }
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }

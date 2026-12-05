@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Recognize a smaller UpSet set occupying the suffix of a larger set when counting observed intersections.
+
 * Reuse a short tail lookup when selecting one numeric dumbbell at the last occurrence of an extreme.
 
 * Apply partial table highlights directly to long ordered factor rows with larger level dictionaries.

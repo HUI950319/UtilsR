@@ -1727,3 +1727,16 @@ test_that("An aligned sparse subset gives the UpSet overlap without hashing rows
   expect_identical(f(list(a, z)), 2L)
   expect_identical(f(list(z, a)), 2L)
 })
+
+test_that("An UpSet suffix intersection uses its two observed regions", {
+  large <- seq.int(2L, 6400L, by = 2L)
+  small <- utils::tail(large, 1200L)
+  count <- .upset_observed_intersections
+  environment(count) <- list2env(list(`%in%` = function(x, table) {
+    stop("hashed nested suffix membership")
+  }), parent = environment(count))
+  expect_equal(count(list(large, small)), 2L)
+  expect_equal(count(list(small, large, integer())), 2L)
+  altered <- c(small[1L] - 1L, small[-1L])
+  expect_equal(.upset_observed_intersections(list(large, altered)), 3L)
+})
