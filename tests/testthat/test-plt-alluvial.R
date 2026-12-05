@@ -1868,3 +1868,20 @@ test_that("Long constant numeric alluvial strata retain their counts", {
   expect_identical(run(), expected)
   expect_equal(sum(expected$count), 1500L)
 })
+
+test_that("Descending sparse alluvial categories preserve their level order and counts", {
+  skip_if_not_installed("ggalluvial")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  n <- 1040L
+  d <- data.frame(category = factor(seq.int(2L * n, 2L, by = -2L), levels = seq_len(3L * n)),
+                  group = factor(rep("shared", n)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("hashed distinct descending alluvial codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "category", "group", label_args = list(style = "none"))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_equal(sum(draw(f)$count), n)
+})
