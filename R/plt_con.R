@@ -842,15 +842,22 @@ plt_con <- function(data,
       isTRUE(values[[1L]] == values[[length(values)]] && min(values) == max(values))) {
     values <- values[[1L]]
   }
-  if (!remove_missing && is.numeric(values) && !is.complex(values) &&
-      length(values) >= 1024L && isFALSE(is.unsorted(values))) {
-    n <- length(values)
-    # Partial sorting can select a different sign among repeated double zeros.
-    has_signed_zero <- is.double(values) && values[[1L]] <= 0 &&
-      values[[n]] >= 0 && 0 %in% values
-    if (!has_signed_zero) {
-      bounds <- .ordered_type_seven(n, probs, function(i) values[i])
-      return(stats::setNames(bounds, paste0(probs * 100, "%")))
+  n <- length(values)
+  if (!remove_missing && is.numeric(values) && !is.complex(values) && n >= 1024L) {
+    decreasing <- values[[1L]] > values[[n]]
+    ordered <- if (decreasing) {
+      probe <- values[seq.int(1L, n, length.out = 32L)]
+      isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-values))
+    } else isFALSE(is.unsorted(values))
+    if (ordered) {
+      low <- values[[if (decreasing) n else 1L]]
+      high <- values[[if (decreasing) 1L else n]]
+      # Partial sorting can select a different sign among repeated double zeros.
+      has_signed_zero <- is.double(values) && low <= 0 && high >= 0 && 0 %in% values
+      if (!has_signed_zero) {
+        bounds <- .ordered_type_seven(n, probs, function(i) values[if (decreasing) n + 1 - i else i])
+        return(stats::setNames(bounds, paste0(probs * 100, "%")))
+      }
     }
   }
   stats::quantile(values, probs, na.rm = remove_missing)

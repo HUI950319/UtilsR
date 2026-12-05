@@ -2907,3 +2907,19 @@ test_that("Ordered interval starts determine exact compound time keys without sa
   expect_identical(f(x), expected)
   expect_identical(anyDuplicated(expected), 0L)
 })
+
+test_that("Decreasing continuous plot samples preserve type-seven quantiles", {
+  limits <- c("q0", "q13", "q37", "q50", "q80", "q100")
+  p <- c(0, .13, .37, .5, .8, 1)
+  x <- rep(seq(16, -43, length.out = 600L), each = 3L)
+  z <- c(rep(2, 400L), rep(c(0, -0), 700L), rep(-2, 400L))
+  quantile <- stats::quantile
+  expected <- quantile(x, p)
+  expected_zero <- quantile(z, p)
+  testthat::local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) == 1800L) stop("partially sorted decreasing plot quantiles")
+    quantile(x, ...)
+  }, .package = "stats")
+  expect_true(identical(.con_quantile_limits(x, limits), expected, num.eq = FALSE))
+  expect_true(identical(.con_quantile_limits(z, limits), expected_zero, num.eq = FALSE))
+})

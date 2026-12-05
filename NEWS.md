@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use exact order-statistic positions for large decreasing numeric samples while retaining base quantile behavior for signed zeros.
+
 * Return level-ordered counts for large decreasing factor runs without hashing each row.
 
 * Count runs directly when a sorted sparkline uses a few integer values across a wide range.
