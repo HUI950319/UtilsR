@@ -229,16 +229,14 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
         cell <- c(top[i], left[i], bottom[i], right[i])
         p <- children[[i]]
         if (inherits(p, "patchwork")) {
-          collect_positions(lapply(seq_along(p), function(j) p[[j]]),
-                            p$patches$layout, cell)
+          collect_positions(.patchwork_children(p), p$patches$layout, cell)
         } else if (!inherits(p, c("spacer", "guide_area", "wrapped_patch"))) {
           positions[[length(positions) + 1L]] <<- cell
         }
       }
     }
     if (info$is_patchwork) {
-      collect_positions(lapply(seq_along(plot), function(i) plot[[i]]),
-                        plot$patches$layout)
+      collect_positions(.patchwork_children(plot), plot$patches$layout)
       # Nested grids lay out their own leaves, so only a flat grid is compared.
       if (!top_nested && !is.null(top_dims) &&
           any(plot_dims != top_dims[seq_along(plot_dims)])) {

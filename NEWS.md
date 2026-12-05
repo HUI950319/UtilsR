@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read native nested patchwork children directly when determining which axes are outside.
+
 * Reuse frozen physical cell sizes for checking nested raster tables and reporting the complete plot size.
 
 * Avoid an additional scale limit lookup in text-only axis formatting when no names need validation.

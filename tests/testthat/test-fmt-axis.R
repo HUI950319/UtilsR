@@ -540,3 +540,17 @@ test_that("axis layout walks keep lists of occupied children intact", {
   expected <- fmt_axis(plots, plot_dims = c(2L, 2L))
   expect_identical(res[[1L]][[2L]]$theme, expected[[1L]][[2L]]$theme)
 })
+
+test_that("Automatic axes consume nested patchwork children in their original order", {
+  p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  nested <- patchwork::wrap_plots(list(p / p, p / p), nrow = 1)
+  f <- fmt_axis
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    expr <- substitute(X)
+    if (identical(expr, quote(seq_along(p))) || identical(expr, quote(seq_along(plot))))
+      stop("indexed patchwork for the automatic axis layout")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  build <- function(fn) patchwork::patchworkGrob(fn(nested, plot_dims = c(2, 2)))$layout
+  expect_identical(build(f), build(fmt_axis))
+})
