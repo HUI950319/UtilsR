@@ -1769,3 +1769,18 @@ test_that("Mixed native numeric UpSet vectors keep exact membership and missing 
   }), parent = environment(f))
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
+
+test_that("Decreasing sparse UpSet categories keep their row memberships", {
+  n <- 1250L
+  levels <- sprintf("r%04d", seq_len(3L * n))
+  a <- structure(seq.int(2L * n, 2L, by = -2L), levels = levels, class = "factor")
+  d <- data.frame(a = a, b = rep(c("yes", "no"), length.out = n))
+  f <- plt_upset
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("deduplicated decreasing sparse UpSet membership codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, names(d), levels = c(levels[c(2L, 4L, 42L)], "yes"), output = "data")
+  expect_identical(draw(f), draw(plt_upset))
+})

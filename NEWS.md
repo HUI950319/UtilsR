@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid hashing distinct descending sparse factor codes when selecting set membership.
+
 * Detect native continuous legend breaks outside fixed limits before deciding to keep inside guides.
 
 * Avoid grouping patchwork rows by right edge when the layout only requests top labels.
