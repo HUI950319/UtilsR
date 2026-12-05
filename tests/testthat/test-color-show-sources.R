@@ -4007,3 +4007,17 @@ test_that("Uniform long ramps retain literal source alpha and generated opacity"
     expect_identical(observed, .pal_ramp(color, positions, alpha))
   }
 })
+
+test_that("Sorted repeated palette inputs reuse their first normalized positions", {
+  x <- c(rep(c(-0, 0), 700L), rep(.375, 401L), rep(1, 621L))
+  expected <- lapply(c(FALSE, TRUE), function(reverse) .pal_numeric_positions(x, reverse))
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(values)) && length(x) > 1024L)
+      stop("hashed each repeated sorted palette position")
+    group(x, ...)
+  }, .package = "vctrs")
+  actual <- lapply(c(FALSE, TRUE), function(reverse) .pal_numeric_positions(x, reverse))
+  expect_true(identical(actual, expected, num.eq = FALSE))
+})

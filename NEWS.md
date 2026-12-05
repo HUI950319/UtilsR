@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compute a palette position once per repeated ordered run without hashing every observation.
+
 * Reuse already-distinct decreasing group values when checking the inspection group limit.
 
 * Reuse one right-closed bin code for a long constant input, including constants outside the break range.

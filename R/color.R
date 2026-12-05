@@ -746,11 +746,22 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   ordered <- is.numeric(values) && length(values) >= 1024L &&
     isFALSE(is.unsorted(values, strictly = TRUE))
   if (!ordered && .pal_use_unique(values)) {
-    ids <- vctrs::vec_group_id(values)
-    n_keys <- attr(ids, "n")
-    if (n_keys < length(values) / 2) {
-      values <- values[!duplicated(ids, nmax = n_keys)]
-      lookup <- as.integer(ids)
+    runs <- if (length(values) >= 1024L && isFALSE(is.unsorted(values)) &&
+                "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      getExportedValue("vctrs", "vec_run_sizes")(values)
+    }
+    if (length(runs)) {
+      if (length(runs) < length(values) / 2) {
+        values <- values[c(1L, cumsum(runs)[-length(runs)] + 1L)]
+        lookup <- rep.int(seq_along(runs), runs)
+      }
+    } else {
+      ids <- vctrs::vec_group_id(values)
+      n_keys <- attr(ids, "n")
+      if (n_keys < length(values) / 2) {
+        values <- values[!duplicated(ids, nmax = n_keys)]
+        lookup <- as.integer(ids)
+      }
     }
   }
   span <- ends[[2L]] - ends[[1L]]
