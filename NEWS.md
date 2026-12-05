@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse one star label for a complete numeric column in one significance band, including exact cutoffs.
+
 * Skip restoration work for matched interval strings with no finite estimate and bounds.
 
 * Use the existing row sequence when every interval matches the parser before validating bracket pairs.

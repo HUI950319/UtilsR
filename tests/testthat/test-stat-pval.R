@@ -1550,3 +1550,15 @@ test_that("Scientific-only decimal rows reuse their token and exponent positions
   x[5:6] <- c(NA, "0.25")
   expect_identical(f(x), .pvalue_decimal_parts(x))
 })
+
+test_that("Inclusive numeric significance cutoffs use a common star label", {
+  p <- seq(.02, .05, length.out = 1500L)
+  format <- stat_pval
+  environment(format) <- list2env(list(findInterval = function(x, ...) {
+    if (length(x) > 1024L) stop("classified every value in one inclusive band")
+    base::findInterval(x, ...)
+  }), parent = environment(format))
+  expect_identical(format(p, mode = "stars"), stat_pval(p, mode = "stars"))
+  expect_true(all(endsWith(format(p, mode = "stars"), "*")))
+  expect_false(endsWith(format("0.050000000000000001", mode = "stars"), "*"))
+})

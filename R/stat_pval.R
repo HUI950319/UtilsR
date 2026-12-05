@@ -141,7 +141,8 @@ stat_pval <- function(x,
         upper <- max(pvals)
         if (!is.na(upper)) {
           band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
-          if (band[[1L]] == band[[2L]] && upper < map[[band[[1L]]]])
+          if (band[[1L]] == band[[2L]] &&
+              (is.null(endpoints) || upper < map[[band[[1L]]]]))
             return(rep.int(names(map)[[band[[1L]]]], length(pvals)))
         }
       }
