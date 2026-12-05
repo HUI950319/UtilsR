@@ -2951,3 +2951,17 @@ test_that("Compact unsorted integer plot limits keep base quantile results", {
   }, .package = "stats")
   expect_identical(.con_quantile_limits(x, paste0("q", prob * 100)), wanted)
 })
+
+test_that("Grouped categorical percentages use consecutive group sizes", {
+  d <- expand.grid(x = factor(seq_len(17L)), g = factor(seq_len(70L)))
+  d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), ]
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(diff = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && identical(substitute(x), quote(j)))
+      stop("differenced every categorical group code")
+    base::diff(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "x", "g", "percent", keep_empty = FALSE)
+  expect_identical(run(f), run(.prepare_cat_data))
+  expect_equal(unname(rowsum(run(f)$value, run(f)$group_var)[, 1]), rep(100, nlevels(d$g)))
+})

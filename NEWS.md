@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Calculate grouped percentages without differencing every sorted categorical group code.
+
 * Construct ordered numeric sampling groups directly and preserve seeded row choices.
 
 * Avoid rebuilding a panel tree when its ordered visible children already draw as vectors.

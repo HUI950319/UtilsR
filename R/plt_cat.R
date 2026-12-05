@@ -1003,9 +1003,11 @@ plt_cat <- function(data,
           df$n / sum(df$n) * 100
         } else {
           total <- if (length(j) >= 1024L) {
-            ends <- c(which(diff(j) != 0L), length(j))
-            sums <- diff(c(0, cumsum(as.double(df$n))[ends]))
-            rep.int(sums, diff(c(0L, ends)))
+            sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+              getExportedValue("vctrs", "vec_run_sizes")(j)
+            } else diff(c(0L, which(diff(j) != 0L), length(j)))
+            sums <- diff(c(0, cumsum(as.double(df$n))[cumsum(sizes)]))
+            rep.int(sums, sizes)
           } else {
             totals <- rowsum(as.double(df$n), j, reorder = FALSE)
             positions <- if (nrow(totals) == j[length(j)]) j else
