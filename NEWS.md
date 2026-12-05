@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Calculate tied average ranks directly for long ordered score groups.
+
 * Use exact order-statistic positions for large decreasing numeric samples while retaining base quantile behavior for signed zeros.
 
 * Return level-ordered counts for large decreasing factor runs without hashing each row.

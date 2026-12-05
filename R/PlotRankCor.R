@@ -376,13 +376,17 @@ PlotRankCor <- function(
       values <- scores[idx]
       n <- length(values)
       ordinary <- !is.object(values) && n >= 128L
+      decreasing <- ordinary && isTRUE(values[[1L]] > values[[n]])
+      ordered <- if (decreasing) -as.double(values) else values
       ranks[idx] <- if (ordinary && isTRUE(min(values) == max(values))) {
         (n + 1) / 2
-      } else if (ordinary && isFALSE(is.unsorted(values, strictly = TRUE))) {
-        seq.int(n, 1L)
-      } else if (ordinary && isTRUE(values[[1L]] > values[[n]]) &&
-                 isFALSE(is.unsorted(-as.double(values), strictly = TRUE))) {
-        seq_len(n)
+      } else if (ordinary && isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+        if (decreasing) seq_len(n) else seq.int(n, 1L)
+      } else if (ordinary && n >= 1024L && isFALSE(is.unsorted(ordered)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
+        midpoints <- cumsum(sizes) - (sizes - 1) / 2
+        rep(if (decreasing) midpoints else n + 1 - midpoints, times = sizes)
       } else rank(-values, ties.method = "average", na.last = "keep")
     }
     rank_long[[plot_value]] <- ranks

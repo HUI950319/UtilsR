@@ -1898,3 +1898,26 @@ test_that("Uniform rank aesthetics share a mean across pooled point groups", {
   expect_identical(draw(f), draw(PlotRankCor))
   expect_true(all(draw(f)$size == .75))
 })
+
+test_that("Long ordered score ties use consecutive average ranks", {
+  n <- 1500L
+  a <- rep(c(-Inf, -2, 0, 7, Inf), times = c(240L, 350L, 290L, 320L, 300L))
+  b <- rev(a)
+  d <- data.frame(item = rep(sprintf("item%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(a, b))
+  draw <- function(f) {
+    invisible(capture.output(p <- f(d, "item", "score", method.by = "method", show.label = FALSE)))
+    p$data
+  }
+  expected <- data.frame(item = d$item[seq_len(n)], A = rank(-a), B = rank(-b))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(rank = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && length(x) == n)
+      stop("sorted tied plot ranks again")
+    base::rank(x, ...)
+  }), parent = environment(f))
+  actual <- draw(f)
+  rows <- match(expected$item, as.character(actual$item))
+  expect_identical(actual$A[rows], expected$A)
+  expect_identical(actual$B[rows], expected$B)
+})
