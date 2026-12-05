@@ -1307,3 +1307,16 @@ test_that("Complete tied rank series keeps its input order without sorting", {
   expect_identical(ranked, PlotRank(x, max_show = count, top_n = 5L, return_type = "data"))
   expect_identical(nrow(ranked), count)
 })
+
+test_that("A repeated descriptive rank label is normalized once and restored in order", {
+  n <- 1500L
+  x <- stats::setNames(seq_len(n), rep.int("HALLMARK_A_pathway (15g)", n))
+  f <- PlotRank
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(labels)) && length(x) == n)
+      stop("hashed a uniform rank label")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(x, max_show = n, return_type = "data")
+  expect_identical(draw(f), draw(PlotRank))
+})

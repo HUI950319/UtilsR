@@ -219,12 +219,15 @@ PlotRank <- function(
     if (all(plain)) return(nm)
     todo <- if (any(plain)) which(!plain)
     labels <- if (is.null(todo)) nm else nm[todo]
-    from <- NULL
+    from <- repeat_n <- NULL
     if (length(labels) >= 1024L &&
         length(unique(labels[seq.int(1L, length(labels), length.out = 128L)])) < 64L) {
-      keys <- unique(labels)
-      if (length(keys) < length(labels) / 2L) {
-        from <- if (length(keys) == 1L) rep.int(1L, length(labels)) else match(labels, keys)
+      first <- labels[[1L]]
+      n <- length(labels)
+      keys <- if (identical(first, labels[[n]]) && Encoding(first) != "bytes" &&
+                   isTRUE(all(labels == first))) first else unique(labels)
+      if (length(keys) < n / 2L) {
+        if (length(keys) == 1L) repeat_n <- n else from <- match(labels, keys)
         labels <- keys
       }
     }
@@ -233,6 +236,7 @@ PlotRank <- function(
     labels <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
                   "", labels, perl = TRUE)
     labels <- gsub("_", " ", labels)
+    if (!is.null(repeat_n)) labels <- rep.int(labels, repeat_n)
     if (!is.null(from)) labels <- labels[from]
     if (is.null(todo)) return(labels)
     nm[todo] <- labels

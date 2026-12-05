@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Normalize one long repeated rank label and repeat the cleaned text directly.
+
 * Use the observed order of sparse stage factors to assign Sankey nodes without matching each row.
 
 * Preserve input order for a long displayed series of tied rank scores without sorting or copying it.
