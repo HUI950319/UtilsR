@@ -617,7 +617,7 @@ plt_alluvial <- function(
       as.character(stat$.group[show_label])
     format_labels <- function(values, formatter, accuracy) {
       if (length(values) > 1024L && isTRUE(min(values) == max(values))) {
-        return(rep.int(formatter(values[[1L]], accuracy = accuracy), length(values)))
+        return(formatter(values[[1L]], accuracy = accuracy))
       }
       if (length(values) > 1024L && .pal_use_unique(values)) {
         distinct <- unique(values)

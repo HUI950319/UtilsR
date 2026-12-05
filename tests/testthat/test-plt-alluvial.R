@@ -1885,3 +1885,19 @@ test_that("Descending sparse alluvial categories preserve their level order and 
   expect_identical(draw(f), draw(plt_alluvial))
   expect_equal(sum(draw(f)$count), n)
 })
+
+test_that("Equal single-group alluvial captions are composed once", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  n <- 1250L
+  d <- data.frame(x = factor(rep(seq_len(n), each = 3L)), g = factor("Cohort"))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "%s (%s, %s)") && any(lengths(list(...)) > 1L))
+      stop("repeated the same complete alluvial caption")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  p <- suppressMessages(f(d, "x", "g", label_args = list(style = "count_percent")))
+  expect_identical(p$data$.label, rep.int("Cohort (3, 100.0%)", n))
+  expect_identical(p$data$count, rep.int(3L, n))
+})

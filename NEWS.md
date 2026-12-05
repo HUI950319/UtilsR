@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse constant captions across the strata of a single alluvial group.
+
 * Avoid rematching decreasing sparse stage levels while preserving both requested axis directions.
 
 * Reuse a single overlap count for large groups of sets linked by only one shared feature.
