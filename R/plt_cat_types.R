@@ -41,6 +41,8 @@
       if (length(observed) == 1L) {
         codes <- rep.int(1L, length(value))
         if (tally$counts[[1L]] < length(value)) codes[is.na(tally$row_codes)] <- NA_integer_
+      } else if (length(value) >= 1024L && identical(tally$row_codes, observed)) {
+        codes <- seq_along(value)
       } else if (length(labels) <= length(value)) {
         positions <- rep.int(NA_integer_, length(labels))
         positions[observed] <- seq_along(observed)

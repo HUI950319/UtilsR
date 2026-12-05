@@ -2838,3 +2838,17 @@ test_that("Empty categorical membership avoids allocating a list for every row",
   expect_identical(run(f), run(.plt_cat_upset))
   expect_equal(nrow(run(f)), 0L)
 })
+
+test_that("Ordered sparse categorical axes reuse ascending row positions", {
+  dictionary <- paste0("item", 1:3600)
+  x <- ordered(dictionary[seq.int(2L, 2700L, by = 2L)], levels = dictionary)
+  names(x) <- paste0("p", seq_along(x))
+  observed <- .cat_axis_factor(x)
+  encode <- .cat_axis_factor
+  environment(encode) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed))) stop("rematched ordered categorical axis levels")
+    base::match(x, table, ...)
+  }), parent = environment(encode))
+  expect_identical(encode(x), observed)
+  expect_identical(as.integer(observed), seq_along(x))
+})

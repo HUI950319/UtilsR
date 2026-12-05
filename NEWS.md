@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compact sparse categorical axes with one ascending occurrence per observed level while retaining named rows.
+
 * Convert long uniform text to a single factor level while preserving observation names.
 
 * Assign rank correlation method codes directly for long complete logical inputs, keeping the original method order.
