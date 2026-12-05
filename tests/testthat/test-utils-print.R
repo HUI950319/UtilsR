@@ -3239,3 +3239,15 @@ test_that("Repeated multiline key-value entries share their wrapped body", {
   expect_identical(f(x, width = 29L), ._kv_lines(x, width = 29L))
   expect_length(f(x, width = 29L), 2L * n)
 })
+
+test_that("Distinct ascending console table values need no duplicate probe", {
+  n <- 1460L
+  d <- data.frame(value = seq(.125, 30, length.out = n))
+  f <- pr_table
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    if (is.numeric(x) && length(x) == n) stop("probed a distinct ordered console table column")
+    .pal_use_unique(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, n = NULL, width = 25L))
+  expect_identical(draw(f), draw(pr_table))
+})

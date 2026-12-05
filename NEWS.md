@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip the duplicate probe for long strictly increasing numeric console table columns.
+
 * Reverse the observed levels of descending sparse alluvial categories and keep their native row counts.
 
 * Use the top-candidate selection for large integer scores as well as double scores while preserving stable order among ties.
