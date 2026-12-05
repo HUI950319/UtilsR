@@ -1153,7 +1153,7 @@ plt_cat <- function(data,
       if (isTRUE(min(value) == max(value))) {
         return(rep.int(sprintf("%.17g", value[[1L]] + 0), length(value)))
       }
-      if (.pal_use_unique(value)) {
+      if (!isFALSE(is.unsorted(value, strictly = TRUE)) && .pal_use_unique(value)) {
         keys <- unique(value)
         if (length(keys) < length(value) / 2) {
           text <- sprintf("%.17g", keys + 0)

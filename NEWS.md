@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep exact keys for long ascending time vectors without sampling for repeated values.
+
 * Count stacked distribution cells from the varying factor when its other axis has one level.
 
 * Convert a complete vector of point shape names without allocating missing flags for every entry.

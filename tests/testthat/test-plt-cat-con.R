@@ -2852,3 +2852,14 @@ test_that("Ordered sparse categorical axes reuse ascending row positions", {
   expect_identical(encode(x), observed)
   expect_identical(as.integer(observed), seq_along(x))
 })
+
+test_that("Exact ascending times need no repeated-key probe", {
+  days <- as.Date("2025-01-01") + seq_len(1500L)
+  elapsed <- as.difftime(seq(1, 10, length.out = 1500L), units = "mins")
+  f <- .cat_time_key
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    stop("sampled unique ordered time values")
+  }), parent = environment(f))
+  expect_identical(f(days), sprintf("%.17g", as.numeric(days)))
+  expect_identical(f(elapsed, "secs"), sprintf("%.17g", as.numeric(elapsed, units = "secs")))
+})
