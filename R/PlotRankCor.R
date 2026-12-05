@@ -267,9 +267,16 @@ PlotRankCor <- function(
       list(codes = 1:2, row_codes = codes)
     } else .factor_tally(method_values)
   }
-  method_ids <- if (!is.object(method_values) &&
-                    typeof(method_values) %in% c("character", "integer", "double", "logical"))
+  method_ids <- if (is.logical(method_values) && !is.object(method_values) &&
+                    length(method_values) >= 1024L && !anyNA(method_values)) {
+    first <- method_values[[1L]]
+    both <- if (first) !all(method_values) else any(method_values)
+    ids <- if (first) 2L - method_values else 1L + method_values
+    structure(ids, n = 1L + both)
+  } else if (!is.object(method_values) &&
+             typeof(method_values) %in% c("character", "integer", "double", "logical")) {
     vctrs::vec_group_id(method_values)
+  }
   method_keys <- if (method_factor) {
     levels(method_values)[method_tally$codes]
   } else if (is.null(method_ids)) {

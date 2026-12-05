@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Assign rank correlation method codes directly for long complete logical inputs, keeping the original method order.
+
 * Normalize one long repeated rank label and repeat the cleaned text directly.
 
 * Use the observed order of sparse stage factors to assign Sankey nodes without matching each row.

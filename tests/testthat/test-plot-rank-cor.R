@@ -1865,3 +1865,17 @@ test_that("Two complete factor methods can reuse their original rank codes", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Logical rank method codes follow the first observed method", {
+  d <- data.frame(item = rep(sprintf("i%04d", seq_len(650L)), 2L),
+                  method = rep(c(TRUE, FALSE), each = 650L),
+                  score = c(seq_len(650L), seq_len(650L) ^ 1.1))
+  expected <- quiet_rank_cor(d, use_rank = FALSE)$data
+  ids <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(method_values))) stop("hashed a complete logical method")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(quiet_rank_cor(d, use_rank = FALSE)$data, expected)
+  expect_true(all(c("TRUE", "FALSE") %in% names(expected)))
+})
