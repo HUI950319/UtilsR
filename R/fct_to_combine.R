@@ -453,14 +453,17 @@ fct_to_combine.default <- function(..., sep = " & ") {
     isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
     isFALSE(is.unsorted(-packed_wide, strictly = TRUE))
   ordered_tuples <- ascending || descending
-  ends <- if (!ordered_tuples && !is.null(packed_wide) && group_n >= 1024L &&
+  runs <- if (!ordered_tuples && !is.null(packed_wide) && group_n >= 1024L &&
               isFALSE(is.unsorted(packed_wide))) {
-    c(which(diff(packed_wide) != 0L), group_n)
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      getExportedValue("vctrs", "vec_run_sizes")(packed_wide)
+    } else diff(c(0L, which(diff(packed_wide) != 0L), group_n))
   }
+  ends <- if (length(runs)) cumsum(runs)
   ids <- if (ordered_tuples) {
     seq_len(group_n)
   } else if (!is.null(ends)) {
-    rep.int(seq_along(ends), diff(c(0L, ends)))
+    rep.int(seq_along(runs), runs)
   } else if (!is.null(packed_wide)) {
     vctrs::vec_group_id(packed_wide)
   } else if (length(codes) == 1L) {

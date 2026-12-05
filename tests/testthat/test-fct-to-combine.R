@@ -1136,3 +1136,16 @@ test_that("Constant ASCII combination fields reuse their one label", {
   }, .package = "vctrs")
   expect_identical(fct_to_combine(x, y), expected)
 })
+
+test_that("Repeated sorted wide factor pairs use native run counts", {
+  a <- factor(rep(seq_len(80L), each = 96L), levels = seq_len(100L))
+  b <- factor(rep(rep(seq_len(48L), each = 2L), 80L), levels = seq_len(80L))
+  a[14L] <- NA
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(diff = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(packed_wide))) stop("differenced all wide combination rows")
+    base::diff(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(a, b), fct_to_combine(a, b))
+})

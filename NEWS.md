@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Encode repeated wide factor combinations without allocating differences over all rows.
+
 * Use native run sizes for sparse sorted integer codes while preserving names and level order.
 
 * Format each repeated Sankey node share once using the requested accuracy.
