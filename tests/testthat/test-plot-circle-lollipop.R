@@ -2081,3 +2081,23 @@ test_that("Tied scores keep the first requested circular entries", {
   PlotCircleLollipop(d, top_n = 4L, show_labels = TRUE, show_links = FALSE, show_yaxis = FALSE)
   expect_identical(intersect(seen, d$name), d$name[1:4])
 })
+
+test_that("One feature present in every circular sector keeps its shared colour", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 1040L
+  d <- data.frame(group = rep(c("first", "second"), each = n / 2L),
+                  name = "shared feature", value = seq_len(n) / n)
+  count <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(df$name))) stop("grouped copies of one circular feature")
+    count(x, ...)
+  }, .package = "vctrs")
+  colors <- character()
+  local_mocked_bindings(circos.points = function(x, y, col, ...) {
+    colors <<- c(colors, col)
+  }, circos.lines = function(...) NULL, .package = "circlize")
+  PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE,
+                     show_yaxis = FALSE, common_color = "firebrick")
+  expect_identical(colors, rep.int("firebrick", n))
+})

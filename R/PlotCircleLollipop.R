@@ -514,6 +514,10 @@ PlotCircleLollipop <- function(
   if (!custom_colors || show_links) {
     if (length(sector_keys) == 1L) {
       shared <- rep.int(FALSE, nrow(df))
+    } else if (nrow(df) >= 1024L && identical(df$name[[1L]], df$name[[nrow(df)]]) &&
+               grepl("^[ -~]*$", df$name[[1L]], useBytes = TRUE) &&
+               isTRUE(all(df$name == df$name[[1L]]))) {
+      shared <- rep.int(TRUE, nrow(df))
     } else {
       ids <- vctrs::vec_group_id(df$name)
       n_features <- attr(ids, "n")

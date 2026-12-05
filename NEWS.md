@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Color a feature shared by every circular observation without grouping duplicate feature rows.
+
 * Reuse one formatted percentage across long categorical results with identical displayed shares.
 
 * Draw the same top counts from a uniform character tally without sorting all category counts.
