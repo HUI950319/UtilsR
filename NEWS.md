@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Match character queries to ordered sparse factor memberships without remapping observed factor codes.
+
 * Read counts of distinct descending sparse factor levels without grouping and sorting codes.
 
 * Use one representative for a long group sharing a single numeric Jaccard feature.

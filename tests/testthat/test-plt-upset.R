@@ -1740,3 +1740,20 @@ test_that("An UpSet suffix intersection uses its two observed regions", {
   altered <- c(small[1L] - 1L, small[-1L])
   expect_equal(.upset_observed_intersections(list(large, altered)), 3L)
 })
+
+test_that("Sorted sparse UpSet factors map character members in row order", {
+  lv <- sprintf("item%05d", 1:4800)
+  ids <- seq.int(2L, 2800L, by = 2L)
+  d <- data.frame(a = factor(lv[ids], levels = lv), b = factor(lv[ids], levels = lv))
+  f <- plt_upset
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(observed)) && identical(substitute(x), quote(codes))) {
+      stop("rematched sorted factor membership")
+    }
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, vars = c("a", "b"),
+                          levels = c(lv[seq.int(20L, 2400L, 20L)], "unobserved"),
+                          output = "data")
+  expect_identical(draw(f), draw(plt_upset))
+})

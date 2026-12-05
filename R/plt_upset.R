@@ -253,9 +253,10 @@ plt_upset <- function(data,
         (identical(class(values), "factor") || identical(class(values), c("ordered", "factor")))) {
       codes <- as.integer(values)
       selected <- if (nlevels(values) > length(values)) {
-        observed <- unique(codes)
+        ordered <- length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))
+        observed <- if (ordered) codes else unique(codes)
         members <- base::levels(values)[observed] %in% query
-        if (length(observed) == 1L) rep.int(members, length(codes)) else
+        if (ordered) members else if (length(observed) == 1L) rep.int(members, length(codes)) else
           members[match(codes, observed)]
       } else {
         selected_levels <- base::levels(values) %in% query
