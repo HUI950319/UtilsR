@@ -1519,3 +1519,20 @@ test_that("Transparent vector-only raster panels keep their empty placeholders",
   out <- .rasterize_panel_grob(p, 2, 2, 50, "in", "transparent")
   expect_identical(out, p, info = "rebuilt a panel that has only vector labels and empty placeholders")
 })
+
+test_that("Ragg panels retain named viewport paths shared by children", {
+  skip_if_not_installed("ragg")
+  panel <- grid::grobTree(
+    grid::textGrob("A", vp = grid::viewport(name = "mark", width = .5, height = .5), name = "label_A"),
+    grid::rectGrob(vp = grid::vpPath("mark"), name = "draw_rect")
+  )
+  gt <- gtable::gtable(grid::unit(2, "in"), grid::unit(2, "in"))
+  gt <- gtable::gtable_add_grob(gt, panel, 1, 1, name = "panel", clip = "on")
+  for (bg in c("transparent", "#F0F0F0")) {
+    converted <- fmt_raster(gt, method = "ragg", dpi = 40, bg = bg)
+    plot <- patchwork::patchworkGrob(converted)
+    expect_length(raster_find_grobs(plot, "rastergrob"), 0L)
+    withr::local_pdf(NULL)
+    expect_no_error(grid::grid.draw(plot))
+  }
+})

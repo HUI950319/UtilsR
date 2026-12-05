@@ -682,6 +682,12 @@ fmt_raster <- function(
   ordered <- if (native_order) seq_along(child_names) else match(g$childrenOrder, child_names)
   # Empty grobs draw nothing: they neither become nor split a raster run.
   children <- if (native_order) g$children else g$children[ordered]
+  if (any(vapply(children, function(child) inherits(child$vp, "vpPath"), logical(1L)))) {
+    # A retained text grob can establish a viewport that a later child uses.
+    if (!background) return(g)
+    backdrop <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
+    return(grid::setChildren(g, do.call(grid::gList, c(list(backdrop), unclass(children)))))
+  }
   visible <- !vapply(children, inherits, logical(1), c("zeroGrob", "null"))
   all_visible <- all(visible)
   if (!all_visible) ordered <- ordered[visible]

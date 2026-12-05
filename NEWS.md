@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Draw a panel as one native tree when a child references a named viewport from another child.
+
 * Use one transient device when adding a plain ggplot to another headlessly.
 
 * Populate rank group positions directly for complete, distinct sparse codes in decreasing order.
