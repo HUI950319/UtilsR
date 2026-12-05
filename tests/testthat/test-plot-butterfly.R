@@ -1779,3 +1779,21 @@ test_that("Uniform butterfly side colours collapse before recycling to the grid"
                           text.colors = c("red", "red"))
   expect_identical(run(f)[[1L]]$theme$axis.text.y, run(PlotButterfly2)[[1L]]$theme$axis.text.y)
 })
+
+test_that("Logical butterfly wings retain their first-seen title and panel rows", {
+  n <- 1200L
+  d <- data.frame(feature = factor(rep(c("a", "b"), n / 2L)),
+                  score = seq_len(n) / 8, wing = rep(c(TRUE, FALSE), each = n / 2L))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(group)) && is.logical(x) && length(x) == n)
+      stop("converted every logical butterfly wing")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "feature", "score", "wing", type = "box")
+  actual <- run(f)
+  expected <- run(PlotButterfly2)
+  for (i in 1:2) expect_identical(actual[[i]]$data, expected[[i]]$data)
+  expect_identical(actual[[1L]]$labels$title, "TRUE")
+  expect_identical(actual[[2L]]$labels$title, "FALSE")
+})

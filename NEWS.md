@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Determine the first-seen order of long logical butterfly wing selectors without converting every row to text.
+
 * Prepare color ramp positions from native integer values and calculate their spans in double precision.
 
 * Keep the first-seen order of long strictly decreasing dot positions without constructing group IDs.

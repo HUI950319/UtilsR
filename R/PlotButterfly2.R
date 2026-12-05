@@ -258,12 +258,18 @@ PlotButterfly2 <- function(
   # ---- Two groups ----
   group <- data[[group.by]]
   factor_group <- identical(class(group), "factor") || identical(class(group), c("ordered", "factor"))
-  wing_codes <- if (factor_group) as.integer(group) else as.character(group)
-  observed <- if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
+  logical_group <- is.logical(group) && !is.object(group) && length(group) >= 1024L &&
+    !anyNA(group)
+  wing_codes <- if (factor_group) as.integer(group) else if (logical_group) group else as.character(group)
+  observed <- if (logical_group) {
+    first <- wing_codes[[1L]]
+    both <- if (first) !all(wing_codes) else any(wing_codes)
+    if (both) c(first, !first) else first
+  } else if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
       !anyNA(wing_codes) && min(wing_codes) == 1L && max(wing_codes) == 2L) {
     c(wing_codes[1L], 3L - wing_codes[1L])
   } else unique(wing_codes)
-  groups <- if (factor_group) base::levels(group)[observed] else observed
+  groups <- if (factor_group) base::levels(group)[observed] else as.character(observed)
   if (anyNA(groups)) cli::cli_abort("{.arg group.by} must not contain missing group values.")
   if (length(groups) != 2L)
     cli::cli_abort("{.arg group.by} must have exactly 2 levels, got {length(groups)}.")
