@@ -3958,3 +3958,14 @@ test_that("Distinct descending integer palette keys keep their original order", 
   expect_identical(f(x), .pal_discrete_levels(x))
   expect_identical(f(x)[1:3], c("1300", "1299", "1298"))
 })
+
+test_that("Long one-color palettes validate a representative token", {
+  check <- .pal_are_colors
+  environment(check) <- list2env(list(.pal_use_unique = function(x) {
+    stop("sampled the same palette color many times")
+  }), parent = environment(check))
+  expect_true(check(rep.int("#0B328EA0", 1600L)))
+  expect_false(check(rep.int("14", 1600L)))
+  expect_false(check(rep.int("not_a_color", 1600L)))
+  expect_false(.pal_are_colors(c(rep.int("red", 1599L), NA_character_)))
+})

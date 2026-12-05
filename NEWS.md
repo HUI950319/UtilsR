@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Check a representative color for long one-color palettes without hashing every entry.
+
 * Place one-sided continuous plot limits on the corresponding side of a reciprocal axis.
 
 * Retain the same observations when changing the transformation of an axis with one open limit.
