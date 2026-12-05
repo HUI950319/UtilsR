@@ -1090,6 +1090,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       dplyr::count(dplyr::across(dplyr::all_of(count_vars)), name = n_name)
     for (var in count_vars) {
       value <- count_base[[var]]
+      if (is.integer(value) && !is.object(value)) next
       original_labels <- as.character(value)
       labels <- .distinct_labels(value, labels = original_labels)
       if (!identical(labels, original_labels)) {

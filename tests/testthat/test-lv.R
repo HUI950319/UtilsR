@@ -2360,3 +2360,28 @@ test_that("Chronological Date summaries retain previews without hashing the enti
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Inspection count tables reuse exact unclassed integer identifiers", {
+  n <- 1200L
+  d <- data.frame(id = c(-599:599, NA_integer_), grp = rep(c("A", "B"), n / 2), flag = TRUE)
+  render <- function(f) {
+    table <- NULL
+    environment(f) <- list2env(list(pr_table = function(data, ...) {
+      table <<- data
+      invisible(character())
+    }), parent = environment(f))
+    invisible(capture.output(suppressMessages(f(d, count = names(d)))))
+    table
+  }
+  expected <- render(lv.data.frame)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.integer(x) && length(x) == n)
+      stop("converted exact inspection count keys to text")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  actual <- render(f)
+  expect_identical(actual, expected)
+  expect_identical(actual$id, d$id)
+  expect_identical(actual$n, rep.int("1", n))
+})
