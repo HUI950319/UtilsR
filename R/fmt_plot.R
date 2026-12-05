@@ -5753,7 +5753,8 @@ fmt_his <- function(plot,
             spec <- self$his_specs[[layer$his_id]]
             panel <- as.integer(data$PANEL)
             repeated_panel <- length(panel) > 32L && isTRUE(min(panel) == max(panel))
-            panels <- if (repeated_panel) panel[1L] else unique(panel)
+            panels <- if (repeated_panel) panel[1L] else if (length(panel) > 32L &&
+              isFALSE(is.unsorted(panel, strictly = TRUE))) panel else unique(panel)
             single_panel <- length(panels) == 1L
             one_row_per_panel <- !single_panel && length(panels) == length(panel)
             panel_rows <- if (!single_panel && !one_row_per_panel) {

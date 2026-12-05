@@ -472,3 +472,28 @@ test_that("A uniform character axis produces the same single background stripe",
   expect_identical(ggplot2::ggplot_build(f(p))$data[[1L]],
                    ggplot2::ggplot_build(fmt_bg(p))$data[[1L]])
 })
+
+test_that("One histogram bin per ordered facet keeps the native panel rows", {
+  n <- 36L
+  d <- data.frame(x = rep(c(1, 2), n), y = rep(c(1, 2), n),
+                  facet = factor(rep(seq_len(n), each = 2L)))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(facet))
+  p <- fmt_his(p, binwidth = 50)
+  built <- ggplot2::ggplot_build(p)
+  expected <- built$data[[2L]]
+  expect_identical(nrow(expected), n)
+  data <- expected
+  attr(data, "fmt_his_layer") <- p$layers[[2L]]
+  facet <- built$plot$facet
+  method <- environment(facet$finish_data)$f
+  environment(method) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(panel)) && length(x) > 32L)
+      stop("deduplicated one histogram bin per ordered panel")
+    base::unique(x, ...)
+  }), parent = environment(method))
+  layout <- built$layout
+  actual <- method(facet, data, layout$layout, layout$panel_scales_x, layout$panel_scales_y,
+                   layout$facet_params)
+  expect_identical(actual, expected)
+})
