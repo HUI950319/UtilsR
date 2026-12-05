@@ -657,7 +657,9 @@ PlotScatter1 <- function(
       typeof(value) %in% c("character", "integer", "logical") &&
       identical(typeof(value), typeof(levels))) {
     if (anyNA(levels) || anyDuplicated(levels)) return(factor(value, levels = levels))
-    codes <- match(value, levels)
+    codes <- if (is.logical(value) && length(levels) == 2L && length(value) >= 1024L) {
+      if (levels[[1L]]) 2L - value else 1L + value
+    } else match(value, levels)
     names(codes) <- names(value)
     return(structure(codes, levels = as.character(levels), class = "factor"))
   }

@@ -2696,3 +2696,16 @@ test_that("Uniform textual scatter groups preserve names without group identifie
   expect_identical(levels(ref), "sample group")
   expect_identical(names(ref), names(x))
 })
+
+test_that("Explicit logical scatter levels keep their requested order and missing codes", {
+  n <- 1500L
+  x <- setNames(rep(c(TRUE, NA, FALSE), n / 3L), paste0("p", seq_len(n)))
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (is.logical(x) && length(x) == n) stop("matched long logical scatter levels")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  for (lv in list(c(TRUE, FALSE), c(FALSE, TRUE))) {
+    expect_identical(f(x, lv), .scatter_group_factor(x, lv))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use logical codes for long scatter groups with explicit two-level orders, preserving missing coordinates and row names.
+
 * Skip overlap enumeration when many numeric groups cover disjoint ranges with a large combined membership.
 
 * Read distinct ascending Date levels directly, keeping the same preview and Date class.
