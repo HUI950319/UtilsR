@@ -1410,3 +1410,20 @@ test_that("Descending sparse Sankey nodes keep the requested stage direction", {
     expect_identical(actual$next_node[rows], as.character(actual$node)[rows + 1L])
   }
 })
+
+test_that("Different Sankey categories can reuse repeated percentage text", {
+  skip_if_not_installed("ggsankey")
+  n <- 1050L
+  sizes <- rep(c(1L, 5L, 25L), length.out = n)
+  keys <- sprintf("stage%04d", seq_len(n))
+  d <- data.frame(a = factor(rep(keys, sizes), levels = keys), b = factor("done"))
+  draw <- function() suppressMessages(plt_sankey(d, names(d), show_text = "pct",
+    reverse_levels = FALSE, theme_use = ggplot2::theme_void()))$data
+  expected <- draw()
+  percent <- scales::percent
+  testthat::local_mocked_bindings(percent = function(x, ...) {
+    if (length(x) == n) stop("formatted all repeated Sankey percentages")
+    percent(x, ...)
+  }, .package = "scales")
+  expect_identical(draw(), expected)
+})

@@ -312,7 +312,11 @@ plt_sankey <- function(data,
     pct <- if (label_style %in% c("all", "all_wrap", "pct")) {
       if (length(proportion) > 1L && min(proportion) == max(proportion)) {
         rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
-      } else scales::percent(proportion, accuracy = label_args$pct_accuracy)
+      } else {
+        shares <- if (length(proportion) >= 1024L && .pal_use_unique(proportion)) unique(proportion) else proportion
+        text <- scales::percent(shares, accuracy = label_args$pct_accuracy)
+        if (length(shares) == length(proportion)) text else text[match(proportion, shares)]
+      }
     }
     labels <- switch(label_style,
       "all"  = sprintf("%s (%s, %s)", names_at, counts, pct),
