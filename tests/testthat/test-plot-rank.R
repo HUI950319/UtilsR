@@ -1333,3 +1333,18 @@ test_that("Small top selections from large integer scores keep the original sort
   draw <- function(fn) fn(x, top_n = 4L, max_show = 10L, return_type = "data")
   expect_identical(draw(f), draw(PlotRank))
 })
+
+test_that("Decreasing rank group codes preserve declared group order", {
+  n <- 1120L
+  labels <- sprintf("g%04d", seq_len(2L * n))
+  d <- data.frame(g = structure(seq.int(2L * n, 2L, by = -2L), levels = labels, class = "factor"),
+                  item = sprintf("k%04d", seq_len(n)), value = seq_len(n) / 2)
+  run <- function() .pr_parse(d, "g", "item", "value", groups = NULL)
+  expected <- run()
+  groups <- vctrs::vec_group_loc
+  testthat::local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("hashed decreasing distinct rank factor positions")
+    groups(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})
