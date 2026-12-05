@@ -2992,3 +2992,17 @@ test_that("Sparse categorical axes use an offset for consecutive observed levels
   }), parent = environment(f))
   expect_identical(f(x), droplevels(x))
 })
+
+test_that("Sorted repeated dot keys retain their consecutive counts", {
+  d <- data.frame(y = rep(c(-1.25, 0, 2.25), c(330L, 500L, 460L)), group = factor("G"))
+  run <- function() .con_dot_counts(d, c("y", "group"))
+  want <- run()
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && is.numeric(x) && length(x) == nrow(d))
+      stop("hashed all sorted dot count rows")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(run()$n, c(330L, 500L, 460L))
+})

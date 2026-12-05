@@ -940,6 +940,14 @@ plt_con <- function(data,
       rownames(counts) <- NULL
       return(counts)
     }
+    if (isFALSE(is.unsorted(only_key)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(only_key)
+      first <- cumsum(sizes) - sizes + 1L
+      counts <- as.data.frame(groups[first, , drop = FALSE])
+      counts$n <- sizes
+      rownames(counts) <- NULL
+      return(counts)
+    }
   }
   if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
       !anyNA(only_key)) {

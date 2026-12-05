@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build repeated sorted dot combinations from consecutive counts before falling back to tuple hashing.
+
 * Retain class, names and missing codes when dropping a wide set of unused axis levels.
 
 * Select members directly from distinct decreasing sparse factor codes.
