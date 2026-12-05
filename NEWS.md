@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse the same scientific text when a long constant console table column exceeds the available width.
+
 * Compute one mean for a uniform numeric ranking aesthetic and use it for each displayed point group.
 
 * Use native scalar recycling for integer64 dumbbell differences and expand coordinates only when a recovery needs indexed values.

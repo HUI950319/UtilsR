@@ -3191,3 +3191,16 @@ test_that("Named ordered factor key-values preserve explicit NA levels in bulk",
   expect_true(endsWith(f(x)[2L], "<NA>"))
   expect_true(endsWith(f(x)[4L], "  NA"))
 })
+
+test_that("Wide constant numeric table cells reuse scientific text", {
+  n <- 1440L
+  d <- data.frame(value = rep.int(1.23456789012345e36, n))
+  f <- pr_table
+  environment(f) <- list2env(list(formatC = function(x, ..., format = NULL) {
+    if (identical(format, "e") && length(x) == n)
+      stop("formatted every identical scientific table value")
+    base::formatC(x, ..., format = format)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
+  expect_identical(draw(f), draw(pr_table))
+})

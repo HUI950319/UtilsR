@@ -857,7 +857,12 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       zero <- candidates[which(._pr_decimal_number(txt[candidates]) == 0)]
       scientific <- union(wide, zero)
       if (length(scientific)) {
-        txt[scientific] <- formatC(v[scientific], format = "e", digits = max(1L, min(digits, 15L)))
+        precision <- max(1L, min(digits, 15L))
+        if (constant && length(scientific) == length(v)) {
+          txt <- rep.int(formatC(v[[1L]], format = "e", digits = precision), length(v))
+        } else {
+          txt[scientific] <- formatC(v[scientific], format = "e", digits = precision)
+        }
       }
     } else if (is.object(v) && (is.numeric(v) || inherits(v, "difftime"))) {
       txt <- format(v, trim = TRUE)
