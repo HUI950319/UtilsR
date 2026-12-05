@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse exact unique guide positions even when the scale follows a nonalphabetical order.
+
 * Retain exact descending dates and datetimes when preparing display labels for butterfly and related plots.
 
 * Match highlighted labels directly to already distinct decreasing sparse factor rows.

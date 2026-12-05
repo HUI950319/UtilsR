@@ -829,3 +829,20 @@ test_that("Axis text formatting skips limits when colours need no name check", {
   expect_identical(guide$extract_key(scale, "x"), expected)
   expect_identical(calls, native_calls, info = "queried limits after constructing the text key")
 })
+
+test_that("Reordered unique axis tiles reuse their existing key positions", {
+  limits <- c("z", "m", "a")
+  scale <- ggplot2::scale_x_discrete(limits = limits)
+  scale$train(limits)
+  parent <- ggplot2::guide_axis()
+  settings <- list(mode = "tile", check_names = FALSE)
+  want <- .axis_tile_guide(parent, settings)$extract_key(scale, "x")
+  f <- .axis_tile_guide
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(table), quote(key$.value)))
+      stop("matched unique reordered axis tile keys again")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(parent, settings)$extract_key(scale, "x"), want)
+  expect_identical(want$.label, limits)
+})
