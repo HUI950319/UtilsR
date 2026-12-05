@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read continuous quantile zoom limits from an ordered numeric column while preserving the type-seven calculation.
+
 * Build both butterfly wings directly for long data with a shared uniform text category.
 
 * Use shared numeric membership indices when a list mixes integer and double sets.

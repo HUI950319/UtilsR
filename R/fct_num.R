@@ -260,19 +260,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       } else if (descending) {
         function(i) source[observed_n + 1 - i]
       } else function(i) source[i]
-      index <- 1 + (observed_n - 1) * probs
-      lower <- floor(index)
-      values <- value_at(lower)
-      fractional <- which(index > lower)
-      if (length(fractional)) {
-        next_values <- value_at(lower[fractional] + 1)
-        current <- values[fractional]
-        different <- which(next_values != current)
-        interpolate <- fractional[different]
-        h <- index[interpolate] - lower[interpolate]
-        values[interpolate] <- (1 - h) * current[different] + h * next_values[different]
-      }
-      unname(values)
+      .ordered_type_seven(observed_n, probs, value_at)
     } else if (plain_x) {
       stats::quantile(x, probs = probs, na.rm = has_na, names = FALSE)
     } else {
@@ -316,6 +304,23 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   .fct_num_cut(x, bin_breaks, labels)
 }
 
+
+# Interpolate type-seven quantiles using a reader for ordered observations.
+.ordered_type_seven <- function(n, probs, value_at) {
+  index <- 1 + (n - 1) * probs
+  lower <- floor(index)
+  values <- value_at(lower)
+  fractional <- which(index > lower)
+  if (length(fractional)) {
+    next_values <- value_at(lower[fractional] + 1)
+    current <- values[fractional]
+    different <- which(next_values != current)
+    interpolate <- fractional[different]
+    h <- index[interpolate] - lower[interpolate]
+    values[interpolate] <- (1 - h) * current[different] + h * next_values[different]
+  }
+  unname(values)
+}
 
 # ---- Internal: avoid rematching already computed integer bin codes ----
 .fct_num_cut <- function(x, breaks, labels) {

@@ -3436,3 +3436,15 @@ test_that("Distinct decreasing dot positions keep their original group order", {
                         .package = "vctrs")
   expect_identical(.con_dot_counts(d, names(d)), expected)
 })
+
+test_that("Ordered continuous zoom limits retain exact type-seven quantiles", {
+  values <- sort(rep(c(-11.75, seq(-.1, 23, length.out = 680L), 27), each = 2L))
+  limits <- c("q10", "q19", "q50", "q77", "q91")
+  expected <- stats::quantile(values, c(.1, .19, .5, .77, .91))
+  actual <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) == length(values)) stop("partially sorted an ordered continuous quantile column")
+    actual(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(values, limits), expected)
+})
