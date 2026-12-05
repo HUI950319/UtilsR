@@ -959,3 +959,19 @@ test_that("Percentage-only missingness can count wholly missing numeric columns 
   expect_identical(run(f), run(plt_na))
   expect_equal(sum(run(f)$num[run(f)$isna]), 2400)
 })
+
+test_that("Narrow missingness matrices reuse identical partial masks", {
+  n <- 1200L
+  mask <- rep(c(FALSE, TRUE), n / 2L)
+  f <- .plt_na_plot
+  environment(f) <- list2env(list(rbind = function(...) stop("bound duplicate narrow missingness columns")),
+    parent = environment(f))
+  for (count in 2:3) {
+    keys <- LETTERS[seq_len(count)]
+    d <- vctrs::new_data_frame(stats::setNames(rep(list(mask), count), keys), n = n)
+    run <- function(fn) fn(d, NULL, keys, keys, stats::setNames(keys, keys),
+      stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL)$data
+    expect_identical(run(f), run(.plt_na_plot))
+    expect_identical(run(f)$isna, rep(mask, each = count))
+  }
+})

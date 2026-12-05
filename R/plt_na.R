@@ -368,7 +368,7 @@ plt_na <- function(
       row_ids <- rep(seq_len(n), each = n_vars)
       if (all_missing) {
         value <- rep.int(TRUE, as.double(n) * n_vars)
-      } else if (n_vars >= 4L && n >= 1024L &&
+      } else if (n >= 1024L &&
                  all(vapply(missing_data[-1L], identical, logical(1L), y = missing_data[[1L]]))) {
         value <- rep(unname(missing_data[[1L]]), each = n_vars)
       } else {
