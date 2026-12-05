@@ -1320,3 +1320,16 @@ test_that("A repeated descriptive rank label is normalized once and restored in 
   draw <- function(fn) fn(x, max_show = n, return_type = "data")
   expect_identical(draw(f), draw(PlotRank))
 })
+
+test_that("Small top selections from large integer scores keep the original sort result", {
+  n <- 65536L
+  x <- setNames(as.integer((as.double(seq_len(n)) * 5179) %% n), paste0("value", seq_len(n)))
+  f <- PlotRank
+  environment(f) <- list2env(list(order = function(x, ...) {
+    if (is.integer(x) && length(x) == n && identical(substitute(x), quote(scores)))
+      stop("ordered every integer rank score")
+    base::order(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(x, top_n = 4L, max_show = 10L, return_type = "data")
+  expect_identical(draw(f), draw(PlotRank))
+})

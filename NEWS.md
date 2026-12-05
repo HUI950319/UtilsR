@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the top-candidate selection for large integer scores as well as double scores while preserving stable order among ties.
+
 * Use existing keys for long strictly increasing Date categories while preserving disambiguation of subday labels.
 
 * Format strictly ascending interval coordinates directly when the requested display precision is shared.

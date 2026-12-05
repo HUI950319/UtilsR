@@ -261,8 +261,9 @@ PlotRank <- function(
     }
     leading_ties <- leading_ties || descending
     candidates <- NULL
-    if (!leading_ties && n > 1L && !is.object(scores) && is.double(scores) && length(scores) >= 8192L &&
-        n <= length(scores) / 64) {
+    if (!leading_ties && n > 1L && !is.object(scores) &&
+        (is.double(scores) || (is.integer(scores) && length(scores) >= 65536L)) &&
+        length(scores) >= 8192L && n <= length(scores) / 64) {
       probe <- scores[seq.int(1L, length(scores), length.out = 1024L)]
       if (is.unsorted(probe) && is.unsorted(rev(probe))) {
         cut <- max(2L, ceiling(4 * length(probe) / length(scores) * n))
