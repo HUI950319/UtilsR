@@ -2701,8 +2701,7 @@ fmt_strip2 <- function(plot,
       child_index <- cell_indices[i]
       p <- children[[child_index]]
       if (inherits(p, "patchwork")) {
-        return(collect_grid(lapply(seq_along(p), function(j) p[[j]]),
-                            p$patches$layout))
+        return(collect_grid(.patchwork_children(p), p$patches$layout))
       }
       if (inherits(p, "wrapped_patch")) {
         cli::cli_abort("Strip formatting cannot modify panels created by {.fn patchwork::wrap_elements}. Format the original ggplot before wrapping it.")

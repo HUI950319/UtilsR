@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse native children during nested grid strip placement with the existing version fallback.
+
 * Read native nested patchwork children directly when determining which axes are outside.
 
 * Reuse frozen physical cell sizes for checking nested raster tables and reporting the complete plot size.

@@ -1357,3 +1357,16 @@ test_that("Exact named strip replacements reuse the supplied label sequence", {
   expect_identical(apply_labels(f), apply_labels(.fmt_strip_labeller))
   expect_identical(apply_labels(f)$f, c("first", "b", "third", "fourth"))
 })
+
+test_that("Nested strip grid placement avoids repeated child indexing", {
+  p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  nested <- (p | p) / (p | p)
+  f <- fmt_strip2
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(seq_along(p)))) stop("indexed children again for strip layout")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  draw <- function(fn) lapply(.to_plot_list(fn(nested, c("L", "R"), c("A", "B"), ncol = 2),
+    recurse = TRUE)$plots, function(p) vapply(.fmt_strip_text(p), `[[`, character(1), "label"))
+  expect_identical(draw(f), draw(fmt_strip2))
+})
