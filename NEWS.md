@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use one wrapped value directly for long key-value lists with repeated multiline text.
+
 * Use byte widths for long printable ASCII text while retaining console widths for styled and Unicode text.
 
 * Interpolate a uniform palette from one source color while keeping the existing opacity spelling.

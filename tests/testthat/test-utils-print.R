@@ -3227,3 +3227,15 @@ test_that("Plain ASCII console trimming keeps the same text without an ANSI leng
   expect_identical(._pr_trim(x, 11L), expected)
   expect_identical(._pr_trim(c("日月", "label"), 3L), cli::ansi_strtrim(c("日月", "label"), 3L))
 })
+
+test_that("Repeated multiline key-value entries share their wrapped body", {
+  n <- 1450L
+  x <- setNames(rep.int("repeated\nsecond line", n), paste0("k", seq_len(n)))
+  f <- ._kv_lines
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (is.list(x) && length(x) == 1L && times == n) stop("copied the shared wrapped list")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expect_identical(f(x, width = 29L), ._kv_lines(x, width = 29L))
+  expect_length(f(x, width = 29L), 2L * n)
+})

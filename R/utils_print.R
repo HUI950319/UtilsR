@@ -295,13 +295,19 @@
   }
   distinct <- if (length(vals) >= 128L &&
       length(unique(vals[seq.int(1L, length(vals), length.out = 64L)])) < 32L &&
-      ._pr_shared_encoding(vals)) unique(vals)
+      ._pr_shared_encoding(vals)) {
+    first <- vals[[1L]]
+    if (!is.na(first) && identical(first, vals[[length(vals)]]) && isTRUE(all(vals == first))) {
+      first
+    } else unique(vals)
+  }
   wrapped <- if (length(distinct) && length(distinct) < length(vals) / 2L) {
     bodies <- lapply(distinct, wrap_value)
-    if (length(distinct) == 1L) rep.int(bodies, length(vals)) else bodies[match(vals, distinct)]
+    if (length(distinct) == 1L) bodies else bodies[match(vals, distinct)]
   }
   unlist(lapply(seq_along(keys), function(i) {
-    body <- if (is.null(wrapped)) wrap_value(vals[[i]]) else wrapped[[i]]
+    body <- if (is.null(wrapped)) wrap_value(vals[[i]]) else
+      wrapped[[if (length(wrapped) == 1L) 1L else i]]
     c(paste0(keys[i], "  ", body[1]),
       if (length(body) > 1L) paste0(lead, body[-1]))
   }))
