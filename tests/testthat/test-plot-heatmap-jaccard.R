@@ -1574,3 +1574,18 @@ test_that("A uniform off-diagonal Jaccard matrix needs one formatted cell score"
   expect_identical(draw(f), draw(.build_jaccard_plot))
   expect_identical(sum(draw(f) == ""), n)
 })
+
+test_that("Long groups of one numeric feature keep exact Jaccard overlap", {
+  d <- data.frame(group = rep(c("A", "B", "C"), each = 1500L),
+                  feature = rep(c(1.25, 1.25, 2.5), each = 1500L))
+  f <- PlotHeatmapJaccard
+  expected <- f(d, group_col = "group", name_col = "feature", return_type = "data")
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && is.numeric(x) && length(x) >= 1024L)
+      stop("hashed a constant Jaccard feature")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  observed <- f(d, group_col = "group", name_col = "feature", return_type = "data")
+  expect_identical(observed, expected)
+  expect_identical(as.numeric(observed["A", ]), c(1, 1, 0))
+})

@@ -298,7 +298,12 @@ PlotHeatmapJaccard <- function(
       } else feature_values[rows]
       if (typed_features) return(vctrs::vec_unique(values))
       values <- as.vector(values)
-      if (is.numeric(values) && isFALSE(is.unsorted(values, strictly = TRUE))) return(values)
+      if (is.numeric(values)) {
+        n <- length(values)
+        if (n >= 1024L && isTRUE(values[[1L]] == values[[n]] && min(values) == max(values)))
+          return(values[1L])
+        if (isFALSE(is.unsorted(values, strictly = TRUE))) return(values)
+      }
       if (is.integer(values) && length(values) >= 1024L && isFALSE(is.unsorted(values))) {
         n <- length(values)
         return(values[c(which(values[-1L] != values[-n]), n)])

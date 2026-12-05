@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use one representative for a long group sharing a single numeric Jaccard feature.
+
 * Read distinct decreasing decimal palette keys directly and keep their first-seen order.
 
 * Recognize a smaller UpSet set occupying the suffix of a larger set when counting observed intersections.
