@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse intact counts, percentages and group columns when all alluvial strata receive a label.
+
 * Build a short preview for ordered repeated integers using cumulative counts only for the displayed labels.
 
 * Avoid full adjacent-feature slices when collecting repeated sorted integer features.

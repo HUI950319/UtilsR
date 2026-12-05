@@ -1901,3 +1901,20 @@ test_that("Equal single-group alluvial captions are composed once", {
   expect_identical(p$data$.label, rep.int("Cohort (3, 100.0%)", n))
   expect_identical(p$data$count, rep.int(3L, n))
 })
+
+test_that("Complete alluvial annotations reuse all row values", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- data.frame(category = rep(letters[1:6], 2L), group = rep(c("A", "B"), each = 6L))
+  f <- plt_alluvial
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    arg <- as.list(substitute(list(...)))[-1L]
+    if (identical(arg, list(quote(show_label))) && length(x) == length(list(...)[[1L]]))
+      stop("gathered every alluvial caption row")
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  draw <- function(fn, min_pct = 0) suppressMessages(fn(d, "category", "group",
+    label_args = list(style = "count_percent", min_pct = min_pct)))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_identical(draw(f, .6), draw(plt_alluvial, .6))
+})
