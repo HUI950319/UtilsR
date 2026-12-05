@@ -621,7 +621,14 @@ PlotScatter1 <- function(
   if (missing(levels) && !is.object(value) && is.null(dim(value)) &&
       (typeof(value) %in% c("character", "integer", "logical") ||
         (is.double(value) && !anyNA(value)))) {
-    ordered_keys <- is.integer(value) || (is.character(value) && length(value) >= 1024L)
+    n <- length(value)
+    if (is.numeric(value) && n >= 1024L &&
+        isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
+      label <- .butterfly_category_labels(value[1L])
+      return(structure(rep.int(1L, n), names = names(value),
+                       levels = as.character(label), class = "factor"))
+    }
+    ordered_keys <- is.integer(value) || (is.character(value) && n >= 1024L)
     if (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE))) {
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))

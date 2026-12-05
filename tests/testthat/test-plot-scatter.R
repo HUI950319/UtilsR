@@ -2669,3 +2669,16 @@ test_that("Adjacent integer scatter groups keep their observed order around miss
   expect_identical(run(), want)
   expect_identical(levels(want$g), c("-6", "-7"))
 })
+
+test_that("One repeated scatter numeric group keeps its names and label", {
+  n <- 1500L
+  values <- stats::setNames(rep.int(1.23456789012345, n), paste0("p", seq_len(n)))
+  expected <- .scatter_group_factor(values)
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.double(x) && length(x) == n) stop("grouped a constant scatter vector")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.scatter_group_factor(values), expected)
+  expect_identical(names(.scatter_group_factor(values)), names(values))
+})
