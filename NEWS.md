@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Apply recoded level IDs directly when each observed sparse factor level already occupies its matching row.
+
 * Use a measured uniform cell width to resolve repeated multi-cell raster span lengths directly.
 
 * Use ordinary integer columns directly when computing a console sparkline and its summary.

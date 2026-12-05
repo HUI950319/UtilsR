@@ -326,6 +326,8 @@ fct_cat <- function(x, ...,
       codes <- rep.int(target_id, length(x))
       if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_
       codes
+    } else if (length(x) >= 1024L && identical(tally$row_codes, observed)) {
+      target_id
     } else target_id[match(tally$row_codes, observed)]
     attributes(out) <- .factor_attributes(x, new_levels,
       drop_scores = !identical(unname(lvls[pos]), mapped))

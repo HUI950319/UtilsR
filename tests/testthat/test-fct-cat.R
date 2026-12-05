@@ -1527,3 +1527,19 @@ test_that("Repeated plain text factor levels keep their row names", {
     expect_identical(encode(x), factor(x))
   }
 })
+
+test_that("Ordered sparse recodes preserve names and mapped values directly", {
+  key <- sprintf("g%04d", seq_len(4200L))
+  x <- ordered(key[seq.int(2L, 2800L, by = 2L)], levels = key)
+  names(x) <- paste0("row", seq_along(x))
+  map <- list(A = c(2L, 4L), B = c(10L, 12L))
+  f <- .recode_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("rematched ordered sparse recode rows")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  actual <- f(x, map, checked_indices = TRUE)
+  expect_identical(actual, fct_to_group(x, map))
+  expect_identical(names(actual), names(x))
+  expect_identical(as.character(actual[1:2]), c("A", "A"))
+})
