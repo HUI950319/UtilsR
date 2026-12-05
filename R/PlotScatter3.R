@@ -269,7 +269,10 @@ PlotScatter3 <- function(
     bounds <- if (is.integer(group_values) && !is.object(group_values) && length(group_values) >= 1024L) {
       c(min(Inf, group_values, na.rm = TRUE), max(-Inf, group_values, na.rm = TRUE))
     }
-    if (length(bounds) && diff(bounds) == 1) {
+    span <- if (length(bounds) && all(is.finite(bounds))) diff(bounds) else 0
+    two_codes <- span == 1 || (span > 1 && span <= 128L &&
+      sum(tabulate(group_values - as.integer(bounds[[1L]]) + 1L, nbins = span + 1L) > 0L) == 2L)
+    if (two_codes) {
       first <- group_values[[1L]]
       if (is.na(first)) first <- group_values[match(FALSE, is.na(group_values))]
       group_levels <- c(first, as.integer(sum(bounds) - first))

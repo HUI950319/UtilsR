@@ -2709,3 +2709,20 @@ test_that("Explicit logical scatter levels keep their requested order and missin
     expect_identical(f(x, lv), .scatter_group_factor(x, lv))
   }
 })
+
+test_that("Nonadjacent compact integer scatter levels keep their first observed order", {
+  n <- 1500L
+  d <- data.frame(x = seq_len(n), y = seq_len(n) + .5,
+                  g = rep(c(NA_integer_, 15L, 3L), n / 3L))
+  draw <- function() suppressWarnings(PlotScatter3(d, "x", "y", "g",
+                     test_method = "none", cor_method = "none"))[[1L]]$data
+  expected <- draw()
+  original <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && is.integer(x) && length(x) >= 1000L)
+      stop("grouped two compact nonadjacent scatter codes")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+  expect_identical(levels(expected$g), c("15", "3"))
+})
