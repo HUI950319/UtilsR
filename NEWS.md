@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Return level-ordered counts for large decreasing factor runs without hashing each row.
+
 * Count runs directly when a sorted sparkline uses a few integer values across a wide range.
 
 * Allow ggplot2 to choose the scale from mapped position aliases even when the primary position is fixed in the same layer.

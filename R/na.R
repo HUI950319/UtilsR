@@ -421,8 +421,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = row_codes, counts = rep.int(1L, length(row_codes)), row_codes = row_codes))
     }
     n <- length(row_codes)
-    if (n >= 1024L && isTRUE(row_codes[[1L]] > row_codes[[n]]) &&
-        isFALSE(is.unsorted(-row_codes, strictly = TRUE))) {
+    decreasing <- n >= 1024L && isTRUE(row_codes[[1L]] > row_codes[[n]])
+    ordered_codes <- if (decreasing) -row_codes else row_codes
+    if (decreasing && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))) {
       return(list(codes = rev(row_codes), counts = rep.int(1L, n), row_codes = row_codes))
     }
     if (n < 1024L) {
@@ -446,9 +447,14 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       used <- which(counts > 0L)
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
-    if (isFALSE(is.unsorted(row_codes)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (isFALSE(is.unsorted(ordered_codes)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       counts <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
-      return(list(codes = row_codes[cumsum(counts)], counts = counts, row_codes = row_codes))
+      observed <- row_codes[cumsum(counts)]
+      if (decreasing) {
+        observed <- rev(observed)
+        counts <- rev(counts)
+      }
+      return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
     ids <- vctrs::vec_group_id(row_codes)
     n_observed <- attr(ids, "n")

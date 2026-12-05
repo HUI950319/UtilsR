@@ -1441,3 +1441,26 @@ test_that("All-missing native logical vectors retain missingness totals without 
   expect_identical(f(x), n)
   expect_identical(f(replace(x, n / 2L, TRUE)), n - 1L)
 })
+
+test_that("Decreasing repeated sparse factor codes keep counts in level order", {
+  k <- 22000L
+  keys <- c(k, 12000L, 6000L, 1L)
+  sizes <- c(501L, 405L, 270L, 650L)
+  codes <- rep(keys, sizes)
+  labels <- sprintf("level%05d", seq_len(k))
+  labels[k] <- NA_character_
+  x <- structure(codes, levels = labels, class = c("ordered", "factor"))
+  expected <- list(codes = rev(keys), counts = rev(sizes), row_codes = codes)
+  legacy <- .factor_tally
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  expect_identical(legacy(x), expected)
+  if (!"vec_run_sizes" %in% getNamespaceExports("vctrs")) return(invisible(NULL))
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, codes)) stop("hashed decreasing repeated factor runs")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.factor_tally(x), expected)
+})
