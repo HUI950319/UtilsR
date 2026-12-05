@@ -3080,3 +3080,15 @@ test_that("Console cells reuse the numeric probability formatter below its small
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(x)[1:3], c("<0.001***", "<0.001***", "0.001**"))
 })
+
+test_that("Native console values carry missing entries through direct character conversion", {
+  f <- ._as_text
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (!is.object(x) && !is.double(x) && length(x) > 1L) stop("masked native console missing entries")
+    base::is.na(x)
+  }), parent = environment(f))
+  for (x in list(c(1L, NA_integer_, 3L), c(NA, TRUE, FALSE), c(a = "x", b = NA_character_),
+                 c(1, NaN, NA_real_))) {
+    expect_identical(f(x), ._as_text(x))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console value formatting keeps ordinary integer and logical missing entries through direct character conversion.
+
 * `plt_na()` reuses numeric missing counts when the percentage output requires no row masks.
 
 * Probability and interval parsing reuse complete scientific token vectors without extracting every row.

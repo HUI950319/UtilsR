@@ -205,6 +205,7 @@
 ._as_text <- function(v) {
   v <- ._pr_restore(v)
   if (is.character(v) && is.null(attributes(v))) return(v)
+  if (!is.object(v) && (is.character(v) || is.integer(v) || is.logical(v))) return(as.character(v))
   if (is.double(v) && !is.object(v)) v <- signif(v, getOption("digits", 7L))
   if (!is.object(v) && (is.character(v) || is.numeric(v) || is.logical(v)) && !anyNA(v)) {
     return(as.character(v))
