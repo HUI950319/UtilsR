@@ -2132,3 +2132,15 @@ test_that("Interval probability labels share their prefix without changing bound
   expect_identical(draw(f, c(x[1:12], "0 (-1, 1)")),
                    draw(stat_ci_parse, c(x[1:12], "0 (-1, 1)")))
 })
+
+test_that("Ascending interval coordinates keep exact fixed display precision", {
+  n <- 1450L
+  e <- seq_len(n)
+  x <- sprintf("%d (%d,%d)", e, e - 1L, e + 1L)
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    if (is.numeric(x) && length(x) == n) stop("sampled strictly ordered interval coordinates")
+    .pal_use_unique(x)
+  }), parent = environment(f))
+  expect_identical(f(x, digits = 2L), stat_ci_parse(x, digits = 2L))
+})

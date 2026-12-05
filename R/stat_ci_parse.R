@@ -398,7 +398,7 @@ stat_ci_parse <- function(x,
       if (isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
         return(rep.int(.format_once(v[[1L]], d[[1L]]), n))
       }
-      if (.pal_use_unique(v)) {
+      if (!isFALSE(is.unsorted(v, strictly = TRUE)) && .pal_use_unique(v)) {
         keys <- unique(v)
         if (length(keys) < n / 2) {
           rendered <- .format_once(keys, d[[1L]])

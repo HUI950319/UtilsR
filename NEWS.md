@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Format strictly ascending interval coordinates directly when the requested display precision is shared.
+
 * Use one wrapped value directly for long key-value lists with repeated multiline text.
 
 * Use byte widths for long printable ASCII text while retaining console widths for styled and Unicode text.
