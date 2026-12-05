@@ -470,7 +470,12 @@ plt_alluvial <- function(
       return(structure(new_codes[codes], levels = value_levels[observed], class = class(value)))
     }
     if (!is.object(value) && typeof(value) %in% c("character", "integer", "double", "logical")) {
-      ordered_keys <- is.numeric(value) || (is.character(value) && length(value) >= 1024L)
+      n <- length(value)
+      if (is.numeric(value) && n >= 1024L &&
+          isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
+        return(structure(rep.int(1L, n), levels = as.character(value[[1L]]), class = "factor"))
+      }
+      ordered_keys <- is.numeric(value) || (is.character(value) && n >= 1024L)
       if (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE))) {
         codes <- seq_along(value)
         keys <- value

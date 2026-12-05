@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build the level of a long constant numeric alluvial variable without hashing repeated rows.
+
 * Calculate padding from the last unnamed sibling while formatting labels only for children within the tree line limit.
 
 * Encode a long constant numeric field once when assembling combination factors.

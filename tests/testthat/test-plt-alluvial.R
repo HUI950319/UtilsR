@@ -1852,3 +1852,19 @@ test_that("Below-threshold alluvial strata do not allocate label row positions",
   expect_identical(draw(f), draw(plt_alluvial))
   expect_true(all(is.na(draw(f)$.label)))
 })
+
+test_that("Long constant numeric alluvial strata retain their counts", {
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(category = rep.int(2.125, 1500L),
+                  group = factor(rep(c("b", "a"), 750L)))
+  run <- function() plt_alluvial(d, "category", "group", label_args = list(style = "none"))$data
+  expected <- run()
+  id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.double(x) && length(x) == nrow(d))
+      stop("grouped a uniform numeric alluvial category")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+  expect_equal(sum(expected$count), 1500L)
+})
