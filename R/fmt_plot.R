@@ -4107,7 +4107,7 @@ fmt_axisTile <- function(plot,
     hashables = c(parent$hashables, rlang::exprs(axis_tile)),
     extract_key = function(scale, aesthetic, ...) {
       key <- parent$extract_key(scale, aesthetic, ...)
-      if (!scale$is_discrete()) return(key)
+      if ((settings$mode == "text" && !settings$check_names) || !scale$is_discrete()) return(key)
       values <- scale$get_limits()
       if (!warned && settings$check_names && length(values)) {
         labels <- if (is.character(values) && !is.object(values)) values else as.character(values)

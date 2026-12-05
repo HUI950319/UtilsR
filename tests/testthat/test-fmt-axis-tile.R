@@ -811,3 +811,21 @@ test_that("Complete ordered axis tile guides reuse trained labels directly", {
   expect_identical(run(f), run(.axis_tile_guide))
   expect_identical(run(f)$.fmt_break_at, seq_along(values))
 })
+
+test_that("Axis text formatting skips limits when colours need no name check", {
+  scale <- ggplot2::scale_x_discrete()
+  scale$train(letters[1:4])
+  parent <- ggplot2::guide_axis()
+  calls <- 0L
+  limits <- scale$get_limits
+  scale$get_limits <- function(...) {
+    calls <<- calls + 1L
+    limits(...)
+  }
+  expected <- parent$extract_key(scale, "x")
+  native_calls <- calls
+  calls <- 0L
+  guide <- .axis_tile_guide(parent, list(mode = "text", check_names = FALSE))
+  expect_identical(guide$extract_key(scale, "x"), expected)
+  expect_identical(calls, native_calls, info = "queried limits after constructing the text key")
+})

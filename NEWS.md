@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid an additional scale limit lookup in text-only axis formatting when no names need validation.
+
 * Reuse existing explicit labels when text formatting requests the same values.
 
 * Construct descending distinct factor axes directly in existing level order.
