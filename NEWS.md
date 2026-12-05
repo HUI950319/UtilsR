@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read counts of distinct descending sparse factor levels without grouping and sorting codes.
+
 * Use one representative for a long group sharing a single numeric Jaccard feature.
 
 * Read distinct decreasing decimal palette keys directly and keep their first-seen order.

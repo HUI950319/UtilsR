@@ -1383,3 +1383,18 @@ test_that("All-missing numeric counts require no vector mask and retain infiniti
   expect_identical(f(x), length(x))
   for (v in c(-Inf, Inf, 0)) expect_identical(f(replace(x, 51L, v)), length(x) - 1L)
 })
+
+test_that("Descending sparse factor codes retain levels and unit counts", {
+  k <- 4800L
+  codes <- seq.int(3900L, length.out = 1300L, by = -3L)
+  x <- structure(codes, levels = paste0("level", seq_len(k)), class = "factor")
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, codes)) stop("grouped decreasing sparse factor levels")
+    group(x, ...)
+  }, .package = "vctrs")
+  out <- .factor_tally(x)
+  expect_identical(out$codes, rev(codes))
+  expect_identical(out$counts, rep.int(1L, length(codes)))
+  expect_identical(out$row_codes, codes)
+})
