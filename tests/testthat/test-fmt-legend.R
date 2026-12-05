@@ -1464,3 +1464,16 @@ test_that("Positional stages do not require classification when collecting legen
   expect_identical(collect(f), collect(fmt_legend))
   expect_identical(collect(f), "keep")
 })
+
+test_that("Empty continuous inside legends leave other axes collectable", {
+  d <- data.frame(x = 1:5, z = seq(0, 1, by = .25))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, x, colour = z)) + ggplot2::geom_point()
+  inside <- function(breaks) p + ggplot2::scale_colour_continuous(limits = c(0, 1),
+    breaks = breaks, guide = ggplot2::guide_legend(position = "inside"))
+  expect_no_warning(out <- fmt_legend(inside(c(2, 3)) + p, collect = TRUE))
+  expect_identical(out$patches$layout$guides, "collect")
+  expect_equal(sum(legend_test_labels(patchwork::patchworkGrob(out)) == "z"), 1L)
+  expect_warning(visible <- fmt_legend(inside(c(.25, .75)) + p, collect = TRUE),
+                 "Guide collection is skipped")
+  expect_identical(visible$patches$layout$guides, "keep")
+})

@@ -1497,6 +1497,18 @@ fmt_legend <- function(plot,
             identical(environment(active_scale$get_breaks)[["f"]],
                       environment(ggplot2::ScaleDiscrete$get_breaks)[["f"]])) next
       }
+      if (standard && !is.null(guide) && !inherits(guide, "waiver") &&
+          inherits(active_scale, "ScaleContinuous") && identical(active_scale$trans$name, "identity")) {
+        breaks <- active_scale$breaks
+        limits <- active_scale$limits
+        if (is.vector(breaks, mode = "numeric") && is.vector(limits, mode = "numeric") &&
+            length(limits) == 2L && all(is.finite(limits)) && limits[[1L]] < limits[[2L]] &&
+            all(is.finite(breaks)) && all(breaks < limits[[1L]] | breaks > limits[[2L]]) &&
+            identical(environment(active_scale$get_limits)[["f"]],
+                      environment(ggplot2::ScaleContinuous$get_limits)[["f"]]) &&
+            identical(environment(active_scale$get_breaks)[["f"]],
+                      environment(ggplot2::ScaleContinuous$get_breaks)[["f"]])) next
+      }
       position <- if (inherits(guide, "Guide")) guide$params$position else NULL
       position <- position %||% plot_position
       if (annotation_inside || is_inside(position)) return(TRUE)
