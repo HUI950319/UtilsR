@@ -26,7 +26,8 @@
 # Read children without reconstructing a patchwork for each index.
 .patchwork_children <- function(plot) {
   if (identical(class(plot)[1L], "patchwork") &&
-      is.null(attr(plot, "patchwork_free_settings", exact = TRUE))) {
+      is.null(attr(plot, "patchwork_free_settings", exact = TRUE)) &&
+      !is.null(utils::getS3method("as.list", "patchwork", optional = TRUE))) {
     return(as.list(plot))
   }
   lapply(seq_along(plot), function(i) plot[[i]])

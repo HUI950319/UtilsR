@@ -786,3 +786,19 @@ test_that("Earlier position aliases can choose a native axis", {
     expect_identical(scale$name, "interval key")
   }
 })
+
+test_that("Patchwork indexing is used when list conversion is unavailable", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(p, p + ggplot2::labs(title = "Second"))
+  expected <- lapply(seq_along(pw), function(i) pw[[i]])
+  list_method <- utils::getS3method
+  testthat::local_mocked_bindings(getS3method = function(f, class, ...) {
+    if (identical(f, "as.list") && identical(class, "patchwork")) return(NULL)
+    list_method(f, class, ...)
+  }, .package = "utils")
+  children <- .patchwork_children
+  environment(children) <- list2env(list(as.list = function(x, ...) {
+    stop("called missing patchwork list method")
+  }), parent = environment(children))
+  expect_identical(children(pw), expected)
+})

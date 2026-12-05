@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read plots in patchwork versions without a registered list conversion through their indexed access.
+
 * Format long named Date inputs to key-value displays together while keeping individual dates and missing text unchanged.
 
 * Respect the native axis type when a position alias in an earlier layer supplies the first scale.
