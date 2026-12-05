@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count long all-missing logical columns directly in data quality summaries and percentage plots.
+
 * Use a compact tally for long integer scatter groups with two observed codes and preserve first-seen order.
 
 * Retain the existing descending order of nonzero missingness columns without sorting the filtered rows again.

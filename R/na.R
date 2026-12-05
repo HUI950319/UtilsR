@@ -337,8 +337,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (is.expression(x)) x <- as.list(x)
     if (!anyNA(x)) return(0L)
     n <- length(x)
-    if (n >= 1024L && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&
-        is.na(x[[1L]]) && is.na(x[[n]]) &&
+    if (n >= 1024L && (is.logical(x) || (is.numeric(x) && !is.complex(x))) &&
+        is.null(dim(x)) && is.na(x[[1L]]) && is.na(x[[n]]) &&
         min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(n)
     return(sum(is.na(x)))
   }

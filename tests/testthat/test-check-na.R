@@ -1429,3 +1429,15 @@ test_that("Filtered quality columns retain already descending missing counts", {
   expect_identical(draw(f), draw(check_na))
   expect_identical(draw(f)$variable, names(d)[seq_len(n)])
 })
+
+test_that("All-missing native logical vectors retain missingness totals without a full mask", {
+  n <- 1500L
+  x <- rep.int(NA, n)
+  f <- .count_missing_values
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) == n && !any(x, na.rm = TRUE)) stop("built a full all-missing logical mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), n)
+  expect_identical(f(replace(x, n / 2L, TRUE)), n - 1L)
+})
