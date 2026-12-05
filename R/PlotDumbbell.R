@@ -711,8 +711,6 @@ PlotDumbbell <- function(
 # Retain native integer64 differences whenever the full result fits.
 .dumbbell_integer64_difference <- function(x, y) {
   if (!inherits(x, "integer64")) return(-.dumbbell_integer64_difference(y, x))
-  if (length(x) == 1L && length(y) > 1L) x <- rep_len(x, length(y))
-  if (length(y) == 1L && length(x) > 1L) y <- rep_len(y, length(x))
   if (!inherits(y, "integer64")) {
     representable <- if (!is.object(y) && is.integer(y)) TRUE else if (
       !is.object(y) && is.double(y) && length(y) && !anyNA(y)) {
@@ -726,8 +724,8 @@ PlotDumbbell <- function(
       difference <- suppressWarnings(as.double(x)) - y
       finite <- which(!is.na(x) & is.finite(y))
       if (!length(finite)) return(difference)
-      finite_x <- x[finite]
-      finite_y <- y[finite]
+      finite_x <- if (length(x) == 1L) x else x[finite]
+      finite_y <- if (length(y) == 1L) y else y[finite]
       whole <- trunc(finite_y / step)
       fraction <- finite_y - whole * step
       high <- as.double(finite_x %/% step64) - whole
@@ -738,6 +736,8 @@ PlotDumbbell <- function(
   }
   difference <- suppressWarnings(x - y)
   if (!anyNA(difference)) return(difference)
+  if (length(x) == 1L && length(y) > 1L) x <- rep_len(x, length(y))
+  if (length(y) == 1L && length(x) > 1L) y <- rep_len(y, length(x))
   overflow <- if (length(x) == length(y)) {
     at <- which(is.na(difference))
     at[!is.na(x[at]) & !is.na(y[at])]

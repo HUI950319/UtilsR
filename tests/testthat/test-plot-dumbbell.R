@@ -1516,3 +1516,19 @@ test_that("One numeric dumbbell finds its last tied extreme in the nearby tail",
     expect_identical(as.character(selected$category), d$category[n - if (descending) 2L else 1L])
   }
 })
+
+test_that("Integer64 dumbbell scalar recycling preserves exact and overflowing results", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64("9007199254740994")
+  y <- bit64::as.integer64("9007199254740000") + bit64::as.integer64(seq_len(1530L))
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+    if (inherits(x, "integer64") && length.out > 1000L) stop("expanded a scalar before native integer64 subtraction")
+    base::rep_len(x, length.out)
+  }), parent = environment(f))
+  expect_identical(f(x, y), .dumbbell_integer64_difference(x, y))
+  expect_identical(f(y, x), .dumbbell_integer64_difference(y, x))
+  expect_equal(as.numeric(f(x, c(1.25, 9007199254740992))), c(suppressWarnings(as.double(x)) - 1.25, 2))
+  large <- bit64::as.integer64(c("9223372036854775807", "6"))
+  expect_equal(f(large, bit64::as.integer64(-2)), c(2^63, 8))
+})

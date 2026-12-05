@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use native scalar recycling for integer64 dumbbell differences and expand coordinates only when a recovery needs indexed values.
+
 * Reuse one formatted missing or special count for columns with identical totals.
 
 * Convert long named factor values in one pass while keeping explicit NA levels distinct from missing codes.
