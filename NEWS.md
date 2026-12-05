@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Return one local significance marker for a complete common band and recycle it when formatting rows.
+
 * Format ordered distinct interval values directly even when each row has different display precision.
 
 * Reuse byte widths for printable ASCII keys in long console key-value listings.

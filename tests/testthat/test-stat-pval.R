@@ -1607,3 +1607,17 @@ test_that("Named scientific tokens retain names without collecting row indices",
   expect_identical(.pvalue_decimal_parts(text)$mantissa,
                    structure(parts, description = "fixture"))
 })
+
+test_that("Uniform significance bands recycle one marker during formatting", {
+  n <- 1800L
+  x <- seq(.027, .046, length.out = n)
+  labels <- sprintf("Label%04d", seq_len(n))
+  f <- stat_pval
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (is.character(x) && identical(x, "*") && times == n)
+      stop("expanded a common significance marker before concatenation")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expect_identical(f(labels, add_star_p = x), paste0(labels, "*"))
+  expect_identical(f(x, mode = "stars"), paste0(stat_pval(x, mode = "pvalue"), "*"))
+})
