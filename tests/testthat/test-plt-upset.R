@@ -1757,3 +1757,15 @@ test_that("Sorted sparse UpSet factors map character members in row order", {
                           output = "data")
   expect_identical(draw(f), draw(plt_upset))
 })
+
+test_that("Mixed native numeric UpSet vectors keep exact membership and missing identities", {
+  d <- list(int = c(2L, 4L, 9L, NA_integer_), dbl = c(4, 8.75, 9, NA_real_, NaN),
+            other = c(2L, 7L))
+  f <- plt_upset
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(member_in(all_elements, x))))
+      stop("scanned all numeric rows independently for each mixed set")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
+})

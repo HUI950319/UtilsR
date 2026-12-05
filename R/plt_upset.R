@@ -333,8 +333,10 @@ plt_upset <- function(data,
           isFALSE(is.unsorted(prototype, strictly = TRUE))) || !anyDuplicated(prototype))) {
       all_elements <- unname(prototype)
     } else all_elements <- unique(prototype %||% character())
+    real_members <- is.integer(prototype) || is.double(prototype)
     homogeneous <- !any(factor_members) && all(vapply(data, function(x) {
-      !length(x) || identical(typeof(x), typeof(prototype))
+      !length(x) || identical(typeof(x), typeof(prototype)) ||
+        (real_members && (is.integer(x) || is.double(x)))
     }, logical(1)))
     ordinary_factors <- all(factor_members) && all(vapply(data, function(x) {
       identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))

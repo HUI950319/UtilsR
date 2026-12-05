@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use shared numeric membership indices when a list mixes integer and double sets.
+
 * Build two-letter automatic plot tags directly while preserving the ordering at alphabet boundaries.
 
 * Retain the native scale when a layer supplies both a primary axis and position aliases.
