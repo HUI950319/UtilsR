@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Assign one repeated exterior bin code to long complete numeric columns lying beyond all fixed cut points.
+
 * Color a feature shared by every circular observation without grouping duplicate feature rows.
 
 * Reuse one formatted percentage across long categorical results with identical displayed shares.

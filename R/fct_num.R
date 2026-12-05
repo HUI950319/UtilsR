@@ -333,7 +333,16 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       }
       if (is.null(code)) unname(1L + (x > breaks[2L])) else rep.int(code, length(x))
     } else {
-      .bincode(x, breaks, right = TRUE, include.lowest = TRUE)
+      n <- length(x)
+      last <- length(breaks)
+      code <- if (!is.object(x) && n >= 1024L &&
+                  breaks[[1L]] == -Inf && breaks[[last]] == Inf) {
+        if (isTRUE(max(x[[1L]], x[[n]]) <= breaks[[2L]]) &&
+            isTRUE(max(x) <= breaks[[2L]])) 1L else
+          if (isTRUE(min(x[[1L]], x[[n]]) > breaks[[last - 1L]]) &&
+              isTRUE(min(x) > breaks[[last - 1L]])) last - 1L
+      }
+      if (is.null(code)) .bincode(x, breaks, right = TRUE, include.lowest = TRUE) else rep.int(code, n)
     }
     n_labels <- length(labels)
     unique_integers <- is.integer(labels) && n_labels > 128L &&

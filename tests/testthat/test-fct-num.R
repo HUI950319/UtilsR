@@ -648,3 +648,16 @@ test_that("An entirely one-sided numeric bin uses a single repeated code", {
   expect_identical(run(f, x + 2000), run(.fct_num_cut, x + 2000))
   expect_identical(run(f, c(3, NA)), run(.fct_num_cut, c(3, NA)))
 })
+
+test_that("Same exterior fixed bin is reused for complete numeric inputs", {
+  cuts <- c(-Inf, 1500, 1700, 2000, Inf)
+  labels <- c("low", "a", "b", "high")
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(...) stop("searched repeated exterior bins")),
+                             parent = environment(f))
+  for (x in list(c(-Inf, seq_len(1300L), 1500), c(seq_len(1300L) + 2000, Inf))) {
+    expect_identical(f(x, cuts, labels), cut(x, cuts, labels, include.lowest = TRUE))
+  }
+  expect_identical(.fct_num_cut(c(1, NA, Inf), cuts, labels),
+                   cut(c(1, NA, Inf), cuts, labels, include.lowest = TRUE))
+})
