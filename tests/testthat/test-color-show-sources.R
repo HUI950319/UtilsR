@@ -3980,3 +3980,17 @@ test_that("Strictly decreasing decimal color keys preserve the supplied order", 
   expect_identical(decode(x), as.character(x))
   expect_identical(.pal_discrete_levels(c(x, x[100L])), as.character(x))
 })
+
+test_that("Integer palette coordinates keep precise spans across their full range", {
+  x <- stats::setNames(c(-2147483647L, 0L, 2147483647L, NA_integer_), letters[1:4])
+  positions <- .pal_numeric_positions
+  environment(positions) <- list2env(list(.pal_numeric_values = function(x) {
+    if (is.integer(x)) stop("converted an ordinary integer palette position")
+    .pal_numeric_values(x)
+  }), parent = environment(positions))
+  for (v in list(x, c(0L, 1L, 0L))) {
+    for (rev in c(FALSE, TRUE)) {
+      expect_identical(positions(v, rev), .pal_numeric_positions(as.double(v), rev))
+    }
+  }
+})

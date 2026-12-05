@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Prepare color ramp positions from native integer values and calculate their spans in double precision.
+
 * Keep the first-seen order of long strictly decreasing dot positions without constructing group IDs.
 
 * Use the whole value vector for a long uniform plain text group when setting continuous bar bounds.

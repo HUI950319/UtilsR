@@ -721,16 +721,16 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 #' @keywords internal
 #' @noRd
 .pal_numeric_positions <- function(x, reverse) {
-  values <- .pal_numeric_values(x)
+  values <- if (is.integer(x) && !is.object(x) && is.null(dim(x))) unname(x) else .pal_numeric_values(x)
   n <- length(values)
   if (!n) return(list(n = n, placed = NULL, at = numeric(), index = NULL))
-  ends <- c(min(values), max(values))
+  ends <- as.double(c(min(values), max(values)))
   placed <- NULL
   if (!all(is.finite(ends))) {
     placed <- is.finite(values)
     values <- values[placed]
     if (!length(values)) return(list(n = n, placed = placed, at = numeric(), index = NULL))
-    ends <- c(min(values), max(values))
+    ends <- as.double(c(min(values), max(values)))
   }
   if (ends[[1L]] == ends[[2L]]) {
     # A single midpoint colour recycles across the finite positions.
@@ -750,7 +750,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   span <- ends[[2L]] - ends[[1L]]
   unit_range <- ends[[1L]] == 0 && ends[[2L]] == 1
   at <- if (unit_range) {
-    values
+    as.double(values)
   } else if (!is.finite(span)) {
     # Halving finite endpoints keeps their span representable.
     (values / 2 - ends[[1L]] / 2) / (ends[[2L]] / 2 - ends[[1L]] / 2)
