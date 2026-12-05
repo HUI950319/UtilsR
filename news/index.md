@@ -2,6 +2,281 @@
 
 ## UtilsR 0.6.23
 
+- Skip negative-zero regex processing when no numeric interval component
+  can round to a signed zero.
+
+- Render a long column of identical probability text from one
+  representative while preserving its printed form.
+
+- Use the known uniqueness of ordered feature names when assigning
+  circular colors across sectors.
+
+- Skip the duplicate probe for long strictly increasing numeric console
+  table columns.
+
+- Reverse the observed levels of descending sparse alluvial categories
+  and keep their native row counts.
+
+- Use the top-candidate selection for large integer scores as well as
+  double scores while preserving stable order among ties.
+
+- Use existing keys for long strictly increasing Date categories while
+  preserving disambiguation of subday labels.
+
+- Format strictly ascending interval coordinates directly when the
+  requested display precision is shared.
+
+- Use one wrapped value directly for long key-value lists with repeated
+  multiline text.
+
+- Use byte widths for long printable ASCII text while retaining console
+  widths for styled and Unicode text.
+
+- Interpolate a uniform palette from one source color while keeping the
+  existing opacity spelling.
+
+- Skip unused escape replacements on long text columns with one shared
+  encoding.
+
+- Use a direct logical tally for long two-level dot grouping and retain
+  the first-seen ordering.
+
+- Count long all-missing logical columns directly in data quality
+  summaries and percentage plots.
+
+- Use a compact tally for long integer scatter groups with two observed
+  codes and preserve first-seen order.
+
+- Retain the existing descending order of nonzero missingness columns
+  without sorting the filtered rows again.
+
+- Read continuous quantile zoom limits from an ordered numeric column
+  while preserving the type-seven calculation.
+
+- Build both butterfly wings directly for long data with a shared
+  uniform text category.
+
+- Use shared numeric membership indices when a list mixes integer and
+  double sets.
+
+- Build two-letter automatic plot tags directly while preserving the
+  ordering at alphabet boundaries.
+
+- Retain the native scale when a layer supplies both a primary axis and
+  position aliases.
+
+- Reuse the same scientific text when a long constant console table
+  column exceeds the available width.
+
+- Compute one mean for a uniform numeric ranking aesthetic and use it
+  for each displayed point group.
+
+- Use native scalar recycling for integer64 dumbbell differences and
+  expand coordinates only when a recovery needs indexed values.
+
+- Reuse one formatted missing or special count for columns with
+  identical totals.
+
+- Convert long named factor values in one pass while keeping explicit NA
+  levels distinct from missing codes.
+
+- Use the existing panel sequence when every ordered facet has one
+  histogram overlay bin.
+
+- Use logical codes for long scatter groups with explicit two-level
+  orders, preserving missing coordinates and row names.
+
+- Skip overlap enumeration when many numeric groups cover disjoint
+  ranges with a large combined membership.
+
+- Read distinct ascending Date levels directly, keeping the same preview
+  and Date class.
+
+- Keep integer sparkline bins accurate across the full signed integer
+  range.
+
+- Render long key-value lists of compact ASCII values without per-row
+  wrapping when each value fits.
+
+- Construct one scatter grouping level for long uniform plain text while
+  preserving row labels.
+
+- Attach a shared bound or equality prefix when all displayed interval
+  P-values use the same form.
+
+- Use reverse row codes for long strictly decreasing combination tuples
+  while keeping the original level order.
+
+- Assign one repeated exterior bin code to long complete numeric columns
+  lying beyond all fixed cut points.
+
+- Color a feature shared by every circular observation without grouping
+  duplicate feature rows.
+
+- Reuse one formatted percentage across long categorical results with
+  identical displayed shares.
+
+- Draw the same top counts from a uniform character tally without
+  sorting all category counts.
+
+- Reuse one categorical label when preparing background stripes for a
+  long uniform axis.
+
+- Determine the first-seen order of long logical butterfly wing
+  selectors without converting every row to text.
+
+- Prepare color ramp positions from native integer values and calculate
+  their spans in double precision.
+
+- Keep the first-seen order of long strictly decreasing dot positions
+  without constructing group IDs.
+
+- Use the whole value vector for a long uniform plain text group when
+  setting continuous bar bounds.
+
+- Reuse observed membership results for ascending sparse categorical
+  rows without hashing their codes.
+
+- Keep exact keys for long ascending time vectors without sampling for
+  repeated values.
+
+- Count stacked distribution cells from the varying factor when its
+  other axis has one level.
+
+- Convert a complete vector of point shape names without allocating
+  missing flags for every entry.
+
+- Encode a long constant numeric grouping as one point stratum without
+  discovering duplicate keys.
+
+- Map contiguous observed factor levels into the KNN backend directly,
+  preserving explicit NA levels and missing codes.
+
+- Apply recoded level IDs directly when each observed sparse factor
+  level already occupies its matching row.
+
+- Use a measured uniform cell width to resolve repeated multi-cell
+  raster span lengths directly.
+
+- Use ordinary integer columns directly when computing a console
+  sparkline and its summary.
+
+- Skip decimal formatting for sub-step probabilities in long mixed
+  numeric inputs while retaining their labels and stars.
+
+- Reuse one star label for a complete numeric column in one significance
+  band, including exact cutoffs.
+
+- Skip restoration work for matched interval strings with no finite
+  estimate and bounds.
+
+- Use the existing row sequence when every interval matches the parser
+  before validating bracket pairs.
+
+- Build the level of a long constant numeric alluvial variable without
+  hashing repeated rows.
+
+- Calculate padding from the last unnamed sibling while formatting
+  labels only for children within the tree line limit.
+
+- Encode a long constant numeric field once when assembling combination
+  factors.
+
+- Use the exact sorted labels and reverse codes of a long strictly
+  decreasing single numeric combination.
+
+- Compact sparse categorical axes with one ascending occurrence per
+  observed level while retaining named rows.
+
+- Convert long uniform text to a single factor level while preserving
+  observation names.
+
+- Assign rank correlation method codes directly for long complete
+  logical inputs, keeping the original method order.
+
+- Normalize one long repeated rank label and repeat the cleaned text
+  directly.
+
+- Use the observed order of sparse stage factors to assign Sankey nodes
+  without matching each row.
+
+- Preserve input order for a long displayed series of tied rank scores
+  without sorting or copying it.
+
+- Match character queries to ordered sparse factor memberships without
+  remapping observed factor codes.
+
+- Read counts of distinct descending sparse factor levels without
+  grouping and sorting codes.
+
+- Use one representative for a long group sharing a single numeric
+  Jaccard feature.
+
+- Read distinct decreasing decimal palette keys directly and keep their
+  first-seen order.
+
+- Recognize a smaller UpSet set occupying the suffix of a larger set
+  when counting observed intersections.
+
+- Reuse a short tail lookup when selecting one numeric dumbbell at the
+  last occurrence of an extreme.
+
+- Apply partial table highlights directly to long ordered factor rows
+  with larger level dictionaries.
+
+- Encode a long single-level numeric scatter grouping without
+  constructing group identifiers.
+
+- Count a long constant numeric dot-plot key directly and preserve its
+  first row.
+
+- Reuse one corrected label in long uniform P-value columns near
+  significance thresholds.
+
+- Check a representative color for long one-color palettes without
+  hashing every entry.
+
+- Place one-sided continuous plot limits on the corresponding side of a
+  reciprocal axis.
+
+- Retain the same observations when changing the transformation of an
+  axis with one open limit.
+
+- Bypass duplicate interval probing when a long estimate vector is
+  strictly increasing.
+
+- Read plots in patchwork versions without a registered list conversion
+  through their indexed access.
+
+- Format long named Date inputs to key-value displays together while
+  keeping individual dates and missing text unchanged.
+
+- Respect the native axis type when a position alias in an earlier layer
+  supplies the first scale.
+
+- Console value formatting keeps ordinary integer and logical missing
+  entries through direct character conversion.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  reuses numeric missing counts when the percentage output requires no
+  row masks.
+
+- Probability and interval parsing reuse complete scientific token
+  vectors without extracting every row.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  repeats the displayed bound directly for large native vectors entirely
+  below their smallest display step.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  reuses the bound text supplied by
+  [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  for ordinary numeric P-value cells.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  classifies native probabilities below their display step directly from
+  the numeric values.
+
 - [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
   prints P-values below the smallest displayed step as a bound (`<0.001`
   with three digits, followed by `***` in stars mode) instead of
