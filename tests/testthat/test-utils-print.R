@@ -3144,3 +3144,15 @@ test_that("Integer console sparklines retain counts and summaries without conver
   }), parent = environment(render))
   expect_identical(capture.output(render(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Tied textual sparkline counts need no top-count sort", {
+  d <- data.frame(key = rep(sprintf("g%04d", seq_len(600L)), each = 4L))
+  f <- pr_spark
+  environment(f) <- list2env(list(sort.int = function(x, ...) {
+    if (identical(substitute(x), quote(as.vector(tab)))) stop("sorted equal textual sparkline tallies")
+    base::sort.int(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, bins = 11L))
+  expect_identical(draw(f), draw(pr_spark))
+  expect_true(any(grepl("600 levels", draw(f), fixed = TRUE)))
+})

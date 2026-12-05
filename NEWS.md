@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Draw the same top counts from a uniform character tally without sorting all category counts.
+
 * Reuse one categorical label when preparing background stripes for a long uniform axis.
 
 * Determine the first-seen order of long logical butterfly wing selectors without converting every row to text.
