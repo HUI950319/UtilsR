@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the existing row sequence when every interval matches the parser before validating bracket pairs.
+
 * Build the level of a long constant numeric alluvial variable without hashing repeated rows.
 
 * Calculate padding from the last unnamed sibling while formatting labels only for children within the tree line limit.

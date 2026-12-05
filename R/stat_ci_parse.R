@@ -533,7 +533,7 @@ stat_ci_parse <- function(x,
                "(", space, "*[,;~\u2013\u2014-]", space, "*|",
                space, "+to", space, "+)", num, space, "*([])])")
   matched <- regexpr(re, xs, perl = TRUE)
-  hit <- which(matched > 0L)
+  hit <- if (n && isTRUE(min(matched) > 0L)) seq_len(n) else which(matched > 0L)
   empty_match <- function() {
     empty <- rep.int(NA_real_, n)
     text <- if (need_style) rep.int(NA_character_, n)

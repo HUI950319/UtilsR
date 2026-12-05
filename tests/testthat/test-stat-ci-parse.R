@@ -2093,3 +2093,14 @@ test_that("Unique ordered estimates skip duplicate interval sampling", {
   }), parent = environment(infer))
   expect_identical(run(infer), expected)
 })
+
+test_that("A fully matched interval batch needs no positive-match mask", {
+  x <- sprintf("%d (%d,%d)", 1001:2600, 1000:2599, 1002:2601)
+  parse <- .ci_extract
+  environment(parse) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(matched > 0L))) stop("indexed a complete set of interval matches")
+    base::which(x, ...)
+  }), parent = environment(parse))
+  expect_identical(parse(x), .ci_extract(x))
+  expect_true(all(parse(x)$valid))
+})
