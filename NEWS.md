@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Interpolate a uniform palette from one source color while keeping the existing opacity spelling.
+
 * Skip unused escape replacements on long text columns with one shared encoding.
 
 * Use a direct logical tally for long two-level dot grouping and retain the first-seen ordering.

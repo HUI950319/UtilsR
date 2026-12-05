@@ -668,6 +668,12 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 #' @keywords internal
 #' @noRd
 .pal_ramp <- function(cols, at, alpha, size = length(at)) {
+  if (length(cols) >= 128L && is.character(cols) && !is.object(cols) && length(at) &&
+      isTRUE(min(at) >= 0 && max(at) <= 1) &&
+      identical(cols[[1L]], cols[[length(cols)]]) &&
+      grepl("^[ -~]+$", cols[[1L]], useBytes = TRUE) && isTRUE(all(cols == cols[[1L]]))) {
+    cols <- cols[[1L]]
+  }
   if (length(cols) == 1L && length(at) > 1L) {
     colour <- .pal_ramp(cols, at[1L], alpha, size)
     return(rep.int(colour, length(at)))

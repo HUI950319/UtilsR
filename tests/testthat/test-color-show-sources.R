@@ -3994,3 +3994,16 @@ test_that("Integer palette coordinates keep precise spans across their full rang
     }
   }
 })
+
+test_that("Uniform long ramps retain literal source alpha and generated opacity", {
+  ramp <- grDevices::colorRamp
+  local_mocked_bindings(colorRamp = function(colors, ...) {
+    if (length(colors) > 128L) stop("interpolated every identical color stop")
+    ramp(colors, ...)
+  }, .package = "grDevices")
+  positions <- seq(0, 1, length.out = 251L)
+  for (color in c("#1B00FFA6", "red")) for (alpha in c(1, .62)) {
+    observed <- .pal_ramp(rep.int(color, 1600L), positions, alpha)
+    expect_identical(observed, .pal_ramp(color, positions, alpha))
+  }
+})
