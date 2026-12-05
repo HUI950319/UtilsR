@@ -3204,3 +3204,14 @@ test_that("Wide constant numeric table cells reuse scientific text", {
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
   expect_identical(draw(f), draw(pr_table))
 })
+
+test_that("Mixed UTF-8 console labels only replace observed controls", {
+  x <- sprintf("日%04d		月", seq_len(1600L))
+  f <- ._pr_escape
+  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (length(x) == 1600L && pattern != "	") stop("replaced an absent console control character")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ._pr_escape(x))
+  expect_identical(f(x[2L]), paste0("日0002", "\\t\\t", "月"))
+})

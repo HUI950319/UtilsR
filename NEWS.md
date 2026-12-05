@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip unused escape replacements on long text columns with one shared encoding.
+
 * Use a direct logical tally for long two-level dot grouping and retain the first-seen ordering.
 
 * Count long all-missing logical columns directly in data quality summaries and percentage plots.

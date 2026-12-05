@@ -99,7 +99,11 @@
           values <- keys
         }
       }
-      for (i in seq_along(from)) values <- gsub(from[i], to[i], values, fixed = TRUE)
+      present <- if (length(values) >= 128L && ._pr_shared_encoding(values)) {
+        which(vapply(from, function(mark) any(grepl(mark, values, fixed = TRUE, useBytes = TRUE)),
+                     logical(1L)))
+      } else seq_along(from)
+      for (i in present) values <- gsub(from[i], to[i], values, fixed = TRUE)
       text[affected] <- if (is.null(lookup)) values else values[lookup]
       return(text)
     }
