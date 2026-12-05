@@ -2741,3 +2741,18 @@ test_that("Decreasing distinct scatter factor codes keep encounter order", {
   expected <- structure(seq_len(n), names = names(x), levels = labels[ids], class = class(x))
   expect_identical(f(x), expected)
 })
+
+test_that("Sparse missing rows preserve the first two paired scatter groups", {
+  n <- 1310L
+  d <- data.frame(x = seq_len(n), y = 1 + seq_len(n), g = factor(rep(c(NA, "B", "A", "B"),
+    length.out = n), levels = c("A", "B")))
+  run <- function() PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
+  expect <- run()
+  distinct <- vctrs::vec_unique
+  testthat::local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("gathered observed scatter factor rows")
+    distinct(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expect)
+  expect_identical(levels(run()[["g"]]), c("B", "A"))
+})

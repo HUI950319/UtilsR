@@ -283,11 +283,14 @@ PlotScatter3 <- function(
         both <- if (first) !all(group_values, na.rm = TRUE) else any(group_values, na.rm = TRUE)
         group_levels <- if (both) c(first, !first) else first
       }
-    } else if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L &&
-               !anyNA(unclass(group_values)) && min(unclass(group_values)) != max(unclass(group_values))) {
-      first <- as.integer(group_values[[1L]])
-      group_levels <- structure(c(first, 3L - first),
-                                levels = levels(group_values), class = class(group_values))
+    } else if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L) {
+      codes <- unclass(group_values)
+      if (min(2L, codes, na.rm = TRUE) < max(1L, codes, na.rm = TRUE)) {
+        first <- codes[[1L]]
+        if (is.na(first)) first <- codes[match(FALSE, is.na(codes))]
+        group_levels <- structure(c(first, 3L - first),
+                                  levels = levels(group_values), class = class(group_values))
+      }
     } else {
       observed <- if (!is.object(group_values) && !anyNA(group_values)) group_values else
         group_values[!is.na(group_values)]

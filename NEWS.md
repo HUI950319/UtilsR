@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Find the two scatter group codes directly even when the source factor contains missing rows.
+
 * Calculate grouped percentages without differencing every sorted categorical group code.
 
 * Construct ordered numeric sampling groups directly and preserve seeded row choices.
