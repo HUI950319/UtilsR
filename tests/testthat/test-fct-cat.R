@@ -1514,3 +1514,16 @@ test_that("Strictly ordered sparse rows reuse the level reordering positions", {
   perm <- rev(seq_len(nlevels(x)))
   expect_identical(f(x, levels(x)[perm], perm), .relevel_factor(x, levels(x)[perm], perm))
 })
+
+test_that("Repeated plain text factor levels keep their row names", {
+  n <- 1550L
+  encode <- .as_factor
+  environment(encode) <- list2env(list(factor = function(x, ...) {
+    if (is.character(x) && length(x) == n) stop("factored each copy of one text level")
+    base::factor(x, ...)
+  }), parent = environment(encode))
+  for (label in c("one observed group", "")) {
+    x <- stats::setNames(rep.int(label, n), paste0("row", seq_len(n)))
+    expect_identical(encode(x), factor(x))
+  }
+})

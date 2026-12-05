@@ -483,10 +483,19 @@ fct_cat <- function(x, ...,
     return(structure(codes, names = names(x), levels = c("FALSE", "TRUE")[c(has_false, has_true)],
                      class = "factor"))
   }
-  if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
-      isFALSE(is.unsorted(x, strictly = TRUE))) {
-    return(structure(seq_along(x), names = names(x), levels = as.character(x),
-                     class = "factor"))
+  if (is.character(x) && !is.object(x) && is.null(dim(x))) {
+    n <- length(x)
+    if (n >= 1024L) {
+      first <- x[[1L]]
+      if (identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) &&
+          isTRUE(all(x == first))) {
+        return(structure(rep.int(1L, n), names = names(x), levels = first, class = "factor"))
+      }
+    }
+    if (isFALSE(is.unsorted(x, strictly = TRUE))) {
+      return(structure(seq_along(x), names = names(x), levels = as.character(x),
+                       class = "factor"))
+    }
   }
   if (!is.object(x) && is.null(dim(x)) && (is.double(x) || is.integer(x))) {
     n <- length(x)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Convert long uniform text to a single factor level while preserving observation names.
+
 * Assign rank correlation method codes directly for long complete logical inputs, keeping the original method order.
 
 * Normalize one long repeated rank label and repeat the cleaned text directly.
