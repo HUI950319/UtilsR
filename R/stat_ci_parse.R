@@ -573,6 +573,7 @@ stat_ci_parse <- function(x,
   ok <- TRUE
   for (value in values[!finite]) ok <- ok & is.finite(value)
   if (!all(ok)) {
+    if (!any(ok)) return(empty_match())
     hit <- hit[ok]
     g <- lapply(g, "[", ok)
     values <- lapply(values, "[", ok)

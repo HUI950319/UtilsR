@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip restoration work for matched interval strings with no finite estimate and bounds.
+
 * Use the existing row sequence when every interval matches the parser before validating bracket pairs.
 
 * Build the level of a long constant numeric alluvial variable without hashing repeated rows.

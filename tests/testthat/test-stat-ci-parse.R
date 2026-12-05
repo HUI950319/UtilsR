@@ -2104,3 +2104,16 @@ test_that("A fully matched interval batch needs no positive-match mask", {
   expect_identical(parse(x), .ci_extract(x))
   expect_true(all(parse(x)$valid))
 })
+
+test_that("Overflowing interval triples return the usual empty parse directly", {
+  texts <- sprintf("%de999 (%d,%d)", 1:1350, 0:1349, 2:1351)
+  parse <- .ci_extract
+  environment(parse) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(list(...)), quote(list(ok)))) stop("filtered every overflowing interval output")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(parse))
+  for (style in c(FALSE, TRUE)) {
+    out <- parse(texts, need_style = style)
+    expect_identical(out, .ci_extract(rep(NA_character_, length(texts)), need_style = style))
+  }
+})
