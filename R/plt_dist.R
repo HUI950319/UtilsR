@@ -648,17 +648,24 @@ plt_dist <- function(data,
       }
       if (complete || length(visible)) {
         complete <- complete || length(visible) == nrow(plotdata)
+        format_values <- function(values, formatter, accuracy) {
+          n <- length(values)
+          if (n > 1L && min(values) == max(values)) {
+            return(rep.int(formatter(values[[1L]], accuracy = accuracy), n))
+          }
+          if (n >= 1024L && .pal_use_unique(values)) {
+            keys <- unique(values)
+            if (length(keys) < n / 2) return(formatter(keys, accuracy = accuracy)[match(values, keys)])
+          }
+          formatter(values, accuracy = accuracy)
+        }
         if (label_args$style != "percent") {
           shown_counts <- if (complete) counts else counts[visible]
-          counts <- if (length(shown_counts) > 1L && min(shown_counts) == max(shown_counts)) {
-            rep.int(scales::comma(shown_counts[1L], accuracy = 1), length(shown_counts))
-          } else scales::comma(shown_counts, accuracy = 1)
+          counts <- format_values(shown_counts, scales::comma, 1)
         }
         if (label_args$style != "count") {
           share <- if (complete) proportions else proportions[visible]
-          pct <- if (length(share) > 1L && min(share) == max(share)) {
-            rep.int(scales::percent(share[1L], accuracy = label_args$pct_accuracy), length(share))
-          } else scales::percent(share, accuracy = label_args$pct_accuracy)
+          pct <- format_values(share, scales::percent, label_args$pct_accuracy)
         }
         shown <- switch(label_args$style,
           count              = counts,

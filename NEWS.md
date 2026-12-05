@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse formatted labels across repeated counts and percentages in large stacked distributions.
+
 * Construct first-observed scatter factor levels without deduplicating distinct decreasing codes.
 
 * Use cumulative counts for unsorted compact integers while keeping exact type-seven quantiles.

@@ -1403,3 +1403,23 @@ test_that("Sorted distribution stacks read consecutive factor counts", {
     label_args = list(style = "none")))$data
   expect_identical(draw(f), draw(plt_dist))
 })
+
+test_that("Repeated but nonuniform distribution labels reuse rendered values", {
+  frame <- data.frame(x = factor(rep(seq_len(540L), each = 2L)),
+                      fill = factor(rep(c("L", "R"), 540L)))
+  d <- frame[rep(seq_len(nrow(frame)), rep(c(1L, 4L, 2L, 4L), 270L)), ]
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  draw <- function() suppressMessages(plt_dist(d, c("x", "fill"), type = "bar",
+    label_args = list(style = "count_percent")))$data
+  expected <- draw()
+  comma <- scales::comma
+  percent <- scales::percent
+  testthat::local_mocked_bindings(comma = function(x, ...) {
+    if (length(x) == nrow(frame)) stop("formatted repeated distribution counts in full")
+    comma(x, ...)
+  }, percent = function(x, ...) {
+    if (length(x) == nrow(frame)) stop("formatted repeated distribution percentages in full")
+    percent(x, ...)
+  }, .package = "scales")
+  expect_identical(draw(), expected)
+})
