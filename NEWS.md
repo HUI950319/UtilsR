@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse byte widths for printable ASCII keys in long console key-value listings.
+
 * Use ranges of sorted numeric group rows instead of hashing each rank observation.
 
 * Skip rebuilding a plot or patchwork whose leaves already use the requested expansion.

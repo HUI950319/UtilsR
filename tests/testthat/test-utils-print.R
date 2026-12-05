@@ -3293,3 +3293,16 @@ test_that("Decreasing whole-number sparklines retain left-to-right levels", {
   }), parent = environment(f))
   expect_identical(render(f, x), render(pr_spark, rev(x)))
 })
+
+test_that("Long ASCII key-value listings use native key widths", {
+  keys <- sprintf("%s%03d", rep(c("id", "column", "measure"), 100L), seq_len(300L))
+  values <- stats::setNames(seq_len(300L), keys)
+  expected <- ._kv_lines(values, width = 40)
+  width <- cli::ansi_nchar
+  testthat::local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && length(x) == length(values))
+      stop("measured printable keys with an ANSI width scan")
+    width(x, ...)
+  }, .package = "cli")
+  expect_identical(._kv_lines(values, width = 40), expected)
+})

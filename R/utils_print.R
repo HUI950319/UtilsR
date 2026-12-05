@@ -274,7 +274,9 @@
     }
     paste(v, collapse = ", ")
   }, character(1), USE.NAMES = FALSE)
-  key_widths <- cli::ansi_nchar(keys, type = "width")
+  key_widths <- if (length(keys) >= 128L && all(grepl("^[ -~]*$", keys, useBytes = TRUE))) {
+    nchar(keys, type = "bytes")
+  } else cli::ansi_nchar(keys, type = "width")
   kw <- min(max(key_widths), max(1L, floor((width - 2L) / 2L)))
   if (any(key_widths > kw)) keys <- ._pr_trim(keys, kw)
   keys <- cli::col_grey(cli::ansi_align(keys, kw))
