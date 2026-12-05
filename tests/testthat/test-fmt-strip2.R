@@ -1383,3 +1383,17 @@ test_that("Top-only strip labels need no per-row right edge calculation", {
   }, .package = "stats")
   expect_identical(patchwork::patchworkGrob(draw())$layout, want)
 })
+
+test_that("Simple column-major strip grids reuse their known cell positions", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(rep(list(p), 6L), ncol = 2, byrow = FALSE)
+  f <- fmt_strip2
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(seq_len(n))) && is.function(FUN) &&
+        any(grepl("child_index", deparse(body(FUN)), fixed = TRUE)))
+      stop("built child grids for ordinary strip cells")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  draw <- function(fn) patchwork::patchworkGrob(fn(pw, c("L", "R"), LETTERS[1:3]))$layout
+  expect_identical(draw(f), draw(fmt_strip2))
+})

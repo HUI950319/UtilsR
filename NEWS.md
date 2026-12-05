@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Place top and side labels directly in regular grids of native plots.
+
 * Transform tile lower and upper coordinates with the native guide key in one pass, retaining the custom-coordinate fallback.
 
 * Compute one tile offset vector for both row and column coordinates in palette previews.
