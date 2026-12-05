@@ -1562,3 +1562,17 @@ test_that("Inclusive numeric significance cutoffs use a common star label", {
   expect_true(all(endsWith(format(p, mode = "stars"), "*")))
   expect_false(endsWith(format("0.050000000000000001", mode = "stars"), "*"))
 })
+
+test_that("A mixed probability batch does not format decimals for its hidden bound rows", {
+  x <- c(0, NA_real_, seq(1e-7, .000999, length.out = 1200L),
+          seq(.001, .1, length.out = 400L))
+  format <- stat_pval
+  environment(format) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "%.3f") && length(list(...)[[1L]]) > 1024L)
+      stop("formatted decimal text for bounded probability rows")
+    base::sprintf(fmt, ...)
+  }), parent = environment(format))
+  for (mode in c("pvalue", "stars")) {
+    expect_identical(format(x, mode = mode), stat_pval(x, mode = mode))
+  }
+})

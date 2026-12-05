@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip decimal formatting for sub-step probabilities in long mixed numeric inputs while retaining their labels and stars.
+
 * Reuse one star label for a complete numeric column in one significance band, including exact cutoffs.
 
 * Skip restoration work for matched interval strings with no finite estimate and bounds.

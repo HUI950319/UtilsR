@@ -399,10 +399,21 @@ stat_pval <- function(x,
   step <- if (mode != "plain") 10^-d
   below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
     isTRUE(max(format_x) < step)
+  bounded <- below_step
   out <- if (below_step) {
     rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
-  } else sprintf(fmt, format_x)
-  if (mode != "plain" && !below_step && length(out)) {
+  } else {
+    hidden <- if (!is.null(step) && step > 0 && !is.character(x) &&
+                  !is.object(format_x) && length(format_x) >= 1024L &&
+                  isTRUE(min(format_x) < step)) which(format_x < step)
+    if (length(hidden) >= length(format_x) / 4 && length(hidden)) {
+      bounded <- TRUE
+      display <- rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
+      display[-hidden] <- sprintf(fmt, format_x[-hidden])
+      display
+    } else sprintf(fmt, format_x)
+  }
+  if (mode != "plain" && !bounded && length(out)) {
     # Include a small margin for the binary approximation to the decimal boundary.
     magnitude <- if (is.object(format_x)) abs(format_x) else format_x
     cutoff <- 0.5 * 10^-d * (1 + 4 * .Machine$double.eps)
