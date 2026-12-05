@@ -1083,3 +1083,15 @@ test_that("Sorted wide tuple repeats can be encoded without a dictionary", {
   expect_identical(as.integer(want[1:4]), c(1L, 1L, 2L, 2L))
   expect_true(is.na(want[17L]))
 })
+
+test_that("Single descending decimal combinations retain the sorted levels", {
+  x <- seq(81, .2, length.out = 1800L)
+  expected <- fct_to_combine(x)
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (length(x) == 1800L) stop("grouped one decreasing numeric combination")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x), expected)
+  expect_identical(levels(expected), as.character(rev(x)))
+})

@@ -246,10 +246,15 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.logical(x) && !is.object(x)) return(.as_factor(unname(x)))
     if (is.integer(x) && !is.object(x) && n >= 1024L &&
         all(names(attributes(x)) %in% "names")) return(.as_factor(unname(x)))
-    if (is.numeric(x) && !is.object(x) && length(x) > 1L &&
-        isFALSE(is.unsorted(x, strictly = TRUE))) {
-      labels <- as.character(x)
-      if (!anyDuplicated(labels)) return(structure(seq_along(x), levels = labels, class = "factor"))
+    if (is.numeric(x) && !is.object(x) && n > 1L) {
+      ascending <- isFALSE(is.unsorted(x, strictly = TRUE))
+      descending <- !ascending && n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
+        isFALSE(is.unsorted(-x, strictly = TRUE))
+      if (ascending || descending) {
+        labels <- as.character(if (descending) rev(x) else x)
+        codes <- if (descending) seq.int(n, 1L) else seq_along(x)
+        if (!anyDuplicated(labels)) return(structure(codes, levels = labels, class = "factor"))
+      }
     }
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       if (!n) return(structure(integer(), levels = character(), class = "factor"))
