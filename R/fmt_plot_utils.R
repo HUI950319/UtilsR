@@ -15,6 +15,17 @@
 
 # ---- Internal helpers ----
 
+# A transform with equal infinite endpoints can still decrease locally.
+.position_scale_decreasing <- function(transformation, limits) {
+  ends <- transformation$transform(transformation$domain)
+  if (isTRUE(ends[1L] > ends[2L])) return(TRUE)
+  if (isTRUE(ends[1L] < ends[2L]) || !is.function(transformation$d_transform))
+    return(FALSE)
+  bound <- limits[is.finite(limits)][1L]
+  isTRUE(is.finite(bound)) &&
+    isTRUE(suppressWarnings(transformation$d_transform(bound)) < 0)
+}
+
 #' @noRd
 .is_layout_inset <- function(plot) {
   if (!inherits(plot, "inset_patch")) return(FALSE)

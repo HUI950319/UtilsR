@@ -6066,10 +6066,8 @@ fmt_his <- function(plot,
   if (remap_limits) args$limits <- scale$trans$inverse(scale$limits)
   new <- construct(args)
   if (remap_limits && length(scale$limits) == 2L && anyNA(scale$limits)) {
-    old_domain <- scale$trans$transform(scale$trans$domain)
-    new_domain <- new$trans$transform(new$trans$domain)
-    if (isTRUE(old_domain[1L] > old_domain[2L]) !=
-        isTRUE(new_domain[1L] > new_domain[2L])) new$limits <- rev(new$limits)
+    if (.position_scale_decreasing(scale$trans, args$limits) !=
+        .position_scale_decreasing(new$trans, args$limits)) new$limits <- rev(new$limits)
   }
   fields <- if (length(arg_names) == 1L) {
     c(if (remap_limits) "limits", arg_fields[[arg_names]] %||% arg_names)

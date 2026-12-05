@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain the same observations when changing the transformation of an axis with one open limit.
+
 * Bypass duplicate interval probing when a long estimate vector is strictly increasing.
 
 * Read plots in patchwork versions without a registered list conversion through their indexed access.

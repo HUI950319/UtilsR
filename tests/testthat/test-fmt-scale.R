@@ -802,3 +802,16 @@ test_that("Patchwork indexing is used when list conversion is unavailable", {
   }), parent = environment(children))
   expect_identical(children(pw), expected)
 })
+
+test_that("Reciprocal scales preserve the observed side of open limits", {
+  for (x in list(1:5, -5:-1)) {
+    data <- data.frame(x = x, y = seq_along(x))
+    base <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_point()
+    original <- base + ggplot2::scale_x_continuous(limits = c(x[2L], NA))
+    inverse <- fmt_scale(original, x = list(transform = "reciprocal"))
+    points <- function(p) as.numeric(ggplot2::ggplot_build(p)$data[[1L]]$x)
+    expect_equal(points(inverse), c(NA, 1 / x[-1L]))
+    expect_equal(points(fmt_scale(inverse, x = list(transform = "identity"))),
+                 points(original))
+  }
+})
