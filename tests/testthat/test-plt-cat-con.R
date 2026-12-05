@@ -2938,3 +2938,16 @@ test_that("Sparse decreasing categorical axes retain their ordered factor positi
   }), parent = environment(f))
   expect_identical(f(x), droplevels(x))
 })
+
+test_that("Compact unsorted integer plot limits keep base quantile results", {
+  x <- rep(c(-2147483647L, -2147483640L, -2147483643L), c(1500L, 1501L, 1502L))
+  x <- x[rep(seq_len(1500L), each = 3L) + rep(c(0L, 1500L, 3001L), 1500L)]
+  quantile <- stats::quantile
+  prob <- c(0, .11, .33, .34, .55, .67, 1)
+  wanted <- quantile(x, prob)
+  testthat::local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) >= 4096L) stop("partially sorted compact integer plot observations")
+    quantile(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(x, paste0("q", prob * 100)), wanted)
+})

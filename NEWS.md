@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use cumulative counts for unsorted compact integers while keeping exact type-seven quantiles.
+
 * Calculate stack totals without differencing every sorted factor code.
 
 * Reuse native children during nested grid strip placement with the existing version fallback.

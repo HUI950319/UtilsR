@@ -860,6 +860,16 @@ plt_con <- function(data,
       }
     }
   }
+  if (!remove_missing && is.integer(values) && n >= 4096L) {
+    low <- min(values)
+    bins <- as.double(max(values)) - low + 1
+    if (bins <= 4096L && bins < n / 8L) {
+      codes <- if (low == 1L) values else values - low + 1L
+      totals <- cumsum(tabulate(codes, nbins = bins))
+      bounds <- .ordered_type_seven(n, probs, function(i) low + findInterval(i - 1, totals))
+      return(stats::setNames(bounds, paste0(probs * 100, "%")))
+    }
+  }
   stats::quantile(values, probs, na.rm = remove_missing)
 }
 
