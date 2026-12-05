@@ -427,3 +427,19 @@ test_that("Large simple grid units use their existing numeric coefficients", {
   expect_identical(f(grid::unit(c(1, NA_real_, 3), "pt")), FALSE)
   expect_identical(f(grid::unit(.5, "npc") + grid::unit(1, "pt")), TRUE)
 })
+
+test_that("Adding two native plots shares one headless conversion device", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  current <- grDevices::dev.cur()
+  opens <- 0L
+  pdf <- grDevices::pdf
+  testthat::local_mocked_bindings(pdf = function(file, ...) {
+    if (is.null(file)) opens <<- opens + 1L
+    pdf(file, ...)
+  }, .package = "grDevices")
+  out <- grob_add(p, p, position = "top")
+  expect_s3_class(out, "gtable")
+  expect_identical(opens, if (current == 1L) 1L else 0L,
+    info = "opened two separate devices for a headless plot pair")
+  expect_identical(grDevices::dev.cur(), current)
+})

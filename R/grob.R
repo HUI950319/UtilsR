@@ -166,6 +166,13 @@ grob_add <- function(
     stop("Package 'gtable' is required for grob_add().", call. = FALSE)
   }
 
+  if (position != "none" && inherits(plot, "ggplot") && inherits(grob, "ggplot") &&
+      !inherits(plot, "patch") && !inherits(grob, "patch") && grDevices::dev.cur() == 1L) {
+    grDevices::pdf(NULL)
+    device <- grDevices::dev.cur()
+    on.exit(if (device %in% grDevices::dev.list()) grDevices::dev.off(device), add = TRUE)
+  }
+
   # Convert main plot to gtable
   gt <- grob_as(plot)
   if (!inherits(gt, "gtable")) {

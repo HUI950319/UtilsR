@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use one transient device when adding a plain ggplot to another headlessly.
+
 * Populate rank group positions directly for complete, distinct sparse codes in decreasing order.
 
 * Select the same contrasting label colours without constructing two separate row position vectors.
