@@ -1521,9 +1521,14 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         }
         if (whole && length(u) <= bins && length(x) >= 1024L &&
             isFALSE(is.unsorted(x))) {
-          n <- length(x)
-          ends <- c(which(x[-1L] != x[-n]), n)
-          if (length(ends) <= bins) return(diff(c(0L, ends)))
+          counts <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+            getExportedValue("vctrs", "vec_run_sizes")(x)
+          } else {
+            n <- length(x)
+            ends <- c(which(x[-1L] != x[-n]), n)
+            diff(c(0L, ends))
+          }
+          if (length(counts) <= bins) return(counts)
         } else {
           if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
           if (length(u) <= bins) {

@@ -3264,3 +3264,20 @@ test_that("Repeated textual probability cells retain their bound spelling", {
     expect_identical(f(rep.int(text, n)), rep.int(._p_cells(text), n))
   }
 })
+
+test_that("Sorted sparse sparkline values reuse their run counts", {
+  x <- rep(c(-2147483647L, 0L, 14000L, 2147483647L), times = c(301L, 500L, 650L, 320L))
+  render <- function(fn, x) capture.output(fn(data.frame(v = x), bins = 8L))
+  expected <- render(pr_spark, as.double(x))
+  legacy <- current <- pr_spark
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  expect_identical(render(legacy, x), expected)
+  if (!"vec_run_sizes" %in% getNamespaceExports("vctrs")) return(invisible(NULL))
+  environment(current) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(x[-1L] != x[-n]))) stop("compared all neighboring sparkline rows")
+    base::which(x, ...)
+  }), parent = environment(current))
+  expect_identical(render(current, x), expected)
+})
