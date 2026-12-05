@@ -664,7 +664,10 @@ PlotButterfly <- function(
   .register_integer64(value)
   key <- if (is.object(value)) .cat_time_key(value)
   if (!is.null(key)) {
-    distinct <- unique(key)
+    ordered <- length(key) >= 1024L &&
+      (identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))) &&
+      isFALSE(is.unsorted(unclass(value), strictly = TRUE))
+    distinct <- if (ordered) key else unique(key)
     ordinary_time <- identical(class(value), "Date") ||
       identical(class(value), c("POSIXct", "POSIXt")) ||
       identical(class(value), c("POSIXlt", "POSIXt")) ||

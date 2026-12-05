@@ -1812,3 +1812,17 @@ test_that("Butterfly wings retain their data with a long repeated text category"
   actual <- run()
   for (i in 1:2) expect_identical(actual[[i]]$data, expected[[i]]$data)
 })
+
+test_that("Ordered subday Date categories retain their precise unique labels", {
+  n <- 1500L
+  x <- as.Date("2024-01-01") + seq_len(n) / 10
+  f <- .butterfly_category_labels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(key)) && length(x) == n)
+      stop("hashed ascending distinct Date category keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expected <- .butterfly_category_labels(x)
+  expect_identical(f(x), expected)
+  expect_equal(anyDuplicated(expected), 0L)
+})
