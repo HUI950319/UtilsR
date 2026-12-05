@@ -2748,7 +2748,7 @@ fmt_strip2 <- function(plot,
   n <- length(plots)
   grid_rows <- vapply(grid$entries, function(entry) entry$row, integer(1))
   grid_cols <- vapply(grid$entries, function(entry) entry$col, integer(1))
-  rightmost <- grid_cols == stats::ave(grid_cols, grid_rows, FUN = max)
+  rightmost <- if (!is.null(right_label)) grid_cols == stats::ave(grid_cols, grid_rows, FUN = max)
   standard_text_class <- class(ggplot2::element_text())
 
   if (!is.null(top_right_fill)) {
@@ -2793,7 +2793,7 @@ fmt_strip2 <- function(plot,
     grid_row <- grid_rows[i]
     grid_col <- grid_cols[i]
     need_top   <- isTRUE(grid_row == 1L)    && !is.null(top_label)
-    need_right <- rightmost[i] && !is.null(right_label)
+    need_right <- !is.null(right_label) && rightmost[i]
     # Hide native strips without changing their panel membership or statistics.
     if (!need_top && !need_right) {
       plots[[i]] <- fmt_strip(plots[[i]], strip = FALSE)

@@ -1370,3 +1370,16 @@ test_that("Nested strip grid placement avoids repeated child indexing", {
     recurse = TRUE)$plots, function(p) vapply(.fmt_strip_text(p), `[[`, character(1), "label"))
   expect_identical(draw(f), draw(fmt_strip2))
 })
+
+test_that("Top-only strip labels need no per-row right edge calculation", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(p, p, p, p, ncol = 2)
+  draw <- function() fmt_strip2(pw, top_label = c("Left", "Right"), ncol = 2)
+  want <- patchwork::patchworkGrob(draw())$layout
+  ave <- stats::ave
+  testthat::local_mocked_bindings(ave = function(x, ...) {
+    if (identical(substitute(x), quote(grid_cols))) stop("calculated right edges for top-only strips")
+    ave(x, ...)
+  }, .package = "stats")
+  expect_identical(patchwork::patchworkGrob(draw())$layout, want)
+})

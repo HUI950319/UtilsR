@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid grouping patchwork rows by right edge when the layout only requests top labels.
+
 * Reuse average ranks for consecutive equal scores when rank scaling is applied to a correlation axis.
 
 * Reuse formatted labels across repeated counts and percentages in large stacked distributions.
