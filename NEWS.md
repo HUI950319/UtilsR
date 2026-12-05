@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse reference layer data when horizontal and vertical coordinates and recycled styles agree.
+
 * Check finite nonnegative physical padding coefficients directly for mixed grid units.
 
 * Reuse exact unique guide positions even when the scale follows a nonalphabetical order.

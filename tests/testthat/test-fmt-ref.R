@@ -714,3 +714,20 @@ test_that("Uniform reference lines only need one validated colour value", {
   expect_identical(draw(f, rep.int("#451953", n)), draw(fmt_ref, rep.int("#451953", n)))
   expect_error(draw(f, rep.int("invalid-colour", n)), "valid R colours")
 })
+
+test_that("Equal reference positions reuse the same frame for both axes", {
+  p <- ggplot2::ggplot(data.frame(x = 0:5), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  values <- seq(1, 4, length.out = 12L)
+  f <- fmt_ref
+  calls <- 0L
+  environment(f) <- list2env(list(data.frame = function(...) {
+    if (".fmt_ref_intercept" %in% names(list(...))) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("built equal horizontal and vertical reference frames twice")
+    }
+    base::data.frame(...)
+  }), parent = environment(f))
+  draw <- function(fn) ggplot2::ggplot_build(fn(p, x = values, y = values, color = c("red", "blue")))$data
+  expect_identical(draw(f), draw(fmt_ref))
+  expect_identical(calls, 1L)
+})

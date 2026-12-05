@@ -1672,6 +1672,7 @@ fmt_ref <- function(plot,
   y_styles <- if (length(y) == length(x)) x_styles else line_styles(y)
 
   reference_args <- list()
+  shared_positions <- batch_dots && length(x) && identical(x, y, num.eq = FALSE)
   .ref_layers <- function(values, axis, styles, native = FALSE) {
     if (!length(values)) return(list())
     geom <- if (axis == "x") ggplot2::geom_vline else ggplot2::geom_hline
@@ -1688,9 +1689,13 @@ fmt_ref <- function(plot,
     if (cacheable && !is.null(reference_args[[axis]])) {
       return(list(do.call(geom, reference_args[[axis]], envir = baseenv())))
     }
-    data <- data.frame(.fmt_ref_intercept = values,
-                       .fmt_ref_group = seq_along(values))
-    for (name in names(styles)) data[[paste0(".fmt_ref_", name)]] <- styles[[name]]
+    other_axis <- if (axis == "x") "y" else "x"
+    data <- if (shared_positions && cacheable) reference_args[[other_axis]]$data
+    if (is.null(data)) {
+      data <- data.frame(.fmt_ref_intercept = values,
+                         .fmt_ref_group = seq_along(values))
+      for (name in names(styles)) data[[paste0(".fmt_ref_", name)]] <- styles[[name]]
+    }
     mapping <- ggplot2::aes(
       colour = I(.data[[".fmt_ref_colour"]]),
       linetype = I(.data[[".fmt_ref_linetype"]]),
