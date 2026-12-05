@@ -683,3 +683,21 @@ test_that("Two-letter plot tags keep the trailing position of each alphabet bloc
   expect_identical(actual, .fmt_tag_labels(n))
   expect_identical(actual[c(26L, 27L, 52L, 53L, n)], c("Z", "AA", "AZ", "BA", "ZY"))
 })
+
+test_that("Mixed physical tag padding validates without a temporary PDF", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(p, p, p)
+  pad <- grid::unit.c(grid::unit(1, "mm"), grid::unit(2, "points"))
+  draw <- function(padding) fmt_tag(pw, size = c(11, 12, 13), label.padding = padding)
+  want <- patchwork::patchworkGrob(draw(pad))$layout
+  pdf <- grDevices::pdf
+  validations <- 0L
+  testthat::local_mocked_bindings(pdf = function(file, ..., width = 7, height = 7) {
+    if (is.null(file) && identical(width, 7) && identical(height, 7)) validations <<- validations + 1L
+    pdf(file, ..., width = width, height = height)
+  }, .package = "grDevices")
+  actual <- draw(pad)
+  expect_identical(validations, 0L, info = "opened a temporary PDF to validate physical tag padding")
+  expect_identical(patchwork::patchworkGrob(actual)$layout, want)
+  expect_error(draw(grid::unit.c(grid::unit(-1, "mm"), grid::unit(2, "points"))), "label.padding")
+})

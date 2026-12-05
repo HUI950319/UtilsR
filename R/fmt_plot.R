@@ -624,7 +624,11 @@ fmt_tag <- function(plot,
   }, add = TRUE)
   font_sizes <- NULL
   unit_values <- function(value) {
-    if (inherits(value, "simpleUnit")) return(as.numeric(value))
+    physical <- c("inches", "cm", "mm", "points", "picas", "bigpts",
+                  "dida", "cicero", "scaledpts")
+    if (inherits(value, "simpleUnit") || all(grid::unitType(value) %in% physical)) {
+      return(as.numeric(value))
+    }
     if (is.null(unit_device)) {
       grDevices::pdf(NULL, width = 7, height = 7)
       unit_device <<- grDevices::dev.cur()
