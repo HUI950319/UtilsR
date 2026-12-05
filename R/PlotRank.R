@@ -244,7 +244,7 @@ PlotRank <- function(
     grp <- names(score_list)[i]
     scores <- score_list[[i]]
     n <- min(length(scores), max_show)
-    leading_ties <- n > 1L && n < length(scores) && !is.object(scores) &&
+    leading_ties <- n > 1L && !is.object(scores) &&
       length(scores) >= 8192L && scores[1L] == scores[n] &&
       ((scores[1L] == scores[length(scores)] && !is.unsorted(scores)) ||
        (n <= length(scores) / 64 && all(scores[seq_len(n)] == scores[1L]) &&
@@ -272,7 +272,7 @@ PlotRank <- function(
       scores[which.max(scores)]
     } else if (leading_ties) {
       # The displayed prefix already has the requested order.
-      scores[seq_len(n)]
+      if (n == length(scores)) scores else scores[seq_len(n)]
     } else if (!is.object(scores) && !is.unsorted(scores, strictly = TRUE)) {
       scores[seq.int(length(scores), length.out = n, by = -1L)]
     } else if (!is.null(candidates)) {

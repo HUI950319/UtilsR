@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Preserve input order for a long displayed series of tied rank scores without sorting or copying it.
+
 * Match character queries to ordered sparse factor memberships without remapping observed factor codes.
 
 * Read counts of distinct descending sparse factor levels without grouping and sorting codes.

@@ -1294,3 +1294,16 @@ test_that("Unique ordered rank factor groups use their one stored row position",
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Complete tied rank series keeps its input order without sorting", {
+  count <- 8400L
+  x <- stats::setNames(rep.int(2.5, count), paste0("term", seq_len(count)))
+  f <- PlotRank
+  environment(f) <- list2env(list(sort = function(x, ...) {
+    if (identical(substitute(x), quote(scores))) stop("sorted a complete tied rank series")
+    base::sort(x, ...)
+  }), parent = environment(f))
+  ranked <- f(x, max_show = count, top_n = 5L, return_type = "data")
+  expect_identical(ranked, PlotRank(x, max_show = count, top_n = 5L, return_type = "data"))
+  expect_identical(nrow(ranked), count)
+})
