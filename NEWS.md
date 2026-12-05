@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count a long constant numeric dot-plot key directly and preserve its first row.
+
 * Reuse one corrected label in long uniform P-value columns near significance thresholds.
 
 * Check a representative color for long one-color palettes without hashing every entry.

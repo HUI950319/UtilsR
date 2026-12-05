@@ -896,12 +896,20 @@ plt_con <- function(data,
     if (any(constant) && !all(constant)) keys <- groups[!constant]
   }
   only_key <- if (length(keys) == 1L) keys[[1L]]
-  if (length(only_key) >= 1024L && is.numeric(only_key) && !is.object(only_key) &&
-      isFALSE(is.unsorted(only_key, strictly = TRUE))) {
-    counts <- as.data.frame(groups)
-    counts$n <- rep.int(1L, nrow(counts))
-    rownames(counts) <- NULL
-    return(counts)
+  if (length(only_key) >= 1024L && is.numeric(only_key) && !is.object(only_key)) {
+    if (isTRUE(only_key[[1L]] == only_key[[length(only_key)]] &&
+               min(only_key) == max(only_key))) {
+      counts <- as.data.frame(groups[1L, , drop = FALSE])
+      counts$n <- length(only_key)
+      rownames(counts) <- NULL
+      return(counts)
+    }
+    if (isFALSE(is.unsorted(only_key, strictly = TRUE))) {
+      counts <- as.data.frame(groups)
+      counts$n <- rep.int(1L, nrow(counts))
+      rownames(counts) <- NULL
+      return(counts)
+    }
   }
   ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else keys)
   n_keys <- attr(ids, "n")

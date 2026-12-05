@@ -3404,3 +3404,13 @@ test_that("One-sided facet quantiles follow reciprocal axes", {
     }
   }
 })
+
+test_that("A long constant numeric dot key is counted without group identifiers", {
+  d <- data.frame(value = rep.int(2.5, 1800L), row.names = paste0("r", 1:1800))
+  count <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.double(x) && length(x) == 1800L) stop("grouped a constant numeric dot key")
+    count(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "value"), data.frame(value = 2.5, n = 1800L))
+})
