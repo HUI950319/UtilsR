@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Transform tile lower and upper coordinates with the native guide key in one pass, retaining the custom-coordinate fallback.
+
 * Compute one tile offset vector for both row and column coordinates in palette previews.
 
 * Return one local significance marker for a complete common band and recycle it when formatting rows.

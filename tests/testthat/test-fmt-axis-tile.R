@@ -846,3 +846,26 @@ test_that("Reordered unique axis tiles reuse their existing key positions", {
   expect_identical(f(parent, settings)$extract_key(scale, "x"), want)
   expect_identical(want$.label, limits)
 })
+
+test_that("Native axis tiles transform decorative ticks only once", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg)) +
+    ggplot2::geom_point() + ggplot2::scale_x_discrete()
+  col <- stats::setNames(c("red", "green", "blue"), c("4", "6", "8"))
+  counts <- 0L
+  munch <- getFromNamespace("coord_munch", "ggplot2")
+  testthat::local_mocked_bindings(coord_munch = function(...) {
+    counts <<- counts + 1L
+    munch(...)
+  }, .package = "ggplot2")
+  for (flip in c(FALSE, TRUE)) {
+    native <- if (flip) p + ggplot2::coord_flip() else p
+    counts <- 0L
+    base <- ggplot2::ggplotGrob(native)
+    expected <- counts
+    counts <- 0L
+    tile <- ggplot2::ggplotGrob(fmt_axisTile(native, col, mode = "tile", axis = "x"))
+    ordinary <- tile$layout$name[!startsWith(tile$layout$name, "panel-axis-tile")]
+    expect_identical(ordinary, base$layout$name)
+    expect_identical(counts, expected, info = "retransformed axis decorations for tile boundaries")
+  }
+})

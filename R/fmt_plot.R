@@ -4168,10 +4168,30 @@ fmt_axisTile <- function(plot,
     },
     transform = function(params, coord, panel_params) {
       original <- params
+      tiled <- isTRUE(params$fmt_discrete) && settings$mode == "tile"
+      fields <- c(".fmt_lower", ".fmt_upper")
+      axis <- params$aesthetic
+      flipped <- inherits(coord, "CoordFlip")
+      coord_class <- if (flipped) ggplot2::CoordFlip else ggplot2::CoordCartesian
+      batched <- tiled && length(axis) == 1L && axis %in% c("x", "y") &&
+        length(params$position) == 1L && params$position %in% c("left", "right", "top", "bottom") &&
+        !is.null(params$key) && nrow(params$key) > 0L && all(fields %in% names(params$key)) &&
+        !any(c("xmin", "xmax", "ymin", "ymax") %in% names(params$key)) &&
+        identical(environment(parent$transform)[["f"]], environment(ggplot2::GuideAxis$transform)[["f"]]) &&
+        identical(environment(coord$transform)[["f"]], environment(coord_class$transform)[["f"]])
+      if (batched) params$key[paste0(axis, c("min", "max"))] <- params$key[fields]
       params <- parent$transform(params, coord, panel_params)
       if (!isTRUE(params$fmt_discrete) || settings$mode != "tile") return(params)
       display_axis <- if (params$position %in% c("left", "right")) "y" else "x"
-      for (field in c(".fmt_lower", ".fmt_upper")) {
+      if (batched) {
+        mapped_axis <- if (flipped) if (axis == "x") "y" else "x" else axis
+        columns <- paste0(mapped_axis, c("min", "max"))
+        params$key[fields] <- if (display_axis == mapped_axis) params$key[columns] else
+          rep(list(params$key[[display_axis]]), 2L)
+        params$key[columns] <- NULL
+        return(params)
+      }
+      for (field in fields) {
         bounds <- original
         bounds$key[[original$aesthetic]] <- original$key[[field]]
         bounds <- parent$transform(bounds, coord, panel_params)
