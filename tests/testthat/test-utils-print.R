@@ -3281,3 +3281,15 @@ test_that("Sorted sparse sparkline values reuse their run counts", {
   }), parent = environment(current))
   expect_identical(render(current, x), expected)
 })
+
+test_that("Decreasing whole-number sparklines retain left-to-right levels", {
+  x <- rep(c(2147483647L, 17000L, 0L, -2147483647L), c(330L, 460L, 520L, 710L))
+  render <- function(fn, x) capture.output(fn(data.frame(value = x), bins = 8L))
+  f <- pr_spark
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 2020L)
+      stop("collected a dictionary for decreasing sparkline runs")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(render(f, x), render(pr_spark, rev(x)))
+})

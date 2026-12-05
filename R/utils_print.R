@@ -1519,8 +1519,14 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         if (length(x) >= 1024L && length(probe) < length(x)) {
           u <- unique(x[seq.int(1L, length(x), length.out = min(length(x), 4 * (bins + 1)))])
         }
-        if (whole && length(u) <= bins && length(x) >= 1024L &&
-            isFALSE(is.unsorted(x))) {
+        decreasing <- whole && length(x) >= 1024L && x[[1L]] > x[[length(x)]]
+        ordered <- if (whole && length(u) <= bins && length(x) >= 1024L) {
+          if (decreasing) {
+            sample <- x[seq.int(1L, length(x), length.out = 32L)]
+            isFALSE(is.unsorted(-sample)) && isFALSE(is.unsorted(-x))
+          } else isFALSE(is.unsorted(x))
+        } else FALSE
+        if (ordered) {
           counts <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             getExportedValue("vctrs", "vec_run_sizes")(x)
           } else {
@@ -1528,7 +1534,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
             ends <- c(which(x[-1L] != x[-n]), n)
             diff(c(0L, ends))
           }
-          if (length(counts) <= bins) return(counts)
+          if (length(counts) <= bins) return(if (decreasing) rev(counts) else counts)
         } else {
           if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
           if (length(u) <= bins) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Get level-ordered counts directly from decreasing runs in wide integer sparkline columns.
+
 * Retain token names when decoding a complete scientific vector without constructing row indices.
 
 * Compute precision and rounding units without collecting dotted row indices for complete decimal columns.
