@@ -1766,3 +1766,14 @@ test_that("One long numeric point stratum keeps its sampled rows", {
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(nrow(draw(f)), 48L)
 })
+
+test_that("Complete mixed point shape names need no missing row mask", {
+  x <- rep(c("triangle", "square", "diamond open", "circle filled"), 420L)
+  f <- .shape_convert
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.character(x) && length(x) > 1024L && !anyNA(x)) stop("made a complete shape missing mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), .shape_convert(x))
+  expect_identical(f(replace(x, 1L, NA_character_)), .shape_convert(replace(x, 1L, NA_character_)))
+})

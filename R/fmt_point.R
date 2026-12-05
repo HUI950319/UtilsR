@@ -709,8 +709,9 @@ fmt_point <- function(plot,
         return(if (identical(one, first_shape)) x else rep.int(one, n))
       }
     }
-    missing <- is.na(x)
-    first <- match(FALSE, missing, nomatch = 0L)
+    complete <- !is.object(x) && !anyNA(x)
+    missing <- if (complete) FALSE else is.na(x)
+    first <- if (complete) 1L else match(FALSE, missing, nomatch = 0L)
     if (first && nchar(x[[first]]) > 1L) {
       keys <- if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
                   length(unique(x[seq.int(1L, n, length.out = 64L)])) < 32L) {

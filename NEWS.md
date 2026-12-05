@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Convert a complete vector of point shape names without allocating missing flags for every entry.
+
 * Encode a long constant numeric grouping as one point stratum without discovering duplicate keys.
 
 * Map contiguous observed factor levels into the KNN backend directly, preserving explicit NA levels and missing codes.
