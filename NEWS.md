@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compute one tile offset vector for both row and column coordinates in palette previews.
+
 * Return one local significance marker for a complete common band and recycle it when formatting rows.
 
 * Format ordered distinct interval values directly even when each row has different display precision.

@@ -4033,3 +4033,19 @@ test_that("Palette previews choose the original contrast labels directly", {
   show <- function(fn) fn(cols, output = "gg", ncol = 30, max_colors = length(cols))$data
   expect_identical(show(f), show(.pal_show_colors))
 })
+
+test_that("Palette grid positions reuse a single sequence", {
+  n <- 1400L
+  shades <- rep(c("white", "gray80", "black", "#FF000080"), n / 4L)
+  f <- .pal_show_colors
+  calls <- 0L
+  environment(f) <- list2env(list(seq_len = function(length.out) {
+    if (identical(substitute(length.out), quote(n)) && length.out == n) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("generated palette tile positions twice")
+    }
+    base::seq_len(length.out)
+  }), parent = environment(f))
+  shown <- function(fn) fn(shades, output = "gg", ncol = 15, max_colors = n)$data
+  expect_identical(shown(f), shown(.pal_show_colors))
+})
