@@ -3108,3 +3108,16 @@ test_that("Long named dates format together with the original missing display", 
   }), parent = environment(render))
   expect_identical(render(dates, width = 32L), expected)
 })
+
+test_that("Uniform near-threshold probabilities use one corrected label", {
+  render <- ._p_cells
+  environment(render) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) >= 1024L)
+      stop("hashed every repeated near-threshold probability")
+    base::unique(x, ...)
+  }), parent = environment(render))
+  for (p in c(.04999, .00999)) {
+    x <- c(rep.int(p, 1500L), .5, NA_real_)
+    expect_identical(render(x), c(rep.int(._p_cells(p), 1500L), ._p_cells(c(.5, NA))))
+  }
+})

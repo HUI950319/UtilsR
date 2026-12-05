@@ -546,10 +546,11 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       first <- candidates[seq.int(1L, length(candidates), length.out = 64L)]
       if (length(unique(v[first])) < 32L) {
         values <- v[candidates]
-        keys <- unique(values)
+        keys <- if (min(values) == max(values)) values[1L] else unique(values)
         if (length(keys) < length(values) / 2L) {
-          at <- candidates[match(keys, values)]
-          repeated <- list(rows = candidates, at = at, id = match(values, keys))
+          at <- if (length(keys) == 1L) candidates[1L] else candidates[match(keys, values)]
+          repeated <- list(rows = candidates, at = at,
+                           id = if (length(keys) > 1L) match(values, keys))
           candidates <- at
         }
       }
@@ -562,7 +563,10 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
                                                   (values < 0.01 & shown >= 0.01))]
       txt[candidates] <- formatC(v[candidates], format = "f", digits = d)
     }
-    if (!is.null(repeated)) txt[repeated$rows] <- txt[repeated$at][repeated$id]
+    if (!is.null(repeated)) {
+      text <- txt[repeated$at]
+      txt[repeated$rows] <- if (is.null(repeated$id)) text else text[repeated$id]
+    }
     if (isTRUE(smallest >= 0.05)) {
       if (anyNA(txt)) txt[is.na(txt)] <- "NA"
       txt <- as.character(._pr_escape(txt))
