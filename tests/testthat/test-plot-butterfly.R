@@ -1797,3 +1797,18 @@ test_that("Logical butterfly wings retain their first-seen title and panel rows"
   expect_identical(actual[[1L]]$labels$title, "TRUE")
   expect_identical(actual[[2L]]$labels$title, "FALSE")
 })
+
+test_that("Butterfly wings retain their data with a long repeated text category", {
+  d <- data.frame(item = rep.int("single feature", 1260L),
+                  value = seq_len(1260L) / 8,
+                  group = factor(rep(c("left", "right"), each = 630L)))
+  run <- function() PlotButterfly2(d, "item", "value", "group", type = "box")
+  expected <- run()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == 1260L) stop("hashed one text category for both butterfly wings")
+    ids(x, ...)
+  }, .package = "vctrs")
+  actual <- run()
+  for (i in 1:2) expect_identical(actual[[i]]$data, expected[[i]]$data)
+})

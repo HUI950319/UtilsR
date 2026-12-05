@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build both butterfly wings directly for long data with a shared uniform text category.
+
 * Use shared numeric membership indices when a list mixes integer and double sets.
 
 * Build two-letter automatic plot tags directly while preserving the ordering at alphabet boundaries.

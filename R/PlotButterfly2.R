@@ -292,11 +292,18 @@ PlotButterfly2 <- function(
       codes <- if (!one_category) as.integer(category)
     } else {
       category <- as.character(category)
-      ids <- vctrs::vec_group_id(category)
-      n_categories <- attr(ids, "n")
-      codes <- as.integer(ids)
-      categories <- if (n_categories == length(category)) category else
-        if (n_categories == 1L) category[1L] else category[!duplicated(codes, nmax = n_categories)]
+      n <- length(category)
+      one_category <- n >= 1024L && identical(category[[1L]], category[[n]]) &&
+        grepl("^[ -~]*$", category[[1L]], useBytes = TRUE) && isTRUE(all(category == category[[1L]]))
+      if (one_category) {
+        categories <- category[1L]
+      } else {
+        ids <- vctrs::vec_group_id(category)
+        n_categories <- attr(ids, "n")
+        codes <- as.integer(ids)
+        categories <- if (n_categories == n) category else
+          if (n_categories == 1L) category[1L] else category[!duplicated(codes, nmax = n_categories)]
+      }
     }
     common <- if (one_category) 1L else intersect(codes[left], codes[right])
     if (!length(common)) cli::cli_abort("No common {.arg stat.by} categories.")
