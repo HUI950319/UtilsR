@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain class, names and missing codes when dropping a wide set of unused axis levels.
+
 * Select members directly from distinct decreasing sparse factor codes.
 
 * Place top and side labels directly in regular grids of native plots.

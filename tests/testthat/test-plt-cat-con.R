@@ -2980,3 +2980,15 @@ test_that("Decreasing sparse categorical sets retain exact member rows", {
   keep <- labels[seq.int(2L, 1200L, 20L)]
   expect_identical(f(x, keep), stats::setNames(labels[raw] %in% keep, names(x)))
 })
+
+test_that("Sparse categorical axes use an offset for consecutive observed levels", {
+  x <- structure(rep(c(2203L, 2201L, NA_integer_, 2202L), 300L),
+    levels = paste0("l", seq_len(4000L)), class = c("ordered", "factor"))
+  names(x) <- paste0("r", seq_along(x))
+  f <- .cat_axis_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched consecutive observed axis levels")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), droplevels(x))
+})

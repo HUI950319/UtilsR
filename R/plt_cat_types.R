@@ -51,6 +51,9 @@
         positions <- rep.int(NA_integer_, length(labels))
         positions[observed] <- seq_along(observed)
         codes <- positions[tally$row_codes]
+      } else if (length(value) >= 1024L &&
+                 observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
+        codes <- if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - observed[[1L]] + 1L
       } else {
         codes <- match(tally$row_codes, observed)
       }
