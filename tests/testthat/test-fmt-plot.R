@@ -459,3 +459,16 @@ test_that("Plot readers enumerate ordinary patchworks once", {
                          read_only = TRUE), pw)
   expect_identical(found, .to_plot_list(pw, recurse = TRUE)$plots)
 })
+
+test_that("A uniform character axis produces the same single background stripe", {
+  d <- data.frame(x = rep.int("one group", 1500L), y = seq_len(1500L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_bg
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(axis_values)) && length(x) == nrow(d))
+      stop("hashed every copy of the background axis")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(ggplot2::ggplot_build(f(p))$data[[1L]],
+                   ggplot2::ggplot_build(fmt_bg(p))$data[[1L]])
+})

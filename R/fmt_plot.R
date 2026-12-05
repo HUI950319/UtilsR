@@ -5525,7 +5525,12 @@ fmt_bg <- function(plot,
     } else if (is.factor(axis_values)) {
       levels(droplevels(axis_values))
     } else if (is.character(axis_values) && !is.object(axis_values) && is.null(dim(axis_values))) {
-      if (length(axis_values) >= 1024L && isFALSE(is.unsorted(axis_values, strictly = TRUE))) {
+      n <- length(axis_values)
+      first <- if (n >= 1024L) axis_values[[1L]]
+      if (length(first) && identical(first, axis_values[[n]]) &&
+          grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(axis_values == first))) {
+        first
+      } else if (n >= 1024L && isFALSE(is.unsorted(axis_values, strictly = TRUE))) {
         unname(axis_values)
       } else sort(unique(axis_values), na.last = NA)
     } else {
