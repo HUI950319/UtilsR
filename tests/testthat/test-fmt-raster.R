@@ -1483,3 +1483,16 @@ test_that("Text-only panels can prepend their background without traversing rast
   expect_true(inherits(out$children[[1L]], "rect"))
   expect_identical(unname(as.list(out$children)[-1L]), unname(as.list(g$children)))
 })
+
+test_that("Many uniform raster spans reuse their measured cell width", {
+  n <- 45L
+  cells <- data.frame(l = seq_len(n), r = seq_len(n) + 3L)
+  table <- list(layout = cells)
+  measure <- .resolve_panel_size
+  environment(measure) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    if (length(list(...)[[1L]]) == 4L) stop("summed every uniform raster span")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(measure))
+  run <- function(fn) fn(table, seq_len(n), "width", NULL, "in", cell_sizes = rep(.125, n + 3L))
+  expect_identical(run(measure), rep(.5, n))
+})

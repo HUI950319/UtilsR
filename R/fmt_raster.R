@@ -640,7 +640,11 @@ fmt_raster <- function(
       same_spans <- !is.null(span_ids) && attr(span_ids, "n") < length(spanning)
       distinct <- if (!same_spans) spanning else if (attr(span_ids, "n") == 1L) spanning[1L] else
         spanning[!duplicated(span_ids, nmax = attr(span_ids, "n"))]
-      totals <- vapply(distinct, function(i) {
+      uniform_cells <- length(distinct) >= 32L &&
+        isTRUE(is.finite(cell_sizes[[1L]]) && min(cell_sizes) == max(cell_sizes))
+      totals <- if (uniform_cells) {
+        as.double(cell_sizes[[1L]]) * (to[distinct] - from[distinct] + 1L)
+      } else vapply(distinct, function(i) {
         sum(cell_sizes[from[i]:to[i]])
       }, numeric(1L))
       sizes[spanning] <- if (same_spans) totals[span_ids] else totals
