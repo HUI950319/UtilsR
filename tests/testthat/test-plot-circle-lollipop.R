@@ -2101,3 +2101,23 @@ test_that("One feature present in every circular sector keeps its shared colour"
                      show_yaxis = FALSE, common_color = "firebrick")
   expect_identical(colors, rep.int("firebrick", n))
 })
+
+test_that("Ordered distinct circular names retain the unique feature colour", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 1050L
+  d <- data.frame(group = rep(c("A", "B"), each = n / 2L),
+                  name = sprintf("feature%05d", seq_len(n)), value = seq_len(n) / n)
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(df$name))) stop("grouped ordered distinct circular features")
+    ids(x, ...)
+  }, .package = "vctrs")
+  colors <- character()
+  local_mocked_bindings(circos.points = function(x, y, col, ...) {
+    colors <<- c(colors, col)
+  }, circos.lines = function(...) NULL, .package = "circlize")
+  PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE,
+                     show_yaxis = FALSE, unique_color = "blue")
+  expect_identical(colors, rep.int("blue", n))
+})

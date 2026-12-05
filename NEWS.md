@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the known uniqueness of ordered feature names when assigning circular colors across sectors.
+
 * Skip the duplicate probe for long strictly increasing numeric console table columns.
 
 * Reverse the observed levels of descending sparse alluvial categories and keep their native row counts.

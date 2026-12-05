@@ -518,6 +518,8 @@ PlotCircleLollipop <- function(
                grepl("^[ -~]*$", df$name[[1L]], useBytes = TRUE) &&
                isTRUE(all(df$name == df$name[[1L]]))) {
       shared <- rep.int(TRUE, nrow(df))
+    } else if (nrow(df) >= 1024L && isFALSE(is.unsorted(df$name, strictly = TRUE))) {
+      shared <- rep.int(FALSE, nrow(df))
     } else {
       ids <- vctrs::vec_group_id(df$name)
       n_features <- attr(ids, "n")
