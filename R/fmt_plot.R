@@ -6419,12 +6419,13 @@ fmt_expand <- function(plot, mult = 0, add = c(0, 0), axis = NULL) {
   }
 
   info <- .to_plot_list(plot, recurse = TRUE)
-  info$plots <- lapply(info$plots, fmt_expand_one)
+  updated <- lapply(info$plots, fmt_expand_one)
   if (coord_ignores) {
     cli::cli_warn(c("A coordinate system with {.code expand = FALSE} ignores scale expansion.",
                     i = "Remove that setting for {.fn fmt_expand} to take effect."))
   }
-  .from_plot_list(info$plots, info$is_patchwork, info$is_single,
+  if (inherits(plot, "gg") && identical(updated, info$plots)) return(plot)
+  .from_plot_list(updated, info$is_patchwork, info$is_single,
                   pw_orig = info$pw_orig, recurse = TRUE)
 }
 

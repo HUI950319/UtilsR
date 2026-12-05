@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip rebuilding a plot or patchwork whose leaves already use the requested expansion.
+
 * Draw a panel as one native tree when a child references a named viewport from another child.
 
 * Use one transient device when adding a plain ggplot to another headlessly.

@@ -784,3 +784,13 @@ test_that("coordinate numeric flags receive the same expansion warning as logica
   expect_no_warning(output <- fmt_expand(enabled, axis = "x", add = 1))
   expect_equal(ggplot2::ggplot_build(output)$layout$panel_params[[1L]]$x.range, c(0, 4))
 })
+
+test_that("Already formatted axis expansion retains the original patchwork", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point() +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = .1))
+  pw <- patchwork::wrap_plots(p / p, p / p, ncol = 2)
+  testthat::local_mocked_bindings(.from_plot_list = function(...) {
+    stop("rebuilt a layout whose axis expansions already match")
+  }, .package = "UtilsR")
+  expect_identical(fmt_expand(pw, mult = .1, axis = "x"), pw)
+})
