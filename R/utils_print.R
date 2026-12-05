@@ -270,6 +270,10 @@
   if (any(key_widths > kw)) keys <- ._pr_trim(keys, kw)
   keys <- cli::col_grey(cli::ansi_align(keys, kw))
   avail <- max(1L, width - kw - 2L)
+  if (length(vals) >= 128L && isTRUE(max(nchar(vals, type = "bytes")) <= avail) &&
+      !any(grepl("^ | $| {2}|[^ -~]", vals, useBytes = TRUE))) {
+    return(paste0(keys, "  ", vals))
+  }
   lead  <- strrep(" ", kw + 2)
   wrap_value <- function(value) {
     segs <- if (grepl("\n", value, fixed = TRUE)) {

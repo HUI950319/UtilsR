@@ -3156,3 +3156,16 @@ test_that("Tied textual sparkline counts need no top-count sort", {
   expect_identical(draw(f), draw(pr_spark))
   expect_true(any(grepl("600 levels", draw(f), fixed = TRUE)))
 })
+
+test_that("Compact key-value lines join directly while wrapped text retains its rows", {
+  x <- stats::setNames(paste0("item ", seq_len(1600L)), paste0("key", seq_len(1600L)))
+  f <- ._kv_lines
+  environment(f) <- list2env(list(._pr_wrap = function(...) stop("wrapped every short key-value entry")),
+                             parent = environment(f))
+  expect_identical(f(x, width = 40L), ._kv_lines(x, width = 40L))
+  expect_true(all(endsWith(f(x, width = 40L), unname(x))))
+  x[[1L]] <- "two  spaces\nand a second line"
+  wrapped <- ._kv_lines(x, width = 40L)
+  expect_match(wrapped[1L], "two spaces$")
+  expect_match(wrapped[2L], "^ +and a second line$")
+})

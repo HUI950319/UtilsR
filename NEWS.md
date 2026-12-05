@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Render long key-value lists of compact ASCII values without per-row wrapping when each value fits.
+
 * Construct one scatter grouping level for long uniform plain text while preserving row labels.
 
 * Attach a shared bound or equality prefix when all displayed interval P-values use the same form.
