@@ -2682,3 +2682,17 @@ test_that("One repeated scatter numeric group keeps its names and label", {
   expect_identical(.scatter_group_factor(values), expected)
   expect_identical(names(.scatter_group_factor(values)), names(values))
 })
+
+test_that("Uniform textual scatter groups preserve names without group identifiers", {
+  n <- 1470L
+  x <- stats::setNames(rep.int("sample group", n), paste0("point", seq_len(n)))
+  ref <- .scatter_group_factor(x)
+  groups <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == n) stop("hashed one scatter group name")
+    groups(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.scatter_group_factor(x), ref)
+  expect_identical(levels(ref), "sample group")
+  expect_identical(names(ref), names(x))
+})

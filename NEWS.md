@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Construct one scatter grouping level for long uniform plain text while preserving row labels.
+
 * Attach a shared bound or equality prefix when all displayed interval P-values use the same form.
 
 * Use reverse row codes for long strictly decreasing combination tuples while keeping the original level order.

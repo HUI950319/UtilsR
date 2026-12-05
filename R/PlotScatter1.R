@@ -622,9 +622,12 @@ PlotScatter1 <- function(
       (typeof(value) %in% c("character", "integer", "logical") ||
         (is.double(value) && !anyNA(value)))) {
     n <- length(value)
-    if (is.numeric(value) && n >= 1024L &&
-        isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
-      label <- .butterfly_category_labels(value[1L])
+    first <- if (n >= 1024L) value[[1L]]
+    uniform <- length(first) && identical(first, value[[n]]) &&
+      if (is.numeric(value)) isTRUE(min(value) == max(value)) else
+        is.character(value) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(value == first))
+    if (uniform) {
+      label <- if (is.numeric(value)) .butterfly_category_labels(first) else first
       return(structure(rep.int(1L, n), names = names(value),
                        levels = as.character(label), class = "factor"))
     }
