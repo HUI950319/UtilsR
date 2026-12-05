@@ -306,7 +306,10 @@ PlotHeatmapJaccard <- function(
       }
       if (is.integer(values) && length(values) >= 1024L && isFALSE(is.unsorted(values))) {
         n <- length(values)
-        return(values[c(which(values[-1L] != values[-n]), n)])
+        ends <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          cumsum(getExportedValue("vctrs", "vec_run_sizes")(values))
+        } else c(which(values[-1L] != values[-n]), n)
+        return(values[ends])
       }
       unique(values)
     }

@@ -1629,3 +1629,19 @@ test_that("Jaccard sets with one shared member fill their unequal size blocks", 
   }), parent = environment(f))
   expect_identical(f(d, return_type = "data"), want)
 })
+
+test_that("Repeated sorted Jaccard features use run boundaries", {
+  counts <- c(601L, 502L, 411L)
+  d <- data.frame(cell_type = rep(c("A", "B", "C"), each = sum(counts)),
+                  gene = c(rep(c(1L, 5L, 8L), counts), rep(c(1L, 8L, 9L), counts),
+                           rep(c(5L, 9L, 11L), counts)))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(values[-1L] != values[-n])))
+      stop("gathered adjacent rows in a sorted Jaccard set")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"),
+    PlotHeatmapJaccard(unique(d), return_type = "data"))
+})
