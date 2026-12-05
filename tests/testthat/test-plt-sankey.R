@@ -1365,3 +1365,25 @@ test_that("Sankey name captions can reuse the present names around missing nodes
   expect_identical(run(f), run(plt_sankey))
   expect_true("NA" %in% levels(run(f)$label))
 })
+
+test_that("Sorted sparse Sankey nodes retain the requested level direction", {
+  skip_if_not_installed("ggsankey")
+  n <- 1200L
+  keys <- sprintf("node%04d", seq_len(n * 3L))
+  a <- factor(keys[seq.int(2L, 2L * n, 2L)], levels = keys)
+  d <- data.frame(a = a, b = factor(rep(c("A", "B"), length.out = n)))
+  f <- plt_sankey
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
+      stop("matched increasing sparse Sankey stage codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn, reverse) suppressMessages(fn(d, names(d), palette = "red", show_text = "none",
+    reverse_levels = reverse, theme_use = ggplot2::theme_void()))$data
+  for (reverse in c(FALSE, TRUE)) {
+    actual <- run(f, reverse)
+    expect_identical(actual, run(plt_sankey, reverse))
+    expect_identical(as.integer(actual$node)[seq.int(1L, 2L * n, 2L)],
+                     if (reverse) seq.int(n, 1L) else seq_len(n))
+  }
+})
