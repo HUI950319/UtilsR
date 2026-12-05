@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse one right-closed bin code for a long constant input, including constants outside the break range.
+
 * Reuse consecutive counts without allocating a row-length difference vector for sorted facet and category pairs.
 
 * Encode repeated wide factor combinations without allocating differences over all rows.

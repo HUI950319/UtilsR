@@ -661,3 +661,17 @@ test_that("Same exterior fixed bin is reused for complete numeric inputs", {
   expect_identical(.fct_num_cut(c(1, NA, Inf), cuts, labels),
                    cut(c(1, NA, Inf), cuts, labels, include.lowest = TRUE))
 })
+
+test_that("Explicit numeric bins need one cut for constant vectors", {
+  breaks <- c(-5, 2, 8, 20)
+  labels <- c("Low", "Middle", "High")
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) >= 1024L) stop("binned each row of a constant measurement")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  for (value in c(-10, -5, 2, 3.125, 8, Inf)) {
+    x <- rep.int(value, 1800L)
+    expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
+  }
+})
