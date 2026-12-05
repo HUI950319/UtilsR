@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Allow ggplot2 to choose the scale from mapped position aliases even when the primary position is fixed in the same layer.
+
 * Reuse a single label and code for a long complete constant text field in a combined factor.
 
 * Skip row-index allocation when every unlabelled decimal token already has an exponent.

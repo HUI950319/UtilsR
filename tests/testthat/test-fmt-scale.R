@@ -828,3 +828,24 @@ test_that("Position aliases earlier in a shared mapping retain the native axis",
   expect_s3_class(native, "ScaleDiscrete")
   expect_identical(axis(fmt_scale(p, x = list(name = "label")))$get_limits(), native$get_limits())
 })
+
+test_that("Mapped bounds still choose the position scale alongside a fixed x", {
+  p <- local({
+    scale_xmin_discrete <- function(...) ggplot2::scale_x_discrete(name = "Alias axis", ...)
+    data <- data.frame(lo = letters[1:3], hi = letters[2:4], x = 1:3, y = 1:3)
+    ggplot2::ggplot(data, ggplot2::aes(xmin = lo, xmax = hi, y = y)) +
+      ggplot2::geom_point(x = 1.5) +
+      ggplot2::geom_point(ggplot2::aes(x = x, y = y), inherit.aes = FALSE)
+  })
+  axis <- function(p) ggplot2::ggplot_build(p)$layout$panel_scales_x[[1L]]
+  expected <- axis(p)
+  expect_identical(expected$get_limits(), letters[1:4])
+  scaled <- axis(fmt_scale(p, x = list(breaks = c("a", "c"))))
+  expanded <- axis(fmt_expand(p, mult = .1, axis = "x"))
+  expect_identical(as.character(scaled$get_breaks()), c("a", "c"))
+  expect_identical(expanded$expand, ggplot2::expansion(mult = .1))
+  for (scale in list(scaled, expanded)) {
+    expect_identical(scale$name, expected$name)
+    expect_identical(scale$get_limits(), expected$get_limits())
+  }
+})

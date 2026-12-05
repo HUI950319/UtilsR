@@ -232,19 +232,20 @@
   for (layer in layers) {
     var_quo <- plot_mapping
     data <- plot_data
-    if (!is.null(layer)) {
-      if (axis %in% names(layer$aes_params)) next
-      if (!isTRUE(layer$inherit.aes) || axis %in% names(layer$mapping)) {
-        var_quo <- layer$mapping[[axis]]
-      }
-      if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
-    }
+    fixed <- names(layer$aes_params)
     if (defer) {
       aliases <- paste0(axis, c("min", "max", "end", "intercept", "lower",
                                "middle", "upper", "notchlower", "notchupper", "0"))
       mappings <- c(names(layer$mapping), if (is.null(layer) || isTRUE(layer$inherit.aes))
         names(plot$mapping))
-      if (any(aliases %in% setdiff(mappings, names(layer$aes_params)))) return(NULL)
+      if (any(aliases %in% setdiff(mappings, fixed))) return(NULL)
+    }
+    if (!is.null(layer)) {
+      if (axis %in% fixed) next
+      if (!isTRUE(layer$inherit.aes) || axis %in% names(layer$mapping)) {
+        var_quo <- layer$mapping[[axis]]
+      }
+      if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
     }
     if (is.null(var_quo) || is.function(data)) next
     if (defer && !is.null(layer) && is.numeric(layer$layout)) return(NULL)
