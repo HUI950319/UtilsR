@@ -1589,3 +1589,21 @@ test_that("Long groups of one numeric feature keep exact Jaccard overlap", {
   expect_identical(observed, expected)
   expect_identical(as.numeric(observed["A", ]), c(1, 1, 0))
 })
+
+test_that("Disjoint medium-sized numeric groups retain a diagonal Jaccard matrix", {
+  n <- 19L
+  group <- sprintf("g%02d", seq_len(n))
+  d <- data.frame(cell_type = rep(group, each = 128L), gene = seq_len(n * 128L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(top_sets))) stop("flattened disjoint numeric Jaccard groups")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expected <- diag(n)
+  dimnames(expected) <- list(group, group)
+  expect_identical(f(d, return_type = "data"), expected)
+  d$gene[[128L]] <- d$gene[[129L]]
+  observed <- f
+  environment(observed) <- environment(PlotHeatmapJaccard)
+  expect_equal(observed(d, return_type = "data")[1L, 2L], 1 / 255)
+})

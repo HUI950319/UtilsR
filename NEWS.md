@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip overlap enumeration when many numeric groups cover disjoint ranges with a large combined membership.
+
 * Read distinct ascending Date levels directly, keeping the same preview and Date class.
 
 * Keep integer sparkline bins accurate across the full signed integer range.
