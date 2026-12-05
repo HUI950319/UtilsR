@@ -1172,7 +1172,9 @@ plt_cat <- function(data,
     isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))
   }, logical(1)))) {
     parts <- lapply(parts, "[", 1L)
-  } else if (n > 1024L) {
+  } else if (n > 1024L && !any(vapply(parts, function(value) {
+    isFALSE(is.unsorted(value, strictly = TRUE))
+  }, logical(1L)))) {
     names(parts) <- paste0("p", seq_along(parts))
     sample <- seq.int(1L, n, length.out = 128L)
     if (vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample))) < 64L) {

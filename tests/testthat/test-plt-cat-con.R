@@ -2892,3 +2892,18 @@ test_that("Identical categorical shares keep their text without row formatting",
   expect_identical(f(d, "x", "g", "percent"), expected)
   expect_true(all(expected$label_text == "50.0%"))
 })
+
+test_that("Ordered interval starts determine exact compound time keys without sampling", {
+  skip_if_not_installed("lubridate")
+  start <- as.POSIXct("2024-01-01", tz = "UTC") + seq_len(1550L) * 10
+  x <- lubridate::interval(start, start + 2)
+  f <- .cat_time_key
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(parts)) && identical(substitute(list(...)), quote(list(sample))))
+      stop("sampled compound keys with unique starts")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  expected <- paste(sprintf("%.17g", as.numeric(start)), "2", sep = "/")
+  expect_identical(f(x), expected)
+  expect_identical(anyDuplicated(expected), 0L)
+})
