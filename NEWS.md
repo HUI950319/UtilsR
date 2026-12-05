@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a single overlap count for large groups of sets linked by only one shared feature.
+
 * Calculate tied average ranks directly for long ordered score groups.
 
 * Use exact order-statistic positions for large decreasing numeric samples while retaining base quantile behavior for signed zeros.

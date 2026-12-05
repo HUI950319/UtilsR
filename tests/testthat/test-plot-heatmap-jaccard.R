@@ -1607,3 +1607,25 @@ test_that("Disjoint medium-sized numeric groups retain a diagonal Jaccard matrix
   environment(observed) <- environment(PlotHeatmapJaccard)
   expect_equal(observed(d, return_type = "data")[1L, 2L], 1 / 255)
 })
+
+test_that("Jaccard sets with one shared member fill their unequal size blocks", {
+  n <- 48L
+  groups <- sprintf("g%02d", seq_len(n))
+  sizes <- rep(2:5, length.out = n)
+  shared <- rep(letters[1:3], length.out = n)
+  shared[n] <- "private"
+  member <- unlist(lapply(seq_len(n), function(i) {
+    c(shared[i], paste(groups[i], seq_len(sizes[i] - 1L), sep = "-"))
+  }), use.names = FALSE)
+  d <- data.frame(cell_type = rep(groups, times = sizes), gene = member)
+  want <- outer(shared, shared, "==") / (outer(sizes, sizes, "+") - 1)
+  diag(want) <- 1
+  dimnames(want) <- list(groups, groups)
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(identical = function(x, y, ...) {
+    if (base::identical(substitute(x), quote(gi)) && base::identical(substitute(y), quote(gj)))
+      stop("compared each Jaccard pair with the same sole shared member")
+    base::identical(x, y, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), want)
+})

@@ -453,6 +453,18 @@ PlotHeatmapJaccard <- function(
         which(lengths(top_sets) > 0L)
     }
   }
+  if (!is.null(first_at) && length(occupied) > 16L && all(lengths(top_sets)[occupied] == 1L)) {
+    # Reuse one member ID per group and fill each column without a second matrix.
+    member <- vapply(occupied, function(i) top_sets[[i]][[1L]], numeric(1L))
+    for (block in split(occupied, member)) {
+      sizes <- set_sizes[block]
+      for (i in block) {
+        jmat[block, i] <- 1 / (sizes + set_sizes[i] - 1)
+        jmat[i, i] <- 1
+      }
+    }
+    occupied <- integer()
+  }
   bounds <- if (!typed_features && length(occupied) > 2L &&
                 is.numeric(feature_values) && sum(set_sizes[occupied] >= 1024L) > 2L) {
     lapply(top_sets, function(values) if (length(values) >= 1024L) range(values))
