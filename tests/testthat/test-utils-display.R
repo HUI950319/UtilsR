@@ -1747,3 +1747,18 @@ test_that("Ordered sparse table factors align highlights without rematching code
   out <- f(d, highlight_pattern = "00$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], seq.int(50L, 1200L, 50L))
 })
+
+test_that("Descending sparse table keys keep their highlighted rows", {
+  n <- 1220L
+  labels <- sprintf("key%05d", seq_len(3L * n))
+  ids <- seq.int(2L * n, 2L, by = -2L)
+  d <- data.frame(group = structure(ids, levels = labels, class = "factor"))
+  f <- .cat_tb
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
+      stop("rematched decreasing sparse table keys")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  out <- f(d, highlight_pattern = "40$", theme = "none")[["_styles"]]
+  expect_identical(out$rownum[!is.na(out$rownum)], grep("40$", labels[ids]))
+})

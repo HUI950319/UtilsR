@@ -588,7 +588,10 @@ console_width <- function() {
       rows <- if (is.factor(values)) {
         codes <- as.integer(values)
         if (nlevels(values) > length(values)) {
-          ordered <- length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))
+          n <- length(codes)
+          ordered <- n >= 1024L && isFALSE(is.unsorted(
+            if (isTRUE(codes[[1L]] > codes[[n]])) -codes else codes, strictly = TRUE
+          ))
           observed <- if (ordered) codes else unique(codes)
           if (!ordered && anyNA(observed)) observed <- observed[!is.na(observed)]
           hit <- grepl(pattern, levels(values)[observed], ignore.case = TRUE)

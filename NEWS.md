@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Match highlighted labels directly to already distinct decreasing sparse factor rows.
+
 * Avoid hashing distinct descending sparse factor codes when selecting set membership.
 
 * Detect native continuous legend breaks outside fixed limits before deciding to keep inside guides.
