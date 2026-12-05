@@ -538,8 +538,10 @@ plt_alluvial <- function(
     if (length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))) {
       structure(seq_along(codes), n = length(codes))
     } else if (length(codes) >= 1024L && isFALSE(is.unsorted(codes))) {
-      ends <- c(which(diff(codes) != 0L), length(codes))
-      structure(rep.int(seq_along(ends), diff(c(0L, ends))), n = length(ends))
+      sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        getExportedValue("vctrs", "vec_run_sizes")(codes)
+      } else diff(c(0L, which(diff(codes) != 0L), length(codes)))
+      structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
     } else vctrs::vec_group_id(codes)
   } else {
     vctrs::vec_group_id(plot_input[pair_columns])

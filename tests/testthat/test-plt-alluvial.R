@@ -1918,3 +1918,20 @@ test_that("Complete alluvial annotations reuse all row values", {
   expect_identical(draw(f), draw(plt_alluvial))
   expect_identical(draw(f, .6), draw(plt_alluvial, .6))
 })
+
+test_that("Repeated sorted alluvial facet pairs reuse consecutive counts", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  d <- expand.grid(g = factor(c("A", "B")), x = factor(seq_len(60L)),
+                   f = factor(seq_len(12L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(diff = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(codes)) && length(x) >= 1024L)
+      stop("differenced every repeated alluvial pair")
+    base::diff(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, "x", "g", facet = "f",
+    label_args = list(style = "none")))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

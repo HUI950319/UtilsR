@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse consecutive counts without allocating a row-length difference vector for sorted facet and category pairs.
+
 * Encode repeated wide factor combinations without allocating differences over all rows.
 
 * Use native run sizes for sparse sorted integer codes while preserving names and level order.
