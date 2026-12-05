@@ -1590,3 +1590,20 @@ test_that("Plain scientific vectors produce mantissas and exponents without row 
   }), parent = environment(f))
   expect_identical(f(values), list(mantissa = mantissa, exponent = exponent))
 })
+
+test_that("Named scientific tokens retain names without collecting row indices", {
+  n <- 1600L
+  parts <- stats::setNames(rep(c("1.10", "-4.2", "0.7"), length.out = n), paste0("r", seq_len(n)))
+  exp <- rep(c(-12, 10, -200), length.out = n)
+  text <- stats::setNames(paste0(parts, "e", exp), names(parts))
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(positions > 0L)) && all(x))
+      stop("indexed every named scientific row")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text), list(mantissa = parts, exponent = exp))
+  text <- structure(text, description = "fixture")
+  expect_identical(.pvalue_decimal_parts(text)$mantissa,
+                   structure(parts, description = "fixture"))
+})

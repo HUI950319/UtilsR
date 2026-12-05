@@ -494,7 +494,8 @@ stat_pval <- function(x,
                     sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) > 32L) {
     regexpr("[eE]", text, useBytes = TRUE)
   }
-  if (!is.null(positions) && is.null(attributes(text)) && isTRUE(min(positions) > 0L)) {
+  if (!is.null(positions) && all(names(attributes(text)) %in% "names") &&
+      isTRUE(min(positions) > 0L)) {
     return(list(mantissa = substring(text, 1L, positions - 1L),
                 exponent = as.numeric(substring(text, positions + 1L))))
   }

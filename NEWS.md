@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain token names when decoding a complete scientific vector without constructing row indices.
+
 * Compute precision and rounding units without collecting dotted row indices for complete decimal columns.
 
 * Skip string conversion when preparing native integer identifiers for count tables.
