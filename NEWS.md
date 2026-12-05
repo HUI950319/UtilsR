@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build two-letter automatic plot tags directly while preserving the ordering at alphabet boundaries.
+
 * Retain the native scale when a layer supplies both a primary axis and position aliases.
 
 * Reuse the same scientific text when a long constant console table column exceeds the available width.

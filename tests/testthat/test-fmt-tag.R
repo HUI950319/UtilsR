@@ -671,3 +671,15 @@ test_that("Automatic tags avoid a final empty continuation scan", {
   for (n in c(702L, 703L, 2500L)) expect_identical(f(n), .fmt_tag_labels(n))
   expect_identical(tail(f(703L), 3L), c("ZY", "ZZ", "AAA"))
 })
+
+test_that("Two-letter plot tags keep the trailing position of each alphabet block", {
+  f <- .fmt_tag_labels
+  n <- 701L
+  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+    if (length.out == n) stop("recycled the entire alphabet before composing plot tags")
+    base::rep_len(x, length.out)
+  }), parent = environment(f))
+  actual <- f(n)
+  expect_identical(actual, .fmt_tag_labels(n))
+  expect_identical(actual[c(26L, 27L, 52L, 53L, n)], c("Z", "AA", "AZ", "BA", "ZY"))
+})
