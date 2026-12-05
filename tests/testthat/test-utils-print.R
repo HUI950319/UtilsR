@@ -3175,3 +3175,19 @@ test_that("Sparkline counts do not overflow for sorted extreme integers", {
   draw <- function(x) capture.output(pr_spark(data.frame(value = x), bins = 8L))
   expect_identical(draw(x), draw(as.double(x)))
 })
+
+test_that("Named ordered factor key-values preserve explicit NA levels in bulk", {
+  x <- structure(rep(c(1L, 2L, 3L, NA_integer_), 330L),
+                 levels = c("TRUE", NA_character_, "NA"),
+                 class = c("ordered", "factor"))
+  names(x) <- paste0("k", seq_along(x))
+  expected <- ._kv_lines(stats::setNames(lapply(seq_along(x), function(i) x[i]), names(x)))
+  f <- ._kv_lines
+  environment(f) <- list2env(list(._as_text = function(x) {
+    if (is.factor(x) && length(x) == 1L) stop("formatted named factors one level at a time")
+    ._as_text(x)
+  }), parent = environment(f))
+  expect_identical(f(x), expected)
+  expect_true(endsWith(f(x)[2L], "<NA>"))
+  expect_true(endsWith(f(x)[4L], "  NA"))
+})
