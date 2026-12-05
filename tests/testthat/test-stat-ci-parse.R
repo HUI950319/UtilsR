@@ -2144,3 +2144,17 @@ test_that("Ascending interval coordinates keep exact fixed display precision", {
   }), parent = environment(f))
   expect_identical(f(x, digits = 2L), stat_ci_parse(x, digits = 2L))
 })
+
+test_that("Constant confidence endpoints reuse one value across displayed precisions", {
+  keys <- c("0.4 (0.0, 0.8)", "0.40 [-0.00; 0.80]", "0.400 (0.000, 0.800)")
+  n <- 1500L
+  x <- stats::setNames(rep(keys, length.out = n), paste0("r", seq_len(n)))
+  want <- stats::setNames(rep(stat_ci_parse(keys, exp = FALSE), length.out = n), names(x))
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(names(x), c("v", "d")) && nrow(x) >= 1024L)
+      stop("grouped constant confidence values with varying digits")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(stat_ci_parse(x, exp = FALSE), want)
+})

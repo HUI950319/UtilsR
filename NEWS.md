@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse one rounded confidence value for each displayed precision without grouping duplicate value columns.
+
 * Reuse constant captions across the strata of a single alluvial group.
 
 * Avoid rematching decreasing sparse stage levels while preserving both requested axis directions.
