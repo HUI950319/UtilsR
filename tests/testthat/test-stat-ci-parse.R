@@ -2117,3 +2117,18 @@ test_that("Overflowing interval triples return the usual empty parse directly", 
     expect_identical(out, .ci_extract(rep(NA_character_, length(texts)), need_style = style))
   }
 })
+
+test_that("Interval probability labels share their prefix without changing bound text", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(ifelse = function(test, yes, no) {
+    if (identical(yes, "") && identical(no, "=") && length(test) >= 32L && all(test))
+      stop("allocated one copy of the interval bound prefix per row")
+    base::ifelse(test, yes, no)
+  }), parent = environment(f))
+  x <- rep.int("10 (9.9, 10.1)", 1450L)
+  draw <- function(fn, x) fn(x, exp = FALSE, output = "ci_p")
+  expect_identical(draw(f, x), draw(stat_ci_parse, x))
+  expect_true(all(endsWith(draw(f, x), ", p<0.001")))
+  expect_identical(draw(f, c(x[1:12], "0 (-1, 1)")),
+                   draw(stat_ci_parse, c(x[1:12], "0 (-1, 1)")))
+})

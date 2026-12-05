@@ -438,7 +438,10 @@ stat_ci_parse <- function(x,
     ci_p = {
       text <- stat_pval(if (all_valid) pval else pval[valid], mode = "pvalue")
       intervals <- if (all_valid) ci_str else ci_str[valid]
-      combined <- paste0(intervals, ", p", ifelse(startsWith(text, "<"), "", "="), text)
+      bound <- startsWith(text, "<")
+      prefix <- if (length(bound) >= 32L && isTRUE(all(bound))) "" else
+        if (length(bound) >= 32L && isTRUE(!any(bound))) "=" else ifelse(bound, "", "=")
+      combined <- paste0(intervals, ", p", prefix, text)
       if (all_valid) combined else {
         value <- x
         value[valid] <- combined
