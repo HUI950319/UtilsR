@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Encode a long constant numeric field once when assembling combination factors.
+
 * Use the exact sorted labels and reverse codes of a long strictly decreasing single numeric combination.
 
 * Compact sparse categorical axes with one ascending occurrence per observed level while retaining named rows.

@@ -1095,3 +1095,16 @@ test_that("Single descending decimal combinations retain the sorted levels", {
   expect_identical(fct_to_combine(x), expected)
   expect_identical(levels(expected), as.character(rev(x)))
 })
+
+test_that("Uniform real combination fields reuse one displayed value", {
+  x <- rep.int(.125, 1800L)
+  other <- factor(rep(c("b", "a", NA_character_), 600L))
+  reference <- fct_to_combine(x, other)
+  values <- vctrs::vec_unique
+  testthat::local_mocked_bindings(vec_unique = function(x, ...) {
+    if (is.double(x) && length(x) > 1024L) stop("hashed a uniform real combination field")
+    values(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, other), reference)
+  expect_identical(levels(reference), c("0.125 & a", "0.125 & b"))
+})

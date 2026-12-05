@@ -325,7 +325,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.logical(v) && !is.object(v)) {
       return(list(codes = v + 1L, labels = c("FALSE", "TRUE")))
     }
-    if (!is.object(v) && (is.integer(v) || is.double(v)) && length(v) > 1024L &&
+    n <- length(v)
+    if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&
+        isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
+      return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
+    }
+    if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&
         (is.integer(v) || isTRUE(v[[1L]] == trunc(v[[1L]])))) {
       lower <- min(Inf, v, na.rm = TRUE)
       if (is.finite(lower)) {
