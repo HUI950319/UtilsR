@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compute precision and rounding units without collecting dotted row indices for complete decimal columns.
+
 * Skip string conversion when preparing native integer identifiers for count tables.
 
 * Reuse one rounded confidence value for each displayed precision without grouping duplicate value columns.

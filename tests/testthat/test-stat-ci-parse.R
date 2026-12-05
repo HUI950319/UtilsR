@@ -2158,3 +2158,20 @@ test_that("Constant confidence endpoints reuse one value across displayed precis
   }, .package = "vctrs")
   expect_identical(stat_ci_parse(x, exp = FALSE), want)
 })
+
+test_that("All-decimal interval fields derive units without gathering rows", {
+  i <- seq_len(1500L)
+  x <- sprintf("%d.25 (%d.000, %d.5)", i, i - 1L, i + 1L)
+  x[1:50] <- sprintf("%d.250e-3 [%d.0e-3; %d.75e-3]", i[1:50], i[1:50] - 1L, i[1:50] + 1L)
+  f <- .ci_extract
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(at > 0L)) && length(x) >= 1024L && all(x))
+      stop("indexed every dotted confidence token")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expected <- Map(function(a, b) if (is.matrix(a)) rbind(a, b) else c(a, b),
+                  .ci_extract(x[1:750]), .ci_extract(x[751:1500]))
+  expect_true(identical(f(x), expected, num.eq = FALSE))
+  x[4L] <- "3 (1, 4)"
+  expect_identical(f(x), .ci_extract(x))
+})
