@@ -441,7 +441,11 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
   }
   names(codes) <- paste0("v", seq_along(codes))
-  ordered_tuples <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
+  ascending <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
+  descending <- !ascending && !is.null(packed_wide) &&
+    isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
+    isFALSE(is.unsorted(-packed_wide, strictly = TRUE))
+  ordered_tuples <- ascending || descending
   ends <- if (!ordered_tuples && !is.null(packed_wide) && group_n >= 1024L &&
               isFALSE(is.unsorted(packed_wide))) {
     c(which(diff(packed_wide) != 0L), group_n)
@@ -463,7 +467,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
   } else if (keys != group_n) {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
-  ord <- if (ordered_tuples) ids else if (!is.null(ends) || keys < 2L) seq_len(keys) else {
+  ord <- if (descending) seq.int(group_n, 1L) else if (ascending) ids else
+    if (!is.null(ends) || keys < 2L) seq_len(keys) else {
     if (is.null(packed_wide)) {
       ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])
       do.call(order, unname(ordering_codes))
@@ -480,7 +485,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
     ))
   }
 
-  if (is.unsorted(ord)) {
+  if (descending) {
+    result <- ord
+  } else if (is.unsorted(ord)) {
     positions <- integer(length(ord))
     positions[ord] <- seq_along(ord)
     result <- positions[ids]

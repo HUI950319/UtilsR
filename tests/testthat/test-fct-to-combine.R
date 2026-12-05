@@ -1108,3 +1108,17 @@ test_that("Uniform real combination fields reuse one displayed value", {
   expect_identical(fct_to_combine(x, other), reference)
   expect_identical(levels(reference), c("0.125 & a", "0.125 & b"))
 })
+
+test_that("Descending wide combination tuples preserve their canonical factor levels", {
+  n <- 2400L
+  x <- factor(seq.int(n, 1L), levels = seq_len(n))
+  y <- factor(rep.int("present", n), levels = c("present", "unused"))
+  expected <- fct_to_combine(x, y)
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(packed_wide))) stop("hashed unique descending combination tuples")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, y), expected)
+  expect_identical(as.integer(expected), seq.int(n, 1L))
+})

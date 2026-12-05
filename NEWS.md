@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use reverse row codes for long strictly decreasing combination tuples while keeping the original level order.
+
 * Assign one repeated exterior bin code to long complete numeric columns lying beyond all fixed cut points.
 
 * Color a feature shared by every circular observation without grouping duplicate feature rows.
