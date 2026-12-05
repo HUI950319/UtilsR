@@ -2348,3 +2348,15 @@ test_that("Native sorted inspection groups report exact group cardinality withou
   }), parent = environment(f))
   expect_error(f(d, group = "id"), "1260 distinct values")
 })
+
+test_that("Chronological Date summaries retain previews without hashing the entire column", {
+  day <- as.Date("2024-01-01") + seq_len(1450L)
+  d <- data.frame(day = day)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == length(day)) stop("hashed consecutive Date levels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

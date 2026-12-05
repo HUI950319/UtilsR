@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read distinct ascending Date levels directly, keeping the same preview and Date class.
+
 * Keep integer sparkline bins accurate across the full signed integer range.
 
 * Render long key-value lists of compact ASCII values without per-row wrapping when each value fits.
