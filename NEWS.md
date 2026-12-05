@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use ranges of sorted numeric group rows instead of hashing each rank observation.
+
 * Skip rebuilding a plot or patchwork whose leaves already use the requested expansion.
 
 * Draw a panel as one native tree when a child references a named viewport from another child.

@@ -1348,3 +1348,17 @@ test_that("Decreasing rank group codes preserve declared group order", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Grouped ranks reuse consecutive locations for repeated sorted values", {
+  d <- data.frame(g = rep(c(-4, 0, 1, 7, 18), c(400L, 500L, 210L, 90L, 480L)),
+                  item = sprintf("item%04d", seq_len(1680L)), score = seq(1, 10, length.out = 1680L))
+  run <- function() .pr_parse(d, "g", "item", "score", groups = NULL)
+  reference <- run()
+  group <- vctrs::vec_group_loc
+  testthat::local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(grouping))) stop("hashed all consecutive rank group rows")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), reference)
+})

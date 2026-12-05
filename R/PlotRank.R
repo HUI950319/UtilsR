@@ -506,8 +506,18 @@ PlotRank <- function(
           !is.na(first) && identical(first, grouping[[n]]) && ._pr_shared_encoding(grouping) &&
             isTRUE(all(grouping == first))
         } else isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
-        if (constant) list(key = grouping[1L], loc = list(seq_len(n))) else
-          vctrs::vec_group_loc(grouping)
+        runs <- if (!constant && plain_default && is.numeric(grouping) && n >= 1024L &&
+                    .pal_use_unique(grouping) && isFALSE(is.unsorted(grouping)) &&
+                    "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          getExportedValue("vctrs", "vec_run_sizes")(grouping)
+        }
+        if (constant) {
+          list(key = grouping[1L], loc = list(seq_len(n)))
+        } else if (length(runs) && length(runs) <= 512L) {
+          ends <- cumsum(runs)
+          starts <- ends - runs + 1L
+          list(key = grouping[starts], loc = Map(seq.int, starts, ends))
+        } else vctrs::vec_group_loc(grouping)
       }
       grps <- if (indexed_default) locations$key else if (is.factor(grouping)) levels(grouping)
         else unique(grouping)
