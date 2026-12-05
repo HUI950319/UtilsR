@@ -2863,3 +2863,18 @@ test_that("Exact ascending times need no repeated-key probe", {
   expect_identical(f(days), sprintf("%.17g", as.numeric(days)))
   expect_identical(f(elapsed, "secs"), sprintf("%.17g", as.numeric(elapsed, units = "secs")))
 })
+
+test_that("Ascending sparse set rows preserve named membership and explicit NA levels", {
+  levels <- sprintf("v%05d", seq_len(4200L))
+  levels[200L] <- NA_character_
+  codes <- seq.int(2L, 2800L, by = 2L)
+  x <- structure(codes, levels = levels, class = "factor", names = paste0("id", seq_along(codes)))
+  selected <- levels[c(2L, 200L, 804L)]
+  f <- .cat_set_members
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) >= 1024L) stop("hashed sorted categorical memberships")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, selected), .cat_set_members(x, selected))
+  expect_identical(which(unname(f(x, selected))), c(1L, 100L, 402L))
+})

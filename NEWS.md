@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse observed membership results for ascending sparse categorical rows without hashing their codes.
+
 * Keep exact keys for long ascending time vectors without sampling for repeated values.
 
 * Count stacked distribution cells from the varying factor when its other axis has one level.
