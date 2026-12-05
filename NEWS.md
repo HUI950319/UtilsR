@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Select the same contrasting label colours without constructing two separate row position vectors.
+
 * Avoid binding two or three identical long missingness columns separately.
 
 * Find the two scatter group codes directly even when the source factor contains missing rows.

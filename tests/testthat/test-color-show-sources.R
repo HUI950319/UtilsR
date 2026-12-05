@@ -4021,3 +4021,15 @@ test_that("Sorted repeated palette inputs reuse their first normalized positions
   actual <- lapply(c(FALSE, TRUE), function(reverse) .pal_numeric_positions(x, reverse))
   expect_true(identical(actual, expected, num.eq = FALSE))
 })
+
+test_that("Palette previews choose the original contrast labels directly", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(ifelse = function(test, yes, no) {
+    if (identical(substitute(test), quote(luminance > 0.179)))
+      stop("built separate light and dark palette label positions")
+    base::ifelse(test, yes, no)
+  }), parent = environment(f))
+  cols <- rep(c("#FF0000", "#0000FF70", "#260522", "#FFFFFF", "#9970223B"), 258L)
+  show <- function(fn) fn(cols, output = "gg", ncol = 30, max_colors = length(cols))$data
+  expect_identical(show(f), show(.pal_show_colors))
+})

@@ -2126,7 +2126,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     .pal_linear_channel(v)
   }
   luminance <- 0.2126 * channel(1L) + 0.7152 * channel(2L) + 0.0722 * channel(3L)
-  fg_colors <- ifelse(luminance > 0.179, "#000000", "#FFFFFF")
+  fg_colors <- c("#FFFFFF", "#000000")[1L + (luminance > 0.179)]
   if (!is.null(color_index)) fg_colors <- fg_colors[color_index]
 
   # --- ggplot output ---
