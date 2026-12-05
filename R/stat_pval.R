@@ -489,13 +489,17 @@ stat_pval <- function(x,
 
 #' @noRd
 .pvalue_decimal_parts <- function(text) {
-  mantissa <- text
-  exponent <- numeric(length(text))
   n <- length(text)
   positions <- if (n >= 1024L &&
                     sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) > 32L) {
     regexpr("[eE]", text, useBytes = TRUE)
   }
+  if (!is.null(positions) && is.null(attributes(text)) && isTRUE(min(positions) > 0L)) {
+    return(list(mantissa = substring(text, 1L, positions - 1L),
+                exponent = as.numeric(substring(text, positions + 1L))))
+  }
+  mantissa <- text
+  exponent <- numeric(n)
   scientific <- if (is.null(positions)) grep("[eE]", text) else which(positions > 0L)
   if (length(scientific)) {
     all_scientific <- length(scientific) == n

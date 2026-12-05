@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip row-index allocation when every unlabelled decimal token already has an exponent.
+
 * Keep long decreasing factor axes in row order without building a category lookup.
 
 * Format compound time keys directly when a component is already strictly increasing.

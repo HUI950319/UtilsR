@@ -1576,3 +1576,17 @@ test_that("A mixed probability batch does not format decimals for its hidden bou
     expect_identical(format(x, mode = mode), stat_pval(x, mode = mode))
   }
 })
+
+test_that("Plain scientific vectors produce mantissas and exponents without row indices", {
+  n <- 1600L
+  mantissa <- rep(c("1.23", "-0.32", "+4.40", "5"), length.out = n)
+  exponent <- rep(c(-200, 42, 16, 0), length.out = n)
+  values <- paste0(mantissa, rep(c("e", "E"), length.out = n), sprintf("%+d", exponent))
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(positions > 0L)) && length(x) == n)
+      stop("indexed every scientific decimal row")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values), list(mantissa = mantissa, exponent = exponent))
+})
