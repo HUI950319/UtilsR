@@ -1275,3 +1275,27 @@ test_that("KNN keeps full row coverage without rechecking the completed mask", {
   }), parent = environment(f))
   expect_identical(f(d, k = 1L, verbose = FALSE), want)
 })
+
+test_that("KNN contiguous sparse factor recoding preserves the explicit NA level", {
+  skip_if_not_installed("VIM")
+  n <- 1530L
+  observed <- rep(c(81L, 82L, 83L), 510L)
+  observed[n] <- NA_integer_
+  dictionary <- sprintf("f%04d", seq_len(2200L))
+  dictionary[81L] <- NA_character_
+  d <- data.frame(key = structure(observed, levels = dictionary, class = "factor"),
+                  value = seq_len(n))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    for (name in variable) data[[name]][is.na(data[[name]])] <- data[[name]][1L]
+    data
+  }, .package = "VIM")
+  ref <- impute_na_knn(d, k = 1L, verbose = FALSE)
+  f <- impute_na_knn
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched contiguous sparse KNN codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1L, verbose = FALSE), ref)
+  expect_identical(as.integer(ref$key)[n], 81L)
+  expect_true(is.na(levels(ref$key)[81L]))
+})
