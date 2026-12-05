@@ -3215,3 +3215,15 @@ test_that("Mixed UTF-8 console labels only replace observed controls", {
   expect_identical(f(x), ._pr_escape(x))
   expect_identical(f(x[2L]), paste0("日0002", "\\t\\t", "月"))
 })
+
+test_that("Plain ASCII console trimming keeps the same text without an ANSI length pass", {
+  x <- sprintf("text%05d label", seq_len(1700L))
+  expected <- ._pr_trim(x, 11L)
+  ansi <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(substitute(x), quote(working)) && length(x) == 1700L) stop("scanned ANSI widths for printable ASCII")
+    ansi(x, ...)
+  }, .package = "cli")
+  expect_identical(._pr_trim(x, 11L), expected)
+  expect_identical(._pr_trim(c("日月", "label"), 3L), cli::ansi_strtrim(c("日月", "label"), 3L))
+})

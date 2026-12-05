@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use byte widths for long printable ASCII text while retaining console widths for styled and Unicode text.
+
 * Interpolate a uniform palette from one source color while keeping the existing opacity spelling.
 
 * Skip unused escape replacements on long text columns with one shared encoding.

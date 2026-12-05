@@ -124,7 +124,11 @@
       working <- keys
     }
   }
-  over <- which(cli::ansi_nchar(working, type = "width") > width)
+  widths <- if (is.character(working) && length(working) >= 128L &&
+                all(grepl("^[ -~]*$", working, useBytes = TRUE))) {
+    nchar(working, type = "bytes")
+  } else cli::ansi_nchar(working, type = "width")
+  over <- which(widths > width)
   if (!length(over)) return(text)
   working[over] <- cli::ansi_strtrim(working[over], width)
   if (length(working) == length(text)) return(working)
