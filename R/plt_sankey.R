@@ -333,8 +333,10 @@ plt_sankey <- function(data,
     if (!missing && length(observed) == nlevels(value)) {
       node_codes <- if (reverse_levels && length(observed) > 1L) length(observed) - codes + 1L else codes
     } else if (!missing && total >= 1024L && length(observed) == total &&
-               isFALSE(is.unsorted(codes, strictly = TRUE))) {
-      node_codes <- if (reverse_levels) seq.int(total, 1L) else seq_len(total)
+               (identical(codes, observed) ||
+                (codes[[1L]] == observed[[total]] && codes[[total]] == observed[[1L]] &&
+                 identical(codes, rev(observed))))) {
+      node_codes <- if (codes[[1L]] == observed[[1L]]) seq_len(total) else seq.int(total, 1L)
     } else if (nlevels(value) <= total && (!missing || length(observed) >= 1024L)) {
       lookup <- rep.int(NA_integer_, nlevels(value))
       positions <- seq_along(observed)

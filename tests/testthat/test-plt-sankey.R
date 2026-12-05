@@ -1387,3 +1387,26 @@ test_that("Sorted sparse Sankey nodes retain the requested level direction", {
                      if (reverse) seq.int(n, 1L) else seq_len(n))
   }
 })
+
+test_that("Descending sparse Sankey nodes keep the requested stage direction", {
+  skip_if_not_installed("ggsankey")
+  n <- 1240L
+  keys <- sprintf("step%04d", seq_len(3L * n))
+  a <- structure(seq.int(2L * n, 2L, by = -2L), levels = keys, class = c("ordered", "factor"))
+  d <- data.frame(a = a, b = factor(rep(c("A", "B"), length.out = n)))
+  f <- plt_sankey
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
+      stop("matched decreasing unique Sankey stage codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn, reverse) suppressMessages(fn(d, names(d), palette = "red", show_text = "none",
+    reverse_levels = reverse, theme_use = ggplot2::theme_void()))$data
+  for (reverse in c(FALSE, TRUE)) {
+    actual <- run(f, reverse)
+    rows <- seq.int(1L, 2L * n, 2L)
+    expect_identical(as.integer(actual$node)[rows], if (reverse) seq_len(n) else seq.int(n, 1L))
+    expect_identical(as.character(actual$node)[rows], levels(actual$node)[as.integer(actual$node)[rows]])
+    expect_identical(actual$next_node[rows], as.character(actual$node)[rows + 1L])
+  }
+})
