@@ -136,6 +136,10 @@ plt_na <- function(
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
       return(all_missing_mask)
     }
+    if (!keep_masks && !is.object(x) && is.numeric(x) && !is.complex(x)) {
+      n <- length(x)
+      if (n >= 1024L && is.na(x[[1L]]) && is.na(x[[n]])) return(.count_missing_values(x))
+    }
     known_missing <- if (ordinary_factor) {
       anyNA(unclass(x))
     } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) {

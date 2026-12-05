@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_na()` reuses numeric missing counts when the percentage output requires no row masks.
+
 * Probability and interval parsing reuse complete scientific token vectors without extracting every row.
 
 * `stat_pval()` repeats the displayed bound directly for large native vectors entirely below their smallest display step.

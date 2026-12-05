@@ -946,3 +946,16 @@ test_that("Fully missing numeric and logical columns share the retained matrix m
   expect_length(unique(vapply(masks[c("a", "b", "c")], rlang::obj_address, "")), 1L)
   expect_false(identical(rlang::obj_address(masks$a), rlang::obj_address(masks$mixed)))
 })
+
+test_that("Percentage-only missingness can count wholly missing numeric columns without masks", {
+  n <- 1600L
+  d <- data.frame(x = rep.int(NA_real_, n), y = rep(c(NA_real_, -Inf), n / 2L))
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.numeric(x) && length(x) == n && all(base::is.na(x))) stop("built a missingness percentage mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, output = "percentage"))$data
+  expect_identical(run(f), run(plt_na))
+  expect_equal(sum(run(f)$num[run(f)$isna]), 2400)
+})
