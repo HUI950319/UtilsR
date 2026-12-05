@@ -1398,3 +1398,18 @@ test_that("Descending sparse factor codes retain levels and unit counts", {
   expect_identical(out$counts, rep.int(1L, length(codes)))
   expect_identical(out$row_codes, codes)
 })
+
+test_that("Tied nonzero quality counts retain all table rows with one label", {
+  n <- 64L
+  d <- as.data.frame(setNames(rep(list(c("unknown", NA, "x", "ok")), n), paste0("v", seq_len(n))))
+  f <- check_na
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    args <- list(...)
+    if (identical(fmt, "%.0f (%s)") && length(args[[1L]]) == n)
+      stop("formatted every tied nonzero quality count")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d))[["_data"]]
+  expect_identical(draw(f), draw(check_na))
+  expect_identical(unique(draw(f)$missing_combined), "1 (25.0%)")
+})

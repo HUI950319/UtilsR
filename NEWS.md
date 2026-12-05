@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse one formatted missing or special count for columns with identical totals.
+
 * Convert long named factor values in one pass while keeping explicit NA levels distinct from missing codes.
 
 * Use the existing panel sequence when every ordered facet has one histogram overlay bin.
