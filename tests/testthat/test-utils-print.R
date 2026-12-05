@@ -3092,3 +3092,19 @@ test_that("Native console values carry missing entries through direct character 
     expect_identical(f(x), ._as_text(x))
   }
 })
+
+test_that("Long named dates format together with the original missing display", {
+  dates <- structure(rep(c(-300, -0.75, 0, 1.25, 20980, NA, NaN, Inf, -Inf), 112L),
+                     class = "Date")
+  names(dates) <- paste0("day_", seq_along(dates))
+  as_text <- ._as_text
+  render <- ._kv_lines
+  per_date <- lapply(seq_along(dates), function(i) dates[i])
+  names(per_date) <- names(dates)
+  expected <- render(per_date, width = 32L)
+  environment(render) <- list2env(list(._as_text = function(x) {
+    if (inherits(x, "Date") && length(x) == 1L) stop("converted dates individually")
+    as_text(x)
+  }), parent = environment(render))
+  expect_identical(render(dates, width = 32L), expected)
+})

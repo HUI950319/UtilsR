@@ -233,13 +233,14 @@
     cli::cli_abort("Every element of {.arg {arg}} must be named.")
   }
   plain_atomic <- is.atomic(x) && !is.object(x)
-  bulk <- plain_atomic && is.null(dim(x)) && length(x) >= 32L &&
-    typeof(x) %in% c("character", "double", "integer", "logical", "complex")
+  bulk <- length(x) >= 32L && is.null(dim(x)) &&
+    ((plain_atomic && typeof(x) %in% c("character", "double", "integer", "logical", "complex")) ||
+       (is.atomic(x) && identical(class(x), "Date")))
   x <- if (bulk) x else if (is.atomic(x) && is.object(x)) {
     lapply(seq_along(x), function(i) x[i])
   } else as.list(x)
   if (!length(x)) return(character())
-  if (!plain_atomic) {
+  if (!plain_atomic && !bulk) {
     keep <- !vapply(x, is.null, logical(1))
     if (!any(keep)) return(character())
     if (!all(keep)) {
