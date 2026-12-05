@@ -1395,14 +1395,6 @@ plt_con <- function(data,
   layer
 }
 
-.con_decreasing_scale <- function(transformation) {
-  if (identical(transformation$name, "reverse")) return(TRUE)
-  if (identical(transformation$name, "identity")) return(FALSE)
-  ends <- tryCatch(suppressWarnings(transformation$transform(transformation$domain)),
-                   error = function(e) NULL)
-  length(ends) == 2L && isTRUE(ends[1L] > ends[2L])
-}
-
 .con_facet_scales <- function(facet, limits) {
   force(facet)
   force(limits)
@@ -1410,12 +1402,13 @@ plt_con <- function(data,
     init_scales = function(layout, x_scale = NULL, y_scale = NULL, params) {
       result <- facet$init_scales(layout, x_scale, y_scale, params)
       if (!length(result$y)) return(result)
-      decreasing <- .con_decreasing_scale(y_scale$get_transformation())
+      transformation <- y_scale$get_transformation()
       features <- as.character(layout$feature[match(seq_along(result$y), layout$SCALE_Y)])
       for (i in seq_along(result$y)) {
         scale <- result$y[[i]]
-        bounds <- scale$transform(limits[[features[[i]]]])
-        if (decreasing) bounds <- rev(bounds)
+        raw_bounds <- limits[[features[[i]]]]
+        bounds <- scale$transform(raw_bounds)
+        if (.position_scale_decreasing(transformation, raw_bounds)) bounds <- rev(bounds)
         scale$limits <- bounds
         scale$oob <- scales::oob_keep
       }
@@ -1470,7 +1463,7 @@ plt_con <- function(data,
       if (!is.null(bounds[["y"]]) && !identical(transformation$name, "identity")) {
         if (is.null(shared)) {
           bounds[["y"]][automatic] <- NA_real_
-          if (.con_decreasing_scale(transformation)) bounds[["y"]] <- rev(bounds[["y"]])
+          if (.position_scale_decreasing(transformation, bounds[["y"]])) bounds[["y"]] <- rev(bounds[["y"]])
         } else {
           inverse <- scale_y$get_transformation()$inverse(shared(scale_y)[["limits"]])
           bounds[["y"]][automatic] <- sort(inverse)[automatic]

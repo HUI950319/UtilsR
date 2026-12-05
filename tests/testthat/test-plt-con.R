@@ -3388,3 +3388,19 @@ test_that("Validated comparison lists can be reused completely", {
   values <- function(fn) vapply(run(fn), function(x) x$p.value, numeric(1L))
   expect_identical(values(f), values(.con_comparisons))
 })
+
+test_that("One-sided facet quantiles follow reciprocal axes", {
+  d <- data.frame(x = 1:10, z = seq(10, 100, 10), g = rep(c("A", "B"), each = 5L))
+  for (flip in c(FALSE, TRUE)) {
+    p <- plt_con(d, c("x", "z"), "g", type = "box", stack = TRUE,
+                 flip = flip, combine = FALSE, y.min = "q10")[[1L]]
+    q <- suppressMessages(p + ggplot2::scale_y_continuous(
+      transform = "reciprocal", expand = c(0, 0)))
+    panels <- ggplot2::ggplot_build(q)$layout$panel_params
+    axis <- if (flip) "x.range" else "y.range"
+    for (i in 1:2) {
+      x <- d[[c("x", "z")[i]]]
+      expect_equal(panels[[i]][[axis]], c(1 / max(x), 1 / unname(stats::quantile(x, .1))))
+    }
+  }
+})
