@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the whole value vector for a long uniform plain text group when setting continuous bar bounds.
+
 * Reuse observed membership results for ascending sparse categorical rows without hashing their codes.
 
 * Keep exact keys for long ascending time vectors without sampling for repeated values.

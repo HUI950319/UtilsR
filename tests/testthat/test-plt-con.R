@@ -3414,3 +3414,15 @@ test_that("A long constant numeric dot key is counted without group identifiers"
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, "value"), data.frame(value = 2.5, n = 1800L))
 })
+
+test_that("One uniform text bar group retains the continuous range", {
+  x <- rep(c(-5, 2, 16, NA_real_), 360L)
+  g <- rep.int("same group", length(x))
+  expected <- .con_bar_range(x, g)
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == length(g)) stop("grouped a uniform bar label")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_bar_range(x, g), expected)
+})

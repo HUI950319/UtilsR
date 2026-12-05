@@ -1548,6 +1548,11 @@ plt_con <- function(data,
   } else if (!is.object(groups) && is.numeric(groups) && length(groups) >= 1024L &&
              isTRUE(groups[[1L]] == groups[[length(groups)]] && min(groups) == max(groups))) {
     list(values)
+  } else if (!is.object(groups) && is.character(groups) && length(groups) >= 1024L &&
+             identical(groups[[1L]], groups[[length(groups)]]) &&
+             grepl("^[ -~]*$", groups[[1L]], useBytes = TRUE) &&
+             isTRUE(all(groups == groups[[1L]]))) {
+    list(values)
   } else if (!is.object(groups) && typeof(groups) %in% c("character", "logical", "integer", "double")) {
     ids <- vctrs::vec_group_id(groups)
     n_keys <- attr(ids, "n")
