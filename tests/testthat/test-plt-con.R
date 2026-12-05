@@ -3426,3 +3426,13 @@ test_that("One uniform text bar group retains the continuous range", {
   }, .package = "vctrs")
   expect_identical(.con_bar_range(x, g), expected)
 })
+
+test_that("Distinct decreasing dot positions keep their original group order", {
+  n <- 1500L
+  d <- data.frame(group = ordered(rep.int("A", n)), bin = seq(n, 1L) / 8)
+  expected <- d
+  expected$n <- rep.int(1L, n)
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed decreasing distinct dots"),
+                        .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+})

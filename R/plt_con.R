@@ -904,7 +904,9 @@ plt_con <- function(data,
       rownames(counts) <- NULL
       return(counts)
     }
-    if (isFALSE(is.unsorted(only_key, strictly = TRUE))) {
+    if (isFALSE(is.unsorted(only_key, strictly = TRUE)) ||
+        (isTRUE(only_key[[1L]] > only_key[[length(only_key)]]) &&
+         isFALSE(is.unsorted(-as.double(only_key), strictly = TRUE)))) {
       counts <- as.data.frame(groups)
       counts$n <- rep.int(1L, nrow(counts))
       rownames(counts) <- NULL

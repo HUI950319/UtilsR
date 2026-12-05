@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the first-seen order of long strictly decreasing dot positions without constructing group IDs.
+
 * Use the whole value vector for a long uniform plain text group when setting continuous bar bounds.
 
 * Reuse observed membership results for ascending sparse categorical rows without hashing their codes.
