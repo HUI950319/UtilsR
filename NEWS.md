@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read distinct decreasing decimal palette keys directly and keep their first-seen order.
+
 * Recognize a smaller UpSet set occupying the suffix of a larger set when counting observed intersections.
 
 * Reuse a short tail lookup when selecting one numeric dumbbell at the last occurrence of an extreme.

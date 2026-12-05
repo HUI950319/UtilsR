@@ -3969,3 +3969,14 @@ test_that("Long one-color palettes validate a representative token", {
   expect_false(check(rep.int("not_a_color", 1600L)))
   expect_false(.pal_are_colors(c(rep.int("red", 1599L), NA_character_)))
 })
+
+test_that("Strictly decreasing decimal color keys preserve the supplied order", {
+  x <- seq(124, .25, length.out = 1500L)
+  decode <- .pal_discrete_levels
+  environment(decode) <- list2env(list(unique = function(x, ...) {
+    if (length(x) >= 1024L) stop("hashed decreasing decimal palette keys")
+    base::unique(x, ...)
+  }), parent = environment(decode))
+  expect_identical(decode(x), as.character(x))
+  expect_identical(.pal_discrete_levels(c(x, x[100L])), as.character(x))
+})
