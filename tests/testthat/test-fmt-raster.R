@@ -1536,3 +1536,22 @@ test_that("Ragg panels retain named viewport paths shared by children", {
     expect_no_error(grid::grid.draw(plot))
   }
 })
+
+test_that("Fixed physical raster tables need only the panel capture device", {
+  skip_if_not_installed("ragg")
+  gt <- gtable::gtable(grid::unit(2, "in"), grid::unit(1.5, "in"))
+  gt <- gtable::gtable_add_grob(gt, grid::grobTree(grid::rectGrob()), 1, 1, name = "panel", clip = "on")
+  draw <- function() fmt_raster(gt, method = "ragg", dpi = 40, units = "in")
+  image <- function(p) raster_find_grobs(patchwork::patchworkGrob(p), "rastergrob")[[1L]]$raster
+  want <- draw()
+  prior <- grDevices::dev.cur()
+  capture <- .agg_capture
+  testthat::local_mocked_bindings(.agg_capture = function(width, height, units, res, background) {
+    if (identical(units, "px") && res == 72) stop("opened a separate device to read fixed panel units")
+    capture(width = width, height = height, units = units, res = res, background = background)
+  }, .package = "UtilsR")
+  out <- draw()
+  expect_identical(grDevices::dev.cur(), prior)
+  expect_identical(image(out), image(want))
+  expect_identical(attr(out, "size"), attr(want, "size"))
+})

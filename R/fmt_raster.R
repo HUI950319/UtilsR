@@ -329,25 +329,33 @@ fmt_raster <- function(
       return(plot)
     }
   }
-  original_device <- grDevices::dev.cur()
-  device_size <- if (original_device == 1L) {
-    unlist(grDevices::pdf.options()[c("width", "height")], use.names = FALSE)
-  } else {
-    grDevices::dev.size("in")
+  target_unit <- if (units == "in") "inches" else units
+  native_unit <- function(x) {
+    inherits(x, "simpleUnit") && length(x) > 0L && grid::unitType(x[1L]) == target_unit
   }
-  # Measure on a private device to preserve the caller's viewport.
-  .agg_capture(width = ceiling(device_size[1] * 72),
-               height = ceiling(device_size[2] * 72), units = "px",
-               res = 72, background = "transparent")
-  measurement_device <- grDevices::dev.cur()
-  on.exit({
-    if (measurement_device %in% grDevices::dev.list()) {
-      grDevices::dev.off(measurement_device)
+  fixed_table <- direct && !length(plan$nested) && native_unit(plot$widths) && native_unit(plot$heights) &&
+    all(vapply(plot$grobs[plan$indices], function(g) is.null(g$vp), logical(1L)))
+  if (!fixed_table) {
+    original_device <- grDevices::dev.cur()
+    device_size <- if (original_device == 1L) {
+      unlist(grDevices::pdf.options()[c("width", "height")], use.names = FALSE)
+    } else {
+      grDevices::dev.size("in")
     }
-    if (original_device %in% grDevices::dev.list()) grDevices::dev.set(original_device)
-  }, add = TRUE)
-  grid::pushViewport(grid::viewport(width = grid::unit(device_size[1], "in"),
-                                    height = grid::unit(device_size[2], "in")))
+    # Measure on a private device to preserve the caller's viewport.
+    .agg_capture(width = ceiling(device_size[1] * 72),
+                 height = ceiling(device_size[2] * 72), units = "px",
+                 res = 72, background = "transparent")
+    measurement_device <- grDevices::dev.cur()
+    on.exit({
+      if (measurement_device %in% grDevices::dev.list()) {
+        grDevices::dev.off(measurement_device)
+      }
+      if (original_device %in% grDevices::dev.list()) grDevices::dev.set(original_device)
+    }, add = TRUE)
+    grid::pushViewport(grid::viewport(width = grid::unit(device_size[1], "in"),
+                                      height = grid::unit(device_size[2], "in")))
+  }
 
   # Convert to gtable
   gtable <- if (inherits(plot, "patchwork")) {
@@ -369,14 +377,15 @@ fmt_raster <- function(
     }
   }
   physical_units <- c("inches", "cm", "mm", "points", "picas", "bigpts", "dida", "cicero", "scaledpts")
-  target_unit <- if (units == "in") "inches" else units
   full_cell <- grid::unit(1, "npc")
   raster_table <- function(gtable, plan, offset = 0L) {
-    grid::pushViewport(grid::viewport(layout = grid::grid.layout(
-      nrow = length(gtable$heights), ncol = length(gtable$widths),
-      widths = gtable$widths, heights = gtable$heights, respect = gtable$respect
-    )))
-    on.exit(grid::popViewport(), add = TRUE)
+    if (!fixed_table) {
+      grid::pushViewport(grid::viewport(layout = grid::grid.layout(
+        nrow = length(gtable$heights), ncol = length(gtable$widths),
+        widths = gtable$widths, heights = gtable$heights, respect = gtable$respect
+      )))
+      on.exit(grid::popViewport(), add = TRUE)
+    }
     # Freeze every cell so nested tables contribute to the complete plot size.
     cell_sizes <- list()
     for (dim in c("width", "height")) {

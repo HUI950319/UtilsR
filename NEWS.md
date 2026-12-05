@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Measure flat native gtable panels from their fixed physical cells without a separate device.
+
 * Decode the same valid colour vector once when consecutive named palettes use identical values.
 
 * Build repeated sorted dot combinations from consecutive counts before falling back to tuple hashing.
