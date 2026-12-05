@@ -1532,3 +1532,19 @@ test_that("Integer64 dumbbell scalar recycling preserves exact and overflowing r
   large <- bit64::as.integer64(c("9223372036854775807", "6"))
   expect_equal(f(large, bit64::as.integer64(-2)), c(2^63, 8))
 })
+
+test_that("Descending sparse dumbbell factors reuse their distinct row positions", {
+  n <- 1550L
+  codes <- seq.int(2L * n, 2L, by = -2L)
+  labels <- sprintf("c%04d", seq_len(2L * n))
+  d <- data.frame(category = structure(codes, levels = labels, class = c("ordered", "factor")),
+                  start = seq_len(n) / 4, end = seq_len(n) / 3)
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("deduplicated strictly decreasing dumbbell categories")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  axis <- suppressMessages(f(d, sort_by = "none", legend_pos = "none"))$data[["category"]]
+  expect_identical(axis, structure(seq_len(n), levels = labels[codes], class = c("ordered", "factor")))
+})

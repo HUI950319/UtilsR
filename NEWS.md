@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep long decreasing factor axes in row order without building a category lookup.
+
 * Format compound time keys directly when a component is already strictly increasing.
 
 * Skip negative-zero regex processing when no numeric interval component can round to a signed zero.
