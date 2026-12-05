@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Construct descending distinct factor axes directly in existing level order.
+
 * Compute a palette position once per repeated ordered run without hashing every observation.
 
 * Reuse already-distinct decreasing group values when checking the inspection group limit.

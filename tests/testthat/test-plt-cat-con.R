@@ -2923,3 +2923,18 @@ test_that("Decreasing continuous plot samples preserve type-seven quantiles", {
   expect_true(identical(.con_quantile_limits(x, limits), expected, num.eq = FALSE))
   expect_true(identical(.con_quantile_limits(z, limits), expected_zero, num.eq = FALSE))
 })
+
+test_that("Sparse decreasing categorical axes retain their ordered factor positions", {
+  n <- 1160L
+  rows <- seq.int(2L * n, 2L, by = -2L)
+  labels <- paste0("level", seq_len(3L * n))
+  x <- structure(rows, levels = labels, class = c("ordered", "factor"))
+  names(x) <- paste0("r", seq_len(n))
+  f <- .cat_axis_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)))
+      stop("remapped a decreasing distinct category axis")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), droplevels(x))
+})
