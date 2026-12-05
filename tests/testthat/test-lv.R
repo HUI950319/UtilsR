@@ -2385,3 +2385,16 @@ test_that("Inspection count tables reuse exact unclassed integer identifiers", {
   expect_identical(actual$id, d$id)
   expect_identical(actual$n, rep.int("1", n))
 })
+
+test_that("Inspection previews reuse run sizes for sorted integer rows", {
+  d <- data.frame(x = rep(seq.int(-100L, 100L, by = 4L), each = 165L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        identical(substitute(x), quote(col_data[-1L] != col_data[-n])))
+      stop("gathered adjacent rows for an integer inspection preview")
+    base::which(x, ...)
+  }), parent = environment(f))
+  show <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(show(f), show(lv.data.frame))
+})

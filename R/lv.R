@@ -453,9 +453,16 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           unique_values <- unname(col_data[seq.int(n_unique, by = -1L, length.out = 8L)])
         } else if (!n_na && is.integer(col_data) && isFALSE(is.unsorted(col_data))) {
           n <- length(col_data)
-          ends <- c(which(col_data[-1L] != col_data[-n]), n)
-          n_unique <- length(ends)
-          unique_values <- unname(col_data[utils::head(ends, if (n_unique > 10L) 8L else n_unique)])
+          if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+            sizes <- getExportedValue("vctrs", "vec_run_sizes")(col_data)
+            n_unique <- length(sizes)
+            ends <- cumsum(utils::head(sizes, if (n_unique > 10L) 8L else n_unique))
+          } else {
+            ends <- c(which(col_data[-1L] != col_data[-n]), n)
+            n_unique <- length(ends)
+            ends <- utils::head(ends, if (n_unique > 10L) 8L else n_unique)
+          }
+          unique_values <- unname(col_data[ends])
         } else {
           distinct <- unique(col_data)
           if (n_na) distinct <- distinct[!is.na(distinct)]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build a short preview for ordered repeated integers using cumulative counts only for the displayed labels.
+
 * Avoid full adjacent-feature slices when collecting repeated sorted integer features.
 
 * Get level-ordered counts directly from decreasing runs in wide integer sparkline columns.
