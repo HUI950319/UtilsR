@@ -3121,3 +3121,16 @@ test_that("Uniform near-threshold probabilities use one corrected label", {
     expect_identical(render(x), c(rep.int(._p_cells(p), 1500L), ._p_cells(c(.5, NA))))
   }
 })
+
+test_that("Unnamed tree siblings keep their padding within a short line budget", {
+  x <- as.list(seq_len(17000L))
+  f <- pr_tree
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "[[%d]]") && length(list(...)[[1L]]) > 20L)
+      stop("formatted labels for hidden tree siblings")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(x, max_depth = 1L, max_items = Inf, max_lines = 6L))
+  expect_identical(draw(f), draw(pr_tree))
+  expect_match(draw(f)[2L], "[[1]]", fixed = TRUE)
+})

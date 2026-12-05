@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Calculate padding from the last unnamed sibling while formatting labels only for children within the tree line limit.
+
 * Encode a long constant numeric field once when assembling combination factors.
 
 * Use the exact sorted labels and reverse codes of a long strictly decreasing single numeric combination.
