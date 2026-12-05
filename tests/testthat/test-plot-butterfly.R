@@ -1826,3 +1826,15 @@ test_that("Ordered subday Date categories retain their precise unique labels", {
   expect_identical(f(x), expected)
   expect_equal(anyDuplicated(expected), 0L)
 })
+
+test_that("Decreasing fractional dates retain the butterfly display identities", {
+  n <- 1250L
+  x <- as.Date("2025-10-06") - 0.125 * seq_len(n)
+  f <- .butterfly_category_labels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(key))) stop("hashed distinct decreasing butterfly date keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .butterfly_category_labels(x))
+  expect_length(unique(f(x)), n)
+})

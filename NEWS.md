@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain exact descending dates and datetimes when preparing display labels for butterfly and related plots.
+
 * Match highlighted labels directly to already distinct decreasing sparse factor rows.
 
 * Avoid hashing distinct descending sparse factor codes when selecting set membership.
