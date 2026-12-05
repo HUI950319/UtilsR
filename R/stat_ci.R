@@ -163,7 +163,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
     text <- do.call(sprintf, c(list(fmt), args))
     if (n > 1024L && all(vapply(args, function(x) {
-      is.character(x) || (!is.object(x) && is.numeric(x) && isTRUE(min(x) > 0))
+      is.character(x) || (!is.object(x) && is.numeric(x) &&
+                            isTRUE(min(x) > 0 || max(x) <= -1))
     }, logical(1)))) return(text)
     .drop_signed_zero(text)
   }

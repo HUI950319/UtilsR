@@ -609,3 +609,15 @@ test_that("A descending distinct estimate identifies each confidence interval by
                         .package = "vctrs")
   expect_identical(stat_ci(e, low, high, digits = 0L, sep = ", "), expected)
 })
+
+test_that("Large wholly negative intervals keep their exact text without a zero scan", {
+  x <- seq(-12, -2, length.out = 1530L)
+  f <- stat_ci
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "-0") && length(x) == 1530L)
+      stop("scanned a wholly negative interval for signed zero")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x - .1, x + .1), stat_ci(x, x - .1, x + .1))
+  expect_identical(f(-1e-8, -.001, .001), stat_ci(-1e-8, -.001, .001))
+})

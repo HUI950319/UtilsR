@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip negative-zero regex processing when no numeric interval component can round to a signed zero.
+
 * Render a long column of identical probability text from one representative while preserving its printed form.
 
 * Use the known uniqueness of ordered feature names when assigning circular colors across sectors.
