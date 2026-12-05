@@ -333,7 +333,11 @@ PlotDumbbell <- function(
          identical(class(sort_vals), "Date") || identical(class(sort_vals), "difftime") ||
          identical(class(sort_vals), c("POSIXct", "POSIXt"))) && !anyNA(sort_vals)) {
       extreme <- if (sort_descending) min(sort_vals) else max(sort_vals)
-      ord <- if (sort_vals[n] == extreme) n else utils::tail(which(sort_vals == extreme), 1L)
+      last <- if (sort_vals[n] == extreme) n else if (ordinary_order) {
+        rows <- seq.int(n, by = -1L, length.out = 64L)
+        rows[match(extreme, sort_vals[rows], nomatch = 0L)]
+      }
+      ord <- if (length(last)) last else utils::tail(which(sort_vals == extreme), 1L)
     }
     if (is.null(ord) && !already_ordered && !is.null(cap) && ordinary_order && n >= 1024L) {
       reverse_order <- if (sort_descending) {

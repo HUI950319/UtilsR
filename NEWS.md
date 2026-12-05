@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a short tail lookup when selecting one numeric dumbbell at the last occurrence of an extreme.
+
 * Apply partial table highlights directly to long ordered factor rows with larger level dictionaries.
 
 * Encode a long single-level numeric scatter grouping without constructing group identifiers.

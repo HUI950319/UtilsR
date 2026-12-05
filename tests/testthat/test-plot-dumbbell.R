@@ -1501,3 +1501,18 @@ test_that("Identical numeric endpoint selectors reuse the delta label position",
   }
   expect_identical(draw(f), draw(PlotDumbbell))
 })
+
+test_that("One numeric dumbbell finds its last tied extreme in the nearby tail", {
+  n <- 1536L
+  d <- data.frame(category = paste0("row", seq_len(n)), start = rep.int(0, n),
+                  end = rep(c(1, 5, 2), length.out = n))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(sort_vals == extreme))) stop("made a full dumbbell tie mask")
+    base::which(x, ...)
+  }), parent = environment(f))
+  for (descending in c(FALSE, TRUE)) {
+    selected <- f(d, top_n = 1L, sort_descending = descending)$data
+    expect_identical(as.character(selected$category), d$category[n - if (descending) 2L else 1L])
+  }
+})
