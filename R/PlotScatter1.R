@@ -589,7 +589,10 @@ PlotScatter1 <- function(
     if (missing(levels) && ordinary &&
         (length(current_levels) > length(value) || length(value) >= 1024L)) {
       raw_codes <- as.integer(value)
-      if (length(raw_codes) >= 1024L && isFALSE(is.unsorted(raw_codes, strictly = TRUE))) {
+      n <- length(raw_codes)
+      if (n >= 1024L && isFALSE(is.unsorted(
+        if (isTRUE(raw_codes[[1L]] > raw_codes[[n]])) -raw_codes else raw_codes, strictly = TRUE
+      ))) {
         labels <- current_levels[raw_codes]
         if (!anyNA(labels) && !anyDuplicated(labels)) {
           return(structure(seq_along(raw_codes), names = names(value), levels = labels,

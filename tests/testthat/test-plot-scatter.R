@@ -2726,3 +2726,18 @@ test_that("Nonadjacent compact integer scatter levels keep their first observed 
   expect_identical(draw(), expected)
   expect_identical(levels(expected$g), c("15", "3"))
 })
+
+test_that("Decreasing distinct scatter factor codes keep encounter order", {
+  n <- 1300L
+  ids <- seq.int(2L * n, 2L, by = -2L)
+  labels <- paste0("g", seq_len(3L * n))
+  x <- structure(ids, levels = labels, class = c("ordered", "factor"))
+  names(x) <- paste0("r", seq_len(n))
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("deduplicated decreasing scatter factor codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expected <- structure(seq_len(n), names = names(x), levels = labels[ids], class = class(x))
+  expect_identical(f(x), expected)
+})
