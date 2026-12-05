@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Encode a long constant numeric grouping as one point stratum without discovering duplicate keys.
+
 * Map contiguous observed factor levels into the KNN backend directly, preserving explicit NA levels and missing codes.
 
 * Apply recoded level IDs directly when each observed sparse factor level already occupies its matching row.

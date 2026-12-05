@@ -1754,3 +1754,15 @@ test_that("Dense convertible point symbols reuse the filled codes around missing
   expect_identical(f(x), want)
   expect_identical(f(x)[1:7], c(NA_real_, 22, 21, 24, 23, 21, 21))
 })
+
+test_that("One long numeric point stratum keeps its sampled rows", {
+  d <- data.frame(x = seq_len(1600L), y = rev(seq_len(1600L)), g = rep.int(.125, 1600L))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.double(x) && length(x) == nrow(d)) stop("hashed a single constant point stratum")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, ggplot2::aes(x, y, group = g), 48L, 1029L)
+  expect_identical(draw(f), draw(.fmt_point_sample))
+  expect_identical(nrow(draw(f)), 48L)
+})

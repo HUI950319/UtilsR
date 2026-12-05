@@ -572,6 +572,11 @@ fmt_point <- function(plot,
         }
       }
       if (is.numeric(x)) {
+        n <- length(x)
+        if (!is.object(x) && n >= 1024L &&
+            isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
+          return(structure(rep.int(1L, n), levels = "1", class = "factor"))
+        }
         if (!is.object(x) && isFALSE(is.unsorted(x, strictly = TRUE))) {
           x <- seq_along(x)
         } else if (!is.object(x) && length(x) >= 1024L &&
