@@ -3134,3 +3134,13 @@ test_that("Unnamed tree siblings keep their padding within a short line budget",
   expect_identical(draw(f), draw(pr_tree))
   expect_match(draw(f)[2L], "[[1]]", fixed = TRUE)
 })
+
+test_that("Integer console sparklines retain counts and summaries without conversion", {
+  d <- data.frame(count = rep(c(-3L, 0L, 3L, NA_integer_), 350L))
+  render <- pr_spark
+  environment(render) <- list2env(list(as.numeric = function(x, ...) {
+    if (is.integer(x) && length(x) == nrow(d)) stop("converted the full integer sparkline column")
+    base::as.numeric(x, ...)
+  }), parent = environment(render))
+  expect_identical(capture.output(render(d)), capture.output(pr_spark(d)))
+})

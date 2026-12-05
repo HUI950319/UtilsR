@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use ordinary integer columns directly when computing a console sparkline and its summary.
+
 * Skip decimal formatting for sub-step probabilities in long mixed numeric inputs while retaining their labels and stars.
 
 * Reuse one star label for a complete numeric column in one significance band, including exact cutoffs.

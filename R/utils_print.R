@@ -1561,7 +1561,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     if (is.numeric(v)) {
       # classed numbers (integer64, labelled) as plain doubles: mean() of an
       # integer64 is an integer64, which formatC() writes as its raw bits
-      num <- suppressWarnings(as.numeric(v))
+      num <- if (!is.object(v) && is.null(dim(v))) v else suppressWarnings(as.numeric(v))
       bounds <- if (!is.object(v) && length(missing) == 1L && !missing) {
         c(min(num), max(num))
       }
