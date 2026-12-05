@@ -1512,3 +1512,10 @@ test_that("Nested raster tables compare already frozen physical cells", {
   result <- fmt_raster(outer, method = "ragg", dpi = 30, units = "cm")
   expect_equal(attr(result, "size"), list(width = 5, height = 1.5, units = "cm"))
 })
+
+test_that("Transparent vector-only raster panels keep their empty placeholders", {
+  p <- grid::grobTree(grid::textGrob("Label", name = "label"),
+                      grid::nullGrob(name = "empty"), ggplot2::zeroGrob())
+  out <- .rasterize_panel_grob(p, 2, 2, 50, "in", "transparent")
+  expect_identical(out, p, info = "rebuilt a panel that has only vector labels and empty placeholders")
+})

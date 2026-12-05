@@ -691,7 +691,7 @@ fmt_raster <- function(
     .is_text_grob(g$children[[i]], child_names[i])
   }, logical(1))
   vector_only <- native_order && all_visible && all(vector_children)
-  if (vector_only && !background) return(g)
+  if (native_order && !background && all(vector_children)) return(g)
   # A panel background belongs below every run, including vector text.
   backdrop <- if (background) grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
   if (vector_only) {

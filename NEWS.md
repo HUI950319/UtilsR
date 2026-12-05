@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid rebuilding a panel tree when its ordered visible children already draw as vectors.
+
 * Reuse reference layer data when horizontal and vertical coordinates and recycled styles agree.
 
 * Check finite nonnegative physical padding coefficients directly for mixed grid units.
