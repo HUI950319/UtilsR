@@ -480,12 +480,10 @@ fmt_raster <- function(
 
     for (idx in nested) {
       child <- gtable$grobs[[idx]]
-      available_w <- sum(gtable$widths[gtable$layout$l[idx]:gtable$layout$r[idx]])
-      available_h <- sum(gtable$heights[gtable$layout$t[idx]:gtable$layout$b[idx]])
-      if (grid::convertWidth(sum(child$widths), units, TRUE) >
-          grid::convertWidth(available_w, units, TRUE) + 1e-8 ||
-          grid::convertHeight(sum(child$heights), units, TRUE) >
-          grid::convertHeight(available_h, units, TRUE) + 1e-8) {
+      available_w <- sum(as.numeric(gtable$widths[layout$l[idx]:layout$r[idx]]))
+      available_h <- sum(as.numeric(gtable$heights[layout$t[idx]:layout$b[idx]]))
+      if (sum(as.numeric(child$widths)) > available_w + 1e-8 ||
+          sum(as.numeric(child$heights)) > available_h + 1e-8) {
         cli::cli_abort("Panel dimensions are incompatible with the nested layout; use NULL or consistent per-panel dimensions.")
       }
     }
@@ -514,8 +512,8 @@ fmt_raster <- function(
   }
   # Wrap and return
   p <- patchwork::wrap_plots(gtable)
-  plot_w <- grid::convertWidth(sum(gtable[["widths"]]), units, valueOnly = TRUE)
-  plot_h <- grid::convertHeight(sum(gtable[["heights"]]), units, valueOnly = TRUE)
+  plot_w <- sum(as.numeric(gtable$widths))
+  plot_h <- sum(as.numeric(gtable$heights))
   attr(p, "size") <- list(width = plot_w, height = plot_h, units = units)
   p
 }

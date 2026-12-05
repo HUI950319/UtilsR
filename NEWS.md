@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse frozen physical cell sizes for checking nested raster tables and reporting the complete plot size.
+
 * Avoid an additional scale limit lookup in text-only axis formatting when no names need validation.
 
 * Reuse existing explicit labels when text formatting requests the same values.

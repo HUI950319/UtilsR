@@ -1496,3 +1496,19 @@ test_that("Many uniform raster spans reuse their measured cell width", {
   run <- function(fn) fn(table, seq_len(n), "width", NULL, "in", cell_sizes = rep(.125, n + 3L))
   expect_identical(run(measure), rep(.5, n))
 })
+
+test_that("Nested raster tables compare already frozen physical cells", {
+  skip_if_not_installed("ragg")
+  leaf <- gtable::gtable(grid::unit(c(1, 2), "cm"), grid::unit(1.5, "cm"))
+  leaf <- gtable::gtable_add_grob(leaf, grid::rectGrob(), t = 1, l = 1, name = "panel", clip = "on")
+  outer <- gtable::gtable(grid::unit(c(3, 2), "cm"), grid::unit(1.5, "cm"))
+  outer <- gtable::gtable_add_grob(outer, leaf, t = 1, l = 1, name = "nested")
+  convert <- grid::convertWidth
+  testthat::local_mocked_bindings(convertWidth = function(x, ...) {
+    if (identical(substitute(x), quote(sum(child$widths))))
+      stop("converted already frozen nested raster widths")
+    convert(x, ...)
+  }, .package = "grid")
+  result <- fmt_raster(outer, method = "ragg", dpi = 30, units = "cm")
+  expect_equal(attr(result, "size"), list(width = 5, height = 1.5, units = "cm"))
+})
