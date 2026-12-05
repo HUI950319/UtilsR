@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Select members directly from distinct decreasing sparse factor codes.
+
 * Place top and side labels directly in regular grids of native plots.
 
 * Transform tile lower and upper coordinates with the native guide key in one pass, retaining the custom-coordinate fallback.

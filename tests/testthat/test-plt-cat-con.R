@@ -2965,3 +2965,18 @@ test_that("Grouped categorical percentages use consecutive group sizes", {
   expect_identical(run(f), run(.prepare_cat_data))
   expect_equal(unname(rowsum(run(f)$value, run(f)$group_var)[, 1]), rep(100, nlevels(d$g)))
 })
+
+test_that("Decreasing sparse categorical sets retain exact member rows", {
+  n <- 1250L
+  raw <- seq.int(2L * n, 2L, by = -2L)
+  labels <- sprintf("id%04d", seq_len(3L * n))
+  x <- structure(raw, levels = labels, class = c("ordered", "factor"))
+  names(x) <- paste0("r", seq_len(n))
+  f <- .cat_set_members
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("deduplicated decreasing set factor keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  keep <- labels[seq.int(2L, 1200L, 20L)]
+  expect_identical(f(x, keep), stats::setNames(labels[raw] %in% keep, names(x)))
+})

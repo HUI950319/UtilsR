@@ -1320,7 +1320,10 @@ plt_cat <- function(data,
       identical(class(values), c("ordered", "factor"))) {
     codes <- as.integer(values)
     found <- if (nlevels(values) > length(values)) {
-      ordered <- length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))
+      n <- length(codes)
+      ordered <- n >= 1024L && isFALSE(is.unsorted(
+        if (isTRUE(codes[[1L]] > codes[[n]])) -codes else codes, strictly = TRUE
+      ))
       observed <- if (ordered) codes else unique(codes)
       if (!ordered && anyNA(observed)) observed <- observed[!is.na(observed)]
       member <- levels(values)[observed] %in% selected
