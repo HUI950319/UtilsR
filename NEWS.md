@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use a direct logical tally for long two-level dot grouping and retain the first-seen ordering.
+
 * Count long all-missing logical columns directly in data quality summaries and percentage plots.
 
 * Use a compact tally for long integer scatter groups with two observed codes and preserve first-seen order.

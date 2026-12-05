@@ -924,6 +924,18 @@ plt_con <- function(data,
       return(counts)
     }
   }
+  if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
+      !anyNA(only_key)) {
+    first <- only_key[[1L]]
+    n_true <- sum(only_key)
+    n_false <- length(only_key) - n_true
+    tally <- if (first) c(n_true, n_false) else c(n_false, n_true)
+    rows <- if (tally[[2L]]) c(1L, match(!first, only_key)) else 1L
+    counts <- as.data.frame(groups[rows, , drop = FALSE])
+    counts$n <- tally[seq_along(rows)]
+    rownames(counts) <- NULL
+    return(counts)
+  }
   ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else keys)
   n_keys <- attr(ids, "n")
   if (n_keys == length(ids)) {

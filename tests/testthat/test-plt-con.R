@@ -3448,3 +3448,18 @@ test_that("Ordered continuous zoom limits retain exact type-seven quantiles", {
   }, .package = "stats")
   expect_identical(.con_quantile_limits(values, limits), expected)
 })
+
+test_that("Logical dot groups keep observed order and complete row counts", {
+  n <- 1500L
+  d <- data.frame(g = rep(c(TRUE, TRUE, FALSE), n / 3L))
+  expected <- .con_dot_counts(d, "g")
+  id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) == n) stop("grouped complete logical dot rows")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "g"), expected)
+  expect_identical(expected, data.frame(g = c(TRUE, FALSE), n = c(1000L, 500L)))
+  d$g[] <- FALSE
+  expect_identical(.con_dot_counts(d, "g"), data.frame(g = FALSE, n = n))
+})
