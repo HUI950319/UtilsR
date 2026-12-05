@@ -1413,3 +1413,19 @@ test_that("Tied nonzero quality counts retain all table rows with one label", {
   expect_identical(draw(f), draw(check_na))
   expect_identical(unique(draw(f)$missing_combined), "1 (25.0%)")
 })
+
+test_that("Filtered quality columns retain already descending missing counts", {
+  n <- 45L
+  d <- as.data.frame(setNames(lapply(n:0L, function(k) c(rep(NA_integer_, k), seq_len(n - k))),
+                             paste0("field", n:0L)))
+  f <- check_na
+  environment(f) <- list2env(list(order = function(...) {
+    x <- list(...)[[1L]]
+    if (is.numeric(x) && length(x) == n && all(x == seq.int(n, 1L)))
+      stop("sorted descending filtered quality counts")
+    base::order(...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, special = character()))[["_data"]]
+  expect_identical(draw(f), draw(check_na))
+  expect_identical(draw(f)$variable, names(d)[seq_len(n)])
+})

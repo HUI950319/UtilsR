@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain the existing descending order of nonzero missingness columns without sorting the filtered rows again.
+
 * Read continuous quantile zoom limits from an ordered numeric column while preserving the type-seven calculation.
 
 * Build both butterfly wings directly for long data with a shared uniform text category.
