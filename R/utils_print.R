@@ -1494,7 +1494,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         }
         if (whole && length(u) <= bins && length(x) >= 1024L &&
             isFALSE(is.unsorted(x))) {
-          ends <- c(which(diff(x) != 0L), length(x))
+          n <- length(x)
+          ends <- c(which(x[-1L] != x[-n]), n)
           if (length(ends) <= bins) return(diff(c(0L, ends)))
         } else {
           if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)

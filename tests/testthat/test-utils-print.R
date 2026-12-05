@@ -3169,3 +3169,9 @@ test_that("Compact key-value lines join directly while wrapped text retains its 
   expect_match(wrapped[1L], "two spaces$")
   expect_match(wrapped[2L], "^ +and a second line$")
 })
+
+test_that("Sparkline counts do not overflow for sorted extreme integers", {
+  x <- rep(c(-2147483647L, 2147483647L), c(1380L, 1200L))
+  draw <- function(x) capture.output(pr_spark(data.frame(value = x), bins = 8L))
+  expect_identical(draw(x), draw(as.double(x)))
+})

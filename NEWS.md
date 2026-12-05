@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep integer sparkline bins accurate across the full signed integer range.
+
 * Render long key-value lists of compact ASCII values without per-row wrapping when each value fits.
 
 * Construct one scatter grouping level for long uniform plain text while preserving row labels.
