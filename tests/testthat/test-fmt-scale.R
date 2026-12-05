@@ -765,3 +765,24 @@ test_that("Existing position scales accept plain titles without reconstruction",
     expect_identical(scale$trans$name, p$scales$get_scales("x")$trans$name)
   }
 })
+
+test_that("Earlier position aliases can choose a native axis", {
+  p <- local({
+    scale_xmin_discrete <- function(...) ggplot2::scale_x_discrete(name = "interval key", ...)
+    ggplot2::ggplot() +
+      ggplot2::geom_rect(
+        ggplot2::aes(xmin = lo, xmax = hi, ymin = 0, ymax = 1),
+        data = data.frame(lo = "a", hi = "b")
+      ) +
+      ggplot2::geom_point(ggplot2::aes(x, y), data = data.frame(x = 1.5, y = .5))
+  })
+  axis <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_scales_x[[1L]]
+  expected <- axis(p)
+  expect_identical(expected$get_limits(), c("a", "b"))
+  for (changed in list(fmt_scale(p, x = list(breaks = "a")),
+                       fmt_expand(p, mult = .1, axis = "x"))) {
+    scale <- axis(changed)
+    expect_identical(scale$get_limits(), expected$get_limits())
+    expect_identical(scale$name, "interval key")
+  }
+})

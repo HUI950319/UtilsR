@@ -224,6 +224,13 @@
       }
       if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
     }
+    if (defer && is.null(var_quo)) {
+      aliases <- paste0(axis, c("min", "max", "end", "intercept", "lower",
+                               "middle", "upper", "notchlower", "notchupper", "0"))
+      mappings <- c(names(layer$mapping), if (is.null(layer) || isTRUE(layer$inherit.aes))
+        names(plot$mapping))
+      if (any(aliases %in% setdiff(mappings, names(layer$aes_params)))) return(NULL)
+    }
     if (is.null(var_quo) || is.function(data)) next
     if (defer && !is.null(layer) && is.numeric(layer$layout)) return(NULL)
     expr <- rlang::get_expr(var_quo)

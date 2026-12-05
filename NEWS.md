@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Respect the native axis type when a position alias in an earlier layer supplies the first scale.
+
 * Console value formatting keeps ordinary integer and logical missing entries through direct character conversion.
 
 * `plt_na()` reuses numeric missing counts when the percentage output requires no row masks.
