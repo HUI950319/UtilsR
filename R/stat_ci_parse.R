@@ -411,6 +411,7 @@ stat_ci_parse <- function(x,
         rendered <- .format_once(rep.int(v[[1L]], length(places)), places)
         return(if (length(places) == 1L) rep.int(rendered, n) else rendered[match(d, places)])
       }
+      if (isFALSE(is.unsorted(v, strictly = TRUE))) return(.format_once(v, d))
       probe <- seq.int(1L, n, length.out = 1024L)
       keys <- vctrs::new_data_frame(list(v = v[probe], d = d[probe]))
       if (attr(vctrs::vec_group_id(keys), "n") < length(probe) / 2) {

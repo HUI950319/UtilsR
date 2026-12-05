@@ -2175,3 +2175,17 @@ test_that("All-decimal interval fields derive units without gathering rows", {
   x[4L] <- "3 (1, 4)"
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Distinct ordered interval endpoints skip precision dictionary sampling", {
+  n <- 1250L
+  v <- seq_len(n) + .5
+  d <- rep(c(1L, 3L), length.out = n)
+  x <- sprintf("%.*f (%.*f, %.*f)", d, v, d, v - .5, d, v + .5)
+  expected <- stat_ci_parse(x, exp = FALSE)
+  group <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(names(x), c("v", "d"))) stop("sampled unique ordered interval format keys")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(stat_ci_parse(x, exp = FALSE), expected)
+})
