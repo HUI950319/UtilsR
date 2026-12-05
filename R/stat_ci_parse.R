@@ -644,7 +644,8 @@ stat_ci_parse <- function(x,
   n <- length(est)
   ue <- unit[, 1L]; ul <- unit[, 2L]; uh <- unit[, 3L]
   if (n > 1024L && is.null(names(est)) && is.null(names(lo)) &&
-      is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit))) {
+      is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit)) &&
+      !isFALSE(is.unsorted(est, strictly = TRUE))) {
     parts <- list(est = est, lo = lo, hi = hi, ue = ue, ul = ul, uh = uh, valid = valid)
     sample <- seq.int(1L, n, length.out = 128L)
     sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample)))

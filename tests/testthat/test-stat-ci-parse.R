@@ -2079,3 +2079,17 @@ test_that("Valid confidence text does not construct a combined invalid-encoding 
   d <- c("1.2 [1.1, 1.4]", "3.5 (2.5, 4.6)", NA_character_)
   expect_identical(f(d), .ci_extract(d))
 })
+
+test_that("Unique ordered estimates skip duplicate interval sampling", {
+  n <- 1400L
+  e <- seq(10, 14, length.out = n)
+  u <- matrix(.01, n, 3L)
+  infer <- .ci_scale
+  run <- function(fn) fn(e, .9 * e, 1.1 * e, u, "auto", rep(TRUE, n))
+  expected <- run(infer)
+  environment(infer) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(parts))) stop("sampled intervals with unique estimates")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(infer))
+  expect_identical(run(infer), expected)
+})

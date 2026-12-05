@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Bypass duplicate interval probing when a long estimate vector is strictly increasing.
+
 * Read plots in patchwork versions without a registered list conversion through their indexed access.
 
 * Format long named Date inputs to key-value displays together while keeping individual dates and missing text unchanged.
