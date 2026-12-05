@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count stacked distribution cells from the varying factor when its other axis has one level.
+
 * Convert a complete vector of point shape names without allocating missing flags for every entry.
 
 * Encode a long constant numeric grouping as one point stratum without discovering duplicate keys.

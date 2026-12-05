@@ -579,7 +579,13 @@ plt_dist <- function(data,
       native_factor(group_x) && native_factor(group_fill)
     plotdata <- if (compact) {
       n_fill <- nlevels(group_fill)
-      cells <- as.integer(group_fill) + (as.integer(group_x) - 1L) * n_fill
+      cells <- if (n_fill == 1L) {
+        as.integer(group_x)
+      } else if (nlevels(group_x) == 1L) {
+        as.integer(group_fill)
+      } else {
+        as.integer(group_fill) + (as.integer(group_x) - 1L) * n_fill
+      }
       counts <- tabulate(cells, nbins = slots)
       kept <- which(counts > 0L)
       xs <- structure((kept - 1L) %/% n_fill + 1L, levels = levels(group_x), class = class(group_x))

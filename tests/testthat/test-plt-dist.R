@@ -1371,3 +1371,20 @@ test_that("Sorted repeated distribution stacks need no group dictionary", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("A single factor level does not re-encode every distribution cell", {
+  f <- plt_dist
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e2), quote(n_fill)) && length(e1) >= 4096L)
+      stop("re-encoded every single-level stacked cell")
+    base::`*`(e1, e2)
+  }), parent = environment(f))
+  full <- factor(rep(c("a", "b"), c(3900L, 600L)))
+  fixed <- factor(rep.int("one", length(full)))
+  draw <- function(fn, d) fn(d, c("x", "g"), type = "bar",
+                             label_args = list(style = "none"))$data
+  for (d in list(data.frame(x = full, g = fixed), data.frame(x = fixed, g = full))) {
+    expect_identical(draw(f, d), draw(plt_dist, d))
+    expect_equal(sum(draw(f, d)$n), nrow(d))
+  }
+})
