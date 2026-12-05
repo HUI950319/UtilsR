@@ -2398,3 +2398,15 @@ test_that("Inspection previews reuse run sizes for sorted integer rows", {
   show <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(show(f), show(lv.data.frame))
 })
+
+test_that("Decreasing numeric group identifiers retain the inspection limit count", {
+  n <- 1420L
+  d <- data.frame(id = seq.int(n, 1L), value = 3)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(by_values)) && length(x) == n)
+      stop("hashed decreasing inspection grouping keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_error(f(d, group = id), "1420 distinct values")
+})
