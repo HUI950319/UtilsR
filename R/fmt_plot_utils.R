@@ -239,7 +239,7 @@
       }
       if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
     }
-    if (defer && is.null(var_quo)) {
+    if (defer) {
       aliases <- paste0(axis, c("min", "max", "end", "intercept", "lower",
                                "middle", "upper", "notchlower", "notchupper", "0"))
       mappings <- c(names(layer$mapping), if (is.null(layer) || isTRUE(layer$inherit.aes))

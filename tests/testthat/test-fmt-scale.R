@@ -815,3 +815,16 @@ test_that("Reciprocal scales preserve the observed side of open limits", {
                  points(original))
   }
 })
+
+test_that("Position aliases earlier in a shared mapping retain the native axis", {
+  p <- local({
+    scale_xmin_discrete <- function(...) ggplot2::scale_x_discrete(name = "interval", ...)
+    d <- data.frame(a = c("A", "B"), b = c("B", "C"), x = c(1.2, 2.1), y = 1:2)
+    ggplot2::ggplot(d, ggplot2::aes(xmin = a, xmax = b, x = x, y = y)) +
+      ggplot2::geom_point()
+  })
+  axis <- function(p) ggplot2::ggplot_build(p)$layout$panel_scales_x[[1L]]
+  native <- axis(p)
+  expect_s3_class(native, "ScaleDiscrete")
+  expect_identical(axis(fmt_scale(p, x = list(name = "label")))$get_limits(), native$get_limits())
+})

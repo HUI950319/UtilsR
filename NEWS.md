@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain the native scale when a layer supplies both a primary axis and position aliases.
+
 * Reuse the same scientific text when a long constant console table column exceeds the available width.
 
 * Compute one mean for a uniform numeric ranking aesthetic and use it for each displayed point group.
