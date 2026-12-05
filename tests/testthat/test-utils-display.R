@@ -1734,3 +1734,16 @@ test_that("A fully matched sparse factor table does not index missing row positi
   d$cell[19L] <- NA
   expect_false(19L %in% .cat_tb(d, highlight_pattern = "^match", theme = "none")[["_styles"]]$rownum)
 })
+
+test_that("Ordered sparse table factors align highlights without rematching codes", {
+  lv <- sprintf("level%05d", 1:3600)
+  d <- data.frame(key = factor(lv[seq.int(2L, 2400L, 2L)], levels = lv))
+  f <- .cat_tb
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
+      stop("rematched ordered sparse factor codes")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  out <- f(d, highlight_pattern = "00$", theme = "none")[["_styles"]]
+  expect_identical(out$rownum[!is.na(out$rownum)], seq.int(50L, 1200L, 50L))
+})

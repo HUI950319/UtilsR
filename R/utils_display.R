@@ -588,12 +588,13 @@ console_width <- function() {
       rows <- if (is.factor(values)) {
         codes <- as.integer(values)
         if (nlevels(values) > length(values)) {
-          observed <- unique(codes)
-          if (anyNA(observed)) observed <- observed[!is.na(observed)]
+          ordered <- length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))
+          observed <- if (ordered) codes else unique(codes)
+          if (!ordered && anyNA(observed)) observed <- observed[!is.na(observed)]
           hit <- grepl(pattern, levels(values)[observed], ignore.case = TRUE)
           if (!any(hit)) integer() else if (all(hit)) {
-            if (anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
-          } else which(hit[match(codes, observed)])
+            if (!ordered && anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
+          } else if (ordered) which(hit) else which(hit[match(codes, observed)])
         } else {
           hit <- grepl(pattern, levels(values), ignore.case = TRUE)
           if (!any(hit)) integer() else if (all(hit)) {

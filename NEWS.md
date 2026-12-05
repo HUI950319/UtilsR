@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Apply partial table highlights directly to long ordered factor rows with larger level dictionaries.
+
 * Encode a long single-level numeric scatter grouping without constructing group identifiers.
 
 * Count a long constant numeric dot-plot key directly and preserve its first row.
