@@ -1014,7 +1014,9 @@ plt_cat <- function(data,
           }
           df$n / total * 100
         }
-        df$label_text <- sprintf("%.1f%%", df$value)
+        df$label_text <- if (length(df$value) >= 32L && min(df$value) == max(df$value)) {
+          rep.int(sprintf("%.1f%%", df$value[[1L]]), length(df$value))
+        } else sprintf("%.1f%%", df$value)
       }
       return(dplyr::as_tibble(df))
     }

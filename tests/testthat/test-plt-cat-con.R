@@ -2878,3 +2878,17 @@ test_that("Ascending sparse set rows preserve named membership and explicit NA l
   expect_identical(f(x, selected), .cat_set_members(x, selected))
   expect_identical(which(unname(f(x, selected))), c(1L, 100L, 402L))
 })
+
+test_that("Identical categorical shares keep their text without row formatting", {
+  d <- expand.grid(x = factor(c("positive", "negative")),
+                   g = factor(sprintf("g%04d", 1:185L)))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "%.1f%%") && length(list(...)[[1L]]) == nrow(d))
+      stop("formatted every identical categorical share")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  expected <- .prepare_cat_data(d, "x", "g", "percent")
+  expect_identical(f(d, "x", "g", "percent"), expected)
+  expect_true(all(expected$label_text == "50.0%"))
+})
