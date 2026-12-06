@@ -1427,3 +1427,23 @@ test_that("Different Sankey categories can reuse repeated percentage text", {
   }, .package = "scales")
   expect_identical(draw(), expected)
 })
+
+test_that("Repeated Sankey palette requests retain their ordered node fills", {
+  skip_if_not_installed("ggsankey")
+  n <- c(2L, 3L, 2L, 3L, 2L, 3L, 2L, 2L)
+  d <- as.data.frame(stats::setNames(lapply(n, function(k) rep(letters[seq_len(k)], length.out = 6L)),
+                                           paste0("stage", seq_along(n))))
+  fill <- function(p) p$scales$get_scales("fill")$palette(sum(n))
+  expected <- fill(sankey_plot(d, show_text = "none"))
+  ramp <- grDevices::colorRampPalette
+  calls <- integer()
+  testthat::local_mocked_bindings(colorRampPalette = function(...) {
+    make <- ramp(...)
+    function(n) {
+      calls <<- c(calls, n)
+      make(n)
+    }
+  }, .package = "grDevices")
+  expect_identical(fill(sankey_plot(d, show_text = "none")), expected)
+  expect_identical(calls, n[-7L], info = "interpolated the same Sankey stage colors again")
+})

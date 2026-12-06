@@ -380,7 +380,14 @@ plt_sankey <- function(data,
     ramps <- lapply(hcl_pals[unique(stage_palette)], function(name) {
       grDevices::colorRampPalette(as.character(pal_get(paste0("hcl_", name), n = 5))[2:4])
     })
-    mycol <- unlist(Map(function(ramp, n) ramp(n), ramps[stage_palette], node_counts))
+    if (length(vars) > length(hcl_pals)) {
+      keys <- paste(stage_palette, node_counts, sep = ":")
+      first <- !duplicated(keys)
+      colors <- Map(function(ramp, n) ramp(n), ramps[stage_palette[first]], node_counts[first])
+      mycol <- unlist(colors[match(keys, keys[first])])
+    } else {
+      mycol <- unlist(Map(function(ramp, n) ramp(n), ramps[stage_palette], node_counts))
+    }
   } else if (length(palette) == 1L &&
              palette %in% names(getExportedValue("UtilsR", "palette_list"))) {
     mycol <- as.character(pal_get(palette, n = length(all_levels)))

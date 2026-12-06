@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a default Sankey ramp evaluation when later stages repeat the palette and node count.
+
 * Avoid allocating a classed missingness vector for long all-missing Date, POSIXct and difftime columns.
 
 * Return one dot count for a uniform unclassed text key and retain missing or mixed text groups.
