@@ -455,6 +455,22 @@ plt_alluvial <- function(
         ordered <- length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))
         decreasing <- !ordered && length(codes) >= 1024L &&
           codes[[1L]] > codes[[length(codes)]] && isFALSE(is.unsorted(-codes, strictly = TRUE))
+        sizes <- if (!ordered && !decreasing && length(codes) >= 1024L &&
+                     "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                     (isFALSE(is.unsorted(codes)) ||
+                      (codes[[1L]] > codes[[length(codes)]] && isFALSE(is.unsorted(-codes))))) {
+          getExportedValue("vctrs", "vec_run_sizes")(codes)
+        }
+        if (length(sizes)) {
+          observed <- codes[cumsum(sizes)]
+          positions <- seq_along(sizes)
+          if (observed[[1L]] > observed[[length(observed)]]) {
+            observed <- rev(observed)
+            positions <- rev(positions)
+          }
+          return(structure(rep.int(positions, sizes), levels = value_levels[observed],
+                           class = class(value)))
+        }
         observed <- if (ordered) codes else if (decreasing) rev(codes) else sort(unique(codes))
         mapped <- if (ordered) seq_along(codes) else if (decreasing) seq.int(length(codes), 1L) else
           if (length(observed) == 1L) rep.int(1L, length(codes)) else match(codes, observed)

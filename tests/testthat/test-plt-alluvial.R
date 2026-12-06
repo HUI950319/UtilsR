@@ -1935,3 +1935,22 @@ test_that("Repeated sorted alluvial facet pairs reuse consecutive counts", {
     label_args = list(style = "none")))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Sparse alluvial factor runs retain counts and unused-level order", {
+  skip_if_not_installed("ggalluvial")
+  testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  keys <- rep(seq.int(10L, 200L, by = 10L), each = 60L)
+  dictionary <- sprintf("L%05d", seq_len(4000L))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == length(keys))
+      stop("hashed sparse repeated alluvial factor codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (codes in list(keys, rev(keys))) {
+    d <- data.frame(cat = structure(codes, levels = dictionary, class = c("ordered", "factor")),
+                    group = factor("all"))
+    draw <- function(fn) suppressMessages(fn(d, "cat", "group", label_args = list(style = "none")))$data
+    expect_identical(draw(f), draw(plt_alluvial))
+  }
+})
