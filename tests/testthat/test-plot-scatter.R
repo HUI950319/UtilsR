@@ -2756,3 +2756,21 @@ test_that("Sparse missing rows preserve the first two paired scatter groups", {
   expect_identical(run(), expect)
   expect_identical(levels(run()[["g"]]), c("B", "A"))
 })
+
+test_that("Repeated factor runs preserve exact scatter categories and row names", {
+  n <- 1400L
+  dictionary <- paste0("key", seq_len(4000L))
+  first <- rep(seq.int(3L, by = 2L, length.out = n / 2L), each = 2L)
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("hashed ordered repeated scatter factor codes")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (codes in list(first, rev(first))) {
+    x <- structure(codes, names = paste0("r", seq_len(n)), levels = dictionary,
+                   class = c("ordered", "factor"))
+    expected <- structure(rep(seq_len(n / 2L), each = 2L), names = names(x),
+                          levels = dictionary[unique(codes)], class = class(x))
+    expect_identical(f(x), expected)
+  }
+})

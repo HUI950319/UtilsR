@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse contiguous factor codes for repeated ordered scatter categories while preserving observed labels, order and names.
+
 * Reuse the image capture device for nested lists of native static grobs, preserving dimensions, page metadata and pixels.
 
 * Build chronological Date previews from run boundaries while preserving Date storage and level order.

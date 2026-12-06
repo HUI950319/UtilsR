@@ -590,13 +590,19 @@ PlotScatter1 <- function(
         (length(current_levels) > length(value) || length(value) >= 1024L)) {
       raw_codes <- as.integer(value)
       n <- length(raw_codes)
-      if (n >= 1024L && isFALSE(is.unsorted(
-        if (isTRUE(raw_codes[[1L]] > raw_codes[[n]])) -raw_codes else raw_codes, strictly = TRUE
-      ))) {
-        labels <- current_levels[raw_codes]
-        if (!anyNA(labels) && !anyDuplicated(labels)) {
-          return(structure(seq_along(raw_codes), names = names(value), levels = labels,
-                           class = class(value)))
+      if (n >= 1024L) {
+        sorted_codes <- if (isTRUE(raw_codes[[1L]] > raw_codes[[n]])) -raw_codes else raw_codes
+        distinct <- isFALSE(is.unsorted(sorted_codes, strictly = TRUE))
+        sizes <- if (!distinct && isFALSE(is.unsorted(sorted_codes)) &&
+                     "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          getExportedValue("vctrs", "vec_run_sizes")(raw_codes)
+        }
+        if (distinct || length(sizes)) {
+          labels <- current_levels[if (distinct) raw_codes else raw_codes[cumsum(sizes)]]
+          if (!anyNA(labels) && !anyDuplicated(labels)) {
+            codes <- if (distinct) seq_along(raw_codes) else rep.int(seq_along(sizes), sizes)
+            return(structure(codes, names = names(value), levels = labels, class = class(value)))
+          }
         }
       }
       observed <- unique(raw_codes)
