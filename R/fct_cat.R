@@ -513,12 +513,12 @@ fct_cat <- function(x, ...,
                isFALSE(is.unsorted(-as.double(x), strictly = TRUE))) {
       distinct <- rev(x)
       codes <- seq.int(n, 1L)
-    } else if (is.integer(x) && n >= 1024L && isTRUE(as.double(x[[n]]) - x[[1L]] >= 2048) &&
+    } else if (n >= 1024L && (is.double(x) || isTRUE(as.double(x[[n]]) - x[[1L]] >= 2048)) &&
                isFALSE(is.unsorted(x))) {
       sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(x)
       } else diff(c(0L, which(x[-1L] != x[-n]), n))
-      distinct <- x[cumsum(sizes)]
+      distinct <- x[cumsum(sizes) - sizes + 1L]
       codes <- rep.int(seq_along(sizes), sizes)
     } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=

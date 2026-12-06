@@ -1557,3 +1557,18 @@ test_that("Sparse integer category runs retain named codes without adjacent slic
   }), parent = environment(f))
   expect_identical(f(x), factor(x))
 })
+
+test_that("Sorted double factor runs retain precise levels and names", {
+  keys <- c(0, 1, 1 + .Machine$double.eps, seq(2, 300, length.out = 90L))
+  x <- stats::setNames(rep(keys, each = 18L), paste0("row", seq_len(18L * length(keys))))
+  x[2:18] <- -0
+  f <- .as_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.double(x) && length(x) >= length(keys) * 18L) stop("hashed sorted repeated double levels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  want <- structure(rep(seq_along(keys), each = 18L), names = names(x),
+                    class = "factor", levels = sprintf("%.17g", keys))
+  expect_identical(f(x), want)
+  expect_identical(f(x), .as_factor(x))
+})
