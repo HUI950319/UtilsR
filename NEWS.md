@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Measure a single observed integer rose stack directly while retaining the displayed group labels.
+
 * Use complete circular feature names directly when checking shared groups and link membership.
 
 * Check and repair overflowing integer64 differences without expanding a scalar endpoint.

@@ -116,7 +116,12 @@
         radius <- max(values, na.rm = TRUE)
       } else if (position == "stack" && is.numeric(values) && !is.object(values) &&
                  is.factor(groups) && !anyNA(groups) && !anyNA(group_labels)) {
-        radius <- max(rowsum(as.double(values), groups, reorder = FALSE, na.rm = TRUE))
+        codes <- as.integer(groups)
+        single_stack <- is.integer(values) && length(codes) >= 1024L &&
+          isTRUE(min(codes) == max(codes)) &&
+          max(max(0, values, na.rm = TRUE), -min(0, values, na.rm = TRUE)) <= 2^53 / length(values)
+        radius <- if (single_stack) sum(as.double(values), na.rm = TRUE) else
+          max(rowsum(as.double(values), groups, reorder = FALSE, na.rm = TRUE))
       } else {
         summary <- stats::aggregate(values, by = list(groups),
           FUN = if (position == "stack") sum else max, na.rm = TRUE)

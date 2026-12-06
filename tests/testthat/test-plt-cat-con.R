@@ -3036,3 +3036,22 @@ test_that("Ungrouped factor percentages reuse labels across repeated counts", {
     expect_identical(f(data, "x", NULL, "percent", keep_empty = TRUE), expected)
   }
 })
+
+test_that("One observed rose stack preserves its label arc height", {
+  skip_if_not_installed("geomtextpath")
+  n <- 1600L
+  d <- data.frame(stat_var = factor(rep(c("a", "b"), n / 2L)),
+                  group_var = factor(rep("used", n), levels = c("used", "empty")),
+                  value = rep(c(2L, 7L), n / 2L))
+  f <- .plt_cat_rose
+  environment(f) <- list2env(list(rowsum = function(...) {
+    stop("grouped values for a single rose stack")
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, c(a = "red", b = "blue"), position = "stack")$layers[[2L]]$data
+  expected <- draw(.plt_cat_rose)
+  expect_identical(draw(f), expected)
+  expect_true(all(expected$y == sum(d$value) * 1.15))
+  d$value <- rep.int(NA_integer_, n)
+  expect_no_warning(empty <- draw(f))
+  expect_identical(empty, draw(.plt_cat_rose))
+})
