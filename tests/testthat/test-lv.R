@@ -2422,3 +2422,16 @@ test_that("Chronological repeated Date summaries preserve distinct days", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Long double inspection previews agree with their sorted distinct values", {
+  x <- rep(seq(0, 88, by = .25), each = 25L)
+  d <- data.frame(x = x)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && is.double(x) && length(x) == nrow(d))
+      stop("hashed a long ordered double preview")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

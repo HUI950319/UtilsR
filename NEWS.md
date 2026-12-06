@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build previews of long repeated numeric columns directly from their ordered runs and preserve exact labels.
+
 * Compute endpoint quantiles directly for partially missing integer vectors with observed values.
 
 * Reuse compact sparse factor level offsets for Sankey nodes, including reverse order and missing rows.

@@ -457,18 +457,18 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                    isFALSE(is.unsorted(-col_data, strictly = TRUE))) {
           n_unique <- length(col_data)
           unique_values <- unname(col_data[seq.int(n_unique, by = -1L, length.out = 8L)])
-        } else if (!n_na && is.integer(col_data) && isFALSE(is.unsorted(col_data))) {
+        } else if (!n_na && isFALSE(is.unsorted(col_data))) {
           n <- length(col_data)
           if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(col_data)
             n_unique <- length(sizes)
-            ends <- cumsum(utils::head(sizes, if (n_unique > 10L) 8L else n_unique))
+            starts <- c(1L, cumsum(utils::head(sizes, if (n_unique > 10L) 7L else n_unique - 1L)) + 1L)
           } else {
-            ends <- c(which(col_data[-1L] != col_data[-n]), n)
-            n_unique <- length(ends)
-            ends <- utils::head(ends, if (n_unique > 10L) 8L else n_unique)
+            starts <- c(1L, which(col_data[-1L] != col_data[-n]) + 1L)
+            n_unique <- length(starts)
+            starts <- utils::head(starts, if (n_unique > 10L) 8L else n_unique)
           }
-          unique_values <- unname(col_data[ends])
+          unique_values <- unname(col_data[starts])
         } else {
           distinct <- unique(col_data)
           if (n_na) distinct <- distinct[!is.na(distinct)]
