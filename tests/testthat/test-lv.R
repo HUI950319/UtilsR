@@ -2410,3 +2410,15 @@ test_that("Decreasing numeric group identifiers retain the inspection limit coun
   }), parent = environment(f))
   expect_error(f(d, group = id), "1420 distinct values")
 })
+
+test_that("Chronological repeated Date summaries preserve distinct days", {
+  day <- as.Date("2024-01-01") + rep(seq_len(1200L), rep(c(2L, 3L), 600L))
+  d <- data.frame(day = day)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == length(day)) stop("hashed repeated chronological Dates")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

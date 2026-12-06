@@ -414,8 +414,14 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         length(x) >= 1024L && !identical(Encoding(x[[1L]]), "bytes") &&
         identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))
       if (uniform_text) return(x[[1L]])
-      if (complete && length(x) >= 1024L && identical(class(x), "Date") &&
-          isFALSE(is.unsorted(unclass(x), strictly = TRUE))) return(unname(x))
+      if (complete && length(x) >= 1024L && identical(class(x), "Date") && is.null(dim(x))) {
+        days <- unclass(x)
+        if (isFALSE(is.unsorted(days, strictly = TRUE))) return(unname(x))
+        if (isFALSE(is.unsorted(days)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(days)
+          return(unname(x[cumsum(sizes) - sizes + 1L]))
+        }
+      }
       values <- if (complete) unique(x) else if (is.character(x) && !is.object(x) && is.null(dim(x))) {
         distinct <- unique(x)
         if (anyNA(distinct)) distinct[!is.na(distinct)] else distinct

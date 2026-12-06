@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build chronological Date previews from run boundaries while preserving Date storage and level order.
+
 * Count a compact interval of high observed factor codes without a full declared-level table.
 
 * Format a compact range of ungrouped factor counts once for percentage labels, including empty levels.
