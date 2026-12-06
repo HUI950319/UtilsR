@@ -1018,6 +1018,9 @@ plt_cat <- function(data,
         }
         df$label_text <- if (length(df$value) >= 32L && min(df$value) == max(df$value)) {
           rep.int(sprintf("%.1f%%", df$value[[1L]]), length(df$value))
+        } else if (length(df$value) >= 1024L && .pal_use_unique(df$value)) {
+          shares <- unique(df$value)
+          sprintf("%.1f%%", shares)[match(df$value, shares)]
         } else sprintf("%.1f%%", df$value)
       }
       return(dplyr::as_tibble(df))

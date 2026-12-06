@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse formatted percentage strings when many distinct group cells have the same shares.
+
 * Measure a single observed integer rose stack directly while retaining the displayed group labels.
 
 * Use complete circular feature names directly when checking shared groups and link membership.

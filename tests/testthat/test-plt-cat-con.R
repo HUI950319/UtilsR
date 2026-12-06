@@ -3055,3 +3055,19 @@ test_that("One observed rose stack preserves its label arc height", {
   expect_no_warning(empty <- draw(f))
   expect_identical(empty, draw(.plt_cat_rose))
 })
+
+test_that("Repeated grouped percentages keep all original rounding and labels", {
+  groups <- paste0("g", seq_len(800L))
+  group <- factor(rep(groups, each = 4L), levels = groups)
+  category <- factor(rep(c("a", "b", "b", "b", "a", "a", "b", "b"), 400L))
+  d <- data.frame(x = category, g = group)
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (fmt == "%.1f%%" && length(list(...)[[1L]]) >= 1024L)
+      stop("formatted repeated grouped category shares row by row")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  data <- f(d, "x", "g", "percent")
+  expect_identical(data, .prepare_cat_data(d, "x", "g", "percent"))
+  expect_setequal(unique(data$label_text), c("25.0%", "50.0%", "75.0%"))
+})
