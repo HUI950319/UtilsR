@@ -608,12 +608,17 @@ stat_ci_parse <- function(x,
                 "\u2013" = "\u2013", "\u2014" = "\u2014", "-" = "-",
                 "to" = " to ", " to " = " to ")
     raw_separator <- g[[4L]]
+    n_separators <- length(raw_separator)
+    repeated <- n_separators >= 1024L && identical(raw_separator[[1L]], raw_separator[[n_separators]]) &&
+      isTRUE(all(raw_separator == raw_separator[[1L]]))
+    if (repeated) raw_separator <- raw_separator[[1L]]
     separators <- unname(styles[raw_separator])
     if (anyNA(separators)) {
       other <- which(is.na(separators))
       tokens <- gsub(paste0(space, "+"), "", raw_separator[other], perl = TRUE)
       separators[other] <- styles[tokens]
     }
+    if (repeated) separators <- rep.int(separators, n_separators)
     separator <- restore(separators, NA_character_)
   }
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Normalize a repeated parsed confidence interval separator once while preserving its display spelling.
+
 * Use shared character offsets for uniform scientific token layouts while preserving names and numeric precision.
 
 * Reuse resolved strip theme elements for header sizing and retain rich text and inherited sizes.

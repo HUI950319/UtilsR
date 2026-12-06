@@ -621,3 +621,18 @@ test_that("Large wholly negative intervals keep their exact text without a zero 
   expect_identical(f(x, x - .1, x + .1), stat_ci(x, x - .1, x + .1))
   expect_identical(f(-1e-8, -.001, .001), stat_ci(-1e-8, -.001, .001))
 })
+
+test_that("Shared confidence interval separator spacing is normalized consistently", {
+  n <- 1480L
+  i <- seq_len(n)
+  x <- sprintf("%d (%d   ,  %d)", i, i - 1L, i + 1L)
+  f <- .ci_extract
+  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (identical(substitute(x), quote(raw_separator[other])) && length(x) >= 1024L)
+      stop("normalized every copy of a confidence interval separator")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expected <- .ci_extract(x)
+  expect_identical(f(x), expected)
+  expect_identical(expected$sep, rep(", ", n))
+})
