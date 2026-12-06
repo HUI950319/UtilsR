@@ -388,6 +388,12 @@ PlotScatter3 <- function(
     n <- length(diff_values)
     middle <- (n + 1) %/% 2
     if (n %% 2L) diff_values[middle] else mean(diff_values[c(middle, middle + 1)])
+  } else if (finite_bounds && !incomplete_diffs && length(diff_values) >= 4096L &&
+             is.integer(data[[x]]) && is.integer(data[[y]]) && diff(diff_bounds) <= 255L) {
+    lower <- diff_bounds[[1L]]
+    counts <- cumsum(tabulate(as.integer(diff_values - lower + 1), nbins = diff(diff_bounds) + 1))
+    positions <- floor((length(diff_values) + c(1, 2)) / 2)
+    mean(lower + findInterval(positions - 1, counts))
   } else stats::median(diff_values, na.rm = incomplete_diffs)
 
   # ---- Paired test ----

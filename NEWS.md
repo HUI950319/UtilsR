@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Calculate a paired scatter median from bounded integer differences without reordering observations.
+
 * Reuse run lengths for long sorted text columns while preserving sparkline order and tied top labels.
 
 * Use descending numeric group runs to locate rank facets without changing their first-observed order.

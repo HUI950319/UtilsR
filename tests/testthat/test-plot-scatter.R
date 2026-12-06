@@ -2790,3 +2790,23 @@ test_that("Two ordered double scatter groups preserve their observed labels", {
   expect_identical(run(), want)
   expect_identical(levels(want$g), c("5.25", "1.75"))
 })
+
+test_that("Compact unordered paired differences retain exact inset medians", {
+  n <- 4500L
+  changes <- rep(c(3L, -3L, 0L, 3L, -2L, 7L), length.out = n)
+  d <- data.frame(Control = seq_len(n), Treat = seq_len(n) + changes,
+                  group = rep(c("NS", "S"), length.out = n))
+  read <- function(d) {
+    p <- scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
+                               cor_method = "none")$inset
+    layer <- Filter(function(g) is.data.frame(g$data) && "median_diff" %in% names(g$data), p$layers)
+    layer[[1L]]$data$median_diff
+  }
+  median <- stats::median
+  testthat::local_mocked_bindings(median = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values))) stop("selected a compact paired median through sorting")
+    median(x, ...)
+  }, .package = "stats")
+  expect_identical(read(d), median(as.double(changes)))
+  expect_identical(read(d[-2L, ]), median(as.double(changes[-2L])))
+})
