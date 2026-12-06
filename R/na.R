@@ -166,17 +166,18 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     missing_count <- counts[1L, ]
     special_count <- counts[2L, ]
   }
+  same_special <- min(special_count) == max(special_count)
   rows <- if (show_all) {
-    same <- min(missing_count) == max(missing_count) && min(special_count) == max(special_count)
+    same <- same_special && min(missing_count) == max(missing_count)
     descending <- length(missing_count) >= 32L &&
-      isFALSE(is.unsorted(-missing_count, strictly = TRUE))
+      isFALSE(is.unsorted(-missing_count, strictly = !same_special))
     if (same || descending) seq_along(missing_count) else
       order(missing_count, special_count, decreasing = TRUE)
   } else {
     selected <- which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else {
       counts <- missing_count[selected]
-      if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = TRUE))) {
+      if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = !same_special))) {
         selected
       } else selected[order(counts, special_count[selected], decreasing = TRUE)]
     }

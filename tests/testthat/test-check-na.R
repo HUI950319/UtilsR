@@ -1501,3 +1501,23 @@ test_that("High active factor levels retain offsets and coded missing levels", {
   expect_identical(target(x)$counts, rep(8193L, 3L))
   expect_identical(target(x)$codes, c(k - 7L, k - 2L, k))
 })
+
+test_that("Tied descending quality counts keep their original row order", {
+  n <- 24L
+  columns <- lapply(rep(n:1, each = 2L), function(k) c(rep(NA_integer_, k), seq_len(n - k)))
+  d <- as.data.frame(stats::setNames(columns, paste0("field", seq_along(columns))))
+  f <- check_na
+  environment(f) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && any(vapply(list(quote(missing_count), quote(counts)),
+                                   identical, logical(1L), y = args[[1L]]))) {
+      stop("sorted tied descending quality counts")
+    }
+    base::order(...)
+  }), parent = environment(f))
+  for (show in c(TRUE, FALSE)) {
+    run <- function(fn) suppressMessages(fn(d, show_all = show, special = character()))[["_data"]]
+    expect_identical(run(f), run(check_na))
+    expect_identical(run(f)$variable, names(d))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Preserve stable input order without sorting when missing counts descend and all special counts agree.
+
 * Keep the requested neighbour count when recoding a sparse factor with an explicit missing level.
 
 * Normalize a repeated parsed confidence interval separator once while preserving its display spelling.
