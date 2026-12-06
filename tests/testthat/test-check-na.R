@@ -1521,3 +1521,18 @@ test_that("Tied descending quality counts keep their original row order", {
     expect_identical(run(f)$variable, names(d))
   }
 })
+
+test_that("Repeated quality factor dictionaries retain their marker counts", {
+  x <- ordered(c("Unknown", "yes", "no", NA), levels = c("yes", "no", "Unknown"))
+  data <- as.data.frame(stats::setNames(rep(list(x), 12L), paste0("v", seq_len(12L))))
+  run <- function() suppressMessages(check_na(data, show_all = TRUE))[["_data"]]
+  expected <- run()
+  classify <- .is_special_value
+  n <- 0L
+  testthat::local_mocked_bindings(.is_special_value = function(u, special) {
+    if (identical(u, levels(x))) n <<- n + 1L
+    classify(u, special)
+  }, .package = "UtilsR")
+  expect_identical(run(), expected)
+  expect_identical(n, 1L, info = "rescanned one fully observed factor dictionary")
+})

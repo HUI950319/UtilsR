@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scan a shared fully observed factor dictionary once across consecutive quality columns.
+
 * Preserve stable input order without sorting when missing counts descend and all special counts agree.
 
 * Keep the requested neighbour count when recoding a sparse factor with an explicit missing level.
