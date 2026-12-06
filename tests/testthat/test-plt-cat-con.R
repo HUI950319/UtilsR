@@ -3071,3 +3071,18 @@ test_that("Repeated grouped percentages keep all original rounding and labels", 
   expect_identical(data, .prepare_cat_data(d, "x", "g", "percent"))
   expect_setequal(unique(data$label_text), c("25.0%", "50.0%", "75.0%"))
 })
+
+test_that("Descending singleton continuous bar groups retain finite display bounds", {
+  n <- 1450L
+  key <- seq.int(n, 1L)
+  values <- seq(-12, 25, length.out = n)
+  values[24:26] <- c(NA, -Inf, Inf)
+  wanted <- .con_bar_range(values, key)
+  id <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(groups))) stop("hashed descending singleton bar keys")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_bar_range(values, key), wanted)
+  expect_identical(wanted, c(-12, 25))
+})

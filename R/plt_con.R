@@ -1587,7 +1587,10 @@ plt_con <- function(data,
   if (identical(class(groups), c("mapped_discrete", "numeric"))) groups <- unclass(groups)
   ordered_keys <- is.numeric(groups) || (is.character(groups) && length(groups) >= 1024L)
   if (!is.object(values) && !is.object(groups) && ordered_keys &&
-      isFALSE(is.unsorted(groups, strictly = TRUE))) {
+      (isFALSE(is.unsorted(groups, strictly = TRUE)) ||
+       (is.numeric(groups) && length(groups) >= 1024L &&
+        isTRUE(groups[[1L]] > groups[[length(groups)]]) &&
+        isFALSE(is.unsorted(-groups, strictly = TRUE))))) {
     return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
   }
   partitions <- if (ordinary_factor && !anyNA(levels(groups))) {

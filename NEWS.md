@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip grouping descending distinct numeric bar keys because each already represents a single row.
+
 * Read sparse factor dictionaries from contiguous rows while retaining factor level order and counts.
 
 * Measure wide plain-ASCII table columns by byte width while retaining ANSI and Unicode handling.
