@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse clustered text runs when forming a combination dictionary, preserving its ordering.
+
 * Reuse a fully missing mask for additional long plain numeric or logical columns.
 
 * Scan a shared fully observed factor dictionary once across consecutive quality columns.

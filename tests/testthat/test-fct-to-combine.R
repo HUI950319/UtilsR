@@ -1164,3 +1164,17 @@ test_that("Monotone repeated combination values keep their numeric level order",
   }, .package = "vctrs")
   expect_identical(lapply(cases, function(x) fct_to_combine(x, flags)), want)
 })
+
+test_that("Sorted repeated combination text keeps the expected labels", {
+  x <- rep(sprintf("group%03d", seq_len(25L)), each = 50L)
+  y <- factor(rep(letters[1:2], length.out = length(x)))
+  keep <- fct_to_combine(x, y)
+  group_id <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && is.character(x) && length(x) >= 1024L)
+      stop("hashed sorted repeated combination text")
+    group_id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, y), keep)
+  expect_identical(as.character(keep), paste(x, y, sep = " & "))
+})

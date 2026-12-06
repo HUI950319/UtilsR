@@ -355,6 +355,14 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       if (isFALSE(is.unsorted(v, strictly = TRUE)))
         return(list(codes = seq_along(v), labels = as.character(v)))
+      if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+          isFALSE(is.unsorted(v))) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
+        keys <- v[cumsum(sizes) - sizes + 1L]
+        if (!anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
+          return(list(codes = rep.int(seq_along(sizes), sizes), labels = as.character(keys)))
+        }
+      }
       ids <- vctrs::vec_group_id(v)
       n_keys <- attr(ids, "n")
       values <- if (n_keys == length(v)) v else if (n_keys == 1L) v[1L] else
