@@ -849,3 +849,17 @@ test_that("Mapped bounds still choose the position scale alongside a fixed x", {
     expect_identical(scale$get_limits(), expected$get_limits())
   }
 })
+
+test_that("Matching scale fields retain annotated patchworks", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::scale_x_continuous(breaks = c(2, 3))
+  panel <- (p + p) + patchwork::plot_annotation(title = "Scale settings")
+  f <- fmt_scale
+  environment(f) <- list2env(list(.from_plot_list = function(...) {
+    stop("reassembled patchwork with matching scale fields")
+  }), parent = environment(f))
+  expect_identical(f(panel, x = list(breaks = c(2, 3))), panel)
+  changed <- fmt_scale(panel, x = list(breaks = c(2, 4)))
+  expect_identical(changed[[1L]]$scales$get_scales("x")$breaks, c(2, 4))
+  expect_identical(changed$patches$annotation$title, "Scale settings")
+})
