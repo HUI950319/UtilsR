@@ -84,3 +84,27 @@ test_that("Unnamed scalar group captions use their entire validated index vector
   expect_identical(f(d, indices), fct_to_group(d, indices))
   expect_identical(levels(f(d, indices)), paste0("g", seq_len(n)))
 })
+
+test_that("Large named grouping lists keep the size and order of each group", {
+  n <- 1100L
+  dictionary <- sprintf("l%04d", seq_len(n * 2L))
+  x <- ordered(dictionary, levels = dictionary)
+  g <- stats::setNames(lapply(seq_len(n), function(i) c(2 * i, 2 * i - 1)),
+                       sprintf("stratum-%04d", seq_len(n)))
+  f <- fct_to_group
+  environment(f) <- list2env(list(.check_integer_index = function(x, arg_name, n_levels) {
+    if (length(x) == 2L) stop("validated each named grouping block separately")
+    .check_integer_index(x, arg_name, n_levels)
+  }), parent = environment(f))
+  result <- f(x, g)
+  expect_identical(as.integer(result), rep(seq_len(n), each = 2L))
+  expect_identical(levels(result), names(g))
+  expect_identical(result, fct_to_group(x, g))
+  invalid <- g
+  invalid[[2L]] <- c(0, 2)
+  invalid[[3L]] <- c(2, -3)
+  problem <- tryCatch(fct_to_group(x, invalid), error = conditionMessage)
+  expect_match(problem, "must be between 1")
+  expect_match(problem, "got:.*0")
+  expect_false(grepl("-3", problem, fixed = TRUE))
+})

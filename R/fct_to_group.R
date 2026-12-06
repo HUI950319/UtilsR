@@ -68,23 +68,29 @@ fct_to_group <- function(x, g_lis,
     }
   }
   x <- .as_factor(x)
-  plain_singleton <- function(idx) {
-    (is.integer(idx) || is.double(idx)) && length(idx) == 1L && is.null(attributes(idx))
+  plain_indices <- function(idx) (is.integer(idx) || is.double(idx)) && is.null(attributes(idx))
+  group_indices <- NULL
+  if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
+    if (all(lengths(g_lis) == 1L)) {
+      group_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
+    } else if (!length(unnamed)) {
+      # Preserve the first invalid group's diagnostic on the per-block path.
+      group_indices <- tryCatch(
+        .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x)),
+        error = function(e) NULL
+      )
+    }
   }
-  singleton_indices <- NULL
-  if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_singleton, logical(1L)))) {
-    # Validate scalar indices together before converting to integer codes.
-    singleton_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
-  } else {
+  if (is.null(group_indices)) {
     g_lis <- lapply(g_lis, .check_integer_index, arg_name = "g_lis", n_levels = nlevels(x))
   }
 
   # Auto-name unnamed elements; user names take precedence
-  if (length(unnamed) && !is.null(singleton_indices)) {
+  if (length(unnamed) && !is.null(group_indices)) {
     if (is.null(cur_names)) {
-      cur_names <- paste0(name_prefix, singleton_indices)
+      cur_names <- paste0(name_prefix, group_indices)
     } else {
-      cur_names[unnamed] <- paste0(name_prefix, singleton_indices[unnamed])
+      cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
   } else if (length(unnamed)) {
     selected <- g_lis[unnamed]
@@ -100,5 +106,5 @@ fct_to_group <- function(x, g_lis,
   }
   names(g_lis) <- cur_names
 
-  .recode_factor(x, g_lis, checked_indices = TRUE, indices = singleton_indices)
+  .recode_factor(x, g_lis, checked_indices = TRUE, indices = group_indices)
 }

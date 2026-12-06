@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Validate the combined indices of large named grouping lists while preserving their original label blocks.
+
 * Validate large lists of integer recoding blocks together while retaining each group's label and diagnostics.
 
 * Resolve a repeated facet strip key once and recycle its replacement label.
