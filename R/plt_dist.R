@@ -557,6 +557,15 @@ plt_dist <- function(data,
     drawing_vars[drawing_vars == ".data"] <- alias
   }
 
+  axis_count <- function(value) {
+    native <- identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
+    if (native && length(value) >= 1024L && nlevels(value) <= 256L) {
+      tally <- .factor_tally(value)
+      return(length(tally$codes) + as.integer(anyNA(tally$row_codes)))
+    }
+    length(unique(value))
+  }
+
   # --- 2 variables: stacked bar ---
   if (length(dis_vars) == 2) {
     x_var <- dis_vars[1]
@@ -730,14 +739,14 @@ plt_dist <- function(data,
       p <- p + ggplot2::facet_wrap(
         ggplot2::vars(!!rlang::sym(facet)),
         nrow = facet_args$nrow %||%
-          (if (is.null(facet_args$ncol)) ceiling(length(unique(plotdata[[facet]])) / 3)),
+          (if (is.null(facet_args$ncol)) ceiling(axis_count(plotdata[[facet]]) / 3)),
         ncol = facet_args$ncol,
         scales = facet_args$scales
       )
     }
 
     p <- .apply_fmt_text(p, fmt_text)
-    return(.save_sized(p, save, c(max(3, 0.9 * length(unique(plotdata[[x_var]]))), 4),
+    return(.save_sized(p, save, c(max(3, 0.9 * axis_count(plotdata[[x_var]])), 4),
                        lead = "bar chart laid out for",
                        filename = "Figure X. Distribution.pdf"))
   }
@@ -810,8 +819,8 @@ plt_dist <- function(data,
   }
 
   p <- .apply_fmt_text(p, fmt_text)
-  .save_sized(p, save, c(max(3, 1.1 * length(unique(plotdata[[x_var]]))),
-                         max(2, 0.6 * length(unique(plotdata[[y_var]])))),
+  .save_sized(p, save, c(max(3, 1.1 * axis_count(plotdata[[x_var]])),
+                         max(2, 0.6 * axis_count(plotdata[[y_var]]))),
               lead = "heatmap laid out for",
               filename = "Figure X. Distribution.pdf")
 }

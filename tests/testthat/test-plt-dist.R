@@ -1423,3 +1423,19 @@ test_that("Repeated but nonuniform distribution labels reuse rendered values", {
   }, .package = "scales")
   expect_identical(draw(), expected)
 })
+
+test_that("Wide distribution heatmaps keep observed-axis sizing", {
+  d <- expand.grid(x = factor(sprintf("x%02d", 1:36), levels = c(sprintf("x%02d", 1:36), "unused")),
+                   y = factor(sprintf("y%02d", 1:36)), fill = factor("sample"))
+  f <- plt_dist
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    expr <- substitute(x)
+    if ((identical(expr, quote(plotdata[[x_var]])) || identical(expr, quote(plotdata[[y_var]]))) &&
+        is.factor(x) && length(x) >= 1024L) stop("hashed heatmap axes for the size estimate")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  testthat::local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
+  run <- function(fn) fn(d, c("x", "y", "fill"), label_args = list(style = "none"))
+  expect_identical(run(f), run(plt_dist))
+  expect_equal(run(f), c(36 * 1.1, 36 * .6))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count the observed levels of long distribution axes without hashing every displayed factor cell.
+
 * Reuse repeated category runs to build dumbbell axes in their original display order.
 
 * Infer unclassed ordered two-value group labels from their runs in paired scatterplots.
