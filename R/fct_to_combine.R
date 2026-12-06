@@ -373,6 +373,17 @@ fct_to_combine.default <- function(..., sep = " & ") {
         isTRUE(v[[1L]] > v[[length(v)]]) && isFALSE(is.unsorted(-v, strictly = TRUE))) {
       return(list(codes = seq.int(length(v), 1L), labels = as.character(rev(v))))
     }
+    descending <- !is.object(v) && is.numeric(v) && length(v) >= 1024L &&
+      isTRUE(v[[1L]] > v[[length(v)]])
+    if (!is.object(v) && is.numeric(v) && length(v) >= 1024L &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+        isFALSE(is.unsorted(if (descending) -v else v))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
+      values <- v[cumsum(sizes) - sizes + 1L]
+      if (descending) values <- rev(values)
+      positions <- if (descending) rev(seq_along(sizes)) else seq_along(sizes)
+      return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
+    }
     # Keep value identity separate from potentially rounded display labels.
     values <- vctrs::vec_unique(v)
     # Base ordering interprets integer64 storage as doubles, including NaN.

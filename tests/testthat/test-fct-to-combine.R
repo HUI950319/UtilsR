@@ -1149,3 +1149,18 @@ test_that("Repeated sorted wide factor pairs use native run counts", {
   }), parent = environment(f))
   expect_identical(f(a, b), fct_to_combine(a, b))
 })
+
+test_that("Monotone repeated combination values keep their numeric level order", {
+  keys <- seq(1.25, 199.25, by = 0.5)
+  values <- rep(keys, each = 6L)
+  flags <- rep(c("x", "y", "x"), length.out = length(values))
+  cases <- list(values, rev(values))
+  want <- lapply(cases, function(x) fct_to_combine(x, flags))
+  unique <- vctrs::vec_unique
+  testthat::local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && is.double(x) && length(x) == length(values))
+      stop("hashed a repeated numeric combination input")
+    unique(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(cases, function(x) fct_to_combine(x, flags)), want)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse monotone numeric category runs before combining their factors, with the original ascending dictionary.
+
 * Encode sorted repeated double values directly from their runs, retaining exact label disambiguation.
 
 * Reuse decreasing numeric stratum runs while keeping the original ascending sampling order and fixed seed.
