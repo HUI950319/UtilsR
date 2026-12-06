@@ -1464,3 +1464,25 @@ test_that("Decreasing repeated sparse factor codes keep counts in level order", 
   }, .package = "vctrs")
   expect_identical(.factor_tally(x), expected)
 })
+
+test_that("Native missing time storage keeps full counts without class dispatch", {
+  raw <- rep(c(NA_real_, NaN), 768L)
+  columns <- list(structure(raw, class = "Date"),
+                  structure(raw, class = c("POSIXct", "POSIXt"), tzone = "UTC"),
+                  structure(raw, class = "difftime", units = "hours"))
+  f <- .count_missing_values
+  local <- new.env(parent = environment(f))
+  local$is.na <- function(x) {
+    if (inherits(x, c("Date", "POSIXct", "difftime"))) stop("scanned a classed time missingness vector")
+    base::is.na(x)
+  }
+  environment(f) <- local
+  local$.count_missing_values <- f
+  for (x in columns) {
+    expect_identical(f(x), length(x))
+    values <- unclass(x)
+    values[21:23] <- c(-Inf, Inf, 1)
+    attributes(values) <- attributes(x)
+    expect_identical(f(values), sum(base::is.na(values)))
+  }
+})
