@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use native time counts directly for percentage-only missingness plots.
+
 * Reuse a capture device across separated static geometry runs while leaving their vector text and layer order intact.
 
 * Skip sorting equal numeric dumbbell sort values and preserve stable top-N selection.

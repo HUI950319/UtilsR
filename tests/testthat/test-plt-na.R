@@ -975,3 +975,18 @@ test_that("Narrow missingness matrices reuse identical partial masks", {
     expect_identical(run(f)$isna, rep(mask, each = count))
   }
 })
+
+test_that("Missing time percentages need no classed time masks", {
+  n <- 1500L
+  day <- structure(rep(c(NA_real_, NaN), n / 2L), class = "Date")
+  elapsed <- structure(c(rep(NA_real_, n - 1L), 4), class = "difftime", units = "hours")
+  d <- data.frame(day = day, elapsed = elapsed)
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, c("Date", "difftime"))) stop("created a time percentage missingness mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  out <- f(d, output = "percentage")$data
+  expect_identical(out, plt_na(d, output = "percentage")$data)
+  expect_equal(sort(out$pct[out$isna]), c((n - 1) / n * 100, 100))
+})

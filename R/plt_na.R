@@ -146,6 +146,9 @@ plt_na <- function(
       anyNA(x)
     } else .native_time_na(x)
     if (isFALSE(known_missing)) return(if (keep_masks) NULL else 0L)
+    if (!keep_masks && isTRUE(known_missing) && is.object(x) && !ordinary_factor) {
+      return(.count_missing_values(x))
+    }
     mask <- is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {
       if (isTRUE(known_missing) && is.null(attributes(mask)) && all(mask)) {
