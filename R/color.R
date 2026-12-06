@@ -743,10 +743,13 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     return(list(n = n, placed = placed, at = 0.5, index = NULL))
   }
   lookup <- NULL
-  ordered <- is.numeric(values) && length(values) >= 1024L &&
-    isFALSE(is.unsorted(values, strictly = TRUE))
+  long <- length(values) >= 1024L
+  decreasing <- long && values[[1L]] > values[[length(values)]] &&
+    isFALSE(is.unsorted(-values[seq.int(1L, length(values), length.out = 32L)]))
+  ordered_keys <- if (decreasing) -values else values
+  ordered <- long && isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
   if (!ordered && .pal_use_unique(values)) {
-    runs <- if (length(values) >= 1024L && isFALSE(is.unsorted(values)) &&
+    runs <- if (long && isFALSE(is.unsorted(ordered_keys)) &&
                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(values)
     }

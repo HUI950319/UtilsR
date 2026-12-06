@@ -4066,3 +4066,17 @@ test_that("Identical neighboring palettes validate their colours once", {
   expect_error(f(list(good = "black", bad = "unknown colour", repeated = "unknown colour"),
     allow_list = TRUE), "bad")
 })
+
+test_that("Descending palette position runs preserve ordinary and reversed colours", {
+  x <- rep(seq(18, -9, length.out = 27L), each = 56L)
+  make <- function(reverse) .pal_apply_positions(c("#221155", "#FFEEDD"),
+                                                 .pal_numeric_positions(x, reverse), .65)
+  expected <- lapply(c(FALSE, TRUE), make)
+  id <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) >= 1024L)
+      stop("hashed descending repeated palette positions")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(c(FALSE, TRUE), make), expected)
+})

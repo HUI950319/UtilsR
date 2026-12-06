@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Map repeated descending numeric keys from their runs with the same interpolation and reversal semantics.
+
 * Reuse the measured size of panels that share the same native layout span.
 
 * Read an ordinary wide patchwork's child list once when applying leaf edits, preserving nested layout cells.
