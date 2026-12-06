@@ -3306,3 +3306,17 @@ test_that("Long ASCII key-value listings use native key widths", {
   }, .package = "cli")
   expect_identical(._kv_lines(values, width = 40), expected)
 })
+
+test_that("Long printable console table columns retain the same text widths", {
+  d <- data.frame(Feature = sprintf("measure-%04d", seq_len(160L)),
+                  Category = rep(c("longer record", "short"), 80L), Value = seq_len(160L))
+  draw <- function() capture.output(pr_table(d, n = NULL, width = 65L))
+  expected <- draw()
+  measure <- cli::ansi_nchar
+  testthat::local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(substitute(x), quote(column)) && length(x) >= 128L)
+      stop("measured ASCII table cells through ANSI width")
+    measure(x, ...)
+  }, .package = "cli")
+  expect_identical(draw(), expected)
+})

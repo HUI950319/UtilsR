@@ -908,7 +908,12 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
   header_w <- cli::ansi_nchar(headers, type = "width")
-  column_width <- function(column) max(0L, cli::ansi_nchar(column, type = "width"))
+  column_width <- function(column) {
+    widths <- if (length(column) >= 128L && all(grepl("^[ -~]*$", column, useBytes = TRUE))) {
+      nchar(column, type = "bytes")
+    } else cli::ansi_nchar(column, type = "width")
+    max(0L, widths)
+  }
   cells <- vector("list", ncol(data))
   cells[keep] <- lapply(keep, format_column)
   cell_w <- numeric(ncol(data))

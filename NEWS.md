@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Measure wide plain-ASCII table columns by byte width while retaining ANSI and Unicode handling.
+
 * Map repeated descending numeric keys from their runs with the same interpolation and reversal semantics.
 
 * Reuse the measured size of panels that share the same native layout span.
