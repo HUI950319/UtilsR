@@ -1692,7 +1692,19 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
           if (length(ok) > bins && (ordered || !anyDuplicated(ok))) {
             return(c("", sprintf("%d unique values", length(ok)), na))
           }
-          tab <- table(ok)
+          tab <- NULL
+          if (is.character(ok) && !is.object(ok) && length(ok) >= 1024L &&
+              "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(ok))) {
+            sizes <- getExportedValue("vctrs", "vec_run_sizes")(ok)
+            if (length(sizes) < length(ok) / 2L) {
+              labels <- ok[cumsum(sizes) - sizes + 1L]
+              if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
+                positions <- order(labels)
+                tab <- stats::setNames(sizes[positions], labels[positions])
+              }
+            }
+          }
+          if (is.null(tab)) tab <- table(ok)
         }
       }
       if (is.null(factor_tally)) {

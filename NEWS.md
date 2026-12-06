@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse run lengths for long sorted text columns while preserving sparkline order and tied top labels.
+
 * Use descending numeric group runs to locate rank facets without changing their first-observed order.
 
 * Build previews of long repeated numeric columns directly from their ordered runs and preserve exact labels.

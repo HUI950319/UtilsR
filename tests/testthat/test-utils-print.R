@@ -3320,3 +3320,16 @@ test_that("Long printable console table columns retain the same text widths", {
   }, .package = "cli")
   expect_identical(draw(), expected)
 })
+
+test_that("Sorted text sparklines retain ordering and shared top counts", {
+  d <- data.frame(group = rep(c("", "Alpha", "Beta", "Zeta"), c(700L, 800L, 800L, 450L)))
+  f <- pr_spark
+  environment(f) <- list2env(list(table = function(...) {
+    args <- list(...)
+    if (identical(args[[1L]], d$group)) stop("built a frequency table for sorted text runs")
+    base::table(...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, bins = 4L))
+  expect_identical(draw(f), draw(pr_spark))
+  expect_true(any(grepl("top Alpha", draw(f), fixed = TRUE)))
+})
