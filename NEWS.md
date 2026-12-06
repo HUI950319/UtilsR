@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Resolve a repeated facet strip key once and recycle its replacement label.
+
 * Skip grouping descending distinct numeric bar keys because each already represents a single row.
 
 * Read sparse factor dictionaries from contiguous rows while retaining factor level order and counts.

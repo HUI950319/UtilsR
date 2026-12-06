@@ -2081,6 +2081,10 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
       if (length(levels) != length(values[[variable]])) mapped <- mapped[match(values[[variable]], levels)]
     } else {
       keys <- as.character(values[[variable]])
+      n <- length(keys)
+      repeated <- n >= 1024L && identical(keys[[1L]], keys[[n]]) &&
+        isTRUE(all(keys == keys[[1L]]))
+      if (repeated) keys <- keys[1L]
       mapped <- if (identical(keys, names(replacement)) && !anyDuplicated(keys)) {
         unname(replacement)
       } else {
@@ -2090,6 +2094,7 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
         }
         unname(replacement[keys])
       }
+      if (repeated) mapped <- rep.int(mapped, n)
       if (anyNA(mapped)) {
         kept <- is.na(mapped)
         if (length(values) > 1L) out <- original(values)

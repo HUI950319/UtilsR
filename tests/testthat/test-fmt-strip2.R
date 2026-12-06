@@ -1397,3 +1397,17 @@ test_that("Simple column-major strip grids reuse their known cell positions", {
   draw <- function(fn) patchwork::patchworkGrob(fn(pw, c("L", "R"), LETTERS[1:3]))$layout
   expect_identical(draw(f), draw(fmt_strip2))
 })
+
+test_that("Repeated named facet strip keys retain the same label vector", {
+  n <- 1800L
+  make <- .fmt_strip_labeller
+  environment(make) <- list2env(list(setdiff = function(x, y, ...) {
+    if (identical(substitute(y), quote(keys)) && length(y) >= 1024L)
+      stop("compared every repeated strip key to replacement names")
+    base::setdiff(x, y, ...)
+  }), parent = environment(make))
+  label <- make(ggplot2::label_value, "key", c(alpha = "Updated"))
+  expect_identical(label(data.frame(key = rep("alpha", n))), list(key = rep("Updated", n)))
+  expect_warning(actual <- label(data.frame(key = rep("other", n))), "match no level")
+  expect_identical(actual, list(key = rep("other", n)))
+})
