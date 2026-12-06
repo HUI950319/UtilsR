@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Return one dot count for a uniform unclassed text key and retain missing or mixed text groups.
+
 * Reuse donor missing row indices for labelled KNN lookup and restoration, including SPSS user-missing codes.
 
 * Reuse an assembled plot when its children already have the requested scale settings.

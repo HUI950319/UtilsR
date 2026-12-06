@@ -3006,3 +3006,18 @@ test_that("Sorted repeated dot keys retain their consecutive counts", {
   expect_identical(run(), want)
   expect_identical(run()$n, c(330L, 500L, 460L))
 })
+
+test_that("Uniform continuous dot labels retain a single count", {
+  d <- data.frame(text = rep("Cohort A", 1536L), panel = factor("Study"))
+  original <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == nrow(d) && !anyNA(x) && all(x == "Cohort A"))
+      stop("hashed a uniform character dot key")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "text"), data.frame(text = "Cohort A", n = 1536L))
+  expect_identical(.con_dot_counts(d, c("text", "panel")),
+                   data.frame(text = "Cohort A", panel = factor("Study"), n = 1536L))
+  d$text[107L] <- NA_character_
+  expect_identical(.con_dot_counts(d, "text")$n, c(1535L, 1L))
+})
