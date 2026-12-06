@@ -1536,3 +1536,18 @@ test_that("Repeated quality factor dictionaries retain their marker counts", {
   expect_identical(run(), expected)
   expect_identical(n, 1L, info = "rescanned one fully observed factor dictionary")
 })
+
+test_that("Complete hms vectors use native missingness checks", {
+  skip_if_not_installed("hms")
+  seconds <- hms::hms(seconds = rep(1:12, 125L))
+  f <- .count_missing_values
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, "hms")) stop("allocated a complete hms missingness mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(seconds), 0L)
+  for (v in list(c(0, NA, NaN), c(NA_real_, NaN), numeric())) {
+    x <- hms::hms(seconds = v)
+    expect_identical(.count_missing_values(x), sum(is.na(x)))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the numeric representation of ordinary hms values for missingness checks, preserving the NA and NaN counts.
+
 * Read decreasing numeric previews from the final runs while preserving their ascending display order.
 
 * Read descending Date columns directly from their distinct runs while keeping chronological output.
