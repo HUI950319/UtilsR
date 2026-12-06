@@ -2774,3 +2774,19 @@ test_that("Repeated factor runs preserve exact scatter categories and row names"
     expect_identical(f(x), expected)
   }
 })
+
+test_that("Two ordered double scatter groups preserve their observed labels", {
+  n <- 1450L
+  d <- data.frame(x = seq_len(n) / n, y = seq_len(n) / n + .1,
+                  g = rep(c(5.25, 1.75), each = n / 2L))
+  run <- function() PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
+  want <- run()
+  distinct <- vctrs::vec_unique
+  testthat::local_mocked_bindings(vec_unique = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && identical(x, d$g))
+      stop("hashed the ordered double scatter group values")
+    distinct(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_identical(levels(want$g), c("5.25", "1.75"))
+})

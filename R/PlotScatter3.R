@@ -276,6 +276,13 @@ PlotScatter3 <- function(
       first <- group_values[[1L]]
       if (is.na(first)) first <- group_values[match(FALSE, is.na(group_values))]
       group_levels <- c(first, as.integer(sum(bounds) - first))
+    } else if (is.double(group_values) && !is.object(group_values) && length(group_values) >= 1024L &&
+               "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+               (isFALSE(is.unsorted(group_values)) ||
+                (isTRUE(group_values[[1L]] > group_values[[length(group_values)]]) &&
+                 isFALSE(is.unsorted(-group_values))))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(group_values)
+      if (length(sizes) == 2L) group_levels <- group_values[c(1L, length(group_values))]
     } else if (is.logical(group_values) && !is.object(group_values) && length(group_values) >= 1024L) {
       first <- group_values[[1L]]
       if (is.na(first)) first <- group_values[match(FALSE, is.na(group_values))]
