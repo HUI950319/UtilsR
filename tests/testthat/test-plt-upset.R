@@ -1796,3 +1796,19 @@ test_that("Universal UpSet membership reuses sparse residual intersections", {
   expect_identical(f(list(universal = seq_len(n), a = a, b = b)), 4L)
   expect_identical(f(list(universal = seq_len(n), a = a, b = a)), 2L)
 })
+
+test_that("Sparse repeated UpSet factor labels preserve selected rows", {
+  n <- 1600L
+  dictionary <- sprintf("target%05d", seq_len(4400L))
+  x <- structure(rep(c(3001L, 2700L, 271L, 1L), each = n / 4L),
+                 levels = dictionary, class = c("ordered", "factor"))
+  d <- data.frame(a = x, b = rep(c(dictionary[3001L], "other"), n / 2L))
+  f <- plt_upset
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("hashed repeated sparse UpSet labels")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, vars = c("a", "b"), levels = dictionary[c(271L, 3001L)], output = "data")
+  expect_identical(draw(f), draw(plt_upset))
+})

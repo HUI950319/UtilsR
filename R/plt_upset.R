@@ -257,10 +257,15 @@ plt_upset <- function(data,
         ordered <- n >= 1024L && isFALSE(is.unsorted(
           if (isTRUE(codes[[1L]] > codes[[n]])) -codes else codes, strictly = TRUE
         ))
-        observed <- if (ordered) codes else unique(codes)
+        runs <- if (!ordered && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                    (isFALSE(is.unsorted(codes)) ||
+                     (isTRUE(codes[[1L]] > codes[[n]]) && isFALSE(is.unsorted(-codes))))) {
+          getExportedValue("vctrs", "vec_run_sizes")(codes)
+        }
+        observed <- if (ordered) codes else if (length(runs)) codes[cumsum(runs)] else unique(codes)
         members <- base::levels(values)[observed] %in% query
-        if (ordered) members else if (length(observed) == 1L) rep.int(members, length(codes)) else
-          members[match(codes, observed)]
+        if (ordered) members else if (length(runs)) rep.int(members, runs) else
+          if (length(observed) == 1L) rep.int(members, length(codes)) else members[match(codes, observed)]
       } else {
         selected_levels <- base::levels(values) %in% query
         if (all(selected_levels)) {

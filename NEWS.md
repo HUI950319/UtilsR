@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Apply a text selection once per ordered sparse factor run, keeping intersections and missing level behavior.
+
 * Reuse one bin when complete nonconstant numeric values all fall in the same bounded interval.
 
 * Calculate a paired scatter median from bounded integer differences without reordering observations.
