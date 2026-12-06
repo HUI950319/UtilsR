@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count a compact interval of high observed factor codes without a full declared-level table.
+
 * Format a compact range of ungrouped factor counts once for percentage labels, including empty levels.
 
 * Reuse a default Sankey ramp evaluation when later stages repeat the palette and node count.

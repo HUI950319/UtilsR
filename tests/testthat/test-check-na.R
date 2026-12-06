@@ -1486,3 +1486,18 @@ test_that("Native missing time storage keeps full counts without class dispatch"
     expect_identical(f(values), sum(base::is.na(values)))
   }
 })
+
+test_that("High active factor levels retain offsets and coded missing levels", {
+  k <- 32768L
+  codes <- rep(c(k - 7L, NA_integer_, k, k - 2L), length.out = k + 4L)
+  levels <- c(paste0("label", seq_len(k - 1L)), NA_character_)
+  x <- structure(codes, levels = levels, class = "factor")
+  target <- .factor_tally
+  environment(target) <- list2env(list(tabulate = function(bin, nbins) {
+    if (nbins >= k) stop("allocated the full high-level factor tally")
+    base::tabulate(bin, nbins)
+  }), parent = environment(target))
+  expect_identical(target(x), .factor_tally(x))
+  expect_identical(target(x)$counts, rep(8193L, 3L))
+  expect_identical(target(x)$codes, c(k - 7L, k - 2L, k))
+})
