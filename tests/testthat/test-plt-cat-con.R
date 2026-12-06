@@ -3021,3 +3021,18 @@ test_that("Uniform continuous dot labels retain a single count", {
   d$text[107L] <- NA_character_
   expect_identical(.con_dot_counts(d, "text")$n, c(1535L, 1L))
 })
+
+test_that("Ungrouped factor percentages reuse labels across repeated counts", {
+  labels <- paste0("level", seq_len(1450L))
+  d <- data.frame(x = factor(rep(labels[1:1200], rep(c(2L, 5L), 600L)), levels = labels))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (fmt == "%.1f%%" && length(list(...)[[1L]]) >= 1024L)
+      stop("formatted every ungrouped factor percentage")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  for (data in list(d, d[FALSE, , drop = FALSE])) {
+    expected <- .prepare_cat_data(data, "x", NULL, "percent", keep_empty = TRUE)
+    expect_identical(f(data, "x", NULL, "percent", keep_empty = TRUE), expected)
+  }
+})

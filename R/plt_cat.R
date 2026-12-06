@@ -1054,7 +1054,14 @@ plt_cat <- function(data,
       if (stat == "percent") {
         total <- sum(n)
         df$value <- if (total > 0) n / total * 100 else numeric(length(n))
-        df$label_text <- sprintf("%.1f%%", df$value)
+        bounds <- if (length(n) >= 1024L) range(n)
+        if (length(bounds) && diff(bounds) <= 255L) {
+          possible <- seq.int(bounds[[1L]], bounds[[2L]])
+          shares <- if (total > 0) possible / total * 100 else 0
+          df$label_text <- sprintf("%.1f%%", shares)[n - bounds[[1L]] + 1L]
+        } else {
+          df$label_text <- sprintf("%.1f%%", df$value)
+        }
         df <- dplyr::as_tibble(df)
       } else {
         df$value <- n

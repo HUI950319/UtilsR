@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Format a compact range of ungrouped factor counts once for percentage labels, including empty levels.
+
 * Reuse a default Sankey ramp evaluation when later stages repeat the palette and node count.
 
 * Avoid allocating a classed missingness vector for long all-missing Date, POSIXct and difftime columns.
