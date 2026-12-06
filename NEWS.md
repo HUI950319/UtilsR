@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read descending Date columns directly from their distinct runs while keeping chronological output.
+
 * Recode ordered decreasing numeric inputs from equal runs and retain the first value of each run.
 
 * Reuse clustered text runs when forming a combination dictionary, preserving its ordering.

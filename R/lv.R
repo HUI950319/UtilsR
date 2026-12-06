@@ -416,10 +416,16 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       if (uniform_text) return(x[[1L]])
       if (complete && length(x) >= 1024L && identical(class(x), "Date") && is.null(dim(x))) {
         days <- unclass(x)
-        if (isFALSE(is.unsorted(days, strictly = TRUE))) return(unname(x))
-        if (isFALSE(is.unsorted(days)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        decreasing <- isTRUE(days[[1L]] > days[[length(days)]]) &&
+          isFALSE(is.unsorted(-days[seq.int(1L, length(days), length.out = 32L)]))
+        ordered_days <- if (decreasing) -days else days
+        if (isFALSE(is.unsorted(ordered_days, strictly = TRUE))) {
+          return(unname(if (decreasing) rev(x) else x))
+        }
+        if (isFALSE(is.unsorted(ordered_days)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(days)
-          return(unname(x[cumsum(sizes) - sizes + 1L]))
+          first <- cumsum(sizes) - sizes + 1L
+          return(unname(x[if (decreasing) rev(first) else first]))
         }
       }
       values <- if (complete) unique(x) else if (is.character(x) && !is.object(x) && is.null(dim(x))) {

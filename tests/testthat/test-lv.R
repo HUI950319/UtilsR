@@ -2435,3 +2435,14 @@ test_that("Long double inspection previews agree with their sorted distinct valu
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Reversed Date previews retain chronological values", {
+  d <- data.frame(day = as.Date("2024-01-01") + rep(800:1, each = 3L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == nrow(d)) stop("hashed reversed date preview values")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
