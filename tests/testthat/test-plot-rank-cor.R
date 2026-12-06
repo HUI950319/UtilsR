@@ -1960,3 +1960,22 @@ test_that("Rank correlation pairs preserve sorted factor labels", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Contiguous rank methods retain independent score ranks", {
+  n <- 680L
+  d <- data.frame(item = rep(sprintf("p%04d", seq_len(n)), 2L),
+                  method = factor(rep(c("B", "A"), each = n), levels = c("A", "B")),
+                  score = c(seq_len(n), rep(seq_len(n / 2L), each = 2L)))
+  run <- function() {
+    invisible(capture.output(out <- PlotRankCor(d, "item", "score", method.by = "method",
+      use_rank = TRUE, show.label = FALSE)))
+    list(data = out$data, cor = attr(out, "cor_results"))
+  }
+  want <- run()
+  locate <- vctrs::vec_group_loc
+  testthat::local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(rank_groups))) stop("hashed two contiguous method rows")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})

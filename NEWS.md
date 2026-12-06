@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the boundary between two ordered method blocks when ranking an ungrouped comparison.
+
 * Pair rank correlation methods from contiguous factor keys after pivot ordering.
 
 * Reuse an ordinary category factor when filled butterfly plots already have the requested level dictionary.

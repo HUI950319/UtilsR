@@ -342,8 +342,16 @@ PlotRankCor <- function(
 
   if (use_rank) {
     rank_keys <- unique(c(group.by_internal, method.by_internal))
-    rank_groups <- if (length(rank_keys) == 1L) data[[rank_keys]] else data[rank_keys]
-    rank_rows <- vctrs::vec_group_loc(rank_groups)$loc
+    rank_groups <- if (is.null(group.by) || length(rank_keys) == 1L) data[[method.by_internal]] else
+      data[rank_keys]
+    n <- length(rank_groups)
+    ordered_methods <- is.integer(rank_groups) && n >= 1024L &&
+      (isFALSE(is.unsorted(rank_groups)) ||
+       (rank_groups[[1L]] > rank_groups[[n]] && isFALSE(is.unsorted(-rank_groups))))
+    rank_rows <- if (ordered_methods) {
+      first <- sum(rank_groups == rank_groups[[1L]])
+      list(seq_len(first), seq.int(first + 1L, n))
+    } else vctrs::vec_group_loc(rank_groups)$loc
     ranks <- rep(NA_real_, nrow(data))
     scores <- data[[value.by]]
     if (!is.object(scores)) {
