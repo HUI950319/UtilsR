@@ -1940,3 +1940,23 @@ test_that("Rank-scaled correlation axes preserve tied average positions", {
   }
   expect_identical(draw(f), draw(PlotRankCor))
 })
+
+test_that("Rank correlation pairs preserve sorted factor labels", {
+  n <- 850L
+  keys <- sprintf("target%05d", seq_len(n))
+  d <- data.frame(item = factor(rep(keys, 2L), levels = rev(keys)),
+                  method = rep(c("X", "Y"), each = n),
+                  score = c(seq_len(n), seq_len(n) + sin(seq_len(n))))
+  run <- function() {
+    invisible(capture.output(out <- PlotRankCor(d, "item", "score", method.by = "method",
+      use_rank = FALSE, show.label = FALSE)))
+    list(data = out$data, cor = attr(out, "cor_results"))
+  }
+  expected <- run()
+  ids <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(pair_keys))) stop("hashed consecutive rank pairing keys")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})

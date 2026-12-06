@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Pair rank correlation methods from contiguous factor keys after pivot ordering.
+
 * Reuse an ordinary category factor when filled butterfly plots already have the requested level dictionary.
 
 * Reuse monotone numeric category runs before combining their factors, with the original ascending dictionary.

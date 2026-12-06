@@ -521,8 +521,15 @@ PlotRankCor <- function(
   method_names[!nzchar(method_names)] <- ".method"
   method_cols <- tail(make.unique(c(stat.by, group.by_internal, extra_cols, method_names)), 2L)
   id_cols <- unique(c(stat.by, group.by_internal))
-  pair_keys <- if (length(id_cols) == 1L) pivot_data[[id_cols]] else pivot_data[id_cols]
-  pair_id <- vctrs::vec_group_id(pair_keys)
+  pair_keys <- if (is.null(group.by) || length(id_cols) == 1L) pivot_data[[stat.by]] else
+    pivot_data[id_cols]
+  native_pair_factor <- (identical(class(pair_keys), "factor") ||
+    identical(class(pair_keys), c("ordered", "factor"))) &&
+    !anyNA(levels(pair_keys)) && !anyDuplicated(levels(pair_keys))
+  pair_id <- if (native_pair_factor && length(pair_keys) >= 1024L &&
+                 "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
+    getExportedValue("vctrs", "vec_identify_runs")(as.integer(pair_keys))
+  } else vctrs::vec_group_id(pair_keys)
   n_pairs <- attr(pair_id, "n")
   rank_wide <- if (n_pairs == length(pair_id)) pivot_data[id_cols] else {
     first <- if (n_pairs == 1L) 1L else !duplicated(pair_id, nmax = n_pairs)
