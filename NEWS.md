@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Extract the first occurrence of numeric feature runs for Jaccard membership, including decreasing sets.
+
 * Reuse formatted percentage strings when many distinct group cells have the same shares.
 
 * Measure a single observed integer rose stack directly while retaining the displayed group labels.

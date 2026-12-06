@@ -304,12 +304,15 @@ PlotHeatmapJaccard <- function(
           return(values[1L])
         if (isFALSE(is.unsorted(values, strictly = TRUE))) return(values)
       }
-      if (is.integer(values) && length(values) >= 1024L && isFALSE(is.unsorted(values))) {
+      if (is.numeric(values) && length(values) >= 1024L &&
+          (isFALSE(is.unsorted(values)) ||
+           (isTRUE(values[[1L]] > values[[length(values)]]) && isFALSE(is.unsorted(-values))))) {
         n <- length(values)
-        ends <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-          cumsum(getExportedValue("vctrs", "vec_run_sizes")(values))
-        } else c(which(values[-1L] != values[-n]), n)
-        return(values[ends])
+        starts <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
+          cumsum(sizes) - sizes + 1L
+        } else c(1L, which(values[-1L] != values[-n]) + 1L)
+        return(values[starts])
       }
       unique(values)
     }

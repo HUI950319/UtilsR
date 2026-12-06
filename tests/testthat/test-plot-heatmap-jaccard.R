@@ -1645,3 +1645,17 @@ test_that("Repeated sorted Jaccard features use run boundaries", {
   expect_identical(f(d, return_type = "data"),
     PlotHeatmapJaccard(unique(d), return_type = "data"))
 })
+
+test_that("Ordered repeated numeric Jaccard features preserve the overlap matrix", {
+  n <- 650L
+  x <- seq_len(n) / 8
+  d <- data.frame(group = rep(c("a", "b"), each = 2L * n),
+                  feature = rep(c(x, rev(x + .25)), each = 2L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.double(x) && length(x) == 2L * n) stop("hashed ordered repeated Jaccard features")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, group_col = "group", name_col = "feature"))
+  expect_identical(draw(f)$data, draw(PlotHeatmapJaccard)$data)
+})
