@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Compare cached test inputs only with samples of the same length while retaining exact value matching.
+
 * Apply a text selection once per ordered sparse factor run, keeping intersections and missing level behavior.
 
 * Reuse one bin when complete nonconstant numeric values all fall in the same bounded interval.

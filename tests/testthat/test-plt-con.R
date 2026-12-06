@@ -3463,3 +3463,21 @@ test_that("Logical dot groups keep observed order and complete row counts", {
   d$g[] <- FALSE
   expect_identical(.con_dot_counts(d, "g"), data.frame(g = FALSE, n = n))
 })
+
+test_that("Continuous comparison caches skip samples of different lengths", {
+  samples <- lapply(20:60, function(n) as.double(seq_len(n)))
+  refs <- lapply(samples, function(x) list2env(list(value = x), parent = emptyenv()))
+  cache <- lapply(seq_along(refs)[-1L], function(i) {
+    list(x = refs[[i]], y = refs[[1L]], p.value = i / 100, warnings = character())
+  })
+  f <- .con_cached_test
+  environment(f) <- list2env(list(identical = function(x, y, ...) {
+    if (is.double(x) && is.double(y) && length(x) != length(y))
+      stop("compared cached samples with unequal lengths")
+    base::identical(x, y, ...)
+  }), parent = environment(f))
+  fallback <- function(...) list(p.value = .95)
+  test <- f(fallback, list(), cache)
+  expect_identical(test(samples[[20L]], samples[[1L]])$p.value, .2)
+  expect_identical(test(samples[[20L]] + 1, samples[[1L]])$p.value, .95)
+})

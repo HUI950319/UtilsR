@@ -1282,8 +1282,9 @@ plt_con <- function(data,
   force(test.args)
   force(cache)
   groups <- list()
+  group_sizes <- integer()
   find_group <- function(value) {
-    for (i in seq_along(groups)) {
+    for (i in which(group_sizes == length(value))) {
       if (identical(value, groups[[i]][["value"]])) return(i)
     }
     NA_integer_
@@ -1303,6 +1304,7 @@ plt_con <- function(data,
     if (is.na(at)) {
       groups[[length(groups) + 1L]] <- group
       at <- length(groups)
+      group_sizes[at] <- length(group[["value"]])
     }
     group_ids[reference_ids[i]] <- at
   }
@@ -1313,7 +1315,8 @@ plt_con <- function(data,
     assign(keys[i], cache[[i]][c("p.value", "warnings")], envir = index)
   }
   # Keep compiled loop bindings and construction data outside the returned test.
-  env <- list2env(list(test = test, test.args = test.args, groups = groups, index = index), parent = baseenv())
+  env <- list2env(list(test = test, test.args = test.args, groups = groups,
+                       group_sizes = group_sizes, index = index), parent = baseenv())
   environment(find_group) <- env
   env[["find_group"]] <- find_group
   callback <- function(x, y, ...) {
