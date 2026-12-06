@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the requested neighbour count when recoding a sparse factor with an explicit missing level.
+
 * Normalize a repeated parsed confidence interval separator once while preserving its display spelling.
 
 * Use shared character offsets for uniform scientific token layouts while preserving names and numeric precision.

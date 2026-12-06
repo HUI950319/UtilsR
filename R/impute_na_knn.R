@@ -312,11 +312,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       tally <- .factor_tally(x)
       factor_na_codes[[var_name]] <- tally$codes
       observed <- tally$codes
-      k <- length(observed)
-      codes <- if (k == 1L && tally$counts[[1L]] == length(x)) {
+      n_observed <- length(observed)
+      codes <- if (n_observed == 1L && tally$counts[[1L]] == length(x)) {
         rep.int(1L, length(x))
-      } else if (length(x) >= 1024L && k > 1L &&
-                 observed[[k]] - observed[[1L]] + 1L == k) {
+      } else if (length(x) >= 1024L && n_observed > 1L &&
+                 observed[[n_observed]] - observed[[1L]] + 1L == n_observed) {
         if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - observed[[1L]] + 1L
       } else match(tally$row_codes, observed)
       x <- structure(codes, levels = paste0(".knn_level_", tally$codes), class = "factor")

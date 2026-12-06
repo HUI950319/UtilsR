@@ -1318,3 +1318,16 @@ test_that("Labelled KNN restores donor rows without rechecking the original colu
     expect_false(anyNA(result$value))
   }
 })
+
+test_that("Recoding sparse KNN factor predictors preserves the requested neighbour count", {
+  skip_if_not_installed("VIM")
+  f <- structure(c(1L, 1L, 20L, 20L),
+                 levels = c(sprintf("level%02d", 1:19), NA_character_), class = "factor")
+  d <- data.frame(y = c(1, 10, 100, NA_real_), p = c(0, 1, 11, .5), f = f)
+  one <- impute_na_knn(d, k = 1L, verbose = FALSE)
+  two <- impute_na_knn(d, k = 2L, verbose = FALSE)
+  expect_identical(one$f, f)
+  expect_identical(two$f, f)
+  expect_equal(one$y[[4L]], 100, info = "overwrote the requested neighbour count")
+  expect_equal(two$y[[4L]], 52.75)
+})
