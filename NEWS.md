@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip sorting equal numeric dumbbell sort values and preserve stable top-N selection.
+
 * Count a provably uncovered universal UpSet pattern separately from its sparse additional sets.
 
 * Resolve contiguous numeric circular sectors from their runs, preserving the native group order and scores.

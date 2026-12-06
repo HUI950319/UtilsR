@@ -323,10 +323,15 @@ PlotDumbbell <- function(
     )
     ordinary_order <- !is.object(sort_vals) && is.numeric(sort_vals)
     already_ordered <- !sort_descending && ordinary_order && isFALSE(is.unsorted(sort_vals))
-    if (sort_descending && ordinary_order && n >= 1024L &&
-        isTRUE(sort_vals[1L] > sort_vals[n])) {
-      probe <- sort_vals[seq.int(1L, n, length.out = 64L)]
-      already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
+    if (sort_descending && ordinary_order && n >= 1024L) {
+      first <- sort_vals[[1L]]
+      last <- sort_vals[[n]]
+      if (isTRUE(first > last)) {
+        probe <- sort_vals[seq.int(1L, n, length.out = 64L)]
+        already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
+      } else if (isTRUE(first == last)) {
+        already_ordered <- isTRUE(min(sort_vals) == first && max(sort_vals) == first)
+      }
     }
     if (!already_ordered && identical(cap, 1L) && n >= 1024L &&
         (ordinary_order || identical(class(sort_vals), "integer64") ||

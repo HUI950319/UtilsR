@@ -1548,3 +1548,18 @@ test_that("Descending sparse dumbbell factors reuse their distinct row positions
   axis <- suppressMessages(f(d, sort_by = "none", legend_pos = "none"))$data[["category"]]
   expect_identical(axis, structure(seq_len(n), levels = labels[codes], class = c("ordered", "factor")))
 })
+
+test_that("Descending constant dumbbell scores retain stable tail selection", {
+  n <- 1800L
+  d <- data.frame(start = seq_len(n), end = 2000, category = paste0("c", seq_len(n)))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted tied dumbbell endpoints")
+    base::order(...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, sort_by = "end", top_n = 4L, sort_descending = TRUE,
+                         legend_pos = "none")$data
+  expect_identical(run(f), run(PlotDumbbell))
+  expect_identical(as.character(run(f)$category), utils::tail(d$category, 4L))
+})
