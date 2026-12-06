@@ -1593,3 +1593,17 @@ test_that("Wide factor recoding retains labels across grouped integer blocks", {
   bad[[2L]] <- c(0L, 4L)
   expect_error(fct_cat(x, groups = bad), "groups\\$group-00002")
 })
+
+test_that("Decreasing repeated numeric factor keys preserve exact ascending labels", {
+  x <- rep(c(seq(42.5, 2.5, by = -.5), 1 + .Machine$double.eps, 1, 0), each = 20L)
+  x[length(x) - 8L] <- -0
+  names(x) <- paste0("r", seq_along(x))
+  expected <- .as_factor(x)
+  f <- .as_factor
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.double(x) && length(x) >= 1024L) stop("hashed decreasing repeated factor keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), expected)
+  expect_identical(levels(f(x))[1:3], c("0", "1", "1.0000000000000002"))
+})

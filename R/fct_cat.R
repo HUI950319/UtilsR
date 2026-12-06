@@ -507,20 +507,20 @@ fct_cat <- function(x, ...,
       return(structure(rep.int(1L, n), names = names(x), levels = as.character(first),
                        class = "factor"))
     }
-    if (isFALSE(is.unsorted(x, strictly = TRUE))) {
-      distinct <- x
-      codes <- seq_along(x)
-    } else if (n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
-               isFALSE(is.unsorted(-as.double(x), strictly = TRUE))) {
-      distinct <- rev(x)
-      codes <- seq.int(n, 1L)
-    } else if (n >= 1024L && (is.double(x) || isTRUE(as.double(x[[n]]) - x[[1L]] >= 2048)) &&
-               isFALSE(is.unsorted(x))) {
+    decreasing <- n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
+      isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
+    ordered_values <- if (decreasing) -x else x
+    if (isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
+      distinct <- if (decreasing) rev(x) else x
+      codes <- if (decreasing) seq.int(n, 1L) else seq_along(x)
+    } else if (n >= 1024L && (is.double(x) || isTRUE(abs(as.double(x[[n]]) - x[[1L]]) >= 2048)) &&
+               isFALSE(is.unsorted(ordered_values))) {
       sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(x)
       } else diff(c(0L, which(x[-1L] != x[-n]), n))
       distinct <- x[cumsum(sizes) - sizes + 1L]
-      codes <- rep.int(seq_along(sizes), sizes)
+      if (decreasing) distinct <- rev(distinct)
+      codes <- rep.int(if (decreasing) rev(seq_along(sizes)) else seq_along(sizes), sizes)
     } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&
