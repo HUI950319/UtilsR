@@ -2029,9 +2029,11 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
 }
 
 # Font size a plot gives its strip labels, since the shift is measured in points.
-.strip_text_size <- function(plot, side = "strip.text.x.top") {
-  size <- tryCatch(ggplot2::calc_element(side, ggplot2::theme_get() + plot$theme)$size,
-                   error = function(e) NULL)
+.strip_text_size <- function(plot, side = "strip.text.x.top", element) {
+  size <- tryCatch({
+    if (missing(element)) element <- ggplot2::calc_element(side, ggplot2::theme_get() + plot$theme)
+    element$size
+  }, error = function(e) NULL)
   if (!inherits(size, "rel") && is.numeric(size) && length(size) == 1L &&
       is.finite(size)) size else 11
 }
@@ -2882,7 +2884,7 @@ fmt_strip2 <- function(plot,
       # than keeping the padding the panel's own strip was given.
       header_margin <- .strip_text_margin(
         .strip_optical_shift(if (axis == "text_x") top_label[grid_col] else right_label[grid_row],
-                             .strip_text_size(p, side)),
+                             .strip_text_size(element = resolved)),
         if (axis == "text_x") "x" else "y"
       )
       if (!length(inherited) && inherits(resolved, "element_text") &&

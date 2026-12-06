@@ -1411,3 +1411,24 @@ test_that("Repeated named facet strip keys retain the same label vector", {
   expect_warning(actual <- label(data.frame(key = rep("other", n))), "match no level")
   expect_identical(actual, list(key = rep("other", n)))
 })
+
+test_that("Strip grid margins reuse the resolved left and right theme elements", {
+  skip_if_not_installed("ggh4x")
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::theme(strip.text.x.top = ggplot2::element_text(size = 16),
+                   strip.text.y.right = ggplot2::element_text(size = 18))
+  pw <- patchwork::wrap_plots(p, p, ncol = 2L)
+  run <- function() fmt_strip2(pw, c("Top A", "Top B"), "right")
+  expected <- run()
+  size <- .strip_text_size
+  n <- 0L
+  testthat::local_mocked_bindings(.strip_text_size = function(plot, side, element) {
+    if (missing(element)) stop("recalculated a previously resolved strip header size")
+    n <<- n + 1L
+    size(plot, side, element)
+  }, .package = "UtilsR")
+  actual <- run()
+  expect_identical(n, 3L)
+  expect_identical(lapply(as.list(actual), function(p) p$facet$strip$given_elements),
+                   lapply(as.list(expected), function(p) p$facet$strip$given_elements))
+})
