@@ -1784,3 +1784,15 @@ test_that("Decreasing sparse UpSet categories keep their row memberships", {
   draw <- function(fn) fn(d, names(d), levels = c(levels[c(2L, 4L, 42L)], "yes"), output = "data")
   expect_identical(draw(f), draw(plt_upset))
 })
+
+test_that("Universal UpSet membership reuses sparse residual intersections", {
+  n <- 30000L
+  a <- seq.int(2L, n, by = 8L)
+  b <- seq.int(4L, n, by = 7L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+    stop("allocated all row codes below universal UpSet membership")
+  }), parent = environment(f))
+  expect_identical(f(list(universal = seq_len(n), a = a, b = b)), 4L)
+  expect_identical(f(list(universal = seq_len(n), a = a, b = a)), 2L)
+})

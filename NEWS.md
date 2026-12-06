@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count a provably uncovered universal UpSet pattern separately from its sparse additional sets.
+
 * Resolve contiguous numeric circular sectors from their runs, preserving the native group order and scores.
 
 * Reuse contiguous factor codes for repeated ordered scatter categories while preserving observed labels, order and names.
