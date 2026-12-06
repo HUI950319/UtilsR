@@ -1555,3 +1555,30 @@ test_that("Fixed physical raster tables need only the panel capture device", {
   expect_identical(image(out), image(want))
   expect_identical(attr(out, "size"), attr(want, "size"))
 })
+
+test_that("Nested static image grobs reuse capture with identical pixels", {
+  skip_if_not_installed("ragg")
+  rect <- grid::rectGrob(width = .5, gp = grid::gpar(fill = "#AA002288", col = NA))
+  line <- grid::segmentsGrob(x0 = .1, y0 = .2, x1 = .8, y1 = .8,
+                             gp = grid::gpar(col = "navy", lwd = 2))
+  label <- grid::textGrob("A", x = .6, y = .4)
+  draw <- function(x) .fmt_raster_image(x, dpi = 56, width = 1.25, height = 1,
+                                       units = "in", bg = "transparent")
+  render <- function(p) raster_find_grobs(attr(p, "grobs")$full, "rastergrob")[[1L]]$raster
+  wanted <- lapply(list(rect, line, label), function(g) render(draw(g)))
+  old_device <- grDevices::dev.cur()
+  n <- 0L
+  capture <- .agg_capture
+  testthat::local_mocked_bindings(.agg_capture = function(...) {
+    n <<- n + 1L
+    capture(...)
+  }, .package = "UtilsR")
+  actual <- draw(list(shape = rect, extra = list(line = line, label = label, empty = list())))
+  expect_identical(n, 1L, info = "opened a capture for each static image")
+  expect_identical(grDevices::dev.cur(), old_device)
+  expect_named(actual, c("shape", "extra"))
+  expect_named(actual$extra, c("line", "label", "empty"))
+  expect_identical(actual$extra$empty, list())
+  expect_identical(lapply(list(actual$shape, actual$extra$line, actual$extra$label), render), wanted)
+  expect_identical(attr(actual$shape, "size"), list(width = 1.25, height = 1, units = "in"))
+})

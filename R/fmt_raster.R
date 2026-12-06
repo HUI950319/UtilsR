@@ -538,6 +538,7 @@ fmt_raster <- function(
     cli::cli_abort("Package {.pkg ragg} is required for {.code method = \"image\"}.")
   }
   if (inherits(plot, "gList")) plot <- grob_as(plot)
+  shared <- FALSE
   # Only a plain list holds several plots; a classed list such as a forestplot
   # is one figure that its print method draws.
   if (is.list(plot) && !is.object(plot)) {
@@ -547,19 +548,22 @@ fmt_raster <- function(
         if (any(vapply(x, is.null, logical(1)))) {
           cli::cli_abort("All elements in the list must be plots.")
         }
-        invisible(lapply(x, validate))
-      } else if (!is.object(x)) {
-        cli::cli_abort("Image rasterization requires a drawable plot object.")
+        return(sum(vapply(x, validate, numeric(1L))))
       }
+      if (!is.object(x)) cli::cli_abort("Image rasterization requires a drawable plot object.")
+      if (.is_native_raster_leaf(x)) 1 else NA_real_
     }
-    draw <- function(x) {
-      if (is.list(x) && !is.object(x)) return(lapply(x, draw))
-      .fmt_raster_image(x, dpi = dpi, width = width, height = height, units = units, bg = bg)
+    shared <- isTRUE(validate(plot) > 1) &&
+      !length(getHook("before.grid.newpage")) && !length(getHook("grid.newpage"))
+    if (!shared) {
+      draw <- function(x) {
+        if (is.list(x) && !is.object(x)) return(lapply(x, draw))
+        .fmt_raster_image(x, dpi = dpi, width = width, height = height, units = units, bg = bg)
+      }
+      return(draw(plot))
     }
-    validate(plot)
-    return(draw(plot))
   }
-  if (!is.object(plot)) cli::cli_abort("Image rasterization requires a drawable plot object.")
+  if (!shared && !is.object(plot)) cli::cli_abort("Image rasterization requires a drawable plot object.")
 
   # A missing dimension takes the open device's size (pdf.options() without
   # one), converted from inches to `units`.
@@ -588,20 +592,37 @@ fmt_raster <- function(
       grDevices::dev.set(original_device)
     }
   }, add = TRUE)
-  if (inherits(plot, "grob")) {
-    grid::grid.draw(plot)
-  } else if (inherits(plot, "recordedplot")) {
-    grDevices::replayPlot(plot)
-  } else {
-    print(plot)
-  }
-  image <- capture(native = TRUE)
+  draw <- function(x) {
+    if (shared && is.list(x) && !is.object(x)) return(lapply(x, draw))
+    if (shared) grid::grid.newpage()
+    if (inherits(x, "grob")) {
+      grid::grid.draw(x)
+    } else if (inherits(x, "recordedplot")) {
+      grDevices::replayPlot(x)
+    } else {
+      print(x)
+    }
+    image <- capture(native = TRUE)
+    if (shared && !is.null(attr(image, "page", exact = TRUE))) attr(image, "page") <- 1L
 
-  # No margins: shown at its own size, the image is drawn pixel for pixel.
-  p <- patchwork::wrap_plots(.opaque_raster(image, interpolate = TRUE)) &
-    ggplot2::theme(plot.margin = ggplot2::margin())
-  attr(p, "size") <- list(width = width, height = height, units = units)
-  p
+    # No margins: shown at its own size, the image is drawn pixel for pixel.
+    p <- patchwork::wrap_plots(.opaque_raster(image, interpolate = TRUE)) &
+      ggplot2::theme(plot.margin = ggplot2::margin())
+    attr(p, "size") <- list(width = width, height = height, units = units)
+    p
+  }
+  draw(plot)
+}
+
+# Only native leaves without viewports or expressions evaluated as grid units
+# can safely share the independent drawing pages of a single device.
+.is_native_raster_leaf <- function(g) {
+  cls <- class(g)
+  if (length(cls) != 3L || !identical(cls[-1L], c("grob", "gDesc")) ||
+      !cls[[1L]] %in% c("rect", "circle", "polygon", "lines", "polyline",
+                       "segments", "points", "text", "rastergrob") ||
+      !is.null(g$vp) || is.object(g$gp$fill)) return(FALSE)
+  !any(vapply(g, function(x) inherits(x, "unit") && !inherits(x, "simpleUnit"), logical(1L)))
 }
 
 
