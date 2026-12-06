@@ -165,7 +165,7 @@
     if (!is.null(pw_orig)) {
       free_settings <- attr(pw_orig, "patchwork_free_settings")
       # Map modified gg plots back to the correct positions in the patchwork
-      current <- lapply(seq_along(pw_orig), function(i) pw_orig[[i]])
+      current <- .patchwork_children(pw_orig)
       gg_idx <- which(vapply(current, inherits, logical(1), "gg"))
       for (j in seq_len(min(length(plot_list), length(gg_idx)))) {
         i <- gg_idx[j]

@@ -497,3 +497,18 @@ test_that("One histogram bin per ordered facet keeps the native panel rows", {
                    layout$facet_params)
   expect_identical(actual, expected)
 })
+
+test_that("Formatted patchwork children retain the original layout and annotations", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(p, p, ncol = 1L) + patchwork::plot_annotation(title = "Original")
+  updated <- list(p + ggplot2::labs(title = "First"), p + ggplot2::labs(title = "Second"))
+  f <- .from_plot_list
+  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+    if (inherits(x, "patchwork")) stop("restored patchwork through individual lookups")
+    base::`[[`(x, i, ...)
+  }), parent = environment(f))
+  got <- f(updated, TRUE, FALSE, pw_orig = pw)
+  expect_identical(got, .from_plot_list(updated, TRUE, FALSE, pw_orig = pw))
+  expect_identical(got$patches$annotation$title, "Original")
+  expect_identical(got$patches$layout$ncol, 1L)
+})

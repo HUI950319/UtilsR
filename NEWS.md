@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read the native patchwork child list once when applying formatted children and retain the existing layout.
+
 * Extract the first occurrence of numeric feature runs for Jaccard membership, including decreasing sets.
 
 * Reuse formatted percentage strings when many distinct group cells have the same shares.
