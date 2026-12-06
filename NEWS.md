@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Check and repair overflowing integer64 differences without expanding a scalar endpoint.
+
 * Reuse a constant representable integer64 mean even when the input also contains missing observations.
 
 * Use the boundary between two ordered method blocks when ranking an ungrouped comparison.

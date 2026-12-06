@@ -746,16 +746,18 @@ PlotDumbbell <- function(
   }
   difference <- suppressWarnings(x - y)
   if (!anyNA(difference)) return(difference)
-  if (length(x) == 1L && length(y) > 1L) x <- rep_len(x, length(y))
-  if (length(y) == 1L && length(x) > 1L) y <- rep_len(y, length(x))
-  overflow <- if (length(x) == length(y)) {
+  x_scalar <- length(x) == 1L
+  y_scalar <- length(y) == 1L
+  overflow <- if (x_scalar || y_scalar || length(x) == length(y)) {
     at <- which(is.na(difference))
-    at[!is.na(x[at]) & !is.na(y[at])]
+    x_missing <- if (x_scalar) is.na(x) else is.na(x[at])
+    y_missing <- if (y_scalar) is.na(y) else is.na(y[at])
+    at[!x_missing & !y_missing]
   } else which(is.na(difference) & !is.na(x) & !is.na(y))
   if (!length(overflow)) return(difference)
   step <- bit64::as.integer64("4294967296")
-  x <- x[overflow]
-  y <- y[overflow]
+  if (!x_scalar) x <- x[overflow]
+  if (!y_scalar) y <- y[overflow]
   high <- as.double(x %/% step - y %/% step)
   low <- as.double(x %% step - y %% step)
   difference <- suppressWarnings(as.double(difference))

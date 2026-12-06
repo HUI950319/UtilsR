@@ -1577,3 +1577,18 @@ test_that("Constant observed integer64 values keep their exact mean beside missi
   x[5L] <- bit64::as.integer64(42)
   expect_identical(.mean_plot_values(x), mean(as.double(x), na.rm = TRUE))
 })
+
+test_that("Integer64 scalar differences preserve overflow and missing positions without expansion", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64(c("9223372036854775807", NA, rep("3", 1600L)))
+  y <- bit64::as.integer64(-2)
+  expected <- list(.dumbbell_integer64_difference(x, y), .dumbbell_integer64_difference(y, x))
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+    if (inherits(x, "integer64")) stop("expanded an integer64 scalar during overflow recovery")
+    base::rep_len(x, length.out)
+  }), parent = environment(f))
+  expect_identical(list(f(x, y), f(y, x)), expected)
+  expect_identical(f(x, y)[1:3], c(2^63, NA_real_, 5))
+  expect_identical(f(x[-1L], y), bit64::as.integer64(c(NA, rep(5L, 1600L))))
+})
