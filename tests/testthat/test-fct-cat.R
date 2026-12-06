@@ -1572,3 +1572,24 @@ test_that("Sorted double factor runs retain precise levels and names", {
   expect_identical(f(x), want)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Wide factor recoding retains labels across grouped integer blocks", {
+  size <- 1100L
+  dictionary <- sprintf("level-%05d", seq_len(2L * size))
+  x <- ordered(dictionary, levels = dictionary)
+  groups <- stats::setNames(lapply(seq_len(size), function(i) c(2L * i - 1L, 2L * i)),
+                           sprintf("group-%05d", seq_len(size)))
+  f <- fct_cat
+  environment(f) <- list2env(list(.check_integer_index = function(x, arg_name, n_levels) {
+    if (length(x) == 2L && startsWith(arg_name, "groups$"))
+      stop("validated two factor indices for each group separately")
+    .check_integer_index(x, arg_name, n_levels)
+  }), parent = environment(f))
+  out <- f(x, groups = groups)
+  expect_identical(levels(out), names(groups))
+  expect_identical(as.integer(out), rep(seq_len(size), each = 2L))
+  expect_identical(out, fct_cat(x, groups = groups))
+  bad <- groups
+  bad[[2L]] <- c(0L, 4L)
+  expect_error(fct_cat(x, groups = bad), "groups\\$group-00002")
+})

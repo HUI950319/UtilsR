@@ -154,10 +154,10 @@ fct_cat <- function(x, ...,
     n_levels <- nlevels(x)
     indices <- NULL
     if (length(groups) >= 1024L && all(vapply(groups, function(i) {
-      is.integer(i) && length(i) == 1L && is.null(attributes(i))
+      is.integer(i) && is.null(attributes(i))
     }, logical(1L)))) {
       codes <- unlist(groups, use.names = FALSE)
-      if (isTRUE(min(codes) >= 1L && max(codes) <= n_levels)) indices <- codes
+      if (length(codes) && isTRUE(min(codes) >= 1L && max(codes) <= n_levels)) indices <- codes
     }
     if (is.null(indices)) {
       for (i in seq_along(groups)) {
@@ -311,7 +311,8 @@ fct_cat <- function(x, ...,
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }
 
-  mapped <- if (is.null(indices)) rep(names(newlevels), lengths(newlevels)) else names(newlevels)
+  sizes <- lengths(newlevels)
+  mapped <- if (!is.null(indices) && all(sizes == 1L)) names(newlevels) else rep(names(newlevels), sizes)
   if (length(lvls) > length(x)) {
     if (is.null(tally)) tally <- .factor_tally(x)
     observed <- tally$codes
