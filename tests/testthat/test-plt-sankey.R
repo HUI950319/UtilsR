@@ -1447,3 +1447,22 @@ test_that("Repeated Sankey palette requests retain their ordered node fills", {
   expect_identical(fill(sankey_plot(d, show_text = "none")), expected)
   expect_identical(calls, n[-7L], info = "interpolated the same Sankey stage colors again")
 })
+
+test_that("Compact sparse Sankey stage levels retain node order and missing labels", {
+  skip_if_not_installed("ggsankey")
+  n <- 1500L
+  codes <- rep(c(2001L, 2003L, NA_integer_, 2002L), length.out = n)
+  d <- data.frame(stage = structure(codes, levels = sprintf("lvl%05d", seq_len(5500L)), class = "factor"),
+                  outcome = factor(rep(c("yes", "no"), n / 2L)))
+  f <- plt_sankey
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("matched compact sparse Sankey codes row by row")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  for (reverse in c(FALSE, TRUE)) {
+    run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", reverse_levels = reverse,
+                                        theme_use = ggplot2::theme_void()))$data
+    expect_identical(run(f), run(plt_sankey))
+  }
+})

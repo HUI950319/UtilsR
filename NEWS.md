@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse compact sparse factor level offsets for Sankey nodes, including reverse order and missing rows.
+
 * Count the observed levels of long distribution axes without hashing every displayed factor cell.
 
 * Reuse repeated category runs to build dumbbell axes in their original display order.

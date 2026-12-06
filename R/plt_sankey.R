@@ -341,6 +341,11 @@ plt_sankey <- function(data,
                 (codes[[1L]] == observed[[total]] && codes[[total]] == observed[[1L]] &&
                  identical(codes, rev(observed))))) {
       node_codes <- if (codes[[1L]] == observed[[1L]]) seq_len(total) else seq.int(total, 1L)
+    } else if (total >= 1024L && nlevels(value) > total && length(observed) - (missing > 0L) > 1L &&
+               abs(observed[[length(observed) - (missing > 0L)]] - observed[[1L]]) + 1L ==
+                 length(observed) - (missing > 0L)) {
+      node_codes <- if (reverse_levels) observed[[1L]] - codes + 1L else codes - observed[[1L]] + 1L
+      if (missing) node_codes[is.na(node_codes)] <- length(observed)
     } else if (nlevels(value) <= total && (!missing || length(observed) >= 1024L)) {
       lookup <- rep.int(NA_integer_, nlevels(value))
       positions <- seq_along(observed)
