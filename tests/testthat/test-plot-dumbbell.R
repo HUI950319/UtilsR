@@ -1592,3 +1592,19 @@ test_that("Integer64 scalar differences preserve overflow and missing positions 
   expect_identical(f(x, y)[1:3], c(2^63, NA_real_, 5))
   expect_identical(f(x[-1L], y), bit64::as.integer64(c(NA, rep(5L, 1600L))))
 })
+
+test_that("Repeated ordered dumbbell axis categories keep their display order", {
+  n <- 1500L
+  d <- data.frame(start = seq_len(n) / n, end = seq_len(n) / n + .35,
+                  category = ordered(rep(c("c", "b", "a"), each = n / 3L),
+                                     levels = c("unused", "a", "b", "c")))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("hashed consecutive repeated dumbbell categories")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, sort_by = "none", legend_pos = "none")$data
+  expect_identical(run(f), run(PlotDumbbell))
+  expect_identical(levels(run(f)$category), c("c", "b", "a"))
+})

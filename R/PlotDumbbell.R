@@ -416,6 +416,13 @@ PlotDumbbell <- function(
                ))) {
       updated <- seq_along(codes)
       display_levels <- display_levels[codes]
+    } else if (!sequential && length(codes) >= 1024L &&
+               "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+               (isFALSE(is.unsorted(codes)) ||
+                (isTRUE(codes[[1L]] > codes[[length(codes)]]) && isFALSE(is.unsorted(-codes))))) {
+      runs <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+      updated <- rep.int(seq_along(runs), runs)
+      display_levels <- display_levels[codes[cumsum(runs)]]
     } else if (!sequential) {
       observed <- unique(codes)
       if (anyNA(observed)) observed <- observed[!is.na(observed)]

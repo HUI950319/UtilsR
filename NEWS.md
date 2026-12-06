@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse repeated category runs to build dumbbell axes in their original display order.
+
 * Infer unclassed ordered two-value group labels from their runs in paired scatterplots.
 
 * Validate the combined indices of large named grouping lists while preserving their original label blocks.
