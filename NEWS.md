@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Resolve contiguous numeric circular sectors from their runs, preserving the native group order and scores.
+
 * Reuse contiguous factor codes for repeated ordered scatter categories while preserving observed labels, order and names.
 
 * Reuse the image capture device for nested lists of native static grobs, preserving dimensions, page metadata and pixels.

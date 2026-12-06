@@ -262,9 +262,18 @@ PlotCircleLollipop <- function(
     one_group <- length(group_input) >= 1024L &&
       isTRUE(group_input[[1L]] == group_input[[length(group_input)]]) &&
       isTRUE(all(group_input == group_input[[1L]]))
+    ordered_groups <- !one_group && is.numeric(group_input) && length(group_input) >= 1024L &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+      (isFALSE(is.unsorted(group_input)) ||
+       (isTRUE(group_input[[1L]] > group_input[[length(group_input)]]) &&
+        isFALSE(is.unsorted(-group_input))))
     if (one_group) {
       group_ids <- rep.int(1L, length(group_input))
       group_values <- group_input[1L]
+    } else if (ordered_groups) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(group_input)
+      group_ids <- rep.int(seq_along(sizes), sizes)
+      group_values <- group_input[cumsum(sizes) - sizes + 1L]
     } else {
       ids <- vctrs::vec_group_id(group_input)
       group_ids <- as.integer(ids)

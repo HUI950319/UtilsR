@@ -2121,3 +2121,25 @@ test_that("Ordered distinct circular names retain the unique feature colour", {
                      show_yaxis = FALSE, unique_color = "blue")
   expect_identical(colors, rep.int("blue", n))
 })
+
+test_that("Numeric circular sector runs preserve display order", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 1200L
+  d <- data.frame(group = rep(c(9, 2, -3), each = n / 3L),
+                  name = paste0("feature", seq_len(n)), value = seq_len(n) / n)
+  sectors <- character()
+  initialize <- circlize::circos.initialize
+  testthat::local_mocked_bindings(circos.initialize = function(factors, ...) {
+    sectors <<- levels(factors)
+    initialize(factors, ...)
+  }, .package = "circlize")
+  ids <- vctrs::vec_group_id
+  testthat::local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(group_input))) stop("hashed consecutive numeric circular sectors")
+    ids(x, ...)
+  }, .package = "vctrs")
+  PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE,
+                     top_n = 3L)
+  expect_identical(sectors, c("9", "2", "-3"))
+})
