@@ -582,11 +582,14 @@ fmt_point <- function(plot,
         } else if (!is.object(x) && length(x) >= 1024L &&
                    isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-x, strictly = TRUE))) {
           x <- seq.int(length(x), 1L)
-        } else if (!is.object(x) && n >= 1024L && isFALSE(is.unsorted(x)) &&
-                   "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
+        } else if (!is.object(x) && n >= 1024L &&
+                   "vec_identify_runs" %in% getNamespaceExports("vctrs") &&
+                   (isFALSE(is.unsorted(x)) ||
+                    (isTRUE(x[[1L]] > x[[n]]) && isFALSE(is.unsorted(-x))))) {
           ids <- getExportedValue("vctrs", "vec_identify_runs")(x)
-          return(structure(as.integer(ids), levels = as.character(seq_len(attr(ids, "n"))),
-                           class = "factor"))
+          groups <- attr(ids, "n")
+          codes <- if (x[[1L]] > x[[n]]) groups + 1L - as.integer(ids) else as.integer(ids)
+          return(structure(codes, levels = as.character(seq_len(groups)), class = "factor"))
         } else {
           # Keep exact values in legacy factor order, including NaN and NA.
           values <- sort(unique(x), na.last = TRUE)

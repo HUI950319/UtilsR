@@ -1791,3 +1791,17 @@ test_that("Repeated ordered point samples keep their seeded strata rows", {
   want <- .fmt_point_sample(d, mapping, sample_n = 4, seed = 22)
   expect_identical(f(d, mapping, sample_n = 4, seed = 22), want)
 })
+
+test_that("Decreasing repeated point strata keep the same fixed-seed sample", {
+  key <- rep(seq.int(47L, 1L) / 3, each = 30L)
+  d <- data.frame(g = key, score = seq_along(key))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(x, key))
+      stop("hashed repeated decreasing point keys")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, ggplot2::aes(group = g), 4L, 31L)
+  expect_identical(draw(f), draw(.fmt_point_sample))
+  expect_identical(draw(f)$g, rep(sort(unique(key)), each = 4L))
+})
