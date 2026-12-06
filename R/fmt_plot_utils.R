@@ -57,10 +57,13 @@
       return(plot)
     }
     free_settings <- attr(plot, "patchwork_free_settings")
-    for (i in seq_along(plot)) {
-      child <- plot[[i]]
-      updated <- .map_plot_leaves(child, fun, wrapped, read_only)
-      if (!read_only && !identical(updated, child)) plot[[i]] <- updated
+    indices <- seq_along(plot)
+    children <- if (length(indices) >= 16L && identical(class(plot)[1L], "patchwork") &&
+                    is.null(free_settings)) .patchwork_children(plot)
+    for (i in indices) {
+      child <- if (is.null(children)) plot[[i]] else children[[i]]
+      updated <- .map_plot_leaves(child, fun, wrapped)
+      if (!identical(updated, child)) plot[[i]] <- updated
     }
     if (!is.null(free_settings)) {
       attr(plot, "patchwork_free_settings") <- free_settings

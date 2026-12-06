@@ -512,3 +512,18 @@ test_that("Formatted patchwork children retain the original layout and annotatio
   expect_identical(got$patches$annotation$title, "Original")
   expect_identical(got$patches$layout$ncol, 1L)
 })
+
+test_that("Wide patchwork leaf edits retain cell classes and order", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(c(rep(list(p), 16L), list(patchwork::guide_area(), p)), ncol = 4L)
+  edit <- function(p) p + ggplot2::labs(title = "Updated")
+  f <- .map_plot_leaves
+  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+    if (inherits(x, "patchwork")) stop("read wide patchwork leaves one at a time")
+    base::`[[`(x, i, ...)
+  }), parent = environment(f))
+  got <- f(pw, edit)
+  expect_identical(got, .map_plot_leaves(pw, edit))
+  expect_s3_class(got[[17L]], "guide_area")
+  expect_identical(got[[18L]]$labels$title, "Updated")
+})
