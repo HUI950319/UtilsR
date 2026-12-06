@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read decreasing numeric previews from the final runs while preserving their ascending display order.
+
 * Read descending Date columns directly from their distinct runs while keeping chronological output.
 
 * Recode ordered decreasing numeric inputs from equal runs and retain the first value of each run.

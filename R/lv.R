@@ -452,26 +452,28 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       n_na <- .count_missing_values(col_data)
       if (!is.object(col_data) && is.null(dim(col_data)) &&
           typeof(col_data) %in% c("integer", "double") && length(col_data) >= 8192L) {
-        if (!n_na && isTRUE(col_data[[1L]] == col_data[[length(col_data)]] &&
-                            min(col_data) == max(col_data))) {
+        n <- length(col_data)
+        decreasing <- !n_na && col_data[[1L]] > col_data[[n]] &&
+          isFALSE(is.unsorted(-col_data[seq.int(1L, n, length.out = 32L)]))
+        ordered_values <- if (decreasing) -col_data else col_data
+        if (!n_na && isTRUE(col_data[[1L]] == col_data[[n]] && min(col_data) == max(col_data))) {
           n_unique <- 1L
           unique_values <- col_data[[1L]]
-        } else if (!n_na && isFALSE(is.unsorted(col_data, strictly = TRUE))) {
-          n_unique <- length(col_data)
-          unique_values <- unname(col_data[seq_len(8L)])
-        } else if (!n_na && col_data[[1L]] > col_data[[length(col_data)]] &&
-                   isFALSE(is.unsorted(-col_data, strictly = TRUE))) {
-          n_unique <- length(col_data)
-          unique_values <- unname(col_data[seq.int(n_unique, by = -1L, length.out = 8L)])
-        } else if (!n_na && isFALSE(is.unsorted(col_data))) {
-          n <- length(col_data)
+        } else if (!n_na && isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
+          n_unique <- n
+          at <- if (decreasing) seq.int(n, by = -1L, length.out = 8L) else seq_len(8L)
+          unique_values <- unname(col_data[at])
+        } else if (!n_na && isFALSE(is.unsorted(ordered_values))) {
           if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(col_data)
             n_unique <- length(sizes)
-            starts <- c(1L, cumsum(utils::head(sizes, if (n_unique > 10L) 7L else n_unique - 1L)) + 1L)
+            preview <- if (n_unique > 10L) 8L else n_unique
+            starts <- if (decreasing) n + 1 - cumsum(rev(utils::tail(sizes, preview))) else
+              c(1L, cumsum(utils::head(sizes, preview - 1L)) + 1L)
           } else {
             starts <- c(1L, which(col_data[-1L] != col_data[-n]) + 1L)
             n_unique <- length(starts)
+            if (decreasing) starts <- rev(starts)
             starts <- utils::head(starts, if (n_unique > 10L) 8L else n_unique)
           }
           unique_values <- unname(col_data[starts])

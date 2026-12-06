@@ -2446,3 +2446,15 @@ test_that("Reversed Date previews retain chronological values", {
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Descending numeric previews keep smaller distinct values first", {
+  d <- data.frame(x = rep(seq(50.5, -50.5, by = -.5), each = 44L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
+      stop("hashed decreasing repeated numeric preview values")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
