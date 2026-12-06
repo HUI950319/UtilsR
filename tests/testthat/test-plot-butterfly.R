@@ -1838,3 +1838,19 @@ test_that("Decreasing fractional dates retain the butterfly display identities",
   expect_identical(f(x), .butterfly_category_labels(x))
   expect_length(unique(f(x)), n)
 })
+
+test_that("Aligned filled butterfly categories keep their order and class", {
+  n <- 1200L
+  category <- ordered(rep(c("one", "two"), length.out = n), levels = c("one", "two"))
+  d <- data.frame(item = category, wing = rep(c("left", "right"), each = n / 2L),
+                  score = seq_len(n) / n, fill = rep(c("sample", "reference"), each = 3L))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (identical(x, category)) stop("rebuilt an already aligned butterfly factor")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, "item", "score", "wing", fill.by = "fill", type = "box"))
+  want <- draw(PlotButterfly2)
+  out <- draw(f)
+  for (i in 1:2) expect_identical(out[[i]]$data, want[[i]]$data)
+})

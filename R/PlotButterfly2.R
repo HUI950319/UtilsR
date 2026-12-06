@@ -393,7 +393,11 @@ PlotButterfly2 <- function(
     var_order <- if (ordinary) unique(levels(category)[unique(as.integer(category))]) else
       unique(as.character(category))
   }
-  data[[stat.by]] <- factor(data[[stat.by]], levels = var_order)
+  category <- data[[stat.by]]
+  aligned <- (identical(class(category), "factor") || identical(class(category), c("ordered", "factor"))) &&
+    identical(base::levels(category), var_order) && !anyNA(var_order) && !anyDuplicated(var_order) &&
+    all(names(attributes(category)) %in% c("names", "levels", "class"))
+  if (!aligned) data[[stat.by]] <- factor(category, levels = var_order)
 
   # ---- Resolve palette ----
   has_fill <- !is.null(fill.by)
