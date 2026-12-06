@@ -3086,3 +3086,16 @@ test_that("Descending singleton continuous bar groups retain finite display boun
   expect_identical(.con_bar_range(values, key), wanted)
   expect_identical(wanted, c(-12, 25))
 })
+
+test_that("Integer endpoint quantiles preserve storage and named limits with missing rows", {
+  values <- rep(c(100L, NA_integer_, 7L, -15L, 18L), 300L)
+  q <- stats::quantile
+  want <- q(values, probs = c(1, 0, 1), na.rm = TRUE)
+  testthat::local_mocked_bindings(quantile = function(x, ...) {
+    if (identical(x, values)) stop("sorted partially missing integer endpoint quantiles")
+    q(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(values, c("q100", "q0", "q100")), want)
+  expect_identical(.con_quantile_limits(rep(NA_integer_, 1500L), c("q100", "q0")),
+                   q(rep(NA_integer_, 1500L), c(1, 0), na.rm = TRUE))
+})
