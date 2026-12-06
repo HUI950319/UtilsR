@@ -2143,3 +2143,28 @@ test_that("Numeric circular sector runs preserve display order", {
                      top_n = 3L)
   expect_identical(sectors, c("9", "2", "-3"))
 })
+
+test_that("Complete repeated circular features retain their shared colours", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(df$name))) stop("allocated a complete circle feature mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  colors <- character()
+  testthat::local_mocked_bindings(circos.points = function(x, y, col, ...) {
+    colors <<- c(colors, col)
+  }, circos.lines = function(...) NULL, .package = "circlize")
+  d <- data.frame(group = c("left", "left", "left", "right", "right", "right"),
+                  name = c("shared", "left", "left", "shared", "right", "new"),
+                  value = seq_len(6L) / 7)
+  draw <- function(fn) fn(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE,
+                          common_color = "firebrick", unique_color = "steelblue")
+  draw(PlotCircleLollipop)
+  want <- colors
+  colors <- character()
+  draw(f)
+  expect_identical(colors, want)
+  expect_identical(sum(colors == "firebrick"), 2L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use complete circular feature names directly when checking shared groups and link membership.
+
 * Check and repair overflowing integer64 differences without expanding a scalar endpoint.
 
 * Reuse a constant representable integer64 mean even when the input also contains missing observations.

@@ -537,21 +537,22 @@ PlotCircleLollipop <- function(
       } else {
         feature_ids <- as.integer(ids)
         sectors <- as.integer(df$group)
-        missing <- is.na(df$name)
+        missing <- if (anyNA(df$name)) is.na(df$name)
         key_limit <- as.double(n_features) * length(sector_keys)
         if (key_limit <= 2^53) {
           keys <- if (key_limit <= .Machine$integer.max) {
             feature_ids + (sectors - 1L) * as.integer(n_features)
           } else feature_ids + (sectors - 1) * n_features
           first <- !duplicated(keys)
-          if (any(missing)) first[missing] <- FALSE
+          if (length(missing)) first[missing] <- FALSE
           members <- if (all(first)) feature_ids else feature_ids[first]
         } else {
           pairs <- data.frame(feature = feature_ids, sector = sectors)
-          if (any(missing)) pairs <- pairs[!missing, , drop = FALSE]
+          if (length(missing)) pairs <- pairs[!missing, , drop = FALSE]
           members <- vctrs::vec_unique(pairs)$feature
         }
-        shared <- !missing & tabulate(members, n_features)[feature_ids] > 1L
+        shared <- tabulate(members, n_features)[feature_ids] > 1L
+        if (length(missing)) shared[missing] <- FALSE
       }
     }
   }
