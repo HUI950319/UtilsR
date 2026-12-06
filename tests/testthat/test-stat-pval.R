@@ -1621,3 +1621,18 @@ test_that("Uniform significance bands recycle one marker during formatting", {
   expect_identical(f(labels, add_star_p = x), paste0(labels, "*"))
   expect_identical(f(x, mode = "stars"), paste0(stat_pval(x, mode = "pvalue"), "*"))
 })
+
+test_that("Fixed scientific positions retain token names and exponents", {
+  n <- 1450L
+  mantissa <- sprintf("%d.%03d", seq_len(n) %% 9L, seq_len(n) %% 1000L)
+  ex <- rep(c(13L, -7L, 4L), length.out = n)
+  x <- stats::setNames(paste0(mantissa, "e", sprintf("%+03d", ex)), paste0("p", seq_len(n)))
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list(substring = function(text, first, last = 1000000L) {
+    if (length(text) >= 1024L && (length(first) > 1L || length(last) > 1L))
+      stop("allocated one scientific split offset per string")
+    base::substring(text, first, last)
+  }), parent = environment(f))
+  expect_identical(f(x), .pvalue_decimal_parts(x))
+  expect_identical(f(x)$exponent, as.double(ex))
+})
