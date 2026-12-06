@@ -1609,3 +1609,23 @@ test_that("Static panel geometry runs reuse capture without changing pixels", {
   expect_identical(result$children[[2L]]$label, "In between")
   expect_identical(grDevices::dev.cur(), prior)
 })
+
+test_that("Repeated raster layout spans preserve their named physical widths", {
+  withr::local_pdf(NULL, width = 5, height = 5)
+  grid::grid.newpage()
+  n <- 18L
+  gt <- gtable::gtable(grid::unit(c(1, 2), "null"), grid::unit(rep(1, n), "null"), respect = TRUE)
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), n), t = seq_len(n),
+                                l = 1L, r = 2L, name = paste0("panel-", seq_len(n)))
+  positions <- stats::setNames(seq_len(n), gt$layout$name)
+  run <- function() .resolve_panel_size(gt, positions, "width", NULL, "in")
+  expected <- run()
+  count <- 0L
+  convert <- grid::convertWidth
+  testthat::local_mocked_bindings(convertWidth = function(...) {
+    count <<- count + 1L
+    convert(...)
+  }, .package = "grid")
+  expect_identical(run(), expected)
+  expect_identical(count, 1L, info = "remeasured an identical native panel span")
+})

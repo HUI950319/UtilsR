@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse the measured size of panels that share the same native layout span.
+
 * Read an ordinary wide patchwork's child list once when applying leaf edits, preserving nested layout cells.
 
 * Read the native patchwork child list once when applying formatted children and retain the existing layout.

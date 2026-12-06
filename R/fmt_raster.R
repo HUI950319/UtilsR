@@ -685,12 +685,18 @@ fmt_raster <- function(
     on.exit(grid::popViewport(), add = TRUE)
     convert_fn <- if (dim == "width") grid::convertWidth else grid::convertHeight
     full_cell <- grid::unit(1, "npc")
-    sizes <- vapply(panel_index, function(idx) {
+    measure <- function(idx) {
       grid::pushViewport(grid::viewport(layout.pos.row = layout$t[idx]:layout$b[idx],
                                         layout.pos.col = layout$l[idx]:layout$r[idx]))
       on.exit(grid::popViewport(), add = TRUE)
       convert_fn(full_cell, units, valueOnly = TRUE)
-    }, numeric(1))
+    }
+    first <- layout[[if (dim == "width") "l" else "t"]][panel_index]
+    last <- layout[[if (dim == "width") "r" else "b"]][panel_index]
+    uniform <- n >= 8L && isTRUE(min(first) == max(first) && min(last) == max(last))
+    sizes <- if (uniform) {
+      stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
+    } else vapply(panel_index, measure, numeric(1L))
   }
   if (length(sizes) && (!is.finite(max(sizes)) || min(sizes) <= 0)) {
     cli::cli_abort("Cannot resolve a positive panel {.arg {dim}}; supply it explicitly.")
