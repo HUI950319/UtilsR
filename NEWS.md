@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a constant representable integer64 mean even when the input also contains missing observations.
+
 * Use the boundary between two ordered method blocks when ranking an ungrouped comparison.
 
 * Pair rank correlation methods from contiguous factor keys after pivot ordering.

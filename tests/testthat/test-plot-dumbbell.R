@@ -1563,3 +1563,17 @@ test_that("Descending constant dumbbell scores retain stable tail selection", {
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(as.character(run(f)$category), utils::tail(d$category, 4L))
 })
+
+test_that("Constant observed integer64 values keep their exact mean beside missing entries", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64(rep(c(NA_integer_, 293L, 293L, 293L), 1500L))
+  f <- .mean_plot_values
+  environment(f) <- list2env(list(sum = function(x, ...) {
+    if (inherits(x, "integer64") && length(x) >= 1024L) stop("summed repeated integer64 observations")
+    base::sum(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), 293)
+  expect_identical(f(x, na.rm = FALSE), NA_real_)
+  x[5L] <- bit64::as.integer64(42)
+  expect_identical(.mean_plot_values(x), mean(as.double(x), na.rm = TRUE))
+})

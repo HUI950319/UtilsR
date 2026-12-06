@@ -699,6 +699,7 @@ PlotDumbbell <- function(
     lower <- suppressWarnings(as.double(bounds[1L]))
     upper <- suppressWarnings(as.double(bounds[2L]))
     if (max(abs(lower), abs(upper)) <= 2^53 / n) {
+      if (lower == upper) return(lower)
       return(as.double(sum(value, na.rm = missing)) / n)
     }
   }
