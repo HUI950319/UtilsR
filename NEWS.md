@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a capture device across separated static geometry runs while leaving their vector text and layer order intact.
+
 * Skip sorting equal numeric dumbbell sort values and preserve stable top-N selection.
 
 * Count a provably uncovered universal UpSet pattern separately from its sparse additional sets.

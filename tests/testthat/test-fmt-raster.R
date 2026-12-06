@@ -1582,3 +1582,30 @@ test_that("Nested static image grobs reuse capture with identical pixels", {
   expect_identical(lapply(list(actual$shape, actual$extra$line, actual$extra$label), render), wanted)
   expect_identical(attr(actual$shape, "size"), list(width = 1.25, height = 1, units = "in"))
 })
+
+test_that("Static panel geometry runs reuse capture without changing pixels", {
+  skip_if_not_installed("ragg")
+  withr::local_pdf(NULL)
+  prior <- grDevices::dev.cur()
+  g <- grid::grobTree(
+    grid::rectGrob(x = .35, width = .4, gp = grid::gpar(fill = "#44000088", col = NA)),
+    grid::textGrob("In between", name = "middle"),
+    grid::pointsGrob(x = .8, y = .3, gp = grid::gpar(col = "blue")))
+  run <- function(fn) fn(g, 1.25, 1, 48, "in", "transparent")
+  rasters <- function(x) unname(lapply(raster_find_grobs(x, "rastergrob"), function(g) g$raster))
+  reference <- .rasterize_panel_grob
+  environment(reference) <- list2env(list(.is_native_raster_leaf = function(g) FALSE),
+                                    parent = environment(reference))
+  expected <- rasters(run(reference))
+  n <- 0L
+  capture <- .agg_capture
+  testthat::local_mocked_bindings(.agg_capture = function(...) {
+    n <<- n + 1L
+    capture(...)
+  }, .package = "UtilsR")
+  result <- run(.rasterize_panel_grob)
+  expect_identical(n, 1L, info = "opened multiple devices for static panel geometry")
+  expect_identical(rasters(result), expected)
+  expect_identical(result$children[[2L]]$label, "In between")
+  expect_identical(grDevices::dev.cur(), prior)
+})

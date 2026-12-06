@@ -740,6 +740,21 @@ fmt_raster <- function(
   checked_size <- FALSE
   panel_viewport <- g$vp
   has_viewport <- inherits(panel_viewport, "viewport")
+  geometry <- which(!vector_children)
+  shared <- length(geometry) > 1L && diff(range(geometry)) >= length(geometry) &&
+    identical(class(g), c("gTree", "grob", "gDesc")) && is.null(g$vp) && is.null(g$childrenvp) &&
+    !length(getHook("before.grid.newpage")) && !length(getHook("grid.newpage")) &&
+    all(vapply(g$children[ordered[geometry]], .is_native_raster_leaf, logical(1L)))
+  panel_capture <- NULL
+  raster_device <- NULL
+  close_capture <- function(device, previous) {
+    if (device %in% grDevices::dev.list()) grDevices::dev.off(device)
+    if (previous %in% grDevices::dev.list()) grDevices::dev.set(previous)
+  }
+  if (shared) {
+    previous_device <- grDevices::dev.cur()
+    on.exit(if (!is.null(raster_device)) close_capture(raster_device, previous_device), add = TRUE)
+  }
   capture_run <- function(indices) {
     if (!checked_size) {
       if (has_viewport) {
@@ -771,17 +786,25 @@ fmt_raster <- function(
     } else if (is.null(g_geom$vp)) {
       g_geom$vp <- grid::viewport()
     }
-    previous_device <- grDevices::dev.cur()
-    capture <- .agg_capture(width = w, height = h, background = "transparent",
-                            res = dpi, units = units)
-    raster_device <- grDevices::dev.cur()
-    on.exit({
-      if (raster_device %in% grDevices::dev.list()) grDevices::dev.off(raster_device)
-      if (previous_device %in% grDevices::dev.list()) grDevices::dev.set(previous_device)
-    }, add = TRUE)
+    if (is.null(panel_capture)) {
+      previous <- grDevices::dev.cur()
+      capture <- .agg_capture(width = w, height = h, background = "transparent",
+                              res = dpi, units = units)
+      device <- grDevices::dev.cur()
+      if (shared) {
+        panel_capture <<- capture
+        raster_device <<- device
+      } else {
+        on.exit(close_capture(device, previous), add = TRUE)
+      }
+    } else {
+      capture <- panel_capture
+      grid::grid.newpage()
+    }
     grid::grid.draw(g_geom)
     pixels <- capture(native = TRUE)
-    grDevices::dev.off(raster_device)
+    if (shared && !is.null(attr(pixels, "page", exact = TRUE))) attr(pixels, "page") <- 1L
+    if (!shared) grDevices::dev.off(device)
     .opaque_raster(pixels)
   }
 
