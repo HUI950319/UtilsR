@@ -2,6 +2,317 @@
 
 ## UtilsR 0.6.23
 
+- Normalize a repeated parsed confidence interval separator once while
+  preserving its display spelling.
+
+- Use shared character offsets for uniform scientific token layouts
+  while preserving names and numeric precision.
+
+- Reuse resolved strip theme elements for header sizing and retain rich
+  text and inherited sizes.
+
+- Compare cached test inputs only with samples of the same length while
+  retaining exact value matching.
+
+- Apply a text selection once per ordered sparse factor run, keeping
+  intersections and missing level behavior.
+
+- Reuse one bin when complete nonconstant numeric values all fall in the
+  same bounded interval.
+
+- Calculate a paired scatter median from bounded integer differences
+  without reordering observations.
+
+- Reuse run lengths for long sorted text columns while preserving
+  sparkline order and tied top labels.
+
+- Use descending numeric group runs to locate rank facets without
+  changing their first-observed order.
+
+- Build previews of long repeated numeric columns directly from their
+  ordered runs and preserve exact labels.
+
+- Compute endpoint quantiles directly for partially missing integer
+  vectors with observed values.
+
+- Reuse compact sparse factor level offsets for Sankey nodes, including
+  reverse order and missing rows.
+
+- Count the observed levels of long distribution axes without hashing
+  every displayed factor cell.
+
+- Reuse repeated category runs to build dumbbell axes in their original
+  display order.
+
+- Infer unclassed ordered two-value group labels from their runs in
+  paired scatterplots.
+
+- Validate the combined indices of large named grouping lists while
+  preserving their original label blocks.
+
+- Validate large lists of integer recoding blocks together while
+  retaining each group’s label and diagnostics.
+
+- Resolve a repeated facet strip key once and recycle its replacement
+  label.
+
+- Skip grouping descending distinct numeric bar keys because each
+  already represents a single row.
+
+- Read sparse factor dictionaries from contiguous rows while retaining
+  factor level order and counts.
+
+- Measure wide plain-ASCII table columns by byte width while retaining
+  ANSI and Unicode handling.
+
+- Map repeated descending numeric keys from their runs with the same
+  interpolation and reversal semantics.
+
+- Reuse the measured size of panels that share the same native layout
+  span.
+
+- Read an ordinary wide patchwork’s child list once when applying leaf
+  edits, preserving nested layout cells.
+
+- Read the native patchwork child list once when applying formatted
+  children and retain the existing layout.
+
+- Extract the first occurrence of numeric feature runs for Jaccard
+  membership, including decreasing sets.
+
+- Reuse formatted percentage strings when many distinct group cells have
+  the same shares.
+
+- Measure a single observed integer rose stack directly while retaining
+  the displayed group labels.
+
+- Use complete circular feature names directly when checking shared
+  groups and link membership.
+
+- Check and repair overflowing integer64 differences without expanding a
+  scalar endpoint.
+
+- Reuse a constant representable integer64 mean even when the input also
+  contains missing observations.
+
+- Use the boundary between two ordered method blocks when ranking an
+  ungrouped comparison.
+
+- Pair rank correlation methods from contiguous factor keys after pivot
+  ordering.
+
+- Reuse an ordinary category factor when filled butterfly plots already
+  have the requested level dictionary.
+
+- Reuse monotone numeric category runs before combining their factors,
+  with the original ascending dictionary.
+
+- Encode sorted repeated double values directly from their runs,
+  retaining exact label disambiguation.
+
+- Reuse decreasing numeric stratum runs while keeping the original
+  ascending sampling order and fixed seed.
+
+- Use native time counts directly for percentage-only missingness plots.
+
+- Reuse a capture device across separated static geometry runs while
+  leaving their vector text and layer order intact.
+
+- Skip sorting equal numeric dumbbell sort values and preserve stable
+  top-N selection.
+
+- Count a provably uncovered universal UpSet pattern separately from its
+  sparse additional sets.
+
+- Resolve contiguous numeric circular sectors from their runs,
+  preserving the native group order and scores.
+
+- Reuse contiguous factor codes for repeated ordered scatter categories
+  while preserving observed labels, order and names.
+
+- Reuse the image capture device for nested lists of native static
+  grobs, preserving dimensions, page metadata and pixels.
+
+- Build chronological Date previews from run boundaries while preserving
+  Date storage and level order.
+
+- Count a compact interval of high observed factor codes without a full
+  declared-level table.
+
+- Format a compact range of ungrouped factor counts once for percentage
+  labels, including empty levels.
+
+- Reuse a default Sankey ramp evaluation when later stages repeat the
+  palette and node count.
+
+- Avoid allocating a classed missingness vector for long all-missing
+  Date, POSIXct and difftime columns.
+
+- Return one dot count for a uniform unclassed text key and retain
+  missing or mixed text groups.
+
+- Reuse donor missing row indices for labelled KNN lookup and
+  restoration, including SPSS user-missing codes.
+
+- Reuse an assembled plot when its children already have the requested
+  scale settings.
+
+- Measure flat native gtable panels from their fixed physical cells
+  without a separate device.
+
+- Decode the same valid colour vector once when consecutive named
+  palettes use identical values.
+
+- Build repeated sorted dot combinations from consecutive counts before
+  falling back to tuple hashing.
+
+- Retain class, names and missing codes when dropping a wide set of
+  unused axis levels.
+
+- Select members directly from distinct decreasing sparse factor codes.
+
+- Place top and side labels directly in regular grids of native plots.
+
+- Transform tile lower and upper coordinates with the native guide key
+  in one pass, retaining the custom-coordinate fallback.
+
+- Compute one tile offset vector for both row and column coordinates in
+  palette previews.
+
+- Return one local significance marker for a complete common band and
+  recycle it when formatting rows.
+
+- Format ordered distinct interval values directly even when each row
+  has different display precision.
+
+- Reuse byte widths for printable ASCII keys in long console key-value
+  listings.
+
+- Use ranges of sorted numeric group rows instead of hashing each rank
+  observation.
+
+- Skip rebuilding a plot or patchwork whose leaves already use the
+  requested expansion.
+
+- Draw a panel as one native tree when a child references a named
+  viewport from another child.
+
+- Use one transient device when adding a plain ggplot to another
+  headlessly.
+
+- Populate rank group positions directly for complete, distinct sparse
+  codes in decreasing order.
+
+- Select the same contrasting label colours without constructing two
+  separate row position vectors.
+
+- Avoid binding two or three identical long missingness columns
+  separately.
+
+- Find the two scatter group codes directly even when the source factor
+  contains missing rows.
+
+- Calculate grouped percentages without differencing every sorted
+  categorical group code.
+
+- Construct ordered numeric sampling groups directly and preserve seeded
+  row choices.
+
+- Avoid rebuilding a panel tree when its ordered visible children
+  already draw as vectors.
+
+- Reuse reference layer data when horizontal and vertical coordinates
+  and recycled styles agree.
+
+- Check finite nonnegative physical padding coefficients directly for
+  mixed grid units.
+
+- Reuse exact unique guide positions even when the scale follows a
+  nonalphabetical order.
+
+- Retain exact descending dates and datetimes when preparing display
+  labels for butterfly and related plots.
+
+- Match highlighted labels directly to already distinct decreasing
+  sparse factor rows.
+
+- Avoid hashing distinct descending sparse factor codes when selecting
+  set membership.
+
+- Detect native continuous legend breaks outside fixed limits before
+  deciding to keep inside guides.
+
+- Avoid grouping patchwork rows by right edge when the layout only
+  requests top labels.
+
+- Reuse average ranks for consecutive equal scores when rank scaling is
+  applied to a correlation axis.
+
+- Reuse formatted labels across repeated counts and percentages in large
+  stacked distributions.
+
+- Construct first-observed scatter factor levels without deduplicating
+  distinct decreasing codes.
+
+- Use cumulative counts for unsorted compact integers while keeping
+  exact type-seven quantiles.
+
+- Calculate stack totals without differencing every sorted factor code.
+
+- Reuse native children during nested grid strip placement with the
+  existing version fallback.
+
+- Read native nested patchwork children directly when determining which
+  axes are outside.
+
+- Reuse frozen physical cell sizes for checking nested raster tables and
+  reporting the complete plot size.
+
+- Avoid an additional scale limit lookup in text-only axis formatting
+  when no names need validation.
+
+- Reuse existing explicit labels when text formatting requests the same
+  values.
+
+- Construct descending distinct factor axes directly in existing level
+  order.
+
+- Compute a palette position once per repeated ordered run without
+  hashing every observation.
+
+- Reuse already-distinct decreasing group values when checking the
+  inspection group limit.
+
+- Reuse one right-closed bin code for a long constant input, including
+  constants outside the break range.
+
+- Reuse consecutive counts without allocating a row-length difference
+  vector for sorted facet and category pairs.
+
+- Encode repeated wide factor combinations without allocating
+  differences over all rows.
+
+- Use native run sizes for sparse sorted integer codes while preserving
+  names and level order.
+
+- Format each repeated Sankey node share once using the requested
+  accuracy.
+
+- Reuse intact counts, percentages and group columns when all alluvial
+  strata receive a label.
+
+- Build a short preview for ordered repeated integers using cumulative
+  counts only for the displayed labels.
+
+- Avoid full adjacent-feature slices when collecting repeated sorted
+  integer features.
+
+- Get level-ordered counts directly from decreasing runs in wide integer
+  sparkline columns.
+
+- Retain token names when decoding a complete scientific vector without
+  constructing row indices.
+
 - Compute precision and rounding units without collecting dotted row
   indices for complete decimal columns.
 
