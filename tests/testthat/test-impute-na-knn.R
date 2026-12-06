@@ -1299,3 +1299,22 @@ test_that("KNN contiguous sparse factor recoding preserves the explicit NA level
   expect_identical(as.integer(ref$key)[n], 81L)
   expect_true(is.na(levels(ref$key)[81L]))
 })
+
+test_that("Labelled KNN restores donor rows without rechecking the original column", {
+  skip_if_not_installed("VIM")
+  skip_if_not_installed("haven")
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(original)) && inherits(x, "haven_labelled"))
+      stop("rescanned original labelled missing values")
+    base::is.na(x)
+  }), parent = environment(f))
+  for (x in list(haven::labelled_spss(c(1, 2, 99, NA_real_), c(Unknown = 99), na_values = 99),
+                 haven::labelled(c("a", "b", NA, NA), c(B = "b")))) {
+    d <- data.frame(value = x, helper = c(0, 10, 10, 10))
+    result <- f(d, k = 1L, verbose = FALSE)
+    expect_identical(result, impute_na_knn(d, k = 1L, verbose = FALSE))
+    expect_identical(attributes(result$value), attributes(x))
+    expect_false(anyNA(result$value))
+  }
+})

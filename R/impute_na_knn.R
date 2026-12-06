@@ -149,7 +149,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
     missing <- is.na(x)
-    if (integer64_cols[[var]] || inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
+    if (labelled_cols[[var]] || integer64_cols[[var]] ||
+        inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
       restore_rows[[var]] <<- which(missing)
     }
     length(x) - sum(missing)
@@ -221,11 +222,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     categories <- data_for_impute[[var_name]]
     codes <- as.integer(categories)
     if (is.double(raw)) {
-      missing <- if (restore) is.na(original) else FALSE
-      complete <- !any(missing)
+      missing <- restore_rows[[var_name]]
+      complete <- !length(missing)
       ordered <- complete && length(raw) >= 1024L &&
         isFALSE(is.unsorted(raw, strictly = TRUE))
-      values <- if (ordered) raw else unique(if (complete) raw else raw[!missing])
+      values <- if (ordered) raw else unique(if (complete) raw else raw[-missing])
       level_ids <- if (ordered) codes else codes[match(values, raw)]
       if (anyDuplicated(level_ids)) {
         values <- values[order(level_ids)]
@@ -439,7 +440,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   for (var_name in names(labelled_original)) {
     original <- labelled_original[[var_name]]
     if (var_name %in% vars_with_missing) {
-      missing <- is.na(original)
+      missing <- restore_rows[[var_name]]
       values <- result[[var_name]][missing]
       codes <- if (is.factor(values)) as.integer(values) else
         match(as.character(values), levels(data_for_impute[[var_name]]))
