@@ -507,8 +507,11 @@ PlotRank <- function(
             isTRUE(all(grouping == first))
         } else isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
         runs <- if (!constant && plain_default && is.numeric(grouping) && n >= 1024L &&
-                    .pal_use_unique(grouping) && isFALSE(is.unsorted(grouping)) &&
-                    "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+                    .pal_use_unique(grouping) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                    (isFALSE(is.unsorted(grouping)) ||
+                     (isTRUE(grouping[[1L]] > grouping[[n]]) &&
+                      isFALSE(is.unsorted(-grouping[seq.int(1L, n, length.out = 32L)])) &&
+                      isFALSE(is.unsorted(-grouping))))) {
           getExportedValue("vctrs", "vec_run_sizes")(grouping)
         }
         if (constant) {

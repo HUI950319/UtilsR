@@ -1362,3 +1362,17 @@ test_that("Grouped ranks reuse consecutive locations for repeated sorted values"
   }, .package = "vctrs")
   expect_identical(run(), reference)
 })
+
+test_that("Descending numeric rank facets retain their observed groups", {
+  n <- 1360L
+  d <- data.frame(group = rep(c(3, 1.5, -.25, -3), each = n / 4L),
+                  name = paste0("feature", seq_len(n)), value = seq_len(n))
+  run <- function() .pr_parse(d, "group", "name", "value", NULL)
+  want <- run()
+  locate <- vctrs::vec_group_loc
+  testthat::local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(grouping))) stop("hashed descending numeric rank facets")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})
