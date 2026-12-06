@@ -675,3 +675,18 @@ test_that("Explicit numeric bins need one cut for constant vectors", {
     expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
   }
 })
+
+test_that("Wide bounded bin assignments retain right-closed interval membership", {
+  x <- rep(c(4, 1, 2, 3), 500L)
+  breaks <- seq.int(-64L, 64L, by = 4L)
+  labels <- paste0("Bin ", seq_len(length(breaks) - 1L))
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) >= 1024L && !anyNA(x) && all(x > 0 & x <= 4))
+      stop("binned each value inside one common bounded interval")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
+  x[c(15L, 23L)] <- c(NA, 8)
+  expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
+})

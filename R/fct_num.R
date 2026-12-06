@@ -351,6 +351,14 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
         code <- .bincode(x[[1L]], breaks, right = TRUE, include.lowest = TRUE)
       }
+      if (is.null(code) && !is.object(x) && n >= 1024L && last >= 17L) {
+        end_codes <- .bincode(x[c(1L, n)], breaks, right = TRUE, include.lowest = TRUE)
+        if (isTRUE(end_codes[[1L]] == end_codes[[2L]])) {
+          bounds <- c(min(x), max(x))
+          bound_codes <- .bincode(bounds, breaks, right = TRUE, include.lowest = TRUE)
+          if (isTRUE(bound_codes[[1L]] == bound_codes[[2L]])) code <- bound_codes[[1L]]
+        }
+      }
       if (is.null(code)) .bincode(x, breaks, right = TRUE, include.lowest = TRUE) else rep.int(code, n)
     }
     n_labels <- length(labels)

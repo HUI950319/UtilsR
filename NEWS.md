@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse one bin when complete nonconstant numeric values all fall in the same bounded interval.
+
 * Calculate a paired scatter median from bounded integer differences without reordering observations.
 
 * Reuse run lengths for long sorted text columns while preserving sparkline order and tied top labels.
