@@ -990,3 +990,17 @@ test_that("Missing time percentages need no classed time masks", {
   expect_identical(out, plt_na(d, output = "percentage")$data)
   expect_equal(sort(out$pct[out$isna]), c((n - 1) / n * 100, 100))
 })
+
+test_that("Known missing matrix masks need no additional full numeric mask", {
+  n <- 1400L
+  d <- data.frame(first = factor(rep(NA_character_, n)), double = rep(NaN, n),
+                  integer = rep(NA_integer_, n), observed = rep(c(NA_real_, -Inf), n / 2L))
+  f <- plt_na
+  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data,
+    is.na = function(x) {
+      if (is.numeric(x) && length(x) == n && all(base::is.na(x)))
+        stop("allocated a second fully missing matrix mask")
+      base::is.na(x)
+    }), parent = environment(f))
+  expect_identical(as.list(f(d, output = "matrix")), lapply(d, is.na))
+})

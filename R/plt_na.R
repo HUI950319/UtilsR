@@ -136,6 +136,12 @@ plt_na <- function(
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
       return(all_missing_mask)
     }
+    if (keep_masks && !is.null(all_missing_mask) && is.null(attributes(x)) &&
+        (is.logical(x) || is.integer(x) || is.double(x)) && length(x) >= 1024L &&
+        is.na(x[[1L]]) && is.na(x[[length(x)]]) &&
+        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) {
+      return(all_missing_mask)
+    }
     if (!keep_masks && !is.object(x) && (is.logical(x) || (is.numeric(x) && !is.complex(x)))) {
       n <- length(x)
       if (n >= 1024L && is.na(x[[1L]]) && is.na(x[[n]])) return(.count_missing_values(x))

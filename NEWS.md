@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse a fully missing mask for additional long plain numeric or logical columns.
+
 * Scan a shared fully observed factor dictionary once across consecutive quality columns.
 
 * Preserve stable input order without sorting when missing counts descend and all special counts agree.
