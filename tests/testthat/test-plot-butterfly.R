@@ -1931,3 +1931,21 @@ test_that("Descending calendar categories avoid a full key vector", {
   expect_true(is.character(.butterfly_category_labels(collision)))
   expect_identical(length(unique(.butterfly_category_labels(collision))), 2L)
 })
+
+test_that("Filled butterfly wings keep exact calendar group rows", {
+  values <- list(
+    structure(c(1.25, 2.75), class = "Date"),
+    structure(c(1704081600.125, 1704103800.625),
+              class = c("POSIXct", "POSIXt"), tzone = "America/New_York"),
+    as.difftime(c(12, 32), units = "mins"),
+    ordered(c("Left", "Right"), levels = c("Right", "unused", "Left")),
+    c(TRUE, FALSE)
+  )
+  for (g in values) {
+    d <- data.frame(wing = rep(g, each = 4L), category = rep(c("A", "B"), 4L),
+                    fill = factor(rep(c("f1", "f2"), each = 2L, times = 2L)), score = 1:8)
+    p <- PlotButterfly2(d, "category", "score", "wing", fill.by = "fill", type = "box")
+    expect_identical(p[[1L]]$data$score, 1:4)
+    expect_identical(p[[2L]]$data$score, 5:8)
+  }
+})

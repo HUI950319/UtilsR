@@ -647,13 +647,8 @@ PlotButterfly2 <- function(
   }
 
   # ---- Build left & right ----
-  if (factor_group) {
-    df_left <- data[wing_codes == observed[1L], ]
-    df_right <- data[wing_codes == observed[2L], ]
-  } else {
-    df_left <- data[data[[group.by]] == groups[1L], ]
-    df_right <- data[data[[group.by]] == groups[2L], ]
-  }
+  df_left <- data[wing_codes == observed[1L], , drop = FALSE]
+  df_right <- data[wing_codes == observed[2L], , drop = FALSE]
 
   p_left <- .build_side(df_left,  negate = TRUE,  show_y = FALSE,
                         panel_title = left.title,

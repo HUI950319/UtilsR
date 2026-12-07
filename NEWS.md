@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain the original observations in directly built Date and POSIXct butterfly wings.
+
 * Count densely stored ordered factor levels without tabulating unused dictionary slots.
 
 * Map repeated interval strings through their consecutive runs before restoring parsed rows.
