@@ -3372,3 +3372,15 @@ test_that("Native time spark bins use the underlying observations", {
   draw <- function(f) capture.output(f(d))
   expect_identical(draw(fn), draw(pr_spark))
 })
+
+test_that("Native calendar console text needs no separate missing mask", {
+  d <- as.Date(c(1L, NA_integer_, 7L), origin = "1970-01-01")
+  t <- as.POSIXct(c(1, NA_real_, 86000), origin = "1970-01-01", tz = "America/New_York")
+  fn <- ._as_text
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (inherits(x, c("Date", "POSIXct"))) stop("built separate calendar text missing mask")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(d), as.character(d))
+  expect_identical(fn(t), as.character(t))
+})

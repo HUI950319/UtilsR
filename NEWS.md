@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Console scalar and cell formatting preserves native Date and POSIXct missing values directly from character conversion.
+
 * `stat_pval()` reuses one representation for uniform numeric zero P-values with either sign bit.
 
 * `stat_ci()` groups a single varying numeric field directly when the other confidence interval fields are constant.
