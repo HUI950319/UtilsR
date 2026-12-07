@@ -316,6 +316,11 @@ PlotCircleLollipop <- function(
                isFALSE(is.unsorted(numeric_values, strictly = TRUE))) {
       seq.int(length(numeric_values), by = -1L, length.out = min(top_n, length(numeric_values)))
     } else if (length(group_labels) == 1L && !integer64_scores && length(numeric_values) >= 8192L &&
+               top_n > 1L && top_n <= length(numeric_values) / 64 &&
+               isTRUE(numeric_values[[1L]] < numeric_values[[length(numeric_values)]]) &&
+               isFALSE(is.unsorted(numeric_values))) {
+      .top_ascending_rows(numeric_values, top_n)
+    } else if (length(group_labels) == 1L && !integer64_scores && length(numeric_values) >= 8192L &&
                isTRUE(numeric_values[1L] > numeric_values[length(numeric_values)]) &&
                isFALSE(is.unsorted(-numeric_values))) {
       seq_len(min(top_n, length(numeric_values)))

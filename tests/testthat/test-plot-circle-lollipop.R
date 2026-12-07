@@ -2168,3 +2168,25 @@ test_that("Complete repeated circular features retain their shared colours", {
   expect_identical(colors, want)
   expect_identical(sum(colors == "firebrick"), 2L)
 })
+
+test_that("Repeated ascending circular scores keep stable top feature names", {
+  v <- rep(c(0.1, .2, .5, .7), c(2500L, 2100L, 5000L, 12L))
+  d <- data.frame(group = "one", name = paste0("c", seq_along(v)), value = v)
+  withr::local_pdf(NULL)
+  drawn <- list()
+  draw_text <- circlize::circos.text
+  local_mocked_bindings(circos.text = function(x, y, labels, ...) {
+    drawn[[length(drawn) + 1L]] <<- labels
+    draw_text(x, y, labels, ...)
+  }, .package = "circlize")
+  run <- function() PlotCircleLollipop(d, top_n = 20L, show_yaxis = FALSE, show_links = FALSE)
+  run()
+  expected <- drawn
+  drawn <- list()
+  local_mocked_bindings(slice_max = function(...) stop("ranked the full circular tied score table"),
+                        .package = "dplyr")
+  run()
+  expect_identical(drawn, expected)
+  expect_setequal(unlist(drawn)[startsWith(unlist(drawn), "c")],
+                  d$name[head(order(v, decreasing = TRUE), 20L)])
+})
