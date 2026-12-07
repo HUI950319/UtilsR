@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Fill successor labels directly for long indexed Sankey paths with three or more stages.
+
 * Use consecutive ranges for complete ranked difftime groups without dropping their original units.
 
 * Check labels of descending repeated calendar categories on distinct run representatives.

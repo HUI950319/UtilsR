@@ -1500,3 +1500,21 @@ test_that("Sparse ordered Sankey nodes preserve stage direction and labels", {
     }
   }
 })
+
+test_that("Long indexed Sankey paths avoid a successor matrix", {
+  d <- data.frame(a = rep(c(2L, 1L), 800L),
+                  b = rep(c(3L, NA_integer_, 1L, 2L), 400L),
+                  c = rep(c(4L, 3L), 800L), d = rep(c(4L, NA_integer_), 800L))
+  levels <- LETTERS[1:4]
+  run <- function(fn) fn(d, names(d), levels)
+  expect_equal(run(.sankey_path_rows)$next_node[1:8],
+               c("C", "D", "D", NA, NA, "C", NA, NA))
+  want <- run(.sankey_path_rows)
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(substitute(args), quote(c(columns[-1L], list(rep.int(missing_node, n))))))
+      stop("assembled a full Sankey successor matrix")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  expect_identical(run(f), want)
+})
