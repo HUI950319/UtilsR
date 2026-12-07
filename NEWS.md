@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_upset()` reuses the same row update for identical large memberships alongside other varying memberships.
+
 * `plt_upset()` counts observed patterns from interval boundaries and sparse memberships without allocating a code for every row.
 
 * `PlotScatter3()` avoids widening both integer axes for its histogram when tests are disabled and differences fit in R integers.

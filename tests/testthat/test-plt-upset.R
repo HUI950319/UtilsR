@@ -1823,3 +1823,17 @@ test_that("Mixed dense and sparse UpSet patterns use region boundaries", {
     expect_identical(f(sets), length(unique(codes[codes > 0L])))
   }
 })
+
+test_that("Repeated large UpSet memberships share the first row update", {
+  a <- seq.int(2L, 7800L, by = 2L)
+  b <- seq.int(1L, 7800L, by = 3L)
+  sets <- list(a, 1:7800, a, b, a, integer())
+  fn <- .upset_row_codes
+  passes <- 0L
+  environment(fn) <- list2env(list(bitwOr = function(a, b) {
+    passes <<- passes + 1L
+    bitwOr(a, b)
+  }), parent = environment(fn))
+  expect_identical(fn(sets), .upset_row_codes(sets))
+  expect_identical(passes, 1L)
+})

@@ -754,7 +754,15 @@ plt_upset <- function(data,
   }
   if (length(partial)) {
     first <- partial[[1L]]
-    codes[sets[[first]]] <- full_code + bits[[first]]
+    same <- first
+    if (length(partial) >= 3L && sizes[[first]] >= 1024L) {
+      candidates <- partial[-1L]
+      candidates <- candidates[sizes[candidates] == sizes[[first]]]
+      equal <- vapply(sets[candidates], identical, logical(1L), y = sets[[first]])
+      same <- c(first, candidates[equal])
+    }
+    codes[sets[[first]]] <- full_code + sum(bits[same])
+    if (length(same) > 1L) partial <- partial[!partial %in% same[-1L]]
   }
   for (i in partial[-1L]) {
     rows <- sets[[i]]
