@@ -805,7 +805,7 @@ fmt_raster <- function(
     }
     g_geom <- g
     if (!is.null(indices)) {
-      g_geom$children <- do.call(grid::gList, g$children[indices])
+      g_geom$children <- g$children[indices]
       g_geom$childrenOrder <- names(g_geom$children)
     }
     if (has_viewport) {

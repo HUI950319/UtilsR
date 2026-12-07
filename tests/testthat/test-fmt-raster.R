@@ -1687,3 +1687,24 @@ test_that("Repeated raster requests update a shared spanning panel layout once",
   expect_identical(attr(observed, "size"), attr(expected, "size"))
   expect_identical(attr(observed, "size")$width, 1.5)
 })
+
+test_that("Split geometry raster runs keep native child lists and exact pixels", {
+  skip_if_not_installed("ragg")
+  panel <- grid::grobTree(
+    grid::rectGrob(x = .23, width = .4, name = "box-first", gp = grid::gpar(fill = "navy")),
+    grid::textGrob("a", name = "label-between"),
+    grid::circleGrob(x = .75, r = .14, name = "circle-last", gp = grid::gpar(fill = "tomato"))
+  )
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(substitute(args), quote(g$children[indices])))
+      stop("revalidated an existing grid child list")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(panel, 1, 1, 40, "in", "transparent")
+  compact <- function(g) lapply(g$children, function(child) {
+    if (inherits(child, "rastergrob")) return(child$raster)
+    child$label
+  })
+  expect_identical(unname(compact(draw(f))), unname(compact(draw(.rasterize_panel_grob))))
+})
