@@ -392,6 +392,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
       positions <- if (descending) rev(seq_along(sizes)) else seq_along(sizes)
       return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
     }
+    if (n >= 1024L && (identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))) &&
+        isFALSE(is.unsorted(unclass(v))) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(unclass(v))
+      keys <- v[cumsum(sizes) - sizes + 1L]
+      return(list(codes = rep.int(seq_along(sizes), sizes), labels = as.character(keys)))
+    }
     # Keep value identity separate from potentially rounded display labels.
     values <- vctrs::vec_unique(v)
     # Base ordering interprets integer64 storage as doubles, including NaN.

@@ -1204,3 +1204,18 @@ test_that("Decreasing repeated wide tuples preserve canonical codes", {
   }, .package = "vctrs")
   expect_identical(fct_to_combine(a, b), want)
 })
+
+test_that("Ordered calendar combination columns keep their native labels", {
+  seconds <- rep(c(-86400, -2, 90000), c(540L, 941L, 350L))
+  dates <- list(as.Date(seconds %/% 86400, origin = "1970-01-01"),
+                as.POSIXct(seconds, origin = "1970-01-01", tz = "Pacific/Auckland"))
+  g <- rep(c(TRUE, FALSE), length.out = length(seconds))
+  expected <- lapply(dates, function(x) fct_to_combine(x, g))
+  unique_values <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (length(x) == length(g) && inherits(x, c("Date", "POSIXct")))
+      stop("collected every ordered calendar combination key")
+    unique_values(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(dates, function(x) fct_to_combine(x, g)), expected)
+})
