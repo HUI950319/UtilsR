@@ -70,8 +70,11 @@ fct_to_group <- function(x, g_lis,
   x <- .as_factor(x)
   plain_indices <- function(idx) (is.integer(idx) || is.double(idx)) && is.null(attributes(idx))
   group_indices <- NULL
+  group_size <- NULL
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
-    if (all(lengths(g_lis) == 1L)) {
+    sizes <- lengths(g_lis)
+    if (min(sizes) == max(sizes)) group_size <- sizes[[1L]]
+    if (identical(group_size, 1L)) {
       group_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
     } else {
       # Preserve the first invalid group's diagnostic on the per-block path.
@@ -86,13 +89,13 @@ fct_to_group <- function(x, g_lis,
   }
 
   # Auto-name unnamed elements; user names take precedence
-  if (length(unnamed) && !is.null(group_indices) && all(lengths(g_lis) == 1L)) {
+  if (length(unnamed) && !is.null(group_indices) && identical(group_size, 1L)) {
     if (is.null(cur_names)) {
       cur_names <- paste0(name_prefix, group_indices)
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
-  } else if (length(unnamed) && !is.null(group_indices) && all(lengths(g_lis) == 2L)) {
+  } else if (length(unnamed) && !is.null(group_indices) && identical(group_size, 2L)) {
     last <- 2L * unnamed
     suffix <- paste(group_indices[last - 1L], group_indices[last], sep = name_sep)
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else

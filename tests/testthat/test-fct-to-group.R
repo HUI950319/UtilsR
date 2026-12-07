@@ -138,3 +138,17 @@ test_that("Long paired factor groups use one grouped suffix pass", {
   expect_identical(f(x, groups, name_prefix = "pair_", name_sep = "+"),
                    fct_to_group(x, groups, name_prefix = "pair_", name_sep = "+"))
 })
+
+test_that("Batch factor groups reuse the group length calculation", {
+  n <- 1250L
+  x <- factor(seq_len(n))
+  groups <- as.list(seq_len(n))
+  f <- fct_to_group
+  seen <- 0L
+  environment(f) <- list2env(list(lengths = function(x, ...) {
+    if (identical(substitute(x), quote(g_lis))) seen <<- seen + 1L
+    base::lengths(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+  expect_identical(seen, 1L)
+})
