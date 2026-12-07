@@ -207,7 +207,8 @@
       "datetime"
     } else if (inherits(sc, c("ScaleContinuousDate", "ScaleDate"))) {
       "date"
-    } else if (identical(sc$trans$name, "hms")) {
+    } else if (identical(sc$trans$name, "hms") &&
+               identical(sc$trans$inverse, scales::transform_hms()$inverse)) {
       "time"
     } else {
       "continuous"

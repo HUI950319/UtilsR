@@ -875,3 +875,16 @@ test_that("Custom transforms with native names respect open axis limits", {
                info = "obeyed the custom transform name instead of its direction")
   expect_equal(x(fmt_scale(p, x = list(transform = increasing))), c(NA, 4:7))
 })
+
+test_that("Custom continuous transforms named hms keep their scale arguments", {
+  tr <- scales::new_transform("hms", function(x) 2 * x, function(x) x / 2)
+  p <- ggplot2::ggplot(data.frame(x = 1:5, y = 6:10), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::scale_x_continuous(transform = tr)
+  expect_identical(.detect_scale_type(p, "x"), "scale_x_continuous")
+  updated <- fmt_scale(p, x = list(n.breaks = 3L))
+  scale <- updated$scales$get_scales("x")
+  expect_identical(scale$n.breaks, 3L)
+  expect_identical(scale$trans$transform(4), 8)
+  native <- suppressMessages(p + ggplot2::scale_x_time())
+  expect_identical(.detect_scale_type(native, "x"), "scale_x_time")
+})

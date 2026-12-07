@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_scale()` retains continuous scale settings when a custom transform shares the native time transform's name.
+
 * `fmt_point()` resolves repeated ordered shape labels from their run representatives.
 
 * `lv()` recognizes complete native calendar columns without creating temporary full missingness masks for summary tables.
