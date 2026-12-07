@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_na()` reads true missing entries from native time and factor storage, preserving explicit factor NA levels.
+
 * `impute_na_knn()` counts donors and tracks missing positions directly for native time columns.
 
 * `impute_na_knn()` searches classed columns for factor NA levels and avoids rescanning ordinary numeric predictors.

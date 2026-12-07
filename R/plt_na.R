@@ -155,7 +155,9 @@ plt_na <- function(
     if (!keep_masks && isTRUE(known_missing) && is.object(x) && !ordinary_factor) {
       return(.count_missing_values(x))
     }
-    mask <- is.na(if (is.expression(x)) as.list(x) else x)
+    mask <- if (is.object(x) && !is.null(known_missing)) {
+      is.na(unclass(x))
+    } else is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {
       if (isTRUE(known_missing) && is.null(attributes(mask)) && all(mask)) {
         if (is.null(all_missing_mask)) all_missing_mask <<- mask

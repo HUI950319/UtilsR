@@ -1004,3 +1004,17 @@ test_that("Known missing matrix masks need no additional full numeric mask", {
     }), parent = environment(f))
   expect_identical(as.list(f(d, output = "matrix")), lapply(d, is.na))
 })
+
+test_that("Native missingness matrix masks use stored calendar and factor codes", {
+  d <- data.frame(clock = hms::hms(seconds = c(11, NA, 39, 40)),
+                  f = structure(c(1L, 2L, NA_integer_, 1L), levels = c("real", NA_character_),
+                                class = "factor"))
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, c("factor", "hms")) && length(x) == nrow(d))
+      stop("dispatched the native missingness matrix masks")
+    base::is.na(x)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, output = "matrix", save = NULL)$data
+  expect_identical(draw(f), draw(plt_na))
+})
