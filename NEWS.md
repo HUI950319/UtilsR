@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` reuses formatted values across ordered repetitions while retaining signed-zero handling.
+
 * `fct_to_combine()` uses exact run positions for one ordered numeric vector while preserving its observed labels.
 
 * `PlotRankCor()` aggregates duplicate ungrouped feature/method scores without hashing the fixed group label.

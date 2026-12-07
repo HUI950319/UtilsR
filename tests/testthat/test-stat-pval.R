@@ -1663,3 +1663,16 @@ test_that("Subnormal decimal P-values respect the requested displayed step", {
   expect_identical(star[1:6], setNames(paste0(expected[1:6], "***"), names(expected)[1:6]))
   expect_identical(star[7:8], expected[7:8])
 })
+
+test_that("Ordered repeated numerical P-values keep signed zeros and significance labels", {
+  x <- rep(c(.89, .051, .049, .0001, 0, -0), c(240L, 460L, 420L, 380L, 163L, 146L))
+  fn <- stat_pval
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(x_num)) && length(x) >= 1024L)
+      stop("matched every ordered numerical P-value")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  for (mode in c("plain", "pvalue", "stars")) {
+    expect_identical(fn(x, mode = mode), stat_pval(x, mode = mode))
+  }
+})

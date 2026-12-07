@@ -351,11 +351,20 @@ stat_pval <- function(x,
     constant <- is.finite(first) && (first != 0 || mode != "plain") &&
       isTRUE(first == x_num[[n]] && first == x_num[[n %/% 2L]] &&
                min(x_num) == first && max(x_num) == first)
+    sizes <- NULL
     keys <- if (constant) {
       first
     } else {
       sample_keys <- unique(x_num[seq.int(1L, n, length.out = 1024L)])
-      if (length(sample_keys) < 512L) unique(x_num)
+      if (length(sample_keys) < 512L) {
+        decreasing <- isTRUE(x_num[[1L]] > x_num[[n]]) &&
+          isFALSE(is.unsorted(-x_num[seq.int(1L, n, length.out = 32L)]))
+        if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+            isFALSE(is.unsorted(if (decreasing) -x_num else x_num))) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(x_num)
+        }
+        if (length(sizes)) x_num[cumsum(sizes) - sizes + 1L] else unique(x_num)
+      }
     }
     if (length(keys) && length(keys) < length(x_num) / 2) {
       # unique() treats -0 and +0 as equal, but %f preserves the sign.
@@ -366,7 +375,7 @@ stat_pval <- function(x,
       }
       if (same_zeros) {
         repeat_one <- length(keys) == 1L
-        if (!repeat_one) expand <- match(x_num, keys)
+        if (!repeat_one) expand <- if (length(sizes)) rep.int(seq_along(sizes), sizes) else match(x_num, keys)
         x_num <- keys
       }
     }
