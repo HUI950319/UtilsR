@@ -108,3 +108,19 @@ test_that("Large named grouping lists keep the size and order of each group", {
   expect_match(problem, "got:.*0")
   expect_false(grepl("-3", problem, fixed = TRUE))
 })
+
+test_that("Many mixed-size factor groups keep anonymous names after bulk validation", {
+  sizes <- rep(c(1L, 2L, 3L), 374L)
+  ends <- cumsum(sizes)
+  groups <- Map(seq.int, ends - sizes + 1L, ends)
+  groups <- lapply(groups, as.double)
+  names(groups) <- rep(c("", "given", NA_character_), length.out = length(groups))
+  x <- ordered(sprintf("l%05d", seq_len(sum(sizes))))
+  f <- fct_to_group
+  environment(f) <- list2env(list(.check_integer_index = function(x, ...) {
+    if (length(x) <= 3L) stop("validated each mixed factor grouping block")
+    .check_integer_index(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups, name_sep = ":"), fct_to_group(x, groups, name_sep = ":"))
+  expect_identical(head(levels(f(x, groups, name_sep = ":")), 3L), c("g1", "given", "g4:5:6"))
+})

@@ -73,7 +73,7 @@ fct_to_group <- function(x, g_lis,
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
     if (all(lengths(g_lis) == 1L)) {
       group_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
-    } else if (!length(unnamed)) {
+    } else {
       # Preserve the first invalid group's diagnostic on the per-block path.
       group_indices <- tryCatch(
         .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x)),
@@ -86,7 +86,7 @@ fct_to_group <- function(x, g_lis,
   }
 
   # Auto-name unnamed elements; user names take precedence
-  if (length(unnamed) && !is.null(group_indices)) {
+  if (length(unnamed) && !is.null(group_indices) && all(lengths(g_lis) == 1L)) {
     if (is.null(cur_names)) {
       cur_names <- paste0(name_prefix, group_indices)
     } else {
@@ -94,6 +94,7 @@ fct_to_group <- function(x, g_lis,
     }
   } else if (length(unnamed)) {
     selected <- g_lis[unnamed]
+    if (!is.null(group_indices)) selected <- lapply(selected, as.integer)
     sizes <- lengths(selected)
     suffixes <- character(length(selected))
     single <- sizes == 1L

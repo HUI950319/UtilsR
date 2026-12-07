@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_group()` validates many mixed-size index groups together and preserves auto-generated group names.
+
 * `PlotRankCor()` identifies adjacent pairs of text keys directly after sorting the pivot rows.
 
 * `PlotDumbbell()` selects the same stable top rows when repeated endpoint scores arrive in reverse order.
