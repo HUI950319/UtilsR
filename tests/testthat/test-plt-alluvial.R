@@ -1970,3 +1970,17 @@ test_that("Decreasing repeated alluvial facet pairs preserve count and order", {
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("Alluvial logical keys keep first-observed group order", {
+  d <- data.frame(category = factor(rep(c("c", "b", "a"), 400L)),
+                  g = rep(c(TRUE, FALSE, TRUE, TRUE), 300L))
+  draw <- function() plt_alluvial(d, "category", "g", save = NULL)$data
+  expected <- draw()
+  group_ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) == nrow(d)) stop("hashed alluvial logical category codes")
+    group_ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+  expect_identical(setdiff(levels(draw()$.group), ".gap_1"), c("TRUE", "FALSE"))
+})

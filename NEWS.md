@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` encodes both complete logical levels directly in first-observed order.
+
 * `plt_sankey()` maps repeated ordered sparse factor levels without rematching each observation.
 
 * Butterfly and categorical plot labels check ordered calendar categories for collisions without formatting a full exact-key vector.

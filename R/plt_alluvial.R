@@ -489,6 +489,13 @@ plt_alluvial <- function(
     }
     if (!is.object(value) && typeof(value) %in% c("character", "integer", "double", "logical")) {
       n <- length(value)
+      if (is.logical(value) && n >= 1024L && !anyNA(value)) {
+        first <- value[[1L]]
+        mixed <- if (first) !all(value) else any(value)
+        codes <- if (!mixed) rep.int(1L, n) else if (first) 2L - value else 1L + value
+        keys <- if (mixed) c(first, !first) else first
+        return(structure(codes, levels = as.character(keys), class = "factor"))
+      }
       if (is.numeric(value) && n >= 1024L &&
           isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
         return(structure(rep.int(1L, n), levels = as.character(value[[1L]]), class = "factor"))
