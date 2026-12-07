@@ -627,8 +627,13 @@ plt_dist <- function(data,
     }
     stack_ends <- if (length(stack_sizes)) cumsum(stack_sizes)
     group_id <- if (!one_total && !singleton_stacks && is.null(stack_ends)) {
-      if (shared_facet) vctrs::vec_group_id(x_group) else
-        vctrs::vec_group_id(plotdata[c(x_var, facet)])
+      if (shared_facet) {
+        vctrs::vec_group_id(x_group)
+      } else if (length(x_group) >= 128L && native_factor(x_group) && native_factor(facet_group) &&
+                 as.double(nlevels(x_group)) * nlevels(facet_group) <= .Machine$integer.max) {
+        code <- as.integer(x_group) + (as.integer(facet_group) - 1L) * nlevels(x_group)
+        vctrs::vec_group_id(code)
+      } else vctrs::vec_group_id(plotdata[c(x_var, facet)])
     }
     counts <- plotdata[[count_name]]
     plotdata[[prop_name]] <- if (one_total) {

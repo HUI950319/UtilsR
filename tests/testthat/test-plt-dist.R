@@ -1452,3 +1452,18 @@ test_that("Distribution completeness reads native calendar values without a full
   run <- function(f) f(d, c("a", "b"), label_args = list(style = "none"))$data
   expect_identical(run(fn), run(plt_dist))
 })
+
+test_that("Stacked distribution facets retain exact group proportions under packed keys", {
+  d <- expand.grid(c = factor(sprintf("c%02d", 1:18)), f = factor(c("red", "blue", "green")),
+                   facet = factor(c("top", "bottom", "third")))
+  d <- d[rep(seq_len(nrow(d)), rep(c(1L, 2L, 3L, 7L), length.out = nrow(d))), ]
+  draw <- function() plt_dist(d, c("c", "f"), facet = "facet", type = "bar", label_args = list(style = "none"))$data
+  want <- draw()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("c", "facet")) && nrow(x) >= 128L)
+      stop("grouped a full distribution facet frame")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

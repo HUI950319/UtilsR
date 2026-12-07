@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_dist()` groups stacked native factor totals by exact packed category and facet codes.
+
 * `grob_insert()` places below all overlapping foreground grobs without allocating a full overlap mask for full-canvas layouts.
 
 * `pr_table()` formats native integer64 columns directly while retaining exact digits and the existing missing label.
