@@ -432,6 +432,19 @@ plt_dist <- function(data,
     } else if ((is.integer(value) || is.double(value)) && !is.object(value)) {
       data[[v]] <- .as_factor(value)
     } else {
+      ordinary_calendar <- identical(class(value), "Date") ||
+        identical(class(value), c("POSIXct", "POSIXt"))
+      if (ordinary_calendar && length(value) >= 1024L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        codes <- unclass(value)
+        n <- length(codes)
+        decreasing <- isTRUE(codes[[1L]] > codes[[n]]) &&
+          isFALSE(is.unsorted(-codes[seq.int(1L, n, length.out = 32L)]))
+        if (isFALSE(is.unsorted(if (decreasing) -codes else codes))) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+          if (!anyDuplicated(as.character(value[cumsum(sizes) - sizes + 1L]))) next
+        }
+      }
       key <- .cat_time_key(value)
       if (is.complex(value)) {
         key <- paste(sprintf("%.17g", Re(value) + 0),

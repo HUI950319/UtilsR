@@ -1467,3 +1467,15 @@ test_that("Stacked distribution facets retain exact group proportions under pack
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Ordered calendar distributions avoid formatting exact keys for every row", {
+  n <- 1450L
+  d <- data.frame(day = as.Date(rep(c(400, 30, -2), c(410L, 540L, 500L)), origin = "1970-01-01"), group = rep(c("A", "B"), length.out = n))
+  f <- plt_dist
+  environment(f) <- list2env(list(.cat_time_key = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == n) stop("formatted every ordered distribution date key")
+    .cat_time_key(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, c("day", "group"), type = "bar"))$data
+  expect_identical(run(f), run(plt_dist))
+})

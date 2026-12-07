@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Check representative Date and timestamp labels before creating one exact key per distribution observation.
+
 * Include right-only categories in the displayed butterfly guide while preserving the palette and factor order.
 
 * Find the boundary of two ordered rank methods without allocating an observation mask.
