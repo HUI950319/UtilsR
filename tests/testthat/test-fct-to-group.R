@@ -124,3 +124,17 @@ test_that("Many mixed-size factor groups keep anonymous names after bulk validat
   expect_identical(f(x, groups, name_sep = ":"), fct_to_group(x, groups, name_sep = ":"))
   expect_identical(head(levels(f(x, groups, name_sep = ":")), 3L), c("g1", "given", "g4:5:6"))
 })
+
+test_that("Long paired factor groups use one grouped suffix pass", {
+  groups <- lapply(seq_len(1100L), function(i) c(2L * i - 1L, 2L * i))
+  x <- factor(seq_len(2200L))
+  names(groups) <- rep("", length(groups))
+  names(groups)[c(2L, 17L)] <- c("pair2", "pair17")
+  f <- fct_to_group
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(X), quote(selected[multiple]))) stop("pasted each factor pair separately")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups, name_prefix = "pair_", name_sep = "+"),
+                   fct_to_group(x, groups, name_prefix = "pair_", name_sep = "+"))
+})

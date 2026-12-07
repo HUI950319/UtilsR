@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Generate names for long lists of two-level factor groups from their validated index vectors.
+
 * Build descending Date and POSIXct combination codes without hashing every observation.
 
 * Batch POSIXct console values on R versions that retain the per-value display format.

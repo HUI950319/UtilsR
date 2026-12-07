@@ -92,6 +92,11 @@ fct_to_group <- function(x, g_lis,
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
+  } else if (length(unnamed) && !is.null(group_indices) && all(lengths(g_lis) == 2L)) {
+    last <- 2L * unnamed
+    suffix <- paste(group_indices[last - 1L], group_indices[last], sep = name_sep)
+    if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
+      cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed)) {
     selected <- g_lis[unnamed]
     if (!is.null(group_indices)) selected <- lapply(selected, as.integer)
