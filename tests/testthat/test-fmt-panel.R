@@ -781,3 +781,20 @@ test_that("hidden panel grids skip filtering unused line styles", {
   expect_identical(fn(p, grid = "keep"), p)
   expect_equal(fn(p, grid = "major", grid_color = "blue")$theme$panel.grid.major$colour, "blue")
 })
+
+test_that("Panel grid background and border can reuse one colour validation", {
+  p <- ggplot2::ggplot(data.frame(x = 1:4, y = 4:1), ggplot2::aes(x, y)) + ggplot2::geom_point()
+  draw <- function() fmt_panel(p, grid = "both", grid_color = "#2166AC",
+                                 border = "#2166AC", bg = "#2166AC")$theme
+  want <- draw()
+  rgb <- grDevices::col2rgb
+  calls <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(col, "#2166AC")) {
+      calls <<- calls + 1L
+    }
+    rgb(col, ...)
+  }, .package = "grDevices")
+  expect_identical(draw(), want)
+  expect_identical(calls, 1L)
+})

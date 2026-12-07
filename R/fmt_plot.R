@@ -3103,14 +3103,16 @@ fmt_panel <- function(plot,
   }
   colours <- list(grid_color = grid_color, bg = bg,
                   border = if (is.character(border)) border else NULL)
+  previous_colour <- NULL
   for (nm in names(colours)) {
     value <- colours[[nm]]
-    if (is.null(value)) next
+    if (is.null(value) || identical(value, previous_colour)) next
     if (length(value) != 1L || !is.null(dim(value)) ||
         !(is.character(value) || (is.logical(value) && is.na(value))) ||
         !tryCatch({ grDevices::col2rgb(value); TRUE }, error = function(e) FALSE)) {
       cli::cli_abort("{.arg {nm}} must be a single valid colour string or NA.")
     }
+    previous_colour <- value
   }
   widths <- list(grid_linewidth = grid_linewidth, border_linewidth = border_linewidth)
   for (nm in names(widths)) {
