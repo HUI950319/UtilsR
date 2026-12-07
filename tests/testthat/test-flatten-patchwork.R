@@ -548,3 +548,16 @@ test_that("Stacking ordinary named and unnamed plot lists does not revisit leaf 
                      lapply(seq_len(length(want)), function(i) want[[i]]$data))
   }
 })
+
+test_that("Wide native patchwork flattening preserves the original child order", {
+  plots <- lapply(seq_len(20L), function(i) flatten_test_plot(paste0("Plot ", i)))
+  pw <- patchwork::wrap_plots(plots, nrow = 2L)
+  f <- fmt_flatten
+  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(plot_obj)) && inherits(x, "patchwork"))
+      stop("read every native flattening child individually")
+    base::`[[`(x, i, ...)
+  }), parent = environment(f))
+  labels <- function(p) vapply(seq_along(p), function(i) p[[i]]$labels$title, character(1L))
+  expect_identical(labels(f(pw)), labels(fmt_flatten(pw)))
+})

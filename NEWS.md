@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Enumerate ordinary patchwork children in bulk when flattening, retaining indexed errors for custom containers.
+
 * Keep the observed side of open position limits when a custom transform shares the name of a native transform.
 
 * Restrict the empty inside continuous guide shortcut to the native identity transform and scale methods.

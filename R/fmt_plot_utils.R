@@ -614,11 +614,17 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
       }
       children <- flatten_lists(plot_obj)
     } else {
-      children <- vector("list", length(plot_obj))
-      for (i in seq_along(children)) {
-        children[[i]] <- tryCatch(plot_obj[[i]], error = function(e) {
-          cli::cli_abort("Cannot read patchwork child {i}.", parent = e, call = error_call)
-        })
+      children <- if (length(plot_obj) >= 16L && identical(class(plot_obj)[1L], "patchwork") &&
+                      is.null(attr(plot_obj, "patchwork_free_settings", exact = TRUE))) {
+        tryCatch(.patchwork_children(plot_obj), error = function(e) NULL)
+      }
+      if (is.null(children)) {
+        children <- vector("list", length(plot_obj))
+        for (i in seq_along(children)) {
+          children[[i]] <- tryCatch(plot_obj[[i]], error = function(e) {
+            cli::cli_abort("Cannot read patchwork child {i}.", parent = e, call = error_call)
+          })
+        }
       }
     }
     n <- length(children)
