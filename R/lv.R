@@ -414,6 +414,19 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         length(x) >= 1024L && !identical(Encoding(x[[1L]]), "bytes") &&
         identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))
       if (uniform_text) return(x[[1L]])
+      if (complete && is.character(x) && !is.object(x) && is.null(dim(x)) &&
+          length(x) >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        probe <- unname(x[seq.int(1L, length(x), length.out = 32L)])
+        few <- unique(probe)
+        if (length(few) <= 16L && !any(Encoding(few) == "bytes") &&
+            identical(probe, sort(probe, method = "radix"))) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+          keys <- unname(x[cumsum(sizes) - sizes + 1L])
+          if (length(keys) <= 64L && !any(Encoding(keys) == "bytes") && !anyDuplicated(keys)) {
+            return(sort(keys, method = "radix"))
+          }
+        }
+      }
       if (complete && length(x) >= 1024L && identical(class(x), "Date") && is.null(dim(x))) {
         days <- unclass(x)
         decreasing <- isTRUE(days[[1L]] > days[[length(days)]]) &&

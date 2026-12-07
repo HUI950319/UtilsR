@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` reads grouped text previews from short runs while retaining C-locale label order.
+
 * `lv()` counts repeated ordered Date observations directly while preserving date labels and cumulative counts.
 
 * `check_na()` checks small factor dictionaries for special markers before tallying observations.

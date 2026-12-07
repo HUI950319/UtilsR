@@ -2476,3 +2476,15 @@ test_that("Ordered dates use consecutive frequencies", {
   }, .package = "dplyr")
   expect_identical(draw(lv.data.frame), want)
 })
+
+test_that("Ordered repeated text previews keep C locale label order", {
+  d <- data.frame(value = rep(c("A", "z", "\u00e9"), c(750L, 380L, 650L)))
+  fn <- lv.data.frame
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(x, d[["value"]]))
+      stop("deduplicated all inspection text")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) capture.output(suppressMessages(f(d)))
+  expect_identical(draw(fn), draw(lv.data.frame))
+})
