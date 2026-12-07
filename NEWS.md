@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Jaccard similarities for dense integer intervals and sorted sparse sets use endpoint counts without full membership masks.
+
 * `PlotHeatmapJaccard()` compares Date and POSIXct group storage directly when group levels share the native class.
 
 * `PlotHeatmapJaccard()` skips full missingness masks when a native time column has no missing values.

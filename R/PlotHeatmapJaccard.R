@@ -508,9 +508,15 @@ PlotHeatmapJaccard <- function(
         } else if (is.integer(gi) && is.integer(gj)) {
           dense_i <- length(gi) == as.double(a[2L]) - a[1L] + 1
           dense_j <- length(gj) == as.double(b[2L]) - b[1L] + 1
-          if (dense_i && dense_j) as.double(upper) - lower + 1 else if (dense_i) {
-            sum(gj >= lower & gj <= upper)
-          } else if (dense_j) sum(gi >= lower & gi <= upper) else sum(gi %in% gj)
+          if (dense_i && dense_j) {
+            as.double(upper) - lower + 1
+          } else if (dense_i || dense_j) {
+            sparse <- if (dense_i) gj else gi
+            if (isFALSE(is.unsorted(sparse))) {
+              at <- findInterval(c(as.double(lower) - 1, upper), sparse)
+              at[2L] - at[1L]
+            } else sum(sparse >= lower & sparse <= upper)
+          } else sum(gi %in% gj)
         } else sum(gi %in% gj)
       } else sum(gi %in% gj)
       n_union <- set_sizes[i] + set_sizes[j] - n_intersect

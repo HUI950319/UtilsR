@@ -1722,3 +1722,22 @@ test_that("Jaccard calendar group matches reuse numeric storage", {
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
   expect_identical(unname(diag(draw(fn))), rep(1, 3L))
 })
+
+test_that("Dense integer Jaccard intervals count ordered sparse endpoints", {
+  dense <- seq.int(-800L, 3300L)
+  sparse <- seq.int(-1300L, 5900L, by = 3L)
+  d <- data.frame(group = rep(c("a", "b"), c(length(dense), length(sparse))),
+                  feature = c(dense, sparse))
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (any(vapply(args, function(x) any(c("lower", "upper") %in% all.vars(x)), logical(1))))
+      stop("built full sparse integer interval masks")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(fn))
+  want <- length(intersect(dense, sparse)) / length(union(dense, sparse))
+  for (groups in list(c("a", "b"), c("b", "a"))) {
+    out <- fn(d, "group", "feature", group_levels = groups, return_type = "data")
+    expect_identical(out[1, 2], want)
+  }
+})
