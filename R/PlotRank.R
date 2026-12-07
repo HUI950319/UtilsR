@@ -570,6 +570,16 @@ PlotRank <- function(
               rows <- vector("list", length(grps))
               rows[raw_codes] <- as.list(seq_along(raw_codes))
               rows
+            } else if (length(raw_codes) >= 1024L && nlevels(grouping) <= length(raw_codes) / 4L &&
+                       "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                       (isFALSE(is.unsorted(raw_codes)) ||
+                        (isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]]) &&
+                         isFALSE(is.unsorted(-raw_codes))))) {
+              sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw_codes)
+              end <- cumsum(sizes)
+              rows <- vector("list", length(grps))
+              rows[raw_codes[end]] <- Map(seq.int, end - sizes + 1L, end)
+              rows
             } else {
               codes <- vctrs::vec_group_loc(raw_codes)
               codes$loc[match(seq_along(grps), codes$key)]

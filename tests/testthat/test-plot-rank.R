@@ -1392,3 +1392,18 @@ test_that("Top ascending rank ties keep their earlier row labels", {
   expect_identical(out$Label, names(scores)[expected])
   expect_identical(unname(out$Score), unname(scores[expected]))
 })
+
+test_that("Repeated ordered rank groups preserve displayed factor order and unused levels", {
+  g <- ordered(rep(c("z", "m", "b"), c(750L, 420L, 610L)),
+               levels = c("b", "unused", "m", "z"))
+  d <- data.frame(group = g, name = paste0("f", seq_along(g)), value = seq_along(g))
+  run <- function() PlotRank(d, group_col = "group", name_col = "name", value_col = "value", max_show = 9L, return_type = "data")
+  expected <- run()
+  locs <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes)) && length(x) == nrow(d))
+      stop("hashed every repeated ordered factor rank group")
+    locs(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})

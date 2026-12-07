@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` splits repeated ordered native factor groups into row ranges while preserving unused levels and group order.
+
 * `PlotCircleLollipop()` keeps the same top rows for one sector with ascending repeated scores without ranking a table.
 
 * Native six-digit and eight-digit hexadecimal palettes are validated without constructing a full channel matrix.
