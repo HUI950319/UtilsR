@@ -735,9 +735,14 @@ fmt_point <- function(plot,
     missing <- if (complete) FALSE else is.na(x)
     first <- if (complete) 1L else match(FALSE, missing, nomatch = 0L)
     if (first && nchar(x[[first]]) > 1L) {
+      sizes <- NULL
       keys <- if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
                   length(unique(x[seq.int(1L, n, length.out = 64L)])) < 32L) {
-        distinct <- unique(x)
+        if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          runs <- getExportedValue("vctrs", "vec_run_sizes")(x)
+          if (length(runs) <= 64L) sizes <- runs
+        }
+        distinct <- if (is.null(sizes)) unique(x) else x[cumsum(sizes) - sizes + 1L]
         if (length(distinct) < n / 2L && !any(Encoding(distinct) == "bytes")) distinct
       }
       if (is.null(keys)) {
@@ -746,7 +751,8 @@ fmt_point <- function(plot,
       } else {
         matched <- charmatch(keys, names(shape_names))
         if (all(is.na(keys) | (!is.na(matched) & matched > 0L))) {
-          x <- unname(shape_names[matched[match(x, keys)]])
+          map <- unname(shape_names[matched])
+          x <- if (is.null(sizes)) map[match(x, keys)] else rep.int(map, sizes)
         }
       }
     }

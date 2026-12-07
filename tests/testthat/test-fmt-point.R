@@ -1826,3 +1826,16 @@ test_that("Repeated factor sampling keeps level order through consecutive strata
     expect_identical(draw(fn), draw(legacy))
   }
 })
+
+test_that("Consecutive point shape strings retain glyphs and missing symbols", {
+  x <- rep(c("square", "triangle down open", NA_character_, "circle open", "square"),
+           c(332L, 380L, 149L, 485L, 218L))
+  fn <- .shape_convert
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(keys)) && is.character(x) && length(x) >= 1024L)
+      stop("rematched every repeated point shape name")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), .shape_convert(x))
+  expect_identical(fn(x)[c(1L, 333L, 713L, 861L, 862L)], c(22, 25, NA, NA, 21))
+})

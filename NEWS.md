@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` resolves repeated ordered shape labels from their run representatives.
+
 * `lv()` recognizes complete native calendar columns without creating temporary full missingness masks for summary tables.
 
 * `plt_na()` reads true missing entries from native time and factor storage, preserving explicit factor NA levels.
