@@ -2519,3 +2519,19 @@ test_that("Complete native calendar columns avoid an all-missing summary scan", 
   draw <- function(fn) capture.output(suppressMessages(fn(d, group = g)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Ordered calendar frequencies avoid a full grouping table", {
+  origin <- as.POSIXct("2021-11-07 04:00:00", tz = "UTC")
+  time <- structure(as.numeric(origin) + rep(c(12600, 9000, 5400), c(500L, 480L, 360L)),
+                    class = c("POSIXct", "POSIXt"), tzone = "America/New_York")
+  inputs <- list(rev(time), time, as.Date(rep(c(1078, 909, -8), each = 480L), origin = "1970-01-01"))
+  draw <- function(values) capture.output(suppressMessages(lv(data.frame(value = values))))
+  expected <- lapply(inputs, draw)
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if ("value" %in% names(x) && inherits(x[["value"]], c("Date", "POSIXct")) && nrow(x) >= 1024L)
+      stop("grouped the full ordered calendar column")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(lapply(inputs, draw), expected)
+})

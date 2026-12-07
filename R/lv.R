@@ -611,6 +611,16 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
 
   .lv_frequencies <- function(x, var) {
     x <- .label_na_level(x)
+    time_codes <- if (is.null(dim(x)) && length(x) >= 1024L &&
+                      !isTRUE(getOption("dplyr.legacy_locale")) &&
+                      (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))) &&
+                      "vec_run_sizes" %in% getNamespaceExports("vctrs")) unclass(x)
+    decreasing_time <- length(time_codes) > 0L && isTRUE(time_codes[[1L]] > time_codes[[length(x)]]) &&
+      isFALSE(is.unsorted(-time_codes[seq.int(1L, length(x), length.out = 32L)]))
+    time_runs <- if (length(time_codes) &&
+                     isFALSE(is.unsorted(if (decreasing_time) -time_codes else time_codes))) {
+      getExportedValue("vctrs", "vec_run_sizes")(time_codes)
+    }
     ordinary_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (ordinary_factor) {
       tally <- .factor_tally(x)
@@ -681,11 +691,13 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           if (length(valid) == 1L && complete) length(x) else tabulate(match(x, valid), length(valid))
       }
       missing_n <- length(x) - sum(n)
-    } else if (identical(class(x), "Date") && is.null(dim(x)) && length(x) >= 1024L &&
-               !isTRUE(getOption("dplyr.legacy_locale")) && isFALSE(is.unsorted(unclass(x))) &&
-               "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-      n <- getExportedValue("vctrs", "vec_run_sizes")(unclass(x))
+    } else if (length(time_runs)) {
+      n <- time_runs
       valid <- x[cumsum(n) - n + 1L]
+      if (decreasing_time) {
+        valid <- rev(valid)
+        n <- rev(n)
+      }
       missing_n <- 0L
     } else {
       tab <- dplyr::count(tibble::tibble(value = x), .data$value)
