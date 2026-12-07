@@ -515,6 +515,15 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
   }
+  if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 4L && row_codes[[n]] >= k / 4L)) {
+    last <- max(0L, row_codes, na.rm = TRUE)
+    first <- min(last, row_codes, na.rm = TRUE)
+    if (last - first < 4096L && last - first + 1L <= k / 8L) {
+      counts <- tabulate(row_codes - first + 1L, nbins = last - first + 1L)
+      used <- which(counts > 0L)
+      return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
+    }
+  }
   if (k > 4096L && (is.na(row_codes[[1L]]) || row_codes[[1L]] < k / 4L)) {
     k <- min(k, max(0L, row_codes, na.rm = TRUE))
     if (!k) return(list(codes = integer(), counts = integer(), row_codes = row_codes))

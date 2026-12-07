@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness and categorical reports count observed factor codes in narrow middle ranges without allocating all declared levels.
+
 * `PlotRank()` selects top rows from ordered repeated scores without sorting the full series.
 
 * `stat_ci_parse()` formats distinct decreasing endpoints without building lookup dictionaries in either precision mode.

@@ -1574,3 +1574,16 @@ test_that("Missing report skips factor tallies if a small dictionary has no mark
   })
   expect_equal(nrow(check_na(wide)[["_data"]]), 8L)
 })
+
+test_that("Middle ranges in wide factors tally only observed neighbours", {
+  n <- 15700L
+  key <- rep(c(6410L, 6450L, NA_integer_, 6410L, 6495L), n / 5L)
+  x <- structure(key, levels = paste0("l", seq_len(12500L)), class = "factor")
+  fn <- .factor_tally
+  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (nbins > 4000L) stop("allocated the complete wide middle factor dictionary")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), list(codes = c(6410L, 6450L, 6495L),
+                                counts = c(6280L, 3140L, 3140L), row_codes = key))
+})
