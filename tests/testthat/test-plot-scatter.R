@@ -2818,3 +2818,11 @@ test_that("Strictly decreasing scatter groups retain first seen integer labels",
                         .package = "vctrs")
   expect_identical(.scatter_group_factor(x), want)
 })
+
+test_that("Consecutive text scatter groups keep missed observations and typed ordering", {
+  x <- setNames(rep(c("z", NA_character_, "", "\u00e9"), c(530L, 21L, 391L, 750L)), rep("row", 1692L))
+  expected <- factor(x, levels = c("z", "", "\u00e9"))
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed consecutive scatter text"),
+                        .package = "vctrs")
+  expect_identical(.scatter_group_factor(x), expected)
+})

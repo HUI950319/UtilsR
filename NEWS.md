@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Scatter plots preserve the first occurrence of long consecutive text groups and retain true missing codes.
+
 * Scatter plots use native row order for strictly decreasing integer group codes.
 
 * `fct_to_combine()` keeps the typed ordering and labels of ordered Date and POSIXct dictionary columns.

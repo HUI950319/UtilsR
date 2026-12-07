@@ -651,12 +651,23 @@ PlotScatter1 <- function(
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))
     }
-    ids <- vctrs::vec_group_id(value)
-    codes <- as.integer(ids)
-    n_groups <- attr(ids, "n")
-    values <- if (n_groups == length(value)) value else
-      if (n_groups == 1L) value[1L] else
-        if (is.double(value)) unique(value, nmax = n_groups) else value[!duplicated(ids, nmax = n_groups)]
+    sizes <- if (is.character(value) && n >= 1024L &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                 length(unique(value[seq.int(1L, n, length.out = 32L)])) <= 16L) {
+      getExportedValue("vctrs", "vec_run_sizes")(value)
+    }
+    keys <- if (length(sizes) && length(sizes) <= n / 4) value[cumsum(sizes) - sizes + 1L]
+    if (length(keys) && !vctrs::vec_duplicate_any(keys)) {
+      codes <- rep.int(seq_along(sizes), sizes)
+      values <- keys
+    } else {
+      ids <- vctrs::vec_group_id(value)
+      codes <- as.integer(ids)
+      n_groups <- attr(ids, "n")
+      values <- if (n_groups == length(value)) value else
+        if (n_groups == 1L) value[1L] else
+          if (is.double(value)) unique(value, nmax = n_groups) else value[!duplicated(ids, nmax = n_groups)]
+    }
     if (is.double(values)) values <- .butterfly_category_labels(values)
     if (anyNA(values)) {
       keep <- !is.na(values)
