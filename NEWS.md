@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Count densely stored ordered factor levels without tabulating unused dictionary slots.
+
 * Map repeated interval strings through their consecutive runs before restoring parsed rows.
 
 * Avoid a row dictionary when large confidence interval inputs repeat consecutively.

@@ -518,6 +518,22 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first, counts = n, row_codes = row_codes))
     }
   }
+  if (k >= 8192L && n >= 1024L &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    probe <- seq.int(1L, n - 1L, length.out = 32L)
+    decreasing <- isTRUE(row_codes[[1L]] > row_codes[[n]]) &&
+      isFALSE(is.unsorted(-row_codes[probe]))
+    if (sum(row_codes[probe] == row_codes[probe + 1L], na.rm = TRUE) >= 24L &&
+        isFALSE(is.unsorted(if (decreasing) -row_codes else row_codes))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
+      observed <- row_codes[cumsum(sizes)]
+      if (decreasing) {
+        observed <- rev(observed)
+        sizes <- rev(sizes)
+      }
+      return(list(codes = observed, counts = sizes, row_codes = row_codes))
+    }
+  }
   if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 2L && row_codes[[n]] >= k / 2L)) {
     first <- min(k, row_codes, na.rm = TRUE)
     if (first >= k - 4095L) {

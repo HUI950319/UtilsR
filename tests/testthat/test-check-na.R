@@ -1600,3 +1600,17 @@ test_that("Special text markers count ordered runs including repeated separate b
     expect_identical(fn(x, marker), .count_special_values(x, marker))
   }
 })
+
+test_that("Wide ordered factor dictionaries only count observed runs", {
+  lev <- sprintf("tag%05d", seq_len(8700L))
+  codes <- rep(c(11L, 4000L, 8000L, 8600L), c(4000L, 2010L, 1060L, 2170L))
+  f <- .factor_tally
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (nbins >= 8000L) stop("tabulated unused factor dictionary slots")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  for (rows in list(codes, rev(codes))) {
+    x <- structure(rows, levels = lev, class = c("ordered", "factor"))
+    expect_identical(f(x), .factor_tally(x))
+  }
+})
