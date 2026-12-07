@@ -690,3 +690,16 @@ test_that("Wide bounded bin assignments retain right-closed interval membership"
   x[c(15L, 23L)] <- c(NA, 8)
   expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
 })
+
+test_that("Consecutive repeated numeric bins retain boundary and missing membership", {
+  breaks <- seq(-15, 15, by = 1.5)
+  x <- rep(c(-Inf, -15, -7.5, -.1, NA, 0, 1.5, 19, Inf), each = 281L)
+  limits <- c(-Inf, breaks, Inf)
+  labels <- paste0("b", seq_len(length(limits) - 1L))
+  fn <- .fct_num_cut
+  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) >= 1024L) stop("binned all consecutive repeated observations")
+    base::.bincode(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, limits, labels), cut(x, limits, labels = labels, include.lowest = TRUE))
+})

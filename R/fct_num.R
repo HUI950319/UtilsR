@@ -359,7 +359,21 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           if (isTRUE(bound_codes[[1L]] == bound_codes[[2L]])) code <- bound_codes[[1L]]
         }
       }
-      if (is.null(code)) .bincode(x, breaks, right = TRUE, include.lowest = TRUE) else rep.int(code, n)
+      if (!is.null(code)) {
+        rep.int(code, n)
+      } else {
+        sizes <- if (!is.object(x) && n >= 1024L && last >= 17L &&
+                     "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          at <- seq.int(1L, n - 1L, length.out = 32L)
+          if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+            getExportedValue("vctrs", "vec_run_sizes")(x)
+          }
+        }
+        if (length(sizes) && length(sizes) < n / 4L) {
+          keys <- x[cumsum(sizes) - sizes + 1L]
+          rep.int(.bincode(keys, breaks, right = TRUE, include.lowest = TRUE), sizes)
+        } else .bincode(x, breaks, right = TRUE, include.lowest = TRUE)
+      }
     }
     n_labels <- length(labels)
     unique_integers <- is.integer(labels) && n_labels > 128L &&
