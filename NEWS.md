@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain Date, POSIXct and difftime dot keys while counting consecutive sorted strata directly.
+
 * Defer scale type inference for locally rebound data pronoun accessors until ggplot evaluates the mapping.
 
 * Generate names for long lists of two-level factor groups from their validated index vectors.

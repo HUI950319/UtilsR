@@ -3559,3 +3559,19 @@ test_that("Continuous bar ranges retain ordered groups with missing scores", {
                         .package = "vctrs")
   expect_identical(.con_bar_range(x, g), want)
 })
+
+test_that("Ordered dot time strata preserve first observation order and classes", {
+  raw <- rep(c(651.5, 17.25, -2), c(600L, 480L, 380L))
+  vals <- list(as.Date(rev(raw), origin = "1970-01-01"),
+               as.difftime(raw, units = "hours"),
+               structure(raw, class = c("POSIXct", "POSIXt"), tzone = "Asia/Tokyo"))
+  run <- function(x) .con_dot_counts(data.frame(value = x), "value")
+  want <- lapply(vals, run)
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (inherits(x, c("Date", "POSIXct", "difftime")) && length(x) == length(raw))
+      stop("hashed all ordered continuous dot strata")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(vals, run), want)
+})
