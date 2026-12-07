@@ -1788,3 +1788,15 @@ test_that("Repeated multiline notices preserve blank lines without repeated spli
   }), parent = environment(f))
   expect_identical(run(f), run(.cat_message))
 })
+
+test_that("Console notices skip wrapping already fitting plain lines", {
+  values <- c(sprintf("Item %03d", seq_len(400L)), strrep("long", 20L), "leading  spaces", "   ")
+  f <- .cat_message
+  environment(f) <- list2env(list(._pr_wrap = function(text, width, ...) {
+    if (startsWith(text, "Item ")) stop("wrapped a fitting plain message line")
+    ._pr_wrap(text, width, ...)
+  }), parent = environment(f))
+  withr::local_options(list(width = 65L))
+  run <- function(fn) capture.output(fn(values, timestamp_format = NULL), type = "message")
+  expect_identical(run(f), run(.cat_message))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Bypass individual wrapping calls for short plain lines in long console notices.
+
 * Reuse native Date and timestamp codes to split the two calendar-valued wings.
 
 * Reuse the scatter grouping dictionary for long complete character stages before constructing alluvial paths.

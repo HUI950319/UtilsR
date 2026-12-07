@@ -249,17 +249,30 @@ console_width <- function() {
     wrap_line <- function(l) {
       if (nzchar(l)) ._pr_wrap(l, avail) else l
     }
-    keys <- if (length(lines) >= 128L && !any(Encoding(lines) == "bytes") &&
-                length(unique(lines[seq.int(1L, length(lines), length.out = 64L)])) < 32L) {
-      first <- lines[[1L]]
-      distinct <- if (identical(first, lines[[length(lines)]]) && all(lines == first)) first else unique(lines)
-      if (length(distinct) < length(lines) / 2L) distinct
+    n <- length(lines)
+    scan <- if (n >= 128L) {
+      which(nchar(lines, type = "bytes") > avail |
+              grepl("^ | $| {2}|[^ -~]", lines, useBytes = TRUE))
     }
-    lines <- if (is.null(keys)) {
-      unlist(lapply(lines, wrap_line))
-    } else if (length(keys) == 1L) {
-      rep.int(wrap_line(keys), length(lines))
-    } else unlist(lapply(keys, wrap_line)[match(lines, keys)])
+    if (!is.null(scan) && length(scan) < n / 2L) {
+      if (length(scan)) {
+        pieces <- as.list(lines)
+        pieces[scan] <- lapply(lines[scan], wrap_line)
+        lines <- unlist(pieces)
+      }
+    } else {
+      keys <- if (n >= 128L && !any(Encoding(lines) == "bytes") &&
+                  length(unique(lines[seq.int(1L, length(lines), length.out = 64L)])) < 32L) {
+        first <- lines[[1L]]
+        distinct <- if (identical(first, lines[[length(lines)]]) && all(lines == first)) first else unique(lines)
+        if (length(distinct) < length(lines) / 2L) distinct
+      }
+      lines <- if (is.null(keys)) {
+        unlist(lapply(lines, wrap_line))
+      } else if (length(keys) == 1L) {
+        rep.int(wrap_line(keys), length(lines))
+      } else unlist(lapply(keys, wrap_line)[match(lines, keys)])
+    }
   }
 
   bg    <- ._cli_bg(cfg$type)
