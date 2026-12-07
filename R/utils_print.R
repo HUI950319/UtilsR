@@ -1607,7 +1607,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         if (!length(fin)) return(c("", "no finite values", na))
         bounds <- c(min(fin), max(fin))
       }
-      return(c(spark(bin(as.numeric(fin), as.numeric(bounds))),
+      values <- if (ordinary_time && is.null(dim(fin))) unclass(fin) else as.numeric(fin)
+      return(c(spark(bin(values, as.numeric(bounds))),
                sprintf("%s to %s", format(bounds[1L]), format(bounds[2L])), na))
     }
     if (is.numeric(v)) {

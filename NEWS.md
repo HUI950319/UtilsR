@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_spark()` uses native Date and POSIXct storage when counting time-series bins.
+
 * `fmt_point()` samples sorted repeated factor strata with the same RNG order as ordinary strata.
 
 * `lv()` retains ascending frequency labels and exact counts for decreasing repeated numbers supplied in reverse display order.

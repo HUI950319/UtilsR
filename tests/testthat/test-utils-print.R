@@ -3358,3 +3358,17 @@ test_that("Integer64 console text needs no separate missing mask", {
   expect_identical(fn(x), rep(c("-9223372036854775807", NA_character_, "9007199254740993"), 320L))
   expect_identical(fn(x[FALSE]), character())
 })
+
+test_that("Native time spark bins use the underlying observations", {
+  d <- data.frame(day = as.Date(rep(c(-150L, -2L, 150L, NA_integer_), 360L), origin = "1970-01-01"),
+                  time = as.POSIXct(rep(c(-150.5, -2, 150.5, NA), 360L),
+                                    origin = "1970-01-01", tz = "Pacific/Auckland"))
+  fn <- pr_spark
+  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+    if (length(x) > 2L && inherits(x, c("Date", "POSIXct")))
+      stop("coerced all native spark calendar observations")
+    base::as.numeric(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) capture.output(f(d))
+  expect_identical(draw(fn), draw(pr_spark))
+})
