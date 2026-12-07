@@ -2043,3 +2043,18 @@ test_that("Rank correlation uses one mask when a score side is complete", {
                                                    use_rank = FALSE, show.label = FALSE)))
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Ungrouped rank pivots omit the fixed group key and preserve duplicate means", {
+  d <- data.frame(stat = rep(letters[1:6], 4L), method = rep(c("a", "b"), each = 12L),
+                  score = rep(seq_len(12L), 2L) + rep(c(0, .5), each = 12L))
+  draw <- function() PlotRankCor(d, "stat", "score", method.by = "method",
+                                 use_rank = FALSE, show.label = FALSE)$data
+  want <- draw()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("stat", ".group", ".method")))
+      stop("hashed an unvarying rank pivot column")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

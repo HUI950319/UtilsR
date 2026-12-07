@@ -490,7 +490,8 @@ PlotRankCor <- function(
   pivot_data <- rank_long[, unique(c(pivot_keys, plot_value)), drop = FALSE]
   values <- pivot_data[[plot_value]]
   if (is.numeric(values) && !is.object(values)) {
-    ids <- vctrs::vec_group_id(pivot_data[pivot_keys])
+    count_keys <- if (is.null(group.by)) c(stat.by, method.by_internal) else pivot_keys
+    ids <- vctrs::vec_group_id(pivot_data[count_keys])
     n_keys <- attr(ids, "n")
     complete <- n_keys == length(ids)
     first <- if (!complete) !duplicated(ids, nmax = n_keys)

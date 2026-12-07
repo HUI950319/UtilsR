@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` aggregates duplicate ungrouped feature/method scores without hashing the fixed group label.
+
 * `PlotRankCor()` reuses known finite score columns when filtering incomplete correlation pairs.
 
 * `plt_alluvial()` derives repeated ordered numeric category identities directly while preserving exact labels.
