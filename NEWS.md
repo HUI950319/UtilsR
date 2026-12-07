@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` retains exact native calendar group order and rows when time groups arrive in repeated ordered blocks.
+
 * `PlotRank()` splits repeated ordered native factor groups into row ranges while preserving unused levels and group order.
 
 * `PlotCircleLollipop()` keeps the same top rows for one sector with ascending repeated scores without ranking a table.

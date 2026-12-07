@@ -1407,3 +1407,18 @@ test_that("Repeated ordered rank groups preserve displayed factor order and unus
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Repeated rank calendar groups retain their exact observed rows", {
+  t <- as.POSIXct(rep(c(400L, 7L, -4810L), c(450L, 640L, 600L)),
+                  origin = "1970-01-01", tz = "Pacific/Auckland")
+  d <- data.frame(group = t, name = paste0("feature", seq_along(t)), value = seq_along(t))
+  run <- function() PlotRank(d, group_col = "group", name_col = "name", value_col = "value", max_show = 7L, return_type = "data")
+  expected <- run()
+  locs <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(grouping)) && inherits(x, "POSIXct") && length(x) == nrow(d))
+      stop("hashed every ordered rank calendar group")
+    locs(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), expected)
+})

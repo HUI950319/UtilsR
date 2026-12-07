@@ -521,13 +521,15 @@ PlotRank <- function(
           !is.na(first) && identical(first, grouping[[n]]) && ._pr_shared_encoding(grouping) &&
             isTRUE(all(grouping == first))
         } else isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
-        runs <- if (!constant && plain_default && is.numeric(grouping) && n >= 1024L &&
-                    .pal_use_unique(grouping) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-                    (isFALSE(is.unsorted(grouping)) ||
-                     (isTRUE(grouping[[1L]] > grouping[[n]]) &&
-                      isFALSE(is.unsorted(-grouping[seq.int(1L, n, length.out = 32L)])) &&
-                      isFALSE(is.unsorted(-grouping))))) {
-          getExportedValue("vctrs", "vec_run_sizes")(grouping)
+        native_time <- identical(class(grouping), "Date") || identical(class(grouping), c("POSIXct", "POSIXt"))
+        numeric_keys <- if (native_time) unclass(grouping) else if (plain_default && is.numeric(grouping)) grouping
+        runs <- if (!constant && length(numeric_keys) >= 1024L &&
+                    .pal_use_unique(numeric_keys) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                    (isFALSE(is.unsorted(numeric_keys)) ||
+                     (isTRUE(numeric_keys[[1L]] > numeric_keys[[n]]) &&
+                      isFALSE(is.unsorted(-numeric_keys[seq.int(1L, n, length.out = 32L)])) &&
+                      isFALSE(is.unsorted(-numeric_keys))))) {
+          getExportedValue("vctrs", "vec_run_sizes")(numeric_keys)
         }
         if (constant) {
           list(key = grouping[1L], loc = list(seq_len(n)))
