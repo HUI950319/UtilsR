@@ -1607,3 +1607,16 @@ test_that("Decreasing repeated numeric factor keys preserve exact ascending labe
   expect_identical(f(x), expected)
   expect_identical(levels(f(x))[1:3], c("0", "1", "1.0000000000000002"))
 })
+
+test_that("Complete factor collapse preserves missing codes and metadata", {
+  x <- ordered(rep(c("alpha", NA, "omega"), 570L), levels = c("alpha", "omega", "unused"))
+  names(x) <- paste0("row", seq_along(x))
+  attr(x, "description") <- "example"
+  fn <- .recode_factor
+  environment(fn) <- list2env(list(.factor_tally = function(...) stop("tallied fully collapsed factor levels")),
+                              parent = environment(fn))
+  for (input in list(x, x[rep(2L, length(x))])) {
+    expected <- .recode_factor(input, list(combined = levels(input)))
+    expect_identical(fn(input, list(combined = levels(input))), expected)
+  }
+})

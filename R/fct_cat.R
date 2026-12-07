@@ -343,6 +343,15 @@ fct_cat <- function(x, ...,
     seen[pos] <- TRUE
     unique(c(mapped, unname(lvls[!seen])))
   }
+  if (length(x) >= 1024L && length(pos) == length(lvls) && length(new_levels) == 1L &&
+      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {
+    missing <- if (anyNA(unclass(x))) is.na(unclass(x))
+    if (length(missing) && all(missing)) new_levels <- character()
+    out <- rep.int(1L, length(x))
+    if (length(missing)) out[missing] <- NA_integer_
+    attributes(out) <- .factor_attributes(x, new_levels, drop_scores = !identical(target, lvls))
+    return(out)
+  }
   observed <- .factor_tally(x)$codes
   if (length(observed) == length(lvls) && identical(target, lvls) && identical(new_levels, lvls)) return(x)
   target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)

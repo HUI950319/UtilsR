@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_cat()` collapses complete recoding to one factor level without tabulating the original dictionary.
+
 * `fct_to_group()` validates many mixed-size index groups together and preserves auto-generated group names.
 
 * `PlotRankCor()` identifies adjacent pairs of text keys directly after sorting the pivot rows.
