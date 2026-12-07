@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse shorter prefixes when constructing long spreadsheet-style panel tags.
+
 * Reuse validated grid child subsets while rasterizing panel geometry between vector labels.
 
 * Keep full logical and integer fill columns in their observation order without a separate level dictionary.

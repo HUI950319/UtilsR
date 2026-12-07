@@ -737,3 +737,18 @@ test_that("Alternating plot tag themes reuse exactly two inherited families", {
   expect_identical(families, rep(c("mono", "serif"), 7L))
   expect_identical(calls, 2L)
 })
+
+test_that("Extended panel tags reuse short prefixes and preserve their order", {
+  n <- 18400L
+  expected <- .fmt_tag_labels(n)
+  expect_identical(expected[c(1L, 26L, 27L, 702L, 703L, 18278L, 18279L)],
+                   c("A", "Z", "AA", "ZZ", "AAA", "ZZZ", "AAAA"))
+  f <- .fmt_tag_labels
+  made <- 0
+  environment(f) <- list2env(list(paste0 = function(x, y) {
+    made <<- made + length(x)
+    base::paste0(x, y)
+  }), parent = environment(f))
+  expect_identical(f(n), expected)
+  expect_lte(made, n)
+})

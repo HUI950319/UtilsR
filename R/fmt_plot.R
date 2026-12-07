@@ -774,22 +774,10 @@ fmt_tag <- function(plot,
 # Bijective base-26 labels, extended a digit at a time across longer labels.
 .fmt_tag_labels <- function(n) {
   if (n <= 26L) return(LETTERS[seq_len(n)])
-  if (n <= 26L + 26L^2) {
-    count <- n - 26L
-    return(c(LETTERS, paste0(rep(LETTERS, each = 26L, length.out = count),
-                            rep_len(LETTERS, count))))
-  }
-  labels <- rep_len(LETTERS, n)
-  index <- seq.int(27L, n)
-  digits <- (index - 1L) %/% 26L - 1L
-  repeat {
-    labels[index] <- paste0(LETTERS[digits %% 26L + 1L], labels[index])
-    if (digits[[length(digits)]] < 26L) break
-    longer <- which(digits >= 26L)
-    index <- index[longer]
-    digits <- digits[longer] %/% 26L - 1L
-  }
-  labels
+  count <- n - 26L
+  prefixes <- .fmt_tag_labels(ceiling(count / 26L))
+  c(LETTERS, paste0(rep(prefixes, each = 26L, length.out = count),
+                    rep_len(LETTERS, count)))
 }
 
 # The boxed in-panel label of fmt_tag(). It is built here rather than in
