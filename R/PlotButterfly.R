@@ -669,6 +669,16 @@ PlotButterfly <- function(
 # Keep numeric category identities before character-based matching or pivoting.
 .butterfly_category_labels <- function(value) {
   if (is.integer(value) && !is.object(value) && is.null(dim(value))) return(value)
+  if (length(value) >= 1024L && is.null(dim(value)) &&
+      (identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt")))) {
+    raw_time <- unclass(value)
+    if (isTRUE(min(raw_time) == max(raw_time))) return(value)
+    if (isFALSE(is.unsorted(raw_time)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw_time)
+      labels <- as.character(value[cumsum(sizes) - sizes + 1L])
+      if (!anyDuplicated(labels)) return(value)
+    }
+  }
   .register_integer64(value)
   key <- if (is.object(value)) .cat_time_key(value)
   if (!is.null(key)) {

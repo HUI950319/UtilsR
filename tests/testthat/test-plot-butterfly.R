@@ -1870,3 +1870,16 @@ test_that("Ordered butterfly min-max strata retain exact scaled values", {
   q <- draw(PlotButterfly)
   expect_identical(lapply(1:2, function(i) p[[i]]$data), lapply(1:2, function(i) q[[i]]$data))
 })
+
+test_that("Repeated ordered calendar category labels bypass full exact keys", {
+  day <- as.Date(rep(c(-150, 8, 11), c(339L, 419L, 690L)), origin = "1970-01-01")
+  instant <- as.POSIXct(rep(c(-1000, .7, 10), c(510L, 470L, 498L)),
+                        origin = "1970-01-01", tz = "UTC")
+  fn <- .butterfly_category_labels
+  environment(fn) <- list2env(list(.cat_time_key = function(x, ...) {
+    if (length(x) >= 1024L) stop("formatted an entire ordered calendar key")
+    .cat_time_key(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(day), day)
+  expect_identical(fn(instant), instant)
+})

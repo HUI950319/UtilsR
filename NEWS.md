@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Butterfly and categorical plot labels check ordered calendar categories for collisions without formatting a full exact-key vector.
+
 * `PlotButterfly()` scales repeated ordered group and fill strata without splitting all row indices.
 
 * `plt_alluvial()` derives repeated decreasing packed facet and category pairs directly from their runs.
