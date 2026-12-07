@@ -531,6 +531,18 @@ PlotRank <- function(
                       isFALSE(is.unsorted(-numeric_keys))))) {
           getExportedValue("vctrs", "vec_run_sizes")(numeric_keys)
         }
+        text_groups <- !constant && plain_default && is.character(grouping) && n >= 1024L
+        if (text_groups) {
+          probe <- seq.int(1L, n - 1L, length.out = 32L)
+          if (sum(grouping[probe] == grouping[probe + 1L], na.rm = TRUE) >= 24L &&
+              "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+            sizes <- getExportedValue("vctrs", "vec_run_sizes")(grouping)
+            if (length(sizes) <= 512L) {
+              keys <- grouping[cumsum(sizes) - sizes + 1L]
+              if (!anyNA(keys) && !any(Encoding(keys) == "bytes") && !anyDuplicated(keys)) runs <- sizes
+            }
+          }
+        }
         if (constant) {
           list(key = grouping[1L], loc = list(seq_len(n)))
         } else if (length(runs) && length(runs) <= 512L) {

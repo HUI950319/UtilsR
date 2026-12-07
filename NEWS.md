@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use consecutive row ranges for text rank groups when each key occupies a single run.
+
 * Use consecutive counts for ordered Date and POSIXct frequency tables, including decreasing inputs.
 
 * `fmt_panel()` validates repeated identical colour arguments once while retaining each panel element's settings.

@@ -1422,3 +1422,18 @@ test_that("Repeated rank calendar groups retain their exact observed rows", {
   }, .package = "vctrs")
   expect_identical(run(), expected)
 })
+
+test_that("Contiguous text rank groups retain observation order", {
+  labels <- c("second", "first", "\u00e9")
+  g <- rep(labels, c(530L, 520L, 400L))
+  d <- data.frame(group = g, feature = paste0("f", seq_along(g)), score = seq_along(g))
+  draw <- function() .pr_parse(d, "group", "feature", "score", NULL)
+  want <- draw()
+  expect_identical(names(want), labels)
+  locate <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(x, g)) stop("hashed every contiguous text rank row")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})
