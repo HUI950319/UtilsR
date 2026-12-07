@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous bar plot ranges use consecutive numeric group slices while retaining exact observed and deviation bounds.
+
 * Continuous dot plots use one interval lookup per repeated observation run while retaining missing positions and threshold ties.
 
 * Continuous plots calculate exact type-7 quantiles from bounded integer counts, including vectors with missing entries.

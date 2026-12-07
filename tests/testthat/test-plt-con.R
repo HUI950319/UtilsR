@@ -3550,3 +3550,12 @@ test_that("Continuous dots bin repeated runs without scanning every interval loo
   expect_identical(fn(x, breaks), .con_dot_bins(x, breaks))
   expect_identical(unique(fn(x, breaks)), c(-1.5, -.5, .75, NA, 2.5)[c(1, 2, 3, 4, 5)])
 })
+
+test_that("Continuous bar ranges retain ordered groups with missing scores", {
+  g <- rep(c(20L, 4L, -9L), c(625L, 609L, 411L))
+  x <- rep(c(.7, -18.6, 3, NA, 41), length.out = length(g))
+  want <- .con_bar_range(x, g)
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed ordered bar interval groups"),
+                        .package = "vctrs")
+  expect_identical(.con_bar_range(x, g), want)
+})

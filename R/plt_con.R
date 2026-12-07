@@ -1659,6 +1659,14 @@ plt_con <- function(data,
   } else if (!is.object(groups) && is.numeric(groups) && length(groups) >= 1024L &&
              isTRUE(groups[[1L]] == groups[[length(groups)]] && min(groups) == max(groups))) {
     list(values)
+  } else if (!is.object(values) && !is.object(groups) && is.numeric(groups) &&
+             length(groups) >= 1024L && .pal_use_unique(groups) &&
+             "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+             (isFALSE(is.unsorted(groups)) ||
+              (isTRUE(groups[[1L]] > groups[[length(groups)]]) && isFALSE(is.unsorted(-groups))))) {
+    sizes <- getExportedValue("vctrs", "vec_run_sizes")(groups)
+    end <- cumsum(sizes)
+    Map(function(first, last) values[seq.int(first, last)], end - sizes + 1L, end)
   } else if (!is.object(groups) && is.character(groups) && length(groups) >= 1024L &&
              identical(groups[[1L]], groups[[length(groups)]]) &&
              grepl("^[ -~]*$", groups[[1L]], useBytes = TRUE) &&
