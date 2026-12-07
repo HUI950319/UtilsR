@@ -1439,3 +1439,16 @@ test_that("Wide distribution heatmaps keep observed-axis sizing", {
   expect_identical(run(f), run(plt_dist))
   expect_equal(run(f), c(36 * 1.1, 36 * .6))
 })
+
+test_that("Distribution completeness reads native calendar values without a full mask", {
+  d <- data.frame(a = as.Date(rep(c(1L, 3L, 6L), 650L), origin = "1970-01-01"),
+                  b = factor(rep(c("p", "q"), 975L)))
+  fn <- plt_dist
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(value)) && inherits(x, "Date") && length(x) == nrow(d))
+      stop("built a complete distribution calendar mask")
+    base::is.na(x)
+  }), parent = environment(fn))
+  run <- function(f) f(d, c("a", "b"), label_args = list(style = "none"))$data
+  expect_identical(run(fn), run(plt_dist))
+})

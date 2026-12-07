@@ -381,8 +381,9 @@ plt_dist <- function(data,
         keep <- if (is.null(keep)) valid else keep & valid
       }
     } else {
-      if (is.object(value) || anyNA(value)) {
-        valid <- !is.na(value)
+      time_na <- if (is.object(value)) .native_time_na(value)
+      if (!isFALSE(time_na) && (is.object(value) || anyNA(value))) {
+        valid <- if (isTRUE(time_na)) !is.na(unclass(value)) else !is.na(value)
         keep <- if (is.null(keep)) valid else keep & valid
       }
       if (alluvial && is.object(value)) {
