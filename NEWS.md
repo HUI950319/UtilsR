@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` retains ascending frequency labels and exact counts for decreasing repeated numbers supplied in reverse display order.
+
 * `lv()` reads grouped text previews from short runs while retaining C-locale label order.
 
 * `lv()` counts repeated ordered Date observations directly while preserving date labels and cumulative counts.

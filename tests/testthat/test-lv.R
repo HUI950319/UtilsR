@@ -2488,3 +2488,17 @@ test_that("Ordered repeated text previews keep C locale label order", {
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv.data.frame))
 })
+
+test_that("Decreasing numerical codes use consecutive inspection frequencies", {
+  codes <- rep(c(422.5, 5.125, 0, -23.25), c(900L, 261L, 650L, 1100L))
+  d <- data.frame(value = codes)
+  draw <- function() capture.output(suppressMessages(lv(d)))
+  expected <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(x, codes))
+      stop("hashed ordered decreasing inspection frequencies")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})

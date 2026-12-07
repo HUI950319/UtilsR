@@ -628,6 +628,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     } else if (!is.object(x) && is.null(dim(x)) &&
                typeof(x) %in% c("character", "integer", "double") &&
                !isTRUE(getOption("dplyr.legacy_locale"))) {
+      decreasing <- is.numeric(x) && length(x) >= 1024L && isTRUE(x[[1L]] > x[[length(x)]]) &&
+        isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)]))
+      ordered <- if (decreasing) -x else x
       if (is.numeric(x) && length(x) == 1L && anyNA(x)) {
         valid <- x[FALSE]
         n <- integer()
@@ -638,10 +641,14 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                  isTRUE(x[[1L]] == x[[length(x)]]) && isTRUE(min(x) == max(x))) {
         valid <- x[1L]
         n <- length(x)
-      } else if (is.numeric(x) && length(x) >= 1024L && isFALSE(is.unsorted(x)) &&
+      } else if (is.numeric(x) && length(x) >= 1024L && isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         n <- getExportedValue("vctrs", "vec_run_sizes")(x)
-        valid <- x[c(1L, cumsum(n)[-length(n)] + 1L)]
+        valid <- x[cumsum(n) - n + 1L]
+        if (decreasing) {
+          valid <- rev(valid)
+          n <- rev(n)
+        }
       } else if (is.numeric(x)) {
         low <- if (is.integer(x) && length(x) >= 1024L) min(Inf, x, na.rm = TRUE)
         high <- if (length(low) && is.finite(low)) max(x, na.rm = TRUE)
