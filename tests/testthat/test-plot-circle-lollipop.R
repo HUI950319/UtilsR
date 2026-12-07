@@ -2235,3 +2235,19 @@ test_that("Circular panels keep the original sector codes without matching all r
   }, .package = "vctrs")
   expect_no_error(run())
 })
+
+test_that("Contiguous circular sectors do not split the complete row vector", {
+  skip_if_not_installed("circlize")
+  n <- 1200L
+  d <- data.frame(group = factor(rep(c("A", "B", "C"), each = 400L)),
+                  name = sprintf("f%04d", seq_len(n)), value = seq_len(n) / n)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(seq_len(nrow(df)))))
+      stop("split every row in contiguous circular sectors")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_no_error(f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
+})

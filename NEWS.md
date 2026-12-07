@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use consecutive row blocks when large factor sectors are already arranged by sector.
+
 * Bypass individual wrapping calls for short plain lines in long console notices.
 
 * Reuse native Date and timestamp codes to split the two calendar-valued wings.

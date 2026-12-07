@@ -406,8 +406,15 @@ PlotCircleLollipop <- function(
   total_gap <- (nlevels(df$group) - 1L) * gap_between + gap_after
   if (!is.finite(total_gap) || total_gap >= 360)
     stop("'gap_after' and 'gap_between' must leave a positive angular span for sectors.", call. = FALSE)
+  sector_codes <- if (length(sector_keys) > 1L && nrow(df) >= 1024L &&
+                      length(sector_keys) <= nrow(df) / 4L &&
+                      "vec_run_sizes" %in% getNamespaceExports("vctrs")) as.integer(df$group)
   sector_rows <- if (length(sector_keys) == 1L) {
     stats::setNames(list(seq_len(nrow(df))), levels(df$group))
+  } else if (length(sector_codes) && isFALSE(is.unsorted(sector_codes))) {
+    sizes <- getExportedValue("vctrs", "vec_run_sizes")(sector_codes)
+    ends <- cumsum(sizes)
+    stats::setNames(Map(seq.int, ends - sizes + 1L, ends), levels(df$group))
   } else {
     split(seq_len(nrow(df)), df$group)
   }
