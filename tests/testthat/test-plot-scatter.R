@@ -2843,3 +2843,18 @@ test_that("Safe integer histogram differences skip widening each scatter coordin
   expect_identical(suppressWarnings(ggplot2::ggplot_build(candidate)$data),
                    suppressWarnings(ggplot2::ggplot_build(expected)$data))
 })
+
+test_that("Named scatter legend swatches reuse their direct level codes", {
+  d <- data.frame(x = 1:8, y = c(1, 4, 6, 2, 5, 8, 7, 3),
+                  g = factor(rep(c("abc", "xyz"), each = 4L)))
+  fn <- .make_scatter2_legend
+  environment(fn) <- list2env(list(factor = function(x, ...) {
+    if (identical(substitute(x), quote(lvls))) stop("matched the existing scatter legend levels")
+    base::factor(x, ...)
+  }), parent = environment(fn))
+  local_mocked_bindings(.make_scatter2_legend = fn)
+  p <- PlotScatter2(d, "x", "y", "g", colors = c(abc = "#003AFF", xyz = "#A0D510"))
+  legend <- p[[length(p)]]$layers[[1L]]$geom_params$grob
+  expect_s3_class(legend, "gtable")
+  expect_true(length(legend$grobs) > 0L)
+})

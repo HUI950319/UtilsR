@@ -640,11 +640,10 @@ PlotScatter2 <- function(
     grp_name  <- mv$label
     lvls <- names(fill_vals)
 
-    dummy_df <- data.frame(
-      x = seq_along(lvls),
-      y = seq_along(lvls),
-      grp = factor(lvls, levels = lvls)
-    )
+    at <- seq_along(lvls)
+    groups <- if (anyNA(lvls) || anyDuplicated(lvls)) factor(lvls, levels = lvls) else
+      structure(at, levels = as.character(lvls), class = "factor")
+    dummy_df <- data.frame(x = at, y = at, grp = groups)
 
     p_dummy <- ggplot2::ggplot(dummy_df, ggplot2::aes(
       x = x, y = y, fill = grp

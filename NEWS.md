@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter2()` trains its marginal legend from known unique palette labels without rematching them as factors.
+
 * `stat_pval()` reuses formatted values across ordered repetitions while retaining signed-zero handling.
 
 * `fct_to_combine()` uses exact run positions for one ordered numeric vector while preserving its observed labels.
