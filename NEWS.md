@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Map repeated interval strings through their consecutive runs before restoring parsed rows.
+
 * Avoid a row dictionary when large confidence interval inputs repeat consecutively.
 
 * Use consecutive lengths when exact time labels repeat in long runs.

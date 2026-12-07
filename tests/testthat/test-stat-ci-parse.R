@@ -2224,3 +2224,17 @@ test_that("Distinct decreasing confidence interval endpoints bypass lookup probe
   }, .package = "vctrs")
   expect_identical(fn(mixed, exp = FALSE), expected)
 })
+
+test_that("Recurring interval text runs retain invalid rows and exact values", {
+  labels <- c("1.2 (0.2, 2.2)", "3 [1.5 to 4.5]", NA_character_,
+              "1.2 (0.2, 2.2)", "3 [1.5 to 4.5]")
+  x <- rep(labels, c(540L, 330L, 420L, 615L, 450L))
+  n <- length(x)
+  f <- .ci_extract
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (length(x) == n && identical(substitute(x), quote(x)))
+      stop("matched every recurring confidence interval label")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .ci_extract(x))
+})

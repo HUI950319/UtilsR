@@ -490,9 +490,9 @@ stat_ci_parse <- function(x,
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(x)
     }
-    keys <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
-    runs <- length(keys) && !anyDuplicated(keys)
-    if (!runs) {
+    heads <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
+    keys <- if (length(heads)) unique(heads)
+    if (!length(keys)) {
       keys <- if (length(probe) == 1L && !is.na(probe) && isTRUE(all(x == probe))) {
         probe
       } else if (length(probe) < 512L) unique(x)
@@ -509,7 +509,7 @@ stat_ci_parse <- function(x,
           expanded
         }))
       }
-      index <- if (runs) rep.int(seq_along(sizes), sizes) else match(x, keys)
+      index <- if (length(heads)) rep.int(match(heads, keys), sizes) else match(x, keys)
       return(lapply(parsed, function(value) {
         if (is.null(value)) return(NULL)
         if (is.matrix(value)) value[index, , drop = FALSE] else value[index]
