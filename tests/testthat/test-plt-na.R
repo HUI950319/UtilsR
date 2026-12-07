@@ -1018,3 +1018,18 @@ test_that("Native missingness matrix masks use stored calendar and factor codes"
   draw <- function(fn) fn(d, output = "matrix", save = NULL)$data
   expect_identical(draw(f), draw(plt_na))
 })
+
+test_that("Calendar columns reuse an existing all missing matrix mask", {
+  n <- 1360L
+  d <- data.frame(a = factor(rep(NA_character_, n)),
+                  date = structure(rep(NA_real_, n), class = "Date"),
+                  clock = structure(rep(NA_real_, n), class = c("POSIXct", "POSIXt"), tzone = "UTC"))
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(unclass(x))) && is.double(x) && length(x) == n)
+      stop("allocated a second all-missing calendar mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, output = "matrix")$data
+  expect_identical(draw(f), draw(plt_na))
+})

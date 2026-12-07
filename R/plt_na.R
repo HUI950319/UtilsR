@@ -152,6 +152,15 @@ plt_na <- function(
       anyNA(x)
     } else .native_time_na(x)
     if (isFALSE(known_missing)) return(if (keep_masks) NULL else 0L)
+    if (keep_masks && !is.null(all_missing_mask) && isTRUE(known_missing) &&
+        !ordinary_factor && is.object(x) && length(x) >= 1024L &&
+        is.null(names(x)) && is.null(dim(x))) {
+      raw <- unclass(x)
+      if (is.na(raw[[1L]]) && is.na(raw[[length(raw)]]) &&
+          min(Inf, raw, na.rm = TRUE) == Inf && max(-Inf, raw, na.rm = TRUE) == -Inf) {
+        return(all_missing_mask)
+      }
+    }
     if (!keep_masks && isTRUE(known_missing) && is.object(x) && !ordinary_factor) {
       return(.count_missing_values(x))
     }
