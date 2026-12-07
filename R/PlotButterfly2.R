@@ -373,8 +373,9 @@ PlotButterfly2 <- function(
   # Factor fill.by if specified
   if (!is.null(fill.by) && !is.factor(data[[fill.by]])) {
     fill_values <- data[[fill.by]]
-    data[[fill.by]] <- if (is.character(fill_values) && is.null(attributes(fill_values)) &&
-                          length(fill_values) >= 1024L) {
+    plain_fill <- is.null(attributes(fill_values)) &&
+      typeof(fill_values) %in% c("character", "logical", "integer")
+    data[[fill.by]] <- if (plain_fill && length(fill_values) >= 1024L) {
       .scatter_group_factor(fill_values)
     } else factor(fill_values, levels = unique(fill_values))
   }

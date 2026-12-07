@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep full logical and integer fill columns in their observation order without a separate level dictionary.
+
 * Retain the original observations in directly built Date and POSIXct butterfly wings.
 
 * Count densely stored ordered factor levels without tabulating unused dictionary slots.

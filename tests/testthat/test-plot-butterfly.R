@@ -1949,3 +1949,22 @@ test_that("Filled butterfly wings keep exact calendar group rows", {
     expect_identical(p[[2L]]$data$score, 5:8)
   }
 })
+
+test_that("Butterfly wings encode complete logical fills with native codes", {
+  n <- 1400L
+  d <- data.frame(category = rep(c("A", "z"), length.out = n), value = seq_len(n) / n,
+                  wing = rep(c("left", "right"), each = n / 2L),
+                  subgroup = rep(c(TRUE, FALSE, TRUE, TRUE), length.out = n))
+  run <- function(f, data) f(data, "category", "value", "wing", type = "box", fill.by = "subgroup")
+  layers <- function(x) lapply(seq_along(x), function(j) x[[j]]$data)
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(fill_values)) && length(x) == n)
+      stop("deduplicated every butterfly fill row")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  for (mode in c("logical", "integer")) {
+    if (mode == "integer") d$subgroup <- c(23L, 11L)[d$subgroup + 1L]
+    expect_identical(layers(run(f, d)), layers(run(PlotButterfly2, d)))
+  }
+})
