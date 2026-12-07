@@ -2011,3 +2011,19 @@ test_that("Rank correlation wide group rows reuse vector identities", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Ungrouped rank aesthetics group only the feature vector", {
+  d <- data.frame(gene = rep(letters[1:7], 4L),
+                  method = rep(c("a", "b"), each = 14L),
+                  score = seq_len(28L) / 7, amount = rep(c(.3, NA, 1.1, 3.7), 7L))
+  draw <- function() PlotRankCor(d, "gene", "score", method.by = "method",
+                                 size_by = "amount", show.label = FALSE, use_rank = FALSE)$data
+  want <- draw()
+  loc <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(rank_long[unique(c(stat.by, group.by_internal))])))
+      stop("grouped unvarying rank aesthetic column")
+    loc(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

@@ -413,7 +413,14 @@ PlotRankCor <- function(
   extra_cols <- extra_cols[!is.null(extra_cols)]
 
   if (length(extra_cols) > 0) {
-    agg_groups <- vctrs::vec_group_loc(rank_long[unique(c(stat.by, group.by_internal))])
+    agg_groups <- if (is.null(group.by)) {
+      by_feature <- vctrs::vec_group_loc(rank_long[[stat.by]])
+      by_feature$key <- vctrs::new_data_frame(stats::setNames(
+        list(by_feature$key, rep.int("all", length(by_feature$loc))),
+        c(stat.by, group.by_internal)
+      ))
+      by_feature
+    } else vctrs::vec_group_loc(rank_long[unique(c(stat.by, group.by_internal))])
     group_sizes <- lengths(agg_groups$loc)
     small <- group_sizes <= 2L
     all_small <- all(small)
