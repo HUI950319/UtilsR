@@ -3436,3 +3436,14 @@ test_that("Modern timestamps in console values preserve their per-entry formatti
   expected <- lapply(c(17L, 42L, 120L), function(width) ._kv_lines(times, width = width))
   expect_identical(lapply(c(17L, 42L, 120L), function(width) fn(times, width = width)), expected)
 })
+
+test_that("P-value cell runs retain exact bounded labels without rematching rows", {
+  x <- rep(c("<0.001", ">0.85", "0.050", NA_character_, "<0.001"), c(350L, 480L, 500L, 290L, 110L))
+  f <- ._p_cells
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(txt)) && length(x) > 1024L)
+      stop("rematched every repeated p-value cell")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ._p_cells(x))
+})

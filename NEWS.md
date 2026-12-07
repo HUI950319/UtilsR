@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use run lengths when long runs of equal p-value labels share the same display text.
+
 * Reuse line splitting for long console messages with repeated multiline elements.
 
 * Use tibble column storage when sampling literal categorical aesthetic mappings.

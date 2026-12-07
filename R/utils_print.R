@@ -605,6 +605,21 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     txt <- .trim_pvalue_space(as.character(v))
     if (length(txt) > 1024L && (anyDuplicated(txt[seq_len(128L)]) ||
         anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)]))) {
+      n <- length(txt)
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      left <- txt[probe]
+      right <- txt[probe + 1L]
+      if (sum((left == right) | (is.na(left) & is.na(right)), na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(txt)
+        if (length(sizes) < n / 4L) {
+          heads <- txt[cumsum(sizes) - sizes + 1L]
+          if (!any(Encoding(heads) == "bytes") && all(validEnc(heads))) {
+            keys <- unique(heads)
+            return(rep.int(._p_cells(keys)[match(heads, keys)], sizes))
+          }
+        }
+      }
       first <- txt[[1L]]
       keys <- if (identical(first, txt[[length(txt)]]) &&
                   grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(txt == first))) {
