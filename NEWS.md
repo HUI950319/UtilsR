@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` skips full missingness masks when a native time column has no missing values.
+
 * `pr_spark()` uses native Date and POSIXct storage when counting time-series bins.
 
 * `fmt_point()` samples sorted repeated factor strata with the same RNG order as ordinary strata.

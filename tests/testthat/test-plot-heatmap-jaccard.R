@@ -4,9 +4,15 @@ jaccard_payload_plot <- function(include_payload) {
   PlotHeatmapJaccard(data, return_type = "both")
 }
 
+jaccard_isolated_environment <- function() {
+  native_time_na <- .native_time_na
+  environment(native_time_na) <- baseenv()
+  list2env(list(.native_time_na = native_time_na), parent = asNamespace("stats"))
+}
+
 jaccard_cold_call <- function(data, group_levels = NULL, namespace) {
   fn <- PlotHeatmapJaccard
-  environment(fn) <- new.env(parent = asNamespace("stats"))
+  environment(fn) <- jaccard_isolated_environment()
   directory <- withr::local_tempdir()
   fixture <- file.path(directory, "fixture.rds")
   script <- file.path(directory, "cold.R")
@@ -171,7 +177,7 @@ test_that("Jaccard plots do not retain unselected input payloads", {
 test_that("Jaccard interprets SPSS missingness before cold set construction", {
   skip_if_not_installed("haven")
   fn <- PlotHeatmapJaccard
-  isolated <- new.env(parent = asNamespace("stats"))
+  isolated <- jaccard_isolated_environment()
   builder <- get(".build_jaccard_plot", environment(PlotHeatmapJaccard))
   environment(builder) <- isolated
   isolated$.build_jaccard_plot <- builder
@@ -268,7 +274,7 @@ test_that("repeated explicit group levels fail before every return path", {
 test_that("integer64 groups and features retain missingness in a cold session", {
   skip_if_not_installed("bit64")
   fn <- PlotHeatmapJaccard
-  environment(fn) <- new.env(parent = asNamespace("stats"))
+  environment(fn) <- jaccard_isolated_environment()
   directory <- withr::local_tempdir()
   fixture <- file.path(directory, "fixture.rds")
   script <- file.path(directory, "cold.R")
@@ -1684,4 +1690,18 @@ test_that("A few large disjoint feature groups need no membership hash", {
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
   d$gene[[380L]] <- d$gene[[381L]]
   expect_equal(PlotHeatmapJaccard(d, return_type = "data")[[1L, 2L]], 1 / 759)
+})
+
+test_that("Complete time Jaccard inputs require no row missingness masks", {
+  d <- data.frame(group = as.Date(rep(c(-1L, 2L), each = 650L), origin = "1970-01-01"),
+                  feature = as.POSIXct(rep(seq_len(650L), 2L), origin = "1970-01-01", tz = "UTC"))
+  draw <- function(f) f(d, "group", "feature", return_type = "data")
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (length(x) == nrow(d) && inherits(x, c("Date", "POSIXct")))
+      stop("built an unchanged Jaccard time mask")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(draw(fn), draw(PlotHeatmapJaccard))
+  expect_true(all(draw(fn) == 1))
 })

@@ -170,7 +170,7 @@ PlotHeatmapJaccard <- function(
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       return(!anyNA(unclass(x)))
     }
-    FALSE
+    isFALSE(.native_time_na(x))
   }
   features <- data[[name_col]]
   group_complete <- complete_values(group_values)
