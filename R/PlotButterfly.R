@@ -678,7 +678,10 @@ PlotButterfly <- function(
       (identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt")))) {
     raw_time <- unclass(value)
     if (isTRUE(min(raw_time) == max(raw_time))) return(value)
-    if (isFALSE(is.unsorted(raw_time)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    decreasing <- isTRUE(raw_time[[1L]] > raw_time[[length(raw_time)]]) &&
+      isFALSE(is.unsorted(-raw_time[seq.int(1L, length(raw_time), length.out = 32L)]))
+    if (isFALSE(is.unsorted(if (decreasing) -raw_time else raw_time)) &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw_time)
       labels <- as.character(value[cumsum(sizes) - sizes + 1L])
       if (!anyDuplicated(labels)) return(value)

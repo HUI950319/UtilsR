@@ -1918,3 +1918,16 @@ test_that("Delegated butterfly wings only split common categories", {
   }), parent = environment(f))
   expect_identical(get_data(run(f)), want)
 })
+
+test_that("Descending calendar categories avoid a full key vector", {
+  x <- as.Date(rep(c(1179, 1065, 44, -31), each = 480L), origin = "1970-01-01")
+  fn <- .butterfly_category_labels
+  environment(fn) <- list2env(list(.cat_time_key = function(x) {
+    stop("computed every descending calendar key")
+  }), parent = environment(fn))
+  expect_identical(fn(x), x)
+  collision <- structure(rep(c(1636266600, 1636263000), each = 600L),
+                         class = c("POSIXct", "POSIXt"), tzone = "America/New_York")
+  expect_true(is.character(.butterfly_category_labels(collision)))
+  expect_identical(length(unique(.butterfly_category_labels(collision))), 2L)
+})
