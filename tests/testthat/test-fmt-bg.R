@@ -830,3 +830,16 @@ test_that("Ordered character background categories need no distinct-level sort",
   expect_identical(run(f), run(fmt_bg))
   expect_length(run(f), nrow(d))
 })
+
+test_that("Logical background stripe labels retain their native discrete order", {
+  d <- data.frame(x = rep(c(TRUE, FALSE, TRUE), 450L), y = seq_len(1350L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  fn <- fmt_bg
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(axis_values)) && is.logical(x))
+      stop("deduplicated each logical background value")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) ggplot2::ggplot_build(f(p))$data[[1L]]
+  expect_identical(draw(fn), draw(fmt_bg))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_bg()` derives present logical categories in their native discrete order.
+
 * `plt_dist()` uses native time storage to decide whether required columns need a missingness filter.
 
 * `stat_pval()` preserves decimal rounding and the displayed lower bound for numerical text below the normal double range.

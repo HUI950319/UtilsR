@@ -5601,6 +5601,10 @@ fmt_bg <- function(plot,
       } else if (n >= 1024L && isFALSE(is.unsorted(axis_values, strictly = TRUE))) {
         unname(axis_values)
       } else sort(unique(axis_values), na.last = NA)
+    } else if (is.logical(axis_values) && !is.object(axis_values) &&
+               length(axis_values) >= 1024L && !anyNA(axis_values)) {
+      n_true <- sum(axis_values)
+      c("FALSE", "TRUE")[c(n_true < length(axis_values), n_true > 0L)]
     } else {
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }
