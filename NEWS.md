@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse the scatter grouping dictionary for long complete character stages before constructing alluvial paths.
+
 * Reuse the validated fixed group size during batch relabelling of factor levels.
 
 * Use run lengths when long runs of equal p-value labels share the same display text.

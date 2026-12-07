@@ -487,6 +487,9 @@ plt_alluvial <- function(
       new_codes <- cumsum(observed)
       return(structure(new_codes[codes], levels = value_levels[observed], class = class(value)))
     }
+    if (is.character(value) && is.null(attributes(value)) && length(value) >= 1024L) {
+      return(.scatter_group_factor(value))
+    }
     if (!is.object(value) && typeof(value) %in% c("character", "integer", "double", "logical")) {
       n <- length(value)
       if (is.logical(value) && n >= 1024L && !anyNA(value)) {

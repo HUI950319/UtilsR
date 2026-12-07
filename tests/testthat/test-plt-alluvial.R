@@ -1999,3 +1999,17 @@ test_that("Ordered alluvial numeric category runs retain exact typed labels", {
   expect_identical(run(), want)
   expect_length(levels(want$.cat_var), 4L)
 })
+
+test_that("Alluvial text runs retain observation labels without a full dictionary", {
+  n <- 1400L
+  d <- data.frame(stage = rep(c("brief", "before", "\u00e9"), c(400L, 530L, 470L)),
+                  end = rep(c("group 2", "group 1"), each = n / 2L))
+  run <- function() plt_alluvial(d, cat_var = "stage", group = "end", label_args = list(style = "none"))$data
+  want <- run()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, d$stage)) stop("hashed every consecutive alluvial label")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})
