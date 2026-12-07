@@ -162,14 +162,18 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     cache_dictionary <- ncol(data) >= 8L
     counts <- vapply(data, function(x) {
       if (!ordinary_factor(x)) return(c(.count_missing_values(x), .count_special_values(x, special)))
-      tally <- .factor_tally(x)
       lvls <- levels(x)
-      markers <- if (cache_dictionary && length(tally$codes) == length(lvls)) {
+      check_dictionary <- length(x) >= 4096L && length(lvls) <= 64L &&
+        all(validEnc(lvls)) && !any(Encoding(lvls) == "bytes")
+      tally <- if (!check_dictionary) .factor_tally(x)
+      markers <- if (check_dictionary || (cache_dictionary && length(tally$codes) == length(lvls))) {
         if (!identical(previous_levels, lvls)) {
           previous_levels <<- lvls
           previous_hits <<- .is_special_value(lvls, special)
         }
-        sum(tally$counts[previous_hits])
+        if (check_dictionary && !any(previous_hits)) return(c(.count_missing_values(x), 0))
+        if (is.null(tally)) tally <- .factor_tally(x)
+        sum(tally$counts[previous_hits[tally$codes]])
       } else .count_special_values(x, special, tally = tally)
       c(length(x) - sum(tally$counts), markers)
     }, numeric(2L), USE.NAMES = FALSE)

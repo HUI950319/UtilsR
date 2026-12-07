@@ -1551,3 +1551,26 @@ test_that("Complete hms vectors use native missingness checks", {
     expect_identical(.count_missing_values(x), sum(is.na(x)))
   }
 })
+
+test_that("Missing report skips factor tallies if a small dictionary has no markers", {
+  g <- factor(rep(c("apple", NA, "pear"), 1800L), levels = c("apple", "pear", NA, "unused"),
+              exclude = NULL)
+  is.na(g)[2L] <- TRUE
+  d <- data.frame(g = g)
+  expected <- check_na(d)[["_data"]]
+  fn <- .factor_tally
+  local_mocked_bindings(.factor_tally = function(x, ...) {
+    if (identical(x, g)) stop("tallied a long factor without markers")
+    fn(x, ...)
+  })
+  expect_identical(check_na(d)[["_data"]], expected)
+  sparse <- structure(rep(c(3L, 9L, NA_integer_), 4000L),
+                      levels = paste0("value", seq_len(8000L)), class = "factor")
+  wide <- as.data.frame(setNames(rep(list(sparse), 8L), paste0("column", 1:8)))
+  markers <- .is_special_value
+  local_mocked_bindings(.is_special_value = function(u, ...) {
+    if (length(u) > 64L) stop("scanned unobserved levels of a wide factor dictionary")
+    markers(u, ...)
+  })
+  expect_equal(nrow(check_na(wide)[["_data"]]), 8L)
+})
