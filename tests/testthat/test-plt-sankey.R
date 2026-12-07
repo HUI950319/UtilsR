@@ -1480,3 +1480,23 @@ test_that("Indexed two-stage Sankey paths use successor slots directly", {
   expect_identical(fn(d, c("a", "b"), levels), expected)
   expect_identical(expected$next_node[1:4], c("C", NA_character_, NA_character_, NA_character_))
 })
+
+test_that("Sparse ordered Sankey nodes preserve stage direction and labels", {
+  n <- 1500L
+  lev <- sprintf("l%04d", seq_len(4200L))
+  codes <- rep(c(8L, 2300L, 4000L), c(220L, 541L, 739L))
+  d <- data.frame(a = structure(codes, levels = lev, class = "factor"),
+                  b = factor(rep(c("b", "c"), n / 2L)))
+  fn <- plt_sankey
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("matched every sparse ordered Sankey code")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  for (reverse in c(FALSE, TRUE)) {
+    for (idx in list(seq_len(n), rev(seq_len(n)))) {
+      do_plot <- function(f) f(d[idx, , drop = FALSE], names(d), reverse_levels = reverse, theme_use = ggplot2::theme_void(), save = NULL)$data
+      expect_identical(do_plot(fn), do_plot(plt_sankey))
+    }
+  }
+})

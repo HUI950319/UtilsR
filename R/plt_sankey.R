@@ -346,6 +346,14 @@ plt_sankey <- function(data,
                  length(observed) - (missing > 0L)) {
       node_codes <- if (reverse_levels) observed[[1L]] - codes + 1L else codes - observed[[1L]] + 1L
       if (missing) node_codes[is.na(node_codes)] <- length(observed)
+    } else if (!missing && total >= 1024L && nlevels(value) > total &&
+               "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+               (isFALSE(is.unsorted(codes)) ||
+                (isTRUE(codes[[1L]] > codes[[total]]) && isFALSE(is.unsorted(-codes))))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+      ascending <- codes[[1L]] <= codes[[total]]
+      ranks <- seq_along(sizes)
+      node_codes <- rep.int(if (ascending == reverse_levels) rev(ranks) else ranks, sizes)
     } else if (nlevels(value) <= total && (!missing || length(observed) >= 1024L)) {
       lookup <- rep.int(NA_integer_, nlevels(value))
       positions <- seq_along(observed)
