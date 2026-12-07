@@ -1486,3 +1486,12 @@ test_that("Near zero guide ranges preserve their native inside key", {
   expect_warning(out <- fmt_legend(inside + p, collect = TRUE), "Guide collection is skipped")
   expect_identical(out$patches$layout$guides, "keep", info = "discarded the native near zero inside guide")
 })
+
+test_that("An identity named custom transform preserves its inside guide", {
+  trans <- scales::new_transform("identity", function(x) x / 10, function(x) x * 10)
+  p <- ggplot2::ggplot(data.frame(x = 1:5), ggplot2::aes(x, x, colour = x)) + ggplot2::geom_point()
+  inside <- p + ggplot2::scale_colour_continuous(transform = trans, limits = c(0, 10), breaks = c(2, 3),
+    guide = ggplot2::guide_legend(position = "inside"))
+  expect_warning(out <- fmt_legend(inside + p, collect = TRUE), "Guide collection is skipped")
+  expect_identical(out$patches$layout$guides, "keep", info = "misclassified the custom transformed guide")
+})

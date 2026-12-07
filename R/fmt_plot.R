@@ -1502,7 +1502,10 @@ fmt_legend <- function(plot,
                       environment(ggplot2::ScaleDiscrete$get_breaks)[["f"]])) next
       }
       if (standard && !is.null(guide) && !inherits(guide, "waiver") &&
-          inherits(active_scale, "ScaleContinuous") && identical(active_scale$trans$name, "identity")) {
+          inherits(active_scale, "ScaleContinuous") && identical(active_scale$trans$name, "identity") &&
+          identical(active_scale$trans$transform, scales::transform_identity()$transform) &&
+          identical(environment(active_scale$get_transformation)[["f"]],
+                    environment(ggplot2::ScaleContinuous$get_transformation)[["f"]])) {
         breaks <- active_scale$breaks
         limits <- active_scale$limits
         if (is.vector(breaks, mode = "numeric") && is.vector(limits, mode = "numeric") &&

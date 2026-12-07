@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Restrict the empty inside continuous guide shortcut to the native identity transform and scale methods.
+
 * Respect ggplot2's near-zero range handling when detecting whether an inside continuous guide has a key.
 
 * Restore truly missing factor codes using the rows already found while counting donors.
