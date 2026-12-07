@@ -2058,3 +2058,20 @@ test_that("Ungrouped rank pivots omit the fixed group key and preserve duplicate
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Sorted factor rank pairs reuse their ordered group and feature runs", {
+  d <- expand.grid(feature = factor(sprintf("f%03d", 1:280)),
+                   group = ordered(c("A", "B"), levels = c("B", "A")),
+                   method = c("m1", "m2"))
+  d$value <- seq_len(nrow(d)) / 3
+  draw <- function() PlotRankCor(d, stat.by = "feature", value.by = "value",
+                                method.by = "method", group.by = "group", show.label = FALSE)$data
+  expected <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(pair_keys)) && is.data.frame(x) && nrow(x) == nrow(d))
+      stop("hashed all sorted factor rank pairs")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})

@@ -545,6 +545,12 @@ PlotRankCor <- function(
   pair_id <- if (native_pair_factor && length(pair_keys) >= 1024L &&
                  "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
     getExportedValue("vctrs", "vec_identify_runs")(as.integer(pair_keys))
+  } else if (is.data.frame(pair_keys) && nrow(pair_keys) >= 1024L &&
+             all(vapply(pair_keys, function(key) {
+               (identical(class(key), "factor") || identical(class(key), c("ordered", "factor"))) &&
+                 !anyNA(levels(key)) && !anyDuplicated(levels(key))
+             }, logical(1))) && "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
+    getExportedValue("vctrs", "vec_identify_runs")(pair_keys)
   } else if (is.character(pair_keys) && !is.object(pair_keys) && length(pair_keys) >= 1024L &&
              "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     probe <- seq.int(1L, length(pair_keys) - 1L, length.out = 32L)
