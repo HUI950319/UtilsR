@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Missingness reports count repeated consecutive special text markers without checking every observation against its dictionary.
+
 * Missingness and categorical reports count observed factor codes in narrow middle ranges without allocating all declared levels.
 
 * `PlotRank()` selects top rows from ordered repeated scores without sorting the full series.

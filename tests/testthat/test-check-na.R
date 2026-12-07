@@ -1587,3 +1587,16 @@ test_that("Middle ranges in wide factors tally only observed neighbours", {
   expect_identical(fn(x), list(codes = c(6410L, 6450L, 6495L),
                                 counts = c(6280L, 3140L, 3140L), row_codes = key))
 })
+
+test_that("Special text markers count ordered runs including repeated separate blocks", {
+  x <- rep(c(" unknown ", "valid", " unknown ", NA_character_, "", "No data"),
+           c(440L, 770L, 218L, 54L, 301L, 420L))
+  fn <- .count_special_values
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed all of the consecutive special text markers")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  for (marker in list(NULL, "^ unknown $", c("^valid$", "^$"))) {
+    expect_identical(fn(x, marker), .count_special_values(x, marker))
+  }
+})

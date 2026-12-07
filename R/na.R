@@ -402,6 +402,17 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     u <- distinct
     if (is.null(u)) {
       n <- length(x)
+      if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        at <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+          if (length(sizes) < n / 4L) {
+            keys <- x[cumsum(sizes) - sizes + 1L]
+            return(sum(sizes[.is_special_value(keys, special)]) + 0)
+          }
+        }
+      }
       first <- if (n > 1024L && !is.object(x)) x[[1L]]
       u <- if (length(first) && !is.na(first) && Encoding(first) != "bytes" &&
                identical(first, x[[n]]) && isTRUE(all(x == first))) first else unique(x)
