@@ -3111,3 +3111,20 @@ test_that("Two complete categorical Sankey stages count their bounded path cells
                         .package = "dplyr")
   expect_identical(.plt_cat_sankey(d, names(d), cols)$data, expected)
 })
+
+test_that("Repeated sparse categorical cells preserve factor order and denominators", {
+  lx <- paste0("x", seq_len(90L))
+  lg <- paste0("g", seq_len(90L))
+  a <- rep(c(1L, 2L, 3L, 1L, 7L, 8L), c(680L, 401L, 287L, 390L, 210L, 420L))
+  g <- rep(c(2L, 59L), c(1368L, 1020L))
+  d <- data.frame(x = structure(a, levels = lx, class = "factor"),
+                  g = structure(g, levels = lg, class = "factor"))
+  expected <- lapply(c("count", "percent"), function(s) .prepare_cat_data(d, "x", "g", s))
+  fn <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(cells)) && length(x) == nrow(d))
+      stop("hashed each repeated sparse categorical pair")
+    fn(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(c("count", "percent"), function(s) .prepare_cat_data(d, "x", "g", s)), expected)
+})

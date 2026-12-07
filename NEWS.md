@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Categorical plots retain sparse cell counts, ordering and percentages from repeated ordered factor pairs.
+
 * `PlotHeatmapJaccard()` derives native text membership sets from compact repeated runs while preserving feature identities.
 
 * `PlotHeatmapJaccard()` assigns complete decreasing group runs to the requested group order directly.

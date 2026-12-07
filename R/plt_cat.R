@@ -961,6 +961,10 @@ plt_cat <- function(data,
         ordered_cells <- length(cells) >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
         if (ordered_cells) {
           structure(seq_along(cells), n = length(cells))
+        } else if (length(cells) >= 1024L && isFALSE(is.unsorted(cells)) &&
+                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(cells)
+          structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
         } else vctrs::vec_group_id(cells)
       } else if (slots <= 2^53) {
         vctrs::vec_group_id(stat_code + (group_code - 1) * dimensions[1L])
