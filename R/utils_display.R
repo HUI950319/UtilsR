@@ -225,7 +225,15 @@ console_width <- function() {
       chunks[multiline] <- strsplit(paste0(lines[multiline], "\n"), "\n", fixed = TRUE)
     } else {
       split_lines <- if (ansi) cli::ansi_strsplit else strsplit
-      chunks <- split_lines(paste0(lines, "\n"), "\n", fixed = TRUE)
+      n <- length(lines)
+      distinct <- if (n >= 128L && ._pr_shared_encoding(lines) &&
+                      length(unique(lines[seq.int(1L, n, length.out = 64L)])) < 32L) unique(lines)
+      if (length(distinct) && length(distinct) < n / 2L) {
+        pieces <- split_lines(paste0(distinct, "\n"), "\n", fixed = TRUE)
+        chunks <- if (length(distinct) == 1L) rep.int(pieces, n) else pieces[match(lines, distinct)]
+      } else {
+        chunks <- split_lines(paste0(lines, "\n"), "\n", fixed = TRUE)
+      }
     }
     lines <- unlist(chunks, use.names = FALSE)
   }

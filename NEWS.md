@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse line splitting for long console messages with repeated multiline elements.
+
 * Use tibble column storage when sampling literal categorical aesthetic mappings.
 
 * Use consecutive positions for grouped rank pairs already sorted by factor key and method.

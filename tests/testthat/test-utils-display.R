@@ -1777,3 +1777,14 @@ test_that("Text highlights select contiguous rows without matching every cell", 
   got <- draw(f)
   expect_identical(got[["_styles"]], want[["_styles"]])
 })
+
+test_that("Repeated multiline notices preserve blank lines without repeated splitting", {
+  msg <- rep(c("first\r\n", "", "second\nthird\n", "first\r\n"), 90L)
+  run <- function(fn) capture.output(fn(msg, timestamp_format = NULL, wrap = FALSE), type = "message")
+  f <- .cat_message
+  environment(f) <- list2env(list(strsplit = function(x, ...) {
+    if (length(x) == length(msg)) stop("split all repeated multiline notices")
+    base::strsplit(x, ...)
+  }), parent = environment(f))
+  expect_identical(run(f), run(.cat_message))
+})
