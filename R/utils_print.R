@@ -1260,8 +1260,15 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
       take_children <- min(length(p), max_items)
       kids <- character(min(take_children, max(0, max_lines - rows$n) + shown))
       displayed <- 0L
+      checked_hidden <- FALSE
       for (k in seq_len(take_children)) {
-        if (rows$n >= max_lines && depth + 1L >= max_depth && !is.object(p)) {
+        hidden <- rows$n >= max_lines && !is.object(p)
+        terminal <- depth + 1L >= max_depth
+        if (hidden && !checked_hidden && !terminal && take_children - k >= 31L) {
+          checked_hidden <- TRUE
+          terminal <- all(vapply(p[seq.int(k, take_children)], is.atomic, logical(1L)))
+        }
+        if (hidden && terminal) {
           rows$n <- rows$n + take_children - k + 1L
           if (shown && !had_stub) {
             displayed <- displayed + 1L

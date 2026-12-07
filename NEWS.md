@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_tree()` counts hidden atomic siblings in bulk while retaining the visible branch glyph and omitted-line total.
+
 * `PlotRankCor()` aggregates size and alpha by the feature vector when no grouping column is supplied.
 
 * Categorical plots retain sparse cell counts, ordering and percentages from repeated ordered factor pairs.

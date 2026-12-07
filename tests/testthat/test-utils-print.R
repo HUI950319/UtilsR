@@ -3397,3 +3397,15 @@ test_that("Integer64 table digits and missing labels need no padded formatter", 
   expect_identical(draw(fn), draw(pr_table))
   expect_true(any(grepl("9007199254740993", draw(fn), fixed = TRUE)))
 })
+
+test_that("Tree counts hidden atomic siblings without descending into each one", {
+  x <- as.list(seq_len(1000L))
+  f <- pr_tree
+  environment(f) <- list2env(list(is.list = function(x) {
+    if (identical(substitute(x), quote(v)) && is.integer(x) && length(x) == 1L && x > 10L)
+      stop("inspected each hidden atomic tree sibling")
+    base::is.list(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(x, max_depth = 5L, max_items = 1000L, max_lines = 7L))
+  expect_identical(draw(f), draw(pr_tree))
+})
