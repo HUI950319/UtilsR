@@ -1371,3 +1371,15 @@ test_that("KNN factor NA detection skips plain predictors", {
   }), parent = environment(f))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Native clock KNN donor masks preserve missing restoration positions", {
+  d <- data.frame(clock = hms::hms(seconds = c(3420, NA, 3600, 3700)),
+                  predictor = c(.1, .5, 2, 4))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(x)) && inherits(x, "hms") && length(x) == nrow(d))
+      stop("dispatched missingness on every native KNN donor time")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
