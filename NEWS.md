@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous dot plots use one interval lookup per repeated observation run while retaining missing positions and threshold ties.
+
 * Continuous plots calculate exact type-7 quantiles from bounded integer counts, including vectors with missing entries.
 
 * Continuous plots use finite observed extrema for endpoint quantiles in long double vectors with missing values.

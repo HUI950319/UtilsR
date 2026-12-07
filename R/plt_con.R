@@ -901,7 +901,20 @@ plt_con <- function(data,
     !is.complex(breaks) && is.numeric(values) && !is.complex(values) &&
     !is.object(values) && length(values) >= 1024L &&
     isTRUE(min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
-  ids <- if (!one_bin) .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
+  if (!one_bin) {
+    n <- length(values)
+    sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(values[probe] == values[probe + 1L], na.rm = TRUE) >= 24L) {
+        getExportedValue("vctrs", "vec_run_sizes")(values)
+      }
+    }
+    ids <- if (length(sizes) && length(sizes) < n / 4L) {
+      keys <- values[cumsum(sizes) - sizes + 1L]
+      rep.int(.bincode(keys, breaks, right = TRUE, include.lowest = TRUE), sizes)
+    } else .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
+  }
   lower <- breaks[-length(breaks)]
   upper <- breaks[-1L]
   midpoints <- lower / 2 + upper / 2

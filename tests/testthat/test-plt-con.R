@@ -3538,3 +3538,15 @@ test_that("Bounded integer continuous quantiles ignore missing observations", {
                         .package = "stats")
   expect_identical(.con_quantile_limits(values, limits), expected)
 })
+
+test_that("Continuous dots bin repeated runs without scanning every interval lookup", {
+  x <- rep(c(-2, -.7, 0, 1.5, NA, 3), c(420L, 449L, 194L, 370L, 69L, 876L))
+  breaks <- c(-2, -1, 0, 1.5, 2, 3)
+  fn <- .con_dot_bins
+  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) >= 1024L) stop("binned all repeated continuous dot values")
+    base::.bincode(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, breaks), .con_dot_bins(x, breaks))
+  expect_identical(unique(fn(x, breaks)), c(-1.5, -.5, .75, NA, 2.5)[c(1, 2, 3, 4, 5)])
+})
