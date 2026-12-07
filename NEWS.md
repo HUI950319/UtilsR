@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The interval parser restores consecutive repeated text directly while keeping each parsed field and diagnostic.
+
 * `PlotButterfly()` reads the two observed factor labels in appearance order without grouping every row.
 
 * `plt_alluvial()` encodes both complete logical levels directly in first-observed order.

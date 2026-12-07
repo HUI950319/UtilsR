@@ -480,9 +480,17 @@ stat_ci_parse <- function(x,
   n <- length(x)
   if (n > 1024L) {
     probe <- unique(x[seq.int(1L, n, length.out = 1024L)])
-    keys <- if (length(probe) == 1L && !is.na(probe) && isTRUE(all(x == probe))) {
-      probe
-    } else if (length(probe) < 512L) unique(x)
+    sizes <- if (length(probe) > 1L && length(probe) <= 32L &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      getExportedValue("vctrs", "vec_run_sizes")(x)
+    }
+    keys <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
+    runs <- length(keys) && !anyDuplicated(keys)
+    if (!runs) {
+      keys <- if (length(probe) == 1L && !is.na(probe) && isTRUE(all(x == probe))) {
+        probe
+      } else if (length(probe) < 512L) unique(x)
+    }
     if (length(keys) && length(keys) < n / 2) {
       parsed <- .ci_extract(keys, need_unit = need_unit, need_style = need_style,
                             need_digits = need_digits)
@@ -495,7 +503,7 @@ stat_ci_parse <- function(x,
           expanded
         }))
       }
-      index <- match(x, keys)
+      index <- if (runs) rep.int(seq_along(sizes), sizes) else match(x, keys)
       return(lapply(parsed, function(value) {
         if (is.null(value)) return(NULL)
         if (is.matrix(value)) value[index, , drop = FALSE] else value[index]

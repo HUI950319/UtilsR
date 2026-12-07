@@ -2189,3 +2189,17 @@ test_that("Distinct ordered interval endpoints skip precision dictionary samplin
   }, .package = "vctrs")
   expect_identical(stat_ci_parse(x, exp = FALSE), expected)
 })
+
+test_that("Consecutive interval text retains parsed fields and missing flags", {
+  x <- rep(c("1.2 (0.1, 2.3)", NA_character_, "5.12 [4.00 to 6.24]", "bad interval"),
+           c(324L, 321L, 504L, 780L))
+  fn <- .ci_extract
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(keys)) && length(x) >= 1024L)
+      stop("rematched all ordered interval strings")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  for (unit in c(FALSE, TRUE)) {
+    expect_identical(fn(x, need_unit = unit), .ci_extract(x, need_unit = unit))
+  }
+})
