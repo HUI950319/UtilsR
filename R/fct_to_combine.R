@@ -254,6 +254,18 @@ fct_to_combine.default <- function(..., sep = " & ") {
         labels <- as.character(if (descending) rev(x) else x)
         codes <- if (descending) seq.int(n, 1L) else seq_along(x)
         if (!anyDuplicated(labels)) return(structure(codes, levels = labels, class = "factor"))
+      } else if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        decreasing <- isTRUE(x[[1L]] > x[[n]]) &&
+          isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
+        if (isFALSE(is.unsorted(if (decreasing) -x else x))) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+          keys <- x[cumsum(sizes) - sizes + 1L]
+          labels <- as.character(if (decreasing) rev(keys) else keys)
+          if (!anyDuplicated(labels)) {
+            ids <- if (decreasing) rev(seq_along(sizes)) else seq_along(sizes)
+            return(structure(rep.int(ids, sizes), levels = labels, class = "factor"))
+          }
+        }
       }
     }
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {

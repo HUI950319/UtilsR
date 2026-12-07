@@ -1219,3 +1219,15 @@ test_that("Ordered calendar combination columns keep their native labels", {
   }, .package = "vctrs")
   expect_identical(lapply(dates, function(x) fct_to_combine(x, g)), expected)
 })
+
+test_that("Single repeated ordered numeric combinations retain their native labels and codes", {
+  old <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes[[1L]]))) stop("grouped single ordered numeric combination codes")
+    old(x, ...)
+  }, .package = "vctrs")
+  for (x in list(rep(c(-7.5, 0, 2.25), c(312L, 620L, 501L)),
+                 rep(c(2.25, 0, -7.5), c(501L, 620L, 312L)))) {
+    expect_identical(fct_to_combine(x), factor(x, levels = c(-7.5, 0, 2.25)))
+  }
+})

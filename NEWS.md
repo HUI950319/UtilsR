@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` uses exact run positions for one ordered numeric vector while preserving its observed labels.
+
 * `PlotRankCor()` aggregates duplicate ungrouped feature/method scores without hashing the fixed group label.
 
 * `PlotRankCor()` reuses known finite score columns when filtering incomplete correlation pairs.
