@@ -700,9 +700,20 @@ fmt_raster <- function(
     first <- layout[[if (dim == "width") "l" else "t"]][panel_index]
     last <- layout[[if (dim == "width") "r" else "b"]][panel_index]
     uniform <- n >= 8L && isTRUE(min(first) == max(first) && min(last) == max(last))
-    sizes <- if (uniform) {
-      stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
-    } else vapply(panel_index, measure, numeric(1L))
+    if (uniform) {
+      sizes <- stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
+    } else {
+      ids <- if (n >= 16L && !isFALSE(is.unsorted(first, strictly = TRUE))) {
+        vctrs::vec_group_id(vctrs::new_data_frame(list(first = first, last = last)))
+      }
+      if (is.null(ids) || attr(ids, "n") == n) {
+        sizes <- vapply(panel_index, measure, numeric(1L))
+      } else {
+        at <- which(!duplicated(ids, nmax = attr(ids, "n")))
+        measured <- vapply(panel_index[at], measure, numeric(1L))
+        sizes <- stats::setNames(measured[ids], names(panel_index))
+      }
+    }
   }
   if (length(sizes) && (!is.finite(max(sizes)) || min(sizes) <= 0)) {
     cli::cli_abort("Cannot resolve a positive panel {.arg {dim}}; supply it explicitly.")

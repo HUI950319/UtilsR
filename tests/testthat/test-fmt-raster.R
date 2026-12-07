@@ -1647,3 +1647,24 @@ test_that("Integral raster cells resolve varying spans with exact totals", {
   expected <- vapply(left, function(i) sum(cells[i:(i + 10L)]), numeric(1L))
   expect_identical(fn(tbl, left, "width", NULL, "cm", cells), expected)
 })
+
+test_that("Repeated raster viewport spans share measurement across layout rows", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  count <- 0L
+  convert <- grid::convertWidth
+  fn <- .resolve_panel_size
+  tbl <- gtable::gtable(widths = grid::unit(c(1, 4, 2), "null"), heights = grid::unit(c(2, 3), "null"))
+  tbl <- gtable::gtable_add_grob(tbl, rep(list(grid::rectGrob()), 32L), name = "panel",
+                                  t = rep(1:2, 16L), l = rep(c(1L, 2L), each = 16L),
+                                  r = rep(c(2L, 3L), each = 16L))
+  pos <- setNames(seq_len(32L), paste0("span", seq_len(32L)))
+  want <- fn(tbl, pos, "width", NULL, "cm")
+  local_mocked_bindings(convertWidth = function(...) {
+    count <<- count + 1L
+    if (count > 2L) stop("measured a repeated raster viewport position")
+    convert(...)
+  }, .package = "grid")
+  expect_identical(fn(tbl, pos, "width", NULL, "cm"), want)
+  expect_identical(count, 2L)
+})
