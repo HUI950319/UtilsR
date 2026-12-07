@@ -691,14 +691,22 @@ plt_upset <- function(data,
   by_start <- order(starts)
   if (all(last[observed[by_start[-nonempty]]] < starts[by_start[-1L]])) return(nonempty)
   ends <- last[observed]
-  if (all(sizes[observed] == ends - starts + 1L)) {
-    # Membership can change only at a start or just beyond an end.
-    boundaries <- sort(unique(c(starts, as.double(ends) + 1)))
+  dense <- sizes[observed] == ends - starts + 1L
+  sparse <- which(!dense)
+  one_sparse <- length(sparse) == 1L && sizes[observed[sparse]] <= max(ends) / 16
+  if (!length(sparse) || one_sparse) {
+    # Membership in a dense set changes at its start and just beyond its end.
+    boundaries <- sort(unique(c(1L, starts[dense], as.double(ends[dense]) + 1, as.double(max(ends)) + 1)))
     bits <- bitwShiftL(1L, observed - 1L)
-    codes <- integer(length(boundaries))
-    for (i in seq_along(observed)) {
-      active <- boundaries >= starts[i] & boundaries <= ends[i]
+    codes <- integer(length(boundaries) - 1L)
+    starts_at <- boundaries[seq_along(codes)]
+    for (i in which(dense)) {
+      active <- starts_at >= starts[i] & starts_at <= ends[i]
       codes[active] <- codes[active] + bits[i]
+    }
+    if (one_sparse) {
+      marked <- tabulate(findInterval(sets[[observed[sparse]]], boundaries), nbins = length(codes))
+      codes <- c(codes[marked < diff(boundaries)], codes[marked > 0L] + bits[sparse])
     }
     return(length(unique(codes[codes > 0L])))
   }

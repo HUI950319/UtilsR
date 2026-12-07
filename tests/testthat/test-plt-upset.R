@@ -1812,3 +1812,14 @@ test_that("Sparse repeated UpSet factor labels preserve selected rows", {
   draw <- function(fn) fn(d, vars = c("a", "b"), levels = dictionary[c(271L, 3001L)], output = "data")
   expect_identical(draw(f), draw(plt_upset))
 })
+
+test_that("Mixed dense and sparse UpSet patterns use region boundaries", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(.upset_row_codes = function(...) stop("allocated UpSet codes per addressed row")),
+                             parent = environment(f))
+  for (sets in list(list(1:5000, integer(), 1000:7500, c(1L, 999L, 1200L, 7400L, 8200L)),
+                   list(c(100L, 1001L, 9000L), 1000:1000, 1001:9000))) {
+    codes <- .upset_row_codes(sets)
+    expect_identical(f(sets), length(unique(codes[codes > 0L])))
+  }
+})
