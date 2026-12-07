@@ -859,8 +859,24 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 
   # Alpha
   if (alpha < 1) {
-    input <- keys <- NULL
-    if (!is.object(out) && length(out) > 1024L && .pal_use_unique(out)) {
+    input <- keys <- sizes <- NULL
+    if (is.character(out) && !is.object(out) && is.null(dim(out)) && length(out) > 1024L) {
+      probe <- seq.int(1L, length(out) - 1L, length.out = 32L)
+      if (sum(out[probe] == out[probe + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        runs <- getExportedValue("vctrs", "vec_run_sizes")(out)
+        if (length(runs) < length(out) / 4L) {
+          stops <- out[cumsum(runs) - runs + 1L]
+          if (!any(Encoding(stops) == "bytes")) {
+            sizes <- runs
+            input <- stops
+            keys <- unique(stops)
+            out <- keys
+          }
+        }
+      }
+    }
+    if (is.null(keys) && !is.object(out) && length(out) > 1024L && .pal_use_unique(out)) {
       first <- out[[1L]]
       distinct <- if (is.character(out) && !is.na(first) && Encoding(first) != "bytes" &&
                       identical(first, out[[length(out)]]) && isTRUE(all(out == first))) {
@@ -878,7 +894,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     if (!is.null(keys) && length(keys) == 1L) out <- rep.int(out, 2L)
     out <- ggplot2::alpha(out, alpha)
     if (!is.null(keys)) {
-      out <- if (length(keys) == 1L) rep.int(out[[1L]], length(input)) else out[match(input, keys)]
+      out <- if (!is.null(sizes)) {
+        rep.int(out[match(input, keys)], sizes)
+      } else if (length(keys) == 1L) {
+        rep.int(out[[1L]], length(input))
+      } else out[match(input, keys)]
     }
   }
 

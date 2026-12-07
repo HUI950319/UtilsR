@@ -4102,3 +4102,20 @@ test_that("Long literal hexadecimal palettes do not require a channel matrix", {
   expect_false(.pal_are_colors(replace(x, 31L, "#q22233")))
   expect_false(.pal_are_colors(replace(x, 31L, "21")))
 })
+
+test_that("Palette alpha expands consecutive colour runs in place", {
+  cols <- rep(c("red", "NA", "#18002650", "red", "navy"), c(320L, 670L, 514L, 330L, 220L))
+  labels <- paste0("k", seq_along(cols))
+  f <- .pal_apply
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(input)) && length(x) == length(cols))
+      stop("matched every consecutive palette colour")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  for (rev in c(FALSE, TRUE)) {
+    want <- if (rev) rev(cols) else cols
+    want[want == "NA"] <- "#FFFFFF00"
+    want <- setNames(ggplot2::alpha(want, .37), labels)
+    expect_identical(f(cols, x = labels, reverse = rev, alpha = .37, discrete_levels = labels), want)
+  }
+})

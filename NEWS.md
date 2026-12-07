@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse the sizes of consecutive colour runs when applying transparency to long discrete palettes.
+
 * Build delegated butterfly columns from common categories without splitting private wing rows.
 
 * Use consecutive row ranges for text rank groups when each key occupies a single run.
