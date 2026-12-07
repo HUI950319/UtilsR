@@ -486,7 +486,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       return(structure(result, levels = lvls, class = "factor"))
     }
-    if (length(codes) <= 4L && space > 4096L && space <= .Machine$integer.max) {
+    if (space > 4096L && space <= .Machine$integer.max && sum(sizes > 1L) <= 4L) {
       varying <- which(sizes > 1L)
       packed_wide <- codes[[varying[[1L]]]]
       for (j in varying[-1L]) {

@@ -1247,3 +1247,17 @@ test_that("Descending calendar combinations preserve the ordered level dictionar
   }, .package = "vctrs")
   expect_identical(lapply(values, draw), expected)
 })
+
+test_that("Constant fields do not force broad factor combination keys to be hashed as tables", {
+  n <- 1600L
+  a <- rep(1:110, length.out = n)
+  b <- rev(rep(1:95, length.out = n))
+  draw <- function() fct_to_combine(a, rep(FALSE, n), b, rep("north", n), rep(1L, n))
+  want <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == n) stop("hashed a wide tuple with fixed factor fields")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})
