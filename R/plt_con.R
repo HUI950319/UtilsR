@@ -968,6 +968,20 @@ plt_con <- function(data,
       return(counts)
     }
   }
+  if (large_key && is.character(only_key) && is.null(dim(only_key)) &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    probe <- only_key[seq.int(1L, length(only_key), length.out = 32L)]
+    if (length(unique(probe)) <= 16L) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(only_key)
+      first <- cumsum(sizes) - sizes + 1L
+      if (length(first) <= length(only_key) / 4 && !vctrs::vec_duplicate_any(only_key[first])) {
+        counts <- as.data.frame(groups[first, , drop = FALSE])
+        counts$n <- sizes
+        rownames(counts) <- NULL
+        return(counts)
+      }
+    }
+  }
   if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
       !anyNA(only_key)) {
     first <- only_key[[1L]]

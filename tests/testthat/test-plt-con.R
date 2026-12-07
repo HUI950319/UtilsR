@@ -3494,3 +3494,13 @@ test_that("Decreasing repeated dot keys retain observed order and exact counts",
                         .package = "vctrs")
   expect_identical(.con_dot_counts(d, "v"), expected)
 })
+
+test_that("Consecutive text dot strata retain missing labels and first positions", {
+  d <- data.frame(g = factor("A"), text = rep(c("z", NA, "", "\u00e9"), c(604L, 300L, 340L, 1291L)))
+  expected <- d[c(1L, 605L, 905L, 1245L), ]
+  expected$n <- c(604L, 300L, 340L, 1291L)
+  rownames(expected) <- NULL
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed consecutive text dot strata"),
+                        .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+})
