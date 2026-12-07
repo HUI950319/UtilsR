@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Retain vector panels when descendant grobs or viewport stacks refer to a sibling-established viewport.
+
 * Keep a panel vector when raster capture would cut off geometry outside an inherited or rotated viewport.
 
 * Check representative Date and timestamp labels before creating one exact key per distribution observation.

@@ -1735,3 +1735,21 @@ test_that("Inherited raster panel clipping preserves geometry past the child vie
     expect_length(raster_find_grobs(converted, "rastergrob"), as.integer(clip == "on"))
   }
 })
+
+test_that("Nested raster panel grobs keep named viewport dependencies", {
+  skip_if_not_installed("ragg")
+  for (vp in list(grid::vpPath("mark"), grid::vpStack(grid::vpPath("mark"), grid::viewport(width = .5)))) {
+    panel <- grid::grobTree(
+      grid::textGrob("A", vp = grid::viewport(name = "mark", width = .5, height = .5), name = "label_A"),
+      grid::grobTree(grid::grobTree(grid::rectGrob(vp = vp, name = "draw_rect")))
+    )
+    gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+    gt <- gtable::gtable_add_grob(gt, panel, 1, 1, name = "panel", clip = "on")
+    for (bg in c("transparent", "navy")) {
+      converted <- patchwork::patchworkGrob(fmt_raster(gt, method = "ragg", dpi = 40, bg = bg))
+      expect_length(raster_find_grobs(converted, "rastergrob"), 0L)
+      withr::local_pdf(NULL)
+      expect_no_error(grid::grid.draw(converted))
+    }
+  }
+})

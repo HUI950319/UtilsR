@@ -750,8 +750,19 @@ fmt_raster <- function(
     }, logical(1L))) && identical(vapply(bounds, as.numeric, numeric(1L)), c(vp$valid.just, 1, 1))
     inherited_clip <- !fills_cell
   }
-  if (inherited_clip ||
-      any(vapply(children, function(child) inherits(child$vp, "vpPath"), logical(1L)))) {
+  viewport_reference <- function(v) {
+    inherits(v, "vpPath") || (inherits(v, c("vpStack", "vpList", "vpTree")) &&
+      any(vapply(unclass(v), viewport_reference, logical(1L))))
+  }
+  child_reference <- function(child) {
+    if (viewport_reference(child$vp)) return(TRUE)
+    if (!inherits(child, "gTree")) return(FALSE)
+    if (viewport_reference(child$childrenvp)) return(TRUE)
+    descendants <- if (inherits(child, "gtable")) child$grobs else child$children
+    any(vapply(descendants, child_reference, logical(1L)))
+  }
+  if (inherited_clip || viewport_reference(g$childrenvp) ||
+      any(vapply(children, child_reference, logical(1L)))) {
     # A retained text grob can establish a viewport that a later child uses.
     if (!background) return(g)
     backdrop <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
