@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly()` reads the two observed factor labels in appearance order without grouping every row.
+
 * `plt_alluvial()` encodes both complete logical levels directly in first-observed order.
 
 * `plt_sankey()` maps repeated ordered sparse factor levels without rematching each observation.

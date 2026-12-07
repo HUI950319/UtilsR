@@ -1883,3 +1883,19 @@ test_that("Repeated ordered calendar category labels bypass full exact keys", {
   expect_identical(fn(day), day)
   expect_identical(fn(instant), instant)
 })
+
+test_that("Two complete butterfly factor wings retain first observed group order", {
+  d <- data.frame(stat = rep(c("a", "b", "c"), 480L), score = seq_len(1440L) / 5.3,
+                  side = ordered(rep(c("R", "L"), 720L), levels = c("L", "R")))
+  fn <- PlotButterfly
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(as.integer(x))) && length(x) == nrow(d))
+      stop("deduplicated both complete butterfly wings")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) f(d, stat.by = "stat", fill.by = "stat", value.by = "score", group.by = "side", type = "bar")
+  p <- draw(fn)
+  q <- draw(PlotButterfly)
+  expect_identical(lapply(seq_along(p), function(i) p[[i]]$data),
+                   lapply(seq_along(q), function(i) q[[i]]$data))
+})
