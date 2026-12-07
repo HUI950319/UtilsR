@@ -3529,3 +3529,12 @@ test_that("Missing double endpoint quantiles use finite observed extrema", {
   }, .package = "stats")
   expect_identical(.con_quantile_limits(x, c("q100", "q0", "q100")), want)
 })
+
+test_that("Bounded integer continuous quantiles ignore missing observations", {
+  values <- rep(c(-12L, NA_integer_, -41L, -1L, 14L, -2L, NA_integer_), 800L)
+  limits <- c("q0", "q12", "q33", "q70", "q95", "q100")
+  expected <- stats::quantile(values, c(0, .12, .33, .7, .95, 1), na.rm = TRUE)
+  local_mocked_bindings(quantile = function(...) stop("sorted all bounded missing integer quantiles"),
+                        .package = "stats")
+  expect_identical(.con_quantile_limits(values, limits), expected)
+})

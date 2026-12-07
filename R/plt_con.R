@@ -868,13 +868,16 @@ plt_con <- function(data,
       }
     }
   }
-  if (!remove_missing && is.integer(values) && n >= 4096L) {
-    low <- min(values)
-    bins <- as.double(max(values)) - low + 1
-    if (bins <= 4096L && bins < n / 8L) {
+  if (!is.object(values) && is.integer(values) && n >= 4096L) {
+    low <- min(Inf, values, na.rm = remove_missing)
+    high <- max(-Inf, values, na.rm = remove_missing)
+    bins <- as.double(high) - low + 1
+    if (is.finite(low) && bins <= 4096L && bins < n / 8L) {
+      low <- as.integer(low)
       codes <- if (low == 1L) values else values - low + 1L
       totals <- cumsum(tabulate(codes, nbins = bins))
-      bounds <- .ordered_type_seven(n, probs, function(i) low + findInterval(i - 1, totals))
+      observed <- totals[[length(totals)]]
+      bounds <- .ordered_type_seven(observed, probs, function(i) low + findInterval(i - 1, totals))
       return(stats::setNames(bounds, paste0(probs * 100, "%")))
     }
   }
