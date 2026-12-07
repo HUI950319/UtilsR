@@ -1805,3 +1805,24 @@ test_that("Decreasing repeated point strata keep the same fixed-seed sample", {
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(draw(f)$g, rep(sort(unique(key)), each = 4L))
 })
+
+test_that("Repeated factor sampling keeps level order through consecutive strata", {
+  g <- factor(rep(c("a", "b", "NA"), c(680L, 420L, 304L)),
+              levels = c("unused", "a", "b", "NA", "later"))
+  d <- data.frame(row = seq_along(g), g = g)
+  fn <- .fmt_point_sample
+  environment(fn) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(seq_len(nrow(data)))))
+      stop("split ordered factor sampling indices")
+    base::split(x, f, ...)
+  }), parent = environment(fn))
+  legacy <- .fmt_point_sample
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  for (idx in list(seq_len(nrow(d)), rev(seq_len(nrow(d))))) {
+    input <- d[idx, , drop = FALSE]
+    draw <- function(f) f(input, ggplot2::aes(group = g), 31L, 42L)
+    expect_identical(draw(fn), draw(legacy))
+  }
+})

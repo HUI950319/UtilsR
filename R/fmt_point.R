@@ -644,9 +644,23 @@ fmt_point <- function(plot,
         rownames(data) <- NULL
         return(data)
       }
-      rows <- if (one_group) list(seq_len(nrow(data))) else split(seq_len(nrow(data)), groups)
-      observed <- lengths(rows) > 0L
-      if (!all(observed)) rows <- rows[observed]
+      decreasing <- ordinary && length(codes) >= 1024L &&
+        isTRUE(codes[[1L]] > codes[[length(codes)]]) &&
+        isFALSE(is.unsorted(-codes[seq.int(1L, length(codes), length.out = 32L)]))
+      ordered <- if (decreasing) -codes else codes
+      if (one_group) {
+        rows <- list(seq_len(nrow(data)))
+      } else if (ordinary && length(codes) >= 1024L && isFALSE(is.unsorted(ordered)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+        end <- cumsum(sizes)
+        rows <- Map(seq.int, end - sizes + 1L, end)
+        if (decreasing) rows <- rev(rows)
+      } else {
+        rows <- split(seq_len(nrow(data)), groups)
+        observed <- lengths(rows) > 0L
+        if (!all(observed)) rows <- rows[observed]
+      }
     } else {
       codes <- lapply(strata, as.integer)
       constant <- if (nrow(data) >= 1024L) vapply(codes, function(x) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_point()` samples sorted repeated factor strata with the same RNG order as ordinary strata.
+
 * `lv()` retains ascending frequency labels and exact counts for decreasing repeated numbers supplied in reverse display order.
 
 * `lv()` reads grouped text previews from short runs while retaining C-locale label order.
