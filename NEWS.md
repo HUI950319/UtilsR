@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_kv()` formats named integer64 vectors in bulk while preserving exact digits and missing-value labels.
+
 * Recognize disjoint numeric ranges in moderately sized Jaccard group lists before hashing row memberships.
 
 * Use directly indexed row runs for complete ordered Jaccard groups, retaining empty declared groups.

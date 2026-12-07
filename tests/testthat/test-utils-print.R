@@ -3333,3 +3333,17 @@ test_that("Sorted text sparklines retain ordering and shared top counts", {
   expect_identical(draw(f), draw(pr_spark))
   expect_true(any(grepl("top Alpha", draw(f), fixed = TRUE)))
 })
+
+test_that("Named integer64 values format in one pass", {
+  x <- setNames(rep(bit64::as.integer64(c("9007199254740993", "-9223372036854775807", NA)), 64L),
+                rep(c("a", "b", "missing"), 64L))
+  parsed <- setNames(lapply(seq_along(x), function(i) x[i]), names(x))
+  fn <- ._kv_lines
+  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(seq_along(x))))
+      stop("split named integer64 values into scalars")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), ._kv_lines(parsed))
+  expect_identical(fn(x, width = 14L), ._kv_lines(parsed, width = 14L))
+})
