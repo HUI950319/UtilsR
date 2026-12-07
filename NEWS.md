@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use directly indexed row runs for complete ordered Jaccard groups, retaining empty declared groups.
+
 * Enumerate ordinary patchwork children in bulk when flattening, retaining indexed errors for custom containers.
 
 * Keep the observed side of open position limits when a custom transform shares the name of a native transform.

@@ -1659,3 +1659,16 @@ test_that("Ordered repeated numeric Jaccard features preserve the overlap matrix
   draw <- function(fn) suppressMessages(fn(d, group_col = "group", name_col = "feature"))
   expect_identical(draw(f)$data, draw(PlotHeatmapJaccard)$data)
 })
+
+test_that("Ordered Jaccard groups retain both observed and empty group results", {
+  d <- data.frame(group = factor(rep(c("A", "C", "D"), each = 410L), levels = LETTERS[1:5]),
+                  feature = rep(seq_len(700L), length.out = 1230L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(split = function(x, ...) {
+    if (identical(substitute(x), quote(rows))) stop("split the already contiguous Jaccard rows")
+    base::split(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, group_col = "group", name_col = "feature", return_type = "data")
+  expect_identical(run(f), run(PlotHeatmapJaccard))
+  expect_identical(unname(diag(run(f))), c(1, 0, 1, 1, 0))
+})
