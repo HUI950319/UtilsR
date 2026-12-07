@@ -155,7 +155,9 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
     missing <- is.na(x)
+    native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (labelled_cols[[var]] || integer64_cols[[var]] ||
+        (native_factor && anyNA(levels(x))) ||
         inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
       restore_rows[[var]] <<- which(missing)
     }
@@ -426,8 +428,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
 
   for (var_name in names(factor_na_original)) {
     original <- factor_na_original[[var_name]]
-    if (anyNA(unclass(original))) {
-      missing <- is.na(original)
+    native_factor <- identical(class(original), "factor") ||
+      identical(class(original), c("ordered", "factor"))
+    missing <- if (native_factor) restore_rows[[var_name]] else
+      if (anyNA(unclass(original))) is.na(original)
+    if (length(missing)) {
       values <- result[[var_name]][missing]
       backend_levels <- levels(data_for_impute[[var_name]])
       ordinary_factor <- identical(class(values), "factor") ||

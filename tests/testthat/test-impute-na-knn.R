@@ -1343,3 +1343,19 @@ test_that("Complete KNN time columns use native completeness checks", {
   }), parent = environment(f))
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("KNN factor restoration reuses the originally missing row positions", {
+  skip_if_not_installed("VIM")
+  value <- structure(c(1L, 2L, NA_integer_, 2L), levels = c("observed", NA_character_),
+                     class = c("ordered", "factor"))
+  d <- data.frame(value = value, x = c(0, 7, 8, 9))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(original)) && inherits(x, "factor"))
+      stop("recomputed missing rows of an explicit factor level")
+    base::is.na(x)
+  }), parent = environment(f))
+  p <- f(d, k = 1L, verbose = FALSE)
+  expect_identical(p, impute_na_knn(d, k = 1L, verbose = FALSE))
+  expect_identical(as.integer(p$value), c(1L, 2L, 2L, 2L))
+})

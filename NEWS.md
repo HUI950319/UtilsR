@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Restore truly missing factor codes using the rows already found while counting donors.
+
 * Read complete native time columns directly before preparing donor or backend data.
 
 * Use the numeric representation of ordinary hms values for missingness checks, preserving the NA and NaN counts.
