@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` compares Date and POSIXct group storage directly when group levels share the native class.
+
 * `PlotHeatmapJaccard()` skips full missingness masks when a native time column has no missing values.
 
 * `pr_spark()` uses native Date and POSIXct storage when counting time-series bins.

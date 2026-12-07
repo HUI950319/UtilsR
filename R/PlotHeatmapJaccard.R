@@ -222,6 +222,9 @@ PlotHeatmapJaccard <- function(
       if (inherits(keys, "difftime")) {
         keys <- as.numeric(keys, units = "secs")
         labels <- as.numeric(labels, units = "secs")
+      } else if (identical(class(keys), "Date") || identical(class(keys), c("POSIXct", "POSIXt"))) {
+        keys <- unclass(keys)
+        labels <- unclass(labels)
       } else {
         keys <- as.numeric(keys)
         labels <- as.numeric(labels)

@@ -1705,3 +1705,20 @@ test_that("Complete time Jaccard inputs require no row missingness masks", {
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
   expect_true(all(draw(fn) == 1))
 })
+
+test_that("Jaccard calendar group matches reuse numeric storage", {
+  d <- data.frame(group = as.POSIXct(rep(c(-1, .5, 3), each = 640L),
+                                    origin = "1970-01-01", tz = "Pacific/Auckland"),
+                  feature = unlist(list(1:640, 200:839, 511:1150)))
+  groups <- unique(d[["group"]])[c(3L, 1L, 2L)]
+  attr(groups, "tzone") <- "UTC"
+  draw <- function(f) f(d, "group", "feature", group_levels = groups, return_type = "data")
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+    if (length(x) == nrow(d) && inherits(x, "POSIXct"))
+      stop("coerced all native Jaccard calendar keys")
+    base::as.numeric(x, ...)
+  }), parent = environment(fn))
+  expect_identical(draw(fn), draw(PlotHeatmapJaccard))
+  expect_identical(unname(diag(draw(fn))), rep(1, 3L))
+})
