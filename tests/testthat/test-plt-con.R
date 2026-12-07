@@ -3588,3 +3588,17 @@ test_that("Fixed text and logical columns need no per-row grouping for continuou
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("Complete compact factor dot keys retain counted panel ordering", {
+  d <- data.frame(left = factor(rep(c("z", "a", "b", "z", "a"), 360L),
+                                levels = c("a", "unused", "z", "b")),
+                  right = ordered(rep(c("lo", "high", "mid"), 600L), levels = c("lo", "mid", "high")))
+  draw <- function() .con_dot_counts(d, names(d))
+  want <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == nrow(d)) stop("hashed every paired factor dot key")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

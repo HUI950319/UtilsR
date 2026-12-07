@@ -1033,7 +1033,17 @@ plt_con <- function(data,
     rownames(counts) <- NULL
     return(counts)
   }
-  ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else keys)
+  packed <- if (length(keys) == 2L && nrow(keys) >= 1024L &&
+                all(vapply(keys, function(value) {
+                  (identical(class(value), "factor") ||
+                    identical(class(value), c("ordered", "factor"))) && !anyNA(unclass(value))
+                }, logical(1)))) {
+    width <- nlevels(keys[[1L]])
+    if (as.double(width) * nlevels(keys[[2L]]) <= .Machine$integer.max) {
+      as.integer(keys[[1L]]) + width * (as.integer(keys[[2L]]) - 1L)
+    }
+  }
+  ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else packed %||% keys)
   n_keys <- attr(ids, "n")
   if (n_keys == length(ids)) {
     counts <- as.data.frame(groups)

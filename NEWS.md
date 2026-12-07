@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Pack two complete factor strata into one integer key before counting plot dots.
+
 * Keep character factor order while expanding the codes for consecutive repeated levels.
 
 * Keep calendar factor order and exact display labels without factoring a full ordered observation column.
