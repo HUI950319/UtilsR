@@ -2216,3 +2216,22 @@ test_that("Complete logical circular sector rows preserve appearance order", {
   expect_length(drawn, 8L)
   expect_identical(drawn, expected)
 })
+
+test_that("Circular panels keep the original sector codes without matching all rows", {
+  skip_if_not_installed("circlize")
+  n <- 1100L
+  d <- data.frame(group = ordered(rep(c("B", "A"), each = n / 2L),
+                                  levels = c("A", "unused", "B")),
+                  name = paste0("g", seq_len(n)), value = seq_len(n) / n)
+  tmp <- tempfile(fileext = ".pdf")
+  grDevices::pdf(tmp)
+  on.exit({ grDevices::dev.off(); unlink(tmp) }, add = TRUE)
+  run <- function() PlotCircleLollipop(d, value_scale = "group", show_labels = FALSE,
+                                       show_yaxis = FALSE, show_links = FALSE)
+  locate <- vctrs::vec_match
+  local_mocked_bindings(vec_match = function(needles, haystack, ...) {
+    if (identical(needles, d$group)) stop("matched every existing circular sector code")
+    locate(needles, haystack, ...)
+  }, .package = "vctrs")
+  expect_no_error(run())
+})

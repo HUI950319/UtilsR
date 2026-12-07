@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip group re-indexing for ordinary circular plot factors when all observations are retained.
+
 * Fill successor labels directly for long indexed Sankey paths with three or more stages.
 
 * Use consecutive ranges for complete ranked difftime groups without dropping their original units.

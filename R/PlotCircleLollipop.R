@@ -257,7 +257,12 @@ PlotCircleLollipop <- function(
   group_input <- data[[group_col]]
   if (inherits(group_input, "haven_labelled_spss")) group_input <- .scatter_axis_values(group_input)
   duration_groups <- inherits(group_input, "Duration")
-  if (!is.object(group_input) && is.null(dim(group_input)) &&
+  reuse_factor <- is.null(top_n) && is.null(group_levels) &&
+    (identical(class(group_input), "factor") || identical(class(group_input), c("ordered", "factor"))) &&
+    !anyNA(levels(group_input))
+  if (reuse_factor) {
+    group_values <- levels(group_input)
+  } else if (!is.object(group_input) && is.null(dim(group_input)) &&
       (is.character(group_input) || is.numeric(group_input) || is.logical(group_input))) {
     one_group <- length(group_input) >= 1024L &&
       isTRUE(group_input[[1L]] == group_input[[length(group_input)]]) &&
