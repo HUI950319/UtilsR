@@ -516,24 +516,27 @@ PlotScatter3 <- function(
     lower <- hist_bin_breaks[1L]
     upper <- hist_bin_breaks[[length(hist_bin_breaks)]]
     inside <- finite_bounds && diff_bounds[1L] >= lower && diff_bounds[2L] <= upper
-    visible <- if (inside && !incomplete_diffs) {
-      diff_values
-    } else if (inside) {
-      diff_values[!is.na(diff_values)]
+    single_bin <- length(hist_bin_breaks) == 2L ||
+      (finite_bounds && diff_bounds[1L] == diff_bounds[2L])
+    if (single_bin) {
+      peak <- if (inside && !incomplete_diffs) length(diff_values) else if (inside) {
+        sum(!is.na(diff_values))
+      } else sum(diff_values >= lower & diff_values <= upper, na.rm = TRUE)
+      median_line_yend <- max(peak * 0.8, 1)
     } else {
-      diff_values[which(diff_values >= lower & diff_values <= upper)]
-    }
-    median_line_yend <- 1
-    if (length(visible)) {
-      peak <- if (length(hist_bin_breaks) == 2L ||
-                  (finite_bounds && diff_bounds[1L] == diff_bounds[2L])) {
-        length(visible)
+      visible <- if (inside && !incomplete_diffs) {
+        diff_values
+      } else if (inside) {
+        diff_values[!is.na(diff_values)]
       } else {
+        diff_values[which(diff_values >= lower & diff_values <= upper)]
+      }
+      median_line_yend <- 1
+      if (length(visible)) {
         hdata <- if (hist_scale == 1) graphics::hist(visible, breaks = hist_bin_breaks, plot = FALSE) else
           graphics::hist(visible / hist_scale, breaks = hist_bin_breaks / hist_scale, plot = FALSE)
-        max(hdata$counts)
+        median_line_yend <- max(max(hdata$counts) * 0.8, 1)
       }
-      median_line_yend <- max(peak * 0.8, 1)
     }
   }
 

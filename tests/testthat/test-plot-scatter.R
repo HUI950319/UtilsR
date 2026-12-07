@@ -2868,3 +2868,16 @@ test_that("A single scatter histogram interval reuses visible paired row counts"
                         .package = "graphics")
   expect_identical(ggplot2::ggplot_build(run())$data, expected)
 })
+
+test_that("Single paired scatter bins count clipped observations directly", {
+  x <- rep(c(-4, -.6, -.2, .45, .7, 3), 230L)
+  d <- data.frame(Control = 0, Treat = x, group = rep(c("A", "B"), length.out = length(x)))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values >= lower & diff_values <= upper)))
+      stop("collected all visible differences for a single histogram bin")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_no_error(suppressWarnings(f(d, "Control", "Treat", "group", test_method = "none",
+                                    cor_method = "none", hist_x_limits = c(-1, 1), hist_bins = 1L)))
+})
