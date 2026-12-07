@@ -935,8 +935,15 @@ plt_con <- function(data,
           (length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
            min(codes) == max(codes)))
       } else {
-        !is.object(x) && is.numeric(x) && length(x) >= 1024L &&
-          isTRUE(x[[1L]] == x[[length(x)]] && min(x) == max(x))
+        n <- length(x)
+        if (is.object(x) || n < 1024L || !is.null(dim(x))) return(FALSE)
+        first <- x[[1L]]
+        if (is.numeric(x)) {
+          isTRUE(first == x[[n]] && min(x) == max(x))
+        } else {
+          (is.character(x) || is.logical(x)) && !is.na(first) && identical(first, x[[n]]) &&
+            (!is.character(x) || Encoding(first) != "bytes") && isTRUE(all(x == first))
+        }
       }
     }, logical(1L))
     if (all(constant) && nrow(groups)) {

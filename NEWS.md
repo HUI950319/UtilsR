@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid hashing fixed logical and text strata together with varying dot plot keys.
+
 * Retain Date, POSIXct and difftime dot keys while counting consecutive sorted strata directly.
 
 * Defer scale type inference for locally rebound data pronoun accessors until ggplot evaluates the mapping.

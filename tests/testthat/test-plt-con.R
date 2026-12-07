@@ -3575,3 +3575,16 @@ test_that("Ordered dot time strata preserve first observation order and classes"
   }, .package = "vctrs")
   expect_identical(lapply(vals, run), want)
 })
+
+test_that("Fixed text and logical columns need no per-row grouping for continuous dots", {
+  n <- 1650L
+  d <- data.frame(group = "same", active = TRUE, value = rep(c(-3.5, 7, -2), each = 550L))
+  draw <- function() .con_dot_counts(d, names(d))
+  expected <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == n) stop("hashed the fixed dot keys on every row")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})
