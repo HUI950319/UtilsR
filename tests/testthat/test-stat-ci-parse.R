@@ -2203,3 +2203,24 @@ test_that("Consecutive interval text retains parsed fields and missing flags", {
     expect_identical(fn(x, need_unit = unit), .ci_extract(x, need_unit = unit))
   }
 })
+
+test_that("Distinct decreasing confidence interval endpoints bypass lookup probes", {
+  n <- 1560L
+  x <- sprintf("%d.00 (%d.00, %d.00)", n:1, n:1 - 1L, n:1 + 1L)
+  fn <- stat_ci_parse
+  environment(fn) <- list2env(list(.pal_use_unique = function(v) {
+    if (length(v) == n) stop("sampled each decreasing interval endpoint")
+    .pal_use_unique(v)
+  }), parent = environment(fn))
+  expect_identical(fn(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
+  mixed <- x
+  mixed[2L] <- sub("\\.00 ", ".000 ", mixed[2L])
+  expected <- stat_ci_parse(mixed, exp = FALSE)
+  group_ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("v", "d")))
+      stop("probed distinct decreasing interval precisions")
+    group_ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fn(mixed, exp = FALSE), expected)
+})

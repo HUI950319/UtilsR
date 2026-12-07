@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci_parse()` formats distinct decreasing endpoints without building lookup dictionaries in either precision mode.
+
 * Raster size resolution reuses viewport measurements across repeating layout spans with varied positions.
 
 * Raster panel measurements use exact prefix sums for many distinct spans of integral cells.

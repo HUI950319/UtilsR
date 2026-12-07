@@ -398,7 +398,10 @@ stat_ci_parse <- function(x,
       if (isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
         return(rep.int(.format_once(v[[1L]], d[[1L]]), n))
       }
-      if (!isFALSE(is.unsorted(v, strictly = TRUE)) && .pal_use_unique(v)) {
+      descending <- isTRUE(v[[1L]] > v[[n]]) &&
+        isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
+        isFALSE(is.unsorted(-v, strictly = TRUE))
+      if (!descending && !isFALSE(is.unsorted(v, strictly = TRUE)) && .pal_use_unique(v)) {
         keys <- unique(v)
         if (length(keys) < n / 2) {
           rendered <- .format_once(keys, d[[1L]])
@@ -411,7 +414,10 @@ stat_ci_parse <- function(x,
         rendered <- .format_once(rep.int(v[[1L]], length(places)), places)
         return(if (length(places) == 1L) rep.int(rendered, n) else rendered[match(d, places)])
       }
-      if (isFALSE(is.unsorted(v, strictly = TRUE))) return(.format_once(v, d))
+      if (isFALSE(is.unsorted(v, strictly = TRUE)) ||
+          (isTRUE(v[[1L]] > v[[n]]) &&
+           isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
+           isFALSE(is.unsorted(-v, strictly = TRUE)))) return(.format_once(v, d))
       probe <- seq.int(1L, n, length.out = 1024L)
       keys <- vctrs::new_data_frame(list(v = v[probe], d = d[probe]))
       if (attr(vctrs::vec_group_id(keys), "n") < length(probe) / 2) {
