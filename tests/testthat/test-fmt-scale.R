@@ -907,3 +907,18 @@ test_that("Scale type discovery calculates position alias names once per axis", 
   expect_identical(fn(p, "x", defer = TRUE), "scale_x_continuous")
   expect_identical(count, 1L)
 })
+
+test_that("Scale inference respects a local data pronoun accessor", {
+  p <- local({
+    `[[` <- function(x, i, ...) {
+      if (inherits(x, "rlang_data_pronoun")) {
+        return(factor(c("low", "high", "low"), levels = c("low", "mid", "high")))
+      }
+      base::`[[`(x, i, ...)
+    }
+    ggplot2::ggplot(data.frame(x = 1:3, y = 2:4), ggplot2::aes(.data[["x"]], y)) +
+      ggplot2::geom_point()
+  })
+  built <- ggplot2::ggplot_build(fmt_scale(p, x = list(drop = FALSE)))
+  expect_identical(built$layout$panel_scales_x[[1L]]$get_limits(), c("low", "mid", "high"))
+})

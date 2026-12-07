@@ -266,6 +266,28 @@
       direct_column <- length(expr) == 3L && identical(expr[[2L]], quote(.data)) &&
         ((identical(accessor, "$") && is.symbol(expr[[3L]])) ||
          (identical(accessor, "[[") && rlang::is_string(expr[[3L]])))
+      if (direct_column) {
+        head <- expr[[1L]]
+        if (is.symbol(head)) {
+          scope <- rlang::get_env(var_quo, default = baseenv())
+          while (!identical(scope, emptyenv()) && !identical(scope, baseenv())) {
+            if (exists(accessor, envir = scope, inherits = FALSE)) {
+              if (bindingIsActive(accessor, scope) ||
+                  rlang::env_binding_are_lazy(scope, accessor)[[1L]]) {
+                direct_column <- FALSE
+                break
+              }
+              value <- get(accessor, envir = scope, inherits = FALSE)
+              if (is.function(value)) {
+                direct_column <- identical(value, get(accessor, envir = baseenv()))
+                break
+              }
+            }
+            scope <- parent.env(scope)
+          }
+        } else direct_column <- identical(head, quote(base::`$`)) ||
+          identical(head, quote(base::`[[`))
+      }
       if (defer && !direct_column) return(NULL)
     }
     column <- if (is.symbol(expr)) as.character(expr) else if (direct_column) as.character(expr[[3L]]) else ""
