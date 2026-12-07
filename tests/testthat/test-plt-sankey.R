@@ -1466,3 +1466,17 @@ test_that("Compact sparse Sankey stage levels retain node order and missing labe
     expect_identical(run(f), run(plt_sankey))
   }
 })
+
+test_that("Indexed two-stage Sankey paths use successor slots directly", {
+  d <- data.frame(a = rep(c(1L, 2L), 701L), b = rep(c(3L, NA_integer_), 701L))
+  levels <- c("A", "B", "C")
+  needle <- quote(c(columns[-1L], list(rep.int(missing_node, n))))
+  fn <- .sankey_path_rows
+  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(substitute(args), needle)) stop("assembled a two-stage successor matrix")
+    base::do.call(what, args, ...)
+  }), parent = environment(fn))
+  expected <- .sankey_path_rows(d, c("a", "b"), levels)
+  expect_identical(fn(d, c("a", "b"), levels), expected)
+  expect_identical(expected$next_node[1:4], c("C", NA_character_, NA_character_, NA_character_))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Two-stage indexed Sankey paths insert the second stage's labels into their successor slots without assembling a second matrix.
+
 * Scatter plots preserve the first occurrence of long consecutive text groups and retain true missing codes.
 
 * Scatter plots use native row order for strictly decreasing integer group codes.

@@ -489,10 +489,15 @@ plt_sankey <- function(data,
   }
   successors <- if (length(stage_ids)) c(stage_ids[-1L], NA_integer_) else integer()
   next_stage <- rep.int(successors, n)
+  two_indexed <- indexed && length(columns) == 2L && n >= 1024L
   next_node <- if (length(columns) == 1L) {
     rep.int(missing_node, n)
   } else if (n == 1L && length(columns)) {
     c(nodes[-1L], missing_node)
+  } else if (two_indexed) {
+    labels <- rep.int(NA_character_, length(nodes))
+    labels[seq.int(1L, length(nodes), by = 2L)] <- node_levels[columns[[2L]]]
+    labels
   } else if (length(columns)) {
     next_nodes <- do.call(rbind, c(columns[-1L], list(rep.int(missing_node, n))))
     dim(next_nodes) <- NULL
@@ -500,7 +505,7 @@ plt_sankey <- function(data,
   } else character()
   if (indexed) {
     nodes <- structure(nodes, levels = node_levels, class = "factor")
-    next_node <- node_levels[next_node]
+    if (!two_indexed) next_node <- node_levels[next_node]
   }
   tibble::tibble(
     x = structure(stage, levels = stage_levels, class = "factor"), node = nodes,
