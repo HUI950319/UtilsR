@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse native Date and timestamp codes to split the two calendar-valued wings.
+
 * Reuse the scatter grouping dictionary for long complete character stages before constructing alluvial paths.
 
 * Reuse the validated fixed group size during batch relabelling of factor levels.

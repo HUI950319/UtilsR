@@ -1968,3 +1968,21 @@ test_that("Butterfly wings encode complete logical fills with native codes", {
     expect_identical(layers(run(f, d)), layers(run(PlotButterfly2, d)))
   }
 })
+
+test_that("Large calendar butterfly wings only format representative group labels", {
+  n <- 1400L
+  g <- as.Date(rep(c(17.5, 99.25), each = n / 2L), origin = "1970-01-01")
+  d <- data.frame(wing = g, category = rep(c("a", "b"), length.out = n),
+                  fill = "one", value = seq_len(n))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(group)) && length(x) == n)
+      stop("formatted every calendar wing group label")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    p <- fn(d, "category", "value", "wing", type = "box", fill.by = "fill")
+    lapply(seq_along(p), function(i) list(data = p[[i]]$data, title = p[[i]]$labels$title))
+  }
+  expect_identical(run(f), run(PlotButterfly2))
+})
