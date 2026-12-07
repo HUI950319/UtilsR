@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Respect ggplot2's near-zero range handling when detecting whether an inside continuous guide has a key.
+
 * Restore truly missing factor codes using the rows already found while counting donors.
 
 * Read complete native time columns directly before preparing donor or backend data.

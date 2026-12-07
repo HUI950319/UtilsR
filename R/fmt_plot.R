@@ -1507,7 +1507,8 @@ fmt_legend <- function(plot,
         limits <- active_scale$limits
         if (is.vector(breaks, mode = "numeric") && is.vector(limits, mode = "numeric") &&
             length(limits) == 2L && all(is.finite(limits)) && limits[[1L]] < limits[[2L]] &&
-            all(is.finite(breaks)) && all(breaks < limits[[1L]] | breaks > limits[[2L]]) &&
+            !scales::zero_range(limits) && all(is.finite(breaks)) &&
+            all(breaks < limits[[1L]] | breaks > limits[[2L]]) &&
             identical(environment(active_scale$get_limits)[["f"]],
                       environment(ggplot2::ScaleContinuous$get_limits)[["f"]]) &&
             identical(environment(active_scale$get_breaks)[["f"]],

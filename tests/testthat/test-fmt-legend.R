@@ -1477,3 +1477,12 @@ test_that("Empty continuous inside legends leave other axes collectable", {
                  "Guide collection is skipped")
   expect_identical(visible$patches$layout$guides, "keep")
 })
+
+test_that("Near zero guide ranges preserve their native inside key", {
+  p <- ggplot2::ggplot(data.frame(x = 1:5, z = 1), ggplot2::aes(x, x, colour = z)) +
+    ggplot2::geom_point()
+  inside <- p + ggplot2::scale_colour_continuous(limits = c(1, 1 + 1e-15), breaks = c(2, 3),
+    guide = ggplot2::guide_legend(position = "inside"))
+  expect_warning(out <- fmt_legend(inside + p, collect = TRUE), "Guide collection is skipped")
+  expect_identical(out$patches$layout$guides, "keep", info = "discarded the native near zero inside guide")
+})
