@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the observed side of open position limits when a custom transform shares the name of a native transform.
+
 * Restrict the empty inside continuous guide shortcut to the native identity transform and scale methods.
 
 * Respect ggplot2's near-zero range handling when detecting whether an inside continuous guide has a key.

@@ -863,3 +863,15 @@ test_that("Matching scale fields retain annotated patchworks", {
   expect_identical(changed[[1L]]$scales$get_scales("x")$breaks, c(2, 4))
   expect_identical(changed$patches$annotation$title, "Scale settings")
 })
+
+test_that("Custom transforms with native names respect open axis limits", {
+  negate <- function(x) -x
+  descending <- scales::new_transform("identity", negate, negate)
+  increasing <- scales::new_transform("reverse", function(x) x + 2, function(x) x - 2)
+  p <- ggplot2::ggplot(data.frame(x = 1:5), ggplot2::aes(x, x)) + ggplot2::geom_point() +
+    ggplot2::scale_x_continuous(limits = c(2, NA))
+  x <- function(p) as.numeric(ggplot2::ggplot_build(p)$data[[1L]]$x)
+  expect_equal(x(fmt_scale(p, x = list(transform = descending))), c(NA, -2:-5),
+               info = "obeyed the custom transform name instead of its direction")
+  expect_equal(x(fmt_scale(p, x = list(transform = increasing))), c(NA, 4:7))
+})

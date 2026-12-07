@@ -17,8 +17,10 @@
 
 # A transform with equal infinite endpoints can still decrease locally.
 .position_scale_decreasing <- function(transformation, limits) {
-  if (identical(transformation$name, "reverse")) return(TRUE)
-  if (identical(transformation$name, "identity")) return(FALSE)
+  if (identical(transformation$name, "reverse") &&
+      identical(transformation$transform, scales::transform_reverse()$transform)) return(TRUE)
+  if (identical(transformation$name, "identity") &&
+      identical(transformation$transform, scales::transform_identity()$transform)) return(FALSE)
   ends <- tryCatch(suppressWarnings(transformation$transform(transformation$domain)),
                    error = function(e) NULL)
   if (isTRUE(ends[1L] > ends[2L])) return(TRUE)
