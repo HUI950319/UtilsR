@@ -2612,7 +2612,7 @@ test_that("palette validation reuses large repeated colour inputs", {
   expect_true(.pal_are_colors(c("red", "blue", "red")))
   expect_identical(parsed, 3L)
   parsed <- integer()
-  distinct <- sprintf("#%06X", seq_len(2000L))
+  distinct <- c("royalblue4", sprintf("#%06X", seq_len(1999L)))
   expect_true(.pal_are_colors(distinct))
   expect_identical(parsed, length(distinct))
 
@@ -4089,4 +4089,16 @@ test_that("Consecutive discrete colours retain observed label order and omit mis
     base::unique(x, ...)
   }), parent = environment(fn))
   expect_identical(fn(x), c("z", "", "\u00e9"))
+})
+
+test_that("Long literal hexadecimal palettes do not require a channel matrix", {
+  x <- c(sprintf("#%06x", 1:1390), "#FF1122A7")
+  actual <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) == length(x) && identical(col, x)) stop("decoded all literal hexadecimal colours")
+    actual(col, ...)
+  }, .package = "grDevices")
+  expect_true(.pal_are_colors(x))
+  expect_false(.pal_are_colors(replace(x, 31L, "#q22233")))
+  expect_false(.pal_are_colors(replace(x, 31L, "21")))
 })

@@ -1136,6 +1136,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   if (anyNA(x) || any(!validEnc(x) | Encoding(x) == "bytes") ||
       any(grepl("^[0-9]", x, useBytes = TRUE))) return(FALSE)
+  if (length(x) > 1024L && is.character(x) && !is.object(x) &&
+      all(grepl("\\A#[[:xdigit:]]{6}(?:[[:xdigit:]]{2})?\\z", x, perl = TRUE, useBytes = TRUE))) {
+    return(TRUE)
+  }
   tryCatch({
     grDevices::col2rgb(x)
     TRUE

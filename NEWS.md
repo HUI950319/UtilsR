@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Native six-digit and eight-digit hexadecimal palettes are validated without constructing a full channel matrix.
+
 * Discrete palette helpers retain the observed label order for repeated consecutive text values.
 
 * Missingness reports count repeated consecutive special text markers without checking every observation against its dictionary.
