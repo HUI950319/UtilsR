@@ -1672,3 +1672,16 @@ test_that("Ordered Jaccard groups retain both observed and empty group results",
   expect_identical(run(f), run(PlotHeatmapJaccard))
   expect_identical(unname(diag(run(f))), c(1, 0, 1, 1, 0))
 })
+
+test_that("A few large disjoint feature groups need no membership hash", {
+  n <- 7L
+  d <- data.frame(cell_type = rep(LETTERS[1:n], each = 380L), gene = seq_len(n * 380L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(top_sets))) stop("flattened disjoint Jaccard memberships")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
+  d$gene[[380L]] <- d$gene[[381L]]
+  expect_equal(PlotHeatmapJaccard(d, return_type = "data")[[1L, 2L]], 1 / 759)
+})

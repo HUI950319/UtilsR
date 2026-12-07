@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Recognize disjoint numeric ranges in moderately sized Jaccard group lists before hashing row memberships.
+
 * Use directly indexed row runs for complete ordered Jaccard groups, retaining empty declared groups.
 
 * Enumerate ordinary patchwork children in bulk when flattening, retaining indexed errors for custom containers.
