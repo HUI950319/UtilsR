@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` counts repeated ordered Date observations directly while preserving date labels and cumulative counts.
+
 * `check_na()` checks small factor dictionaries for special markers before tallying observations.
 
 * The console formatter uses integer64's own character conversion for exact digits and missing text.

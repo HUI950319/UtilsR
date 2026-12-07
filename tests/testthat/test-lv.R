@@ -2458,3 +2458,21 @@ test_that("Descending numeric previews keep smaller distinct values first", {
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Ordered dates use consecutive frequencies", {
+  d <- data.frame(day = as.Date(rep(c(-600, -2, 13, 63.5), c(940, 281, 301, 720)),
+                                origin = "1970-01-01"))
+  legacy <- lv.data.frame
+  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+    setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
+  }), parent = environment(legacy))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  want <- draw(legacy)
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if ("value" %in% names(x) && identical(x[["value"]], d[["day"]]))
+      stop("grouped the complete ordered Date vector")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(draw(lv.data.frame), want)
+})

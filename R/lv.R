@@ -661,6 +661,12 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           if (length(valid) == 1L && complete) length(x) else tabulate(match(x, valid), length(valid))
       }
       missing_n <- length(x) - sum(n)
+    } else if (identical(class(x), "Date") && is.null(dim(x)) && length(x) >= 1024L &&
+               !isTRUE(getOption("dplyr.legacy_locale")) && isFALSE(is.unsorted(unclass(x))) &&
+               "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      n <- getExportedValue("vctrs", "vec_run_sizes")(unclass(x))
+      valid <- x[cumsum(n) - n + 1L]
+      missing_n <- 0L
     } else {
       tab <- dplyr::count(tibble::tibble(value = x), .data$value)
       missing <- is.na(tab$value)
