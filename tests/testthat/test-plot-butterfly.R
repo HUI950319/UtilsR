@@ -1986,3 +1986,28 @@ test_that("Large calendar butterfly wings only format representative group label
   }
   expect_identical(run(f), run(PlotButterfly2))
 })
+
+test_that("Shared butterfly guides show actual keys for both wings", {
+  d <- data.frame(value = seq_len(16L), category = "category",
+                  wing = rep(c("left", "right"), each = 8L),
+                  fill = factor(rep(c("left only", "right only"), each = 8L),
+                                levels = c("left only", "unused", "right only")))
+  has_key <- function(g) {
+    if (inherits(g, c("zeroGrob", "null"))) return(FALSE)
+    if (inherits(g, "gTree")) return(any(vapply(g$children, has_key, logical(1))))
+    TRUE
+  }
+  for (type in c("box", "violin", "violin_box")) {
+    p <- PlotButterfly2(d, "category", "value", "wing", fill.by = "fill", type = type)
+    left <- ggplot2::ggplot_build(p[[1L]])
+    scale <- left$plot$scales$get_scales("fill")
+    expect_identical(as.vector(scale$get_breaks()), c("left only", "right only"))
+    gt <- ggplot2::ggplotGrob(p[[1L]])
+    boxes <- gt$grobs[startsWith(gt$layout$name, "guide-box")]
+    visible <- Filter(function(g) inherits(g, "gtable"), boxes)
+    legend <- visible[[1L]]
+    guide <- legend$grobs[[which(legend$layout$name == "guides")[[1L]]]]
+    keys <- guide$grobs[startsWith(guide$layout$name, "key")]
+    expect_equal(sum(vapply(keys, has_key, logical(1))), 2L)
+  }
+})

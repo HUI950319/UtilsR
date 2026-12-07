@@ -452,6 +452,14 @@ PlotButterfly2 <- function(
     shape_values <- stats::setNames(c(16, 17, 15, 18)[seq_along(shape_levels)], shape_levels)
   }
 
+  fill_keys <- if (has_fill) {
+    value <- data[[fill.by]]
+    fill_seen <- if (identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))) {
+      levels(value)[.factor_tally(value)$codes]
+    } else levels(value)[levels(value) %in% as.character(value)]
+    if (anyNA(value) && !anyNA(fill_seen)) c(fill_seen, NA_character_) else fill_seen
+  }
+
   gradient_limits <- NULL
   if (is_beeswarm && color_by == "logFC") {
     gradient_values <- data[[value.by]]
@@ -515,10 +523,15 @@ PlotButterfly2 <- function(
       )
     }
 
+    legend_key <- if (negate && has_fill) TRUE else NA
+    manual_limits <- function(values) {
+      if (negate) intersect(fill_keys, c(names(values), NA_character_))
+    }
+
     # ---- Violin layer ----
     if (type %in% c("violin", "violin_box")) {
       p <- p + ggplot2::geom_violin(position = pos_d, trim = FALSE,
-                                     alpha = alpha, scale = violin.scale)
+                                     alpha = alpha, scale = violin.scale, show.legend = legend_key)
     }
 
     # ---- Boxplot layer ----
@@ -526,7 +539,7 @@ PlotButterfly2 <- function(
       if (type == "box") {
         p <- p + ggplot2::geom_boxplot(
           position = pos_d, width = box.width,
-          outliers = FALSE, alpha = alpha
+          outliers = FALSE, alpha = alpha, show.legend = legend_key
         )
       } else {
         p <- p + ggplot2::geom_boxplot(
@@ -540,7 +553,7 @@ PlotButterfly2 <- function(
 
     # ---- Beeswarm layer ----
     if (is_beeswarm) {
-      bee_args <- list(size = pt.size, alpha = pt.alpha)
+      bee_args <- list(size = pt.size, alpha = pt.alpha, show.legend = legend_key)
 
       # geom_beeswarm accepts cex; geom_quasirandom does not
       if (type == "beeswarm") bee_args$cex <- cex
@@ -610,12 +623,12 @@ PlotButterfly2 <- function(
           high = gradient_colors[3], midpoint = gradient_midpoint,
           limits = gradient_limits
         ) +
-        ggplot2::scale_shape_manual(values = shape_values)
+        ggplot2::scale_shape_manual(values = shape_values, limits = manual_limits(shape_values))
     } else if (has_fill) {
       if (is_beeswarm) {
-        p <- p + ggplot2::scale_color_manual(values = cols)
+        p <- p + ggplot2::scale_color_manual(values = cols, limits = manual_limits(cols))
       } else {
-        p <- p + ggplot2::scale_fill_manual(values = cols)
+        p <- p + ggplot2::scale_fill_manual(values = cols, limits = manual_limits(cols))
       }
     } else if (is_beeswarm && color_by == "logFC") {
       p <- p + ggplot2::scale_color_gradient2(

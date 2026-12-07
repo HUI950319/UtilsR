@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Include right-only categories in the displayed butterfly guide while preserving the palette and factor order.
+
 * Find the boundary of two ordered rank methods without allocating an observation mask.
 
 * Use consecutive row blocks when large factor sectors are already arranged by sector.
