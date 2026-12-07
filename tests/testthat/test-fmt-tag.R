@@ -717,3 +717,23 @@ test_that("Wide patchwork tags scan their existing children together", {
   expect_identical(result[[16L]]$layers[[2L]]$data$label, "P")
   expect_identical(result$patches$layout$ncol, 4L)
 })
+
+test_that("Alternating plot tag themes reuse exactly two inherited families", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  a <- p + ggplot2::theme(plot.tag = ggplot2::element_text(family = "mono"))
+  b <- p + ggplot2::theme(plot.tag = ggplot2::element_text(family = "serif"))
+  plots <- rep(list(a, b), 7L)
+  calls <- 0L
+  calc <- ggplot2::calc_element
+  local_mocked_bindings(calc_element = function(element, ...) {
+    if (identical(element, "plot.tag")) {
+      calls <<- calls + 1L
+      if (calls > 2L) stop("resolved an alternating tag family again")
+    }
+    calc(element, ...)
+  }, .package = "ggplot2")
+  result <- fmt_tag(plots)
+  families <- vapply(result, function(p) p$layers[[2L]]$aes_params$family, character(1))
+  expect_identical(families, rep(c("mono", "serif"), 7L))
+  expect_identical(calls, 2L)
+})

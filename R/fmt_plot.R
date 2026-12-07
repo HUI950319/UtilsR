@@ -668,11 +668,24 @@ fmt_tag <- function(plot,
   # ggpp labels and plain grobs need the inherited plot theme family.
   base_theme <- ggplot2::theme_get()
   last_tag_theme <- last_tag_family <- NULL
+  tag_themes <- list()
+  tag_families <- character()
   family <- if (!outside && "family" %in% ...names()) rep("", n) else vapply(plots, function(p) {
     if (!is.null(last_tag_family) && identical(p$theme, last_tag_theme)) return(last_tag_family)
+    for (j in seq_along(tag_themes)) {
+      if (identical(p$theme, tag_themes[[j]])) {
+        last_tag_theme <<- p$theme
+        last_tag_family <<- tag_families[[j]]
+        return(last_tag_family)
+      }
+    }
     value <- ggplot2::calc_element("plot.tag", base_theme + p$theme)$family
     last_tag_theme <<- p$theme
     last_tag_family <<- if (is.character(value) && length(value) == 1L && !is.na(value)) value else ""
+    if (n >= 8L && length(tag_themes) < 8L) {
+      tag_themes[length(tag_themes) + 1L] <<- list(p$theme)
+      tag_families[length(tag_families) + 1L] <<- last_tag_family
+    }
     last_tag_family
   }, character(1))
 
