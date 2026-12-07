@@ -932,8 +932,8 @@ plt_con <- function(data,
     if (any(constant) && !all(constant)) keys <- groups[!constant]
   }
   only_key <- if (length(keys) == 1L) keys[[1L]]
-  large_key <- length(only_key) >= 1024L && !is.object(only_key)
-  if (large_key && is.null(dim(only_key))) {
+  large_key <- length(only_key) >= 1024L && !is.object(only_key) && is.null(dim(only_key))
+  if (large_key) {
     first <- only_key[[1L]]
     uniform <- (is.numeric(only_key) &&
       isTRUE(first == only_key[[length(only_key)]] && min(only_key) == max(only_key))) ||
@@ -955,7 +955,11 @@ plt_con <- function(data,
       rownames(counts) <- NULL
       return(counts)
     }
-    if (isFALSE(is.unsorted(only_key)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    decreasing <- isTRUE(first > only_key[[length(only_key)]]) &&
+      isFALSE(is.unsorted(-only_key[seq.int(1L, length(only_key), length.out = 32L)]))
+    if ((isFALSE(is.unsorted(only_key)) ||
+         (decreasing && isFALSE(is.unsorted(-only_key)))) &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(only_key)
       first <- cumsum(sizes) - sizes + 1L
       counts <- as.data.frame(groups[first, , drop = FALSE])

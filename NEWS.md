@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_con()` counts decreasing ordered numeric dot strata by consecutive rows.
+
 * Jaccard similarities for dense integer intervals and sorted sparse sets use endpoint counts without full membership masks.
 
 * `PlotHeatmapJaccard()` compares Date and POSIXct group storage directly when group levels share the native class.

@@ -3481,3 +3481,16 @@ test_that("Continuous comparison caches skip samples of different lengths", {
   expect_identical(test(samples[[20L]], samples[[1L]])$p.value, .2)
   expect_identical(test(samples[[20L]] + 1, samples[[1L]])$p.value, .95)
 })
+
+test_that("Decreasing repeated dot keys retain observed order and exact counts", {
+  d <- data.frame(v = rep(c(12.5, .75, -1, -3.25), c(400L, 515L, 650L, 400L)))
+  expected <- data.frame(v = c(12.5, .75, -1, -3.25), n = c(400L, 515L, 650L, 400L))
+  groups <- structure(list(cbind(rep(1:3, each = 530L), rep(2:4, each = 530L))),
+                       names = "g", row.names = seq_len(1590L), class = "data.frame")
+  result <- .con_dot_counts(groups, "g")
+  expect_identical(result$n, rep(530L, 3L))
+  expect_identical(unname(result$g), unname(groups$g[c(1L, 531L, 1061L), , drop = FALSE]))
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed decreasing dot strata"),
+                        .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "v"), expected)
+})
