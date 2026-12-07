@@ -1455,3 +1455,17 @@ test_that("Ordered duration rank groups preserve units and rows", {
   }, .package = "vctrs")
   expect_identical(lapply(inputs, draw), expected)
 })
+
+test_that("Many native matrix rank facets assemble into one table", {
+  d <- matrix(rep(c(2L, 1L, 8L, NA_integer_, 8L, 3L), 63L), nrow = 6L,
+              dimnames = list(NULL, paste0("panel", 1:63)))
+  f <- PlotRank
+  environment(f) <- list2env(list(data.frame = function(...) {
+    if ("Group" %in% names(list(...))) stop("built a separate data frame for each matrix rank group")
+    base::data.frame(...)
+  }), parent = environment(f))
+  for (mode in c("none", "group", "top_n")) {
+    run <- function(fn) fn(d, max_show = 4L, top_n = 2L, value_scale = mode, return_type = "data")
+    expect_identical(run(f), run(PlotRank))
+  }
+})

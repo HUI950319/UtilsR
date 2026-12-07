@@ -244,6 +244,8 @@ PlotRank <- function(
   }
 
   # ---- Build ranked data.frame ----
+  native_matrix <- length(score_list) > 1L && is.matrix(data) && !is.object(data) &&
+    (is.integer(data) || is.double(data)) && is.null(rownames(data))
   all_df <- lapply(seq_along(score_list), function(i) {
     grp <- names(score_list)[i]
     scores <- score_list[[i]]
@@ -300,9 +302,13 @@ PlotRank <- function(
     }
     if (anyNA(names(shown))) names(shown) <- NULL
     ranks <- seq_len(n)
+    if (native_matrix) {
+      return(list(Group = rep.int(grp, n), Rank = ranks, Score = shown,
+                  Label = labels, IsTop = ranks <= top_n))
+    }
     data.frame(
       Group = grp,
-      Rank  = ranks,
+      Rank = ranks,
       Score = shown,
       Label = labels,
       IsTop = ranks <= top_n,
@@ -312,7 +318,8 @@ PlotRank <- function(
   native <- vapply(all_df, function(part) !is.object(part$Score), logical(1L))
   plot_df <- if (length(all_df) == 1L && native[[1L]]) {
     all_df[[1L]]
-  } else if (all(native) && all(vapply(all_df, .row_names_info, integer(1L), type = 1L) < 0L)) {
+  } else if (native_matrix || (all(native) &&
+      all(vapply(all_df, .row_names_info, integer(1L), type = 1L) < 0L))) {
     columns <- names(all_df[[1L]])
     ranked <- lapply(columns, function(column) unlist(lapply(all_df, "[[", column), use.names = FALSE))
     vctrs::new_data_frame(stats::setNames(ranked, columns))
@@ -371,7 +378,7 @@ PlotRank <- function(
   plot_df$Group <- if (length(grp_order) == 1L) {
     structure(rep.int(1L, nrow(plot_df)), levels = grp_order, class = "factor")
   } else if (length(grp_order) == length(all_df) && !anyNA(grp_order)) {
-    sizes <- vapply(all_df, nrow, integer(1))
+    sizes <- vapply(all_df, function(part) length(part$Score), integer(1L))
     structure(rep.int(seq_along(sizes), sizes), levels = grp_order, class = "factor")
   } else factor(plot_df$Group, levels = grp_order)
   if (return_type == "data" && is.null(filename)) return(plot_df)

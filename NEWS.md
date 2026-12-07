@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Combine ordinary unnamed-row matrix rankings directly into the final table across groups.
+
 * Find highlighted rows directly from consecutive equal cell labels in long tables.
 
 * Reuse shorter prefixes when constructing long spreadsheet-style panel tags.
