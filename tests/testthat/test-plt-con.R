@@ -3518,3 +3518,14 @@ test_that("Large continuous comparison caches locate candidate sample lengths di
   expect_identical(callback(samples[[20L]] + 1, samples[[1L]])$p.value, .96)
   expect_identical(callback(numeric(), samples[[1L]])$p.value, .96)
 })
+
+test_that("Missing double endpoint quantiles use finite observed extrema", {
+  x <- rep(c(2.3, NA_real_, -8.55, 9.6, 3.1), 320L)
+  want <- stats::quantile(x, c(1, 0, 1), na.rm = TRUE)
+  stats_quant <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (is.double(x) && length(x) > 1024L) stop("sorted the double quantile endpoints")
+    stats_quant(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(x, c("q100", "q0", "q100")), want)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Continuous plots use finite observed extrema for endpoint quantiles in long double vectors with missing values.
+
 * `plt_dist()` groups stacked native factor totals by exact packed category and facet codes.
 
 * `grob_insert()` places below all overlapping foreground grobs without allocating a full overlap mask for full-canvas layouts.

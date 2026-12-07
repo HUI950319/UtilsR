@@ -837,11 +837,11 @@ plt_con <- function(data,
       length(probs) && all(probs %in% c(0, 1))) {
     return(c("0%" = min(values), "100%" = max(values))[probs + 1L])
   }
-  if (remove_missing && !is.object(values) && is.integer(values) && length(values) >= 1024L &&
+  if (remove_missing && !is.object(values) && is.numeric(values) && length(values) >= 1024L &&
       length(probs) && all(probs %in% c(0, 1))) {
     lower <- min(Inf, values, na.rm = TRUE)
-    if (is.finite(lower)) {
-      upper <- max(-Inf, values, na.rm = TRUE)
+    upper <- max(-Inf, values, na.rm = TRUE)
+    if (is.finite(lower) && is.finite(upper) && (is.integer(values) || (lower != 0 && upper != 0))) {
       return(c("0%" = lower, "100%" = upper)[probs + 1L])
     }
   }
