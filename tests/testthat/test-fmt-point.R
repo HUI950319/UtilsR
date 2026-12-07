@@ -1839,3 +1839,17 @@ test_that("Consecutive point shape strings retain glyphs and missing symbols", {
   expect_identical(fn(x), .shape_convert(x))
   expect_identical(fn(x)[c(1L, 333L, 713L, 861L, 862L)], c(22, 25, NA, NA, 21))
 })
+
+test_that("Sampling named strata reads exact tibble columns directly", {
+  data <- tibble::tibble(x = seq_len(125L), y = x * 2, group = factor(rep(letters[1:5], 25L)))
+  mapping <- ggplot2::aes(x, y, colour = group)
+  run <- function() .fmt_point_sample(data, mapping, sample_n = 8L, seed = 234L)
+  expect_equal(nrow(run()), 40L)
+  want <- run()
+  evaluate <- rlang::eval_tidy
+  local_mocked_bindings(eval_tidy = function(expr, ...) {
+    if (identical(rlang::get_expr(expr), quote(group))) stop("evaluated a literal tibble stratum in a data mask")
+    evaluate(expr, ...)
+  }, .package = "rlang")
+  expect_identical(run(), want)
+})

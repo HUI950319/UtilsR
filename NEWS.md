@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use tibble column storage when sampling literal categorical aesthetic mappings.
+
 * Use consecutive positions for grouped rank pairs already sorted by factor key and method.
 
 * Keep integer tuple grouping for long combinations with several constant columns.

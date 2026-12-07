@@ -504,7 +504,9 @@ fmt_point <- function(plot,
     }
     if (is_late(expr)) next
     column <- if (is.symbol(expr)) as.character(expr)
-    values <- if (identical(class(data), "data.frame") && length(column) &&
+    plain_data <- identical(class(data), "data.frame") ||
+      identical(class(data), c("tbl_df", "tbl", "data.frame"))
+    values <- if (plain_data && length(column) &&
                   !column %in% c(".data", ".env") && column %in% data_names) {
       data[[column]]
     } else rlang::eval_tidy(aesthetic, data = data)
