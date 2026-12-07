@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid a row dictionary when large confidence interval inputs repeat consecutively.
+
 * Use consecutive lengths when exact time labels repeat in long runs.
 
 * Skip group re-indexing for ordinary circular plot factors when all observations are retained.

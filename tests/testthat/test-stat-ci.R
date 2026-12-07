@@ -649,3 +649,19 @@ test_that("One varying confidence interval field needs no grouping frame", {
   }, .package = "vctrs")
   expect_identical(stat_ci(x, y, z, digits = 2L), expected)
 })
+
+test_that("Consecutive confidence interval rows format once per run", {
+  centres <- rep(c(0, 4, -.01, 4), c(507L, 690L, 485L, 401L))
+  scales <- rep(c(.9, .3, 2, .3), c(507L, 690L, 485L, 401L))
+  x <- setNames(centres, paste0("j", seq_along(centres)))
+  draw <- function() stat_ci(x, centres - scales, centres + scales,
+                            digits = 1L, bracket = "[", sep = ", ")
+  expected <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == length(centres))
+      stop("hashed the consecutive confidence intervals")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})

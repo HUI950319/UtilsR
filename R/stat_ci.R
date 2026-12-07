@@ -154,6 +154,16 @@ stat_ci <- function(x, y = NULL, z = NULL,
         probe <- if (one_field) keys[at] else keys[at, , drop = FALSE]
         probe_ids <- vctrs::vec_group_id(probe)
         if (attr(probe_ids, "n") < length(probe_ids) / 2) {
+          adjacent <- seq.int(1L, n - 1L, length.out = 32L)
+          same <- Reduce(`&`, lapply(key_args, function(value) value[adjacent] == value[adjacent + 1L]))
+          if (sum(same, na.rm = TRUE) >= 24L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+            sizes <- getExportedValue("vctrs", "vec_run_sizes")(keys)
+            if (length(sizes) < n / 4L) {
+              first <- cumsum(sizes) - sizes + 1L
+              args[varying] <- lapply(args[varying], `[`, first)
+              return(rep.int(.drop_signed_zero(do.call(sprintf, c(list(fmt), args))), sizes))
+            }
+          }
           ids <- vctrs::vec_group_id(keys)
           count <- attr(ids, "n")
           if (count < n / 2) {
