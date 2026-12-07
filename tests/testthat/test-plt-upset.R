@@ -1852,3 +1852,16 @@ test_that("Native calendar UpSet matches need no complete row mask", {
   draw <- function(f) f(d, vars = names(d), levels = wanted, output = "data")
   expect_identical(draw(fn), draw(plt_upset))
 })
+
+test_that("Logical UpSet membership selectors preserve requested missing states", {
+  d <- data.frame(a = rep(c(TRUE, FALSE, NA), 500L), b = rep(c(NA, TRUE, TRUE, FALSE), 375L))
+  choices <- list(TRUE, FALSE, c(FALSE, NA), c(TRUE, FALSE, NA), c(TRUE, FALSE))
+  reference <- lapply(choices, function(k) plt_upset(d, vars = names(d), levels = k, output = "data"))
+  fn <- plt_upset
+  lookup <- function(x, table) {
+    if (is.logical(x) && length(x) == nrow(d)) stop("looked up all logical UpSet selections")
+    base::`%in%`(x, table)
+  }
+  environment(fn) <- list2env(setNames(list(lookup), "%in%"), parent = environment(fn))
+  expect_identical(lapply(choices, function(k) fn(d, vars = names(d), levels = k, output = "data")), reference)
+})

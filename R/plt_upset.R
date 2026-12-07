@@ -440,6 +440,14 @@ plt_upset <- function(data,
       if (!length(value_levels)) {
         return(if (missing_levels) which(is.na(values)) else integer())
       }
+      if (is.logical(values) && !is.object(values) && is.logical(value_levels) &&
+          !is.object(value_levels)) {
+        has_false <- FALSE %in% value_levels
+        has_true <- TRUE %in% value_levels
+        if (has_false && has_true) return(if (missing_levels) seq_along(values) else which(!is.na(values)))
+        selected <- if (has_true) values else !values
+        return(which(if (missing_levels) selected | is.na(values) else selected))
+      }
       selected <- if (inherits(values, time_classes)) {
         if (inherits(values, c("Period", "Interval"))) {
           if (is.null(time_level_keys)) time_level_keys <<- .cat_time_key(value_levels, units = "secs")
