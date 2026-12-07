@@ -1708,3 +1708,30 @@ test_that("Split geometry raster runs keep native child lists and exact pixels",
   })
   expect_identical(unname(compact(draw(f))), unname(compact(draw(.rasterize_panel_grob))))
 })
+
+test_that("Inherited raster panel clipping preserves geometry past the child viewport", {
+  skip_if_not_installed("ragg")
+  make <- function(clip) {
+    gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+    panel <- grid::grobTree(grid::rectGrob(width = 1.5, height = .7,
+                                         gp = grid::gpar(fill = "red", col = NA)),
+                           vp = grid::viewport(width = .5, height = .5, clip = clip))
+    gtable::gtable_add_grob(gt, panel, t = 1L, l = 1L, clip = "on", name = "panel")
+  }
+  draw <- function(g) {
+    capture <- ragg::agg_capture(width = 100, height = 100, units = "px", res = 100,
+                                  background = "transparent")
+    on.exit(grDevices::dev.off(), add = TRUE)
+    grid::grid.draw(g)
+    pixels <- capture(native = TRUE)
+    red <- bitwAnd(pixels[50L, ], 255L) > 240L &
+      bitwAnd(bitwShiftR(pixels[50L, ], 8L), 255L) < 10L
+    sum(red)
+  }
+  for (clip in c("inherit", "on")) {
+    input <- make(clip)
+    converted <- patchwork::patchworkGrob(fmt_raster(input, method = "ragg", dpi = 100))
+    expect_equal(draw(converted), draw(input))
+    expect_length(raster_find_grobs(converted, "rastergrob"), as.integer(clip == "on"))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep a panel vector when raster capture would cut off geometry outside an inherited or rotated viewport.
+
 * Check representative Date and timestamp labels before creating one exact key per distribution observation.
 
 * Include right-only categories in the displayed butterfly guide while preserving the palette and factor order.
