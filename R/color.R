@@ -898,6 +898,15 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       first <- x[[1L]]
       if (!is.na(first) && Encoding(first) != "bytes" && identical(first, x[[n]]) &&
           isTRUE(all(x == first))) return(first)
+      at <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+        if (length(sizes) < n / 4L) {
+          keys <- x[cumsum(sizes) - sizes + 1L]
+          if (!any(Encoding(keys) == "bytes")) return(unname(unique(keys[!is.na(keys)])))
+        }
+      }
     }
     unique(x)
   } else if (!is.object(x) && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&

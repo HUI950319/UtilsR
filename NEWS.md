@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Discrete palette helpers retain the observed label order for repeated consecutive text values.
+
 * Missingness reports count repeated consecutive special text markers without checking every observation against its dictionary.
 
 * Missingness and categorical reports count observed factor codes in narrow middle ranges without allocating all declared levels.

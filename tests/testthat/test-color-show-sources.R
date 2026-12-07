@@ -4080,3 +4080,13 @@ test_that("Descending palette position runs preserve ordinary and reversed colou
   }, .package = "vctrs")
   expect_identical(lapply(c(FALSE, TRUE), make), expected)
 })
+
+test_that("Consecutive discrete colours retain observed label order and omit missing levels", {
+  x <- rep(c("z", "", NA, "\u00e9", "z"), c(450L, 221L, 31L, 832L, 170L))
+  fn <- .pal_discrete_levels
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("hashed a full contiguous colour dictionary")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), c("z", "", "\u00e9"))
+})
