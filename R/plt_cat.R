@@ -1171,6 +1171,14 @@ plt_cat <- function(data,
       if (isTRUE(min(value) == max(value))) {
         return(rep.int(sprintf("%.17g", value[[1L]] + 0), length(value)))
       }
+      at <- seq.int(1L, length(value) - 1L, length.out = 32L)
+      if (sum(value[at] == value[at + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(value)
+        if (length(sizes) < length(value) / 4L) {
+          return(rep.int(sprintf("%.17g", value[cumsum(sizes) - sizes + 1L] + 0), sizes))
+        }
+      }
       if (!isFALSE(is.unsorted(value, strictly = TRUE)) && .pal_use_unique(value)) {
         keys <- unique(value)
         if (length(keys) < length(value) / 2) {

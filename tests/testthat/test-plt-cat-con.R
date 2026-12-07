@@ -3128,3 +3128,15 @@ test_that("Repeated sparse categorical cells preserve factor order and denominat
   }, .package = "vctrs")
   expect_identical(lapply(c("count", "percent"), function(s) .prepare_cat_data(d, "x", "g", s)), expected)
 })
+
+test_that("Consecutive exact time keys do not need an observation lookup", {
+  codes <- rep(c(921.125, -0, -11.125, 921.125), c(740L, 480L, 690L, 375L))
+  x <- structure(codes, class = c("POSIXct", "POSIXt"), tzone = "UTC")
+  f <- .cat_time_key
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(value)) && length(x) == length(codes))
+      stop("matched each exact time key")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), sprintf("%.17g", codes + 0))
+})
