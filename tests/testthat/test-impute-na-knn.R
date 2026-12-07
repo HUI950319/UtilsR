@@ -15,7 +15,8 @@ test_that("impute_na_knn restores SPSS missingness before cold donor checks", {
   time_na <- .native_time_na
   environment(time_na) <- baseenv()
   environment(counter) <- list2env(list(.native_time_na = time_na), parent = baseenv())
-  environment(fn) <- list2env(list(.count_missing_values = counter), parent = asNamespace("stats"))
+  environment(fn) <- list2env(list(.count_missing_values = counter, .native_time_na = time_na),
+                              parent = asNamespace("stats"))
   directory <- withr::local_tempdir()
   fixture <- file.path(directory, "fixture.rds")
   script <- file.path(directory, "cold.R")
@@ -1330,4 +1331,15 @@ test_that("Recoding sparse KNN factor predictors preserves the requested neighbo
   expect_identical(two$f, f)
   expect_equal(one$y[[4L]], 100, info = "overwrote the requested neighbour count")
   expect_equal(two$y[[4L]], 52.75)
+})
+
+test_that("Complete KNN time columns use native completeness checks", {
+  dates <- as.Date("2020-01-01") + seq_len(1400L)
+  d <- data.frame(day = dates, instant = as.POSIXct(dates), span = as.difftime(seq_along(dates), units = "mins"))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (inherits(x, c("Date", "POSIXct", "difftime"))) stop("checked classed time completeness before KNN")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, verbose = FALSE), d)
 })
