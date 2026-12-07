@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Update shared membership rows once even when a distinct set precedes repeated large sets.
+
 * Use the existing complete missingness mask for long Date and POSIXct columns containing only missing values.
 
 * Check the presence of one explicitly selected plain or factor group without matching every feature row.

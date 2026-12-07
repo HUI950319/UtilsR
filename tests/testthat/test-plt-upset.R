@@ -1865,3 +1865,17 @@ test_that("Logical UpSet membership selectors preserve requested missing states"
   environment(fn) <- list2env(setNames(list(lookup), "%in%"), parent = environment(fn))
   expect_identical(lapply(choices, function(k) fn(d, vars = names(d), levels = k, output = "data")), reference)
 })
+
+test_that("UpSet combines large duplicates that follow an unrelated first set", {
+  rows <- seq.int(3L, 8000L, by = 5L)
+  other <- seq.int(4L, 8000L, by = 5L)
+  sets <- list(c(1L, 7000L), rows, other, rows, other, rows)
+  f <- .upset_row_codes
+  touched <- 0L
+  environment(f) <- list2env(list(bitwOr = function(a, b) {
+    if (length(a) >= 1024L) touched <<- touched + 1L
+    base::bitwOr(a, b)
+  }), parent = environment(f))
+  expect_identical(f(sets, n = 8000L), .upset_row_codes(sets, n = 8000L))
+  expect_equal(touched, 2L)
+})

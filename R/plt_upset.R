@@ -762,18 +762,21 @@ plt_upset <- function(data,
     codes[sets[[partial[1L]]]] <- full_code + sum(bits[partial])
     return(codes)
   }
-  if (length(partial)) {
-    first <- partial[[1L]]
-    same <- first
-    if (length(partial) >= 3L && sizes[[first]] >= 1024L) {
-      candidates <- partial[-1L]
-      candidates <- candidates[sizes[candidates] == sizes[[first]]]
-      equal <- vapply(sets[candidates], identical, logical(1L), y = sets[[first]])
-      same <- c(first, candidates[equal])
+  if (length(partial) >= 3L) {
+    large <- partial[sizes[partial] >= 1024L]
+    matching_sizes <- sizes[large]
+    for (i in large[duplicated(matching_sizes) | duplicated(matching_sizes, fromLast = TRUE)]) {
+      if (bits[[i]] == 0L) next
+      candidates <- large[large > i & bits[large] != 0L & matching_sizes == sizes[[i]]]
+      if (!length(candidates)) next
+      equal <- vapply(sets[candidates], identical, logical(1L), y = sets[[i]])
+      same <- candidates[equal]
+      bits[[i]] <- bits[[i]] + sum(bits[same])
+      bits[same] <- 0L
     }
-    codes[sets[[first]]] <- full_code + sum(bits[same])
-    if (length(same) > 1L) partial <- partial[!partial %in% same[-1L]]
+    partial <- partial[bits[partial] != 0L]
   }
+  if (length(partial)) codes[sets[[partial[[1L]]]]] <- full_code + bits[[partial[[1L]]]]
   for (i in partial[-1L]) {
     rows <- sets[[i]]
     codes[rows] <- bitwOr(codes[rows], bits[i])
