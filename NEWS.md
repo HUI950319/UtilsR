@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fct_to_combine()` encodes decreasing repeated wide factor combinations while retaining canonical level order.
+
 * `fct_to_combine()` uses bounded tuple codes for repeated combinations across up to eight small categorical dictionaries.
 
 * `fct_cat()` collapses complete recoding to one factor level without tabulating the original dictionary.

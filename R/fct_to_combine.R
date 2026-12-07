@@ -468,12 +468,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
   names(codes) <- paste0("v", seq_along(codes))
   ascending <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
-  descending <- !ascending && !is.null(packed_wide) &&
-    isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
-    isFALSE(is.unsorted(-packed_wide, strictly = TRUE))
+  reversed <- !ascending && !is.null(packed_wide) && isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
+    isFALSE(is.unsorted(-packed_wide[seq.int(1L, group_n, length.out = 32L)]))
+  ordered_codes <- if (reversed) -packed_wide else packed_wide
+  descending <- reversed && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))
   ordered_tuples <- ascending || descending
-  runs <- if (!ordered_tuples && !is.null(packed_wide) && group_n >= 1024L &&
-              isFALSE(is.unsorted(packed_wide))) {
+  runs <- if (!ordered_tuples && !is.null(ordered_codes) && group_n >= 1024L &&
+              isFALSE(is.unsorted(ordered_codes))) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(packed_wide)
     } else diff(c(0L, which(diff(packed_wide) != 0L), group_n))
@@ -497,6 +498,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
   ord <- if (descending) seq.int(group_n, 1L) else if (ascending) ids else
+    if (reversed && !is.null(ends)) rev(seq_len(keys)) else
     if (!is.null(ends) || keys < 2L) seq_len(keys) else {
     if (is.null(packed_wide)) {
       ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])

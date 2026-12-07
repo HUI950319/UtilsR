@@ -1192,3 +1192,15 @@ test_that("Small dictionaries in six factor fields use bounded tuple codes", {
                         .package = "vctrs")
   expect_identical(do.call(fct_to_combine, fields), expected)
 })
+
+test_that("Decreasing repeated wide tuples preserve canonical codes", {
+  a <- factor(rep(c("C", "B", "A"), c(620L, 430L, 929L)), levels = c("A", "B", "C", paste0("z", 1:80)))
+  b <- factor(rep(c("e", "d", "c"), c(620L, 430L, 929L)), levels = c("c", "d", "e", paste0("q", 1:80)))
+  want <- factor(paste(a, b, sep = " & "), levels = c("A & c", "B & d", "C & e"))
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(packed_wide))) stop("hashed decreasing packed tuple runs")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(a, b), want)
+})
