@@ -3421,3 +3421,18 @@ test_that("Long ASCII tree sibling labels retain their aligned console layout", 
   }, .package = "cli")
   expect_identical(draw(), want)
 })
+
+test_that("Modern timestamps in console values preserve their per-entry formatting", {
+  skip_if(getRversion() < "4.4.0")
+  times <- structure(rep(c(1636263000.125, 1636266600, 1636257600, NA_real_, NaN, Inf), 34L),
+                     class = c("POSIXct", "POSIXt"), tzone = "America/New_York")
+  names(times) <- sprintf("key%03d", seq_along(times))
+  fn <- ._kv_lines
+  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(seq_along(x)))) stop("formatted each timestamp individually")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(fn))
+  withr::local_options(list(digits.secs = 3L))
+  expected <- lapply(c(17L, 42L, 120L), function(width) ._kv_lines(times, width = width))
+  expect_identical(lapply(c(17L, 42L, 120L), function(width) fn(times, width = width)), expected)
+})

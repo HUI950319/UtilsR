@@ -250,7 +250,8 @@
     ((plain_atomic && typeof(x) %in% c("character", "double", "integer", "logical", "complex")) ||
        (is.atomic(x) && (identical(class(x), "Date") || identical(class(x), "factor") ||
                           identical(class(x), c("ordered", "factor")) ||
-                          identical(class(x), "integer64"))))
+                          identical(class(x), "integer64") ||
+                          (identical(class(x), c("POSIXct", "POSIXt")) && getRversion() >= "4.4.0"))))
   x <- if (bulk) x else if (is.atomic(x) && is.object(x)) {
     lapply(seq_along(x), function(i) x[i])
   } else as.list(x)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Batch POSIXct console values on R versions that retain the per-value display format.
+
 * Combine ordinary unnamed-row matrix rankings directly into the final table across groups.
 
 * Find highlighted rows directly from consecutive equal cell labels in long tables.
