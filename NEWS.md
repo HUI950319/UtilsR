@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_raster()` applies identical dimensions to shared multi-cell spans without repeatedly updating the same layout cells.
+
 * `PlotRankCor()` uses the grouping vector directly when organizing the wide plot coordinates.
 
 * `plt_upset()` selects the requested logical states directly, including when missing membership is requested.

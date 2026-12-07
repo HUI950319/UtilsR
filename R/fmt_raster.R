@@ -446,9 +446,9 @@ fmt_raster <- function(
         key <- paste0(dim, "s")
         from <- layout[[if (dim == "width") "l" else "t"]][indices]
         to <- layout[[if (dim == "width") "r" else "b"]][indices]
+        uniform_request <- length(requested) == 1L ||
+          isTRUE(min(requested) == max(requested))
         if (identical(from, to)) {
-          uniform_request <- length(requested) == 1L ||
-            isTRUE(min(requested) == max(requested))
           if (uniform_request) {
             cells <- unique(from)
             gtable[[key]][cells] <- grid::unit(rep.int(requested[1L], length(cells)), units)
@@ -468,6 +468,12 @@ fmt_raster <- function(
             last <- !duplicated(cells, fromLast = TRUE)
             gtable[[key]][cells[last]] <- grid::unit(cell_values[last], units)
           }
+          next
+        }
+        if (uniform_request && length(from) >= 8L &&
+            isTRUE(min(from) == max(from) && min(to) == max(to))) {
+          cells <- seq.int(from[[1L]], to[[1L]])
+          gtable[[key]][cells] <- grid::unit(rep.int(requested[[1L]] / length(cells), length(cells)), units)
           next
         }
         assigned <- rep(NA_real_, length(gtable[[key]]))

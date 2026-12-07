@@ -1668,3 +1668,22 @@ test_that("Repeated raster viewport spans share measurement across layout rows",
   expect_identical(fn(tbl, pos, "width", NULL, "cm"), want)
   expect_identical(count, 2L)
 })
+
+test_that("Repeated raster requests update a shared spanning panel layout once", {
+  gt <- gtable::gtable(grid::unit(rep(1, 3L), "cm"), grid::unit(rep(1, 8L), "cm"))
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 8L), t = 1:8, l = 1L, r = 3L,
+                                 name = "panel", clip = "on")
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(seq_along = function(x) {
+    if (identical(substitute(x), quote(indices)) &&
+        exists("assigned", envir = parent.frame(), inherits = FALSE))
+      stop("wrote the repeated raster panel span")
+    base::seq_along(x)
+  }), parent = environment(f))
+  apply_width <- function(fn) fn(gt, dpi = 32, width = 1.5, height = NULL, units = "cm",
+                                 bg = "transparent")
+  observed <- apply_width(f)
+  expected <- apply_width(.fmt_raster_ragg)
+  expect_identical(attr(observed, "size"), attr(expected, "size"))
+  expect_identical(attr(observed, "size")$width, 1.5)
+})
