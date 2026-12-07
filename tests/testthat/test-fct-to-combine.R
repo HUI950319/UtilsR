@@ -1178,3 +1178,17 @@ test_that("Sorted repeated combination text keeps the expected labels", {
   expect_identical(fct_to_combine(x, y), keep)
   expect_identical(as.character(keep), paste(x, y, sep = " & "))
 })
+
+test_that("Small dictionaries in six factor fields use bounded tuple codes", {
+  k <- 1500L
+  fields <- lapply(seq_len(6L), function(i) {
+    factor(rep(c("first", NA, "last", "first", "last"), k), levels = c("last", "first", "unused"))
+  })
+  fields[[2L]] <- rev(fields[[2L]])
+  small <- lapply(fields, function(x) x[seq_len(5L)])
+  sample <- do.call(fct_to_combine, small)
+  expected <- factor(rep(as.character(sample), k), levels = levels(sample))
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed six compact categorical fields"),
+                        .package = "vctrs")
+  expect_identical(do.call(fct_to_combine, fields), expected)
+})

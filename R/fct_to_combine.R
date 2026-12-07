@@ -424,7 +424,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
   group_n <- if (is.null(complete_rows)) n else length(complete_rows)
   packed_wide <- NULL
-  if (early_filter && length(codes) >= 2L && length(codes) <= 4L && group_n >= 1024L) {
+  if (early_filter && length(codes) >= 2L && length(codes) <= 8L && group_n >= 1024L) {
     sizes <- lengths(lapply(inputs, `[[`, "labels"))
     space <- prod(sizes)
     if (space > 0 && space <= 4096L) {
@@ -458,7 +458,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       return(structure(result, levels = lvls, class = "factor"))
     }
-    if (space > 4096L && space <= .Machine$integer.max) {
+    if (length(codes) <= 4L && space > 4096L && space <= .Machine$integer.max) {
       varying <- which(sizes > 1L)
       packed_wide <- codes[[varying[[1L]]]]
       for (j in varying[-1L]) {
