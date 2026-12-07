@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` derives repeated decreasing packed facet and category pairs directly from their runs.
+
 * `plt_cat(type = "sankey")` counts complete two-factor paths with a compact table while retaining factor-level ordering.
 
 * `plt_upset()` reuses the same row update for identical large memberships alongside other varying memberships.

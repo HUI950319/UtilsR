@@ -553,7 +553,11 @@ plt_alluvial <- function(
     codes <- as.integer(plot_input$.cat_var) + (as.integer(plot_input$.facet) - 1L) * length(cat_levels)
     if (length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))) {
       structure(seq_along(codes), n = length(codes))
-    } else if (length(codes) >= 1024L && isFALSE(is.unsorted(codes))) {
+    } else if (length(codes) >= 1024L &&
+               (isFALSE(is.unsorted(codes)) ||
+                (isTRUE(codes[[1L]] > codes[[length(codes)]]) &&
+                 isFALSE(is.unsorted(-codes[seq.int(1L, length(codes), length.out = 32L)])) &&
+                 isFALSE(is.unsorted(-codes))))) {
       sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(codes)
       } else diff(c(0L, which(diff(codes) != 0L), length(codes)))

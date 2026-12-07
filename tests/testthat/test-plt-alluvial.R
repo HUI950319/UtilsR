@@ -1954,3 +1954,19 @@ test_that("Sparse alluvial factor runs retain counts and unused-level order", {
     expect_identical(draw(f), draw(plt_alluvial))
   }
 })
+
+test_that("Decreasing repeated alluvial facet pairs preserve count and order", {
+  n <- 1440L
+  d <- data.frame(category = factor(rep(c("b", "a", "b", "a"), each = n / 4L)),
+                  facet = factor(rep(c("right", "left"), each = n / 2L)),
+                  group = factor(rep(c("1", "2", "1"), n / 3L)))
+  draw <- function() plt_alluvial(d, "category", "group", facet = "facet", save = NULL)$data
+  expected <- draw()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("hashed repeated decreasing alluvial pairs")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})
