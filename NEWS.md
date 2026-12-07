@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` derives native text membership sets from compact repeated runs while preserving feature identities.
+
 * `PlotHeatmapJaccard()` assigns complete decreasing group runs to the requested group order directly.
 
 * `fmt_tag()` resolves repeated inherited text families once per matching theme in a plot collection.

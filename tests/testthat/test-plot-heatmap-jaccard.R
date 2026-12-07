@@ -1753,3 +1753,16 @@ test_that("Opposite ordered Jaccard groups retain configured levels and intersec
   draw <- function(f) f(d, "group", "feature", group_levels = c("a", "b"), return_type = "data")
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
 })
+
+test_that("Consecutive text Jaccard sets retain shared and repeated feature values", {
+  d <- data.frame(g = rep(c("A", "B"), each = 1250L),
+                  f = rep(c("e", "e\u0301", "e", "\u00e9", "a"), each = 500L))
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 1250L)
+      stop("hashed each repeated text Jaccard feature")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) f(d, "g", "f", return_type = "data")
+  expect_identical(draw(fn), draw(PlotHeatmapJaccard))
+})
