@@ -1636,3 +1636,14 @@ test_that("Ordered calendar factors retain their levels without rematching obser
     expect_identical(f(x), factor(x))
   }
 })
+
+test_that("Sorted text factors use observed contiguous levels directly", {
+  levels <- sort(c("ABC", "\u00e9", "start", ""))
+  x <- setNames(rep(levels, c(330L, 600L, 320L, 250L)), paste0("k", 1:1500))
+  f <- .as_factor
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (length(x) == 1500L) stop("factored every consecutive text row")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+})
