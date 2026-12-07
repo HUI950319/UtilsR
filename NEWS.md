@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` uses the grouping vector directly when organizing the wide plot coordinates.
+
 * `plt_upset()` selects the requested logical states directly, including when missing membership is requested.
 
 * `plt_upset()` avoids a second row mask for complete native calendar columns during membership selection.

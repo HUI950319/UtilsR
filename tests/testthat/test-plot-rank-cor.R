@@ -1994,3 +1994,20 @@ test_that("Adjacent text pairing keys retain two-method rank values", {
   }, .package = "vctrs")
   expect_identical(plot()$data, want)
 })
+
+test_that("Rank correlation wide group rows reuse vector identities", {
+  d <- data.frame(feature = rep(letters[1:8], 4L), method = rep(c("m1", "m2"), each = 16L),
+                  group = ordered(rep(c("north", "south"), each = 8L, times = 2L),
+                                  levels = c("south", "north", "unused")),
+                  score = seq_len(32L) / 7)
+  draw <- function() PlotRankCor(d, "feature", "score", group.by = "group", method.by = "method",
+                                 use_rank = FALSE, scale_x = "zscore", show.label = FALSE)$data
+  want <- draw()
+  loc <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(rank_wide[group.by_internal])))
+      stop("grouped a one-column wide rank frame")
+    loc(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

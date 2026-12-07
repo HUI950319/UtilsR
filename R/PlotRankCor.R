@@ -649,8 +649,8 @@ PlotRankCor <- function(
     wide_groups <- "all"
     wide_rows <- list(loc = list(seq_len(nrow(rank_wide))))
   } else {
-    wide_rows <- vctrs::vec_group_loc(rank_wide[group.by_internal])
-    wide_groups <- as.character(wide_rows[["key"]][[1L]])
+    wide_rows <- vctrs::vec_group_loc(rank_wide[[group.by_internal]])
+    wide_groups <- as.character(wide_rows[["key"]])
   }
   if (!use_rank) {
     axis_scales <- c(scale_x, scale_y)
