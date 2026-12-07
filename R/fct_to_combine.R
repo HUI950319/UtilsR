@@ -405,10 +405,20 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
     }
     if (n >= 1024L && (identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))) &&
-        isFALSE(is.unsorted(unclass(v))) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-      sizes <- getExportedValue("vctrs", "vec_run_sizes")(unclass(v))
-      keys <- v[cumsum(sizes) - sizes + 1L]
-      return(list(codes = rep.int(seq_along(sizes), sizes), labels = as.character(keys)))
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      time <- unclass(v)
+      decreasing <- isTRUE(time[[1L]] > time[[n]]) &&
+        isFALSE(is.unsorted(-time[seq.int(1L, n, length.out = 32L)]))
+      if (isFALSE(is.unsorted(if (decreasing) -time else time))) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(time)
+        keys <- v[cumsum(sizes) - sizes + 1L]
+        positions <- seq_along(sizes)
+        if (decreasing) {
+          keys <- rev(keys)
+          positions <- rev(positions)
+        }
+        return(list(codes = rep.int(positions, sizes), labels = as.character(keys)))
+      }
     }
     # Keep value identity separate from potentially rounded display labels.
     values <- vctrs::vec_unique(v)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build descending Date and POSIXct combination codes without hashing every observation.
+
 * Batch POSIXct console values on R versions that retain the per-value display format.
 
 * Combine ordinary unnamed-row matrix rankings directly into the final table across groups.

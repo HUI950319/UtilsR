@@ -1231,3 +1231,19 @@ test_that("Single repeated ordered numeric combinations retain their native labe
     expect_identical(fct_to_combine(x), factor(x, levels = c(-7.5, 0, 2.25)))
   }
 })
+
+test_that("Descending calendar combinations preserve the ordered level dictionary", {
+  raw <- rep(c(1200.25, 10.25, -85), c(650L, 475L, 615L))
+  values <- list(structure(raw, class = "Date"),
+                 structure(raw, class = c("POSIXct", "POSIXt"), tzone = "Pacific/Auckland"))
+  flag <- rep(c(TRUE, FALSE), length.out = length(raw))
+  draw <- function(x) fct_to_combine(x, flag)
+  expected <- lapply(values, draw)
+  distinct <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (inherits(x, c("Date", "POSIXct")) && length(x) == length(raw))
+      stop("hashed every descending calendar combination key")
+    distinct(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(values, draw), expected)
+})
