@@ -893,6 +893,10 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
           txt[scientific] <- formatC(v[scientific], format = "e", digits = precision)
         }
       }
+    } else if (identical(class(v), "integer64")) {
+      txt <- ._pr_escape(as.character(v))
+      if (anyNA(txt)) txt[is.na(txt)] <- cli::col_grey("NA")
+      return(txt)
     } else if (is.object(v) && (is.numeric(v) || inherits(v, "difftime"))) {
       txt <- format(v, trim = TRUE)
     } else if (is.list(v)) {

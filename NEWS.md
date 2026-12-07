@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `pr_table()` formats native integer64 columns directly while retaining exact digits and the existing missing label.
+
 * `fmt_bg()` derives present logical categories in their native discrete order.
 
 * `plt_dist()` uses native time storage to decide whether required columns need a missingness filter.

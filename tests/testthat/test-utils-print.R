@@ -3384,3 +3384,16 @@ test_that("Native calendar console text needs no separate missing mask", {
   expect_identical(fn(d), as.character(d))
   expect_identical(fn(t), as.character(t))
 })
+
+test_that("Integer64 table digits and missing labels need no padded formatter", {
+  d <- data.frame(id = bit64::as.integer64(c("9007199254740993", NA, "-9223372036854775807")),
+                  note = c("x", "y", "z"))
+  fn <- pr_table
+  environment(fn) <- list2env(list(format = function(x, ...) {
+    if (inherits(x, "integer64")) stop("used padded integer64 table formatting")
+    base::format(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) capture.output(f(d, width = 60L))
+  expect_identical(draw(fn), draw(pr_table))
+  expect_true(any(grepl("9007199254740993", draw(fn), fixed = TRUE)))
+})
