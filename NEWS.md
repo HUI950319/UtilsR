@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `grob_insert()` places below all overlapping foreground grobs without allocating a full overlap mask for full-canvas layouts.
+
 * `pr_table()` formats native integer64 columns directly while retaining exact digits and the existing missing label.
 
 * `fmt_bg()` derives present logical categories in their native discrete order.

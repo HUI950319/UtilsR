@@ -458,7 +458,11 @@ grob_insert <- function(
   before <- integer()
   if (!on_top) {
     layout <- gt$layout
-    overlaps <- layout$t <= ref_b & layout$b >= ref_t &
+    full_layout <- nrow(layout) >= 1024L && ref_t == 1L && ref_b == nrow(gt) &&
+      ref_l == 1L && ref_r == ncol(gt) &&
+      isTRUE(max(layout$t) <= ref_b && min(layout$b) >= ref_t &&
+             max(layout$l) <= ref_r && min(layout$r) >= ref_l)
+    overlaps <- if (full_layout) TRUE else layout$t <= ref_b & layout$b >= ref_t &
       layout$l <= ref_r & layout$r >= ref_l
     complete <- isTRUE(all(overlaps))
     overlapping <- if (!complete) which(overlaps)

@@ -550,3 +550,21 @@ test_that("An inset without a table background locates the first tied depth", {
   out <- f(table, grid::textGrob("Inset"), align_to = "full", on_top = FALSE)
   expect_identical(out$layout$name, c("inset", "a", "b"))
 })
+
+test_that("Full-canvas inset depth reuses the shared overlap geometry", {
+  n <- 1200L
+  tbl <- gtable::gtable(grid::unit(c(1, 2), "cm"), grid::unit(c(1, 3), "cm"))
+  tbl <- gtable::gtable_add_grob(tbl, rep(list(grid::rectGrob()), n),
+                                  t = rep(1:2, n / 2L), l = rep(2:1, n / 2L),
+                                  z = seq_len(n), name = c("background", paste0("cell-", 2:n)))
+  fn <- grob_insert
+  comparison <- function(e1, e2) {
+    if (identical(substitute(e1), quote(layout$t))) stop("built overlap for a complete inset canvas")
+    base::`<=`(e1, e2)
+  }
+  environment(fn) <- list2env(setNames(list(comparison), "<="), parent = environment(fn))
+  insert <- function(f) f(tbl, grid::circleGrob(), align_to = "full", on_top = FALSE)
+  left <- insert(fn)$layout
+  right <- insert(grob_insert)$layout
+  expect_identical(left, right)
+})
