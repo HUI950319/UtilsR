@@ -1437,3 +1437,21 @@ test_that("Contiguous text rank groups retain observation order", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Ordered duration rank groups preserve units and rows", {
+  elapsed <- as.difftime(rep(c(-2.5, 3, 6.75), c(540L, 480L, 400L)), units = "hours")
+  inputs <- list(elapsed, rev(elapsed))
+  draw <- function(x) {
+    d <- data.frame(g = x, feature = paste0("x", seq_along(x)), score = seq_along(x))
+    .pr_parse(d, "g", "feature", "score", NULL)
+  }
+  expected <- lapply(inputs, draw)
+  expect_identical(names(expected[[1L]]), as.character(unique(elapsed)))
+  locate <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (inherits(x, "difftime") && length(x) == length(elapsed))
+      stop("hashed all ordered duration rank rows")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(inputs, draw), expected)
+})

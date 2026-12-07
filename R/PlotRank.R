@@ -521,7 +521,8 @@ PlotRank <- function(
           !is.na(first) && identical(first, grouping[[n]]) && ._pr_shared_encoding(grouping) &&
             isTRUE(all(grouping == first))
         } else isTRUE(grouping[[1L]] == grouping[[n]] && min(grouping) == max(grouping))
-        native_time <- identical(class(grouping), "Date") || identical(class(grouping), c("POSIXct", "POSIXt"))
+        native_time <- identical(class(grouping), "Date") ||
+          identical(class(grouping), c("POSIXct", "POSIXt")) || identical(class(grouping), "difftime")
         numeric_keys <- if (native_time) unclass(grouping) else if (plain_default && is.numeric(grouping)) grouping
         runs <- if (!constant && length(numeric_keys) >= 1024L &&
                     .pal_use_unique(numeric_keys) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&

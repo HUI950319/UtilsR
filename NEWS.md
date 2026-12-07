@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use consecutive ranges for complete ranked difftime groups without dropping their original units.
+
 * Check labels of descending repeated calendar categories on distinct run representatives.
 
 * Reuse the sizes of consecutive colour runs when applying transparency to long discrete palettes.
