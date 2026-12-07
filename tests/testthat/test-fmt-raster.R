@@ -1629,3 +1629,21 @@ test_that("Repeated raster layout spans preserve their named physical widths", {
   expect_identical(run(), expected)
   expect_identical(count, 1L, info = "remeasured an identical native panel span")
 })
+
+test_that("Integral raster cells resolve varying spans with exact totals", {
+  n <- 80L
+  cells <- rep(c(1, 5, 2, 3), n / 4L)
+  tbl <- gtable::gtable(widths = grid::unit(cells, "cm"), heights = grid::unit(1, "cm"))
+  left <- seq_len(n - 10L)
+  right <- left + 10L
+  tbl <- gtable::gtable_add_grob(tbl, rep(list(grid::rectGrob()), length(left)), t = 1L,
+                                  l = left, r = right, name = "panel")
+  fn <- .resolve_panel_size
+  environment(fn) <- list2env(list(sum = function(...) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(cell_sizes[from[i]:to[i]])))
+      stop("summed each distinct integral raster span")
+    base::sum(...)
+  }), parent = environment(fn))
+  expected <- vapply(left, function(i) sum(cells[i:(i + 10L)]), numeric(1L))
+  expect_identical(fn(tbl, left, "width", NULL, "cm", cells), expected)
+})

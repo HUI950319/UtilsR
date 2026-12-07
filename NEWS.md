@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Raster panel measurements use exact prefix sums for many distinct spans of integral cells.
+
 * Console scalar and cell formatting preserves native Date and POSIXct missing values directly from character conversion.
 
 * `stat_pval()` reuses one representation for uniform numeric zero P-values with either sign bit.
