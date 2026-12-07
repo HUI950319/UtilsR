@@ -2075,3 +2075,19 @@ test_that("Sorted factor rank pairs reuse their ordered group and feature runs",
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("Ordered rank method ranges avoid one comparison per observation", {
+  n <- 1150L
+  d <- data.frame(feature = rep(sprintf("name%04d", seq_len(n / 2L)), 2L),
+                  method = rep(c("first", "second"), each = n / 2L),
+                  score = rep(seq_len(n / 2L), 2L))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(rank_groups == rank_groups[[1L]])))
+      stop("built a logical rank method mask")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "feature", "score", method.by = "method", show.label = FALSE)$data
+  expect_identical(run(f), run(PlotRankCor))
+})

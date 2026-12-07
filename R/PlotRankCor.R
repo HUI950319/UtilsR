@@ -349,7 +349,8 @@ PlotRankCor <- function(
       (isFALSE(is.unsorted(rank_groups)) ||
        (rank_groups[[1L]] > rank_groups[[n]] && isFALSE(is.unsorted(-rank_groups))))
     rank_rows <- if (ordered_methods) {
-      first <- sum(rank_groups == rank_groups[[1L]])
+      total <- sum(rank_groups)
+      first <- if (rank_groups[[1L]] == 1L) 2 * n - total else total - n
       list(seq_len(first), seq.int(first + 1L, n))
     } else vctrs::vec_group_loc(rank_groups)$loc
     ranks <- rep(NA_real_, nrow(data))

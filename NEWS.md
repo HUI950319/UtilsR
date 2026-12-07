@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Find the boundary of two ordered rank methods without allocating an observation mask.
+
 * Use consecutive row blocks when large factor sectors are already arranged by sector.
 
 * Bypass individual wrapping calls for short plain lines in long console notices.
