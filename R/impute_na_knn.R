@@ -309,9 +309,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     ))
   }
 
-  factor_na <- vapply(data_for_impute, function(x) {
-    is.factor(x) && anyNA(levels(x))
-  }, logical(1))
+  factor_na <- classed
+  if (any(classed)) {
+    factor_na[classed] <- vapply(data_for_impute[classed], function(x) {
+      is.factor(x) && anyNA(levels(x))
+    }, logical(1))
+  }
   factor_na_original <- data_for_impute[factor_na]
   factor_na_codes <- list()
   for (var_name in names(factor_na_original)) {

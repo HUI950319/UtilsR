@@ -1359,3 +1359,15 @@ test_that("KNN factor restoration reuses the originally missing row positions", 
   expect_identical(p, impute_na_knn(d, k = 1L, verbose = FALSE))
   expect_identical(as.integer(p$value), c(1L, 2L, 2L, 2L))
 })
+
+test_that("KNN factor NA detection skips plain predictors", {
+  d <- data.frame(value = c(1, NA, 5, 7), predictor = c(0, .8, 6, 8),
+                  category = factor(c("a", NA, "b", "b"), exclude = NULL))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.factor = function(x) {
+    if (identical(substitute(x), quote(x)) && identical(x, d$predictor))
+      stop("searched a native KNN predictor for NA factor levels")
+    base::is.factor(x)
+  }), parent = environment(f))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

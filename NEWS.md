@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `impute_na_knn()` searches classed columns for factor NA levels and avoids rescanning ordinary numeric predictors.
+
 * `fct_num()` bins repeated consecutive observations using their representative values and preserves right-closed boundaries.
 
 * `PlotCircleLollipop()` maps complete logical sector values without hashing and preserves their first-observed order.
