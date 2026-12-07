@@ -3347,3 +3347,14 @@ test_that("Named integer64 values format in one pass", {
   expect_identical(fn(x), ._kv_lines(parsed))
   expect_identical(fn(x, width = 14L), ._kv_lines(parsed, width = 14L))
 })
+
+test_that("Integer64 console text needs no separate missing mask", {
+  x <- rep(bit64::as.integer64(c("-9223372036854775807", NA, "9007199254740993")), 320L)
+  fn <- ._as_text
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(class(x), "integer64")) stop("built an integer64 console missing mask")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(x), rep(c("-9223372036854775807", NA_character_, "9007199254740993"), 320L))
+  expect_identical(fn(x[FALSE]), character())
+})

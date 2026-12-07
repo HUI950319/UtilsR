@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* The console formatter uses integer64's own character conversion for exact digits and missing text.
+
 * `pr_kv()` formats named integer64 vectors in bulk while preserving exact digits and missing-value labels.
 
 * Recognize disjoint numeric ranges in moderately sized Jaccard group lists before hashing row memberships.
