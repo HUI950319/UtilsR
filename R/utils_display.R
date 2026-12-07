@@ -606,8 +606,26 @@ console_width <- function() {
         }
       } else {
         n <- length(values)
-        keys <- NULL
-        if (!is.object(values) && n > 1024L &&
+        keys <- sizes <- NULL
+        if (!is.object(values) && n > 1024L && is.null(dim(values)) &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          probe <- seq.int(1L, n - 1L, length.out = 32L)
+          left <- values[probe]
+          right <- values[probe + 1L]
+          equal <- (left == right) | (is.na(left) & is.na(right))
+          if (sum(equal, na.rm = TRUE) >= 24L) {
+            runs <- getExportedValue("vctrs", "vec_run_sizes")(values)
+            if (length(runs) < n / 4L) {
+              starts <- cumsum(runs) - runs + 1L
+              heads <- values[starts]
+              if (!any(Encoding(heads) == "bytes") && all(validEnc(heads))) {
+                keys <- heads
+                sizes <- runs
+              }
+            }
+          }
+        }
+        if (is.null(keys) && !is.object(values) && n > 1024L &&
             length(unique(values[seq.int(1L, n, length.out = 128L)])) < 64L) {
           first <- values[[1L]]
           distinct <- if (!is.na(first) && Encoding(first) != "bytes" &&
@@ -620,9 +638,9 @@ console_width <- function() {
           grep(pattern, values, ignore.case = TRUE)
         } else {
           hit <- grepl(pattern, keys, ignore.case = TRUE)
-          if (all(hit)) seq_along(values) else if (any(hit)) {
-            which(hit[match(values, keys)])
-          } else integer()
+          if (all(hit)) seq_along(values) else if (!any(hit)) integer() else if (!is.null(sizes)) {
+            sequence(sizes[hit], from = starts[hit])
+          } else which(hit[match(values, keys)])
         }
       }
       if (length(rows)) {

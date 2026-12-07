@@ -1762,3 +1762,18 @@ test_that("Descending sparse table keys keep their highlighted rows", {
   out <- f(d, highlight_pattern = "40$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], grep("40$", labels[ids]))
 })
+
+test_that("Text highlights select contiguous rows without matching every cell", {
+  n <- 1400L
+  data <- data.frame(cell = rep(c("none", "YES", NA_character_, "yes"), c(300L, 400L, 400L, 300L)))
+  f <- .cat_tb
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == n)
+      stop("matched every highlighted cell label")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(data, highlight_pattern = "^yes$")
+  want <- draw(.cat_tb)
+  got <- draw(f)
+  expect_identical(got[["_styles"]], want[["_styles"]])
+})
