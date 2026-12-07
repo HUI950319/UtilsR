@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep calendar factor order and exact display labels without factoring a full ordered observation column.
+
 * Retain vector panels when descendant grobs or viewport stacks refer to a sibling-established viewport.
 
 * Keep a panel vector when raster capture would cut off geometry outside an inherited or rotated viewport.

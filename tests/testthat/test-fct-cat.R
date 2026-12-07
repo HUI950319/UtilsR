@@ -1620,3 +1620,19 @@ test_that("Complete factor collapse preserves missing codes and metadata", {
     expect_identical(fn(input, list(combined = levels(input))), expected)
   }
 })
+
+test_that("Ordered calendar factors retain their levels without rematching observations", {
+  raw <- rep(c(17.75, 2.5, -12.25), c(750L, 520L, 465L))
+  inputs <- list(structure(rev(raw), class = "Date"),
+                 structure(raw, class = c("POSIXct", "POSIXt"), tzone = "UTC"))
+  f <- .as_factor
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (inherits(x, c("Date", "POSIXct")) && length(x) == length(raw))
+      stop("factored every repeated calendar observation")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  for (x in inputs) {
+    names(x) <- paste0("row", seq_along(x))
+    expect_identical(f(x), factor(x))
+  }
+})

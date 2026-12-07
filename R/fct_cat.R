@@ -480,6 +480,26 @@ fct_cat <- function(x, ...,
     return(factor(labels))
   }
   if (inherits(x, c("Date", "POSIXt"))) {
+    n <- length(x)
+    if (n >= 1024L && is.null(dim(x)) &&
+        (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))) &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      raw <- unclass(x)
+      decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
+        isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
+      if (isFALSE(is.unsorted(if (decreasing) -raw else raw))) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
+        labels <- as.character(x[cumsum(sizes) - sizes + 1L])
+        if (!anyNA(labels) && !anyDuplicated(labels)) {
+          ids <- seq_along(sizes)
+          if (decreasing) {
+            ids <- rev(ids)
+            labels <- rev(labels)
+          }
+          return(structure(rep.int(ids, sizes), names = names(x), levels = labels, class = "factor"))
+        }
+      }
+    }
     labels <- .butterfly_category_labels(x)
     if (!identical(labels, x)) {
       names(labels) <- names(x)
