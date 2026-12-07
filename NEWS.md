@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotHeatmapJaccard()` assigns complete decreasing group runs to the requested group order directly.
+
 * `fmt_tag()` resolves repeated inherited text families once per matching theme in a plot collection.
 
 * `fmt_tag()` reads wide native patchwork children in one pass while preserving automatic tags and nested layout.

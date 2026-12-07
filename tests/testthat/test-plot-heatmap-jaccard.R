@@ -1741,3 +1741,15 @@ test_that("Dense integer Jaccard intervals count ordered sparse endpoints", {
     expect_identical(out[1, 2], want)
   }
 })
+
+test_that("Opposite ordered Jaccard groups retain configured levels and intersections", {
+  d <- data.frame(group = rep(c("b", "a"), each = 670L), feature = c(1:670, 330:999))
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(split = function(x, ...) {
+    if (identical(substitute(x), quote(rows)) && length(x) == nrow(d))
+      stop("split complete decreasing Jaccard group rows")
+    base::split(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) f(d, "group", "feature", group_levels = c("a", "b"), return_type = "data")
+  expect_identical(draw(fn), draw(PlotHeatmapJaccard))
+})
