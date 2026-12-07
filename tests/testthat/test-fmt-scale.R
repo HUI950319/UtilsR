@@ -888,3 +888,22 @@ test_that("Custom continuous transforms named hms keep their scale arguments", {
   native <- suppressMessages(p + ggplot2::scale_x_time())
   expect_identical(.detect_scale_type(native, "x"), "scale_x_time")
 })
+
+test_that("Scale type discovery calculates position alias names once per axis", {
+  p <- ggplot2::ggplot(data.frame(x = 1:6, y = 6:1), ggplot2::aes(x, y)) +
+    ggplot2::geom_point(mapping = ggplot2::aes(y = y), inherit.aes = FALSE) +
+    ggplot2::geom_point(mapping = ggplot2::aes(y = y), inherit.aes = FALSE) +
+    ggplot2::geom_point(mapping = ggplot2::aes(x = x, y = y))
+  fn <- .detect_scale_type
+  count <- 0L
+  environment(fn) <- list2env(list(paste0 = function(...) {
+    out <- base::paste0(...)
+    if (length(out) == 10L && identical(out[[1L]], "xmin")) {
+      count <<- count + 1L
+      if (count > 1L) stop("reconstructed the same scale alias names")
+    }
+    out
+  }), parent = environment(fn))
+  expect_identical(fn(p, "x", defer = TRUE), "scale_x_continuous")
+  expect_identical(count, 1L)
+})

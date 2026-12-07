@@ -235,13 +235,13 @@
   layers <- if (length(plot$layers)) plot$layers else list(NULL)
   plot_mapping <- plot$mapping[[axis]]
   plot_data <- plot$data
+  aliases <- if (defer) paste0(axis, c("min", "max", "end", "intercept", "lower",
+                                     "middle", "upper", "notchlower", "notchupper", "0"))
   for (layer in layers) {
     var_quo <- plot_mapping
     data <- plot_data
     fixed <- names(layer$aes_params)
     if (defer) {
-      aliases <- paste0(axis, c("min", "max", "end", "intercept", "lower",
-                               "middle", "upper", "notchlower", "notchupper", "0"))
       mappings <- c(names(layer$mapping), if (is.null(layer) || isTRUE(layer$inherit.aes))
         names(plot$mapping))
       if (any(aliases %in% setdiff(mappings, fixed))) return(NULL)

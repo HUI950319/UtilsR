@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_scale()` resolves its position aliases once per axis when inspecting many plot layers.
+
 * `PlotScatter2()` trains its marginal legend from known unique palette labels without rematching them as factors.
 
 * `stat_pval()` reuses formatted values across ordered repetitions while retaining signed-zero handling.
