@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotCircleLollipop()` maps complete logical sector values without hashing and preserves their first-observed order.
+
 * `PlotRank()` retains exact native calendar group order and rows when time groups arrive in repeated ordered blocks.
 
 * `PlotRank()` splits repeated ordered native factor groups into row ranges while preserving unused levels and group order.

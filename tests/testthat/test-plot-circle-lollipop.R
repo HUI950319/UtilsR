@@ -2190,3 +2190,29 @@ test_that("Repeated ascending circular scores keep stable top feature names", {
   expect_setequal(unlist(drawn)[startsWith(unlist(drawn), "c")],
                   d$name[head(order(v, decreasing = TRUE), 20L)])
 })
+
+test_that("Complete logical circular sector rows preserve appearance order", {
+  g <- rep(c(TRUE, FALSE, TRUE), 435L)
+  d <- data.frame(group = g, name = paste0("id", seq_along(g)), value = seq_along(g))
+  withr::local_pdf(NULL)
+  drawn <- list()
+  points <- circlize::circos.points
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    drawn[[length(drawn) + 1L]] <<- cbind(x, y)
+    points(x, y, ...)
+  }, .package = "circlize")
+  run <- function() PlotCircleLollipop(d, top_n = 4L, show_labels = FALSE, show_yaxis = FALSE,
+                                      show_links = FALSE)
+  run()
+  expected <- drawn
+  drawn <- list()
+  group_ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(group_input)) && length(x) == nrow(d))
+      stop("hashed complete logical circular sectors")
+    group_ids(x, ...)
+  }, .package = "vctrs")
+  run()
+  expect_length(drawn, 8L)
+  expect_identical(drawn, expected)
+})

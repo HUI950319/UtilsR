@@ -270,6 +270,10 @@ PlotCircleLollipop <- function(
     if (one_group) {
       group_ids <- rep.int(1L, length(group_input))
       group_values <- group_input[1L]
+    } else if (is.logical(group_input) && length(group_input) >= 1024L && !anyNA(group_input)) {
+      first <- group_input[[1L]]
+      group_ids <- if (first) 2L - group_input else 1L + group_input
+      group_values <- c(first, !first)
     } else if (ordered_groups) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(group_input)
       group_ids <- rep.int(seq_along(sizes), sizes)
