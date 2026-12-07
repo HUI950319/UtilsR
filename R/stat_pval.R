@@ -348,7 +348,7 @@ stat_pval <- function(x,
   if (is.numeric(x) && !is.object(x) && length(x_num) > 1024L) {
     n <- length(x_num)
     first <- x_num[[1L]]
-    constant <- is.finite(first) && first != 0 &&
+    constant <- is.finite(first) && (first != 0 || mode != "plain") &&
       isTRUE(first == x_num[[n]] && first == x_num[[n %/% 2L]] &&
                min(x_num) == first && max(x_num) == first)
     keys <- if (constant) {

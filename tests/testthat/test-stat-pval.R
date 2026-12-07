@@ -1636,3 +1636,15 @@ test_that("Fixed scientific positions retain token names and exponents", {
   expect_identical(f(x), .pvalue_decimal_parts(x))
   expect_identical(f(x)$exponent, as.double(ex))
 })
+
+test_that("Uniform signed zeros need one P-value rendering", {
+  x <- rep(c(-0, 0), 1024L)
+  fn <- stat_pval
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 1024L) stop("deduplicated all signs of a zero P-value")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, mode = "pvalue"), rep("<0.001", length(x)))
+  expect_identical(fn(x, mode = "stars"), rep("<0.001***", length(x)))
+  expect_identical(stat_pval(x, mode = "plain"), rep(c("-0.00", "0.00"), 1024L))
+})
