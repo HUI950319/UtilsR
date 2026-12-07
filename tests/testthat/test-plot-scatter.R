@@ -2826,3 +2826,20 @@ test_that("Consecutive text scatter groups keep missed observations and typed or
                         .package = "vctrs")
   expect_identical(.scatter_group_factor(x), expected)
 })
+
+test_that("Safe integer histogram differences skip widening each scatter coordinate", {
+  d <- data.frame(x = rep(c(1L, 3L, 10L, NA_integer_), 310L),
+                  y = rep(c(4L, 4L, 9L, 11L), 310L), g = rep(c("A", "B"), 620L))
+  fn <- PlotScatter3
+  environment(fn) <- list2env(list(as.double = function(x, ...) {
+    expr <- substitute(x)
+    if (identical(expr, quote(data[[x]])) || identical(expr, quote(data[[y]])))
+      stop("widened both scatter endpoints")
+    base::as.double(x, ...)
+  }), parent = environment(fn))
+  run <- function(f) suppressWarnings(f(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+  expected <- run(PlotScatter3)
+  candidate <- run(fn)
+  expect_identical(suppressWarnings(ggplot2::ggplot_build(candidate)$data),
+                   suppressWarnings(ggplot2::ggplot_build(expected)$data))
+})

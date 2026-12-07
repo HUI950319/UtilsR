@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotScatter3()` avoids widening both integer axes for its histogram when tests are disabled and differences fit in R integers.
+
 * Two-stage indexed Sankey paths insert the second stage's labels into their successor slots without assembling a second matrix.
 
 * Scatter plots preserve the first occurrence of long consecutive text groups and retain true missing codes.

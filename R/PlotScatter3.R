@@ -357,9 +357,18 @@ PlotScatter3 <- function(
     (1 - fraction) * axis_limits[1] + fraction * axis_limits[2]
   }
   # ---- Difference statistics ----
-  x_values <- as.double(data[[x]])
-  y_values <- if (x == y) x_values else as.double(data[[y]])
-  diff_values <- if (encoded_pairs) {
+  integer_axes <- !is.object(raw_x) && !is.object(raw_y) && is.integer(raw_x) && is.integer(raw_y)
+  integer_range <- if (integer_axes && length(raw_x) >= 1024L) {
+    max(-Inf, raw_x, raw_y, na.rm = TRUE) - min(Inf, raw_x, raw_y, na.rm = TRUE)
+  }
+  integer_diffs <- length(integer_range) && integer_range <= .Machine$integer.max
+  if (!integer_diffs || test_method != "none" || cor_method != "none") {
+    x_values <- as.double(data[[x]])
+    y_values <- if (x == y) x_values else as.double(data[[y]])
+  }
+  diff_values <- if (integer_diffs) {
+    as.double(raw_y - raw_x)
+  } else if (encoded_pairs) {
     original_x <- if (inherits(raw_x, "integer64")) raw_x else x_values
     original_y <- if (inherits(raw_y, "integer64")) raw_y else y_values
     suppressWarnings(as.double(.dumbbell_integer64_difference(original_y, original_x)))
