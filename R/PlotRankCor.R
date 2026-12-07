@@ -537,7 +537,18 @@ PlotRankCor <- function(
   pair_id <- if (native_pair_factor && length(pair_keys) >= 1024L &&
                  "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
     getExportedValue("vctrs", "vec_identify_runs")(as.integer(pair_keys))
-  } else vctrs::vec_group_id(pair_keys)
+  } else if (is.character(pair_keys) && !is.object(pair_keys) && length(pair_keys) >= 1024L &&
+             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    probe <- seq.int(1L, length(pair_keys) - 1L, length.out = 32L)
+    if (sum(pair_keys[probe] == pair_keys[probe + 1L], na.rm = TRUE) >= 8L) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(pair_keys)
+      first <- cumsum(sizes) - sizes + 1L
+      if (!vctrs::vec_duplicate_any(pair_keys[first])) {
+        structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
+      }
+    }
+  }
+  if (is.null(pair_id)) pair_id <- vctrs::vec_group_id(pair_keys)
   n_pairs <- attr(pair_id, "n")
   rank_wide <- if (n_pairs == length(pair_id)) pivot_data[id_cols] else {
     first <- if (n_pairs == 1L) 1L else !duplicated(pair_id, nmax = n_pairs)

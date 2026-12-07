@@ -1979,3 +1979,18 @@ test_that("Contiguous rank methods retain independent score ranks", {
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Adjacent text pairing keys retain two-method rank values", {
+  n <- 600L
+  d <- data.frame(gene = rep(sprintf("key%04d", seq_len(n)), 2L),
+                  score = c(seq_len(n), rev(seq_len(n)) ^ 1.2),
+                  method = rep(c("a", "b"), each = n))
+  plot <- function() PlotRankCor(d, "gene", "score", method.by = "method", use_rank = FALSE, show.label = FALSE)
+  want <- plot()$data
+  fn <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(pair_keys))) stop("hashed adjacent text rank pairs")
+    fn(x, ...)
+  }, .package = "vctrs")
+  expect_identical(plot()$data, want)
+})

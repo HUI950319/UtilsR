@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` identifies adjacent pairs of text keys directly after sorting the pivot rows.
+
 * `PlotDumbbell()` selects the same stable top rows when repeated endpoint scores arrive in reverse order.
 
 * Continuous comparison callbacks use the sample length to find compatible cached groups when many groups are present.
