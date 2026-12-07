@@ -2810,3 +2810,11 @@ test_that("Compact unordered paired differences retain exact inset medians", {
   expect_identical(read(d), median(as.double(changes)))
   expect_identical(read(d[-2L, ]), median(as.double(changes[-2L])))
 })
+
+test_that("Strictly decreasing scatter groups retain first seen integer labels", {
+  x <- setNames(seq.int(1500L, -2L, by = -1L), rep("id", 1503L))
+  want <- factor(x, levels = unname(x))
+  local_mocked_bindings(vec_group_id = function(...) stop("hashed decreasing integer scatter groups"),
+                        .package = "vctrs")
+  expect_identical(.scatter_group_factor(x), want)
+})

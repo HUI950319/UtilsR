@@ -645,6 +645,12 @@ PlotScatter1 <- function(
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))
     }
+    if (is.integer(value) && n >= 1024L && isTRUE(first > value[[n]]) &&
+        isFALSE(is.unsorted(-value[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
+        isFALSE(is.unsorted(-value, strictly = TRUE))) {
+      return(structure(seq_along(value), names = names(value),
+                       levels = as.character(value), class = "factor"))
+    }
     ids <- vctrs::vec_group_id(value)
     codes <- as.integer(ids)
     n_groups <- attr(ids, "n")
