@@ -701,3 +701,19 @@ test_that("Mixed physical tag padding validates without a temporary PDF", {
   expect_identical(patchwork::patchworkGrob(actual)$layout, want)
   expect_error(draw(grid::unit.c(grid::unit(-1, "mm"), grid::unit(2, "points"))), "label.padding")
 })
+
+test_that("Wide patchwork tags scan their existing children together", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- patchwork::wrap_plots(rep(list(p), 16L), ncol = 4L)
+  fn <- fmt_tag
+  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(seq_along(p))) && length(X) == 16L)
+      stop("read every patchwork child separately for tags")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(fn))
+  result <- fn(pw, family = "mono")
+  expect_identical(length(result), 16L)
+  expect_identical(result[[1L]]$layers[[2L]]$data$label, "A")
+  expect_identical(result[[16L]]$layers[[2L]]$data$label, "P")
+  expect_identical(result$patches$layout$ncol, 4L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `fmt_tag()` reads wide native patchwork children in one pass while preserving automatic tags and nested layout.
+
 * `fmt_raster()` applies identical dimensions to shared multi-cell spans without repeatedly updating the same layout cells.
 
 * `PlotRankCor()` uses the grouping vector directly when organizing the wide plot coordinates.

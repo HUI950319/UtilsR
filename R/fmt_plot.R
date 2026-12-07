@@ -518,7 +518,8 @@ fmt_tag <- function(plot,
     if (inherits(p, "patchwork")) {
       if (length(p$patches$annotation$tag_levels)) automatic <<- TRUE
       free_settings <- attr(p, "patchwork_free_settings")
-      children <- lapply(seq_along(p), function(j) p[[j]])
+      children <- if (length(p) >= 16L) .patchwork_children(p) else
+        lapply(seq_along(p), function(j) p[[j]])
       keep <- !vapply(children, function(child) {
         !inherits(child, "patchwork") && inherits(child, "inset_patch") &&
           isTRUE(attr(child, ".fmt_tag_generated"))
