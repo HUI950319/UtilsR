@@ -1984,3 +1984,18 @@ test_that("Alluvial logical keys keep first-observed group order", {
   expect_identical(draw(), expected)
   expect_identical(setdiff(levels(draw()$.group), ".gap_1"), c("TRUE", "FALSE"))
 })
+
+test_that("Ordered alluvial numeric category runs retain exact typed labels", {
+  x <- rep(c(9, 3.0000000000000004, 3, -1), c(450L, 310L, 250L, 503L))
+  d <- data.frame(x = x, g = rep(c("low", "high", "high"), length.out = length(x)))
+  run <- function() suppressMessages(plt_alluvial(d, "x", "g", save = NULL))$data
+  want <- run()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.numeric(x) && length(x) == nrow(d))
+      stop("hashed ordered repeated alluvial numeric keys")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+  expect_length(levels(want$.cat_var), 4L)
+})

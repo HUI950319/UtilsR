@@ -504,6 +504,13 @@ plt_alluvial <- function(
       if (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE))) {
         codes <- seq_along(value)
         keys <- value
+      } else if (is.numeric(value) && n >= 1024L && .pal_use_unique(value) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                 (isFALSE(is.unsorted(value)) ||
+                  (isTRUE(value[[1L]] > value[[n]]) && isFALSE(is.unsorted(-value))))) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(value)
+        codes <- rep.int(seq_along(sizes), sizes)
+        keys <- value[cumsum(sizes) - sizes + 1L]
       } else {
         codes <- vctrs::vec_group_id(value)
         n_levels <- attr(codes, "n")

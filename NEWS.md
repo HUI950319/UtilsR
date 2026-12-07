@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `plt_alluvial()` derives repeated ordered numeric category identities directly while preserving exact labels.
+
 * `pr_tree()` measures plain ASCII sibling labels directly while retaining ANSI-aware width for other names.
 
 * `pr_tree()` counts hidden atomic siblings in bulk while retaining the visible branch glyph and omitted-line total.
