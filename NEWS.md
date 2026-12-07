@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Check the presence of one explicitly selected plain or factor group without matching every feature row.
+
 * Avoid hashing fixed logical and text strata together with varying dot plot keys.
 
 * Retain Date, POSIXct and difftime dot keys while counting consecutive sorted strata directly.

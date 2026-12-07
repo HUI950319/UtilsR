@@ -1766,3 +1766,23 @@ test_that("Consecutive text Jaccard sets retain shared and repeated feature valu
   draw <- function(f) f(d, "g", "f", return_type = "data")
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
 })
+
+test_that("One selected Jaccard group needs only one membership lookup", {
+  n <- 1500L
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(keys)) && length(x) > 10L)
+      stop("matched every Jaccard group row for one selected cell")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  d <- data.frame(group = rep(c("second", "first"), each = n / 2L),
+                  gene = c(rep(NA_character_, n / 2L), paste0("f", seq_len(n / 2L))))
+  draw <- function(fn, label) fn(d, group_col = "group", name_col = "gene",
+                                 group_levels = label, return_type = "data")
+  for (factor_group in c(FALSE, TRUE)) {
+    if (factor_group) d$group <- factor(d$group, levels = c("first", "absent", "second"))
+    for (label in c("second", "first", "absent")) {
+      expect_identical(draw(f, label), draw(PlotHeatmapJaccard, label))
+    }
+  }
+})
