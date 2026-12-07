@@ -1648,3 +1648,18 @@ test_that("Uniform signed zeros need one P-value rendering", {
   expect_identical(fn(x, mode = "stars"), rep("<0.001***", length(x)))
   expect_identical(stat_pval(x, mode = "plain"), rep(c("-0.00", "0.00"), 1024L))
 })
+
+test_that("Subnormal decimal P-values respect the requested displayed step", {
+  x <- c(zero = "0", below = "9e-325", boundary = "1e-324", rounded = "1.51e-324",
+         carry = "9.96e-323", even = "2.5e-324", bound = "<1e-325", absent = NA_character_)
+  step <- paste0("0.", strrep("0", 323L), "1")
+  expected <- c(zero = paste0("<", step), below = paste0("<", step), boundary = step,
+                rounded = paste0("0.", strrep("0", 323L), "2"),
+                carry = paste0("0.", strrep("0", 321L), "100"),
+                even = paste0("0.", strrep("0", 323L), "2"),
+                bound = "<1e-325", absent = NA_character_)
+  expect_identical(stat_pval(x, mode = "pvalue", digits = 324L), expected)
+  star <- stat_pval(x, mode = "stars", digits = 324L)
+  expect_identical(star[1:6], setNames(paste0(expected[1:6], "***"), names(expected)[1:6]))
+  expect_identical(star[7:8], expected[7:8])
+})

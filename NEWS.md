@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_pval()` preserves decimal rounding and the displayed lower bound for numerical text below the normal double range.
+
 * `fmt_scale()` retains continuous scale settings when a custom transform shares the native time transform's name.
 
 * `fmt_point()` resolves repeated ordered shape labels from their run representatives.

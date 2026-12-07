@@ -440,6 +440,13 @@ stat_pval <- function(x,
       if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
     }
   }
+  if (is.character(x) && mode != "plain" && d >= 308L) {
+    tiny <- which(format_x < .Machine$double.xmin)
+    if (length(tiny)) {
+      tokens <- if (selective) values[format_at[tiny]] else values[tiny]
+      out[tiny] <- .format_tiny_pvalues(tokens, d)
+    }
+  }
   if (mode == "stars") {
     endpoints <- if (is.character(x)) {
       if (selective) values[format_at] else values
@@ -456,6 +463,36 @@ stat_pval <- function(x,
   if (repeat_one) out <- rep.int(out, length(x))
   else if (!is.null(expand)) out <- out[expand]
   names(out) <- input_names
+  out
+}
+
+# Subnormal decimal strings can lose their first significant digit in a double.
+.format_tiny_pvalues <- function(text, digits) {
+  parts <- .pvalue_decimal_parts(text)
+  decimals <- nchar(sub("^[^.]*[.]?", "", parts$mantissa))
+  coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
+  power <- parts$exponent - decimals + nchar(coefficients) - 1L
+  bound <- paste0("<0.", strrep("0", digits - 1L), "1")
+  out <- rep.int(bound, length(text))
+  for (i in which(nzchar(coefficients) & power >= -digits)) {
+    places <- digits + power[[i]] + 1L
+    coefficient <- coefficients[[i]]
+    head <- substr(coefficient, 1L, places)
+    discarded <- substring(coefficient, places + 1L)
+    next_digit <- substr(discarded, 1L, 1L)
+    odd <- substr(head, places, places) %in% c("1", "3", "5", "7", "9")
+    if (next_digit > "5" || (next_digit == "5" &&
+        (grepl("[1-9]", substring(discarded, 2L)) || isTRUE(odd)))) {
+      prefix <- sub("9+$", "", head)
+      last <- nchar(prefix)
+      head <- if (last) {
+        paste0(substr(prefix, 1L, last - 1L), as.integer(substr(prefix, last, last)) + 1L,
+               strrep("0", places - last))
+      } else paste0("1", strrep("0", places))
+    }
+    out[[i]] <- paste0("0.", strrep("0", digits - max(places, nchar(head))),
+                       head, strrep("0", max(0L, places - nchar(head))))
+  }
   out
 }
 
