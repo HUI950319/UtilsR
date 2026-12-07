@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotButterfly()` scales repeated ordered group and fill strata without splitting all row indices.
+
 * `plt_alluvial()` derives repeated decreasing packed facet and category pairs directly from their runs.
 
 * `plt_cat(type = "sankey")` counts complete two-factor paths with a compact table while retaining factor-level ordering.

@@ -1854,3 +1854,19 @@ test_that("Aligned filled butterfly categories keep their order and class", {
   out <- draw(f)
   for (i in 1:2) expect_identical(out[[i]]$data, want[[i]]$data)
 })
+
+test_that("Ordered butterfly min-max strata retain exact scaled values", {
+  d <- data.frame(wing = factor(rep(c("L", "R"), each = 600L)),
+                  fill = factor(rep(c("a", "b"), each = 1200L)),
+                  category = factor(rep(letters[1:6], 400L)), score = rep(c(3, 4, 9, NA, -7), 480L))
+  fn <- PlotButterfly
+  environment(fn) <- list2env(list(split = function(x, ...) {
+    if (identical(substitute(x), quote(seq_len(nrow(data))))) stop("split every ordered min-max row")
+    base::split(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) f(d, stat.by = "category", fill.by = "fill", value.by = "score",
+                        group.by = "wing", type = "bar", minmax = TRUE)
+  p <- draw(fn)
+  q <- draw(PlotButterfly)
+  expect_identical(lapply(1:2, function(i) p[[i]]$data), lapply(1:2, function(i) q[[i]]$data))
+})

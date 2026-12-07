@@ -315,7 +315,15 @@ PlotButterfly <- function(
           strata <- interaction(as.integer(group_factor), as.integer(fill_factor), drop = TRUE)
         }
       }
-      rows <- split(seq_len(nrow(data)), strata, drop = TRUE)
+      codes <- if (is.factor(strata)) as.integer(strata) else strata
+      sizes <- if (length(codes) >= 1024L && isFALSE(is.unsorted(codes)) &&
+                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        getExportedValue("vctrs", "vec_run_sizes")(codes)
+      }
+      rows <- if (length(sizes) && length(sizes) <= length(codes) / 4L) {
+        end <- cumsum(sizes)
+        Map(seq.int, end - sizes + 1L, end)
+      } else split(seq_len(nrow(data)), strata, drop = TRUE)
       scores <- data[[value.by]]
       scaled <- lapply(rows, function(index) {
         values <- scores[index]
