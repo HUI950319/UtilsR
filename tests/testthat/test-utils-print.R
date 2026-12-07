@@ -3409,3 +3409,15 @@ test_that("Tree counts hidden atomic siblings without descending into each one",
   draw <- function(fn) capture.output(fn(x, max_depth = 5L, max_items = 1000L, max_lines = 7L))
   expect_identical(draw(f), draw(pr_tree))
 })
+
+test_that("Long ASCII tree sibling labels retain their aligned console layout", {
+  x <- setNames(as.list(seq_len(170L)), paste0("child-", seq_len(170L)))
+  draw <- function() capture.output(pr_tree(x, max_items = 140L, max_lines = 30L))
+  want <- draw()
+  nchar <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (length(x) >= 128L && all(startsWith(x, "child-"))) stop("parsed ANSI codes in plain tree names")
+    nchar(x, ...)
+  }, .package = "cli")
+  expect_identical(draw(), want)
+})

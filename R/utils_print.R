@@ -1252,7 +1252,9 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
           if (length(unnamed)) nm[unnamed] <- sprintf("[[%d]]", unnamed)
           nm <- ._pr_escape(nm)
           # Pad sibling names to the same column, up to 18 characters.
-          wid <- cli::ansi_nchar(nm, type = "width")
+          wid <- if (length(nm) >= 128L && all(grepl("^[ -~]*$", nm, useBytes = TRUE))) {
+            nchar(nm, type = "bytes")
+          } else cli::ansi_nchar(nm, type = "width")
           pad <- min(max(c(0L, wid[seq_len(sibling_count)])), 18L)
         }
       }
