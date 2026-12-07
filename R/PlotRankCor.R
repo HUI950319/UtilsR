@@ -683,8 +683,11 @@ PlotRankCor <- function(
     if (length(x) < 3L) return(c(NA_real_, NA_real_))
     x_limits <- c(min(x), max(x))
     y_limits <- c(min(y), max(y))
-    if (!all(is.finite(c(x_limits, y_limits)))) {
-      ok <- is.finite(x) & is.finite(y)
+    finite_x <- all(is.finite(x_limits))
+    finite_y <- all(is.finite(y_limits))
+    if (!finite_x || !finite_y) {
+      ok <- if (finite_x) is.finite(y) else if (finite_y) is.finite(x) else
+        is.finite(x) & is.finite(y)
       if (sum(ok) < 3L) return(c(NA_real_, NA_real_))
       x <- x[ok]
       y <- y[ok]

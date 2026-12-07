@@ -2027,3 +2027,19 @@ test_that("Ungrouped rank aesthetics group only the feature vector", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Rank correlation uses one mask when a score side is complete", {
+  n <- 25L
+  d <- data.frame(gene = rep(sprintf("f%02d", seq_len(n)), 2L),
+                  method = rep(c("m1", "m2"), each = n),
+                  score = c(seq_len(n), c(NA, (n - 1L):1)))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(x)) && length(x) == n && identical(x, as.double(seq_len(n))))
+      stop("built a complete correlation side mask")
+    base::is.finite(x)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(invisible(fn(d, "gene", "score", method.by = "method",
+                                                   use_rank = FALSE, show.label = FALSE)))
+  expect_identical(run(f), run(PlotRankCor))
+})

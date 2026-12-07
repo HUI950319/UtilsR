@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRankCor()` reuses known finite score columns when filtering incomplete correlation pairs.
+
 * `plt_alluvial()` derives repeated ordered numeric category identities directly while preserving exact labels.
 
 * `pr_tree()` measures plain ASCII sibling labels directly while retaining ANSI-aware width for other names.
