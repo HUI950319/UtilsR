@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotRank()` selects top rows from ordered repeated scores without sorting the full series.
+
 * `stat_ci_parse()` formats distinct decreasing endpoints without building lookup dictionaries in either precision mode.
 
 * Raster size resolution reuses viewport measurements across repeating layout spans with varied positions.

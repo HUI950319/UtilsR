@@ -261,7 +261,10 @@ PlotRank <- function(
     }
     leading_ties <- leading_ties || descending
     candidates <- NULL
-    if (!leading_ties && n > 1L && !is.object(scores) &&
+    ascending_ties <- !leading_ties && !is.object(scores) && length(scores) >= 8192L &&
+      n > 1L && n <= length(scores) / 64 && scores[[1L]] < scores[[length(scores)]] &&
+      isFALSE(is.unsorted(scores))
+    if (!leading_ties && !ascending_ties && n > 1L && !is.object(scores) &&
         (is.double(scores) || (is.integer(scores) && length(scores) >= 65536L)) &&
         length(scores) >= 8192L && n <= length(scores) / 64) {
       probe <- scores[seq.int(1L, length(scores), length.out = 1024L)]
@@ -278,6 +281,8 @@ PlotRank <- function(
     } else if (leading_ties) {
       # The displayed prefix already has the requested order.
       if (n == length(scores)) scores else scores[seq_len(n)]
+    } else if (ascending_ties) {
+      scores[.top_ascending_rows(scores, n)]
     } else if (!is.object(scores) && !is.unsorted(scores, strictly = TRUE)) {
       scores[seq.int(length(scores), length.out = n, by = -1L)]
     } else if (!is.null(candidates)) {
@@ -408,6 +413,16 @@ PlotRank <- function(
 # ============================================================================
 # Internal helpers
 # ============================================================================
+
+# Earliest rows of each tied score are kept in a descending top selection.
+.top_ascending_rows <- function(scores, n) {
+  cutoff <- scores[[length(scores) - n + 1L]]
+  first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
+  last <- findInterval(cutoff, scores)
+  higher <- if (last < length(scores)) seq.int(last + 1L, length(scores)) else integer()
+  c(higher[order(scores[higher], decreasing = TRUE, method = "radix")],
+    seq.int(first, length.out = n - length(higher)))
+}
 
 #' Parse diverse inputs into a named list of named numeric vectors
 #' @keywords internal

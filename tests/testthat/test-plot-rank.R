@@ -1376,3 +1376,19 @@ test_that("Descending numeric rank facets retain their observed groups", {
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Top ascending rank ties keep their earlier row labels", {
+  scores <- setNames(rep(c(-8.5, -.1, .75, 1.5, 7), c(4000, 2000, 2700, 4000, 12)),
+                     paste0("r", seq_len(12712L)))
+  n <- 19L
+  fn <- PlotRank
+  environment(fn) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(scores))) stop("sorted the full tied rank series")
+    base::order(...)
+  }), parent = environment(fn))
+  expected <- base::order(scores, decreasing = TRUE, method = "radix")[seq_len(n)]
+  out <- fn(scores, max_show = n, top_n = 4L, clean_names = FALSE, return_type = "data")
+  expect_identical(out$Label, names(scores)[expected])
+  expect_identical(unname(out$Score), unname(scores[expected]))
+})
