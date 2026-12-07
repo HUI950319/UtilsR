@@ -3504,3 +3504,17 @@ test_that("Consecutive text dot strata retain missing labels and first positions
                         .package = "vctrs")
   expect_identical(.con_dot_counts(d, names(d)), expected)
 })
+
+test_that("Large continuous comparison caches locate candidate sample lengths directly", {
+  samples <- lapply(20:60, function(n) as.double(seq_len(n)))
+  refs <- lapply(samples, function(x) list2env(list(value = x), parent = emptyenv()))
+  cache <- lapply(seq_along(refs)[-1L], function(i) {
+    list(x = refs[[i]], y = refs[[1L]], p.value = i / 100, warnings = character())
+  })
+  callback <- .con_cached_test(function(...) list(p.value = .96), list(), cache)
+  scope <- environment(callback)
+  scope[["which"]] <- function(...) stop("scanned all cached sample lengths")
+  expect_identical(callback(samples[[20L]], samples[[1L]])$p.value, .2)
+  expect_identical(callback(samples[[20L]] + 1, samples[[1L]])$p.value, .96)
+  expect_identical(callback(numeric(), samples[[1L]])$p.value, .96)
+})
