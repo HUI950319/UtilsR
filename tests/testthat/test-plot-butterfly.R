@@ -1899,3 +1899,22 @@ test_that("Two complete butterfly factor wings retain first observed group order
   expect_identical(lapply(seq_along(p), function(i) p[[i]]$data),
                    lapply(seq_along(q), function(i) q[[i]]$data))
 })
+
+test_that("Delegated butterfly wings only split common categories", {
+  left <- data.frame(category = c("z", "right-shared", "z", rep("left-private", 160L)),
+                     group = "L", score = 1:163)
+  right <- data.frame(category = c("right-shared", "z", "z", rep("right-private", 75L)),
+                      group = "R", score = 1:78)
+  d <- rbind(left, right)
+  run <- function(f) f(d, "category", "score", "group", type = "box")
+  get_data <- function(p) lapply(seq_along(p), function(i) p[[i]]$data)
+  want <- get_data(run(PlotButterfly2))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(index)) &&
+        (!is.factor(f) || nlevels(f) != 2L || !anyNA(f)))
+      stop("split all private butterfly categories")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  expect_identical(get_data(run(f)), want)
+})

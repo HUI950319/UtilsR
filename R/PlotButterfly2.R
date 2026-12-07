@@ -310,7 +310,11 @@ PlotButterfly2 <- function(
     .to_wide <- function(index) {
       rows <- if (one_category) list(index) else if (length(common) == 1L && !anyNA(common)) {
         list(index[which(codes[index] == common)])
-      } else split(index, codes[index])[as.character(common)]
+      } else {
+        selected <- structure(match(codes[index], common),
+                              levels = as.character(common), class = "factor")
+        split(index, selected)
+      }
       padding <- seq_len(max(lengths(rows)))
       scores <- data[[value.by]]
       mat <- lapply(rows, function(idx) {
