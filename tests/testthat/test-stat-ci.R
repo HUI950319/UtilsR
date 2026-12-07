@@ -636,3 +636,16 @@ test_that("Shared confidence interval separator spacing is normalized consistent
   expect_identical(f(x), expected)
   expect_identical(expected$sep, rep(", ", n))
 })
+
+test_that("One varying confidence interval field needs no grouping frame", {
+  x <- rep(c(-1.25, -.0001, 0, 2.75), 490L)
+  y <- rep.int(-3.5, length(x))
+  z <- rep.int(5.5, length(x))
+  expected <- stat_ci(x, y, z, digits = 2L)
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && ncol(x) == 1L) stop("built a one-field confidence interval grouping frame")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(stat_ci(x, y, z, digits = 2L), expected)
+})

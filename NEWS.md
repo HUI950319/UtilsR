@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `stat_ci()` groups a single varying numeric field directly when the other confidence interval fields are constant.
+
 * The interval parser restores consecutive repeated text directly while keeping each parsed field and diagnostic.
 
 * `PlotButterfly()` reads the two observed factor labels in appearance order without grouping every row.

@@ -146,11 +146,15 @@ stat_ci <- function(x, y = NULL, z = NULL,
       }, logical(1L)))
       if (!distinct_rows) {
         key_args <- args[varying[!constant]]
-        keys <- stats::setNames(key_args, paste0("v", seq_along(key_args)))
-        probe <- lapply(keys, `[`, seq.int(1L, n, length.out = 1024L))
-        probe_ids <- vctrs::vec_group_id(vctrs::new_data_frame(probe))
+        one_field <- length(key_args) == 1L
+        keys <- if (one_field) key_args[[1L]] else vctrs::new_data_frame(
+          stats::setNames(key_args, paste0("v", seq_along(key_args)))
+        )
+        at <- seq.int(1L, n, length.out = 1024L)
+        probe <- if (one_field) keys[at] else keys[at, , drop = FALSE]
+        probe_ids <- vctrs::vec_group_id(probe)
         if (attr(probe_ids, "n") < length(probe_ids) / 2) {
-          ids <- vctrs::vec_group_id(vctrs::new_data_frame(keys))
+          ids <- vctrs::vec_group_id(keys)
           count <- attr(ids, "n")
           if (count < n / 2) {
             first <- if (count == 1L) 1L else which(!duplicated(ids, nmax = count))
