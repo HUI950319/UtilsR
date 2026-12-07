@@ -351,7 +351,19 @@ PlotDumbbell <- function(
         isTRUE(sort_vals[[1L]] > sort_vals[[n]]) &&
           isFALSE(is.unsorted(-as.double(sort_vals), strictly = TRUE))
       }
-      if (reverse_order) ord <- seq.int(cap, 1L)
+      if (reverse_order) {
+        ord <- seq.int(cap, 1L)
+      } else if (cap <= n / 16) {
+        reversed_scores <- if (sort_descending) sort_vals else -sort_vals
+        if (isFALSE(is.unsorted(reversed_scores))) {
+          boundary <- reversed_scores[[cap]]
+          first <- findInterval(boundary, reversed_scores, left.open = TRUE)
+          last <- findInterval(boundary, reversed_scores)
+          tied <- seq.int(last - (cap - first) + 1L, last)
+          other <- order(sort_vals[seq_len(first)], decreasing = sort_descending)
+          ord <- c(tied, other)
+        }
+      }
     }
     if (is.null(ord) && !already_ordered && !is.null(cap) && n >= 8192L && cap <= n / 64 &&
         is.double(sort_vals) && !is.object(sort_vals)) {

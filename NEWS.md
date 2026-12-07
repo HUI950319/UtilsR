@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `PlotDumbbell()` selects the same stable top rows when repeated endpoint scores arrive in reverse order.
+
 * Continuous comparison callbacks use the sample length to find compatible cached groups when many groups are present.
 
 * `plt_con()` retains first-observed text dot strata, including missing values, without grouping every row when the keys occur consecutively.

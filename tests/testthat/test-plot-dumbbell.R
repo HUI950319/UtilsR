@@ -1608,3 +1608,22 @@ test_that("Repeated ordered dumbbell axis categories keep their display order", 
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), c("c", "b", "a"))
 })
+
+test_that("Dumbbell opposite ordered ties retain the stable final rows", {
+  ends <- rep(c(1, 2, 3, Inf), c(13L, 500L, 340L, 1200L))
+  d <- data.frame(category = paste0("c", seq_along(ends)), start = 0, end = ends)
+  fn <- PlotDumbbell
+  environment(fn) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted opposite ordered dumbbell ties")
+    base::order(...)
+  }), parent = environment(fn))
+  d <- d[is.finite(d$end), ]
+  d <- rbind(d, transform(d[rep(nrow(d), 404L), ], end = 4, category = paste0("last", seq_len(404L))))
+  for (dec in c(TRUE, FALSE)) {
+    input <- if (dec) d else d[rev(seq_len(nrow(d))), ]
+    expected <- tail(order(input$end, decreasing = dec), 21L)
+    p <- fn(input, sort_by = "end", top_n = 21L, sort_descending = dec, legend_pos = "none")
+    expect_identical(as.character(p$data[["category"]]), input$category[expected])
+  }
+})
