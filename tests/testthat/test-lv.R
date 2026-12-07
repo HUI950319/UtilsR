@@ -2502,3 +2502,20 @@ test_that("Decreasing numerical codes use consecutive inspection frequencies", {
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("Complete native calendar columns avoid an all-missing summary scan", {
+  d <- data.frame(day = as.Date(rep(c(10L, 40L), each = 560L), origin = "1970-01-01"),
+                  g = rep(c(TRUE, FALSE), 560L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(is.na(x)))) {
+      column <- get("x", envir = parent.frame(), inherits = FALSE)
+      if (inherits(column, "Date") && length(column) == nrow(d))
+        stop("checked each native date for the all-missing summary path")
+    }
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d, group = g)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

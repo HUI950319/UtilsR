@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* `lv()` recognizes complete native calendar columns without creating temporary full missingness masks for summary tables.
+
 * `plt_na()` reads true missing entries from native time and factor storage, preserving explicit factor NA levels.
 
 * `impute_na_knn()` counts donors and tracks missing positions directly for native time columns.
