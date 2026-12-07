@@ -375,6 +375,7 @@ test_that("plt_upset restores serialized temporal membership methods", {
     "options(device = function(...) grDevices::pdf(NULL, ...))",
     paste0(".libPaths(", quote_r(.libPaths()), ")"),
     "env <- new.env(parent = globalenv()); env[['%||%']] <- rlang::`%||%`",
+    paste0("env[['.native_time_na']] <- ", quote_r(.native_time_na)),
     paste0("sys.source(", quote_r(file.path(getNamespaceInfo(asNamespace("UtilsR"), "path"),
                                           "R/plt_cat.R")), ", envir = env)"),
     paste0("sys.source(", quote_r(file.path(getNamespaceInfo(asNamespace("UtilsR"), "path"),
@@ -1836,4 +1837,18 @@ test_that("Repeated large UpSet memberships share the first row update", {
   }), parent = environment(fn))
   expect_identical(fn(sets), .upset_row_codes(sets))
   expect_identical(passes, 1L)
+})
+
+test_that("Native calendar UpSet matches need no complete row mask", {
+  d <- data.frame(a = as.Date(rep(c(-3, 0, 14), 490L), origin = "1970-01-01"),
+                  b = as.Date(rep(c(0, 27), 735L), origin = "1970-01-01"))
+  wanted <- as.Date(c(0, 14, NA), origin = "1970-01-01")
+  fn <- plt_upset
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(values)) && inherits(x, "Date") && length(x) == nrow(d))
+      stop("added a complete calendar UpSet mask")
+    base::is.na(x)
+  }), parent = environment(fn))
+  draw <- function(f) f(d, vars = names(d), levels = wanted, output = "data")
+  expect_identical(draw(fn), draw(plt_upset))
 })
