@@ -3099,3 +3099,15 @@ test_that("Integer endpoint quantiles preserve storage and named limits with mis
   expect_identical(.con_quantile_limits(rep(NA_integer_, 1500L), c("q100", "q0")),
                    q(rep(NA_integer_, 1500L), c(1, 0), na.rm = TRUE))
 })
+
+test_that("Two complete categorical Sankey stages count their bounded path cells", {
+  d <- data.frame(a = ordered(c("q", "p", "p", "p"), levels = c("q", "p", "unused")),
+                  b = factor(c("b", "c", "b", "c"), levels = c("c", "b")))
+  cols <- c(q = "red", p = "blue", b = "grey", c = "black")
+  expected <- .plt_cat_sankey(d, names(d), cols)$data
+  expected$value <- expected$value * 310L
+  d <- d[rep(seq_len(nrow(d)), 310L), , drop = FALSE]
+  local_mocked_bindings(count = function(...) stop("grouped every two-stage categorical path"),
+                        .package = "dplyr")
+  expect_identical(.plt_cat_sankey(d, names(d), cols)$data, expected)
+})

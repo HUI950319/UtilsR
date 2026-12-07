@@ -300,7 +300,22 @@
   data <- data[, stat.by, drop = FALSE]
   stage_names <- paste0(".stage", seq_along(stat.by))
   names(data) <- stage_names
-  data <- dplyr::count(data, dplyr::across(dplyr::all_of(stage_names)), name = ".count")
+  sizes <- vapply(data, nlevels, integer(1L))
+  small_table <- length(sizes) == 2L && nrow(data) >= 1024L && prod(sizes) <= 4096L &&
+    all(sizes > 0L) && !any(vapply(data, anyNA, logical(1L)))
+  if (small_table) {
+    n_second <- sizes[[2L]]
+    cells <- (as.integer(data[[1L]]) - 1L) * n_second + as.integer(data[[2L]])
+    counts <- tabulate(cells, prod(sizes))
+    used <- which(counts > 0L) - 1L
+    data <- data.frame(
+      .stage1 = structure(used %/% n_second + 1L, levels = levels(data[[1L]]), class = class(data[[1L]])),
+      .stage2 = structure(used %% n_second + 1L, levels = levels(data[[2L]]), class = class(data[[2L]])),
+      .count = counts[used + 1L]
+    )
+  } else {
+    data <- dplyr::count(data, dplyr::across(dplyr::all_of(stage_names)), name = ".count")
+  }
   dat_long <- .sankey_path_rows(data, stage_names)
   dat_long[["value"]] <- rep(data[[".count"]], each = length(stage_names))
   for (axis in c("x", "next_x")) {
