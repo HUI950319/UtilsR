@@ -525,7 +525,8 @@ PlotScatter3 <- function(
     }
     median_line_yend <- 1
     if (length(visible)) {
-      peak <- if (finite_bounds && diff_bounds[1L] == diff_bounds[2L]) {
+      peak <- if (length(hist_bin_breaks) == 2L ||
+                  (finite_bounds && diff_bounds[1L] == diff_bounds[2L])) {
         length(visible)
       } else {
         hdata <- if (hist_scale == 1) graphics::hist(visible, breaks = hist_bin_breaks, plot = FALSE) else

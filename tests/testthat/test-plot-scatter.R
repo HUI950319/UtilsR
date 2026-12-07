@@ -2858,3 +2858,13 @@ test_that("Named scatter legend swatches reuse their direct level codes", {
   expect_s3_class(legend, "gtable")
   expect_true(length(legend$grobs) > 0L)
 })
+
+test_that("A single scatter histogram interval reuses visible paired row counts", {
+  d <- data.frame(x = 1:8, y = c(1, 3, 3, 3, 9, 5, 9, 10), g = rep(c("a", "b"), 4L))
+  run <- function() PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none",
+                                 hist_bins = 1L, hist_x_limits = c(-1, 4))
+  expected <- ggplot2::ggplot_build(run())$data
+  local_mocked_bindings(hist = function(...) stop("recounted the single scatter histogram interval"),
+                        .package = "graphics")
+  expect_identical(ggplot2::ggplot_build(run())$data, expected)
+})
