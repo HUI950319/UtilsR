@@ -1640,3 +1640,16 @@ test_that("Dense descending factor codes do not need a count dictionary", {
   expect_identical(expected$codes, seq_len(n))
   expect_true(all(expected$counts == 1L))
 })
+
+test_that("Compact observed factor bins need one row offset", {
+  n <- 1800L
+  x <- structure(rep(c(75L, NA_integer_, 71L, 78L), n / 4L),
+    levels = paste0("unused", seq_len(2800L)), class = "factor")
+  expected <- .factor_tally(x)
+  f <- .factor_tally
+  environment(f) <- list2env(list("+" = function(a, b) {
+    if (length(a) == n && identical(b, 1L)) stop("allocated a second compact factor offset")
+    .Primitive("+")(a, b)
+  }), parent = environment(f))
+  expect_identical(f(x), expected)
+})

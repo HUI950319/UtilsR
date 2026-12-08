@@ -474,7 +474,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first, counts = count, row_codes = row_codes))
     }
     if (span <= 4096L && span <= length(row_codes) / 4L) {
-      counts <- tabulate(row_codes - first + 1L, nbins = span)
+      counts <- tabulate(row_codes - (first - 1L), nbins = span)
       used <- which(counts > 0L)
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
@@ -550,7 +550,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     last <- max(0L, row_codes, na.rm = TRUE)
     first <- min(last, row_codes, na.rm = TRUE)
     if (last - first < 4096L && last - first + 1L <= k / 8L) {
-      counts <- tabulate(row_codes - first + 1L, nbins = last - first + 1L)
+      counts <- tabulate(row_codes - (first - 1L), nbins = last - first + 1L)
       used <- which(counts > 0L)
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
