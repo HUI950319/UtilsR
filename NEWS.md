@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid copying a full character lookup for a Sankey stage whose rows all share the same node.
+
 * Avoid materializing temporary character group labels for every displayed matrix rank.
 
 * Avoid repeating class and score storage checks for each column of an ordinary numeric rank matrix.

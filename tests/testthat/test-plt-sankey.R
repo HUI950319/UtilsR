@@ -1531,3 +1531,19 @@ test_that("Sankey calendar stages keep their exact typed order and transitions",
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", theme_use = ggplot2::theme_void()))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Constant Sankey successors need one node label lookup", {
+  n <- 1600L
+  d <- data.frame(start = rep.int(c(1L, 2L), n / 2L),
+                  middle = rep.int(3L, n),
+                  final = rep.int(c(4L, 5L), n / 2L))
+  lev <- letters[1:5]
+  expected <- .sankey_path_rows(d, names(d), lev)
+  read_rows <- .sankey_path_rows
+  environment(read_rows) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(x, lev) && length(i) == n && all(i == 3L))
+      stop("decoded every constant Sankey successor")
+    .Primitive("[")(x, i, ...)
+  }), parent = environment(read_rows))
+  expect_identical(read_rows(d, names(d), lev), expected)
+})

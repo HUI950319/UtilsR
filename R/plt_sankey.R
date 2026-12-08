@@ -510,7 +510,9 @@ plt_sankey <- function(data,
     labels <- rep.int(NA_character_, length(nodes))
     offsets <- seq.int(0L, length(nodes) - length(columns), by = length(columns))
     for (j in seq_len(length(columns) - 1L)) {
-      labels[offsets + j] <- node_levels[columns[[j + 1L]]]
+      codes <- columns[[j + 1L]]
+      single_node <- isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
+      labels[offsets + j] <- if (single_node) node_levels[[codes[[1L]]]] else node_levels[codes]
     }
     labels
   } else if (length(columns)) {
