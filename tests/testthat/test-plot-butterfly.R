@@ -2085,3 +2085,21 @@ test_that("Complete ordinary butterfly labels need no row filtering mask", {
   }), parent = environment(draw))
   expect_identical(run(draw), expected)
 })
+
+test_that("Chronological butterfly wings use their two observed boundaries", {
+  n <- 1600L
+  d <- data.frame(item = rep(c("A", "B"), n / 2L), value = seq_len(n),
+    wing = rep(as.Date(c("2020-01-01", "2020-02-01")), each = n / 2L))
+  draw <- function(f) {
+    p <- f(d, "item", "value", "wing", type = "box")
+    lapply(seq_len(2L), function(i) p[[i]]$data)
+  }
+  expected <- draw(PlotButterfly2)
+  fn <- PlotButterfly2
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(wing_codes)) && length(x) == n)
+      stop("hashed a complete chronological butterfly wing")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(draw(fn), expected)
+})

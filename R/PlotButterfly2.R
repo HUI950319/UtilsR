@@ -274,6 +274,12 @@ PlotButterfly2 <- function(
   } else if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
       !anyNA(wing_codes) && min(wing_codes) == 1L && max(wing_codes) == 2L) {
     c(wing_codes[1L], 3L - wing_codes[1L])
+  } else if (time_group && isFALSE(is.unsorted(wing_codes))) {
+    first <- wing_codes[[1L]]
+    n <- length(wing_codes)
+    last <- wing_codes[[n]]
+    edge <- findInterval(first, wing_codes)
+    if (edge == n) first else if (wing_codes[[edge + 1L]] == last) c(first, last) else unique(wing_codes)
   } else unique(wing_codes)
   groups <- if (factor_group) base::levels(group)[observed] else if (time_group) {
     as.character(group[match(observed, wing_codes)])
