@@ -3653,3 +3653,16 @@ test_that("Ordered factor bar intervals include the same values without a full s
   }), parent = environment(f))
   expect_identical(f(vals, group), .con_bar_range(vals, group))
 })
+
+test_that("Contiguous factor dot strata retain first occurrence and original levels", {
+  d <- data.frame(group = ordered(rep(c("C", "A", "B"), c(510L, 600L, 350L)),
+                                   levels = c("A", "unused", "B", "C")))
+  draw <- function() .con_dot_counts(d, "group")
+  want <- draw()
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, d$group)) stop("hashed the entire consecutive dot factor")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

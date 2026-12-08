@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use compact factor runs to preserve first-appearance order without hashing a full dot grouping column.
+
 * Keep the complete original score range when no rows or scores were transformed.
 
 * Avoid formatting equal memory size labels for every inventory entry.

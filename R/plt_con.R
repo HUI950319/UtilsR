@@ -1022,6 +1022,23 @@ plt_con <- function(data,
       }
     }
   }
+  ordinary_factor <- identical(class(only_key), "factor") ||
+    identical(class(only_key), c("ordered", "factor"))
+  if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key)) &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    codes <- unclass(only_key)
+    at <- seq.int(1L, length(codes) - 1L, length.out = 32L)
+    if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+      first <- cumsum(sizes) - sizes + 1L
+      if (length(sizes) < length(codes) / 4L && !anyNA(codes[first]) && !anyDuplicated(codes[first])) {
+        counts <- as.data.frame(groups[first, , drop = FALSE])
+        counts$n <- sizes
+        rownames(counts) <- NULL
+        return(counts)
+      }
+    }
+  }
   if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
       !anyNA(only_key)) {
     first <- only_key[[1L]]
