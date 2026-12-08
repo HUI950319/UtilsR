@@ -432,9 +432,26 @@ PlotScatter2 <- function(
   }
 
   # Train shared display ranges; the main draw still reports its notices.
-  main_ranges <- suppressMessages(suppressWarnings(
-    ggplot2::ggplot_build(p_main)$layout$panel_params[[1]][c("x.range", "y.range")]
-  ))
+  expanded_range <- function(values) {
+    if (!(is.integer(values) || is.double(values)) || !is.null(attributes(values)) ||
+        !length(values)) return(NULL)
+    bounds <- range(values)
+    if (!all(is.finite(bounds))) return(NULL)
+    expanded <- scales::expand_range(bounds, mul = 0.05)
+    if (all(is.finite(expanded))) expanded
+  }
+  main_ranges <- NULL
+  if (length(p_main$layers) == 1L) {
+    x_range <- expanded_range(df[[x]])
+    y_range <- if (x == y) x_range else expanded_range(df[[y]])
+    if (!is.null(x_range) && !is.null(y_range))
+      main_ranges <- list(x.range = x_range, y.range = y_range)
+  }
+  if (is.null(main_ranges)) {
+    main_ranges <- suppressMessages(suppressWarnings(
+      ggplot2::ggplot_build(p_main)$layout$panel_params[[1]][c("x.range", "y.range")]
+    ))
+  }
 
   # ---- Helper: add marginal geom ----
   .add_mg <- function(p, mtype, w) {

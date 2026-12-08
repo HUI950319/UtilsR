@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Derive shared marginal limits directly for a single point layer with finite plain numeric axes.
+
 * Recover estimable unpaired brackets and adjust their probabilities together when a constant pair cannot be tested.
 
 * Fill uniform size and alpha mappings directly in rank correlation output while pooling any variable mappings normally.

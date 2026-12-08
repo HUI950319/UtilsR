@@ -2897,3 +2897,17 @@ test_that("Automatic scatter annotation keeps mixed temporal axis coordinates", 
   expect_equal(reversed[[1L]], as.numeric(d$stamp[[1L]]) + 360)
   expect_true(abs(reversed[[2L]] - as.numeric(d$day[[6L]])) < 2)
 })
+
+test_that("Finite numeric scatter marginals reuse the native expanded ranges", {
+  skip_if_not_installed("patchwork")
+  d <- data.frame(x = seq(-3, 3), y = 5, g = rep(c("a", "b"), length.out = 7L))
+  native <- ggplot2::ggplot_build
+  local_mocked_bindings(ggplot_build = function(plot, ...) {
+    if (identical(substitute(plot), quote(p_main))) stop("rebuilt the single point layer")
+    native(plot, ...)
+  }, .package = "ggplot2")
+  p <- PlotScatter2(d, x = "x", y = "y", group = "g")
+  expected <- native(p[[1L]])$layout$panel_params[[1L]]
+  expect_identical(p[[2L]]$coordinates$limits$y, expected$y.range)
+  expect_identical(p[[3L]]$coordinates$limits$y, expected$x.range)
+})
