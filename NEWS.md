@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid formatting equal memory size labels for every inventory entry.
+
 * Avoid matching matrix group labels again when an explicit selection already follows the columns.
 
 * Reuse observed offsets to relabel long sparse factors with a compact range of present levels.

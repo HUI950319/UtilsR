@@ -769,3 +769,18 @@ test_that("Object size inventories concatenate only compound class names", {
   }), parent = environment(f))
   expect_identical(f(envir = e, method = "object.size")[["_data"]], expected)
 })
+
+test_that("Equal-size inventory objects reuse their formatted size labels", {
+  entries <- setNames(rep(list(raw(1200L), raw(280L)), each = 90L), paste0("item", 1:180))
+  envir <- list2env(entries, parent = emptyenv())
+  f <- check_size
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(fmt) %in% c(1L, 181L) && length(args) &&
+        identical(args[[1L]], quote(size_mb * multiplier)) && length(list(...)[[1L]]) == 181L)
+      stop("formatted each repeated inventory size")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(envir = envir)[["_data"]]
+  expect_identical(run(f), run(check_size))
+})

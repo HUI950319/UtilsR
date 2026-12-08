@@ -247,6 +247,16 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   # Share display units between body cells and the total subtitle. Thresholds
   # sit where a two-decimal label would round up to 1024 of the smaller unit.
   format_size <- function(size_mb) {
+    n <- length(size_mb)
+    if (n >= 128L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(size_mb[probe] == size_mb[probe + 1L], na.rm = TRUE) >= 24L) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(size_mb)
+        if (length(sizes) < n / 4L) {
+          return(rep.int(format_size(size_mb[cumsum(sizes) - sizes + 1L]), sizes))
+        }
+      }
+    }
     cutoffs <- c(1023.5 / 1024^2, 1023.995 / 1024, 1023.995)
     unit <- NULL
     if (length(size_mb) > 32L) {
