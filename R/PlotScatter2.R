@@ -391,13 +391,13 @@ PlotScatter2 <- function(
       y_rng <- if (x == y) x_rng else finite_range(df[[y]])
       x_span <- diff(x_rng)
       y_span <- diff(y_rng)
-      annot_pos <- c(
+      annot_pos <- list(
         if (is.finite(x_span)) x_rng[1L] + x_span * 0.02 else 0.98 * x_rng[1L] + 0.02 * x_rng[2L],
         if (is.finite(y_span)) y_rng[2L] - y_span * 0.02 else 0.02 * y_rng[1L] + 0.98 * y_rng[2L]
       )
     }
     p_main <- p_main +
-      ggplot2::annotate("text", x = annot_pos[1], y = annot_pos[2],
+      ggplot2::annotate("text", x = annot_pos[[1L]], y = annot_pos[[2L]],
                          label = annot_text, size = annot_size,
                          hjust = 0, vjust = 1)
   }

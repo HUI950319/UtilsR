@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Place automatic annotations correctly when date and date-time scales are mixed.
+
 * Compute compact factor codes directly while preserving the integer representation at the minimum supported value.
 
 * Avoid an intermediate length-sized code vector when tallying compact ranges of observed factor levels.

@@ -2881,3 +2881,19 @@ test_that("Single paired scatter bins count clipped observations directly", {
   expect_no_error(suppressWarnings(f(d, "Control", "Treat", "group", test_method = "none",
                                     cor_method = "none", hist_x_limits = c(-1, 1), hist_bins = 1L)))
 })
+
+test_that("Automatic scatter annotation keeps mixed temporal axis coordinates", {
+  d <- data.frame(day = as.Date("2020-01-01") + 0:5,
+    stamp = as.POSIXct("2020-01-01", tz = "UTC") + (1:6) * 3600,
+    group = rep(c("a", "b"), each = 3L))
+  read_text <- function(x, y) {
+    p <- PlotScatter2(d, x, y, "group", annot_text = "Label")
+    layer <- ggplot2::layer_data(p[[1L]], 2L)
+    c(layer$x, layer$y)
+  }
+  actual <- read_text("day", "stamp")
+  expect_equal(actual[[2L]], as.numeric(d$stamp[[6L]]) - 360)
+  reversed <- read_text("stamp", "day")
+  expect_equal(reversed[[1L]], as.numeric(d$stamp[[1L]]) + 360)
+  expect_true(abs(reversed[[2L]] - as.numeric(d$day[[6L]])) < 2)
+})
