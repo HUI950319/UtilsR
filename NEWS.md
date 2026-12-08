@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep an entirely missing factor axis valid even when it has a large unused level dictionary.
+
 * Validate ordinary long hexadecimal palettes directly once their literal syntax is known.
 
 * Preserve pairwise t test results under large translations while reporting estimates in the original units.

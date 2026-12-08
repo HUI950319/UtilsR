@@ -3156,3 +3156,12 @@ test_that("Descending grouped categorical cells count and order their observed r
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("An all missing categorical axis drops its unused level dictionary", {
+  n <- 1400L
+  x <- structure(rep(NA_integer_, n), levels = paste0("unused", seq_len(3000L)),
+                 class = c("ordered", "factor"))
+  names(x) <- paste0("row", seq_len(n))
+  expect_identical(.cat_axis_factor(x), factor(x))
+  expect_identical(.cat_axis_factor(x[0L]), factor(x[0L]))
+})

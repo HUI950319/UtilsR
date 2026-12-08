@@ -38,7 +38,9 @@
       if (all(names(attributes(value)) %in% c("levels", "class", "names"))) return(value)
       codes <- tally$row_codes
     } else {
-      if (length(observed) == 1L) {
+      if (!length(observed)) {
+        codes <- tally$row_codes
+      } else if (length(observed) == 1L) {
         codes <- rep.int(1L, length(value))
         if (tally$counts[[1L]] < length(value)) codes[is.na(tally$row_codes)] <- NA_integer_
       } else if (length(value) >= 1024L && length(observed) == length(value) &&
