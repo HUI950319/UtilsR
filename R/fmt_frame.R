@@ -198,7 +198,8 @@ fmt_frame <- function(plot) {
   # the theme: give each the same treatment, keeping its fill.
   strip <- p$facet$strip
   given <- strip$given_elements
-  if (length(given$background_x) || length(given$background_y)) {
+  has_backgrounds <- length(given$background_x) || length(given$background_y)
+  if (has_backgrounds) {
     redo <- function(elements, pos) {
       lapply(elements, function(el) {
         if (!inherits(el, "ggplot2::element_rect")) return(el)
@@ -207,7 +208,13 @@ fmt_frame <- function(plot) {
     }
     given$background_x <- redo(given$background_x, x_pos)
     given$background_y <- redo(given$background_y, y_pos)
-    p <- p + .fmt_strip_child(p$facet, strip = .fmt_strip_child(strip, given_elements = given))
+  }
+  params <- strip$params
+  strip_clip <- new$strip.clip
+  if (has_backgrounds || (!is.null(params$clip) && !identical(params$clip, strip_clip))) {
+    params$clip <- strip_clip
+    framed_strip <- .fmt_strip_child(strip, params = params, given_elements = given)
+    p <- p + .fmt_strip_child(p$facet, strip = framed_strip)
   }
   p
 }

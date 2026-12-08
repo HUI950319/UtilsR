@@ -252,3 +252,23 @@ test_that("Framed minor ticks share the shown border width", {
   expect_s3_class(ggplot2::calc_element("axis.minor.ticks.y.left", th), "element_blank")
   expect_no_error(ggplot2::ggplotGrob(framed))
 })
+
+test_that("Framed ggh4x strips use the clipping of their panel", {
+  skip_if_frame_unsupported()
+  skip_if_not_installed("ggh4x")
+  base <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() + theme_my()
+  vanilla <- base + ggh4x::facet_wrap2(~g, strip = ggh4x::strip_vanilla(clip = "off"))
+  clipped <- fmt_frame(vanilla)
+  expect_identical(clipped$facet$strip$params$clip, "on")
+  expect_true(all(frame_strips(ggplot2::ggplotGrob(clipped))$clipped))
+  themed <- base + ggplot2::coord_cartesian(clip = "off") + ggh4x::facet_wrap2(
+    ~g, strip = ggh4x::strip_themed(clip = "on", background_x = list(ggplot2::element_rect(fill = "pink")))
+  )
+  framed <- fmt_frame(themed)
+  expect_identical(framed$facet$strip$params$clip, "off")
+  g <- ggplot2::ggplotGrob(framed)
+  i <- which(startsWith(g$layout$name, "strip-t"))[[1L]]
+  inner <- frame_find_all(g$grobs[[i]], function(x) inherits(x, "gtable"))
+  expect_false(any(vapply(inner, function(x) any(x$layout$clip == "on"), logical(1L))))
+  expect_identical(themed$facet$strip$params$clip, "on")
+})

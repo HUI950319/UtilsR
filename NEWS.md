@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep ggh4x strip clipping aligned with the panel, including strips with their own backgrounds.
+
 * Apply `fmt_frame()`'s frame width and colour to visible minor ticks as well as major ticks.
 
 * Leave frameless plots unchanged when a border colour is transparent or its line type is blank.
