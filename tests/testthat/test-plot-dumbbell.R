@@ -1627,3 +1627,20 @@ test_that("Dumbbell opposite ordered ties retain the stable final rows", {
     expect_identical(as.character(p$data[["category"]]), input$category[expected])
   }
 })
+
+test_that("Sorted calendar dumbbells keep their selected endpoints directly", {
+  n <- 1200L
+  input <- list(as.Date("2025-01-01") + rep(seq_len(n / 2L), each = 2L),
+                as.POSIXct("2024-01-01", tz = "Australia/Perth") + seq_len(n) * 60)
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(sort_vals)))
+      stop("ordered already sorted calendar endpoints")
+    base::order(...)
+  }), parent = environment(f))
+  run <- function(fn, x) fn(data.frame(label = paste0("label", seq_len(n)), start = x, end = x + 1),
+                            "start", "end", "label", sort_by = "end", sort_descending = FALSE,
+                            top_n = 8L)$data
+  for (x in input) expect_identical(run(f, x), run(PlotDumbbell, x))
+})

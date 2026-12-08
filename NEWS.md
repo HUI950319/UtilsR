@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Preserve native row order for complete ascending Date and timestamp endpoints.
+
 * Preserve ANOVA p-values when a large common offset obscures small representable differences.
 
 * Recognize direct access to packed data columns when sampling ggplot point layers.

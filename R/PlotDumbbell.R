@@ -322,7 +322,11 @@ PlotDumbbell <- function(
       "delta" = data[[delta_var]]
     )
     ordinary_order <- !is.object(sort_vals) && is.numeric(sort_vals)
-    already_ordered <- !sort_descending && ordinary_order && isFALSE(is.unsorted(sort_vals))
+    calendar_order <- !sort_descending && n >= 1024L &&
+      (identical(class(sort_vals), "Date") || identical(class(sort_vals), c("POSIXct", "POSIXt")))
+    already_ordered <- !sort_descending &&
+      ((ordinary_order && isFALSE(is.unsorted(sort_vals))) ||
+       (calendar_order && isFALSE(is.unsorted(unclass(sort_vals)))))
     if (sort_descending && ordinary_order && n >= 1024L) {
       first <- sort_vals[[1L]]
       last <- sort_vals[[n]]
