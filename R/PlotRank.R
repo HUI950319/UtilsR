@@ -195,7 +195,7 @@ PlotRank <- function(
   score_list <- .pr_parse(data, group_col, name_col, value_col, groups)
 
   # ---- Group order ----
-  if (!is.null(group_levels)) {
+  if (!is.null(group_levels) && !identical(group_levels, names(score_list))) {
     score_list <- score_list[intersect(group_levels, names(score_list))]
   }
   score_list <- lapply(score_list, function(v) {

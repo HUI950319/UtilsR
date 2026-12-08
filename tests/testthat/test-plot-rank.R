@@ -1482,3 +1482,14 @@ test_that("Monotone rank sources use their complete endpoint ranges", {
   draw <- function(fn, v) fn(v, max_show = 10L, top_n = 3L, value_scale = "group", return_type = "data")
   for (v in list(x, rev(x))) expect_identical(draw(f, v), draw(PlotRank, v))
 })
+
+test_that("Explicitly aligned rank groups retain their existing order", {
+  mat <- matrix(1:80, nrow = 2L, dimnames = list(NULL, paste0("g", 1:40)))
+  f <- PlotRank
+  environment(f) <- list2env(list(intersect = function(x, y, ...) {
+    if (identical(x, y)) stop("intersected an already aligned rank group order")
+    base::intersect(x, y, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(mat, group_levels = colnames(mat), top_n = 1L, max_show = 2L, return_type = "data")
+  expect_identical(run(f), run(PlotRank))
+})
