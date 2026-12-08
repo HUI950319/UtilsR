@@ -304,3 +304,21 @@ test_that("Framing a partial global theme finds its inherited border width", {
   expect_equal(frame_ticks(framed)$gp$lwd, frame_border(original)$gp$lwd / 2)
   expect_identical(frame_ticks(framed)$gp$col, "navy")
 })
+
+test_that("Visible radial ticks use the framed line width and colour", {
+  skip_if_frame_unsupported()
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::coord_radial(clip = "on") +
+    ggplot2::guides(theta = ggplot2::guide_axis_theta(), r = ggplot2::guide_axis()) + theme_my() +
+    ggplot2::theme(panel.border = ggplot2::element_rect(colour = "navy", fill = NA, linewidth = 0.8),
+      axis.ticks.theta = ggplot2::element_line(colour = "magenta", linewidth = 4),
+      axis.ticks.r = ggplot2::element_line(colour = "cyan", linewidth = 6))
+  framed <- fmt_frame(p)
+  th <- ggplot2::theme_get() + framed$theme
+  for (field in c("axis.ticks.theta", "axis.ticks.r")) {
+    tick <- ggplot2::calc_element(field, th)
+    expect_equal(tick$linewidth, 0.4)
+    expect_identical(tick$colour, "navy")
+  }
+  expect_no_error(ggplot2::ggplotGrob(framed))
+})

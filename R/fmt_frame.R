@@ -185,6 +185,7 @@ fmt_frame <- function(plot) {
     }
   }
   sides <- c("x.bottom", "x.top", "y.left", "y.right")
+  if (inherits(p$coordinates, "CoordRadial")) sides <- c(sides, "theta", "r")
   for (name in c(paste0("axis.ticks.", sides), paste0("axis.minor.ticks.", sides))) {
     el <- ggplot2::calc_element(name, th)
     if (inherits(el, "ggplot2::element_line")) {

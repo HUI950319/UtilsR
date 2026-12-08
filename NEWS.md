@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Include native radial axes when `fmt_frame()` updates visible axis ticks.
+
 * Read inherited panel geometry and ticks from the complete theme that ggplot2 draws.
 
 * Restore solid full rectangles when `fmt_frame()` is reapplied after disabling coordinate clipping.
