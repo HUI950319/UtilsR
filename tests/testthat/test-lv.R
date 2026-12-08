@@ -2535,3 +2535,17 @@ test_that("Ordered calendar frequencies avoid a full grouping table", {
   }, .package = "dplyr")
   expect_identical(lapply(inputs, draw), expected)
 })
+
+test_that("Ordered timestamp and duration inspection keeps exact display levels", {
+  x <- rep(c(8612.5, 154, -17), c(355L, 510L, 420L))
+  vals <- list(structure(x, class = c("POSIXct", "POSIXt"), tzone = "America/New_York"),
+               as.difftime(rev(x), units = "mins"))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && inherits(x, c("POSIXct", "difftime")) && length(x) >= 1024L)
+      stop("hashed every ordered time level in an inspection summary")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, value) capture.output(suppressMessages(fn(data.frame(value = value))))
+  for (value in vals) expect_identical(run(f, value), run(lv.data.frame, value))
+})

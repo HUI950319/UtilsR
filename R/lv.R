@@ -427,7 +427,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           }
         }
       }
-      if (complete && length(x) >= 1024L && identical(class(x), "Date") && is.null(dim(x))) {
+      calendar <- identical(class(x), "Date") ||
+        identical(class(x), c("POSIXct", "POSIXt")) || identical(class(x), "difftime")
+      if (complete && length(x) >= 1024L && calendar && is.null(dim(x))) {
         days <- unclass(x)
         decreasing <- isTRUE(days[[1L]] > days[[length(days)]]) &&
           isFALSE(is.unsorted(-days[seq.int(1L, length(days), length.out = 32L)]))

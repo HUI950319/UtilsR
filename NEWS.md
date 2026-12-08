@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse chronological representatives for long complete timestamp and difftime summaries.
+
 * Batch exact decimal formatting of tiny p-values while preserving round-to-even and carry propagation.
 
 * Use exact decimal formatting for probability text that rounds to the smallest normal double.
