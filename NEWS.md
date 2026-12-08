@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid repeating class and score storage checks for each column of an ordinary numeric rank matrix.
+
 * Keep ggh4x grid and nested strip frames visible at their whole width when panel clipping is off.
 
 * Avoid hashing all missing entries while retaining the parsed confidence interval columns and types.

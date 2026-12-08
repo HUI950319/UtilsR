@@ -484,8 +484,12 @@ PlotRank <- function(
     if (anyNA(indices))
       stop("Groups not found in matrix columns: ",
            paste(unique(selected[is.na(indices)]), collapse = ", "), call. = FALSE)
+    positions <- setNames(indices, selected)
+    if (!is.object(data) && (is.integer(data) || is.double(data)) && nrow(data) > 1L) {
+      return(lapply(positions, function(i) data[, i]))
+    }
     features <- rownames(data)
-    return(lapply(setNames(indices, selected), function(i) {
+    return(lapply(positions, function(i) {
       values <- score_values(data[, i])
       names(values) <- features
       values

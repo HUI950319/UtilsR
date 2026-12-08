@@ -1505,3 +1505,20 @@ test_that("An explicit complete matrix selection keeps native column positions",
   expect_identical(f(d, "group", "item", "value", colnames(d)),
                    .pr_parse(d, "group", "item", "value", NULL))
 })
+
+test_that("Ordinary rank matrices validate their common score storage once", {
+  m <- matrix(seq_len(600L), ncol = 30L,
+              dimnames = list(paste0("feature", 1:20), paste0("group", 1:30)))
+  parser <- .pr_parse
+  environment(parser) <- list2env(list(inherits = function(x, what, ...) {
+    if (is.integer(x) && length(x) == 20L && identical(what, "integer64"))
+      stop("validated every rank matrix column separately")
+    base::inherits(x, what, ...)
+  }), parent = environment(parser))
+  for (selected in list(NULL, c("group17", "group2", "group29"))) {
+    expect_identical(parser(m, "Group", "Name", "Value", selected),
+      .pr_parse(m, "Group", "Name", "Value", selected))
+  }
+  one <- matrix(1:2, nrow = 1L, dimnames = list(NULL, c("a", "b")))
+  expect_identical(parser(one, "Group", "Name", "Value", NULL), list(a = 1L, b = 2L))
+})
