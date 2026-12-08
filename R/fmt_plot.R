@@ -1722,7 +1722,7 @@ fmt_ref <- function(plot,
   dynamic_facet <- function(expr) {
     if (rlang::is_missing(expr) || !is.call(expr)) return(FALSE)
     lookup <- rlang::call_name(expr)
-    if (isTRUE(lookup %in% c("get", "get0", "mget")) &&
+    if (isTRUE(lookup %in% c("exists", "get", "get0", "mget")) &&
         (length(expr) < 2L || !is.character(expr[[2L]]))) return(TRUE)
     if (identical(lookup, "[[") && length(expr) == 3L &&
         identical(expr[[2L]], quote(.data)) && !is.character(expr[[3L]])) return(TRUE)

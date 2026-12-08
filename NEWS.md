@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use native reference layers when a facet dynamically checks whether a variable exists.
+
 * Retain inherited visibility when axis text has been blanked by a parent theme element.
 
 * Order integer64 differences by their exact parts when their shared double representation loses distinctions.

@@ -731,3 +731,14 @@ test_that("Equal reference positions reuse the same frame for both axes", {
   expect_identical(draw(f), draw(fmt_ref))
   expect_identical(calls, 1L)
 })
+
+test_that("Dynamic facet existence checks ignore private reference columns", {
+  ref_id <- ".fmt_ref_group"
+  d <- data.frame(x = 1:4, y = 1:4)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(flag = if (base::exists(ref_id)) "present" else "absent"))
+  native <- ggplot2::ggplot_build(p + ggplot2::geom_vline(xintercept = 2))
+  formatted <- ggplot2::ggplot_build(fmt_ref(p, x = 2))
+  expect_identical(formatted$layout$layout$flag, native$layout$layout$flag)
+  expect_identical(formatted$data[[1L]]$PANEL, native$data[[1L]]$PANEL)
+})
