@@ -1044,3 +1044,19 @@ test_that("Unmapped missingness labels keep the validated column names", {
   }), parent = environment(f))
   expect_identical(f(d, output = "percentage")$data, plt_na(d, output = "percentage")$data)
 })
+
+test_that("Native percentage missing counts inspect each time class once", {
+  n <- 1600L
+  d <- data.frame(day = as.Date(rep(c(1, NA), n / 2L), origin = "2020-01-01"),
+    time = as.difftime(rep(c(1, 2, NA, 3), n / 4L), units = "mins"))
+  draw <- function() suppressMessages(plt_na(d, output = "percentage"))$data
+  expected <- draw()
+  count <- 0L
+  check <- .native_time_na
+  local_mocked_bindings(.native_time_na = function(x) {
+    if (inherits(x, c("Date", "difftime"))) count <<- count + 1L
+    check(x)
+  }, .package = "UtilsR")
+  expect_identical(draw(), expected)
+  expect_identical(count, 2L)
+})

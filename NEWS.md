@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the numeric time storage for native date and duration columns after detecting their missingness.
+
 * Determine sorted calendar wings without building a full group dictionary when there are exactly two observed dates.
 
 * Reuse every row when ordinary character butterfly labels have no missing or Mixed records.

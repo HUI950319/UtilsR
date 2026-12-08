@@ -162,7 +162,7 @@ plt_na <- function(
       }
     }
     if (!keep_masks && isTRUE(known_missing) && is.object(x) && !ordinary_factor) {
-      return(.count_missing_values(x))
+      return(.count_missing_values(unclass(x)))
     }
     mask <- if (is.object(x) && !is.null(known_missing)) {
       is.na(unclass(x))
