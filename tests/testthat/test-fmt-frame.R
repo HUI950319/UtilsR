@@ -125,6 +125,23 @@ test_that("fmt_frame keeps the fills of ggh4x and fmt_strip() strips", {
   expect_identical(st$fill, "grey90")
 })
 
+test_that("fmt_strip() after fmt_frame() keeps working, and a second pass restores the sides", {
+  skip_if_frame_unsupported()
+  base <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() + theme_my()
+  # A faceted plot: fmt_strip() sets the fill through the theme, which keeps the sides.
+  faceted <- fmt_strip(fmt_frame(base + ggplot2::facet_wrap(~g)), label = c("a", "b"),
+                       label_fill = "grey90")
+  st <- frame_strips(ggplot2::ggplotGrob(faceted))
+  expect_identical(st$sides, c("tlr", "tlr"))
+  expect_identical(st$fill, c("grey90", "grey90"))
+  # An unfaceted plot gets ggh4x backgrounds, full boxes until framed again.
+  late <- fmt_strip(fmt_frame(base), label = "L", label_fill = "grey90")
+  expect_no_error(ggplot2::ggplotGrob(late))
+  st <- frame_strips(ggplot2::ggplotGrob(fmt_frame(late)))
+  expect_identical(st$sides, "tlr")
+  expect_identical(st$fill, "grey90")
+})
+
 test_that("fmt_frame draws an unclipped panel's frame whole, with its strips", {
   skip_if_frame_unsupported()
   p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +

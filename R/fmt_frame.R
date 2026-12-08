@@ -37,7 +37,20 @@
   )
   registerS3method("element_grob", "UtilsR::element_rect_sides",
                    .frame_sides_grob, envir = asNamespace("ggplot2"))
+  # A plain rectangle set over it (fmt_strip()'s fill) keeps the sides;
+  # ggplot2 refuses to merge elements of different classes otherwise.
+  merge <- ggplot2::merge_element
+  S7::method(merge, list(ggplot2::element_rect, .frame_state$sides)) <- .frame_merge
   invisible()
+}
+
+.frame_merge <- function(new, old, ...) {
+  props <- c("fill", "colour", "linewidth", "linetype", "linejoin")
+  args <- lapply(stats::setNames(props, props),
+                 function(p) S7::prop(new, p) %||% S7::prop(old, p))
+  do.call(.frame_state$sides, c(list(sides = S7::prop(old, "sides"),
+                                     inherit.blank = S7::prop(new, "inherit.blank")),
+                                args))
 }
 
 .frame_sides_grob <- function(element, x = 0.5, y = 0.5, width = 1, height = 1,
@@ -96,6 +109,10 @@
 #'     frame whole: frame and strips are then drawn at that width with square
 #'     corners, unclipped, and their shared edges coincide.
 #' }
+#'
+#' Call it last, after \code{\link{fmt_strip}()}: a strip that function adds
+#' afterwards to an unfaceted plot brings its own full box, which a second
+#' \code{fmt_frame()} turns back into the frame's sides.
 #'
 #' Needs ggplot2 4.0 or later; with an older ggplot2 the plot is returned
 #' unchanged.

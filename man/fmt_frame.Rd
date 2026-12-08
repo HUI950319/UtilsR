@@ -35,6 +35,10 @@ draws no \code{panel.border}:
     corners, unclipped, and their shared edges coincide.
 }
 
+Call it last, after \code{\link{fmt_strip}()}: a strip that function adds
+afterwards to an unfaceted plot brings its own full box, which a second
+\code{fmt_frame()} turns back into the frame's sides.
+
 Needs ggplot2 4.0 or later; with an older ggplot2 the plot is returned
 unchanged.
 }
