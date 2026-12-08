@@ -3470,3 +3470,15 @@ test_that("Numerical console columns only parse potential printed zeros", {
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
   expect_identical(draw(f), draw(pr_table))
 })
+
+test_that("Ordinary console factors decode their missing codes only once", {
+  x <- ordered(rep(c("late", NA_character_, "early"), 440L), levels = c("late", "early", "unused"))
+  f <- ._as_text
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(v)) && is.factor(x)) stop("recomputed a factor missing mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x), as.character(x))
+  coded <- factor(c("a", NA), exclude = NULL)
+  expect_identical(._as_text(coded), c("a", "<NA>"))
+})

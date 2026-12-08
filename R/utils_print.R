@@ -215,8 +215,10 @@
   if (is.character(v) && is.null(attributes(v))) return(v)
   if (is.object(v) && is.null(dim(v))) {
     cls <- class(v)
+    ordinary_factor <- identical(cls, "factor") || identical(cls, c("ordered", "factor"))
     if (identical(cls, "integer64") || identical(cls, "Date") ||
-        identical(cls, c("POSIXct", "POSIXt"))) return(as.character(v))
+        identical(cls, c("POSIXct", "POSIXt")) ||
+        (ordinary_factor && !anyNA(levels(v)))) return(as.character(v))
   }
   if (!is.object(v) && (is.character(v) || is.integer(v) || is.logical(v))) return(as.character(v))
   if (is.double(v) && !is.object(v)) v <- signif(v, getOption("digits", 7L))

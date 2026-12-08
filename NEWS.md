@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use native factor labels directly when no level encodes a missing label.
+
 * Skip the grouping dictionary when a single complete factor panel contains every paired score.
 
 * Reuse packed factor counts for long two-way inspections while retaining the same displayed totals.
