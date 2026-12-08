@@ -212,3 +212,13 @@ test_that("Reframing a moved native strip redraws its attached side", {
   expect_identical(unique(frame_strips(ggplot2::ggplotGrob(moved), "strip-b")$sides), "lbr")
   expect_identical(unique(frame_strips(ggplot2::ggplotGrob(top))$sides), "tlr")
 })
+
+test_that("Facet grid strip sides follow per axis placement", {
+  skip_if_frame_unsupported()
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_grid(h ~ g, switch = "x") + theme_my() +
+    ggplot2::theme(strip.placement.x = "outside", strip.placement.y = "inside")
+  g <- ggplot2::ggplotGrob(fmt_frame(p))
+  expect_identical(unique(frame_strips(g, "strip-b")$sides), "tlbr")
+  expect_identical(unique(frame_strips(g, "strip-r")$sides), "tbr")
+})
