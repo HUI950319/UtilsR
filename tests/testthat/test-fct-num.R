@@ -731,3 +731,17 @@ test_that("Ordered bin ranges keep all repeated right boundary observations", {
                      cut(v, breaks, labels = letters[1:4], include.lowest = TRUE))
   }
 })
+
+test_that("Short cut dictionaries reuse one proven interior bin", {
+  limits <- c(-10, -2, 1, 4, 6)
+  labels <- c("a", "b", "c", "d")
+  x <- rep(c(1.5, 2.75, 4, 3.25), 600L)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(values, ...) {
+    if (length(values) > 1024L && all(values > 1 & values <= 4)) stop("searched rows inside one short dictionary bin")
+    base::.bincode(values, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, limits, labels), cut(x, limits, labels, include.lowest = TRUE))
+  x[[6L]] <- -2
+  expect_identical(f(x, limits, labels), cut(x, limits, labels, include.lowest = TRUE))
+})
