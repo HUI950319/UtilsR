@@ -4177,3 +4177,19 @@ test_that("Constant palette previews allocate the colours without index codes", 
   }), parent = environment(f))
   expect_identical(view(f), expected)
 })
+
+test_that("Renamed repeats retain their labels and reuse palette validation", {
+  colors <- c("#112233", "navy", "grey80")
+  x <- stats::setNames(lapply(seq_len(14L), function(i) {
+    stats::setNames(colors, paste0("p", i, "-", seq_along(colors)))
+  }), paste0("palette", seq_len(14L)))
+  calls <- 0L
+  f <- .pal_validate_palette
+  environment(f) <- list2env(list(.pal_are_colors = function(y) {
+    calls <<- calls + 1L
+    .pal_are_colors(y)
+  }), parent = environment(f))
+  expect_invisible(f(x, allow_list = TRUE))
+  expect_identical(calls, 1L)
+  expect_identical(names(x[[8L]]), c("p8-1", "p8-2", "p8-3"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate colours once when a palette list repeats their specifications under different display labels.
+
 * Expand the displayed colour and contrast directly when a palette has just one distinct colour.
 
 * Apply frame width and colour to guide-local ticks while keeping guide-local blank ticks invisible.
