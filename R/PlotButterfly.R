@@ -526,7 +526,15 @@ PlotButterfly <- function(
         keys <- tail(make.unique(c(labels, rep(".blank", length(blank)))), length(blank))
         names(wide)[blank] <- keys
       }
-      long <- tidyr::pivot_longer(wide, cols = tidyr::everything(),
+      plain <- nrow(wide) >= 1024L && ncol(wide) > 0L &&
+        all(vapply(wide, function(column) {
+          (is.integer(column) || is.double(column)) && is.null(attributes(column))
+        }, logical(1L)))
+      long <- if (plain) {
+        values <- if (ncol(wide) == 1L) wide[[1L]] else do.call(rbind, unname(as.list(wide)))
+        dim(values) <- NULL
+        tibble::tibble(Variable = rep.int(names(wide), nrow(wide)), Value = values)
+      } else tidyr::pivot_longer(wide, cols = tidyr::everything(),
                                  names_to = "Variable", values_to = "Value")
       if (length(blank)) long$Variable[long$Variable %in% keys] <- ""
       long

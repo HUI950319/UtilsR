@@ -2030,3 +2030,22 @@ test_that("Long logical butterfly labels encode their observed order once", {
   }
   expect_identical(draw(f), draw(PlotButterfly))
 })
+
+test_that("Wide numeric butterfly scores pivot in their original row and category order", {
+  n <- 1250L
+  l <- data.frame(c(NA_integer_, seq_len(n - 1L)), (seq_len(n) - 20L) / 5)
+  names(l) <- c("z", "")
+  r <- l
+  r[[2L]] <- rev(r[[2L]])
+  draw <- function() {
+    p <- PlotButterfly(type = "violin", data.left = l, data.right = r)
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  want <- draw()
+  pivot <- tidyr::pivot_longer
+  local_mocked_bindings(pivot_longer = function(data, ...) {
+    if (nrow(data) == n) stop("called a generic pivot for the long butterfly scores")
+    pivot(data, ...)
+  }, .package = "tidyr")
+  expect_identical(draw(), want)
+})

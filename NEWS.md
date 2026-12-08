@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Interleave ordinary numeric score columns directly while preserving category and row order.
+
 * Use the common quantile helper for shared and feature-specific stacked plot limits.
 
 * Use native type-seven ordering when a requested complete double endpoint is zero.
