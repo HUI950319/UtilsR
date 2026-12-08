@@ -2011,3 +2011,22 @@ test_that("Shared butterfly guides show actual keys for both wings", {
     expect_equal(sum(vapply(keys, has_key, logical(1))), 2L)
   }
 })
+
+test_that("Long logical butterfly labels encode their observed order once", {
+  n <- 1300L
+  d <- data.frame(group = rep(c(TRUE, FALSE), each = n / 2L),
+                  stat = rep(c("z", "x"), length.out = n),
+                  fill = rep(c(FALSE, TRUE, TRUE), length.out = n), value = seq_len(n) / n)
+  f <- PlotButterfly
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.logical(x) && length(x) == n)
+      stop("formatted every logical butterfly label")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(type = "bar", data = d, stat.by = "stat", group.by = "group",
+            fill.by = "fill", value.by = "value")
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly))
+})
