@@ -652,7 +652,7 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
     }
     n <- length(children)
     child_names <- names(children)
-    if (n >= 16L && (is.null(child_names) || all(nzchar(child_names, keepNA = TRUE) %in% TRUE)) &&
+    if (n >= 2L && (is.null(child_names) || all(nzchar(child_names, keepNA = TRUE) %in% TRUE)) &&
         all(vapply(children, function(child) {
           inherits(child, c("ggplot", "grob")) && !inherits(child, c("patchwork", "inset_patch"))
         }, logical(1L)))) {

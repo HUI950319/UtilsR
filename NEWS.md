@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid walking ordinary plot cells recursively when a common short layout is already flat.
+
 * Keep the already selected cells when `select_inds` requests them all in their original order.
 
 * Recognize when descending codes use every declared factor level exactly once.

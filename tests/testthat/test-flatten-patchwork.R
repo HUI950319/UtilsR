@@ -574,3 +574,18 @@ test_that("Full identity selection uses the original flattened plot cells", {
   got <- flatten(cells, select_inds = seq_along(cells), nrow = 1L)
   expect_identical(vapply(seq_along(got), function(i) got[[i]]$labels$title, ""), letters[1:5])
 })
+
+test_that("Short ordinary lists flatten without searching each leaf for a free container", {
+  d <- data.frame(x = 1:3, y = 1:3)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  cells <- list(B = p + ggplot2::labs(title = "right"),
+                A = p + ggplot2::labs(title = "left"))
+  f <- fmt_flatten
+  environment(f) <- list2env(list(inherits = function(x, what, ...) {
+    if (identical(what, "free_plot") && base::inherits(x, "ggplot")) stop("walked the short flat plot leaves")
+    base::inherits(x, what, ...)
+  }), parent = environment(f))
+  out <- f(cells, design = "AB")
+  expect_identical(out[[1L]]$labels$title, "left")
+  expect_identical(out[[2L]]$labels$title, "right")
+})
