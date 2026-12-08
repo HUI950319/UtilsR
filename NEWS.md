@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse the full count vector when each inspection row has a nonzero count.
+
 * Use directly encoded text sectors for long complete circular plot inputs.
 
 * Restore identical numeric console cells using run lengths before falling back to a full lookup.

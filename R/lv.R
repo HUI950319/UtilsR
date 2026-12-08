@@ -356,6 +356,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
   # "n (share of `of`)", and a plain "0" for none
   .fmt_n_pct <- function(n, of) {
     empty <- n == 0L
+    if (length(n) && !anyNA(empty) && !any(empty)) {
+      return(paste0(.fmt_int(n), " (", .fmt_pct(n / of * 100), ")"))
+    }
     text <- ifelse(empty, "0", NA_character_)
     rows <- which(!empty)
     if (length(rows)) {

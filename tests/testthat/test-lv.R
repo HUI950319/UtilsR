@@ -2549,3 +2549,15 @@ test_that("Ordered timestamp and duration inspection keeps exact display levels"
   run <- function(fn, value) capture.output(suppressMessages(fn(data.frame(value = value))))
   for (value in vals) expect_identical(run(f, value), run(lv.data.frame, value))
 })
+
+test_that("Complete inspection counts format shares without selecting every row", {
+  d <- data.frame(x = c(NA, NA, 0, 1, 2, 3), g = rep(c("left", "right"), each = 3L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(!empty)) && length(x) && all(x))
+      stop("selected every complete inspection share")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
