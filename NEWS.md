@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Convert mixed hms endpoints for plotting in the ordinary difftime start units while retaining their original values.
+
 * Keep the selected inspection frame directly when its regular expression includes every column.
 
 * Read long monotone score ranges directly when scaling ranked panels.

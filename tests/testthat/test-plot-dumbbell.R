@@ -1644,3 +1644,15 @@ test_that("Sorted calendar dumbbells keep their selected endpoints directly", {
                             top_n = 8L)$data
   for (x in input) expect_identical(run(f, x), run(PlotDumbbell, x))
 })
+
+test_that("Dumbbell hms end points align with ordinary starting duration units", {
+  skip_if_not_installed("hms")
+  d <- data.frame(x = as.difftime(c(1, 2, 4), units = "mins"),
+                  end = hms::hms(seconds = c(120, 180, 180)),
+                  label = letters[1:3])
+  p <- PlotDumbbell(d, x_col = "x", xend_col = "end", y_col = "label", sort_by = "none")
+  segment <- ggplot2::ggplot_build(p)$data[[1L]]
+  expect_equal(as.numeric(segment$x), c(1, 2, 4))
+  expect_equal(as.numeric(segment$xend), c(2, 3, 3))
+  expect_identical(p$data$end, d$end)
+})

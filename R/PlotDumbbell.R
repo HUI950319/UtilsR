@@ -400,7 +400,16 @@ PlotDumbbell <- function(
   # Continuous scales strip duration units, so align plotting coordinates
   # after computing deltas in the original units.
   if (inherits(data[[x_col]], "difftime") && inherits(data[[xend_col]], "difftime")) {
-    units(data[[xend_col]]) <- units(data[[x_col]])
+    unit <- units(data[[x_col]])
+    if (!inherits(data[[x_col]], "hms") && inherits(data[[xend_col]], "hms")) {
+      alias <- utils::tail(make.unique(c(names(data), delta_fields, ".duration_endpoint")), 1L)
+      value <- as.difftime(as.numeric(data[[xend_col]]), units = "secs")
+      units(value) <- unit
+      data[[alias]] <- value
+      xend_col <- alias
+    } else {
+      units(data[[xend_col]]) <- unit
+    }
   }
 
   # ---- Factor Y axis (preserving sorted order) ----
