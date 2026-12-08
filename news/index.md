@@ -2,6 +2,303 @@
 
 ## UtilsR 0.6.23
 
+- Use finite half differences to distinguish saturated deltas during
+  dumbbell top-row selection.
+
+- Diagnose unsupported complex confidence interval components before
+  calling the numeric formatter.
+
+- Keep the original order for distinct ordered palette coordinates after
+  normalization.
+
+- Use complete logical bar groups directly without allocating a factor
+  or group dictionary.
+
+- Use the level count as a safe upper bound when deciding whether a
+  compact two-way table fits.
+
+- Use compact factor runs to preserve first-appearance order without
+  hashing a full dot grouping column.
+
+- Keep the complete original score range when no rows or scores were
+  transformed.
+
+- Avoid formatting equal memory size labels for every inventory entry.
+
+- Avoid matching matrix group labels again when an explicit selection
+  already follows the columns.
+
+- Reuse observed offsets to relabel long sparse factors with a compact
+  range of present levels.
+
+- Keep encounter order for Date and timestamp strata while expanding
+  their consecutive row codes.
+
+- Use native factor labels directly when no level encodes a missing
+  label.
+
+- Skip the grouping dictionary when a single complete factor panel
+  contains every paired score.
+
+- Reuse packed factor counts for long two-way inspections while
+  retaining the same displayed totals.
+
+- Reuse bounded factor-cell counting for full heatmap triples with an
+  unchanged count column.
+
+- Use exact group order directly when supplied ordering already matches
+  the available score groups.
+
+- Use sorted lookup for a small feature set compared with a much larger
+  ordered numeric set.
+
+- Reuse centered rank values when the first finite score is the group
+  maximum.
+
+- Keep plot-aligned inset bounds inside the original ggplot margin after
+  a side grob extends the table.
+
+- Display the user’s fill column name instead of a temporary plotting
+  alias in distribution bars and heatmaps.
+
+- Check numeric console cells for printed zero only when a value can
+  round to zero.
+
+- Avoid a duplicate-name check of the already validated columns when no
+  display mapping is supplied.
+
+- Skip a full binary table count when the edge observations already
+  establish both levels.
+
+- Use exact row ranges for descending factor combinations before
+  butterfly min-max scaling.
+
+- Avoid splitting all observations when factor-defined bar groups are
+  already contiguous.
+
+- Convert mixed hms endpoints for plotting in the ordinary difftime
+  start units while retaining their original values.
+
+- Keep the selected inspection frame directly when its regular
+  expression includes every column.
+
+- Read long monotone score ranges directly when scaling ranked panels.
+
+- Use consecutive runs and a reversed result order for long decreasing
+  factor cell keys.
+
+- Interleave ordinary numeric score columns directly while preserving
+  category and row order.
+
+- Use the common quantile helper for shared and feature-specific stacked
+  plot limits.
+
+- Use native type-seven ordering when a requested complete double
+  endpoint is zero.
+
+- Build native calendar stage factors through the shared exact
+  ordered-level encoder.
+
+- Reuse the full count vector when each inspection row has a nonzero
+  count.
+
+- Use directly encoded text sectors for long complete circular plot
+  inputs.
+
+- Restore identical numeric console cells using run lengths before
+  falling back to a full lookup.
+
+- Keep custom viewport chains vectorized when their clipping cannot be
+  represented by one raster cell.
+
+- Avoid repeated validation of nonadjacent identical palette entries in
+  long named lists.
+
+- Validate repeated colour runs without deduplicating every literal
+  colour.
+
+- Draw the same seeded rows from long ordered strata without
+  materializing every group row range.
+
+- Evaluate the normal tail once for identical complete z statistics
+  before expanding the p-values.
+
+- Build right-closed bin codes from interval counts when a long ordered
+  input is fully covered.
+
+- Use the two possible logical keys to preserve group and fill
+  observation order without formatting each row.
+
+- Map whole-valued double point shapes through the compact shape
+  dictionary while retaining NaN and missing values.
+
+- Normalize arbitrary contiguous text runs using their distinct keys
+  without hashing every row.
+
+- Preserve native row order for complete ascending Date and timestamp
+  endpoints.
+
+- Preserve ANOVA p-values when a large common offset obscures small
+  representable differences.
+
+- Recognize direct access to packed data columns when sampling ggplot
+  point layers.
+
+- Return missing bin codes directly when complete numeric inputs lie
+  outside all finite cuts.
+
+- Compact observed ordered factor codes before KNN while restoring all
+  original levels afterwards.
+
+- Use bounded integer bin counts for large faceted distribution bars
+  built from native factors.
+
+- Reuse chronological representatives for long complete timestamp and
+  difftime summaries.
+
+- Batch exact decimal formatting of tiny p-values while preserving
+  round-to-even and carry propagation.
+
+- Use exact decimal formatting for probability text that rounds to the
+  smallest normal double.
+
+- Measure one-bin histogram occupancy directly from the visible paired
+  differences.
+
+- Pack two complete factor strata into one integer key before counting
+  plot dots.
+
+- Keep character factor order while expanding the codes for consecutive
+  repeated levels.
+
+- Keep calendar factor order and exact display labels without factoring
+  a full ordered observation column.
+
+- Retain vector panels when descendant grobs or viewport stacks refer to
+  a sibling-established viewport.
+
+- Keep a panel vector when raster capture would cut off geometry outside
+  an inherited or rotated viewport.
+
+- Check representative Date and timestamp labels before creating one
+  exact key per distribution observation.
+
+- Include right-only categories in the displayed butterfly guide while
+  preserving the palette and factor order.
+
+- Find the boundary of two ordered rank methods without allocating an
+  observation mask.
+
+- Use consecutive row blocks when large factor sectors are already
+  arranged by sector.
+
+- Bypass individual wrapping calls for short plain lines in long console
+  notices.
+
+- Reuse native Date and timestamp codes to split the two calendar-valued
+  wings.
+
+- Reuse the scatter grouping dictionary for long complete character
+  stages before constructing alluvial paths.
+
+- Reuse the validated fixed group size during batch relabelling of
+  factor levels.
+
+- Use run lengths when long runs of equal p-value labels share the same
+  display text.
+
+- Reuse line splitting for long console messages with repeated multiline
+  elements.
+
+- Use tibble column storage when sampling literal categorical aesthetic
+  mappings.
+
+- Use consecutive positions for grouped rank pairs already sorted by
+  factor key and method.
+
+- Keep integer tuple grouping for long combinations with several
+  constant columns.
+
+- Update shared membership rows once even when a distinct set precedes
+  repeated large sets.
+
+- Use the existing complete missingness mask for long Date and POSIXct
+  columns containing only missing values.
+
+- Check the presence of one explicitly selected plain or factor group
+  without matching every feature row.
+
+- Avoid hashing fixed logical and text strata together with varying dot
+  plot keys.
+
+- Retain Date, POSIXct and difftime dot keys while counting consecutive
+  sorted strata directly.
+
+- Defer scale type inference for locally rebound data pronoun accessors
+  until ggplot evaluates the mapping.
+
+- Generate names for long lists of two-level factor groups from their
+  validated index vectors.
+
+- Build descending Date and POSIXct combination codes without hashing
+  every observation.
+
+- Batch POSIXct console values on R versions that retain the per-value
+  display format.
+
+- Combine ordinary unnamed-row matrix rankings directly into the final
+  table across groups.
+
+- Find highlighted rows directly from consecutive equal cell labels in
+  long tables.
+
+- Reuse shorter prefixes when constructing long spreadsheet-style panel
+  tags.
+
+- Reuse validated grid child subsets while rasterizing panel geometry
+  between vector labels.
+
+- Keep full logical and integer fill columns in their observation order
+  without a separate level dictionary.
+
+- Retain the original observations in directly built Date and POSIXct
+  butterfly wings.
+
+- Count densely stored ordered factor levels without tabulating unused
+  dictionary slots.
+
+- Map repeated interval strings through their consecutive runs before
+  restoring parsed rows.
+
+- Avoid a row dictionary when large confidence interval inputs repeat
+  consecutively.
+
+- Use consecutive lengths when exact time labels repeat in long runs.
+
+- Skip group re-indexing for ordinary circular plot factors when all
+  observations are retained.
+
+- Fill successor labels directly for long indexed Sankey paths with
+  three or more stages.
+
+- Use consecutive ranges for complete ranked difftime groups without
+  dropping their original units.
+
+- Check labels of descending repeated calendar categories on distinct
+  run representatives.
+
+- Reuse the sizes of consecutive colour runs when applying transparency
+  to long discrete palettes.
+
+- Build delegated butterfly columns from common categories without
+  splitting private wing rows.
+
+- Use consecutive row ranges for text rank groups when each key occupies
+  a single run.
+
+- Use consecutive counts for ordered Date and POSIXct frequency tables,
+  including decreasing inputs.
+
 - [`fmt_panel()`](https://hui950319.github.io/UtilsR/reference/fmt_panel.md)
   validates repeated identical colour arguments once while retaining
   each panel element’s settings.
