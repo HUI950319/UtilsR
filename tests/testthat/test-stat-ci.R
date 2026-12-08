@@ -665,3 +665,9 @@ test_that("Consecutive confidence interval rows format once per run", {
   }, .package = "vctrs")
   expect_identical(draw(), expected)
 })
+
+test_that("Complex interval components fail before numeric formatting", {
+  expect_error(stat_ci(1 + 2i, 0), "x.*must contain real numeric values")
+  expect_error(stat_ci(1, 2 + 2i), "y.*must contain real numeric values")
+  expect_error(stat_ci(1, 0, 2 + 2i), "z.*must contain real numeric values")
+})

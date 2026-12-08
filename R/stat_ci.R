@@ -190,6 +190,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       if (!is.null(dim(value))) {
         cli::cli_abort("{.arg {arg}} must be a vector, not a matrix or array.")
       }
+      if (is.complex(value)) cli::cli_abort("{.arg {arg}} must contain real numeric values.")
       if (is.object(value) || isS4(value)) {
         if (inherits(value, c("integer64", "Date", "POSIXt", "difftime",
                               "Duration", "Period", "Interval"))) {
