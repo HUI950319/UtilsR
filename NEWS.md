@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid a duplicate-name check of the already validated columns when no display mapping is supplied.
+
 * Skip a full binary table count when the edge observations already establish both levels.
 
 * Use exact row ranges for descending factor combinations before butterfly min-max scaling.

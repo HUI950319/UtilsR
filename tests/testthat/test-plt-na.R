@@ -1033,3 +1033,14 @@ test_that("Calendar columns reuse an existing all missing matrix mask", {
   draw <- function(fn) fn(d, output = "matrix")$data
   expect_identical(draw(f), draw(plt_na))
 })
+
+test_that("Unmapped missingness labels keep the validated column names", {
+  d <- setNames(as.data.frame(matrix(rep(c(1, NA, 2, 3), 450L), nrow = 4L)),
+                paste0("variable", seq_len(450L)))
+  f <- plt_na
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(display_labels))) stop("rechecked validated missingness labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, output = "percentage")$data, plt_na(d, output = "percentage")$data)
+})

@@ -209,7 +209,9 @@ plt_na <- function(
   ordering <- if (ordered) seq_along(counts) else order(counts, decreasing = descending)
   ordered_names <- if (ordered) names(counts) else names(counts)[ordering]
   display_labels <- map_name(ordered_names)
-  variable_levels <- if (anyDuplicated(display_labels)) make.unique(display_labels) else display_labels
+  variable_levels <- if (!is.null(name.map) && anyDuplicated(display_labels)) {
+    make.unique(display_labels)
+  } else display_labels
   names(display_labels) <- variable_levels
   variable_keys <- stats::setNames(variable_levels, ordered_names)
 
