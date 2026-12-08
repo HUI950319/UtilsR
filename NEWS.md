@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Read long monotone score ranges directly when scaling ranked panels.
+
 * Use consecutive runs and a reversed result order for long decreasing factor cell keys.
 
 * Interleave ordinary numeric score columns directly while preserving category and row order.

@@ -209,7 +209,15 @@ PlotRank <- function(
   # ---- Keep original full ranges for "group" scaling ----
   if (value_scale == "group") {
     orig_ranges <- lapply(score_list, function(v) {
-      if (is.object(v)) range(v, na.rm = TRUE) else c(min(v), max(v))
+      if (is.object(v)) return(range(v, na.rm = TRUE))
+      if (length(v) >= 1024L) {
+        last <- length(v)
+        if (isFALSE(is.unsorted(v))) return(unname(v[c(1L, last)]))
+        if (isTRUE(v[[1L]] > v[[last]]) &&
+            isFALSE(is.unsorted(-v[seq.int(1L, last, length.out = 32L)])) &&
+            isFALSE(is.unsorted(-v))) return(unname(v[c(last, 1L)]))
+      }
+      c(min(v), max(v))
     })
   }
 

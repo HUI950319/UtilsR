@@ -1469,3 +1469,16 @@ test_that("Many native matrix rank facets assemble into one table", {
     expect_identical(run(f), run(PlotRank))
   }
 })
+
+test_that("Monotone rank sources use their complete endpoint ranges", {
+  x <- setNames(seq_len(1530L) * 1.25, paste0("f", seq_len(1530L)))
+  f <- PlotRank
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(v)))
+      stop("scanned all ordered scores for their lower limit")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  draw <- function(fn, v) fn(v, max_show = 10L, top_n = 3L, value_scale = "group", return_type = "data")
+  for (v in list(x, rev(x))) expect_identical(draw(f, v), draw(PlotRank, v))
+})
