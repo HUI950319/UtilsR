@@ -561,3 +561,16 @@ test_that("Wide native patchwork flattening preserves the original child order",
   labels <- function(p) vapply(seq_along(p), function(i) p[[i]]$labels$title, character(1L))
   expect_identical(labels(f(pw)), labels(fmt_flatten(pw)))
 })
+
+test_that("Full identity selection uses the original flattened plot cells", {
+  d <- data.frame(x = 1:3, y = 1:3)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  cells <- lapply(letters[1:5], function(a) p + ggplot2::labs(title = a))
+  flatten <- fmt_flatten
+  environment(flatten) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(all_subplots))) stop("copied all flattened plot cells")
+    .Primitive("[")(x, ...)
+  }), parent = environment(flatten))
+  got <- flatten(cells, select_inds = seq_along(cells), nrow = 1L)
+  expect_identical(vapply(seq_along(got), function(i) got[[i]]$labels$title, ""), letters[1:5])
+})

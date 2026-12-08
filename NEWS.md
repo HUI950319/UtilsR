@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the already selected cells when `select_inds` requests them all in their original order.
+
 * Recognize when descending codes use every declared factor level exactly once.
 
 * Mark a common numeric significance band directly while retaining empty star labels for missing probabilities.
