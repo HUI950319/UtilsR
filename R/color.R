@@ -780,9 +780,13 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (reverse) at <- 1 - at
   index <- NULL
   unchanged <- unit_range && !reverse
+  # A bounded scan avoids hashing, while large inputs keep the sampled check.
+  distinct_positions <- unchanged ||
+    (ordered && decreasing == reverse && length(at) <= 16384L &&
+       isFALSE(is.unsorted(at, strictly = TRUE)))
   if (!is.null(lookup) && (unchanged || !anyDuplicated(at))) {
     index <- lookup
-  } else if (!is.null(lookup) || (!unchanged && .pal_use_unique(at))) {
+  } else if (!is.null(lookup) || (!distinct_positions && .pal_use_unique(at))) {
     unique_at <- unique(at)
     if (!is.null(lookup) || length(unique_at) < length(at) / 2) {
       index <- match(at, unique_at)

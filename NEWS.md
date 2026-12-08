@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the original order for distinct ordered palette coordinates after normalization.
+
 * Use complete logical bar groups directly without allocating a factor or group dictionary.
 
 * Use the level count as a safe upper bound when deciding whether a compact two-way table fits.

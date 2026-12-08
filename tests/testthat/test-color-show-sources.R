@@ -4148,3 +4148,19 @@ test_that("Nonadjacent identical catalogue palettes only validate once each", {
   cols[[16L]] <- "not-a-colour"
   expect_error(f(cols, allow_list = TRUE), "palette16")
 })
+
+test_that("Strict normalized palette coordinates need no second uniqueness sample", {
+  values <- seq(-7, 9, length.out = 2000L)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list(.pal_use_unique = function(values) {
+    if (identical(substitute(values), quote(at))) stop("sampled already distinct palette positions")
+    .pal_use_unique(values)
+  }), parent = environment(f))
+  for (flip in c(FALSE, TRUE)) {
+    x <- if (flip) rev(values) else values
+    expect_identical(f(x, flip), .pal_numeric_positions(x, flip))
+  }
+  collapsed <- .pal_numeric_positions(c(-1e308, values, 1e308), FALSE)
+  expect_identical(collapsed$at, c(0, 0.5, 1))
+  expect_identical(collapsed$index, c(1L, rep(2L, length(values)), 3L))
+})
