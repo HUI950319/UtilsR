@@ -584,30 +584,6 @@ plt_dist <- function(data,
     (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
       all(names(attributes(x)) %in% c("levels", "class")) && !anyNA(levels(x))
   }
-  compact_counts <- function(vars, count_name) {
-    if (nrow(data) < 4096L) return(NULL)
-    columns <- data[vars]
-    sizes <- vapply(columns, nlevels, integer(1L))
-    slots <- prod(as.double(sizes))
-    if (slots <= 0 || slots > 4096L || slots > nrow(data) / 4L ||
-        !all(vapply(columns, native_factor, logical(1L)))) return(NULL)
-    varying <- which(sizes > 1L)
-    if (length(varying)) {
-      cells <- as.integer(columns[[varying[[1L]]]])
-      for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
-      counts <- tabulate(cells, nbins = slots)
-    } else counts <- nrow(data)
-    kept <- which(counts > 0L)
-    id <- kept - 1L
-    decoded <- vector("list", length(vars))
-    for (j in rev(seq_along(vars))) {
-      decoded[[j]] <- structure(id %% sizes[[j]] + 1L,
-                                  levels = levels(columns[[j]]), class = class(columns[[j]]))
-      id <- id %/% sizes[[j]]
-    }
-    stats::setNames(c(decoded, list(counts[kept])), c(vars, count_name))
-  }
-
   # --- 2 variables: stacked bar ---
   if (length(dis_vars) == 2) {
     x_var <- dis_vars[1]
@@ -620,7 +596,7 @@ plt_dist <- function(data,
     grp_vars <- if (!is.null(facet)) c(x_var, fill_var, facet) else c(x_var, fill_var)
     group_x <- data[[x_var]]
     group_fill <- data[[fill_var]]
-    plotdata <- compact_counts(grp_vars, count_name)
+    plotdata <- .factor_cell_counts(data, grp_vars, count_name)
     if (is.null(plotdata)) {
       plotdata <- dplyr::count(data, dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
     }
@@ -784,7 +760,7 @@ plt_dist <- function(data,
   x_var <- dis_vars[1]
   y_var <- dis_vars[2]
 
-  plotdata <- if (!"n" %in% dis_vars) compact_counts(dis_vars, "n")
+  plotdata <- if (!"n" %in% dis_vars) .factor_cell_counts(data, dis_vars, "n")
   plotdata <- if (is.null(plotdata)) {
     dplyr::count(data, dplyr::across(dplyr::all_of(dis_vars)))
   } else tibble::as_tibble(plotdata)

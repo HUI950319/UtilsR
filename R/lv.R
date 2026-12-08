@@ -1151,8 +1151,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     count_data[count_vars] <- lapply(count_data[count_vars], function(x) {
       .label_na_level(.spss_missing_to_na(x), missing_as_level = TRUE)
     })
-    count_base <- count_data %>%
-      dplyr::count(dplyr::across(dplyr::all_of(count_vars)), name = n_name)
+    compact <- .factor_cell_counts(count_data, count_vars, n_name)
+    count_base <- if (is.null(compact)) {
+      dplyr::count(count_data, dplyr::across(dplyr::all_of(count_vars)), name = n_name)
+    } else tibble::as_tibble(compact)
     for (var in count_vars) {
       value <- count_base[[var]]
       if (is.integer(value) && !is.object(value)) next

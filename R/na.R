@@ -563,6 +563,35 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   list(codes = observed, counts = counts[observed], row_codes = row_codes)
 }
 
+# Pack observed combinations of complete ordinary factor columns.
+.factor_cell_counts <- function(data, vars, count_name) {
+  if (nrow(data) < 4096L) return(NULL)
+  columns <- data[vars]
+  sizes <- vapply(columns, nlevels, integer(1L))
+  slots <- prod(as.double(sizes))
+  if (slots <= 0 || slots > 4096L || slots > nrow(data) / 4L ||
+      !all(vapply(columns, function(x) {
+        (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
+          all(names(attributes(x)) %in% c("levels", "class")) &&
+          !anyNA(levels(x)) && !anyNA(unclass(x))
+      }, logical(1L)))) return(NULL)
+  varying <- which(sizes > 1L)
+  if (length(varying)) {
+    cells <- as.integer(columns[[varying[[1L]]]])
+    for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+    counts <- tabulate(cells, nbins = slots)
+  } else counts <- nrow(data)
+  kept <- which(counts > 0L)
+  id <- kept - 1L
+  decoded <- vector("list", length(vars))
+  for (j in rev(seq_along(vars))) {
+    decoded[[j]] <- structure(id %% sizes[[j]] + 1L,
+                                levels = levels(columns[[j]]), class = class(columns[[j]]))
+    id <- id %/% sizes[[j]]
+  }
+  stats::setNames(c(decoded, list(counts[kept])), c(vars, count_name))
+}
+
 # Whether each distinct value is a special marker under the rules of
 # .count_special_values(); lv() also highlights its table levels with it.
 .is_special_value <- function(u, special = NULL) {

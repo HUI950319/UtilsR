@@ -2575,3 +2575,17 @@ test_that("Inspection patterns that match every variable retain the original col
   draw <- function(fn) capture.output(suppressMessages(fn(d, pattern = ".")))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Compact factor inspection tables retain observed counts and row percentages", {
+  d <- expand.grid(first = factor(c("Z", "A"), levels = c("A", "unused", "Z")),
+                   second = ordered(c("low", "high"), levels = c("high", "low", "none")))
+  d <- d[rep(1:4, c(950L, 1300L, 880L, 1240L)), , drop = FALSE]
+  draw <- function() capture.output(suppressMessages(lv(d, count = c(first, second))))
+  want <- draw()
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if (nrow(x) == nrow(d)) stop("counted every original inspection stratum in dplyr")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(draw(), want)
+})
