@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid materializing temporary character group labels for every displayed matrix rank.
+
 * Avoid repeating class and score storage checks for each column of an ordinary numeric rank matrix.
 
 * Keep ggh4x grid and nested strip frames visible at their whole width when panel clipping is off.

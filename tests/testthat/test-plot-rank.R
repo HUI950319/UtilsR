@@ -1522,3 +1522,21 @@ test_that("Ordinary rank matrices validate their common score storage once", {
   one <- matrix(1:2, nrow = 1L, dimnames = list(NULL, c("a", "b")))
   expect_identical(parser(one, "Group", "Name", "Value", NULL), list(a = 1L, b = 2L))
 })
+
+test_that("Native matrix rank tables allocate only the final group codes", {
+  d <- matrix(rep(c(5L, 8L, 1L, NA_integer_, 3L, 2L), 64L), nrow = 6L,
+              dimnames = list(NULL, paste0("column", seq_len(64L))))
+  groups <- colnames(d)[c(63L, 4L, 31L, 9L)]
+  draw <- PlotRank
+  environment(draw) <- list2env(list(rep.int = function(x, times) {
+    if (is.character(x) && length(x) == 1L && startsWith(x, "column"))
+      stop("allocated per row matrix group strings")
+    base::rep.int(x, times)
+  }), parent = environment(draw))
+  for (mode in c("group", "top_n", "none")) {
+    expect_identical(draw(d, groups = groups, max_show = 4L, top_n = 2L,
+                          value_scale = mode, return_type = "data"),
+                     PlotRank(d, groups = groups, max_show = 4L, top_n = 2L,
+                              value_scale = mode, return_type = "data"))
+  }
+})

@@ -311,8 +311,7 @@ PlotRank <- function(
     if (anyNA(names(shown))) names(shown) <- NULL
     ranks <- seq_len(n)
     if (native_matrix) {
-      return(list(Group = rep.int(grp, n), Rank = ranks, Score = shown,
-                  Label = labels, IsTop = ranks <= top_n))
+      return(list(Rank = ranks, Score = shown, Label = labels, IsTop = ranks <= top_n))
     }
     data.frame(
       Group = grp,
@@ -389,6 +388,7 @@ PlotRank <- function(
     sizes <- vapply(all_df, function(part) length(part$Score), integer(1L))
     structure(rep.int(seq_along(sizes), sizes), levels = grp_order, class = "factor")
   } else factor(plot_df$Group, levels = grp_order)
+  if (native_matrix) plot_df <- plot_df[c("Group", "Rank", "Score", "Label", "IsTop")]
   if (return_type == "data" && is.null(filename)) return(plot_df)
 
   # ---- Build plot ----
