@@ -497,7 +497,9 @@ stat_ci_parse <- function(x,
     heads <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
     keys <- if (length(heads)) unique(heads)
     if (!length(keys)) {
-      keys <- if (length(probe) == 1L && !is.na(probe) && isTRUE(all(x == probe))) {
+      constant <- length(probe) == 1L &&
+        (if (is.na(probe)) all(is.na(x)) else isTRUE(all(x == probe)))
+      keys <- if (constant) {
         probe
       } else if (length(probe) < 512L) unique(x)
     }

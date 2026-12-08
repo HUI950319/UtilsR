@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid hashing all missing entries while retaining the parsed confidence interval columns and types.
+
 * Avoid searching each row of a large measurement already contained within one of a few fixed bins.
 
 * Keep fill-only rectangular strips from assembling unused border sides.

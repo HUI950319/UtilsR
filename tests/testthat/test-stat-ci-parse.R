@@ -2251,3 +2251,16 @@ test_that("Repeated interval probabilities use one normal tail evaluation", {
     expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
   }
 })
+
+test_that("Completely missing interval text reuses the sampled missing key", {
+  n <- 2000L
+  x <- rep(NA_character_, n)
+  wanted <- .ci_extract(x)
+  f <- .ci_extract
+  environment(f) <- list2env(list(unique = function(value, ...) {
+    if (length(value) == n) stop("hashed entirely missing interval text")
+    base::unique(value, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), wanted)
+  expect_identical(f(x, need_unit = FALSE, need_digits = FALSE)$unit, NULL)
+})
