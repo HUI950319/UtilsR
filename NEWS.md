@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Map whole-valued double point shapes through the compact shape dictionary while retaining NaN and missing values.
+
 * Normalize arbitrary contiguous text runs using their distinct keys without hashing every row.
 
 * Preserve native row order for complete ascending Date and timestamp endpoints.

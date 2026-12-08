@@ -1873,3 +1873,14 @@ test_that("Packed aesthetic columns sample within their original groups", {
   nested <- ggplot2::ggplot(list_data, ggplot2::aes(x = nested[[1L]]$x, y = y)) + ggplot2::geom_point()
   expect_error(fmt_point(nested, sample_n = 3L, seed = 10L), "external row vectors")
 })
+
+test_that("Whole double shapes keep original missing values while using symbol indices", {
+  x <- setNames(rep(c(0, 1, 14, 20, 21, NA_real_, NaN), 220L), paste0("p", seq_len(1540L)))
+  f <- .shape_convert
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (length(x) > 1024L) stop("searched the dictionary for every whole double shape")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .shape_convert(x))
+  expect_identical(is.nan(f(x)), is.nan(x))
+})

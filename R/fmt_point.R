@@ -799,12 +799,14 @@ fmt_point <- function(plot,
       }
     }
   }
-  if (numeric_shape && is.integer(x) && length(x) >= 1024L &&
-      isTRUE(smallest >= 0L && max(x, na.rm = TRUE) <= 25L)) {
+  if (numeric_shape && length(x) >= 1024L &&
+      isTRUE(smallest >= 0L && max(x, na.rm = TRUE) <= 25L) &&
+      (is.integer(x) || all(x == trunc(x), na.rm = TRUE))) {
     codes <- rep.int(NA_real_, 26L)
     codes[as.integer(names(dict)) + 1L] <- unname(dict)
     converted <- unname(codes[x + 1L])
-    if (smallest >= 15L && max(x, na.rm = TRUE) <= 20L && is.null(names(x))) return(converted)
+    if (is.integer(x) && smallest >= 15L && max(x, na.rm = TRUE) <= 20L &&
+        is.null(names(x))) return(converted)
   } else {
     index <- if (numeric_shape) match(x, as.integer(names(dict))) else as.character(x)
     converted <- unname(dict[index])
