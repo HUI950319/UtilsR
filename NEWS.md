@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use the common quantile helper for shared and feature-specific stacked plot limits.
+
 * Use native type-seven ordering when a requested complete double endpoint is zero.
 
 * Build native calendar stage factors through the shared exact ordered-level encoder.

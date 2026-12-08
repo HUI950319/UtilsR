@@ -3622,3 +3622,21 @@ test_that("Endpoint quantiles preserve the native sign of tied zero values", {
     expect_true(identical(got, expected, num.eq = FALSE))
   }
 })
+
+test_that("Stacked ordered continuous limits avoid sorting the original values", {
+  d <- data.frame(a = seq_len(1120L), b = 8000 + seq_len(1120L),
+                  g = factor(rep(c("A", "B"), each = 560L)))
+  draw <- function(same) {
+    p <- plt_con(d, c("a", "b"), "g", type = "box", stack = TRUE, same.y.lims = same,
+                 y.min = "q25", y.max = "q75")
+    lapply(ggplot2::ggplot_build(p)$layout$panel_params, `[[`, "y.range")
+  }
+  want <- lapply(c(FALSE, TRUE), draw)
+  q <- stats::quantile
+  local_mocked_bindings(quantile = function(x, probs, ...) {
+    if (length(x) >= nrow(d) && identical(as.numeric(probs), c(.25, .75)))
+      stop("sorted the whole stacked quantile input")
+    q(x, probs, ...)
+  }, .package = "stats")
+  expect_identical(lapply(c(FALSE, TRUE), draw), want)
+})

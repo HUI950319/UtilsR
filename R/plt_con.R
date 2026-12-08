@@ -2104,18 +2104,17 @@ plt_con <- function(data,
   if (!isTRUE(same.y.lims) && (is.character(y.min) || is.character(y.max))) {
     requested <- list(y.min, y.max)
     is_quantile <- vapply(requested, is.character, logical(1L))
-    probs <- as.numeric(sub("^q", "", unlist(requested[is_quantile]))) / 100
+    quantiles <- unlist(requested[is_quantile], use.names = FALSE)
     fixed <- vapply(requested, function(bound) {
       if (is.numeric(bound)) bound else NA_real_
     }, numeric(1L))
     feature_limits <- lapply(split(values, dat_long[["feature"]]), function(v) {
       limits <- fixed
-      limits[is_quantile] <- stats::quantile(v, probs, na.rm = is.object(v) || anyNA(v), names = FALSE)
+      limits[is_quantile] <- .con_quantile_limits(v, quantiles)
       limits
     })
   } else if (isTRUE(same.y.lims) && is.character(y.min) && is.character(y.max)) {
-    probs <- as.numeric(sub("^q", "", c(y.min, y.max))) / 100
-    axis_limits <- stats::quantile(values, probs, na.rm = is.object(values) || anyNA(values))
+    axis_limits <- .con_quantile_limits(values, c(y.min, y.max))
   } else if (!all(auto_bounds)) {
     axis_limits <- c(if (auto_bounds[1L]) NA_real_ else .resolve_y_limit(y.min, values, "min"),
                      if (auto_bounds[2L]) NA_real_ else .resolve_y_limit(y.max, values, "max"))
