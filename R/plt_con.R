@@ -1122,12 +1122,16 @@ plt_con <- function(data,
     bounds <- range(x[finite])
   }
   unit <- max(abs(bounds))
-  if (unit > 0 && (unit < sqrt(.Machine$double.xmin) ||
-                   unit > sqrt(.Machine$double.xmax))) {
+  if (unit > 0) {
     origin <- bounds[1L] / 2 + bounds[2L] / 2
     spread <- max(abs(bounds - origin))
-    if (spread > 0) return((x - origin) / spread)
-    return(x / unit)
+    if (unit < sqrt(.Machine$double.xmin) || unit > sqrt(.Machine$double.xmax)) {
+      if (spread > 0) return((x - origin) / spread)
+      return(x / unit)
+    }
+    if (!is.object(x) && spread > 0 && unit / spread > 1 / sqrt(.Machine$double.eps)) {
+      return(x - origin)
+    }
   }
   x
 }

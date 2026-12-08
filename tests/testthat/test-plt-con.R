@@ -3602,3 +3602,15 @@ test_that("Complete compact factor dot keys retain counted panel ordering", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("ANOVA probabilities are invariant to large common offsets", {
+  a <- c(0, .25, .50, .625)
+  b <- c(.75, 1, 1.25, 1.50)
+  test <- .con_pairwise_test("anova")
+  for (offset in c(1e15, -1e15, 1e16)) {
+    x <- offset + a
+    y <- offset + b
+    expected <- test(x - offset, y - offset)$p.value
+    expect_equal(test(x, y)$p.value, expected, tolerance = 1e-12)
+  }
+})

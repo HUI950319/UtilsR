@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Preserve ANOVA p-values when a large common offset obscures small representable differences.
+
 * Recognize direct access to packed data columns when sampling ggplot point layers.
 
 * Return missing bin codes directly when complete numeric inputs lie outside all finite cuts.
