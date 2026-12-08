@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve elementwise recycling in the integer64 difference helper when a mixed endpoint or overflow needs correction.
+
 * Skip repeated bitwise merging when disjoint intervals prove that an UpSet membership writes unused rows.
 
 * Avoid copying a full character lookup for a Sankey stage whose rows all share the same node.

@@ -1673,3 +1673,21 @@ test_that("Finite overflowing dumbbell differences retain their true ranking", {
     }
   }
 })
+
+test_that("Wide integer64 corrections respect recycled endpoint rows", {
+  skip_if_not_installed("bit64")
+  make <- bit64::as.integer64
+  for (pair in list(
+    list(x = make(c("9007199254740993", "9007199254740995")),
+         y = c(0.5, 1.5, 6.25, 4.5)),
+    list(x = make(c("9223372036854775807", "9223372036854775805")),
+         y = make(c("-3", "-4", "-5", "-6"))),
+    list(x = make(c("9223372036854775807", "9223372036854775805",
+                    "9223372036854775806", "9223372036854775705")),
+         y = make(c("-3", "-4")))
+  )) {
+    n <- max(lengths(pair))
+    want <- .dumbbell_integer64_difference(rep(pair$x, length.out = n), rep(pair$y, length.out = n))
+    expect_true(identical(.dumbbell_integer64_difference(pair$x, pair$y), want, num.eq = FALSE))
+  }
+})
