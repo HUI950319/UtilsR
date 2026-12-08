@@ -4211,3 +4211,17 @@ test_that("Equal native HCL powers are evaluated once per preview", {
   expect_identical(f(n, name, at, p), expected)
   expect_identical(calls, 1L)
 })
+
+test_that("Repeated colour preview runs avoid a full colour dictionary", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("#2157A680", "#ffffff", "navy", "#2157A680"), each = 450L)
+  n <- length(x)
+  draw <- function(f) f(x, ncol = 36L, max_colors = n)$data
+  expected <- draw(.pal_show_colors)
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) == n && is.character(x)) stop("hashed every repeated colour preview row")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(draw(f), expected)
+})

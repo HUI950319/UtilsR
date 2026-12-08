@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Find the distinct colour values from short runs instead of hashing every displayed preview row.
+
 * Inspect and build missingness masks from the same native factor codes.
 
 * Reuse the numeric time storage for native date and duration columns after detecting their missingness.
