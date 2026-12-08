@@ -366,7 +366,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (is.expression(x)) x <- as.list(x)
   ordinary_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
-  if (ordinary_factor && !anyNA(unclass(x))) return(0L)
+  if (ordinary_factor) return(.count_missing_values(unclass(x)))
   time_na <- .native_time_na(x)
   if (isFALSE(time_na)) return(0L)
   if (isTRUE(time_na) && length(x) >= 1024L) return(.count_missing_values(unclass(x)))

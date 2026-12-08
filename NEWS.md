@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse native missing-count paths for factor storage while keeping explicit missing levels as observed values.
+
 * Use native reference layers when a facet dynamically checks whether a variable exists.
 
 * Retain inherited visibility when axis text has been blanked by a parent theme element.

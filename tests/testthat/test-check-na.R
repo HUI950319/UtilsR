@@ -1614,3 +1614,17 @@ test_that("Wide ordered factor dictionaries only count observed runs", {
     expect_identical(f(x), .factor_tally(x))
   }
 })
+
+test_that("Ordinary factors count missing codes without materializing their method mask", {
+  n <- 2800L
+  values <- structure(rep(NA_integer_, n), levels = c("observed", NA_character_), class = "factor")
+  count <- .count_missing_values
+  environment(count) <- list2env(list(is.na = function(x) {
+    if (is.factor(x)) stop("materialized a factor missingness mask")
+    base::is.na(x)
+  }), parent = environment(count))
+  expect_identical(count(values), n)
+  values[1:3] <- structure(c(2L, 1L, NA_integer_), levels = levels(values), class = "factor")
+  expect_equal(count(values), sum(is.na(values)))
+  expect_equal(count(ordered(values, exclude = NULL)), sum(is.na(ordered(values, exclude = NULL))))
+})
