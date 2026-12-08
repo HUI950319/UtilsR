@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Recognize when descending codes use every declared factor level exactly once.
+
 * Mark a common numeric significance band directly while retaining empty star labels for missing probabilities.
 
 * Avoid categorical scoring when all ordinary factor donors supply the same level.

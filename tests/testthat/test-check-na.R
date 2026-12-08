@@ -1628,3 +1628,15 @@ test_that("Ordinary factors count missing codes without materializing their meth
   expect_equal(count(values), sum(is.na(values)))
   expect_equal(count(ordered(values, exclude = NULL)), sum(is.na(ordered(values, exclude = NULL))))
 })
+
+test_that("Dense descending factor codes do not need a count dictionary", {
+  n <- 8600L
+  x <- structure(rev(seq_len(n)), levels = paste0("x", seq_len(n)), class = "factor")
+  expected <- .factor_tally(x)
+  tally <- .factor_tally
+  environment(tally) <- list2env(list(tabulate = function(...) stop("allocated dense descending factor bins")),
+                               parent = environment(tally))
+  expect_identical(tally(x), expected)
+  expect_identical(expected$codes, seq_len(n))
+  expect_true(all(expected$counts == 1L))
+})

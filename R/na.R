@@ -511,6 +511,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     return(list(codes = row_codes, counts = rep.int(1L, k), row_codes = row_codes))
   }
   n <- length(row_codes)
+  if (n >= 1024L && k == n && isTRUE(row_codes[[1L]] == k && row_codes[[n]] == 1L) &&
+      isFALSE(is.unsorted(-row_codes, strictly = TRUE))) {
+    return(list(codes = seq_len(k), counts = rep.int(1L, k), row_codes = row_codes))
+  }
   if (n >= 1024L) {
     first <- row_codes[[1L]]
     if (isTRUE(first == row_codes[[n]] && first >= 1L && first <= k &&
