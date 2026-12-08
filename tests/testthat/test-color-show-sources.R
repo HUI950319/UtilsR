@@ -4248,3 +4248,23 @@ test_that("Sparse alpha conversion preserves CSS strings without encoding opaque
   }, .package = "grDevices")
   expect_identical(.pal_hex(colors), expected)
 })
+
+test_that("Mixed opacity preview reuses contrast conversion with identical labels", {
+  i <- seq_len(4800L)
+  colors <- grDevices::rgb(i %% 256L, i %/% 256L, (3L * i) %% 256L,
+                            rep(c(127L, 180L, 255L), length.out = length(i)), maxColorValue = 255)
+  native <- .pal_linear_channel
+  values <- grDevices::col2rgb(colors, alpha = TRUE) / 255
+  contrast <- function(channel) {
+    native(ifelse(values[4L, ] == 1, values[channel, ],
+                  values[channel, ] * values[4L, ] + 1 - values[4L, ]))
+  }
+  expected <- c("#FFFFFF", "#000000")[1L + (0.2126 * contrast(1L) +
+      0.7152 * contrast(2L) + 0.0722 * contrast(3L) > 0.179)]
+  local_mocked_bindings(.pal_linear_channel = function(v) {
+    if (length(v) > 256L) stop("linearized each individual palette colour")
+    native(v)
+  }, .package = "UtilsR")
+  p <- .pal_show_colors(colors, label = FALSE, max_colors = Inf)
+  expect_identical(p$data$fg, expected)
+})

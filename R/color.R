@@ -2194,18 +2194,26 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   # Compute luminance for text contrast
   alpha_bytes <- rgba[4L, ]
   low_alpha <- if (length(alpha_bytes)) min(alpha_bytes)
-  linear_bytes <- if (length(alpha_bytes) >= 1024L && low_alpha == max(alpha_bytes)) {
-    bytes <- (0:255) / 255
-    if (low_alpha < 255L) {
-      opacity <- low_alpha / 255
-      bytes <- bytes * opacity + 1 - opacity
-    }
-    .pal_linear_channel(bytes)
+  opacity_levels <- if (length(alpha_bytes) >= 1024L && low_alpha == max(alpha_bytes)) {
+    low_alpha
+  } else if (length(alpha_bytes) >= 4096L) {
+    observed <- which(tabulate(alpha_bytes + 1L, nbins = 256L) > 0L) - 1L
+    if (length(observed) <= 4L) observed
   }
+  linear_bytes <- if (length(opacity_levels)) {
+    bytes <- (0:255) / 255
+    unlist(lapply(opacity_levels, function(level) {
+      opacity <- level / 255
+      .pal_linear_channel(if (level == 255L) bytes else bytes * opacity + 1 - opacity)
+    }), use.names = FALSE)
+  }
+  offsets <- if (length(opacity_levels) > 1L) {
+    256L * (match(alpha_bytes, opacity_levels) - 1L) + 1L
+  } else 1L
   translucent <- if (is.null(linear_bytes) && length(low_alpha) && low_alpha < 255L) alpha_bytes != 255L
   alpha <- if (length(translucent)) alpha_bytes[translucent] / 255
   channel <- function(i) {
-    if (!is.null(linear_bytes)) return(linear_bytes[rgba[i, ] + 1L])
+    if (!is.null(linear_bytes)) return(linear_bytes[rgba[i, ] + offsets])
     v <- rgba[i, ] / 255
     # Preview tiles are drawn on white; contrast uses the composited colour.
     if (length(alpha)) v[translucent] <- v[translucent] * alpha + 1 - alpha
