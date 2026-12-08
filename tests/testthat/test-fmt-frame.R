@@ -322,3 +322,15 @@ test_that("Visible radial ticks use the framed line width and colour", {
   }
   expect_no_error(ggplot2::ggplotGrob(framed))
 })
+
+test_that("Fill only frame strips need no side parsing", {
+  skip_if_frame_unsupported()
+  el <- .frame_state$sides(sides = "tlr", fill = "pink", colour = "black")
+  fn <- .frame_sides_grob
+  environment(fn) <- list2env(list(strsplit = function(...) stop("parsed fill only frame sides")),
+                              parent = environment(fn))
+  got <- fn(el, colour = NA_character_)
+  expect_length(got$children, 1L)
+  expect_identical(got$children[[1L]]$gp$fill, "pink")
+  expect_identical(got$children[[1L]]$gp$col, NA)
+})

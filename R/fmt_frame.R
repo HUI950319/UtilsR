@@ -65,10 +65,9 @@
   bg <- grid::rectGrob(x, y, width, height,
                        gp = grid::gpar(fill = fill %||% element$fill, col = NA))
   col <- colour %||% element$colour
+  if (is.null(col) || all(is.na(col))) return(grid::grobTree(bg, name = "frame_sides"))
   sides <- intersect(c("t", "l", "b", "r"), strsplit(element$sides, "", fixed = TRUE)[[1]])
-  if (!length(sides) || is.null(col) || all(is.na(col))) {
-    return(grid::grobTree(bg, name = "frame_sides"))
-  }
+  if (!length(sides)) return(grid::grobTree(bg, name = "frame_sides"))
   l <- x - width * 0.5
   r <- x + width * 0.5
   b <- y - height * 0.5

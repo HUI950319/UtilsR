@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep fill-only rectangular strips from assembling unused border sides.
+
 * Include native radial axes when `fmt_frame()` updates visible axis ticks.
 
 * Read inherited panel geometry and ticks from the complete theme that ggplot2 draws.
