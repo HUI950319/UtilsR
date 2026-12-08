@@ -732,6 +732,7 @@ plt_dist <- function(data,
       ggplot2::guides(fill = ggplot2::guide_legend(ncol = legend_args$ncol)) +
       ggplot2::labs(x = x_var, y = "Proportion") +
       thm
+    if (draw_fill != fill_var) p <- p + ggplot2::labs(fill = fill_var)
 
     # The stacked bar maps fill -> the second variable's levels, while the
     # on-bar labels show count / percent (not the level names), so a fill
@@ -832,6 +833,7 @@ plt_dist <- function(data,
       axis.ticks = ggplot2::element_blank(),
       axis.line = ggplot2::element_blank()
     )
+  if (draw_fill != fill_var) p <- p + ggplot2::labs(fill = fill_var)
 
   if (labelled) {
     label_size <- label_args$size %||% ((base_size - 2) / ggplot2::.pt)

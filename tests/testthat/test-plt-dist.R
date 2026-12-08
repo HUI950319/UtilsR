@@ -1494,3 +1494,13 @@ test_that("Faceted factor distribution bars count packed cells in the correct or
   }, .package = "dplyr")
   expect_identical(run(), expected)
 })
+
+test_that("Distribution guides keep the literal fill column name after aliasing", {
+  d <- data.frame(row = rep(c("first", "second"), 4L), col = rep(c("one", "two"), each = 4L),
+                  .data = rep(c("a", "b"), each = 4L))
+  for (vars in list(c("row", ".data"), c("row", "col", ".data"))) {
+    p <- plt_dist(d, vars, type = "bar", label_args = list(style = "none"),
+                  legend_args = list(position = "right"))
+    expect_identical(ggplot2::ggplot_build(p)$plot$labels$fill, ".data")
+  }
+})

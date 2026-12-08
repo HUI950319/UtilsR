@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Display the user’s fill column name instead of a temporary plotting alias in distribution bars and heatmaps.
+
 * Check numeric console cells for printed zero only when a value can round to zero.
 
 * Avoid a duplicate-name check of the already validated columns when no display mapping is supplied.
