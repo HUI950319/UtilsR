@@ -184,8 +184,8 @@ fmt_frame <- function(plot) {
       new[[name]] <- strip_rect(side_of(if (axis == "x") x_pos else y_pos), el$fill)
     }
   }
-  for (name in c("axis.ticks.x.bottom", "axis.ticks.x.top",
-                 "axis.ticks.y.left", "axis.ticks.y.right")) {
+  sides <- c("x.bottom", "x.top", "y.left", "y.right")
+  for (name in c(paste0("axis.ticks.", sides), paste0("axis.minor.ticks.", sides))) {
     el <- ggplot2::calc_element(name, th)
     if (inherits(el, "ggplot2::element_line")) {
       new[[name]] <- ggplot2::element_line(colour = colour, linewidth = shown,

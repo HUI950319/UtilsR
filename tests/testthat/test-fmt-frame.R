@@ -236,3 +236,19 @@ test_that("Invisible panel borders do not replace visible ticks and strips", {
   visible <- p + ggplot2::theme(panel.border = ggplot2::element_rect(colour = "#ff000001", fill = NA))
   expect_false(identical(fmt_frame(visible), visible))
 })
+
+test_that("Framed minor ticks share the shown border width", {
+  skip_if_frame_unsupported()
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::scale_x_continuous(guide = ggplot2::guide_axis(minor.ticks = TRUE)) + theme_my() +
+    ggplot2::theme(panel.border = ggplot2::element_rect(colour = "navy", fill = NA, linewidth = 0.8),
+                   axis.minor.ticks.x.bottom = ggplot2::element_line(colour = "red", linewidth = 2),
+                   axis.minor.ticks.y.left = ggplot2::element_blank())
+  framed <- fmt_frame(p)
+  th <- ggplot2::theme_get() + framed$theme
+  minor <- ggplot2::calc_element("axis.minor.ticks.x.bottom", th)
+  expect_equal(minor$linewidth, 0.4)
+  expect_identical(minor$colour, "navy")
+  expect_s3_class(ggplot2::calc_element("axis.minor.ticks.y.left", th), "element_blank")
+  expect_no_error(ggplot2::ggplotGrob(framed))
+})
