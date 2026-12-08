@@ -1540,3 +1540,18 @@ test_that("Native matrix rank tables allocate only the final group codes", {
                               value_scale = mode, return_type = "data"))
   }
 })
+
+test_that("Logical rank keys preserve first encounter without grouping every row", {
+  n <- 1500L
+  d <- data.frame(group = rep(c(TRUE, NA, FALSE), 500L),
+                  feature = paste0("gene", seq_len(n)), value = seq_len(n))
+  run <- function(data) .pr_parse(data, "group", "feature", "value", groups = NULL)
+  data <- list(d, subset(d, !is.na(group)))
+  expected <- lapply(data, run)
+  locate <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (is.logical(x) && length(x) >= 1024L) stop("grouped every logical rank row")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(data, run), expected)
+})
