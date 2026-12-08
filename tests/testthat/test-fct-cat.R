@@ -1709,3 +1709,17 @@ test_that("Compact numeric factor offsets keep signed integer limits", {
   edge <- rep(-.Machine$integer.max + c(2L, 0L, 1L, NA_integer_), 450L)
   expect_identical(.as_factor(edge), factor(edge))
 })
+
+test_that("An all missing numeric factor does not build a dictionary", {
+  x <- rep(c(NA_real_, NaN), 850L)
+  names(x) <- paste0("subject", seq_along(x))
+  f <- .as_factor
+  environment(f) <- list2env(list(.pal_use_unique = function(values) {
+    if (length(values) == length(x) && all(is.na(values))) stop("grouped an all missing numeric factor")
+    .pal_use_unique(values)
+  }), parent = environment(f))
+  expect_identical(f(x), .as_factor(x))
+  expect_identical(levels(f(x)), character())
+  x[[10L]] <- Inf
+  expect_identical(f(x), .as_factor(x))
+})

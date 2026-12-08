@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve the named missing factor codes without hashing a complete missing numeric vector.
+
 * Keep an entirely missing factor axis valid even when it has a large unused level dictionary.
 
 * Validate ordinary long hexadecimal palettes directly once their literal syntax is known.
