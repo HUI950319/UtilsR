@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse canonical fixed gtable widths and heights during raster capture.
+
 * Avoid walking ordinary plot cells recursively when a common short layout is already flat.
 
 * Keep the already selected cells when `select_inds` requests them all in their original order.

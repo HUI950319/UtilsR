@@ -1766,3 +1766,22 @@ test_that("Stacked panel viewports retain their geometry without a false clippin
   withr::local_pdf(NULL)
   expect_no_error(grid::grid.draw(built))
 })
+
+test_that("Fixed raster layout widths are reused in the requested unit", {
+  skip_if_not_installed("ragg")
+  widths <- c(.31, 1.43, .27)
+  gt <- gtable::gtable(grid::unit(widths, "in"), grid::unit(1.2, "in"))
+  gt <- gtable::gtable_add_grob(gt, grid::grobTree(grid::pointsGrob(.5, .5)),
+    t = 1L, l = 2L, name = "panel", clip = "on")
+  expected <- fmt_raster(gt, method = "ragg", dpi = 60)
+  unit <- grid::unit
+  local_mocked_bindings(unit = function(x, units, ...) {
+    if (identical(x, widths) && units %in% c("in", "inches")) stop("recreated fixed raster layout widths")
+    unit(x, units, ...)
+  }, .package = "grid")
+  got <- fmt_raster(gt, method = "ragg", dpi = 60)
+  expect_identical(got$widths, expected$widths)
+  expect_identical(got$heights, expected$heights)
+  expect_identical(raster_find_grobs(got, "rastergrob")[[1L]]$raster,
+                   raster_find_grobs(expected, "rastergrob")[[1L]]$raster)
+})

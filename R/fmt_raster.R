@@ -415,7 +415,10 @@ fmt_raster <- function(
         values
       }
       cell_sizes[[dim]] <- sizes
-      gtable[[key]] <- grid::unit(sizes, units)
+      unchanged <- simple && stored_units == target_unit &&
+        identical(class(spec), c("simpleUnit", "unit", "unit_v2")) &&
+        all(names(attributes(spec)) %in% c("unit", "class"))
+      if (!unchanged) gtable[[key]] <- grid::unit(sizes, units)
     }
     nested <- plan$nested
     layout <- gtable$layout
