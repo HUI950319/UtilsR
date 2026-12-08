@@ -1084,7 +1084,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (n_selections) {
       cli::cli_warn("{.arg pattern} overrides selections in {.code ...}; they were not evaluated.")
     }
-    analysis_data <- analysis_data[, matched, drop = FALSE]
+    if (!all(matched)) analysis_data <- analysis_data[, matched, drop = FALSE]
   } else if (is.null(count_vars) && n_selections) {
     # A caller's vector of names or positions, `lv(data, vars)`, is wrapped in
     # all_of(): tidyselect 1.1.0 deprecated bare external vectors. Column

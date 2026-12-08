@@ -2561,3 +2561,17 @@ test_that("Complete inspection counts format shares without selecting every row"
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Inspection patterns that match every variable retain the original columns", {
+  d <- data.frame(value = 1:4, group = c("X", "Y", "X", "Y"))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(`[` = function(x, i, j, ...) {
+    if (!missing(j) && identical(substitute(j), quote(matched)) && all(j))
+      stop("copied every inspection column after a complete pattern match")
+    call <- sys.call()
+    call[[1L]] <- base::`[`
+    eval(call, parent.frame())
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d, pattern = ".")))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

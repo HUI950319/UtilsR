@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the selected inspection frame directly when its regular expression includes every column.
+
 * Read long monotone score ranges directly when scaling ranked panels.
 
 * Use consecutive runs and a reversed result order for long decreasing factor cell keys.
