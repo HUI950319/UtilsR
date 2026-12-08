@@ -1696,3 +1696,16 @@ test_that("Exact tiny p-value labels batch decimal padding while retaining carry
   expect_identical(f(x, 324L), want)
   expect_lte(calls, 8L)
 })
+
+test_that("One observed probability band need not locate an interval for each row", {
+  p <- rep(c(NA_real_, 0.002, 0.004, 0.007), times = 400L)
+  label <- rep("coefficient", length(p))
+  expected <- stat_pval(label, add_star_p = p)
+  f <- stat_pval
+  environment(f) <- list2env(list(findInterval = function(x, ...) {
+    if (length(x) > 2L) stop("located each row of one observed significance band")
+    base::findInterval(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(label, add_star_p = p), expected)
+  expect_identical(unique(expected[is.na(p)]), "coefficient")
+})

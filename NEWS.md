@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Mark a common numeric significance band directly while retaining empty star labels for missing probabilities.
+
 * Avoid categorical scoring when all ordinary factor donors supply the same level.
 
 * Reuse the exponentiation when a native HCL trajectory uses the same power for chroma and luminance.

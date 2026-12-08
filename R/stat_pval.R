@@ -138,12 +138,15 @@ stat_pval <- function(x,
       lower <- min(Inf, pvals, na.rm = TRUE)
       if (lower > map[[length(map)]]) return(NULL)
       if (length(pvals) > 1024L) {
-        upper <- max(pvals)
-        if (!is.na(upper)) {
-          band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
-          if (band[[1L]] == band[[2L]] &&
-              (is.null(endpoints) || upper < map[[band[[1L]]]]))
-            return(names(map)[[band[[1L]]]])
+        upper <- max(pvals, na.rm = TRUE)
+        band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
+        if (band[[1L]] == band[[2L]] &&
+            (is.null(endpoints) || upper < map[[band[[1L]]]])) {
+          marker <- names(map)[[band[[1L]]]]
+          if (!anyNA(pvals)) return(marker)
+          stars <- rep.int(marker, length(pvals))
+          stars[is.na(pvals)] <- ""
+          return(stars)
         }
       }
     }
