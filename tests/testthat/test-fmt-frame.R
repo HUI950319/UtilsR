@@ -272,3 +272,20 @@ test_that("Framed ggh4x strips use the clipping of their panel", {
   expect_false(any(vapply(inner, function(x) any(x$layout$clip == "on"), logical(1L))))
   expect_identical(themed$facet$strip$params$clip, "on")
 })
+
+test_that("Reframing an unclipped panel replaces its old partial strip rectangle", {
+  skip_if_frame_unsupported()
+  base <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~g) + theme_my()
+  prior <- fmt_frame(base)
+  framed <- fmt_frame(prior + ggplot2::coord_cartesian(clip = "off"))
+  g <- ggplot2::ggplotGrob(framed)
+  i <- which(startsWith(g$layout$name, "strip-t"))[[1L]]
+  side <- frame_find(g$grobs[[i]], function(x) inherits(x, "segments") && startsWith(x$name, "sides_"))
+  expect_null(side)
+  rects <- frame_find_all(g$grobs[[i]], function(x) {
+    inherits(x, "rect") && !is.null(x$gp$col) && !all(is.na(x$gp$col))
+  })
+  expect_equal(rects[[1L]]$gp$lwd, frame_border(g)$gp$lwd)
+  expect_identical(unique(frame_strips(ggplot2::ggplotGrob(prior))$sides), "tlr")
+})

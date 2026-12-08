@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Restore solid full rectangles when `fmt_frame()` is reapplied after disabling coordinate clipping.
+
 * Keep ggh4x strip clipping aligned with the panel, including strips with their own backgrounds.
 
 * Apply `fmt_frame()`'s frame width and colour to visible minor ticks as well as major ticks.

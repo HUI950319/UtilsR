@@ -192,7 +192,12 @@ fmt_frame <- function(plot) {
                                            linetype = el$linetype, lineend = "butt")
     }
   }
-  p <- p + do.call(ggplot2::theme, new)
+  style <- do.call(ggplot2::theme, new)
+  if (clipped) {
+    p <- p + style
+  } else {
+    p$theme <- ggplot2::`%+replace%`(p$theme %||% ggplot2::theme(), style)
+  }
 
   # ggh4x themed and nested strips carry their own backgrounds, which override
   # the theme: give each the same treatment, keeping its fill.
