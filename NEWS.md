@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Normalize arbitrary contiguous text runs using their distinct keys without hashing every row.
+
 * Preserve native row order for complete ascending Date and timestamp endpoints.
 
 * Preserve ANOVA p-values when a large common offset obscures small representable differences.

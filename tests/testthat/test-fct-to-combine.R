@@ -1261,3 +1261,16 @@ test_that("Constant fields do not force broad factor combination keys to be hash
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Contiguous text combinations preserve their sorted level order", {
+  x <- rep(c("z", "abc", "\u00e9", "middle"), c(320L, 440L, 400L, 510L))
+  y <- seq_along(x) %% 3L > 0L
+  draw <- function() fct_to_combine(x, y)
+  want <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == length(y)) stop("hashed all contiguous combination labels")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})

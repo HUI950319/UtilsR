@@ -367,12 +367,20 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       if (isFALSE(is.unsorted(v, strictly = TRUE)))
         return(list(codes = seq_along(v), labels = as.character(v)))
-      if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-          isFALSE(is.unsorted(v))) {
-        sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
-        keys <- v[cumsum(sizes) - sizes + 1L]
-        if (!anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
-          return(list(codes = rep.int(seq_along(sizes), sizes), labels = as.character(keys)))
+      if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sample <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
+          keys <- v[cumsum(sizes) - sizes + 1L]
+          if (length(keys) < n / 4L && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
+            if (is.unsorted(keys)) {
+              ordered <- order(keys)
+              codes <- integer(length(keys))
+              codes[ordered] <- seq_along(ordered)
+              keys <- keys[ordered]
+            } else codes <- seq_along(sizes)
+            return(list(codes = rep.int(codes, sizes), labels = as.character(keys)))
+          }
         }
       }
       ids <- vctrs::vec_group_id(v)
