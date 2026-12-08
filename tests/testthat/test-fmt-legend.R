@@ -1509,3 +1509,19 @@ test_that("Mapped stroke guides follow the supplied legend formatting", {
   expect_equal(guide$ncol, 1)
   expect_identical(p$scales$get_scales("stroke")$guide$params$position, "inside")
 })
+
+test_that("Empty native inside colour bars allow guide collection", {
+  skip_if_not_installed("patchwork")
+  p <- legend_test_plot(continuous = TRUE)
+  make_plot <- function(breaks) p + ggplot2::scale_colour_continuous(
+    limits = c(1, 6), breaks = breaks, guide = ggplot2::guide_colourbar(position = "inside")
+  )
+  for (breaks in list(numeric(), 10)) {
+    empty <- make_plot(breaks)
+    expect_no_warning(out <- fmt_legend(empty + empty, collect = TRUE))
+    expect_identical(out$patches$layout$guides, "collect")
+  }
+  active <- make_plot(3)
+  expect_warning(out <- fmt_legend(active + active, collect = TRUE), "inside")
+  expect_false(identical(out$patches$layout$guides, "collect"))
+})

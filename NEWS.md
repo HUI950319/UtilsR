@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Let guide collection proceed for native inside colour bars whose fixed scale has no drawable keys.
+
 * Check numeric P-value bounds once when formatting labels with external stars.
 
 * Prevent a paired comparison's private ID from changing literal or lexically named facet existence checks.
