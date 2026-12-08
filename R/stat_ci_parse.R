@@ -336,6 +336,9 @@ stat_ci_parse <- function(x,
       null <- if (length(e_s) > 1024L && isTRUE(min(e_s) > 0 || max(e_s) < 0)) integer() else
         which(e_s == 0)
       if (length(null)) z[null] <- 0
+      repeated_z <- all_valid && length(z) >= 1024L &&
+        isTRUE(z[[1L]] == z[[length(z)]] && min(z) == max(z))
+      if (repeated_z) z <- z[[1L]]
       pval <- 2 * pnorm(-abs(z))
       if (!all_valid) pval[!valid] <- NA_real_
       underflow <- if (min(Inf, pval, na.rm = TRUE) == 0) which(pval == 0)
@@ -343,6 +346,7 @@ stat_ci_parse <- function(x,
         underflow <- underflow[is.finite(z[underflow])]
         pval[underflow] <- exp(log(2) + pnorm(-abs(z[underflow]), log.p = TRUE))
       }
+      if (repeated_z) pval <- rep.int(pval, length(est))
     }
   }
 

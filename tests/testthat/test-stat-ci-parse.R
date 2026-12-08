@@ -2238,3 +2238,16 @@ test_that("Recurring interval text runs retain invalid rows and exact values", {
   }), parent = environment(f))
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Repeated interval probabilities use one normal tail evaluation", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(pnorm = function(q, ...) {
+    if (length(q) > 1024L) stop("computed the same interval probability for every row")
+    stats::pnorm(q, ...)
+  }), parent = environment(f))
+  labels <- c("0.30 (0.10, 0.50)", "38.45 (36.49, 40.41)", "-0.04 (-.06, -.02)")
+  for (label in labels) {
+    x <- setNames(rep(label, 1250L), paste0("k", seq_len(1250L)))
+    expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+  }
+})

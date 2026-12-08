@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Evaluate the normal tail once for identical complete z statistics before expanding the p-values.
+
 * Build right-closed bin codes from interval counts when a long ordered input is fully covered.
 
 * Use the two possible logical keys to preserve group and fill observation order without formatting each row.
