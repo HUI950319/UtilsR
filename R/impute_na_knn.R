@@ -320,7 +320,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   factor_na_codes <- list()
   for (var_name in names(factor_na_original)) {
     x <- factor_na_original[[var_name]]
-    if (identical(class(x), "factor") && nlevels(x) > length(x)) {
+    ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
+    if (ordinary && nlevels(x) > length(x)) {
       tally <- .factor_tally(x)
       factor_na_codes[[var_name]] <- tally$codes
       observed <- tally$codes
@@ -331,7 +332,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
                  observed[[n_observed]] - observed[[1L]] + 1L == n_observed) {
         if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - observed[[1L]] + 1L
       } else match(tally$row_codes, observed)
-      x <- structure(codes, levels = paste0(".knn_level_", tally$codes), class = "factor")
+      x <- structure(codes, levels = paste0(".knn_level_", tally$codes), class = class(x))
     } else {
       attr(x, "levels") <- paste0(".knn_level_", seq_len(nlevels(x)))
     }

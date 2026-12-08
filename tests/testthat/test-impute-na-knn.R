@@ -1383,3 +1383,25 @@ test_that("Native clock KNN donor masks preserve missing restoration positions",
   }), parent = environment(f))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Order of sparse KNN factors survives backend code compaction", {
+  skip_if_not_installed("VIM")
+  n <- 1050L
+  lv <- c(sprintf("l%04d", 1:4000), NA_character_)
+  codes <- rep(c(7L, 301L, 4001L, NA_integer_), length.out = n)
+  x <- structure(codes, levels = lv, class = c("ordered", "factor"))
+  d <- data.frame(value = x, label = seq_len(n))
+  captured <- NULL
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    captured <<- data[[variable[[1L]]]]
+    data[[variable[[1L]]]][is.na(captured)] <- captured[1L]
+    data
+  }, .package = "VIM")
+  out <- impute_na_knn(d, k = 2L, verbose = FALSE)
+  expect_true(is.ordered(captured))
+  expect_equal(nlevels(captured), 3L)
+  expect_identical(levels(out$value), lv)
+  expected <- codes
+  expected[is.na(expected)] <- 7L
+  expect_identical(as.integer(out$value), expected)
+})
