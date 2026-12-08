@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the observed order for distinct calendar categories whose display labels remain unique.
+
 * Only measure the representative numeric label when a constant table column repeats that output.
 
 * Reuse canonical fixed gtable widths and heights during raster capture.

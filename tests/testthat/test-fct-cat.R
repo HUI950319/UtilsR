@@ -1670,3 +1670,18 @@ test_that("Recode contiguous observed factor levels without matching every spars
   args <- list(newlevels = list("pair" = c(980L, 982L)), checked_indices = TRUE)
   expect_identical(do.call(f, c(list(x), args)), do.call(.recode_factor, c(list(x), args)))
 })
+
+test_that("Distinct ordered dates and timestamps do not allocate factor runs", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  n <- 1800L
+  x <- list(as.Date(seq_len(n), origin = "2020-01-01"),
+            as.POSIXct(rev(seq_len(n)), origin = "2020-01-01", tz = "UTC"))
+  names(x[[1L]]) <- paste0("date", seq_len(n))
+  expected <- lapply(x, .as_factor)
+  sizes <- getExportedValue("vctrs", "vec_run_sizes")
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (length(x) == n) stop("allocated factor runs for distinct ordered dates")
+    sizes(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(x, .as_factor), expected)
+})
