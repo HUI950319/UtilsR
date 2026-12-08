@@ -121,24 +121,27 @@ stat_pval <- function(x,
 
   .validate_p <- function(p, arg) {
     if (!length(p)) return(invisible(NULL))
+    bounds <- NULL
     invalid <- if (!is.object(p)) {
-      min(Inf, p, na.rm = TRUE) < 0 || max(-Inf, p, na.rm = TRUE) > 1
+      bounds <- c(min(Inf, p, na.rm = TRUE), max(-Inf, p, na.rm = TRUE))
+      bounds[[1L]] < 0 || bounds[[2L]] > 1
     } else any(!is.na(p) & (!is.finite(p) | p < 0 | p > 1))
     if (invalid) {
       cli::cli_abort("{.arg {arg}} must contain finite P-values between 0 and 1, or missing values.")
     }
+    invisible(bounds)
   }
 
   # --- Stars helper (shared) ---
-  .add_stars <- function(pvals, map, endpoints = NULL) {
+  .add_stars <- function(pvals, map, endpoints = NULL, bounds = NULL) {
     .validate_signif_map(map)
     if (!length(map)) return(NULL)
     if (is.unsorted(map)) map <- sort(map)
     if (!is.object(pvals)) {
-      lower <- min(Inf, pvals, na.rm = TRUE)
+      lower <- if (is.null(bounds)) min(Inf, pvals, na.rm = TRUE) else bounds[[1L]]
       if (lower > map[[length(map)]]) return(NULL)
       if (length(pvals) > 1024L) {
-        upper <- max(pvals, na.rm = TRUE)
+        upper <- if (is.null(bounds)) max(pvals, na.rm = TRUE) else bounds[[2L]]
         band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
         if (band[[1L]] == band[[2L]] &&
             (is.null(endpoints) || upper < map[[band[[1L]]]])) {
@@ -229,7 +232,7 @@ stat_pval <- function(x,
       add_star_p <- as.double(add_star_p)
     }
     if (!is.numeric(add_star_p)) cli::cli_abort("{.arg add_star_p} must be numeric.")
-    .validate_p(add_star_p, "add_star_p")
+    p_bounds <- .validate_p(add_star_p, "add_star_p")
     if (!is.object(x) && length(add_star_p) != length(x)) {
       cli::cli_abort("{.arg x} and {.arg add_star_p} must have the same length.")
     }
@@ -239,7 +242,7 @@ stat_pval <- function(x,
     if (length(add_star_p) != length(x)) {
       cli::cli_abort("{.arg x} and {.arg add_star_p} must have the same length.")
     }
-    stars <- .add_stars(add_star_p, map_signif)
+    stars <- .add_stars(add_star_p, map_signif, bounds = p_bounds)
     # Keep paste0()'s encoding and coercion behavior for arbitrary labels.
     out <- if (is.null(stars) && !length(x)) character() else
       paste0(x, if (is.null(stars)) "" else stars)

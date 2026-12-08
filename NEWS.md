@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check numeric P-value bounds once when formatting labels with external stars.
+
 * Prevent a paired comparison's private ID from changing literal or lexically named facet existence checks.
 
 * Apply legend labels, layout controls and collection decisions to mapped point stroke scales.

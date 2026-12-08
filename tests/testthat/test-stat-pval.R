@@ -1709,3 +1709,21 @@ test_that("One observed probability band need not locate an interval for each ro
   expect_identical(f(label, add_star_p = p), expected)
   expect_identical(unique(expected[is.na(p)]), "coefficient")
 })
+
+test_that("Validated external probabilities reuse their observed bounds", {
+  p <- rep(c(.0015, .0045, NA_real_, .009), 450L)
+  x <- paste0("term", seq_along(p))
+  expected <- stat_pval(x, add_star_p = p)
+  f <- stat_pval
+  calls <- 0L
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    inputs <- list(...)
+    if (length(inputs) == 2L && identical(inputs[[2L]], p)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("rescanned validated external probability bounds")
+    }
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(x, add_star_p = p), expected)
+  expect_identical(calls, 1L)
+})
