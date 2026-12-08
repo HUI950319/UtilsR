@@ -1786,3 +1786,19 @@ test_that("One selected Jaccard group needs only one membership lookup", {
     }
   }
 })
+
+test_that("Small Jaccard memberships use exact positions in a large ordered set", {
+  left <- seq.int(-75000L, 150000L, by = 3L)
+  right <- c(-85000L, -75000L, -74999L, 0L, 12468L, 150000L, 160000L)
+  d <- data.frame(group = factor(rep(c("a", "b"), c(length(left), length(right)))),
+                  name = c(left, right))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (max(length(x), length(table)) >= 65536L &&
+        identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
+      stop("hashed a large ordered Jaccard membership")
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, group_col = "group", name_col = "name", return_type = "data")
+  expect_identical(run(f), run(PlotHeatmapJaccard))
+})
