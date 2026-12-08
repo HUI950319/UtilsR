@@ -329,6 +329,10 @@ fct_cat <- function(x, ...,
       codes
     } else if (length(x) >= 1024L && identical(tally$row_codes, observed)) {
       target_id
+    } else if (length(x) >= 1024L && length(observed) > 1L &&
+               observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
+      offset <- observed[[1L]] - 1L
+      target_id[if (offset) tally$row_codes - offset else tally$row_codes]
     } else target_id[match(tally$row_codes, observed)]
     attributes(out) <- .factor_attributes(x, new_levels,
       drop_scores = !identical(unname(lvls[pos]), mapped))

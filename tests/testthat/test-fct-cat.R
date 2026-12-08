@@ -1657,3 +1657,16 @@ test_that("Binary factor edges can establish both observed levels directly", {
   }), parent = environment(f))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Recode contiguous observed factor levels without matching every sparse row", {
+  values <- rep(c(980L, NA_integer_, 981L, 982L, 980L), 265L)
+  x <- structure(values, levels = sprintf("v%05d", seq_len(5400L)), class = "factor",
+                 names = paste0("j", seq_along(values)))
+  f <- .recode_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched every contiguous sparse factor row")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  args <- list(newlevels = list("pair" = c(980L, 982L)), checked_indices = TRUE)
+  expect_identical(do.call(f, c(list(x), args)), do.call(.recode_factor, c(list(x), args)))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse observed offsets to relabel long sparse factors with a compact range of present levels.
+
 * Keep encounter order for Date and timestamp strata while expanding their consecutive row codes.
 
 * Use native factor labels directly when no level encodes a missing label.
