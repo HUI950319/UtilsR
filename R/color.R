@@ -1148,11 +1148,22 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 # Numeric strings refer to the mutable base palette rather than literal colours.
 .pal_are_colors <- function(x) {
   if (length(x) > 1024L) {
+    n <- length(x)
     first <- x[[1L]]
-    if (is.character(x) && !is.object(x) && identical(first, x[[length(x)]]) &&
+    if (is.character(x) && !is.object(x) && identical(first, x[[n]]) &&
         grepl("^[ -~]+$", first, useBytes = TRUE) && isTRUE(all(x == first))) {
       x <- first
-    } else if (.pal_use_unique(x)) x <- unique(x)
+    } else if (.pal_use_unique(x)) {
+      sizes <- if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
+                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        probe <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L) {
+          getExportedValue("vctrs", "vec_run_sizes")(x)
+        }
+      }
+      if (length(sizes) && length(sizes) < n / 4L) x <- x[cumsum(sizes) - sizes + 1L]
+      x <- unique(x)
+    }
   }
   if (anyNA(x) || any(!validEnc(x) | Encoding(x) == "bytes") ||
       any(grepl("^[0-9]", x, useBytes = TRUE))) return(FALSE)

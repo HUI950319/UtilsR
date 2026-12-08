@@ -4119,3 +4119,17 @@ test_that("Palette alpha expands consecutive colour runs in place", {
     expect_identical(f(cols, x = labels, reverse = rev, alpha = .37, discrete_levels = labels), want)
   }
 })
+
+test_that("Palette validation checks consecutive literal colours on their run leaders", {
+  n <- 1800L
+  valid <- rep(c("navy", "#03045e7f", "red"), each = 600L)
+  invalid <- valid
+  invalid[1365L] <- "invalid-colour"
+  f <- .pal_are_colors
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) == n) stop("deduplicated every literal palette value")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_true(f(valid))
+  expect_false(f(invalid))
+})

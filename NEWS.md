@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Validate repeated colour runs without deduplicating every literal colour.
+
 * Draw the same seeded rows from long ordered strata without materializing every group row range.
 
 * Evaluate the normal tail once for identical complete z statistics before expanding the p-values.
