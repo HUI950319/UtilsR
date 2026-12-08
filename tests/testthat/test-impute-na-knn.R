@@ -1405,3 +1405,21 @@ test_that("Order of sparse KNN factors survives backend code compaction", {
   expected[is.na(expected)] <- 7L
   expect_identical(as.integer(out$value), expected)
 })
+
+test_that("One complete categorical donor level needs no probability score", {
+  skip_if_not_installed("VIM")
+  levels <- c("a", "b", "c")
+  donors <- factor(rep("b", 4L), levels = levels)
+  d <- data.frame(target = factor(c("a", "b", NA), levels = levels), comparison = c(0, 1, 1))
+  original <- VIM::maxCat
+  expected <- original(donors, weights = c(0, .5, 2, .25))
+  local_mocked_bindings(maxCat = function(x, ...) {
+    if (identical(x, donors)) stop("scored a single categorical donor level")
+    original(x, ...)
+  }, .package = "VIM")
+  local_mocked_bindings(kNN = function(data, variable, k, catFun, ...) {
+    data[[variable]][3L] <- catFun(donors, c(0, .5, 2, .25))
+    data
+  }, .package = "VIM")
+  expect_identical(as.character(impute_na_knn(d, k = 2, verbose = FALSE)$target[3L]), expected)
+})

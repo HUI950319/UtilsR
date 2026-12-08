@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid categorical scoring when all ordinary factor donors supply the same level.
+
 * Reuse the exponentiation when a native HCL trajectory uses the same power for chroma and luminance.
 
 * Validate colours once when a palette list repeats their specifications under different display labels.

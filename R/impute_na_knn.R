@@ -297,7 +297,17 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (is.integer(x)) as.integer(value) else value
   }
   weighted_category <- function(x, weights = NULL) {
-    VIM::maxCat(x, weights = distance_weights(weights))
+    weights <- distance_weights(weights)
+    if (identical(class(x), "factor") && length(x) && nlevels(x) <= 100L && !anyNA(levels(x)) &&
+        (is.null(weights) || (!is.object(weights) && is.numeric(weights) && is.null(dim(weights)) &&
+                              length(weights) == length(x)))) {
+      codes <- unclass(x)
+      first <- codes[[1L]]
+      if (isTRUE(first == codes[[length(codes)]] && min(codes) == max(codes))) {
+        return(levels(x)[[first]])
+      }
+    }
+    VIM::maxCat(x, weights = weights)
   }
   weighted_ordered <- function(x, weights = NULL) {
     VIM::medianSamp(x, weights = distance_weights(weights))
