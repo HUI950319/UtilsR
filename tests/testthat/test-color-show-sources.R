@@ -4237,3 +4237,14 @@ test_that("Distinct literal hexadecimal palettes do not need a repetition sample
   x[[74L]] <- "navy"
   expect_true(.pal_are_colors(x))
 })
+
+test_that("Sparse alpha conversion preserves CSS strings without encoding opaque alpha", {
+  colors <- c(rep(c("red", "blue", "#E8C100"), 600L), "#FF000000", "#B22222B0")
+  expected <- c(rep(c("#FF0000", "#0000FF", "#E8C100"), 600L), "#FF000000", "#B22222B0")
+  native <- grDevices::rgb
+  local_mocked_bindings(rgb = function(red, green, blue, alpha, ...) {
+    if (!missing(alpha) && length(alpha) > 2L) stop("encoded opaque alpha values")
+    if (missing(alpha)) native(red, green, blue, ...) else native(red, green, blue, alpha, ...)
+  }, .package = "grDevices")
+  expect_identical(.pal_hex(colors), expected)
+})

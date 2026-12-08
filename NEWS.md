@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Encode predominantly opaque palette previews in six-digit CSS form and add alpha only where present.
+
 * Ignore possible inside keys contributed only by native zero-row point layers with automatic scales.
 
 * Derive shared marginal limits directly for a single point layer with finite plain numeric axes.
