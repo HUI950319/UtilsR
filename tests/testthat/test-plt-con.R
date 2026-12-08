@@ -3721,3 +3721,18 @@ test_that("Missing logical dot strata keep their first observed order", {
   }, .package = "vctrs")
   expect_identical(lapply(data, .con_dot_counts, by = "value"), expected)
 })
+
+test_that("Missing logical bar groups avoid a general dictionary", {
+  group <- rep(c(NA, TRUE, FALSE, TRUE, NA), 360L)
+  value <- sin(seq_along(group)) + 5
+  value[8L] <- NA_real_
+  test <- function(groups) .con_bar_range(value, groups)
+  inputs <- list(group, rep(NA, length(group)), replace(group, group %in% TRUE, NA))
+  expected <- lapply(inputs, test)
+  lookup <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) == length(group) && anyNA(x)) stop("hashed incomplete logical bar groups")
+    lookup(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(inputs, test), expected)
+})

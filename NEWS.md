@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the known logical and missing bar groups when computing their observed limits.
+
 * Count observed logical and missing groups directly while preserving their first appearance.
 
 * Avoid hashing a complete constant date or time column alongside the observed dot strata.
