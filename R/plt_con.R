@@ -1053,14 +1053,27 @@ plt_con <- function(data,
     }
   }
   if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
-      !anyNA(only_key)) {
-    first <- only_key[[1L]]
-    n_true <- sum(only_key)
-    n_false <- length(only_key) - n_true
-    tally <- if (first) c(n_true, n_false) else c(n_false, n_true)
-    rows <- if (tally[[2L]]) c(1L, match(!first, only_key)) else 1L
+      is.null(dim(only_key))) {
+    n <- length(only_key)
+    missing <- anyNA(only_key)
+    n_true <- sum(only_key, na.rm = missing)
+    if (missing) {
+      n_missing <- sum(is.na(only_key))
+      tally <- c(n - n_true - n_missing, n_true, n_missing)
+      keys <- c(FALSE, TRUE, NA)[tally > 0L]
+      at <- vapply(keys, match, integer(1L), table = only_key)
+      order_at <- order(at)
+      rows <- at[order_at]
+      tally <- tally[tally > 0L][order_at]
+    } else {
+      first <- only_key[[1L]]
+      n_false <- n - n_true
+      tally <- if (first) c(n_true, n_false) else c(n_false, n_true)
+      rows <- if (tally[[2L]]) c(1L, match(!first, only_key)) else 1L
+      tally <- tally[seq_along(rows)]
+    }
     counts <- as.data.frame(groups[rows, , drop = FALSE])
-    counts$n <- tally[seq_along(rows)]
+    counts$n <- tally
     rownames(counts) <- NULL
     return(counts)
   }

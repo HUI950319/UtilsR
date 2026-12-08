@@ -3708,3 +3708,16 @@ test_that("Constant calendar dot columns do not join the stratum dictionary", {
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, c("day", "region")), expected)
 })
+
+test_that("Missing logical dot strata keep their first observed order", {
+  data <- list(data.frame(value = rep(c(NA, TRUE, FALSE, FALSE), 400L)),
+               data.frame(value = rep(NA, 1600L)),
+               data.frame(value = rep(c(FALSE, NA, FALSE), 500L)))
+  expected <- lapply(data, .con_dot_counts, by = "value")
+  lookup <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) >= 1024L && anyNA(x)) stop("hashed a missing logical dot stratum")
+    lookup(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(data, .con_dot_counts, by = "value"), expected)
+})

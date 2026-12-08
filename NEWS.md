@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count observed logical and missing groups directly while preserving their first appearance.
+
 * Avoid hashing a complete constant date or time column alongside the observed dot strata.
 
 * Use a unit count wherever every already ordered date or time stratum occurs once.
