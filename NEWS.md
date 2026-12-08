@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse centered rank values when the first finite score is the group maximum.
+
 * Keep plot-aligned inset bounds inside the original ggplot margin after a side grob extends the table.
 
 * Display the user’s fill column name instead of a temporary plotting alias in distribution bars and heatmaps.

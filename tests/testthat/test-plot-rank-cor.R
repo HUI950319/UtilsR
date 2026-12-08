@@ -2091,3 +2091,23 @@ test_that("Ordered rank method ranges avoid one comparison per observation", {
   run <- function(fn) fn(d, "feature", "score", method.by = "method", show.label = FALSE)$data
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Rank minmax scaling with an initial maximum retains exact scaled values", {
+  n <- 350L
+  d <- data.frame(feature = rep(sprintf("f%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n),
+                  score = c(rev(seq_len(n)), rev(seq_len(n)) * 3 + 1))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(x))) {
+      value <- list(...)[[1L]]
+      if (length(value) == n && value[[1L]] == 0 && value[[n]] == -1)
+        stop("recomputed centered bounds from the initial maximum")
+    }
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "feature", "score", method.by = "method", use_rank = FALSE,
+                          scale_x = "minmax", scale_y = "minmax", show.label = FALSE)$data
+  expect_identical(draw(f), draw(PlotRankCor))
+})
