@@ -1691,3 +1691,25 @@ test_that("Wide integer64 corrections respect recycled endpoint rows", {
     expect_true(identical(.dumbbell_integer64_difference(pair$x, pair$y), want, num.eq = FALSE))
   }
 })
+
+test_that("Overflowing integer64 dumbbell differences keep exact rank and ties", {
+  skip_if_not_installed("bit64")
+  make <- bit64::as.integer64
+  d <- data.frame(
+    label = c("below limit", "limit", "largest", "above limit", "tied largest"),
+    start = make(c("0", "0", "-2", "-2", "-3")),
+    end = make(c("9223372036854775806", "9223372036854775807", "9223372036854775807",
+                 "9223372036854775806", "9223372036854775806"))
+  )
+  draw <- PlotDumbbell
+  environment(draw) <- list2env(list(print = invisible), parent = environment(draw))
+  ascending <- c(1L, 2L, 4L, 3L, 5L)
+  descending <- c(3L, 5L, 4L, 2L, 1L)
+  for (reverse in c(FALSE, TRUE)) {
+    ordered <- if (reverse) descending else ascending
+    for (cap in c(2L, 5L)) {
+      p <- draw(d, "start", "end", "label", sort_by = "delta", sort_descending = reverse, top_n = cap)
+      expect_identical(as.character(p$data$label), d$label[tail(ordered, cap)])
+    }
+  }
+})

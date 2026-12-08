@@ -322,6 +322,13 @@ PlotDumbbell <- function(
       "delta" = data[[delta_var]]
     )
     ordinary_order <- !is.object(sort_vals) && is.numeric(sort_vals)
+    if (sort_by == "delta" && start_integer64 && end_integer64 && ordinary_order) {
+      step <- bit64::as.integer64("4294967296")
+      high <- as.double(end_values %/% step - start_values %/% step)
+      low <- as.double(end_values %% step - start_values %% step)
+      carry <- floor(low / 2^32)
+      ord <- order(high + carry, low - carry * 2^32, decreasing = sort_descending)
+    }
     if (sort_by == "delta" && ordinary_order && !is.object(start_values) && !is.object(end_values) &&
         is.double(sort_vals) && !isTRUE(is.finite(min(sort_vals)) && is.finite(max(sort_vals)))) {
       overflow <- which(is.infinite(sort_vals) & is.finite(start_values) & is.finite(end_values))

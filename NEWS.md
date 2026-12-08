@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Order integer64 differences by their exact parts when their shared double representation loses distinctions.
+
 * Preserve elementwise recycling in the integer64 difference helper when a mixed endpoint or overflow needs correction.
 
 * Skip repeated bitwise merging when disjoint intervals prove that an UpSet membership writes unused rows.
