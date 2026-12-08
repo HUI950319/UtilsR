@@ -228,6 +228,8 @@ PlotRankCor <- function(
   selected_cols <- unique(c(stat.by, group.by, method.by, numeric_cols))
   data <- vctrs::new_data_frame(stats::setNames(lapply(selected_cols, function(col) data[[col]]), selected_cols),
                                n = nrow(data))
+  method_values <- data[[method.by]]
+  group_values <- if (!is.null(group.by)) data[[group.by]]
   for (col in selected_cols) {
     x <- data[[col]]
     if (!is.null(dim(x)) || is.list(x) || is.expression(x))
@@ -257,7 +259,6 @@ PlotRankCor <- function(
     }
   }
 
-  method_values <- data[[method.by]]
   method_factor <- (identical(class(method_values), "factor") ||
     identical(class(method_values), c("ordered", "factor"))) && !anyNA(levels(method_values))
   method_tally <- if (method_factor) {
@@ -308,7 +309,6 @@ PlotRankCor <- function(
     data[[group.by_internal]] <- "all"
   } else {
     group.by_internal <- group.by
-    group_values <- data[[group.by]]
     if (inherits(group_values, "haven_labelled_spss")) group_values <- .scatter_axis_values(group_values)
     group_id <- vctrs::vec_group_id(group_values)
     n_groups <- attr(group_id, "n")

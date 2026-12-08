@@ -1555,3 +1555,14 @@ test_that("Logical rank keys preserve first encounter without grouping every row
   }, .package = "vctrs")
   expect_identical(lapply(data, run), expected)
 })
+
+test_that("Rank identifiers keep logical labels when also used as aesthetics", {
+  d <- expand.grid(item = letters[1:3], group = c(TRUE, FALSE), method = c(TRUE, FALSE))
+  d$score <- seq_len(nrow(d))
+  base <- PlotRankCor(d, "item", "score", "group", "method", show.label = FALSE)
+  mapped <- PlotRankCor(d, "item", "score", "group", "method", show.label = FALSE,
+                        size_by = "group", alpha_by = "method")
+  expect_identical(attr(mapped, "cor_results"), attr(base, "cor_results"))
+  expect_identical(mapped$labels$x, base$labels$x)
+  expect_identical(mapped$labels$y, base$labels$y)
+})
