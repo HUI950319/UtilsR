@@ -161,6 +161,7 @@ Other plot formatting:
 [`fmt_com()`](https://hui950319.github.io/UtilsR/reference/fmt_com.md),
 [`fmt_expand()`](https://hui950319.github.io/UtilsR/reference/fmt_expand.md),
 [`fmt_flatten()`](https://hui950319.github.io/UtilsR/reference/fmt_flatten.md),
+[`fmt_frame()`](https://hui950319.github.io/UtilsR/reference/fmt_frame.md),
 [`fmt_his()`](https://hui950319.github.io/UtilsR/reference/fmt_his.md),
 [`fmt_panel()`](https://hui950319.github.io/UtilsR/reference/fmt_panel.md),
 [`fmt_plot()`](https://hui950319.github.io/UtilsR/reference/fmt_plot.md),
