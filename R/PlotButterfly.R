@@ -326,13 +326,17 @@ PlotButterfly <- function(
         }
       }
       codes <- if (is.factor(strata)) as.integer(strata) else strata
-      sizes <- if (length(codes) >= 1024L && isFALSE(is.unsorted(codes)) &&
-                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      n <- length(codes)
+      decreasing <- n >= 1024L && isTRUE(codes[[1L]] > codes[[n]]) &&
+        isFALSE(is.unsorted(-codes[seq.int(1L, n, length.out = 32L)]))
+      sizes <- if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                   (isFALSE(is.unsorted(codes)) || (decreasing && isFALSE(is.unsorted(-codes))))) {
         getExportedValue("vctrs", "vec_run_sizes")(codes)
       }
-      rows <- if (length(sizes) && length(sizes) <= length(codes) / 4L) {
+      rows <- if (length(sizes) && length(sizes) <= n / 4L) {
         end <- cumsum(sizes)
-        Map(seq.int, end - sizes + 1L, end)
+        groups_at <- Map(seq.int, end - sizes + 1L, end)
+        if (decreasing) rev(groups_at) else groups_at
       } else split(seq_len(nrow(data)), strata, drop = TRUE)
       scores <- data[[value.by]]
       scaled <- lapply(rows, function(index) {

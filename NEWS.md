@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use exact row ranges for descending factor combinations before butterfly min-max scaling.
+
 * Avoid splitting all observations when factor-defined bar groups are already contiguous.
 
 * Convert mixed hms endpoints for plotting in the ordinary difftime start units while retaining their original values.

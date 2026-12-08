@@ -2049,3 +2049,22 @@ test_that("Wide numeric butterfly scores pivot in their original row and categor
   }, .package = "tidyr")
   expect_identical(draw(), want)
 })
+
+test_that("Reversed butterfly scaling groups retain the same scores and row order", {
+  n <- 1400L
+  d <- data.frame(group = factor(rep(c("B", "A", "B", "A"), each = n / 4L), levels = c("A", "B")),
+                  fill = factor(rep(c("high", "low"), each = n / 2L), levels = c("low", "high")),
+                  stat = rep(c("x", "y"), length.out = n), score = seq_len(n) ^ .5)
+  f <- PlotButterfly
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(f), quote(strata)) && length(x) == n)
+      stop("split all rows in descending butterfly scaling groups")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(type = "bar", data = d, stat.by = "stat", value.by = "score",
+            group.by = "group", fill.by = "fill", minmax = TRUE)
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly))
+})
