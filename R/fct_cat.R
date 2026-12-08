@@ -409,7 +409,8 @@ fct_cat <- function(x, ...,
     level_codes <- rep.int(2L, n_lvl)
     level_codes[ref_idx] <- 1L
     out <- level_codes[as.integer(x)]
-    present <- tabulate(out, nbins = 2L) > 0L
+    both <- length(out) >= 1024L && isTRUE(out[[1L]] != out[[length(out)]])
+    present <- if (both) c(TRUE, TRUE) else tabulate(out, nbins = 2L) > 0L
     labels <- c(ref_name, "Oth")
     if (!present[1L] && present[2L]) out <- out - 1L
     attributes(out) <- .factor_attributes(x, labels[present],

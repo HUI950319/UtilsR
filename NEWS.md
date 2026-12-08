@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip a full binary table count when the edge observations already establish both levels.
+
 * Use exact row ranges for descending factor combinations before butterfly min-max scaling.
 
 * Avoid splitting all observations when factor-defined bar groups are already contiguous.

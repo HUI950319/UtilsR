@@ -1647,3 +1647,13 @@ test_that("Sorted text factors use observed contiguous levels directly", {
   }), parent = environment(f))
   expect_identical(f(x), factor(x))
 })
+
+test_that("Binary factor edges can establish both observed levels directly", {
+  x <- ordered(c(rep(c("ref", NA, "other"), 500L), "other"), levels = c("ref", "other", "unused"))
+  f <- .do_binary
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (nbins == 2L && length(bin) == length(x)) stop("counted already established binary levels")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})
