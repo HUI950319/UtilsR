@@ -623,6 +623,7 @@ fmt_point <- function(plot,
       addNA(as.factor(x), ifany = TRUE)
     })
     has_matrix <- any(vapply(data, is.matrix, logical(1)))
+    sampled_runs <- FALSE
     if (length(strata) == 1L) {
       groups <- strata[[1L]]
       ordinary <- identical(class(groups), "factor") ||
@@ -675,8 +676,14 @@ fmt_point <- function(plot,
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
         end <- cumsum(sizes)
-        rows <- Map(seq.int, end - sizes + 1L, end)
-        if (decreasing) rows <- rev(rows)
+        start <- end - sizes
+        write_order <- if (decreasing) rev(seq_along(sizes)) else seq_along(sizes)
+        rows <- lapply(write_order, function(i) {
+          size <- sizes[[i]]
+          if (size > sample_n) start[[i]] + sample.int(size, sample_n) else
+            seq.int(start[[i]] + 1L, end[[i]])
+        })
+        sampled_runs <- TRUE
       } else {
         rows <- split(seq_len(nrow(data)), groups)
         observed <- lengths(rows) > 0L
@@ -709,7 +716,7 @@ fmt_point <- function(plot,
         if (is.unsorted(keys)) rows <- rows[order(keys)]
       }
     }
-    large <- which(lengths(rows) > sample_n)
+    large <- if (!sampled_runs) which(lengths(rows) > sample_n)
     if (length(large)) {
       rows[large] <- lapply(rows[large], function(indices) {
         indices[sample.int(length(indices), sample_n)]

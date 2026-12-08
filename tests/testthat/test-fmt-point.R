@@ -1884,3 +1884,21 @@ test_that("Whole double shapes keep original missing values while using symbol i
   expect_identical(f(x), .shape_convert(x))
   expect_identical(is.nan(f(x)), is.nan(x))
 })
+
+test_that("Ordered point strata sample directly and preserve random state", {
+  groups <- rep(seq_len(300L), times = rep(c(2L, 18L, 10L), 100L))
+  d <- data.frame(i = seq_along(groups), y = seq_along(groups), g = factor(groups))
+  mapping <- ggplot2::aes(i, y, group = g)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(Map = function(f, ...) {
+    if (identical(f, base::seq.int)) stop("materialized full row ranges for sorted sampling")
+    base::Map(f, ...)
+  }), parent = environment(f))
+  set.seed(123L)
+  seed <- .Random.seed
+  for (frame in list(d, d[rev(seq_len(nrow(d))), , drop = FALSE])) {
+    want <- .fmt_point_sample(frame, mapping, sample_n = 4L, seed = 41L)
+    expect_identical(f(frame, mapping, sample_n = 4L, seed = 41L), want)
+    expect_identical(.Random.seed, seed)
+  }
+})

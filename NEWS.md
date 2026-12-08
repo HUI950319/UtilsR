@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Draw the same seeded rows from long ordered strata without materializing every group row range.
+
 * Evaluate the normal tail once for identical complete z statistics before expanding the p-values.
 
 * Build right-closed bin codes from interval counts when a long ordered input is fully covered.
