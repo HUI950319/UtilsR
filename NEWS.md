@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the one-to-one decimal labels of distinct native integer levels without allocating a label dictionary.
+
 * Find the distinct colour values from short runs instead of hashing every displayed preview row.
 
 * Inspect and build missingness masks from the same native factor codes.

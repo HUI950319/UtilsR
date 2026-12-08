@@ -1685,3 +1685,15 @@ test_that("Distinct ordered dates and timestamps do not allocate factor runs", {
   }, .package = "vctrs")
   expect_identical(lapply(x, .as_factor), expected)
 })
+
+test_that("Distinct integer factor labels do not need a text dictionary", {
+  x <- seq.int(-8000L, 8000L, by = 4L)
+  f <- .as_factor
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(labels)) && length(x) > 1024L)
+      stop("checked for duplicate integer factor labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+  expect_identical(f(rev(x)), factor(rev(x)))
+})
