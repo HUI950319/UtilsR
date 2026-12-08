@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Make `fmt_frame()` redraw the appropriate sides when an existing framed strip moves.
+
 * New `fmt_frame()` draws a plot's panel frames, strip borders and axis ticks with one line width. A panel clips its frame to the inner half, so a strip framed alike stacked two inner halves into an edge twice as wide as the outer ones, and ticks came out twice as wide as the frame looks. Strips now lose the side against their panel and keep their fills, the per-strip fills of ggh4x strips included; ticks take the width the frame shows, its colour and butt ends. It needs ggplot2 4.0: the strip element is an S7 subclass of `element_rect` built on load, so S7 joins Suggests (author, 2026-12-08).
 
 # UtilsR 0.6.23

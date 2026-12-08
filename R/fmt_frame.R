@@ -48,7 +48,8 @@
   props <- c("fill", "colour", "linewidth", "linetype", "linejoin")
   args <- lapply(stats::setNames(props, props),
                  function(p) S7::prop(new, p) %||% S7::prop(old, p))
-  do.call(.frame_state$sides, c(list(sides = S7::prop(old, "sides"),
+  sides <- if (inherits(new, "UtilsR::element_rect_sides")) new$sides else old$sides
+  do.call(.frame_state$sides, c(list(sides = sides,
                                      inherit.blank = S7::prop(new, "inherit.blank")),
                                 args))
 }

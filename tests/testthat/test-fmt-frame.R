@@ -202,3 +202,13 @@ test_that("a rendered strip edge is as wide as the outer frame", {
   expect_gte(length(widths), 3L)
   expect_lte(diff(range(widths[c(1L, 2L, length(widths))])), 1)
 })
+
+test_that("Reframing a moved native strip redraws its attached side", {
+  skip_if_frame_unsupported()
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~g) + theme_my()
+  top <- fmt_frame(p)
+  moved <- fmt_frame(top + ggplot2::facet_wrap(~g, strip.position = "bottom"))
+  expect_identical(unique(frame_strips(ggplot2::ggplotGrob(moved), "strip-b")$sides), "lbr")
+  expect_identical(unique(frame_strips(ggplot2::ggplotGrob(top))$sides), "tlr")
+})
