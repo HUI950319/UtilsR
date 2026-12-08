@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use exact decimal formatting for probability text that rounds to the smallest normal double.
+
 * Measure one-bin histogram occupancy directly from the visible paired differences.
 
 * Pack two complete factor strata into one integer key before counting plot dots.

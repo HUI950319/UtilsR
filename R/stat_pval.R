@@ -450,7 +450,7 @@ stat_pval <- function(x,
     }
   }
   if (is.character(x) && mode != "plain" && d >= 308L) {
-    tiny <- which(format_x < .Machine$double.xmin)
+    tiny <- which(format_x <= .Machine$double.xmin)
     if (length(tiny)) {
       tokens <- if (selective) values[format_at[tiny]] else values[tiny]
       out[tiny] <- .format_tiny_pvalues(tokens, d)

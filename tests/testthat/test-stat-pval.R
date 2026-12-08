@@ -1676,3 +1676,9 @@ test_that("Ordered repeated numerical P-values keep signed zeros and significanc
     expect_identical(fn(x, mode = mode), stat_pval(x, mode = mode))
   }
 })
+
+test_that("Decimal p-values near the normal boundary retain their exact digits", {
+  values <- c("2.2250738585072012e-308", "2.2250738585072014e-308")
+  expected <- paste0("0.", strrep("0", 307L), c("22250738585072012", "22250738585072014"))
+  expect_identical(stat_pval(values, digits = 324L, mode = "pvalue"), expected)
+})
