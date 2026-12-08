@@ -1697,3 +1697,15 @@ test_that("Distinct integer factor labels do not need a text dictionary", {
   expect_identical(f(x), factor(x))
   expect_identical(f(rev(x)), factor(rev(x)))
 })
+
+test_that("Compact numeric factor offsets keep signed integer limits", {
+  x <- rep(c(12L, 10L, 13L, NA_integer_), 450L)
+  f <- .as_factor
+  environment(f) <- list2env(list("+" = function(a, b) {
+    if (length(a) == length(x) && identical(b, 1L)) stop("allocated the second numeric factor offset")
+    .Primitive("+")(a, b)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+  edge <- rep(-.Machine$integer.max + c(2L, 0L, 1L, NA_integer_), 450L)
+  expect_identical(.as_factor(edge), factor(edge))
+})

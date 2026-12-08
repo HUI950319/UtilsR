@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Compute compact factor codes directly while preserving the integer representation at the minimum supported value.
+
 * Avoid an intermediate length-sized code vector when tallying compact ranges of observed factor levels.
 
 * Keep the one-to-one decimal labels of distinct native integer levels without allocating a label dictionary.

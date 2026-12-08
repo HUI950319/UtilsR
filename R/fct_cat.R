@@ -583,7 +583,9 @@ fct_cat <- function(x, ...,
       # Compact survey/clinical codes can use bounded integer bins directly.
       codes_x <- if (is.integer(x)) x else as.integer(x)
       lower <- as.integer(lower)
-      bins <- if (lower == 1L) codes_x else codes_x - lower + 1L
+      bins <- if (lower == 1L) codes_x else if (lower > -.Machine$integer.max) {
+        codes_x - (lower - 1L)
+      } else codes_x - lower + 1L
       used <- tabulate(bins, nbins = span + 1L) > 0L
       distinct <- seq.int(lower, upper)
       if (all(used)) {
