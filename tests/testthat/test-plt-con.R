@@ -3614,3 +3614,11 @@ test_that("ANOVA probabilities are invariant to large common offsets", {
     expect_equal(test(x, y)$p.value, expected, tolerance = 1e-12)
   }
 })
+
+test_that("Endpoint quantiles preserve the native sign of tied zero values", {
+  for (x in list(c(0, -0), c(-0, 0), c(0, -0, 1), c(-1, 0, -0))) {
+    expected <- stats::quantile(x, c(0, 1))
+    got <- .con_quantile_limits(x, c("q0", "q100"))
+    expect_true(identical(got, expected, num.eq = FALSE))
+  }
+})
