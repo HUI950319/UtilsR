@@ -88,6 +88,8 @@ NULL
 .onLoad <- function(libname, pkgname) {
   # Initialize preset theme objects (km_theme, rcs_theme)
   tryCatch(.onLoad_theme(), error = function(e) NULL)
+  # The strip element of fmt_frame() (ggplot2 >= 4.0)
+  tryCatch(.onLoad_frame(), error = function(e) NULL)
 
   invisible()
 }

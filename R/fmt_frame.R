@@ -1,0 +1,189 @@
+# =============================================================================
+# fmt_frame.R -- One line width for panel frames, strips and axis ticks
+# =============================================================================
+#
+#   fmt_frame()             every ggplot leaf of a plot, patchwork or list
+#   .frame_leaf()           one ggplot: frame width read from panel.border;
+#                           strips lose the side against the panel; ticks
+#                           take the width the frame shows
+#   .onLoad_frame()         builds the element class below (ggplot2 >= 4.0)
+#   .frame_sides_grob()     element_grob() method of that class: the fill and
+#                           only the chosen sides of the border
+# =============================================================================
+
+# Holds the element class built on load; empty under ggplot2 < 4.0.
+.frame_state <- new.env(parent = emptyenv())
+
+# An S7 subclass of ggplot2::element_rect that borders only the sides named in
+# `sides` ("t", "l", "b", "r"). ggh4x accepts it as a per-strip background, and
+# ggplot2 merges it with plain rectangles, which ggh4x::element_part_rect()
+# (an S3 element) cannot do under ggplot2 4.0.
+.onLoad_frame <- function() {
+  if (utils::packageVersion("ggplot2") < "4.0.0" ||
+      !requireNamespace("S7", quietly = TRUE)) return(invisible())
+  .frame_state$sides <- S7::new_class(
+    "element_rect_sides", parent = ggplot2::element_rect, package = "UtilsR",
+    properties = list(sides = S7::class_character),
+    constructor = function(sides = "tlbr", fill = NULL, colour = NULL,
+                           linewidth = NULL, linetype = NULL, linejoin = NULL,
+                           inherit.blank = FALSE) {
+      S7::new_object(
+        ggplot2::element_rect(fill = fill, colour = colour, linewidth = linewidth,
+                              linetype = linetype, linejoin = linejoin,
+                              inherit.blank = inherit.blank),
+        sides = sides
+      )
+    }
+  )
+  registerS3method("element_grob", "UtilsR::element_rect_sides",
+                   .frame_sides_grob, envir = asNamespace("ggplot2"))
+  invisible()
+}
+
+.frame_sides_grob <- function(element, x = 0.5, y = 0.5, width = 1, height = 1,
+                              fill = NULL, colour = NULL, linewidth = NULL,
+                              linetype = NULL, linejoin = NULL, ..., size = NULL) {
+  npc <- function(v) if (grid::is.unit(v)) v else grid::unit(v, "npc")
+  x <- npc(x)
+  y <- npc(y)
+  width <- npc(width)
+  height <- npc(height)
+  bg <- grid::rectGrob(x, y, width, height,
+                       gp = grid::gpar(fill = fill %||% element$fill, col = NA))
+  col <- colour %||% element$colour
+  sides <- intersect(c("t", "l", "b", "r"), strsplit(element$sides, "", fixed = TRUE)[[1]])
+  if (!length(sides) || is.null(col) || all(is.na(col))) {
+    return(grid::grobTree(bg, name = "frame_sides"))
+  }
+  l <- x - width * 0.5
+  r <- x + width * 0.5
+  b <- y - height * 0.5
+  t <- y + height * 0.5
+  ends <- list(t = list(l, t, r, t), l = list(l, b, l, t),
+               b = list(l, b, r, b), r = list(r, b, r, t))[sides]
+  end <- function(k) do.call(grid::unit.c, lapply(ends, `[[`, k))
+  # Square ends close the corners of an unclipped strip; a clipped strip cuts
+  # them off with the outer half of every side.
+  border <- grid::segmentsGrob(
+    x0 = end(1), y0 = end(2), x1 = end(3), y1 = end(4),
+    name = paste0("sides_", paste(sides, collapse = "")),
+    gp = grid::gpar(col = col,
+                    lwd = (linewidth %||% element$linewidth %||% 0.5) * ggplot2::.pt,
+                    lty = linetype %||% element$linetype %||% 1, lineend = "square")
+  )
+  grid::grobTree(bg, border, name = "frame_sides")
+}
+
+#' Draw panel frames, strips and axis ticks with one line width
+#'
+#' Gives every panel frame, strip border and axis tick of a plot the width the
+#' panel frame shows. A panel clips its frame to the inner half, so a strip
+#' framed alike stacks two inner halves where it meets the panel, an edge twice
+#' as wide as the outer ones, and ticks of the frame's nominal width come out
+#' twice as wide as the frame looks.
+#'
+#' Each ggplot leaf is changed as follows, and left as it is when its theme
+#' draws no \code{panel.border}:
+#' \itemize{
+#'   \item Strips lose the side against their panel, so the panel's own edge
+#'     is the one line there; the other sides take the frame's width and
+#'     colour. Strips stay clipped, as the panel does. Fills, including the
+#'     per-strip fills of \pkg{ggh4x} themed and nested strips, are kept. With
+#'     \code{strip.placement = "outside"} strips keep all four sides.
+#'   \item Axis ticks take the width the frame shows, its colour and butt
+#'     ends, so they stop at the frame. Blank ticks stay blank.
+#'   \item A panel drawn with \code{coord_cartesian(clip = "off")} shows its
+#'     frame whole: frame and strips are then drawn at that width with square
+#'     corners, unclipped, and their shared edges coincide.
+#' }
+#'
+#' Needs ggplot2 4.0 or later; with an older ggplot2 the plot is returned
+#' unchanged.
+#'
+#' @param plot A ggplot, patchwork, or list of these.
+#' @return Same type as input.
+#'
+#' @examples
+#' library(ggplot2)
+#' d <- data.frame(x = rep(1:10, 2), y = rnorm(20), g = rep(c("A", "B"), each = 10))
+#' p <- ggplot(d, aes(x, y)) + geom_point() + facet_wrap(~g) + theme_my()
+#' fmt_frame(p)
+#'
+#' @export
+#' @family plot formatting
+fmt_frame <- function(plot) {
+  if (is.null(.frame_state$sides)) return(plot)
+  .map_plot_leaves(plot, .frame_leaf)
+}
+
+.frame_leaf <- function(p) {
+  if (!inherits(p, "ggplot")) return(p)
+  th <- ggplot2::theme_get() + p$theme
+  border <- ggplot2::calc_element("panel.border", th)
+  if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth) ||
+      is.null(border$colour) || all(is.na(border$colour))) return(p)
+  colour <- border$colour
+  clipped <- !identical(p$coordinates$clip, "off")
+  shown <- if (clipped) border$linewidth / 2 else border$linewidth
+
+  params <- p$facet$params
+  x_pos <- if (identical(params$strip.position, "bottom") ||
+               isTRUE(params$switch %in% c("x", "both"))) "b" else "t"
+  y_pos <- if (identical(params$strip.position, "left") ||
+               isTRUE(params$switch %in% c("y", "both"))) "l" else "r"
+  outside <- identical(ggplot2::calc_element("strip.placement", th), "outside")
+  side_of <- function(pos) {
+    if (outside) "tlbr" else c(t = "tlr", b = "blr", l = "tlb", r = "trb")[[pos]]
+  }
+  strip_rect <- function(side, fill) {
+    if (clipped) {
+      .frame_state$sides(sides = side, fill = fill, colour = colour,
+                         linewidth = border$linewidth, linetype = border$linetype)
+    } else {
+      ggplot2::element_rect(fill = fill, colour = colour, linewidth = shown,
+                            linetype = border$linetype, linejoin = "mitre")
+    }
+  }
+
+  new <- list(
+    panel.border = ggplot2::element_rect(
+      fill = NA, colour = colour, linetype = border$linetype,
+      linewidth = if (clipped) border$linewidth else shown,
+      linejoin = if (clipped) border$linejoin else "mitre"
+    ),
+    strip.clip = if (clipped) "on" else "off"
+  )
+  for (axis in c("x", "y")) {
+    name <- paste0("strip.background.", axis)
+    el <- ggplot2::calc_element(name, th)
+    if (inherits(el, "ggplot2::element_rect")) {
+      new[[name]] <- strip_rect(side_of(if (axis == "x") x_pos else y_pos), el$fill)
+    }
+  }
+  for (name in c("axis.ticks.x.bottom", "axis.ticks.x.top",
+                 "axis.ticks.y.left", "axis.ticks.y.right")) {
+    el <- ggplot2::calc_element(name, th)
+    if (inherits(el, "ggplot2::element_line")) {
+      new[[name]] <- ggplot2::element_line(colour = colour, linewidth = shown,
+                                           linetype = el$linetype, lineend = "butt")
+    }
+  }
+  p <- p + do.call(ggplot2::theme, new)
+
+  # ggh4x themed and nested strips carry their own backgrounds, which override
+  # the theme: give each the same treatment, keeping its fill.
+  strip <- p$facet$strip
+  given <- strip$given_elements
+  if (length(given$background_x) || length(given$background_y)) {
+    redo <- function(elements, pos) {
+      lapply(elements, function(el) {
+        if (!inherits(el, "ggplot2::element_rect")) return(el)
+        strip_rect(side_of(pos), el$fill)
+      })
+    }
+    given$background_x <- redo(given$background_x, x_pos)
+    given$background_y <- redo(given$background_y, y_pos)
+    p <- p + .fmt_strip_child(p$facet, strip = .fmt_strip_child(strip, given_elements = given))
+  }
+  p
+}

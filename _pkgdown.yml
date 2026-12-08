@@ -105,6 +105,7 @@ reference:
       - fmt_ref
       - fmt_strip
       - fmt_strip2
+      - fmt_frame
       - fmt_com
       - fmt_bg
       - fmt_his
