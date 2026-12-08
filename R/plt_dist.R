@@ -580,6 +580,34 @@ plt_dist <- function(data,
     length(unique(value))
   }
 
+  native_factor <- function(x) {
+    (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
+      all(names(attributes(x)) %in% c("levels", "class")) && !anyNA(levels(x))
+  }
+  compact_counts <- function(vars, count_name) {
+    if (nrow(data) < 4096L) return(NULL)
+    columns <- data[vars]
+    sizes <- vapply(columns, nlevels, integer(1L))
+    slots <- prod(as.double(sizes))
+    if (slots <= 0 || slots > 4096L || slots > nrow(data) / 4L ||
+        !all(vapply(columns, native_factor, logical(1L)))) return(NULL)
+    varying <- which(sizes > 1L)
+    if (length(varying)) {
+      cells <- as.integer(columns[[varying[[1L]]]])
+      for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+      counts <- tabulate(cells, nbins = slots)
+    } else counts <- nrow(data)
+    kept <- which(counts > 0L)
+    id <- kept - 1L
+    decoded <- vector("list", length(vars))
+    for (j in rev(seq_along(vars))) {
+      decoded[[j]] <- structure(id %% sizes[[j]] + 1L,
+                                  levels = levels(columns[[j]]), class = class(columns[[j]]))
+      id <- id %/% sizes[[j]]
+    }
+    stats::setNames(c(decoded, list(counts[kept])), c(vars, count_name))
+  }
+
   # --- 2 variables: stacked bar ---
   if (length(dis_vars) == 2) {
     x_var <- dis_vars[1]
@@ -592,39 +620,10 @@ plt_dist <- function(data,
     grp_vars <- if (!is.null(facet)) c(x_var, fill_var, facet) else c(x_var, fill_var)
     group_x <- data[[x_var]]
     group_fill <- data[[fill_var]]
-    native_factor <- function(x) {
-      (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
-        all(names(attributes(x)) %in% c("levels", "class")) && !anyNA(levels(x))
+    plotdata <- compact_counts(grp_vars, count_name)
+    if (is.null(plotdata)) {
+      plotdata <- dplyr::count(data, dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
     }
-    facet_column <- if (!is.null(facet)) data[[facet]]
-    n_facet <- if (is.null(facet)) 1L else nlevels(facet_column)
-    slots <- as.double(nlevels(group_x)) * nlevels(group_fill) * n_facet
-    compact <- nrow(data) >= 4096L && slots > 0L &&
-      slots <= 4096L && slots <= nrow(data) / 4L &&
-      native_factor(group_x) && native_factor(group_fill) &&
-      (is.null(facet) || native_factor(facet_column))
-    plotdata <- if (compact) {
-      n_fill <- nlevels(group_fill)
-      cells <- if (n_fill == 1L) {
-        as.integer(group_x)
-      } else if (nlevels(group_x) == 1L) {
-        as.integer(group_fill)
-      } else {
-        as.integer(group_fill) + (as.integer(group_x) - 1L) * n_fill
-      }
-      if (n_facet > 1L) cells <- (cells - 1L) * n_facet + as.integer(facet_column)
-      counts <- tabulate(cells, nbins = slots)
-      kept <- which(counts > 0L)
-      pair <- (kept - 1L) %/% n_facet
-      xs <- structure(pair %/% n_fill + 1L, levels = levels(group_x), class = class(group_x))
-      fills <- structure(pair %% n_fill + 1L, levels = levels(group_fill), class = class(group_fill))
-      grouping <- list(xs, fills)
-      if (!is.null(facet)) {
-        grouping[[3L]] <- structure((kept - 1L) %% n_facet + 1L,
-                                    levels = levels(facet_column), class = class(facet_column))
-      }
-      stats::setNames(c(grouping, list(counts[kept])), c(grp_vars, count_name))
-    } else dplyr::count(data, dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
     plotdata <- tibble::as_tibble(plotdata)
     x_group <- plotdata[[x_var]]
     facet_group <- if (!is.null(facet)) plotdata[[facet]]
@@ -785,8 +784,10 @@ plt_dist <- function(data,
   x_var <- dis_vars[1]
   y_var <- dis_vars[2]
 
-  plotdata <- data %>%
-    dplyr::count(dplyr::across(dplyr::all_of(dis_vars)))
+  plotdata <- if (!"n" %in% dis_vars) compact_counts(dis_vars, "n")
+  plotdata <- if (is.null(plotdata)) {
+    dplyr::count(data, dplyr::across(dplyr::all_of(dis_vars)))
+  } else tibble::as_tibble(plotdata)
   x_cells <- plotdata[[x_var]]
   y_cells <- plotdata[[y_var]]
   ordinary <- function(value) identical(class(value), "factor") ||

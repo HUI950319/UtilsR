@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Reuse bounded factor-cell counting for full heatmap triples with an unchanged count column.
+
 * Use exact group order directly when supplied ordering already matches the available score groups.
 
 * Use sorted lookup for a small feature set compared with a much larger ordered numeric set.

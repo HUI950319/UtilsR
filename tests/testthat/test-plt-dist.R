@@ -1504,3 +1504,18 @@ test_that("Distribution guides keep the literal fill column name after aliasing"
     expect_identical(ggplot2::ggplot_build(p)$plot$labels$fill, ".data")
   }
 })
+
+test_that("Compact factor heatmaps keep the same factor cells and counts", {
+  grid <- expand.grid(x = factor(c("x2", "x1"), levels = c("x1", "x2", "x3")),
+                      y = ordered(c("B", "A"), levels = c("A", "B", "C")))
+  grid$z <- factor(c("k", "q", "k", "w"), levels = c("k", "q", "w", "spare"))
+  d <- grid[rep(1:4, c(1120L, 930L, 880L, 1450L)), , drop = FALSE]
+  draw <- function() plt_dist(d, c("x", "y", "z"), type = "bar", label_args = list(style = "none"))$data
+  expected <- draw()
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if (nrow(x) == nrow(d)) stop("counted every original heatmap factor row")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(draw(), expected)
+})
