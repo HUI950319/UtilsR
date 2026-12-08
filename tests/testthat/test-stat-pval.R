@@ -1682,3 +1682,17 @@ test_that("Decimal p-values near the normal boundary retain their exact digits",
   expected <- paste0("0.", strrep("0", 307L), c("22250738585072012", "22250738585072014"))
   expect_identical(stat_pval(values, digits = 324L, mode = "pvalue"), expected)
 })
+
+test_that("Exact tiny p-value labels batch decimal padding while retaining carry and ties", {
+  x <- c(sprintf("%d.125e-320", 1:128), "9.99995e-320", "1.125e-321", "1.175e-321",
+         "2.5e-324", "2.51e-324", "3.5e-324", "1e-327", "0")
+  want <- .format_tiny_pvalues(x, 324L)
+  f <- .format_tiny_pvalues
+  calls <- 0L
+  environment(f) <- list2env(list(strrep = function(x, times) {
+    calls <<- calls + 1L
+    base::strrep(x, times)
+  }), parent = environment(f))
+  expect_identical(f(x, 324L), want)
+  expect_lte(calls, 8L)
+})

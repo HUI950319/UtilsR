@@ -483,25 +483,37 @@ stat_pval <- function(x,
   power <- parts$exponent - decimals + nchar(coefficients) - 1L
   bound <- paste0("<0.", strrep("0", digits - 1L), "1")
   out <- rep.int(bound, length(text))
-  for (i in which(nzchar(coefficients) & power >= -digits)) {
-    places <- digits + power[[i]] + 1L
-    coefficient <- coefficients[[i]]
-    head <- substr(coefficient, 1L, places)
-    discarded <- substring(coefficient, places + 1L)
-    next_digit <- substr(discarded, 1L, 1L)
-    odd <- substr(head, places, places) %in% c("1", "3", "5", "7", "9")
-    if (next_digit > "5" || (next_digit == "5" &&
-        (grepl("[1-9]", substring(discarded, 2L)) || isTRUE(odd)))) {
-      prefix <- sub("9+$", "", head)
-      last <- nchar(prefix)
-      head <- if (last) {
-        paste0(substr(prefix, 1L, last - 1L), as.integer(substr(prefix, last, last)) + 1L,
-               strrep("0", places - last))
-      } else paste0("1", strrep("0", places))
-    }
-    out[[i]] <- paste0("0.", strrep("0", digits - max(places, nchar(head))),
-                       head, strrep("0", max(0L, places - nchar(head))))
+  rows <- which(nzchar(coefficients) & power >= -digits)
+  if (!length(rows)) return(out)
+  places <- digits + power[rows] + 1L
+  coefficient <- coefficients[rows]
+  head <- substring(coefficient, 1L, places)
+  discarded <- substring(coefficient, places + 1L)
+  next_digit <- substr(discarded, 1L, 1L)
+  increment <- which(next_digit > "5")
+  ties <- which(next_digit == "5")
+  if (length(ties)) {
+    odd <- substring(head[ties], places[ties], places[ties]) %in% c("1", "3", "5", "7", "9")
+    increment <- c(increment, ties[odd | grepl("[1-9]", substring(discarded[ties], 2L))])
   }
+  if (length(increment)) {
+    prefix <- sub("9+$", "", head[increment])
+    last <- nchar(prefix)
+    carry <- last == 0L
+    head[increment[carry]] <- paste0("1", strrep("0", places[increment[carry]]))
+    at <- which(!carry)
+    if (length(at)) {
+      final <- last[at]
+      value <- prefix[at]
+      head[increment[at]] <- paste0(
+        substring(value, 1L, final - 1L), as.integer(substring(value, final, final)) + 1L,
+        strrep("0", places[increment[at]] - final)
+      )
+    }
+  }
+  width <- nchar(head)
+  out[rows] <- paste0("0.", strrep("0", digits - pmax(places, width)),
+                     head, strrep("0", pmax(0L, places - width)))
   out
 }
 
