@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep plot-aligned inset bounds inside the original ggplot margin after a side grob extends the table.
+
 * Display the user’s fill column name instead of a temporary plotting alias in distribution bars and heatmaps.
 
 * Check numeric console cells for printed zero only when a value can round to zero.

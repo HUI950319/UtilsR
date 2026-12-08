@@ -568,3 +568,23 @@ test_that("Full-canvas inset depth reuses the shared overlap geometry", {
   right <- insert(grob_insert)$layout
   expect_identical(left, right)
 })
+
+test_that("Plot aligned insets retain the original margins after adding side grobs", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::theme(plot.margin = ggplot2::margin(7, 11, 13, 17))
+  inset <- grid::rectGrob()
+  bounds <- function(x) {
+    row <- tail(grob_insert(x, inset, align_to = "plot")$layout, 1L)
+    unname(unlist(row[c("t", "b", "l", "r")]))
+  }
+  expected <- bounds(p)
+  for (side in c("top", "bottom", "left", "right")) {
+    extra <- grob_add(p, grid::textGrob("Side"), position = side,
+                      space = grid::unit(c(.3, .6), "cm"))
+    offset <- switch(side, top = c(2, 2, 0, 0), left = c(0, 0, 2, 2), rep(0, 4L))
+    expect_equal(bounds(extra), expected + offset)
+  }
+  extra <- grob_add(p, inset, position = "top", space = grid::unit(1, "cm"))
+  extra <- grob_add(extra, inset, position = "top", space = grid::unit(1, "cm"))
+  expect_equal(bounds(extra), expected + c(2, 2, 0, 0))
+})

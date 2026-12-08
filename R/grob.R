@@ -419,8 +419,19 @@ grob_insert <- function(
       if (inherits(plot, "gtable") && identical(gt$name, "layout")) {
         ggplot_layout <- all(c("title", "subtitle", "caption", "xlab-b", "ylab-l") %in% gt$layout$name)
       }
-      if (ggplot_layout && ref_t == 1L && ref_b == nrow(gt) &&
-          ref_l == 1L && ref_r == ncol(gt)) {
+      added_edge <- function(side, first, last, start, end) {
+        if (first > last) return(TRUE)
+        keys <- gt$layout$name
+        at <- which(startsWith(keys, paste0("grob_add_", side)) &
+                    start >= first & end <= last)
+        if (!length(at)) return(FALSE)
+        all(seq.int(first, last) %in% unlist(Map(seq.int, start[at], end[at]), use.names = FALSE))
+      }
+      if (ggplot_layout &&
+          added_edge("top", 1L, ref_t - 1L, gt$layout$t, gt$layout$b) &&
+          added_edge("bottom", ref_b + 1L, nrow(gt), gt$layout$t, gt$layout$b) &&
+          added_edge("left", 1L, ref_l - 1L, gt$layout$l, gt$layout$r) &&
+          added_edge("right", ref_r + 1L, ncol(gt), gt$layout$l, gt$layout$r)) {
         ref_t <- ref_t + 1L
         ref_b <- ref_b - 1L
         ref_l <- ref_l + 1L
