@@ -1053,8 +1053,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     c2 - (c2 - c1) * fraction,
     ifelse(fraction <= cross, c2 - (c2 - peak) * fraction / cross,
            peak - (peak - c1) * abs((fraction - cross) / (1 - cross))))
+  lightness_fraction <- if (identical(power_l, power_c)) fraction else i^power_l
   grDevices::hcl(h = h2 - (h2 - h1) * i, c = chroma,
-                 l = p[["l2"]] - (p[["l2"]] - l1) * i^power_l, alpha = NULL)
+                 l = p[["l2"]] - (p[["l2"]] - l1) * lightness_fraction, alpha = NULL)
 }
 
 .pal_viridis_preview <- function(n, palette, index, alpha, begin, end, direction) {

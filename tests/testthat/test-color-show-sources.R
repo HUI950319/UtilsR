@@ -4193,3 +4193,21 @@ test_that("Renamed repeats retain their labels and reuse palette validation", {
   expect_identical(calls, 1L)
   expect_identical(names(x[[8L]]), c("p8-1", "p8-2", "p8-3"))
 })
+
+test_that("Equal native HCL powers are evaluated once per preview", {
+  p <- utils::getFromNamespace(".hcl_colors_parameters", "grDevices")
+  names <- intersect(grDevices::hcl.pals("sequential"), rownames(p))
+  candidates <- p[names, , drop = FALSE]
+  name <- names[which(is.na(candidates$p2) | candidates$p2 == candidates$p1)][[1L]]
+  n <- 4096L
+  at <- seq.int(1L, n, by = 4L)
+  expected <- grDevices::hcl.colors(n, name)[at]
+  calls <- 0L
+  f <- .pal_hcl_preview
+  environment(f) <- list2env(list("^" = function(x, y) {
+    calls <<- calls + 1L
+    .Primitive("^")(x, y)
+  }), parent = environment(f))
+  expect_identical(f(n, name, at, p), expected)
+  expect_identical(calls, 1L)
+})
