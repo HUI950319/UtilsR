@@ -413,7 +413,14 @@ PlotRankCor <- function(
   extra_cols <- unique(c(size_by, alpha_by))
   extra_cols <- extra_cols[!is.null(extra_cols)]
 
-  if (length(extra_cols) > 0) {
+  constant <- vapply(extra_cols, function(ec) {
+    values <- rank_long[[ec]]
+    is.numeric(values) && !is.object(values) && length(values) >= 1024L &&
+      isTRUE(is.finite(values[[1L]]) && values[[1L]] == values[[length(values)]] &&
+             min(values) == max(values))
+  }, logical(1L), USE.NAMES = FALSE)
+  variable_extra_cols <- extra_cols[!constant]
+  if (length(variable_extra_cols)) {
     agg_groups <- if (is.null(group.by)) {
       by_feature <- vctrs::vec_group_loc(rank_long[[stat.by]])
       by_feature$key <- vctrs::new_data_frame(stats::setNames(
@@ -436,14 +443,8 @@ PlotRankCor <- function(
       last <- small_rows[ends]
     }
     agg_values <- list()
-    for (ec in extra_cols) {
+    for (ec in variable_extra_cols) {
       values <- rank_long[[ec]]
-      if (is.numeric(values) && !is.object(values) && length(values) >= 1024L &&
-          isTRUE(is.finite(values[[1L]]) && values[[1L]] == values[[length(values)]] &&
-                 min(values) == max(values))) {
-        agg_values[[ec]] <- rep.int(as.double(values[[1L]]) + 0, length(group_sizes))
-        next
-      }
       if (!is.numeric(values) || is.object(values) || !any(small)) {
         agg_values[[ec]] <- vapply(agg_groups$loc, function(idx) mean(values[idx], na.rm = TRUE), numeric(1))
         next
@@ -481,7 +482,7 @@ PlotRankCor <- function(
         function(idx) mean(values[idx], na.rm = TRUE), numeric(1))
       agg_values[[ec]] <- result
     }
-    empty_aesthetics <- extra_cols[!vapply(agg_values, .has_finite_plot_values, logical(1))]
+    empty_aesthetics <- variable_extra_cols[!vapply(agg_values, .has_finite_plot_values, logical(1))]
     if (length(empty_aesthetics))
       cli::cli_warn("Mapped columns {.val {empty_aesthetics}} have no finite category/group means; points may be omitted or invisible.")
   }
@@ -577,9 +578,11 @@ PlotRankCor <- function(
   }
 
   # Merge extra columns back into rank_wide
-  if (length(extra_cols) > 0) {
+  if (length(variable_extra_cols))
     rows <- vctrs::vec_match(rank_wide[id_cols], agg_groups$key[id_cols])
-    for (ec in setdiff(extra_cols, id_cols)) rank_wide[[ec]] <- agg_values[[ec]][rows]
+  for (ec in setdiff(extra_cols, id_cols)) {
+    rank_wide[[ec]] <- if (ec %in% variable_extra_cols) agg_values[[ec]][rows] else
+      rep.int(as.double(rank_long[[ec]][[1L]]) + 0, nrow(rank_wide))
   }
   rownames(rank_wide) <- NULL
 

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Fill uniform size and alpha mappings directly in rank correlation output while pooling any variable mappings normally.
+
 * Keep original group and method identifiers when the same columns also supply numeric point aesthetics.
 
 * Let guide collection proceed for native inside colour bars whose fixed scale has no drawable keys.

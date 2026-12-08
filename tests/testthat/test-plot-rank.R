@@ -1566,3 +1566,20 @@ test_that("Rank identifiers keep logical labels when also used as aesthetics", {
   expect_identical(mapped$labels$x, base$labels$x)
   expect_identical(mapped$labels$y, base$labels$y)
 })
+
+test_that("Uniform rank aesthetics bypass group matching", {
+  d <- expand.grid(item = seq_len(600L), method = c("a", "b"))
+  d$score <- seq_len(nrow(d))
+  d$sizes <- 2
+  d$alpha <- 0.5
+  native <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (identical(substitute(x), quote(rank_long[[stat.by]])))
+      stop("grouped constant rank aesthetics")
+    native(x, ...)
+  }, .package = "vctrs")
+  p <- PlotRankCor(d, "item", "score", method.by = "method",
+                   size_by = "sizes", alpha_by = "alpha", show.label = FALSE)
+  expect_identical(p$data$sizes, rep(2, 600L))
+  expect_identical(p$data$alpha, rep(0.5, 600L))
+})
