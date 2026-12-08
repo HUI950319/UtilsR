@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build right-closed bin codes from interval counts when a long ordered input is fully covered.
+
 * Use the two possible logical keys to preserve group and fill observation order without formatting each row.
 
 * Map whole-valued double point shapes through the compact shape dictionary while retaining NaN and missing values.

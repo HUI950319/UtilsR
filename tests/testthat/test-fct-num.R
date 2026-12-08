@@ -717,3 +717,17 @@ test_that("Finite bin cuts avoid classifying long columns with no covered value"
                      cut(values, cuts, labels = letters[1:3], include.lowest = TRUE))
   }
 })
+
+test_that("Ordered bin ranges keep all repeated right boundary observations", {
+  x <- rep(seq.int(-30L, 30L), each = 181L)
+  breaks <- c(-30L, -10L, 0L, 10L, 30L)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) > 8192L) stop("searched every ordered value against the cut points")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  for (v in list(x, as.double(x))) {
+    expect_identical(f(v, breaks, letters[1:4]),
+                     cut(v, breaks, labels = letters[1:4], include.lowest = TRUE))
+  }
+})

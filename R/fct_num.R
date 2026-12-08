@@ -365,6 +365,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       }
       if (!is.null(code)) {
         rep.int(code, n)
+      } else if (!is.object(x) && n >= 8192L && last >= 4L && last <= n / 64 &&
+                 isTRUE(x[[1L]] >= breaks[[1L]] && x[[n]] <= breaks[[last]]) &&
+                 isFALSE(is.unsorted(x))) {
+        ends <- findInterval(breaks[seq.int(2L, last - 1L)], x)
+        rep.int(seq_len(last - 1L), diff(c(0L, ends, n)))
       } else {
         sizes <- if (!is.object(x) && n >= 1024L && last >= 17L &&
                      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
