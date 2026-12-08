@@ -489,3 +489,20 @@ test_that("Axis text styling reuses known sides across top and bottom scales", {
   })
   expect_identical(run(f), run(fmt_axisText))
 })
+
+test_that("Axis text formatting preserves blanks inherited from theme void", {
+  p <- ggplot2::ggplot(data.frame(x = 1:4, y = 1:4), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + ggplot2::theme_void()
+  count_text <- function(g) {
+    if (inherits(g, "text")) return(1L)
+    sum(vapply(c(if (inherits(g, "gtable")) g$grobs, g$children), count_text, integer(1L))) + 0L
+  }
+  axis_text <- function(plot) {
+    g <- ggplot2::ggplotGrob(plot)
+    sum(vapply(g$grobs[g$layout$name %in% c("axis-b", "axis-l")], count_text, integer(1L)))
+  }
+  expect_equal(axis_text(p), 0L)
+  expect_equal(axis_text(fmt_axisText(p, x = 45, color = "red")), 0L)
+  visible <- p + ggplot2::theme(axis.text.x.bottom = ggplot2::element_text())
+  expect_gt(axis_text(fmt_axisText(visible, x = 45, color = "red")), 0L)
+})

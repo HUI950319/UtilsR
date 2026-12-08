@@ -3786,6 +3786,7 @@ fmt_axisText <- function(plot,
           next
         }
         if (is.null(element)) {
+          if (inherits(ggplot2::calc_element(name, theme), "element_blank")) next
           inherited <- theme[[parent]]
           element <- if (inherits(inherited, "element_text")) inherited else ggplot2::element_text()
           if (inherits(element$size, "rel")) element$size <- ggplot2::rel(1)
