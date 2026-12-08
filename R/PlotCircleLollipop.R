@@ -262,6 +262,12 @@ PlotCircleLollipop <- function(
     !anyNA(levels(group_input))
   if (reuse_factor) {
     group_values <- levels(group_input)
+  } else if (is.character(group_input) && is.null(attributes(group_input)) &&
+             length(group_input) >= 1024L && !anyNA(group_input)) {
+    sector_factor <- .scatter_group_factor(group_input)
+    group_values <- levels(sector_factor)
+    group_keys <- group_values
+    group_ids <- as.integer(sector_factor)
   } else if (!is.object(group_input) && is.null(dim(group_input)) &&
       (is.character(group_input) || is.numeric(group_input) || is.logical(group_input))) {
     one_group <- length(group_input) >= 1024L &&

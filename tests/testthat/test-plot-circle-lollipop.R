@@ -2251,3 +2251,17 @@ test_that("Contiguous circular sectors do not split the complete row vector", {
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
 })
+
+test_that("Circular text sectors encode consecutive values without hashing every row", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = rep(c("second", "first", "last"), each = 400L),
+                  name = paste0("feature", 1:1200), value = seq_len(1200L) / 1200)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, d$group)) stop("hashed every contiguous circular text sector")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_no_error(PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
+})
