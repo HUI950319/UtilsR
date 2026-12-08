@@ -3482,3 +3482,16 @@ test_that("Ordinary console factors decode their missing codes only once", {
   coded <- factor(c("a", NA), exclude = NULL)
   expect_identical(._as_text(coded), c("a", "<NA>"))
 })
+
+test_that("Small numeric probabilities need no rounding edge search", {
+  v <- rep(c(NA_real_, 0.0004, 0.004, 0.0091), 512L)
+  expected <- ._p_cells(v)
+  display <- ._p_cells
+  environment(display) <- list2env(list(which = function(x, ...) {
+    if (length(x) == length(v) && !any(x, na.rm = TRUE)) stop("searched an absent probability rounding edge")
+    base::which(x, ...)
+  }), parent = environment(display))
+  expect_identical(display(v), expected)
+  v[[90L]] <- .0499
+  expect_identical(display(v), ._p_cells(v))
+})

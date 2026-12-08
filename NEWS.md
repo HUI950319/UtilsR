@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid row-sized rounding-boundary checks when every numeric P value lies below both rounding thresholds.
+
 * Reuse the known logical and missing bar groups when computing their observed limits.
 
 * Count observed logical and missing groups directly while preserving their first appearance.

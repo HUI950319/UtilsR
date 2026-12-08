@@ -569,7 +569,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (length(tiny)) txt[tiny] <- "<0.001"
     # a value just under 0.05 or 0.01 rounds up to it (0.0499 -> "0.050"):
     # more decimals, so the text agrees with its colour and stars
-    candidates <- if (is.null(smallest) || !isTRUE(smallest >= 0.05))
+    below_edges <- !is.null(smallest) && length(v) >= 1024L &&
+      (is.na(v[[1L]]) || v[[1L]] < 0.0095) && max(-Inf, v, na.rm = TRUE) < 0.0095
+    candidates <- if (!below_edges && (is.null(smallest) || !isTRUE(smallest >= 0.05)))
       which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
     repeated <- NULL
     if (!is.object(v) && length(candidates) >= 1024L) {
