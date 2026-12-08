@@ -1495,3 +1495,17 @@ test_that("An identity named custom transform preserves its inside guide", {
   expect_warning(out <- fmt_legend(inside + p, collect = TRUE), "Guide collection is skipped")
   expect_identical(out$patches$layout$guides, "keep", info = "misclassified the custom transformed guide")
 })
+
+test_that("Mapped stroke guides follow the supplied legend formatting", {
+  d <- data.frame(x = 1:6, y = 2:7, s = rep(c(.25, .5, 1), 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y, stroke = s)) + ggplot2::geom_point(shape = 21) +
+    ggplot2::scale_continuous_identity(aesthetics = "stroke", name = "Original",
+      breaks = c(.25, .5, 1), guide = ggplot2::guide_legend(position = "inside", nrow = 1))
+  q <- fmt_legend(p, title = "Replacement", legend.position = "right", nrow = 3, ncol = 1)
+  guide <- ggplot2::ggplot_build(q)$plot$guides$params[[1L]]
+  expect_identical(guide$title, "Replacement")
+  expect_identical(guide$position, "right")
+  expect_equal(guide$nrow, 3)
+  expect_equal(guide$ncol, 1)
+  expect_identical(p$scales$get_scales("stroke")$guide$params$position, "inside")
+})

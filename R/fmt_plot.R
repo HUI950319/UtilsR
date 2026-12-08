@@ -852,7 +852,7 @@ fmt_tag <- function(plot,
   if (length(renamed)) {
     aesthetics[renamed] <- sub("_ggnewscale_[0-9]+$", "", aesthetics[renamed])
   }
-  aesthetics %in% c("colour", "color", "fill", "shape", "size", "linewidth", "alpha", "linetype")
+  aesthetics %in% c("colour", "color", "fill", "shape", "size", "linewidth", "alpha", "linetype", "stroke")
 }
 
 # Title every legend of one plot through labs(), scale names and explicit
