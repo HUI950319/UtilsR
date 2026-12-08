@@ -261,6 +261,10 @@ plt_sankey <- function(data,
     }
     if (!is.factor(data[[v]])) {
       values <- data[[v]]
+      if (identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))) {
+        data[[v]] <- .as_factor(values)
+        next
+      }
       labels <- .butterfly_category_labels(values)
       if (inherits(labels, "Period")) labels <- as.character(labels)
       if (identical(values, labels)) {

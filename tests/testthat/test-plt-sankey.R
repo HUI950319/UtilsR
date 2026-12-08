@@ -1518,3 +1518,16 @@ test_that("Long indexed Sankey paths avoid a successor matrix", {
   }), parent = environment(f))
   expect_identical(run(f), want)
 })
+
+test_that("Sankey calendar stages keep their exact typed order and transitions", {
+  n <- 1410L
+  days <- as.Date(rep(c(900, 30, 2), each = n / 3L), origin = "1970-01-01")
+  d <- data.frame(stage = days, outcome = rep(c("yes", "no"), length.out = n))
+  f <- plt_sankey
+  environment(f) <- list2env(list(.butterfly_category_labels = function(x) {
+    if (inherits(x, "Date") && length(x) == n) stop("rebuilt the entire Sankey calendar label vector")
+    .butterfly_category_labels(x)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", theme_use = ggplot2::theme_void()))$data
+  expect_identical(run(f), run(plt_sankey))
+})

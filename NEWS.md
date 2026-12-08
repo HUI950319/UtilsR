@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Build native calendar stage factors through the shared exact ordered-level encoder.
+
 * Reuse the full count vector when each inspection row has a nonzero count.
 
 * Use directly encoded text sectors for long complete circular plot inputs.
