@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid hashing a complete constant date or time column alongside the observed dot strata.
+
 * Use a unit count wherever every already ordered date or time stratum occurs once.
 
 * Resolve each tiled axis's strip viewport relative to its own table so an identical reused plot draws its tiles in both cells.

@@ -3695,3 +3695,16 @@ test_that("Distinct ordered calendar dot strata need no run vector", {
   }, .package = "vctrs")
   expect_identical(lapply(data, .con_dot_counts, by = "day"), expected)
 })
+
+test_that("Constant calendar dot columns do not join the stratum dictionary", {
+  n <- 1500L
+  d <- data.frame(day = rep(as.Date("2020-01-01"), n),
+                  region = rep(c("west", "east", "south"), 500L))
+  expected <- .con_dot_counts(d, c("day", "region"))
+  lookup <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == n && "day" %in% names(x)) stop("hashed a constant calendar dot column")
+    lookup(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, c("day", "region")), expected)
+})

@@ -937,7 +937,13 @@ plt_con <- function(data,
            min(codes) == max(codes)))
       } else {
         n <- length(x)
-        if (is.object(x) || n < 1024L || !is.null(dim(x))) return(FALSE)
+        if (n < 1024L || !is.null(dim(x))) return(FALSE)
+        if (is.object(x)) {
+          cls <- class(x)
+          if (!(identical(cls, "Date") || identical(cls, c("POSIXct", "POSIXt")) ||
+                identical(cls, "difftime"))) return(FALSE)
+          x <- unclass(x)
+        }
         first <- x[[1L]]
         if (is.numeric(x)) {
           isTRUE(first == x[[n]] && min(x) == max(x))
