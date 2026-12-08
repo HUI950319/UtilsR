@@ -227,6 +227,9 @@ PlotButterfly2 <- function(
     codes <- as.integer(category)
     keep <- if (anyNA(codes)) !is.na(codes) else TRUE
     if (length(rejected)) keep <- keep & !codes %in% rejected
+  } else if (is.character(category) && !is.object(category) && is.null(dim(category))) {
+    clean <- !anyNA(category) && match("Mixed", category, nomatch = 0L) == 0L
+    keep <- if (clean) TRUE else !is.na(category) & category != "Mixed"
   } else {
     categories <- as.character(category)
     keep <- !is.na(category) & !is.na(categories) & categories != "Mixed"

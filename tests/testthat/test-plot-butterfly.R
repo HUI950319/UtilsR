@@ -2068,3 +2068,20 @@ test_that("Reversed butterfly scaling groups retain the same scores and row orde
   }
   expect_identical(draw(f), draw(PlotButterfly))
 })
+
+test_that("Complete ordinary butterfly labels need no row filtering mask", {
+  d <- data.frame(item = rep(c("A", "B"), 80L), wing = rep(c("left", "right"), each = 80L),
+                  value = seq_len(160L))
+  run <- function(f) {
+    p <- f(d, "item", "value", "wing", type = "box")
+    lapply(seq_len(2L), function(i) p[[i]]$data)
+  }
+  expected <- run(PlotButterfly2)
+  draw <- PlotButterfly2
+  environment(draw) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(category)) && length(x) == nrow(d))
+      stop("allocated an unused butterfly category mask")
+    base::is.na(x)
+  }), parent = environment(draw))
+  expect_identical(run(draw), expected)
+})
