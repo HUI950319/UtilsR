@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Ignore possible inside keys contributed only by native zero-row point layers with automatic scales.
+
 * Derive shared marginal limits directly for a single point layer with finite plain numeric axes.
 
 * Recover estimable unpaired brackets and adjust their probabilities together when a constant pair cannot be tested.

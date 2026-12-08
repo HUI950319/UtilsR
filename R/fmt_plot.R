@@ -1472,10 +1472,21 @@ fmt_legend <- function(plot,
       }
       drawn <- if (isTRUE(layer$show.legend)) aesthetics else
         intersect(aesthetics, c(geom_aes, forced))
-      list(mapped = aesthetics, drawn = drawn)
+      layer_data <- if (inherits(layer$data, "waiver")) p$data else layer$data
+      empty_points <- is.data.frame(layer_data) && nrow(layer_data) == 0L &&
+        identical(class(layer$geom), class(ggplot2::GeomPoint)) &&
+        identical(environment(layer$geom$setup_data)[["f"]],
+                  environment(ggplot2::GeomPoint$setup_data)[["f"]]) &&
+        identical(class(layer$stat), class(ggplot2::StatIdentity)) &&
+        identical(environment(layer$stat$setup_data)[["f"]],
+                  environment(ggplot2::StatIdentity$setup_data)[["f"]]) &&
+        identical(environment(layer$stat$compute_layer)[["f"]],
+                  environment(ggplot2::StatIdentity$compute_layer)[["f"]])
+      list(mapped = aesthetics, drawn = drawn, empty = empty_points)
     })
     candidates <- unique(unlist(lapply(mapped, "[[", "mapped")))
     drawn <- unique(unlist(lapply(mapped, "[[", "drawn")))
+    nonempty <- unique(unlist(lapply(mapped, function(layer) if (isFALSE(layer$empty)) layer$mapped)))
     for (aes in candidates[is_legend_aes(candidates)]) {
       scales <- p$scales$scales
       active_scale <- NULL
@@ -1491,6 +1502,8 @@ fmt_legend <- function(plot,
       if (identical(guide, "none") || identical(guide, FALSE) || inherits(guide, "GuideNone")) next
       standard <- is.null(guide) || inherits(guide, "waiver") || identical(guide, "legend") ||
         identical(class(guide), class(ggplot2::GuideLegend))
+      if (is.null(active_scale) && (standard || identical(guide, "colourbar")) &&
+          !aes %in% nonempty) next
       if (standard && !aes %in% drawn) next
       if (standard && inherits(active_scale, "ScaleDiscrete")) {
         breaks <- active_scale$breaks

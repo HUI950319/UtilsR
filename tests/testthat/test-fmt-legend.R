@@ -1525,3 +1525,16 @@ test_that("Empty native inside colour bars allow guide collection", {
   expect_warning(out <- fmt_legend(active + active, collect = TRUE), "inside")
   expect_false(identical(out$patches$layout$guides, "collect"))
 })
+
+test_that("Empty native point layers with automatic scales allow inside legend collection", {
+  skip_if_not_installed("patchwork")
+  p <- legend_test_plot()
+  empty <- ggplot2::ggplot(p$data[FALSE, ], p$mapping) +
+    ggplot2::geom_point() + ggplot2::theme(legend.position = "inside")
+  expect_no_warning(out <- fmt_legend(empty + p, collect = TRUE))
+  expect_identical(out$patches$layout$guides, "collect")
+  forced <- empty + ggplot2::geom_point(show.legend = TRUE) +
+    ggplot2::scale_colour_discrete(limits = c("a", "b", "c"))
+  expect_warning(kept <- fmt_legend(forced + p, collect = TRUE), "Guide collection is skipped")
+  expect_identical(kept$patches$layout$guides, "keep")
+})
