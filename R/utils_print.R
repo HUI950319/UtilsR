@@ -880,13 +880,25 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         if (smallest < 0.5 * 10^-d) d <- min(6L, as.integer(ceiling(-log10(smallest))) + 1L)
       }
       # Sign-bit differences at zero can affect fixed-point output.
+      sizes <- NULL
       distinct <- if (constant && bounds[1L] != 0) v[1L] else if (
         !(length(v) >= 1024L && isFALSE(is.unsorted(v, strictly = TRUE))) &&
         .pal_use_unique(v) && !any(fin == 0)
-      ) unique(v) else v
+      ) {
+        if (length(v) >= 1024L && isTRUE(finite) &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          probe <- seq.int(1L, length(v) - 1L, length.out = 32L)
+          if (sum(v[probe] == v[probe + 1L]) >= 24L) {
+            runs <- getExportedValue("vctrs", "vec_run_sizes")(v)
+            if (length(runs) < length(v) / 4L) sizes <- runs
+          }
+        }
+        if (is.null(sizes)) unique(v) else v[cumsum(sizes) - sizes + 1L]
+      } else v
       txt <- if (length(distinct) < length(v) / 2) {
         formatted <- formatC(distinct, format = "f", digits = d)
-        if (length(distinct) == 1L) rep.int(formatted, length(v)) else formatted[match(v, distinct)]
+        if (length(sizes)) rep.int(formatted, sizes) else
+          if (length(distinct) == 1L) rep.int(formatted, length(v)) else formatted[match(v, distinct)]
       } else {
         formatC(v, format = "f", digits = d)
       }

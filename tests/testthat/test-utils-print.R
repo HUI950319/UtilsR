@@ -3447,3 +3447,15 @@ test_that("P-value cell runs retain exact bounded labels without rematching rows
   }), parent = environment(f))
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Consecutive numeric table cells format without matching displayed rows", {
+  d <- data.frame(values = rep(c(.0021, -1.75, .32, 44.3, .32), c(300L, 260L, 180L, 325L, 300L)))
+  f <- pr_table
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
+      stop("matched every consecutive numeric console cell")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(fn(d, n = NULL, width = 46L))
+  expect_identical(run(f), run(pr_table))
+})
