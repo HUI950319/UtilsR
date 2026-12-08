@@ -911,8 +911,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       } else {
         which(finite & v != 0)
       }
-      zero <- candidates[which(._pr_decimal_number(txt[candidates]) == 0)]
-      scientific <- union(wide, zero)
+      zero <- if (length(candidates)) candidates[which(._pr_decimal_number(txt[candidates]) == 0)]
+      scientific <- if (!length(wide)) zero else if (!length(zero)) wide else union(wide, zero)
       if (length(scientific)) {
         precision <- max(1L, min(digits, 15L))
         if (constant && length(scientific) == length(v)) {

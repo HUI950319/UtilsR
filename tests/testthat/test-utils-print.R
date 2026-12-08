@@ -3459,3 +3459,14 @@ test_that("Consecutive numeric table cells format without matching displayed row
   run <- function(fn) capture.output(fn(d, n = NULL, width = 46L))
   expect_identical(run(f), run(pr_table))
 })
+
+test_that("Numerical console columns only parse potential printed zeros", {
+  d <- data.frame(v = c(seq_len(1200L) / 4 + 2, 1e12))
+  f <- pr_table
+  environment(f) <- list2env(list(._pr_decimal_number = function(x) {
+    if (!length(x)) stop("parsed an empty set of possible printed zeros")
+    ._pr_decimal_number(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
+  expect_identical(draw(f), draw(pr_table))
+})
