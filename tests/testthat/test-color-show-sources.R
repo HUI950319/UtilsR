@@ -4164,3 +4164,16 @@ test_that("Strict normalized palette coordinates need no second uniqueness sampl
   expect_identical(collapsed$at, c(0, 0.5, 1))
   expect_identical(collapsed$index, c(1L, rep(2L, length(values)), 3L))
 })
+
+test_that("Constant palette previews allocate the colours without index codes", {
+  n <- 1600L
+  x <- stats::setNames(rep("#2157A680", n), paste0("colour", seq_len(n)))
+  view <- function(draw) draw(x, max_colors = n, label = TRUE, ncol = 32L)$data
+  expected <- view(.pal_show_colors)
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, 1L) && identical(as.integer(times), n)) stop("allocated a constant palette index")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expect_identical(view(f), expected)
+})

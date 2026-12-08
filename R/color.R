@@ -2143,12 +2143,13 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   if (!is.object(colors) && n >= 1024L && .pal_use_unique(colors)) {
     distinct <- unique(colors)
     if (length(distinct) < n / 2L) {
-      color_index <- if (length(distinct) == 1L) rep.int(1L, n) else match(colors, distinct)
+      if (length(distinct) > 1L) color_index <- match(colors, distinct)
       keys <- distinct
     }
   }
   rgba <- unname(grDevices::col2rgb(keys, alpha = TRUE))
   hex <- .pal_hex(keys, rgba)
+  if (length(keys) == 1L && n > 1L) hex <- rep.int(hex, n)
   if (!is.null(color_index)) hex <- hex[color_index]
 
   name_probe <- color_names
@@ -2186,6 +2187,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
   luminance <- 0.2126 * channel(1L) + 0.7152 * channel(2L) + 0.0722 * channel(3L)
   fg_colors <- c("#FFFFFF", "#000000")[1L + (luminance > 0.179)]
+  if (length(keys) == 1L && n > 1L) fg_colors <- rep.int(fg_colors, n)
   if (!is.null(color_index)) fg_colors <- fg_colors[color_index]
 
   # --- ggplot output ---

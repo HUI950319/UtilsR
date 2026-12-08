@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Expand the displayed colour and contrast directly when a palette has just one distinct colour.
+
 * Apply frame width and colour to guide-local ticks while keeping guide-local blank ticks invisible.
 
 * Reuse the three logical group states while keeping first appearance and all score names in rank input.
