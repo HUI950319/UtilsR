@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Skip the grouping dictionary when a single complete factor panel contains every paired score.
+
 * Reuse packed factor counts for long two-way inspections while retaining the same displayed totals.
 
 * Reuse bounded factor-cell counting for full heatmap triples with an unchanged count column.

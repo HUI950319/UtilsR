@@ -2111,3 +2111,20 @@ test_that("Rank minmax scaling with an initial maximum retains exact scaled valu
                           scale_x = "minmax", scale_y = "minmax", show.label = FALSE)$data
   expect_identical(draw(f), draw(PlotRankCor))
 })
+
+test_that("One complete rank correlation panel needs no feature-row dictionary", {
+  n <- 1070L
+  d <- data.frame(stat = rep(sprintf("f%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), group = ordered("b", levels = c("a", "b", "c")),
+                  score = c(seq_len(n), seq_len(n) + rep(c(0, -.6), length.out = n)))
+  draw <- function() PlotRankCor(d, "stat", "score", group.by = "group", method.by = "method",
+                                  use_rank = FALSE, show.label = FALSE)$data
+  want <- draw()
+  locate <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (is.factor(x) && length(x) == n && identical(as.character(x[[1L]]), "b"))
+      stop("hashed all paired rows for one rank correlation panel")
+    locate(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})
