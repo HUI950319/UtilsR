@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve pairwise t test results under large translations while reporting estimates in the original units.
+
 * Place automatic annotations correctly when date and date-time scales are mixed.
 
 * Compute compact factor codes directly while preserving the integer representation at the minimum supported value.

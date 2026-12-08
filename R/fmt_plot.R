@@ -5169,16 +5169,21 @@ fmt_com <- function(plot,
             outcome <- all.vars(formula)[1L]
             y <- d[[outcome]]
             bounds <- c(min(Inf, y, na.rm = TRUE), max(-Inf, y, na.rm = TRUE))
-            unit <- max(abs(bounds))
-            if (!is.finite(unit) || unit == 0 ||
-                (unit >= sqrt(sqrt(.Machine$double.xmin)) && unit <= sqrt(sqrt(.Machine$double.xmax)))) {
-              return(do.call(native_method, call_args))
-            }
-            call_args$data[[outcome]] <- y / unit
+            magnitude <- max(abs(bounds))
+            if (!is.finite(magnitude) || magnitude == 0) return(do.call(native_method, call_args))
+            span <- bounds[[2L]] - bounds[[1L]]
+            center <- if (is.finite(span) && span > 0 && magnitude / span > 1 / sqrt(.Machine$double.eps)) {
+              bounds[[1L]] / 2 + bounds[[2L]] / 2
+            } else 0
+            unit <- if (magnitude >= sqrt(sqrt(.Machine$double.xmin)) &&
+                        magnitude <= sqrt(sqrt(.Machine$double.xmax))) 1 else magnitude
+            if (center == 0 && unit == 1) return(do.call(native_method, call_args))
+            call_args$data[[outcome]] <- (y - center) / unit
             if (!is.null(controls$mu)) call_args$mu <- controls$mu / unit
             result <- do.call(native_method, call_args)
             for (column in intersect(c("estimate", "estimate1", "estimate2", "conf.low", "conf.high"), names(result))) {
               result[[column]] <- result[[column]] * unit
+              if (column %in% c("estimate1", "estimate2")) result[[column]] <- result[[column]] + center
             }
             details <- attr(result, "args")
             if (length(details)) {

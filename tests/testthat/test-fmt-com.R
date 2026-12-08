@@ -1207,3 +1207,22 @@ test_that("Two complete comparison factor levels need no row-level uniqueness lo
   run <- function(fn) ggplot2::layer_data(fn(p, method = "t_test"), 2L)
   expect_identical(run(f), run(fmt_com))
 })
+
+test_that("Large common outcome offsets preserve t test brackets and contrasts", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  draw <- function(offset) {
+    d <- data.frame(g = rep(c("A", "B"), each = 4L),
+                    y = c(0, .25, .5, .625, .75, 1, 1.25, 1.5) + offset)
+    p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+    ggplot2::layer_data(fmt_com(p, method = "t_test", label = "p",
+      method.args = list(mu = .25, detailed = TRUE)), 2L)
+  }
+  ref <- draw(0)
+  expect_no_warning(shifted <- draw(1e15))
+  expect_gt(nrow(shifted), 0L)
+  for (field in c("p", "estimate", "conf.low", "conf.high"))
+    expect_equal(shifted[[field]], ref[[field]], tolerance = 1e-13)
+  for (field in c("estimate1", "estimate2"))
+    expect_identical(shifted[[field]], ref[[field]] + 1e15)
+})
