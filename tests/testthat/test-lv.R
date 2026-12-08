@@ -2589,3 +2589,17 @@ test_that("Compact factor inspection tables retain observed counts and row perce
   }, .package = "dplyr")
   expect_identical(draw(), want)
 })
+
+test_that("Small factor inspection dictionaries establish the cross-tabulation limit", {
+  d <- data.frame(row = factor(rep(c("A", "B"), each = 20L), levels = c("B", "unused", "A")),
+                  col = ordered(rep(c("one", "two"), 20L), levels = c("one", "two", "extra")))
+  draw <- function() capture.output(suppressMessages(lv(d, count = c(row, col))))
+  want <- draw()
+  distinct <- dplyr::n_distinct
+  local_mocked_bindings(n_distinct = function(...) {
+    x <- list(...)[[1L]]
+    if (is.factor(x) && length(x) == 4L) stop("checked distinct cells despite the known factor limit")
+    distinct(...)
+  }, .package = "dplyr")
+  expect_identical(draw(), want)
+})
