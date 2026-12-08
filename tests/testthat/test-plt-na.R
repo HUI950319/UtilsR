@@ -1060,3 +1060,21 @@ test_that("Native percentage missing counts inspect each time class once", {
   expect_identical(draw(), expected)
   expect_identical(count, 2L)
 })
+
+test_that("Missingness plots extract ordinary factor codes once", {
+  n <- 1400L
+  fct <- structure(rep(c(NA_integer_, 2L, 1L, NA_integer_), n / 4L),
+    levels = c("observed", NA_character_), class = "factor")
+  d <- data.frame(status = fct)
+  run <- function(f, output) suppressMessages(f(d, output = output))$data
+  for (mode in c("matrix", "percentage")) {
+    f <- plt_na
+    times <- 0L
+    environment(f) <- list2env(list(unclass = function(x) {
+      if (is.factor(x) && length(x) == n) times <<- times + 1L
+      base::unclass(x)
+    }), parent = environment(f))
+    expect_identical(run(f, mode), run(plt_na, mode))
+    expect_identical(times, 1L)
+  }
+})

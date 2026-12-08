@@ -128,9 +128,10 @@ plt_na <- function(
     }
     ordinary_factor <- identical(class(x), "factor") ||
       identical(class(x), c("ordered", "factor"))
+    codes <- if (ordinary_factor) unclass(x)
     all_missing_factor <- ordinary_factor && (nlevels(x) == 0L ||
-      (length(x) >= 1024L && is.na(unclass(x)[[1L]]) &&
-       is.na(unclass(x)[[length(x)]]) && max(0L, unclass(x), na.rm = TRUE) == 0L))
+      (length(x) >= 1024L && is.na(codes[[1L]]) &&
+       is.na(codes[[length(x)]]) && max(0L, codes, na.rm = TRUE) == 0L))
     if (all_missing_factor) {
       if (!keep_masks) return(length(x))
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
@@ -147,7 +148,7 @@ plt_na <- function(
       if (n >= 1024L && is.na(x[[1L]]) && is.na(x[[n]])) return(.count_missing_values(x))
     }
     known_missing <- if (ordinary_factor) {
-      anyNA(unclass(x))
+      anyNA(codes)
     } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) {
       anyNA(x)
     } else .native_time_na(x)
@@ -164,7 +165,9 @@ plt_na <- function(
     if (!keep_masks && isTRUE(known_missing) && is.object(x) && !ordinary_factor) {
       return(.count_missing_values(unclass(x)))
     }
-    mask <- if (is.object(x) && !is.null(known_missing)) {
+    mask <- if (ordinary_factor) {
+      is.na(codes)
+    } else if (is.object(x) && !is.null(known_missing)) {
       is.na(unclass(x))
     } else is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {
