@@ -4225,3 +4225,15 @@ test_that("Repeated colour preview runs avoid a full colour dictionary", {
   }), parent = environment(f))
   expect_identical(draw(f), expected)
 })
+
+test_that("Distinct literal hexadecimal palettes do not need a repetition sample", {
+  x <- sprintf("#%06x", seq_len(2500L))
+  f <- .pal_are_colors
+  environment(f) <- list2env(list(.pal_use_unique = function(...) stop("sampled literal hexadecimal colours")),
+                              parent = environment(f))
+  expect_true(f(x))
+  x[[74L]] <- "#XYZXYZ"
+  expect_false(.pal_are_colors(x))
+  x[[74L]] <- "navy"
+  expect_true(.pal_are_colors(x))
+})

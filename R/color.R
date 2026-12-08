@@ -1155,6 +1155,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (length(x) > 1024L) {
     n <- length(x)
     first <- x[[1L]]
+    hex <- "\\A#[[:xdigit:]]{6}(?:[[:xdigit:]]{2})?\\z"
+    if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
+        all(grepl(hex, x[c(1L, n)], perl = TRUE, useBytes = TRUE)) &&
+        all(grepl(hex, x, perl = TRUE, useBytes = TRUE)) &&
+        !any(Encoding(x) == "bytes")) return(TRUE)
     if (is.character(x) && !is.object(x) && identical(first, x[[n]]) &&
         grepl("^[ -~]+$", first, useBytes = TRUE) && isTRUE(all(x == first))) {
       x <- first
