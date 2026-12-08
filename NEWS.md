@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Recognize direct access to packed data columns when sampling ggplot point layers.
+
 * Return missing bin codes directly when complete numeric inputs lie outside all finite cuts.
 
 * Compact observed ordered factor codes before KNN while restoring all original levels afterwards.

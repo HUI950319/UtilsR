@@ -424,6 +424,25 @@ fmt_point <- function(plot,
     FALSE
   }
   data_names <- names(data)
+  local_column <- function(expr) {
+    if (is.symbol(expr)) {
+      name <- as.character(expr)
+      if (name == ".data") return(data)
+      if (name != ".env" && name %in% data_names) return(data[[name]])
+      return(NULL)
+    }
+    if (!is.call(expr) || length(expr) != 3L) return(NULL)
+    accessor <- rlang::call_name(expr)
+    if (!isTRUE(accessor %in% c("$", "[["))) return(NULL)
+    holder <- local_column(expr[[2L]])
+    if (!is.data.frame(holder)) return(NULL)
+    key <- expr[[3L]]
+    if (identical(accessor, "$") && is.symbol(key)) key <- as.character(key)
+    if (length(key) != 1L || !(is.character(key) || is.numeric(key)) || is.na(key)) return(NULL)
+    if (is.numeric(key) && (!is.finite(key) || key < 1L || key > ncol(holder) || key != trunc(key)))
+      return(NULL)
+    holder[[key]]
+  }
   external_vector <- function(expr, env) {
     if (rlang::is_missing(expr)) return(FALSE)
     value <- NULL
@@ -433,7 +452,7 @@ fmt_point <- function(plot,
       value <- get0(name, envir = env, inherits = TRUE)
     } else if (is.call(expr)) {
       if (isTRUE(rlang::call_name(expr) %in% c("$", "[["))) {
-        if (identical(expr[[2L]], quote(.data))) return(FALSE)
+        if (identical(expr[[2L]], quote(.data)) || is.data.frame(local_column(expr[[2L]]))) return(FALSE)
         value <- rlang::eval_tidy(rlang::new_quosure(expr, env), data = data)
       }
       if (is.null(value)) {

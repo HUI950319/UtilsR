@@ -1853,3 +1853,23 @@ test_that("Sampling named strata reads exact tibble columns directly", {
   }, .package = "rlang")
   expect_identical(run(), want)
 })
+
+test_that("Packed aesthetic columns sample within their original groups", {
+  d <- tibble::tibble(y = 1:12, packed = tibble::tibble(x = 2:13, gr = rep(c("A", "B"), each = 6L)))
+  for (mapping in list(ggplot2::aes(x = packed$x, y = y, group = packed$gr),
+                       ggplot2::aes(x = .data$packed[["x"]], y = y, group = .data$packed$gr))) {
+    p <- ggplot2::ggplot(d, mapping) + ggplot2::geom_point()
+    expected <- ggplot2::layer_data(p)
+    sampled <- fmt_point(p, sample_n = 3L, seed = 10L)
+    got <- ggplot2::layer_data(sampled, length(sampled$layers))
+    expect_equal(nrow(got), 6L)
+    expect_identical(sort(as.integer(table(got$group))), c(3L, 3L))
+    expect_identical(got$x, expected$x[match(got$y, expected$y)])
+  }
+  external <- d$packed
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = .env$external$x, y = y)) + ggplot2::geom_point()
+  expect_error(fmt_point(p, sample_n = 3L, seed = 10L), "external row vectors")
+  list_data <- tibble::tibble(y = 1:12, nested = rep(list(tibble::tibble(x = 2:13)), 12L))
+  nested <- ggplot2::ggplot(list_data, ggplot2::aes(x = nested[[1L]]$x, y = y)) + ggplot2::geom_point()
+  expect_error(fmt_point(nested, sample_n = 3L, seed = 10L), "external row vectors")
+})
