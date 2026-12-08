@@ -152,3 +152,19 @@ test_that("Batch factor groups reuse the group length calculation", {
   expect_identical(f(x, groups), fct_to_group(x, groups))
   expect_identical(seen, 1L)
 })
+
+test_that("Uniform factor triples reuse their flattened naming indices", {
+  n <- 1100L
+  x <- factor(rep(seq_len(3L * n), 2L), levels = seq_len(3L * n))
+  groups <- lapply(seq_len(n), function(i) seq.int(3L * i - 2L, 3L * i))
+  names(groups) <- rep(c("", NA, "custom"), length.out = n)
+  keep <- which(names(groups) == "custom")
+  names(groups)[keep] <- paste0("custom", keep)
+  expected <- fct_to_group(x, groups, name_prefix = "set_", name_sep = ":")
+  draw <- fct_to_group
+  environment(draw) <- list2env(list(vapply = function(x, fun, ...) {
+    if (is.list(x) && identical(fun, paste)) stop("named each uniform factor group separately")
+    base::vapply(x, fun, ...)
+  }), parent = environment(draw))
+  expect_identical(draw(x, groups, name_prefix = "set_", name_sep = ":"), expected)
+})

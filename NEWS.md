@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse a validated vector of level indices when generating names for groups of three or more.
+
 * Reuse native missing-count paths for factor storage while keeping explicit missing levels as observed values.
 
 * Use native reference layers when a facet dynamically checks whether a variable exists.
