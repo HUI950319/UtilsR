@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use bounded integer bin counts for large faceted distribution bars built from native factors.
+
 * Reuse chronological representatives for long complete timestamp and difftime summaries.
 
 * Batch exact decimal formatting of tiny p-values while preserving round-to-even and carry propagation.

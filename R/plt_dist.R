@@ -596,10 +596,13 @@ plt_dist <- function(data,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
         all(names(attributes(x)) %in% c("levels", "class")) && !anyNA(levels(x))
     }
-    slots <- as.double(nlevels(group_x)) * nlevels(group_fill)
-    compact <- is.null(facet) && nrow(data) >= 4096L && slots > 0L &&
+    facet_column <- if (!is.null(facet)) data[[facet]]
+    n_facet <- if (is.null(facet)) 1L else nlevels(facet_column)
+    slots <- as.double(nlevels(group_x)) * nlevels(group_fill) * n_facet
+    compact <- nrow(data) >= 4096L && slots > 0L &&
       slots <= 4096L && slots <= nrow(data) / 4L &&
-      native_factor(group_x) && native_factor(group_fill)
+      native_factor(group_x) && native_factor(group_fill) &&
+      (is.null(facet) || native_factor(facet_column))
     plotdata <- if (compact) {
       n_fill <- nlevels(group_fill)
       cells <- if (n_fill == 1L) {
@@ -609,11 +612,18 @@ plt_dist <- function(data,
       } else {
         as.integer(group_fill) + (as.integer(group_x) - 1L) * n_fill
       }
+      if (n_facet > 1L) cells <- (cells - 1L) * n_facet + as.integer(facet_column)
       counts <- tabulate(cells, nbins = slots)
       kept <- which(counts > 0L)
-      xs <- structure((kept - 1L) %/% n_fill + 1L, levels = levels(group_x), class = class(group_x))
-      fills <- structure((kept - 1L) %% n_fill + 1L, levels = levels(group_fill), class = class(group_fill))
-      stats::setNames(list(xs, fills, counts[kept]), c(grp_vars, count_name))
+      pair <- (kept - 1L) %/% n_facet
+      xs <- structure(pair %/% n_fill + 1L, levels = levels(group_x), class = class(group_x))
+      fills <- structure(pair %% n_fill + 1L, levels = levels(group_fill), class = class(group_fill))
+      grouping <- list(xs, fills)
+      if (!is.null(facet)) {
+        grouping[[3L]] <- structure((kept - 1L) %% n_facet + 1L,
+                                    levels = levels(facet_column), class = class(facet_column))
+      }
+      stats::setNames(c(grouping, list(counts[kept])), c(grp_vars, count_name))
     } else dplyr::count(data, dplyr::across(dplyr::all_of(grp_vars)), name = count_name)
     plotdata <- tibble::as_tibble(plotdata)
     x_group <- plotdata[[x_var]]

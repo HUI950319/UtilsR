@@ -1479,3 +1479,18 @@ test_that("Ordered calendar distributions avoid formatting exact keys for every 
   run <- function(fn) suppressMessages(fn(d, c("day", "group"), type = "bar"))$data
   expect_identical(run(f), run(plt_dist))
 })
+
+test_that("Faceted factor distribution bars count packed cells in the correct order", {
+  d <- expand.grid(x = factor(c("second", "first"), levels = c("first", "unused", "second")),
+                   fill = ordered(c("z", "a"), levels = c("z", "a")),
+                   panel = factor(c("p3", "p1"), levels = c("p1", "p2", "p3")))
+  d <- d[rep(seq_len(nrow(d)), times = c(740L, 450L, 730L, 930L, 530L, 675L, 630L, 450L)), ]
+  run <- function() suppressMessages(plt_dist(d, c("x", "fill"), type = "bar", facet = "panel"))$data
+  expected <- run()
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if (nrow(x) == nrow(d)) stop("counted the full faceted distribution table")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(run(), expected)
+})
