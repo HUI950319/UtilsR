@@ -289,3 +289,18 @@ test_that("Reframing an unclipped panel replaces its old partial strip rectangle
   expect_equal(rects[[1L]]$gp$lwd, frame_border(g)$gp$lwd)
   expect_identical(unique(frame_strips(ggplot2::ggplotGrob(prior))$sides), "tlr")
 })
+
+test_that("Framing a partial global theme finds its inherited border width", {
+  skip_if_frame_unsupported()
+  old <- ggplot2::theme_set(ggplot2::theme(
+    panel.border = ggplot2::element_rect(fill = NA, colour = "navy"),
+    axis.ticks = ggplot2::element_line(colour = "red", linewidth = 2)
+  ))
+  withr::defer(ggplot2::theme_set(old))
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point()
+  original <- ggplot2::ggplotGrob(p)
+  framed <- ggplot2::ggplotGrob(fmt_frame(p))
+  expect_equal(frame_border(framed)$gp$lwd, frame_border(original)$gp$lwd)
+  expect_equal(frame_ticks(framed)$gp$lwd, frame_border(original)$gp$lwd / 2)
+  expect_identical(frame_ticks(framed)$gp$col, "navy")
+})

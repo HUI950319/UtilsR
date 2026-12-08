@@ -136,7 +136,7 @@ fmt_frame <- function(plot) {
 
 .frame_leaf <- function(p) {
   if (!inherits(p, "ggplot")) return(p)
-  th <- ggplot2::theme_get() + p$theme
+  th <- ggplot2::complete_theme(p$theme)
   border <- ggplot2::calc_element("panel.border", th)
   if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth) ||
       is.null(border$colour) || all(is.na(border$colour))) return(p)
