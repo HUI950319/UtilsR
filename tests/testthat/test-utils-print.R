@@ -3495,3 +3495,17 @@ test_that("Small numeric probabilities need no rounding edge search", {
   v[[90L]] <- .0499
   expect_identical(display(v), ._p_cells(v))
 })
+
+test_that("Constant numeric table labels share one width measurement", {
+  d <- data.frame(value = rep(3.14159, 1200L))
+  print_table <- pr_table
+  environment(print_table) <- list2env(list(nchar = function(x, ...) {
+    if (identical(substitute(x), quote(txt)) && length(x) == nrow(d))
+      stop("measured every constant numeric table label")
+    base::nchar(x, ...)
+  }), parent = environment(print_table))
+  capture <- function(fn, data) capture.output(fn(data, n = nrow(data), width = 45, digits = 4L))
+  expect_identical(capture(print_table, d), capture(pr_table, d))
+  d$value <- rep(1e60, nrow(d))
+  expect_identical(capture(print_table, d), capture(pr_table, d))
+})

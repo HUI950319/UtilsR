@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Only measure the representative numeric label when a constant table column repeats that output.
+
 * Reuse canonical fixed gtable widths and heights during raster capture.
 
 * Avoid walking ordinary plot cells recursively when a common short layout is already flat.

@@ -906,7 +906,10 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       } else {
         formatC(v, format = "f", digits = d)
       }
-      wide <- which(finite & nchar(txt) > max(10L, avail))
+      limit <- max(10L, avail)
+      wide <- if (constant && length(distinct) == 1L) {
+        if (nchar(txt[[1L]]) > limit) seq_along(txt) else integer()
+      } else which(finite & nchar(txt) > limit)
       candidates <- if (getOption("OutDec") %in% c(".", ",")) {
         cutoff <- 0.5 * 10^-d
         if (length(fin) && !(bounds[1L] > cutoff || bounds[2L] < -cutoff)) {
