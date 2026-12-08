@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid matching matrix group labels again when an explicit selection already follows the columns.
+
 * Reuse observed offsets to relabel long sparse factors with a compact range of present levels.
 
 * Keep encounter order for Date and timestamp strata while expanding their consecutive row codes.

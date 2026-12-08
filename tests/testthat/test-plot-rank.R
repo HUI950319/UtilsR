@@ -1493,3 +1493,15 @@ test_that("Explicitly aligned rank groups retain their existing order", {
   run <- function(fn) fn(mat, group_levels = colnames(mat), top_n = 1L, max_show = 2L, return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
+
+test_that("An explicit complete matrix selection keeps native column positions", {
+  d <- matrix(seq_len(180L), nrow = 3L, dimnames = list(c("f1", "f2", "f3"), paste0("g", 1:60)))
+  f <- .pr_parse
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(selected)) && identical(x, table))
+      stop("matched a complete ranked matrix group order")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, "group", "item", "value", colnames(d)),
+                   .pr_parse(d, "group", "item", "value", NULL))
+})

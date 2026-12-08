@@ -479,7 +479,8 @@ PlotRank <- function(
         any(!nzchar(columns)) || anyDuplicated(columns))
       stop("Matrix columns must have unique, non-missing, non-empty group names.", call. = FALSE)
     selected <- if (is.null(groups)) columns else as.character(groups)
-    indices <- if (is.null(groups)) seq_along(columns) else match(selected, columns)
+    indices <- if (is.null(groups) || identical(selected, columns)) seq_along(columns) else
+      match(selected, columns)
     if (anyNA(indices))
       stop("Groups not found in matrix columns: ",
            paste(unique(selected[is.na(indices)]), collapse = ", "), call. = FALSE)
