@@ -525,6 +525,20 @@ plt_alluvial <- function(
         value_levels <- make.unique(format(keys, digits = 17, trim = TRUE))
       return(structure(as.integer(codes), levels = unname(value_levels), class = "factor"))
     }
+    n <- length(value)
+    calendar <- identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
+    if (calendar && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      raw <- unclass(value)
+      decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
+        isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
+      if (isFALSE(is.unsorted(if (decreasing) -raw else raw))) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
+        keys <- as.character(value[cumsum(sizes) - sizes + 1L])
+        if (!anyNA(keys) && !anyDuplicated(keys)) {
+          return(structure(rep.int(seq_along(sizes), sizes), levels = keys, class = "factor"))
+        }
+      }
+    }
     value_chr <- as.character(value)
     if (is.factor(value)) {
       value_levels <- levels(value)

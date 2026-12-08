@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep encounter order for Date and timestamp strata while expanding their consecutive row codes.
+
 * Use native factor labels directly when no level encodes a missing label.
 
 * Skip the grouping dictionary when a single complete factor panel contains every paired score.

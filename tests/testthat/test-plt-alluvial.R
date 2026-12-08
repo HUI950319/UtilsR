@@ -2013,3 +2013,17 @@ test_that("Alluvial text runs retain observation labels without a full dictionar
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Calendar alluvial categories retain their observed order from consecutive rows", {
+  n <- 1410L
+  d <- data.frame(day = as.Date(rep(c(50, 20, -1), each = n / 3L), origin = "1970-01-01"),
+                  end = rep(c("no", "yes"), length.out = n))
+  draw <- function() plt_alluvial(d, "day", "end", label_args = list(style = "none"))$data
+  want <- draw()
+  unique <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == n) stop("hashed every consecutive calendar alluvial row")
+    unique(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), want)
+})
