@@ -141,6 +141,9 @@ fmt_frame <- function(plot) {
   if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth) ||
       is.null(border$colour) || all(is.na(border$colour))) return(p)
   colour <- border$colour
+  transparent <- is.character(colour) &&
+    all(is.na(colour) | grepl("^(transparent|#[[:xdigit:]]{6}00)$", colour, ignore.case = TRUE))
+  if (transparent || isTRUE(border$linetype %in% c(0, "blank"))) return(p)
   clipped <- !identical(p$coordinates$clip, "off")
   shown <- if (clipped) border$linewidth / 2 else border$linewidth
 

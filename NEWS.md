@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Leave frameless plots unchanged when a border colour is transparent or its line type is blank.
+
 * Respect per-axis `strip.placement` when `fmt_frame()` chooses the edges of a facet grid.
 
 * Make `fmt_frame()` redraw the appropriate sides when an existing framed strip moves.

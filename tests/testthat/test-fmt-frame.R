@@ -222,3 +222,17 @@ test_that("Facet grid strip sides follow per axis placement", {
   expect_identical(unique(frame_strips(g, "strip-b")$sides), "tlbr")
   expect_identical(unique(frame_strips(g, "strip-r")$sides), "tbr")
 })
+
+test_that("Invisible panel borders do not replace visible ticks and strips", {
+  skip_if_frame_unsupported()
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~g) + theme_my()
+  for (border in list(ggplot2::element_rect(colour = "transparent", fill = NA),
+                      ggplot2::element_rect(colour = "#ff000000", fill = NA),
+                      ggplot2::element_rect(colour = "red", fill = NA, linetype = "blank"))) {
+    original <- p + ggplot2::theme(panel.border = border)
+    expect_identical(fmt_frame(original), original)
+  }
+  visible <- p + ggplot2::theme(panel.border = ggplot2::element_rect(colour = "#ff000001", fill = NA))
+  expect_false(identical(fmt_frame(visible), visible))
+})
