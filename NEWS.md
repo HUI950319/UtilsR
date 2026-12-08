@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep ggh4x grid and nested strip frames visible at their whole width when panel clipping is off.
+
 * Avoid hashing all missing entries while retaining the parsed confidence interval columns and types.
 
 * Avoid searching each row of a large measurement already contained within one of a few fixed bins.

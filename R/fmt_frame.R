@@ -216,10 +216,24 @@ fmt_frame <- function(plot) {
   }
   params <- strip$params
   strip_clip <- new$strip.clip
-  if (has_backgrounds || (!is.null(params$clip) && !identical(params$clip, strip_clip))) {
+  unclip_grid <- !clipped && inherits(p$facet, "FacetGrid") &&
+    is.function(strip$incorporate_grid) && !isTRUE(strip$.frame_unclip_grid)
+  if (has_backgrounds || unclip_grid || (!is.null(params$clip) && !identical(params$clip, strip_clip))) {
     params$clip <- strip_clip
     framed_strip <- .fmt_strip_child(strip, params = params, given_elements = given)
+    if (unclip_grid) framed_strip <- .frame_strip_grid_unclipped(framed_strip)
     p <- p + .fmt_strip_child(p$facet, strip = framed_strip)
   }
   p
+}
+
+.frame_strip_grid_unclipped <- function(parent) {
+  .fmt_strip_child(parent, .frame_unclip_grid = TRUE,
+    incorporate_grid = function(self, ...) {
+      table <- ggplot2::ggproto_parent(parent, self)$incorporate_grid(...)
+      if (identical(self$params$clip, "off")) {
+        table$layout$clip[startsWith(table$layout$name, "strip-")] <- "off"
+      }
+      table
+    })
 }

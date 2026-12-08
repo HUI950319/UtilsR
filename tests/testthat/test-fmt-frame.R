@@ -334,3 +334,22 @@ test_that("Fill only frame strips need no side parsing", {
   expect_identical(got$children[[1L]]$gp$fill, "pink")
   expect_identical(got$children[[1L]]$gp$col, NA)
 })
+
+test_that("Unclipped ggh4x grids do not clip their outer strip cells", {
+  skip_if_frame_unsupported()
+  skip_if_not_installed("ggh4x")
+  base <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() + theme_my()
+  facets <- list(ggh4x::facet_grid2(h ~ g, strip = ggh4x::strip_vanilla(clip = "off")),
+                 ggh4x::facet_nested(h ~ g, strip = ggh4x::strip_nested(clip = "off")))
+  for (facet in facets) {
+    original <- base + facet + ggplot2::coord_cartesian(clip = "off")
+    framed <- fmt_frame(original)
+    g <- ggplot2::ggplotGrob(framed)
+    rows <- startsWith(g$layout$name, "strip-")
+    expect_true(any(rows))
+    expect_true(all(g$layout$clip[rows] == "off"))
+    clipped <- fmt_frame(framed + ggplot2::coord_cartesian(clip = "on"))
+    g <- ggplot2::ggplotGrob(clipped)
+    expect_true(all(g$layout$clip[startsWith(g$layout$name, "strip-")] == "on"))
+  }
+})
