@@ -3666,3 +3666,17 @@ test_that("Contiguous factor dot strata retain first occurrence and original lev
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Logical bar strata keep exact observed means and interval limits", {
+  groups <- rep(c(TRUE, FALSE, FALSE), 500L)
+  values <- cos(seq_along(groups)) * 2 + 10
+  values[100L] <- NA_real_
+  draw <- function(g) .con_bar_range(values, g)
+  want <- lapply(list(groups, rep(TRUE, length(groups))), draw)
+  codes <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) == length(groups)) stop("hashed a complete logical bar group")
+    codes(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(list(groups, rep(TRUE, length(groups))), draw), want)
+})

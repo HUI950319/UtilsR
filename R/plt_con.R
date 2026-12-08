@@ -1719,6 +1719,8 @@ plt_con <- function(data,
       observed <- lengths(by_group) > 0L
       if (all(observed)) by_group else by_group[observed]
     } else split(values, if (missing) addNA(groups) else groups, drop = TRUE)
+  } else if (is.logical(groups) && !is.object(groups) && length(groups) >= 1024L && !anyNA(groups)) {
+    if (all(groups) || !any(groups)) list(values) else list(values[groups], values[!groups])
   } else if (!is.object(groups) && is.numeric(groups) && length(groups) >= 1024L &&
              isTRUE(groups[[1L]] == groups[[length(groups)]] && min(groups) == max(groups))) {
     list(values)
