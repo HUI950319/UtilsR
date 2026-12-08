@@ -3640,3 +3640,16 @@ test_that("Stacked ordered continuous limits avoid sorting the original values",
   }, .package = "stats")
   expect_identical(lapply(c(FALSE, TRUE), draw), want)
 })
+
+test_that("Ordered factor bar intervals include the same values without a full split", {
+  group <- ordered(rep(c("B", "A", "Z"), c(400L, 550L, 350L)),
+                   levels = c("Z", "unused", "A", "B"))
+  vals <- sin(seq_along(group)) * 4
+  vals[seq.int(10L, length(vals), by = 19L)] <- NA_real_
+  f <- .con_bar_range
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(values))) stop("split all ordered factor bar observations")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  expect_identical(f(vals, group), .con_bar_range(vals, group))
+})

@@ -1689,6 +1689,14 @@ plt_con <- function(data,
       (length(codes) && codes[[1L]] == codes[[length(codes)]] && min(codes) == max(codes)))
     if (one_group) {
       list(values)
+    } else if (length(codes) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+               (isFALSE(is.unsorted(codes)) ||
+                (isTRUE(codes[[1L]] > codes[[length(codes)]]) &&
+                 isFALSE(is.unsorted(-codes[seq.int(1L, length(codes), length.out = 32L)])) &&
+                 isFALSE(is.unsorted(-codes))))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+      end <- cumsum(sizes)
+      Map(function(first, last) values[seq.int(first, last)], end - sizes + 1L, end)
     } else if (!missing && nlevels(groups) <= length(groups)) {
       by_group <- split(values, groups)
       observed <- lengths(by_group) > 0L
