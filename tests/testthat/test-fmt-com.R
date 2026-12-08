@@ -1226,3 +1226,25 @@ test_that("Large common outcome offsets preserve t test brackets and contrasts",
   for (field in c("estimate1", "estimate2"))
     expect_identical(shifted[[field]], ref[[field]] + 1e15)
 })
+
+test_that("Facet existence selectors reserve private comparison column names", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  key <- ".fmt_com_pair_id"
+  d <- data.frame(x = rep(c("A", "B"), each = 3L), y = c(1, 3, 5, 2, 6, 7))
+  base <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  plots <- list(base + ggplot2::facet_wrap(ggplot2::vars(flag = if (exists(".fmt_com_pair_id")) "yes" else "no")),
+                base + ggplot2::facet_wrap(ggplot2::vars(flag = if (base::exists(key)) "yes" else "no")))
+  for (p in plots) {
+    expect_true(key %in% .plot_facet_columns(p))
+    expected <- ggplot2::ggplot_build(p)$layout$layout$flag
+    compared <- fmt_com(p, method = "t_test", label = "p", method.args = list(paired = TRUE))
+    expect_identical(ggplot2::ggplot_build(compared)$layout$layout$flag, expected)
+  }
+  env <- new.env(parent = environment())
+  makeActiveBinding("active_key", function() stop("forced a facet lookup binding"), env)
+  lazy <- base + ggplot2::facet_wrap(list(flag = rlang::new_quosure(quote(exists(active_key)), env)))
+  expect_no_error(.plot_facet_columns(lazy))
+  computed <- base + ggplot2::facet_wrap(ggplot2::vars(anonymous = (function(value) value)(x)))
+  expect_setequal(.plot_facet_columns(computed), c("anonymous", "x"))
+})

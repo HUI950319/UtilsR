@@ -388,7 +388,19 @@
   params <- plot$facet$params
   facets <- c(params$facets, params$rows, params$cols)
   if (!length(facets)) return(NULL)
-  symbols <- function(expr) {
+  static_lookup <- function(expr, env) {
+    if (rlang::is_string(expr)) return(expr)
+    if (!is.symbol(expr)) return(character())
+    name <- as.character(expr)
+    while (!identical(env, emptyenv()) && !rlang::env_has(env, name)[[1L]]) {
+      env <- parent.env(env)
+    }
+    if (identical(env, emptyenv()) || bindingIsActive(name, env) ||
+        rlang::env_binding_are_lazy(env, name)[[1L]]) return(character())
+    value <- get(name, envir = env, inherits = FALSE)
+    if (is.character(value) && !is.object(value) && is.null(dim(value))) value else character()
+  }
+  symbols <- function(expr, env) {
     if (is.symbol(expr)) return(as.character(expr))
     if (!is.call(expr)) return(character())
     name <- rlang::call_name(expr)
@@ -397,12 +409,15 @@
       if (identical(expr[[2L]], quote(.env))) return(character())
       if (identical(expr[[2L]], quote(.data))) return(as.character(expr[[3L]]))
     }
-    if ((identical(name, "get") || identical(name, "get0")) && length(expr) > 1L &&
-        rlang::is_string(expr[[2L]])) return(expr[[2L]])
-    unlist(lapply(as.list(expr)[-1L], symbols), use.names = FALSE)
+    if (isTRUE(name %in% c("exists", "get", "get0", "mget")) && length(expr) > 1L) {
+      possible <- static_lookup(expr[[2L]], env)
+      if (length(possible)) return(possible)
+    }
+    unlist(lapply(as.list(expr)[-1L], symbols, env = env), use.names = FALSE)
   }
-  unique(c(names(facets), unlist(lapply(facets, function(x) symbols(rlang::get_expr(x))),
-                                use.names = FALSE)))
+  unique(c(names(facets), unlist(lapply(facets, function(x) {
+    symbols(rlang::get_expr(x), rlang::get_env(x, default = emptyenv()))
+  }), use.names = FALSE)))
 }
 
 .scale_inference_parent <- function(scales) {
