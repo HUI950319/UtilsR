@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep the complete original score range when no rows or scores were transformed.
+
 * Avoid formatting equal memory size labels for every inventory entry.
 
 * Avoid matching matrix group labels again when an explicit selection already follows the columns.

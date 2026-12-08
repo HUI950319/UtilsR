@@ -2265,3 +2265,21 @@ test_that("Circular text sectors encode consecutive values without hashing every
   }, .package = "vctrs")
   expect_no_error(PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
 })
+
+test_that("Unscaled circular plots retain the validated data range", {
+  skip_if_not_installed("circlize")
+  n <- 150L
+  d <- data.frame(group = rep(c("A", "B"), each = n / 2L), name = paste0("j", 1:n),
+                  value = replace(seq(-.3, 1.4, length.out = n), c(6L, 10L), NA_real_))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(range = function(..., na.rm = FALSE, finite = FALSE) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(df$value)))
+      stop("recomputed already validated circular score bounds")
+    base::range(..., na.rm = na.rm, finite = finite)
+  }), parent = environment(f))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  draw <- function(fn) fn(d, value_scale = "none", show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
+  expect_no_error(suppressWarnings(draw(f)))
+})

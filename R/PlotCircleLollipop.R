@@ -248,9 +248,10 @@ PlotCircleLollipop <- function(
       stop(sprintf("Column '%s' must contain at least one finite score.", value_col),
            call. = FALSE)
     }
-    numeric_values
+    list(values = numeric_values, bounds = c(lower, upper))
   }
-  numeric_values <- parse_scores(data[[value_col]])
+  parsed <- parse_scores(data[[value_col]])
+  numeric_values <- parsed$values
   integer64_scores <- inherits(data[[value_col]], "integer64")
 
   # ---- Preserve group identity when character labels coincide ----
@@ -530,7 +531,8 @@ PlotCircleLollipop <- function(
   }
 
   # ---- Normalise values to [0, 1] if still outside range ----
-  val_range <- range(df$value, na.rm = TRUE)
+  val_range <- if (value_scale == "none" && is.null(selected)) parsed$bounds else
+    range(df$value, na.rm = TRUE)
   if (integer64_scores && value_scale == "none" &&
       any(data[[value_col]] < 0 | data[[value_col]] > 1, na.rm = TRUE)) {
     df$y_pos <- pmax(0.05, scale_integer64(data[[value_col]]))
