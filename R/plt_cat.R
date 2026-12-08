@@ -937,7 +937,7 @@ plt_cat <- function(data,
     slots <- prod(as.double(dimensions))
     bounded <- length(stat_code) >= 4096L && slots <= 4096L &&
       slots <= length(stat_code) / 4L
-    ordered_cells <- FALSE
+    ordered_cells <- reversed_cells <- FALSE
     if (slots == 1 && length(stat_code) && identical(class(data[[stat.by]]), "factor") &&
         identical(class(data[[group.by]]), "factor")) {
       counts <- length(stat_code)
@@ -958,12 +958,17 @@ plt_cat <- function(data,
         vctrs::vec_group_id(group_code)
       } else if (slots <= .Machine$integer.max) {
         cells <- stat_code + (group_code - 1L) * dimensions[1L]
-        ordered_cells <- length(cells) >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
+        n <- length(cells)
+        decreasing <- n >= 1024L && cells[[1L]] > cells[[n]] &&
+          isFALSE(is.unsorted(-cells[seq.int(1L, n, length.out = 32L)]))
+        ordered_cells <- n >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
         if (ordered_cells) {
-          structure(seq_along(cells), n = length(cells))
-        } else if (length(cells) >= 1024L && isFALSE(is.unsorted(cells)) &&
-                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          structure(seq_along(cells), n = n)
+        } else if (n >= 1024L &&
+                   "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                   (isFALSE(is.unsorted(cells)) || (decreasing && isFALSE(is.unsorted(-cells))))) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(cells)
+          reversed_cells <- decreasing
           structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
         } else vctrs::vec_group_id(cells)
       } else if (slots <= 2^53) {
@@ -981,7 +986,9 @@ plt_cat <- function(data,
         counts <- tabulate(ids, distinct)
       }
     }
-    order_at <- if (bounded || ordered_cells) NULL else if (dimensions[1L] == 1L) {
+    order_at <- if (bounded || ordered_cells) NULL else if (reversed_cells) {
+      rev(seq_along(stat_code))
+    } else if (dimensions[1L] == 1L) {
       if (is.unsorted(group_code)) order(group_code)
     } else if (dimensions[2L] == 1L) {
       if (is.unsorted(stat_code)) order(stat_code)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use consecutive runs and a reversed result order for long decreasing factor cell keys.
+
 * Interleave ordinary numeric score columns directly while preserving category and row order.
 
 * Use the common quantile helper for shared and feature-specific stacked plot limits.

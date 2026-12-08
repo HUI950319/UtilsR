@@ -3140,3 +3140,19 @@ test_that("Consecutive exact time keys do not need an observation lookup", {
   }), parent = environment(f))
   expect_identical(f(x), sprintf("%.17g", codes + 0))
 })
+
+test_that("Descending grouped categorical cells count and order their observed runs", {
+  levels <- sprintf("v%04d", seq_len(1100L))
+  d <- data.frame(a = factor(rep(levels[c(1002L, 675L, 21L)], 500L), levels = levels),
+                  b = factor(rep(c("x", "y", "z"), 500L), levels = c("x", "y", "z")))
+  d <- d[order(d$b, d$a, decreasing = TRUE), , drop = FALSE]
+  draw <- function() .prepare_cat_data(d, "a", "b", stat = "percent")
+  expected <- draw()
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(cells)) && length(x) == nrow(d))
+      stop("hashed every descending categorical cell")
+    group(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
+})
