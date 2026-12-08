@@ -351,6 +351,10 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
         code <- .bincode(x[[1L]], breaks, right = TRUE, include.lowest = TRUE)
       }
+      outside <- !is.object(x) && n >= 1024L &&
+        (isTRUE(max(x[[1L]], x[[n]]) < breaks[[1L]] && max(x) < breaks[[1L]]) ||
+         isTRUE(min(x[[1L]], x[[n]]) > breaks[[last]] && min(x) > breaks[[last]]))
+      if (outside) code <- NA_integer_
       if (is.null(code) && !is.object(x) && n >= 1024L && last >= 17L) {
         end_codes <- .bincode(x[c(1L, n)], breaks, right = TRUE, include.lowest = TRUE)
         if (isTRUE(end_codes[[1L]] == end_codes[[2L]])) {

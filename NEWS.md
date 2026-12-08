@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Return missing bin codes directly when complete numeric inputs lie outside all finite cuts.
+
 * Compact observed ordered factor codes before KNN while restoring all original levels afterwards.
 
 * Use bounded integer bin counts for large faceted distribution bars built from native factors.

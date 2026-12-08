@@ -703,3 +703,17 @@ test_that("Consecutive repeated numeric bins retain boundary and missing members
   }), parent = environment(fn))
   expect_identical(fn(x, limits, labels), cut(x, limits, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Finite bin cuts avoid classifying long columns with no covered value", {
+  cuts <- c(0, 1, 2, 4)
+  x <- seq.int(-1600L, -1L)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) == 1600L) stop("binned all observations outside the cut range")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  for (values in list(x, -x + 5L)) {
+    expect_identical(f(values, cuts, letters[1:3]),
+                     cut(values, cuts, labels = letters[1:3], include.lowest = TRUE))
+  }
+})
