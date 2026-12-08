@@ -4133,3 +4133,18 @@ test_that("Palette validation checks consecutive literal colours on their run le
   expect_true(f(valid))
   expect_false(f(invalid))
 })
+
+test_that("Nonadjacent identical catalogue palettes only validate once each", {
+  cols <- setNames(rep(list(c("red", "#ff004480"), c("white", "black", "transparent")), 10L),
+                   paste0("palette", seq_len(20L)))
+  f <- .pal_validate_palette
+  checks <- 0L
+  environment(f) <- list2env(list(.pal_are_colors = function(x) {
+    checks <<- checks + 1L
+    .pal_are_colors(x)
+  }), parent = environment(f))
+  expect_no_error(f(cols, allow_list = TRUE))
+  expect_identical(checks, 2L)
+  cols[[16L]] <- "not-a-colour"
+  expect_error(f(cols, allow_list = TRUE), "palette16")
+})

@@ -1192,12 +1192,16 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       cli::cli_abort("{.arg palette} lists must be non-empty, uniquely named lists of non-missing character vectors.")
     }
     previous <- NULL
+    seen <- list()
+    remember <- length(palette) >= 8L
     for (i in seq_along(palette)) {
       entries <- palette[[i]]
-      if (identical(entries, previous)) next
+      if (identical(entries, previous) ||
+          (length(seen) && any(vapply(seen, identical, logical(1L), y = entries)))) next
       if (!.pal_are_colors(entries)) {
         cli::cli_abort("Palette {.val {nms[[i]]}} in {.arg palette} contains invalid colours.")
       }
+      if (remember && length(seen) < 8L) seen[[length(seen) + 1L]] <- entries
       previous <- entries
     }
   } else if (!plain_vector(palette)) {

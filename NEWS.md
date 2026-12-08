@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Avoid repeated validation of nonadjacent identical palette entries in long named lists.
+
 * Validate repeated colour runs without deduplicating every literal colour.
 
 * Draw the same seeded rows from long ordered strata without materializing every group row range.
