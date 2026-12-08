@@ -869,3 +869,23 @@ test_that("Native axis tiles transform decorative ticks only once", {
     expect_identical(counts, expected, info = "retransformed axis decorations for tile boundaries")
   }
 })
+
+test_that("Reusing one axis tile grob draws strip tiles in both table cells", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  d <- data.frame(x = rep(c("a", "b"), each = 3L), y = 1:6)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::theme_minimal()
+  g <- grob_as(fmt_axisTile(p, c(a = "red", b = "red"), show_text = FALSE))
+  paired <- gtable::gtable_matrix("paired", matrix(list(g, g), nrow = 1L),
+    widths = grid::unit(c(1, 1), "null"), heights = grid::unit(1, "null"))
+  path <- tempfile(fileext = ".png")
+  withr::defer(unlink(path))
+  ragg::agg_png(path, width = 640, height = 300, units = "px", background = "white")
+  device <- grDevices::dev.cur()
+  tryCatch(grid::grid.draw(paired), finally = grDevices::dev.off(device))
+  pixels <- png::readPNG(path)
+  red <- pixels[, , 1L] > .9 & pixels[, , 2L] < .15 & pixels[, , 3L] < .15
+  expect_gt(sum(red[, 1:320]), 100)
+  expect_gt(sum(red[, 321:640]), 100)
+  expect_equal(sum(red[, 1:320]), sum(red[, 321:640]), tolerance = .04)
+})

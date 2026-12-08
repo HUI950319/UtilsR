@@ -4481,7 +4481,14 @@ fmt_axisTile <- function(plot,
 drawDetails.axis_tile_strip <- function(x, recording) {
   saved <- grid::current.vpPath()
   on.exit(grid::seekViewport(saved, recording = FALSE))
-  grid::seekViewport(x$name, recording = FALSE)
+  parts <- strsplit(as.character(saved), "::", fixed = TRUE)[[1L]]
+  axis <- utils::tail(grep("^axis-[bltr]([.-]|$)", parts), 1L)
+  if (length(axis) && axis > 1L) {
+    grid::upViewport(length(parts) - axis + 1L, recording = FALSE)
+    grid::downViewport(x$name, strict = FALSE, recording = FALSE)
+  } else {
+    grid::seekViewport(x$name, recording = FALSE)
+  }
   grid::grid.draw(x$children[[1]], recording = FALSE)
 }
 

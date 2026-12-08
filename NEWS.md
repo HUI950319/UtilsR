@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Resolve each tiled axis's strip viewport relative to its own table so an identical reused plot draws its tiles in both cells.
+
 * Reuse a validated vector of level indices when generating names for groups of three or more.
 
 * Reuse native missing-count paths for factor storage while keeping explicit missing levels as observed values.
