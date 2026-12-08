@@ -1879,3 +1879,16 @@ test_that("UpSet combines large duplicates that follow an unrelated first set", 
   expect_identical(f(sets, n = 8000L), .upset_row_codes(sets, n = 8000L))
   expect_equal(touched, 2L)
 })
+
+test_that("Disjoint ordered memberships write unused UpSet rows directly", {
+  sets <- list(seq.int(2L, 2499L, by = 2L), 2600:5400, integer(), 5600:8500)
+  n <- 9000L
+  expected <- .upset_row_codes(sets, n)
+  f <- .upset_row_codes
+  environment(f) <- list2env(list(bitwOr = function(...) stop("merged codes for disjoint memberships")),
+                             parent = environment(f))
+  expect_identical(f(sets, n), expected)
+  expect_identical(f(lapply(sets, as.double), n), expected)
+  sets[[2L]][[17L]] <- 2L
+  expect_error(f(sets, n), "merged codes for disjoint memberships")
+})

@@ -776,6 +776,16 @@ plt_upset <- function(data,
     }
     partial <- partial[bits[partial] != 0L]
   }
+  if (length(partial) > 1L && sum(sizes[partial]) >= 4096L) {
+    entries <- sets[partial]
+    first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
+    last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
+    if (all(first[-1L] > last[-length(last)]) &&
+        !any(vapply(entries, is.unsorted, logical(1L)))) {
+      for (i in partial) codes[sets[[i]]] <- full_code + bits[[i]]
+      return(codes)
+    }
+  }
   if (length(partial)) codes[sets[[partial[[1L]]]]] <- full_code + bits[[partial[[1L]]]]
   for (i in partial[-1L]) {
     rows <- sets[[i]]
