@@ -353,3 +353,26 @@ test_that("Unclipped ggh4x grids do not clip their outer strip cells", {
     expect_true(all(g$layout$clip[startsWith(g$layout$name, "strip-")] == "on"))
   }
 })
+
+test_that("Guide local tick themes keep visibility and adopt the shown frame", {
+  skip_if_frame_unsupported()
+  base <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) + ggplot2::geom_point() + theme_my() +
+    ggplot2::theme(panel.border = ggplot2::element_rect(fill = NA, colour = "navy", linewidth = 0.8))
+  for (tick in list(ggplot2::element_blank(), ggplot2::element_line(colour = "red", linewidth = 3))) {
+    guide <- ggplot2::guide_axis(theme = ggplot2::theme(axis.ticks = tick))
+    plots <- list(base + ggplot2::guides(x = guide),
+                  base + ggplot2::scale_x_continuous(guide = guide),
+                  base + ggplot2::scale_x_continuous(sec.axis = ggplot2::dup_axis(guide = guide)))
+    for (i in seq_along(plots)) {
+      side <- if (i == 3L) "axis-t" else "axis-b"
+      g <- ggplot2::ggplotGrob(fmt_frame(plots[[i]]))
+      rendered <- frame_ticks(g, side)
+      if (inherits(tick, "element_blank")) {
+        expect_null(rendered)
+      } else {
+        expect_equal(rendered$gp$lwd, frame_border(g)$gp$lwd / 2)
+        expect_identical(rendered$gp$col, "navy")
+      }
+    }
+  }
+})

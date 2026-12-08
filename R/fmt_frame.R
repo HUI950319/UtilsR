@@ -185,13 +185,9 @@ fmt_frame <- function(plot) {
   }
   sides <- c("x.bottom", "x.top", "y.left", "y.right")
   if (inherits(p$coordinates, "CoordRadial")) sides <- c(sides, "theta", "r")
-  for (name in c(paste0("axis.ticks.", sides), paste0("axis.minor.ticks.", sides))) {
-    el <- ggplot2::calc_element(name, th)
-    if (inherits(el, "ggplot2::element_line")) {
-      new[[name]] <- ggplot2::element_line(colour = colour, linewidth = shown,
-                                           linetype = el$linetype, lineend = "butt")
-    }
-  }
+  tick_names <- c(paste0("axis.ticks.", sides), paste0("axis.minor.ticks.", sides))
+  new <- c(new, .frame_tick_styles(th, tick_names, colour, shown))
+  p <- .frame_guide_ticks(p, th, tick_names, colour, shown)
   style <- do.call(ggplot2::theme, new)
   if (clipped) {
     p <- p + style
@@ -224,6 +220,51 @@ fmt_frame <- function(plot) {
     if (unclip_grid) framed_strip <- .frame_strip_grid_unclipped(framed_strip)
     p <- p + .fmt_strip_child(p$facet, strip = framed_strip)
   }
+  p
+}
+
+.frame_tick_styles <- function(theme, fields, colour, width, keep_blank = FALSE) {
+  args <- list()
+  for (name in fields) {
+    el <- ggplot2::calc_element(name, theme)
+    if (inherits(el, "ggplot2::element_line")) {
+      args[[name]] <- ggplot2::element_line(colour = colour, linewidth = width,
+                                            linetype = el$linetype, lineend = "butt")
+    } else if (keep_blank && inherits(el, "element_blank")) args[[name]] <- el
+  }
+  args
+}
+
+.frame_guide_ticks <- function(p, theme, fields, colour, width) {
+  format_guide <- function(guide) {
+    if (!inherits(guide, "Guide") || is.null(guide$params$theme)) return(guide)
+    params <- guide$params
+    styles <- .frame_tick_styles(theme + params$theme, fields, colour, width, keep_blank = TRUE)
+    style <- do.call(ggplot2::theme, styles)
+    params$theme <- ggplot2::`%+replace%`(params$theme, style)
+    if (identical(params, guide$params)) return(guide)
+    .fmt_strip_child(guide, params = params)
+  }
+  guides <- p$guides
+  if (inherits(guides, "Guides")) {
+    names <- intersect(names(guides$guides), c("x", "x.sec", "y", "y.sec", "theta", "theta.sec", "r", "r.sec"))
+    updated <- guides$guides
+    updated[names] <- lapply(updated[names], format_guide)
+    if (!identical(updated, guides$guides)) p$guides <- .fmt_strip_child(guides, guides = updated)
+  }
+  scales <- p$scales
+  updated <- lapply(scales$scales, function(scale) {
+    if (!any(c("x", "y") %in% scale$aesthetics)) return(scale)
+    guide <- format_guide(scale$guide)
+    secondary <- scale$secondary.axis
+    secondary_guide <- format_guide(secondary$guide)
+    if (!identical(secondary_guide, secondary$guide)) {
+      secondary <- .fmt_strip_child(secondary, guide = secondary_guide)
+    }
+    if (identical(guide, scale$guide) && identical(secondary, scale$secondary.axis)) return(scale)
+    .fmt_strip_child(scale, guide = guide, secondary.axis = secondary)
+  })
+  if (!identical(updated, scales$scales)) p$scales <- .fmt_strip_child(scales, scales = updated)
   p
 }
 
