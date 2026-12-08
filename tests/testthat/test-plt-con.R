@@ -3680,3 +3680,18 @@ test_that("Logical bar strata keep exact observed means and interval limits", {
   }, .package = "vctrs")
   expect_identical(lapply(list(groups, rep(TRUE, length(groups))), draw), want)
 })
+
+test_that("Distinct ordered calendar dot strata need no run vector", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  data <- list(
+    data.frame(day = as.Date(seq_len(1800L), origin = "2000-01-01")),
+    data.frame(day = as.POSIXct(rev(seq_len(1800L)), origin = "2000-01-01", tz = "UTC"))
+  )
+  expected <- lapply(data, .con_dot_counts, by = "day")
+  sizes <- getExportedValue("vctrs", "vec_run_sizes")
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (length(x) == 1800L) stop("allocated runs for distinct calendar dot strata")
+    sizes(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(data, .con_dot_counts, by = "day"), expected)
+})

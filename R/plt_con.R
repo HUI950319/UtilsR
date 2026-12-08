@@ -978,7 +978,14 @@ plt_con <- function(data,
     n <- length(raw)
     decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
       isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
-    if (isFALSE(is.unsorted(if (decreasing) -raw else raw))) {
+    ordered <- if (decreasing) -raw else raw
+    if (isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+      counts <- as.data.frame(groups)
+      counts$n <- rep.int(1L, n)
+      rownames(counts) <- NULL
+      return(counts)
+    }
+    if (isFALSE(is.unsorted(ordered))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
       counts <- as.data.frame(groups[cumsum(sizes) - sizes + 1L, , drop = FALSE])
       counts$n <- sizes

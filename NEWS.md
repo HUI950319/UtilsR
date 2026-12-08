@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use a unit count wherever every already ordered date or time stratum occurs once.
+
 * Resolve each tiled axis's strip viewport relative to its own table so an identical reused plot draws its tiles in both cells.
 
 * Reuse a validated vector of level indices when generating names for groups of three or more.
