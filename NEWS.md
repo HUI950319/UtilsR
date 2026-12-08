@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Use finite half differences to distinguish saturated deltas during dumbbell top-row selection.
+
 * Diagnose unsupported complex confidence interval components before calling the numeric formatter.
 
 * Keep the original order for distinct ordered palette coordinates after normalization.

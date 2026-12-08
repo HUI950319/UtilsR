@@ -1656,3 +1656,20 @@ test_that("Dumbbell hms end points align with ordinary starting duration units",
   expect_equal(as.numeric(segment$xend), c(2, 3, 3))
   expect_identical(p$data$end, d$end)
 })
+
+test_that("Finite overflowing dumbbell differences retain their true ranking", {
+  d <- data.frame(label = c("largest", "next", "negative", "true-infinite", "missing", "second-negative"),
+                  start = c(-1.7e308, -1.4e308, 1.7e308, 0, NA, 1.25e308),
+                  end = c(1.5e308, 1.6e308, -1.5e308, Inf, 1, -1.55e308))
+  draw <- PlotDumbbell
+  environment(draw) <- list2env(list(print = invisible), parent = environment(draw))
+  reference <- d$end / 2 - d$start / 2
+  for (desc in c(FALSE, TRUE)) {
+    expected <- order(reference, decreasing = desc)
+    for (cap in c(2L, 4L, 6L)) {
+      p <- draw(d, "start", "end", "label", sort_by = "delta",
+                        sort_descending = desc, top_n = cap, show_delta = FALSE, dot_guide = FALSE)
+      expect_identical(as.character(p$data$label), d$label[tail(expected, cap)])
+    }
+  }
+})

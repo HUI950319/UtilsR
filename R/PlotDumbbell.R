@@ -322,6 +322,15 @@ PlotDumbbell <- function(
       "delta" = data[[delta_var]]
     )
     ordinary_order <- !is.object(sort_vals) && is.numeric(sort_vals)
+    if (sort_by == "delta" && ordinary_order && !is.object(start_values) && !is.object(end_values) &&
+        is.double(sort_vals) && !isTRUE(is.finite(min(sort_vals)) && is.finite(max(sort_vals)))) {
+      overflow <- which(is.infinite(sort_vals) & is.finite(start_values) & is.finite(end_values))
+      if (length(overflow)) {
+        within <- sort_vals
+        within[overflow] <- end_values[overflow] / 2 - start_values[overflow] / 2
+        ord <- order(sort_vals, within, decreasing = sort_descending)
+      }
+    }
     calendar_order <- !sort_descending && n >= 1024L &&
       (identical(class(sort_vals), "Date") || identical(class(sort_vals), c("POSIXct", "POSIXt")))
     already_ordered <- !sort_descending &&
@@ -337,7 +346,7 @@ PlotDumbbell <- function(
         already_ordered <- isTRUE(min(sort_vals) == first && max(sort_vals) == first)
       }
     }
-    if (!already_ordered && identical(cap, 1L) && n >= 1024L &&
+    if (is.null(ord) && !already_ordered && identical(cap, 1L) && n >= 1024L &&
         (ordinary_order || identical(class(sort_vals), "integer64") ||
          identical(class(sort_vals), "Date") || identical(class(sort_vals), "difftime") ||
          identical(class(sort_vals), c("POSIXct", "POSIXt"))) && !anyNA(sort_vals)) {
