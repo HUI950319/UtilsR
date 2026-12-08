@@ -1,5 +1,7 @@
 # UtilsR 0.6.23
 
+* Keep custom viewport chains vectorized when their clipping cannot be represented by one raster cell.
+
 * Avoid repeated validation of nonadjacent identical palette entries in long named lists.
 
 * Validate repeated colour runs without deduplicating every literal colour.

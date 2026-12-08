@@ -505,7 +505,7 @@ fmt_raster <- function(
     for (i in seq_along(indices)) {
       idx <- indices[i]
       panel <- gtable$grobs[[idx]]
-      clip_on <- if (inherits(panel$vp, "viewport") && !identical(panel$vp$clip, FALSE)) {
+      clip_on <- if (identical(class(panel$vp), "viewport") && !identical(panel$vp$clip, FALSE)) {
         isTRUE(panel$vp$clip)
       } else {
         identical(gtable$layout$clip[idx], "on")
@@ -761,7 +761,8 @@ fmt_raster <- function(
     descendants <- if (inherits(child, "gtable")) child$grobs else child$children
     any(vapply(descendants, child_reference, logical(1L)))
   }
-  if (inherited_clip || viewport_reference(g$childrenvp) ||
+  complex_viewport <- inherits(vp, c("vpStack", "vpList", "vpTree", "vpPath"))
+  if (inherited_clip || complex_viewport || viewport_reference(g$childrenvp) ||
       any(vapply(children, child_reference, logical(1L)))) {
     # A retained text grob can establish a viewport that a later child uses.
     if (!background) return(g)

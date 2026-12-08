@@ -1753,3 +1753,16 @@ test_that("Nested raster panel grobs keep named viewport dependencies", {
     }
   }
 })
+
+test_that("Stacked panel viewports retain their geometry without a false clipping warning", {
+  skip_if_not_installed("ragg")
+  vp <- grid::vpStack(grid::viewport(width = .8), grid::viewport(height = .6))
+  panel <- grid::grobTree(grid::circleGrob(r = .3), vp = vp)
+  gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+  gt <- gtable::gtable_add_grob(gt, panel, 1L, 1L, name = "panel", clip = "on")
+  expect_no_warning(out <- fmt_raster(gt, method = "ragg", dpi = 40))
+  built <- patchwork::patchworkGrob(out)
+  expect_length(raster_find_grobs(built, "rastergrob"), 0L)
+  withr::local_pdf(NULL)
+  expect_no_error(grid::grid.draw(built))
+})
