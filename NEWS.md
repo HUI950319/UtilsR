@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Recover estimable unpaired brackets and adjust their probabilities together when a constant pair cannot be tested.
+
 * Fill uniform size and alpha mappings directly in rank correlation output while pooling any variable mappings normally.
 
 * Keep original group and method identifiers when the same columns also supply numeric point aesthetics.

@@ -1248,3 +1248,19 @@ test_that("Facet existence selectors reserve private comparison column names", {
   computed <- base + ggplot2::facet_wrap(ggplot2::vars(anonymous = (function(value) value)(x)))
   expect_setequal(.plot_facet_columns(computed), c("anonymous", "x"))
 })
+
+test_that("An untestable unpaired constant contrast keeps the other brackets", {
+  skip_if_not_installed("ggpubr")
+  skip_if_not_installed("rstatix")
+  d <- data.frame(group = rep(c("A", "B", "C"), each = 4L),
+                  value = c(rep(1, 8L), 2, 3, 5, 7))
+  p <- ggplot2::ggplot(d, ggplot2::aes(group, value)) + ggplot2::geom_point()
+  pairs <- list(c("A", "C"), c("B", "C"))
+  ref <- ggplot2::layer_data(fmt_com(p, com_method = pairs, method = "t_test", label = "p"), 2L)
+  expect_no_warning(out <- ggplot2::layer_data(fmt_com(p, com_method = "all", method = "t_test", label = "p"), 2L))
+  expect_equal(nrow(unique(out[c("group1", "group2")])), 2L)
+  expect_true(all(abs(out$p - ref$p) < 0.0005))
+  expect_equal(signif(out$p.adj, 3L), signif(ref$p.adj, 3L))
+  expect_identical(as.character(out$group1), as.character(ref$group1))
+  expect_identical(as.character(out$group2), as.character(ref$group2))
+})

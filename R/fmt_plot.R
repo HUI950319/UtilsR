@@ -5210,7 +5210,11 @@ fmt_com <- function(plot,
               pairs <- lapply(pairs, function(pair) pair[order(match(lookup[pair], comparison_order))])
             if (!full_family && !ref_all) test_args$comparisons <- lapply(pairs, as.character)
             if (full_family) test_args$ref.group <- NULL
-            if (paired || (directional && !full_family && !ref_all)) {
+            constant_error <- function(error) {
+              text <- gettext("data are essentially constant", domain = "R-stats")
+              grepl(text, conditionMessage(error), fixed = TRUE)
+            }
+            individual_pairs <- function() {
               pair_args <- test_args
               pair_args$id <- pair_args$comparisons <- NULL
               parts <- lapply(pairs, function(pair) {
@@ -5225,22 +5229,31 @@ fmt_com <- function(plot,
                 }
                 part[[variable]] <- if (directional) factor(as.character(part[[variable]]), levels = as.character(pair)) else
                   droplevels(part[[variable]])
-                if (paired && identical(method_name, "t_test")) {
+                if (identical(method_name, "t_test")) {
                   tryCatch(call_method(part, pair_args), error = function(e) {
-                    if (identical(conditionMessage(e),
-                                  gettext("data are essentially constant", domain = "R-stats"))) return(NULL)
+                    if (constant_error(e)) return(NULL)
                     stop(e)
                   })
                 } else call_method(part, pair_args)
               })
               parts <- Filter(Negate(is.null), parts)
-              if (!length(parts)) return(empty())
+              if (!length(parts)) return(NULL)
               details <- attr(parts[[1L]], "args")
               details$data <- d
               details$formula <- formula
               result <- rstatix::adjust_pvalue(dplyr::bind_rows(parts), method = test_args$p.adjust.method)
               attr(result, "args") <- details
+              result
+            }
+            if (paired || (directional && !full_family && !ref_all)) {
+              result <- individual_pairs()
+            } else if (identical(method_name, "t_test") && !ref_all) {
+              result <- tryCatch(call_method(d, test_args), error = function(e) {
+                if (!constant_error(e)) stop(e)
+                individual_pairs()
+              })
             } else result <- call_method(d, test_args)
+            if (is.null(result)) return(empty())
             if (full_family) {
               selected <- vapply(pairs, function(pair) paste(sort(as.character(pair)), collapse = ":"), character(1))
               keys <- mapply(function(a, b) paste(sort(c(as.character(a), as.character(b))), collapse = ":"),
