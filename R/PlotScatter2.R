@@ -247,6 +247,8 @@ PlotScatter2 <- function(
   match_mapping <- function(values, lvls, arg) {
     if (!is.atomic(values) || !is.null(dim(values)))
       stop("'", arg, "' must be a one-dimensional vector.", call. = FALSE)
+    if (is.factor(values) && arg != "shapes")
+      values <- stats::setNames(as.character(values), names(values))
     if (!is.null(names(values)) &&
         (anyNA(names(values)) || (any(!nzchar(names(values))) && !"" %in% lvls) ||
          anyDuplicated(names(values))))

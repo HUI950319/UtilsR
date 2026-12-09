@@ -2966,3 +2966,11 @@ test_that("Scatter calendar marginals keep native labels and aligned ranges", {
   expect_true(any(grepl(":", panel(3L)$x$get_labels(), fixed = TRUE)))
   expect_true(any(grepl("[[:alpha:]]", panel(2L)$y$get_labels())))
 })
+
+test_that("Dual scatter factor colours retain their palette text", {
+  skip_if_not_installed("patchwork")
+  d <- data.frame(x = seq_len(8), y = 8:1, g = rep(c("B", "A"), 4L))
+  colour <- setNames(factor(c("#345678", "#123456")), c("A", "B"))
+  expect_no_warning(p <- PlotScatter2(d, "x", "y", "g", colors = colour))
+  expect_identical(ggplot2::layer_data(p[[1L]])$colour, rep(c("#123456", "#345678"), 4L))
+})
