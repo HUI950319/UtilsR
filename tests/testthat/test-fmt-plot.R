@@ -529,3 +529,21 @@ test_that("Wide patchwork leaf edits retain cell classes and order", {
   expect_s3_class(got[[17L]], "guide_area")
   expect_identical(got[[18L]]$labels$title, "Updated")
 })
+
+test_that("Collect strip leaves in read-only mode before applying labels", {
+  skip_if_not_installed("patchwork")
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  f <- fmt_strip
+  real <- .map_plot_leaves
+  environment(f) <- list2env(list(.map_plot_leaves = function(plot, fun, wrapped, read_only = FALSE) {
+    if (!missing(wrapped) && !read_only) stop("used mutable traversal while collecting strips")
+    if (missing(wrapped)) real(plot, fun, read_only = read_only) else
+      real(plot, fun, wrapped, read_only = read_only)
+  }), parent = environment(f))
+  actual <- f((p | p) / p, label = c("A", "B", "C"))
+  expected <- fmt_strip((p | p) / p, label = c("A", "B", "C"))
+  a <- patchwork::patchworkGrob(actual)
+  b <- patchwork::patchworkGrob(expected)
+  expect_identical(a$layout, b$layout)
+  expect_error(f(p + patchwork::wrap_elements(grid::rectGrob()), "x"), "wrapped|wrap_elements")
+})

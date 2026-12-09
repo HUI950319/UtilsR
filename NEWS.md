@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Collect strip labels without visiting patchwork replacement hooks before the actual update.
+
 * Keep source character encodings intact when reusing repeated probability cells would merge distinct representations.
 
 * Keep displayed date and time axes while passing their numeric coordinates to the scatter correlation test.

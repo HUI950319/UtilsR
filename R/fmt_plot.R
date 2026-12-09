@@ -2296,7 +2296,7 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
     invisible(map_leaves(p, function(leaf) {
       plots[[length(plots) + 1L]] <<- leaf
       leaf
-    }, wrapped = reject_wrapped))
+    }, wrapped = reject_wrapped, read_only = TRUE))
   }
   restore <- function(plots) {
     i <- 0L
