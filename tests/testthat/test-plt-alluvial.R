@@ -2027,3 +2027,17 @@ test_that("Calendar alluvial categories retain their observed order from consecu
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Sparse alluvial factors with one observed category share its stratum code", {
+  skip_if_not_installed("ggalluvial")
+  lv <- paste0("v", seq_len(4200L))
+  d <- data.frame(category = factor(rep(lv[[3100L]], 1800L), levels = lv),
+                  group = factor(rep(c("a", "b"), 900L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+    if (identical(ns, "vctrs"))
+      stop("enumerated uniform sparse alluvial factor codes")
+    base::getNamespaceExports(ns)
+  }), parent = environment(f))
+  expect_identical(f(d, "category", "group")$data, plt_alluvial(d, "category", "group")$data)
+})

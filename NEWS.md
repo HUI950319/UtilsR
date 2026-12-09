@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip distinct-level matching for a single observed alluvial stratum even when the dictionary contains many unused levels.
+
 * Share native factor missingness counting, including the all-missing case, in the missing-only report.
 
 * Share exact integer64 axis conversion across matching inputs before running the requested correlation test.

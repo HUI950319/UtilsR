@@ -451,6 +451,11 @@ plt_alluvial <- function(
       if (length(value_levels) == 1L) {
         return(structure(codes, levels = value_levels, class = class(value)))
       }
+      if (length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
+          min(codes) == max(codes)) {
+        return(structure(rep.int(1L, length(codes)),
+                         levels = value_levels[codes[[1L]]], class = class(value)))
+      }
       if (length(value_levels) > length(codes)) {
         ordered <- length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))
         decreasing <- !ordered && length(codes) >= 1024L &&
@@ -475,11 +480,6 @@ plt_alluvial <- function(
         mapped <- if (ordered) seq_along(codes) else if (decreasing) seq.int(length(codes), 1L) else
           if (length(observed) == 1L) rep.int(1L, length(codes)) else match(codes, observed)
         return(structure(mapped, levels = value_levels[observed], class = class(value)))
-      }
-      if (length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
-          min(codes) == max(codes)) {
-        return(structure(rep.int(1L, length(codes)),
-                         levels = value_levels[codes[[1L]]], class = class(value)))
       }
       counts <- tabulate(codes, length(value_levels))
       if (min(counts) > 0L) return(structure(codes, levels = value_levels, class = class(value)))
