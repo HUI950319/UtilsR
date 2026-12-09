@@ -1908,3 +1908,16 @@ test_that("Disconnected upset ranges preserve each component's observed intersec
   expect_identical(.upset_observed_intersections(sets), 6L)
   expect_identical(.upset_observed_intersections(list(1:100, 2:5, 10:12)), 3L)
 })
+
+test_that("Dense upset intersections sweep distinct row boundaries", {
+  sets <- list(1:15, 3:10, 5:16, 11:17, c(3L, 13L))
+  expected <- .upset_observed_intersections(sets)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(`>=` = function(e1, e2) {
+    if (identical(substitute(e1), quote(starts_at)))
+      stop("classified every dense interval boundary")
+    base::`>=`(e1, e2)
+  }), parent = environment(f))
+  expect_identical(f(sets), expected)
+  expect_identical(f(sets[1:4]), .upset_observed_intersections(sets[1:4]))
+})

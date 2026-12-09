@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` derives the dense intersection patterns from each member range's start and end.
+
 * `plt_upset()` counts disconnected membership ranges separately without building row codes across the full span.
 
 * `fct_cat()` skips rebuilding the remaining dictionary when requested numeric levels already form its leading sequence.

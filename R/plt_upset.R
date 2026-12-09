@@ -717,12 +717,15 @@ plt_upset <- function(data,
     # Membership in a dense set changes at its start and just beyond its end.
     boundaries <- sort(unique(c(1L, starts[dense], as.double(ends[dense]) + 1, as.double(max(ends)) + 1)))
     bits <- bitwShiftL(1L, observed - 1L)
-    codes <- integer(length(boundaries) - 1L)
-    starts_at <- boundaries[seq_along(codes)]
-    for (i in which(dense)) {
-      active <- starts_at >= starts[i] & starts_at <= ends[i]
-      codes[active] <- codes[active] + bits[i]
+    delta <- integer(length(boundaries))
+    begin <- match(starts[dense], boundaries)
+    end <- match(as.double(ends[dense]) + 1, boundaries)
+    dense_bits <- bits[dense]
+    for (i in seq_along(begin)) {
+      delta[begin[[i]]] <- delta[begin[[i]]] + dense_bits[[i]]
+      delta[end[[i]]] <- delta[end[[i]]] - dense_bits[[i]]
     }
+    codes <- cumsum(delta[-length(delta)])
     if (one_sparse) {
       marked <- tabulate(findInterval(sets[[observed[sparse]]], boundaries), nbins = length(codes))
       codes <- c(codes[marked < diff(boundaries)], codes[marked > 0L] + bits[sparse])
