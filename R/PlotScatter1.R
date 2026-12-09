@@ -825,8 +825,9 @@ PlotScatter1 <- function(
     }
     suppressWarnings(as.double(value))
   }
+  same_axes <- x64 && y64 && identical(x, y, num.eq = FALSE)
   x <- rank_axis(x)
-  y <- rank_axis(y)
+  y <- if (same_axes) x else rank_axis(y)
   complete <- if (is.object(x) || is.object(y) || !is.null(dim(x)) || !is.null(dim(y)) ||
                   length(x) != length(y) || !is.atomic(x) || !is.atomic(y)) {
     stats::complete.cases(x, y)

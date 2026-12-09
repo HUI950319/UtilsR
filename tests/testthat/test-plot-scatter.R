@@ -2925,3 +2925,19 @@ test_that("Logical scatter groups with missing rows keep first-observed levels",
   expect_identical(lapply(inputs, .scatter_group_factor), expected)
   expect_identical(levels(expected[[1L]]), c("TRUE", "FALSE"))
 })
+
+test_that("Matching integer64 scatter axes reuse their exact ranks", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64(c("9007199254740993", "9007199254740996", "9007199254740991", "9007199254740994"))
+  native <- vctrs::vec_rank
+  calls <- 0L
+  local_mocked_bindings(vec_rank = function(value, ...) {
+    if (inherits(value, "integer64")) calls <<- calls + 1L
+    native(value, ...)
+  }, .package = "vctrs")
+  actual <- .scatter_cor_test(x, x, "spearman")
+  expected <- stats::cor.test(1:4, 1:4, method = "spearman")
+  expect_identical(calls, 1L)
+  expect_identical(actual$estimate, expected$estimate)
+  expect_identical(actual$p.value, expected$p.value)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share exact integer64 axis conversion across matching inputs before running the requested correlation test.
+
 * Keep first-observed logical group order and missing values without hashing a long logical vector.
 
 * Reuse the categorical encoder for long ordered character columns in distribution plots.
