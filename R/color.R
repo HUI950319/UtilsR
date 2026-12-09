@@ -899,7 +899,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     out <- ggplot2::alpha(out, alpha)
     if (!is.null(keys)) {
       out <- if (!is.null(sizes)) {
-        rep.int(out[match(input, keys)], sizes)
+        ordered <- length(keys) == length(input)
+        mapped <- if (!ordered) out[match(input, keys)] else
+          if (length(keys) == 1L) out[[1L]] else out
+        rep.int(mapped, sizes)
       } else if (length(keys) == 1L) {
         rep.int(out[[1L]], length(input))
       } else out[match(input, keys)]

@@ -4268,3 +4268,16 @@ test_that("Mixed opacity preview reuses contrast conversion with identical label
   p <- .pal_show_colors(colors, label = FALSE, max_colors = Inf)
   expect_identical(p$data$fg, expected)
 })
+
+test_that("Distinct consecutive palette runs reuse their original decoded order", {
+  cols <- rep(c("white", "#009933", "#904080", "#e1ba11"), each = 700L)
+  f <- .pal_apply
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(input)) && length(x) == 4L)
+      stop("matched distinct ordered run colors")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(cols, alpha = 0.4), .pal_apply(cols, alpha = 0.4))
+  expect_identical(f(rep("white", 2800L), alpha = 0.4),
+                   .pal_apply(rep("white", 2800L), alpha = 0.4))
+})
