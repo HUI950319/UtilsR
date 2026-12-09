@@ -2603,3 +2603,15 @@ test_that("Small factor inspection dictionaries establish the cross-tabulation l
   }, .package = "dplyr")
   expect_identical(draw(), want)
 })
+
+test_that("Complete continuous inspection data reuse the summary missing count", {
+  d <- data.frame(value = seq_len(1200L) / 7)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(col_data)) && is.numeric(x))
+      stop("checked continuous inspection missingness again")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  read <- function(fn) cli::ansi_strip(utils::capture.output(suppressMessages(fn(d))))
+  expect_identical(read(f), read(lv.data.frame))
+})

@@ -764,7 +764,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       # A measurement, not a code: its distribution, as skimr gives it, rather
       # than counts of its first values (ages 0, 1, 2, ...). Classed numbers
       # (integer64, labelled) as plain doubles.
-      observed <- if (!is.object(col_data) && !anyNA(col_data)) col_data else col_data[!is.na(col_data)]
+      observed <- if (!is.object(col_data) && stats$n_na == 0L) col_data else col_data[!is.na(col_data)]
       values <- suppressWarnings(as.numeric(observed))
       bounds <- c(min(values), max(values))
       complete <- all(is.finite(bounds))
