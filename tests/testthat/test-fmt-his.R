@@ -1105,3 +1105,18 @@ test_that("Uniform nonzero histogram bins use the same overlay coordinate", {
   expect_identical(draw(f), draw(fmt_his))
   expect_length(unique(draw(f)$y), 1L)
 })
+
+test_that("Dense histogram facet rows reuse ordered panel runs", {
+  d <- data.frame(x = rep(seq_len(520L), 2L), y = seq_len(1040L),
+                  g = rep(c("a", "b"), each = 520L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
+  f <- fmt_his
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(f), quote(panel_codes)) && length(x) >= 1024L)
+      stop("split ordered histogram panels")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  build <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1))$data[[2L]]
+  expect_identical(build(f), build(fmt_his))
+})

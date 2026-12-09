@@ -5882,8 +5882,15 @@ fmt_his <- function(plot,
             one_row_per_panel <- !single_panel && length(panels) == length(panel)
             panel_rows <- if (!single_panel && !one_row_per_panel) {
               codes <- if (identical(panels, seq_along(panels))) panel else match(panel, panels)
-              panel_codes <- structure(codes, levels = as.character(panels), class = "factor")
-              split(seq_len(nrow(data)), panel_codes)
+              if (length(codes) >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                  isFALSE(is.unsorted(codes))) {
+                sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
+                ends <- cumsum(sizes)
+                Map(seq.int, ends - sizes + 1L, ends)
+              } else {
+                panel_codes <- structure(codes, levels = as.character(panels), class = "factor")
+                split(seq_len(nrow(data)), panel_codes)
+              }
             }
             layout_ids <- as.integer(layout$PANEL)
             indices <- if (identical(panels, layout_ids)) seq_along(panels) else match(panels, layout_ids)
