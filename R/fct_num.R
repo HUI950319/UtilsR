@@ -301,7 +301,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     cli::cli_abort("{.arg labels} must have length {n_groups}, got {length(labels)}.")
   }
 
-  .fct_num_cut(x, bin_breaks, labels)
+  .fct_num_cut(x, bin_breaks, labels, covered = TRUE)
 }
 
 
@@ -323,15 +323,15 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
 }
 
 # ---- Internal: avoid rematching already computed integer bin codes ----
-.fct_num_cut <- function(x, breaks, labels) {
+.fct_num_cut <- function(x, breaks, labels, covered = FALSE) {
   if ((!is.object(x) || identical(class(x), "AsIs")) && !is.complex(x) && !is.object(breaks) &&
       typeof(labels) %in% c("character", "integer", "double") && !is.object(labels) &&
       is.null(dim(labels)) && length(labels) == length(breaks) - 1L &&
       length(breaks) > 1L && isFALSE(is.unsorted(breaks, strictly = TRUE))) {
     if (identical(class(x), "AsIs") && is.null(dim(x))) x <- unclass(x)
     codes <- if (!is.object(x) && length(breaks) == 3L &&
-                 breaks[1L] == -Inf && breaks[3L] == Inf) {
-      # A single unbounded split needs only one direct comparison.
+                 (covered || (breaks[1L] == -Inf && breaks[3L] == Inf))) {
+      # When the endpoints cover the data, only the internal break matters.
       cutpoint <- breaks[[2L]]
       same_side <- length(x) >= 1024L && isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint))
       code <- if (same_side) {

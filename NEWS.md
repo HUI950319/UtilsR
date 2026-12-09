@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` uses one comparison at the internal break when its two automatic bins cover the entire input range.
+
 * `fmt_raster(method = "ragg")` keeps a masked panel as a vector so the mask applies to each child in its original draw order.
 
 * Category set displays map factor codes directly when every level is selected and all observations are present.

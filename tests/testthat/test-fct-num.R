@@ -790,3 +790,18 @@ test_that("AsIs numeric bins reuse one repeated observed code", {
   expect_identical(f(I(c(NA, NaN, Inf, -Inf, 0.5)), breaks, seq_len(51L)),
                    .fct_num_cut(c(NA, NaN, Inf, -Inf, 0.5), breaks, seq_len(51L)))
 })
+
+test_that("Automatic two-bin factors use their internal threshold directly", {
+  x <- rep(c(1L, 100L, 23L, 51L, 91L, NA_integer_), 400L)
+  expected <- fct_num(x, nbins = 2L, type = "equal")
+  fn <- fct_num
+  cut <- .fct_num_cut
+  env <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) == 2400L) stop("binned every observation for two automatic intervals")
+    base::.bincode(x, ...)
+  }), parent = environment(cut))
+  environment(cut) <- env
+  environment(fn) <- list2env(list(.fct_num_cut = cut), parent = environment(fn))
+  expect_identical(fn(x, nbins = 2L, type = "equal"), expected)
+  expect_identical(fn(c(-2, 0, 1, 5), nbins = 2L), fct_num(c(-2, 0, 1, 5), nbins = 2L))
+})
