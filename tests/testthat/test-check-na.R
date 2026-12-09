@@ -1667,3 +1667,20 @@ test_that("Missing-only reports do not build a mask for an entirely missing fact
   expected <- check_na(d, special = character(), show_all = TRUE)
   expect_identical(actual, expected)
 })
+
+test_that("Native calendar missing counts check their storage only once", {
+  data <- as.Date("2025-01-01") + c(rep(0, 1023L), NA_real_)
+  scans <- 0L
+  local <- new.env(parent = environment(.count_missing_values))
+  local$anyNA <- function(x, ...) {
+    scans <<- scans + 1L
+    base::anyNA(x, ...)
+  }
+  local$.count_missing_values <- .count_missing_values
+  local$.native_time_na <- .native_time_na
+  environment(local$.count_missing_values) <- local
+  environment(local$.native_time_na) <- local
+  expect_identical(local$.count_missing_values(data), 1L)
+  expect_identical(scans, 1L)
+  expect_identical(local$.count_missing_values(as.difftime(rep(NA_real_, 1024L), units = "secs")), 1024L)
+})

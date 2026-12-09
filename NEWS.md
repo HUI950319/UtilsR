@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` and `lv()` count missing values in native Date, POSIXct, difftime and hms storage without scanning their missingness twice.
+
 * `PlotCircleLollipop()` reuses validated score bounds when the full reference set is one circular sector.
 
 * `PlotCircleLollipop()` assigns the common midpoint directly when every circular sector contains one item.

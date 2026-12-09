@@ -336,11 +336,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 
 # Register supported serialized-vector methods before generic NA checks.
 # Native numeric time vectors share missingness with their storage.
-.native_time_na <- function(x) {
+.native_time_na <- function(x, count = FALSE) {
   cls <- class(x)
   if (identical(cls, "Date") || identical(cls, "difftime") ||
       identical(cls, c("POSIXct", "POSIXt")) || identical(cls, c("hms", "difftime"))) {
-    return(anyNA(unclass(x)))
+    return(if (count) .count_missing_values(unclass(x)) else anyNA(unclass(x)))
   }
   NULL
 }
@@ -363,9 +363,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (is.expression(x)) x <- as.list(x)
   ordinary_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
   if (ordinary_factor) return(.count_missing_values(unclass(x)))
-  time_na <- .native_time_na(x)
-  if (isFALSE(time_na)) return(0L)
-  if (isTRUE(time_na) && length(x) >= 1024L) return(.count_missing_values(unclass(x)))
+  time_count <- .native_time_na(x, count = TRUE)
+  if (!is.null(time_count)) return(time_count)
   sum(is.na(x))
 }
 
