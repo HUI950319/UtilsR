@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter1()` uses the axis class for the zero reference on date and time scales.
+
 * `fct_num()` uses one comparison at the internal break when its two automatic bins cover the entire input range.
 
 * `fmt_raster(method = "ragg")` keeps a masked panel as a vector so the mask applies to each child in its original draw order.

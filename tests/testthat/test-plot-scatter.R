@@ -3105,3 +3105,26 @@ test_that("Explicit scatter groups must not select a coded missing factor level"
   expect_error(PlotScatter3(d, "x", "y", "g", group_levels = bad),
                "group_levels.*must contain two distinct, non-missing values")
 })
+
+test_that("Calendar scatter reference lines train on their native scales", {
+  d <- data.frame(day = as.Date("1970-01-01") + (-3:4),
+                  time = as.POSIXct("1970-01-01", tz = "UTC") + 60 * (-3:4),
+                  group = rep(c("A", "B"), each = 4L))
+  native <- ggplot2::ggplot_build
+  lines <- NULL
+  local_mocked_bindings(ggplot_build = function(plot, ...) {
+    result <- native(plot, ...)
+    if (length(plot$layers) >= 3L && inherits(plot$layers[[2L]]$geom, "GeomVline") &&
+        inherits(plot$layers[[3L]]$geom, "GeomHline")) {
+      lines <<- list(x = plot$layers[[2L]]$data$xintercept, y = plot$layers[[3L]]$data$yintercept,
+                     built = result$data[2:3])
+    }
+    result
+  }, .package = "ggplot2")
+  expect_no_warning(PlotScatter1(d, "day", "time", "group",
+                                 show_refline = TRUE, show_ellipse = FALSE))
+  expect_s3_class(lines$x, "Date")
+  expect_s3_class(lines$y, "POSIXct")
+  expect_equal(as.numeric(lines$built[[1L]]$xintercept), 0)
+  expect_equal(as.numeric(lines$built[[2L]]$yintercept), 0)
+})
