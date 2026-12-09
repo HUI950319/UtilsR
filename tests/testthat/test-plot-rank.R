@@ -1620,3 +1620,15 @@ test_that("Large ascending top rank cutoffs preserve exact stable ties", {
     }
   }
 })
+
+test_that("Rank point aesthetics keep the feature's original logical keys and labels", {
+  d <- expand.grid(item = c(TRUE, FALSE), g = letters[1:2], method = c("A", "B"))
+  d$score <- seq_len(nrow(d))
+  expected <- PlotRankCor(d, "item", "score", "g", "method", show.label = TRUE)
+  out <- PlotRankCor(d, "item", "score", "g", "method", show.label = TRUE,
+                    size_by = "item", alpha_by = "item")
+  expect_identical(out$data$item, expected$data$item)
+  expect_identical(ggplot2::layer_data(out, 3L)$label, ggplot2::layer_data(expected, 3L)$label)
+  expect_identical(out$scales$get_scales("size")$name, "item")
+  expect_identical(out$scales$get_scales("alpha")$name, "item")
+})

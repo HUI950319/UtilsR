@@ -228,6 +228,9 @@ PlotRankCor <- function(
   selected_cols <- unique(c(stat.by, group.by, method.by, numeric_cols))
   data <- vctrs::new_data_frame(stats::setNames(lapply(selected_cols, function(col) data[[col]]), selected_cols),
                                n = nrow(data))
+  feature_values <- data[[stat.by]]
+  size_label <- size_by
+  alpha_label <- alpha_by
   method_values <- data[[method.by]]
   group_values <- if (!is.null(group.by)) data[[group.by]]
   for (col in selected_cols) {
@@ -257,6 +260,15 @@ PlotRankCor <- function(
       data[[col]] <- as.numeric(x)
       data[[col]][missing_values] <- NA_real_
     }
+  }
+
+  if (stat.by %in% numeric_cols && !identical(feature_values, data[[stat.by]], num.eq = FALSE)) {
+    numeric_feature <- tail(make.unique(c(names(data), ".numeric_feature")), 1L)
+    data[[numeric_feature]] <- data[[stat.by]]
+    data[[stat.by]] <- feature_values
+    if (identical(value.by, stat.by)) value.by <- numeric_feature
+    if (identical(size_by, stat.by)) size_by <- numeric_feature
+    if (identical(alpha_by, stat.by)) alpha_by <- numeric_feature
   }
 
   method_factor <- (identical(class(method_values), "factor") ||
@@ -796,7 +808,8 @@ PlotRankCor <- function(
                  max_overlaps = max.overlaps, show_label = show.label, show_diag = show.diag,
                  facet = length(groups) > 1L, colors = cols, size_range = size_range,
                  alpha_range = alpha_range, legend_position = legend.position, base_size = base_size),
-    labels = list(title = title, subtitle = subtitle, x = xlab, y = ylab)
+    labels = list(title = title, subtitle = subtitle, x = xlab, y = ylab,
+                  size = size_label, alpha = alpha_label)
   )
 
   # ---- Save ----
@@ -820,8 +833,8 @@ PlotRankCor <- function(
   force(columns)
   force(style)
   force(labels)
-  size_label <- columns$size
-  alpha_label <- columns$alpha
+  size_label <- labels$size %||% columns$size
+  alpha_label <- labels$alpha %||% columns$alpha
   if (".data" %in% unlist(columns, use.names = FALSE)) {
     alias <- utils::tail(make.unique(c(names(data), ".plot_data")), 1L)
     data[[alias]] <- data[[".data"]]

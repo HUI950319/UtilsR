@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve the original feature identity and labels with a separate numeric mapping when one column has more than one role.
+
 * Keep stable ties and avoid repeated full-length order checks for a small top selection from an already ordered score vector.
 
 * Skip proportion vectors when Sankey labels show names or counts without a minimum-share filter.
