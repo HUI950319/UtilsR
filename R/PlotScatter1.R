@@ -848,7 +848,10 @@ PlotScatter1 <- function(
     }
     suppressWarnings(as.double(value))
   }
-  same_axes <- x64 && y64 && identical(x, y, num.eq = FALSE)
+  same_axes <- (x64 && y64 && identical(x, y, num.eq = FALSE)) ||
+    (rlang::is_reference(x, y) && (identical(class(x), "Date") ||
+      identical(class(x), c("POSIXct", "POSIXt")) || identical(class(x), "difftime") ||
+      identical(class(x), c("hms", "difftime"))))
   x <- rank_axis(x)
   y <- if (same_axes) x else rank_axis(y)
   complete <- if (is.object(x) || is.object(y) || !is.null(dim(x)) || !is.null(dim(y)) ||

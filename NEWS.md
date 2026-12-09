@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scatter correlation checks reuse one numeric conversion when both axes reference the same native calendar vector.
+
 * `fmt_strip()` matches replacement levels once per consecutive run when a strip repeats only a small number of keys.
 
 * `plt_dist()` estimates the size of wide categorical plots by counting native factor codes without building a separate factor.

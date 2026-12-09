@@ -3070,3 +3070,15 @@ test_that("A complete scatter factor retains its dictionary in original order", 
   }), parent = environment(f))
   expect_identical(f(x), x)
 })
+
+test_that("A shared calendar scatter axis is converted once before correlation", {
+  x <- as.Date("2025-01-01") + c(1:1500, NA_real_)
+  n <- 0L
+  fn <- .scatter_cor_test
+  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && inherits(x, "Date")) n <<- n + 1L
+    base::as.numeric(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
+  expect_identical(n, 1L)
+})
