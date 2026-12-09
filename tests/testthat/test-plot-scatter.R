@@ -3023,3 +3023,14 @@ test_that("Trained scatter legends can assemble without constructing dummy panel
   expect_equal(new_grob$widths, old_grob$widths)
   expect_equal(new_grob$heights, old_grob$heights)
 })
+
+test_that("Paired scatter groups ignore an explicit missing level during discovery", {
+  g <- factor(rep(c("B", NA, "A", NA), 3L), levels = c("A", "B"))
+  d <- data.frame(x = seq_len(12L), y = seq_len(12L) + rep(c(-1, 1), 6L), group = g)
+  run <- function(data) PlotScatter3(data, "x", "y", "group", test_method = "none", cor_method = "none")
+  p <- run(d)
+  d$group <- addNA(d$group)
+  q <- run(d)
+  expect_identical(q$childrenOrder, p$childrenOrder)
+  expect_s3_class(q, class(p)[1L])
+})

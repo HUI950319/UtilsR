@@ -261,8 +261,18 @@ PlotScatter3 <- function(
     if (inherits(value, "integer64") && !requireNamespace("bit64", quietly = TRUE))
       stop("Package 'bit64' is required for integer64 grouping columns.", call. = FALSE)
   }
+  group_values <- data[[group]]
+  if (is.factor(group_values) && anyNA(levels(group_values))) {
+    ordinary <- identical(class(group_values), "factor") ||
+      identical(class(group_values), c("ordered", "factor"))
+    if (ordinary) {
+      codes <- as.integer(group_values)
+      codes[which(codes == match(NA_character_, levels(group_values)))] <- NA_integer_
+      attributes(codes) <- attributes(group_values)
+      group_values <- data[[group]] <- codes
+    }
+  }
   if (is.null(group_levels)) {
-    group_values <- data[[group]]
     if (inherits(group_values, "haven_labelled_spss")) group_values <- .scatter_axis_values(group_values)
     ordinary <- identical(class(group_values), "factor") ||
       identical(class(group_values), c("ordered", "factor"))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the two observed comparison groups when missing rows are stored as a factor level.
+
 * Reuse the current theme element names to build both axis-hiding themes.
 
 * Split unstyled console box lines directly while preserving trailing empty lines and styled text.
