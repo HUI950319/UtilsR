@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the observed runs of descending character values while retaining the factor's ascending level order.
+
 * Skip distinct-level matching for a single observed alluvial stratum even when the dictionary contains many unused levels.
 
 * Share native factor missingness counting, including the all-missing case, in the missing-only report.

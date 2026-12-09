@@ -544,14 +544,22 @@ fct_cat <- function(x, ...,
       return(structure(seq_along(x), names = names(x), levels = as.character(x),
                        class = "factor"))
     }
-    if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-        isFALSE(is.unsorted(x))) {
-      sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
-      if (length(sizes) < n / 4L) {
-        labels <- unname(x[cumsum(sizes) - sizes + 1L])
-        if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
-          return(structure(rep.int(seq_along(sizes), sizes), names = names(x), levels = labels,
-                           class = "factor"))
+    if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      ascending <- isFALSE(is.unsorted(x))
+      descending <- !ascending && isFALSE(is.unsorted(rev(x[seq.int(1L, n, length.out = 32L)]))) &&
+        isFALSE(is.unsorted(rev(x)))
+      if (ascending || descending) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+        if (length(sizes) < n / 4L) {
+          labels <- unname(x[cumsum(sizes) - sizes + 1L])
+          if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
+            ids <- seq_along(sizes)
+            if (descending) {
+              ids <- rev(ids)
+              labels <- rev(labels)
+            }
+            return(structure(rep.int(ids, sizes), names = names(x), levels = labels, class = "factor"))
+          }
         }
       }
     }

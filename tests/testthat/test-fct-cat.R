@@ -1737,3 +1737,13 @@ test_that("Contiguous sparse factor levels relevel without matching every row", 
   expect_identical(f(x, target), expected)
   expect_identical(as.character(expected), as.character(x))
 })
+
+test_that("Descending character runs preserve factor order and names", {
+  x <- setNames(rep(c("z", "b", "a"), c(1100L, 330L, 610L)), paste0("r", seq_len(2040L)))
+  f <- .as_factor
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (is.character(x) && length(x) >= 1024L) stop("factored all descending character rows")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+})
