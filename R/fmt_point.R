@@ -451,8 +451,23 @@ fmt_point <- function(plot,
       if (name %in% c(".data", ".env") || name %in% data_names) return(FALSE)
       value <- get0(name, envir = env, inherits = TRUE)
     } else if (is.call(expr)) {
-      if (isTRUE(rlang::call_name(expr) %in% c("$", "[["))) {
-        if (identical(expr[[2L]], quote(.data)) || is.data.frame(local_column(expr[[2L]]))) return(FALSE)
+      accessor <- rlang::call_name(expr)
+      if (isTRUE(accessor %in% c("$", "[["))) {
+        holder <- expr[[2L]]
+        if (identical(holder, quote(.data)) || is.data.frame(local_column(holder))) return(FALSE)
+        constructor <- if (is.call(holder)) rlang::call_name(holder)
+        if (isTRUE(constructor %in% c("list", "data.frame"))) {
+          lookup <- if (is.symbol(holder[[1L]])) {
+            get0(constructor, envir = env, mode = "function", inherits = TRUE)
+          } else if (identical(rlang::call_ns(holder), "base")) getExportedValue("base", constructor)
+          if (identical(lookup, getExportedValue("base", constructor))) {
+            components <- as.list(holder)[-1L]
+            if (any(vapply(components, function(arg) !is.null(local_column(arg)), logical(1L)))) {
+              if (identical(accessor, "[[")) components <- c(components, list(expr[[3L]]))
+              return(any(vapply(components, external_vector, logical(1L), env = env)))
+            }
+          }
+        }
         value <- rlang::eval_tidy(rlang::new_quosure(expr, env), data = data)
       }
       if (is.null(value)) {

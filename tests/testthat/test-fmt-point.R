@@ -1926,3 +1926,15 @@ test_that("Uniform character point strata preserve the sample without refactorin
   }), parent = environment(f))
   expect_identical(f(d, mapping, 7L, 36L), expected)
 })
+
+test_that("Sampling resolves mapped columns selected from native frame and list expressions", {
+  d <- data.frame(x = 1:12, y = 12:1, g = rep(letters[1:3], each = 4L))
+  compute <- function(mapping) .fmt_point_sample(d, mapping, 2L, 31L)
+  expected <- compute(ggplot2::aes(x, y, colour = g))
+  expect_identical(compute(ggplot2::aes(x, y, colour = data.frame(g = g)$g)), expected)
+  expect_identical(compute(ggplot2::aes(x, y, colour = base::list(group = .data$g)[["group"]])),
+                   expected)
+  ext <- d$g
+  expect_error(compute(ggplot2::aes(x, y, colour = data.frame(g = ext)$g)),
+               "external row vectors")
+})
