@@ -680,15 +680,22 @@ PlotScatter2 <- function(
       ) +
       legend_theme
 
-    g <- ggplot2::ggplotGrob(p_dummy)
-    legend_idx <- match("guide-box-right", g$layout$name)
-    if (is.na(legend_idx)) legend_idx <- match("guide-box", g$layout$name)
-    if (is.na(legend_idx) || !identical(g$grobs[[legend_idx]]$name, "guide-box")) {
-      legend_idx <- which(vapply(g$grobs, function(x) identical(x$name, "guide-box"), logical(1)))
+    built <- ggplot2::ggplot_build(p_dummy)
+    guides <- built$plot$guides
+    plot_theme <- get0("plot_theme", envir = asNamespace("ggplot2"), inherits = FALSE)
+    guide <- if (is.function(plot_theme) && is.function(guides$assemble)) {
+      guides$assemble(plot_theme(built$plot))$right
     }
-    if (length(legend_idx)) {
-      legend_grobs[[length(legend_grobs) + 1L]] <- g$grobs[[legend_idx[1L]]]
+    if (!inherits(guide, c("gtable", "zeroGrob"))) {
+      g <- ggplot2::ggplot_gtable(built)
+      legend_idx <- match("guide-box-right", g$layout$name)
+      if (is.na(legend_idx)) legend_idx <- match("guide-box", g$layout$name)
+      if (is.na(legend_idx) || !identical(g$grobs[[legend_idx]]$name, "guide-box")) {
+        legend_idx <- which(vapply(g$grobs, function(x) identical(x$name, "guide-box"), logical(1)))
+      }
+      if (length(legend_idx)) guide <- g$grobs[[legend_idx[1L]]]
     }
+    if (inherits(guide, "gtable")) legend_grobs[[length(legend_grobs) + 1L]] <- guide
   }
 
   if (length(legend_grobs) == 0) {

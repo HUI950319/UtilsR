@@ -3006,3 +3006,20 @@ test_that("Single scatter calendar and time marginals inherit their trained rang
   expect_identical(panel(actual$top)$x.range, main$x.range)
   expect_identical(panel(actual$right)$y.range, main$y.range)
 })
+
+test_that("Trained scatter legends can assemble without constructing dummy panels", {
+  entries <- list(list(fill = c(Alpha = "#345678", Beta = "#123456"), label = "Title"))
+  old <- .make_scatter2_legend(entries, 13)
+  native <- ggplot2::ggplot_gtable
+  local_mocked_bindings(ggplot_gtable = function(data, ...) {
+    if (identical(names(data$plot$data), c("x", "y", "grp"))) stop("built the scatter legend dummy panel")
+    native(data, ...)
+  }, .package = "ggplot2")
+  fresh <- .make_scatter2_legend(entries, 13)
+  old_grob <- old$layers[[1L]]$geom_params$grob
+  new_grob <- fresh$layers[[1L]]$geom_params$grob
+  expect_s3_class(new_grob, "gtable")
+  expect_identical(new_grob$layout, old_grob$layout)
+  expect_equal(new_grob$widths, old_grob$widths)
+  expect_equal(new_grob$heights, old_grob$heights)
+})

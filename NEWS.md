@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the trained native guide directly while retaining the named guide-box fallback.
+
 * Read repeated tag colours once when validating many labels, keeping native handling of missing and numeric colours.
 
 * Reuse native date and time scale adapters so distribution tails do not stretch beyond the scatter viewport.
