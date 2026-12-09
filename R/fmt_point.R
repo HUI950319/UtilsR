@@ -614,8 +614,22 @@ fmt_point <- function(plot,
           return(structure(rep.int(1L, length(x)), levels = first, class = "factor"))
         }
       }
+      n <- length(x)
+      calendar <- identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))
+      if (calendar && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        raw <- unclass(x)
+        at <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(raw[at] == raw[at + 1L], na.rm = TRUE) >= 24L) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
+          if (length(sizes) < n / 2L) {
+            keys <- x[cumsum(sizes) - sizes + 1L]
+            groups <- addNA(as.factor(keys), ifany = TRUE)
+            return(structure(rep.int(as.integer(groups), sizes),
+                             levels = levels(groups), class = class(groups)))
+          }
+        }
+      }
       if (is.numeric(x)) {
-        n <- length(x)
         if (!is.object(x) && n >= 1024L &&
             isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
           return(structure(rep.int(1L, n), levels = "1", class = "factor"))

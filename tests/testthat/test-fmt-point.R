@@ -1964,3 +1964,19 @@ test_that("Compact point sampling ignores constant columns when ordering strata"
   p <- ggplot2::ggplot(d, mapping) + ggplot2::facet_wrap(ggplot2::vars(panel))
   expect_no_error(fmt_point(p, sample_n = 3L, seed = 19L))
 })
+
+test_that("Consecutive time strata convert only their distinct run values", {
+  n <- 3200L
+  time <- as.POSIXct("2025-01-10 12:00", tz = "America/New_York") +
+    rep(c(2, 0, 1, NA_real_), each = n / 4L)
+  d <- data.frame(row = seq_along(time), time = time)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(as.factor = function(x) {
+    if (inherits(x, "POSIXct") && length(x) == n) stop("factored every repeated sampling timestamp")
+    base::as.factor(x)
+  }), parent = environment(f))
+  rng <- if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) .Random.seed
+  mapping <- ggplot2::aes(group = time)
+  expect_identical(f(d, mapping, 4L, 19L), .fmt_point_sample(d, mapping, 4L, 19L))
+  if (!is.null(rng)) expect_identical(.Random.seed, rng)
+})
