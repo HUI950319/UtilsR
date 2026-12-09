@@ -3189,3 +3189,21 @@ test_that("Uniform character backgrounds reuse one label for every group", {
   run <- function(fn) fn(d, "group", "bg", 0.2, axis_levels = c("a", "b"))$data
   expect_identical(run(f), run(.build_bg_layer))
 })
+
+test_that("Descending unique category cells reuse row order for counts and percentages", {
+  i <- rev(seq_len(1100L))
+  d <- data.frame(a = factor((i - 1L) %% 37L + 1L, levels = seq_len(150L)),
+                  b = factor((i - 1L) %/% 37L + 1L, levels = seq_len(70L)))
+  expected <- lapply(c("count", "percent"), function(stat) .prepare_cat_data(d, "a", "b", stat))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+    native <- base::getExportedValue(ns, name)
+    if (!identical(ns, "vctrs") || !identical(name, "vec_run_sizes")) return(native)
+    function(x, ...) {
+      if (identical(substitute(x), quote(cells))) stop("constructed runs for descending unique category cells")
+      native(x, ...)
+    }
+  }), parent = environment(f))
+  expect_identical(lapply(c("count", "percent"), function(stat) f(d, "a", "b", stat)),
+                   expected)
+})

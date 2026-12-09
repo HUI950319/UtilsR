@@ -962,7 +962,9 @@ plt_cat <- function(data,
         decreasing <- n >= 1024L && cells[[1L]] > cells[[n]] &&
           isFALSE(is.unsorted(-cells[seq.int(1L, n, length.out = 32L)]))
         ordered_cells <- n >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
-        if (ordered_cells) {
+        descending_cells <- decreasing && isFALSE(is.unsorted(-cells, strictly = TRUE))
+        if (ordered_cells || descending_cells) {
+          reversed_cells <- descending_cells
           structure(seq_along(cells), n = n)
         } else if (n >= 1024L &&
                    "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
