@@ -2911,3 +2911,17 @@ test_that("Finite numeric scatter marginals reuse the native expanded ranges", {
   expect_identical(p[[2L]]$coordinates$limits$y, expected$y.range)
   expect_identical(p[[3L]]$coordinates$limits$y, expected$x.range)
 })
+
+test_that("Logical scatter groups with missing rows keep first-observed levels", {
+  inputs <- list(rep(c(NA, TRUE, FALSE), 700L), rep(c(FALSE, NA, TRUE), 700L),
+                  rep(c(NA, TRUE), 800L), rep(NA, 1600L))
+  inputs[[1L]] <- setNames(inputs[[1L]], seq_along(inputs[[1L]]))
+  expected <- lapply(inputs, .scatter_group_factor)
+  native <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.logical(x) && length(x) >= 1024L) stop("hashed logical scatter groups")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(lapply(inputs, .scatter_group_factor), expected)
+  expect_identical(levels(expected[[1L]]), c("TRUE", "FALSE"))
+})

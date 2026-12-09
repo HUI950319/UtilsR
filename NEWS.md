@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep first-observed logical group order and missing values without hashing a long logical vector.
+
 * Reuse the categorical encoder for long ordered character columns in distribution plots.
 
 * Keep stable tied ranks and avoid sorting the strictly increasing part of an ordered score vector.

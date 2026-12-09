@@ -567,13 +567,22 @@ PlotScatter1 <- function(
 # Keep exact typed categories separate from their potentially rounded labels.
 .scatter_group_factor <- function(value, levels = vctrs::vec_unique(value)) {
   if (missing(levels) && is.logical(value) && !is.object(value) &&
-      is.null(dim(value)) && length(value) >= 1024L && !anyNA(value)) {
-    first <- value[[1L]]
-    mixed <- if (first) !all(value) else any(value)
-    codes <- if (!mixed) rep.int(1L, length(value)) else
-      if (first) 2L - value else 1L + value
+      is.null(dim(value)) && length(value) >= 1024L) {
+    if (anyNA(value)) {
+      true_at <- match(TRUE, value, nomatch = 0L)
+      false_at <- match(FALSE, value, nomatch = 0L)
+      first <- true_at > 0L && (false_at == 0L || true_at < false_at)
+      labels <- if (true_at && false_at) c(first, !first) else
+        if (true_at || false_at) first else logical()
+      codes <- if (first) 2L - value else 1L + value
+    } else {
+      first <- value[[1L]]
+      mixed <- if (first) !all(value) else any(value)
+      labels <- if (mixed) c(first, !first) else first
+      codes <- if (!mixed) rep.int(1L, length(value)) else
+        if (first) 2L - value else 1L + value
+    }
     names(codes) <- names(value)
-    labels <- if (mixed) c(first, !first) else first
     return(structure(codes, levels = as.character(labels), class = "factor"))
   }
   if (is.factor(value)) {
