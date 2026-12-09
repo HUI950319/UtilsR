@@ -5481,7 +5481,8 @@ fmt_bg <- function(plot,
           grDevices::colorRampPalette(palcolor)(length(lvs))
         return(stats::setNames(cols, lvs))
       }
-      if (all(lvs %in% names(palcolor))) return(palcolor[lvs])
+      palette_index <- match(lvs, names(palcolor))
+      if (!anyNA(palette_index)) return(palcolor[palette_index])
     }
     if (is.null(palette)) {
       cols <- stats::setNames(grDevices::rainbow(length(lvs), alpha = 0.3), lvs)
@@ -5492,8 +5493,8 @@ fmt_bg <- function(plot,
       cols <- plotthis::palette_this(lvs, palette = palette)
     }
     if (!is.null(palcolor)) {
-      matched <- lvs %in% names(palcolor)
-      cols[matched] <- palcolor[lvs[matched]]
+      matched <- which(!is.na(palette_index))
+      cols[matched] <- palcolor[palette_index[matched]]
     }
     cols
   }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_bg()` reuses category matches when assigning the named part of a background stripe palette.
+
 * `PlotScatter2()` gives automatic annotations a compatible fallback position when an entire date or time axis is missing.
 
 * `lv()` uses the missing count already computed in its summary when preparing a continuous column's distribution.

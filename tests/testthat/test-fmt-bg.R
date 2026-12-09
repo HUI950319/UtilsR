@@ -843,3 +843,27 @@ test_that("Logical background stripe labels retain their native discrete order",
   draw <- function(f) ggplot2::ggplot_build(f(p))$data[[1L]]
   expect_identical(draw(fn), draw(fmt_bg))
 })
+
+test_that("Partial stripe palettes match their named entries once per resolution", {
+  data <- data.frame(x = factor(c("a", "b", "c")), y = 1:3)
+  plot <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_col()
+  f <- fmt_bg
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (identical(substitute(x), quote(lvs)) && identical(table, "b") &&
+        any(vapply(sys.calls(), function(call) {
+          is.call(call) && identical(call[[1L]], quote(resolve_bg_colors))
+        }, logical(1)))) stop("looked up partial stripe colors again")
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  scope <- environment(f)
+  scope$fmt_bg <- f
+  p <- fmt_bg(plot, palcolor = c(b = "#AA3300"))
+  q <- f(plot, palcolor = c(b = "#AA3300"))
+  stripes <- function(p) {
+    g <- ggplot2::ggplotGrob(p)
+    panel <- g$grobs[[match("panel", g$layout$name)]]
+    panel$children[["fmt-bg-stripes"]]$gp$fill
+  }
+  expect_identical(stripes(q), stripes(p))
+  expect_length(stripes(q), 3L)
+})
