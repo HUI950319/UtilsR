@@ -671,3 +671,15 @@ test_that("Complex interval components fail before numeric formatting", {
   expect_error(stat_ci(1, 2 + 2i), "y.*must contain real numeric values")
   expect_error(stat_ci(1, 0, 2 + 2i), "z.*must contain real numeric values")
 })
+
+test_that("Repeated interval inputs share their missingness mask", {
+  a <- rep(c(1.25, NA_real_, 2.5, 4), 600L)
+  b <- a + 1
+  f <- stat_ci
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(values)) && rlang::is_reference(x, a))
+      stop("masked the same CI vector again")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(a, a, b), stat_ci(a, a, b))
+})

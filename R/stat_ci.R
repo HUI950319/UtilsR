@@ -108,10 +108,11 @@ stat_ci <- function(x, y = NULL, z = NULL,
           !is.complex(x) && is.na(x[[1L]]) && is.na(x[[length(x)]]) &&
             min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf
         }, logical(1)))) return(FALSE)
-    missing <- is.na(incomplete_inputs[[1L]])
+    first <- incomplete_inputs[[1L]]
+    missing <- is.na(first)
     for (i in seq_along(incomplete_inputs)[-1L]) {
       values <- incomplete_inputs[[i]]
-      if (!is.object(values) && all(missing)) next
+      if (!is.object(values) && (all(missing) || rlang::is_reference(values, first))) next
       missing <- missing | is.na(values)
     }
     !missing
