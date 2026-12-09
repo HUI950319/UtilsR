@@ -279,6 +279,9 @@ PlotScatter3 <- function(
     bounds <- if (is.integer(group_values) && !is.object(group_values) && length(group_values) >= 1024L) {
       c(min(Inf, group_values, na.rm = TRUE), max(-Inf, group_values, na.rm = TRUE))
     }
+    date_group <- identical(class(group_values), "Date") ||
+      identical(class(group_values), c("POSIXct", "POSIXt"))
+    numeric_groups <- if (date_group) unclass(group_values) else group_values
     span <- if (length(bounds) && all(is.finite(bounds))) diff(bounds) else 0
     two_codes <- span == 1 || (span > 1 && span <= 128L &&
       sum(tabulate(group_values - as.integer(bounds[[1L]]) + 1L, nbins = span + 1L) > 0L) == 2L)
@@ -286,12 +289,13 @@ PlotScatter3 <- function(
       first <- group_values[[1L]]
       if (is.na(first)) first <- group_values[match(FALSE, is.na(group_values))]
       group_levels <- c(first, as.integer(sum(bounds) - first))
-    } else if (is.double(group_values) && !is.object(group_values) && length(group_values) >= 1024L &&
+    } else if ((date_group || (is.double(group_values) && !is.object(group_values))) &&
+               length(numeric_groups) >= 1024L &&
                "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-               (isFALSE(is.unsorted(group_values)) ||
-                (isTRUE(group_values[[1L]] > group_values[[length(group_values)]]) &&
-                 isFALSE(is.unsorted(-group_values))))) {
-      sizes <- getExportedValue("vctrs", "vec_run_sizes")(group_values)
+               (isFALSE(is.unsorted(numeric_groups)) ||
+                (isTRUE(numeric_groups[[1L]] > numeric_groups[[length(numeric_groups)]]) &&
+                 isFALSE(is.unsorted(-numeric_groups))))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(numeric_groups)
       if (length(sizes) == 2L) group_levels <- group_values[c(1L, length(group_values))]
     } else if (is.logical(group_values) && !is.object(group_values) && length(group_values) >= 1024L) {
       first <- group_values[[1L]]

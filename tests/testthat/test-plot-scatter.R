@@ -3128,3 +3128,17 @@ test_that("Calendar scatter reference lines train on their native scales", {
   expect_equal(as.numeric(lines$built[[1L]]$xintercept), 0)
   expect_equal(as.numeric(lines$built[[2L]]$yintercept), 0)
 })
+
+test_that("Ordered date scatter groups retain chronological keys without hashing", {
+  n <- 1400L
+  d <- data.frame(x = seq_len(n), y = rep(c(2, 4, 6, 3), length.out = n),
+                  g = as.Date("2025-01-01") + rep(c(1L, 2L), each = n / 2L))
+  expected <- suppressWarnings(PlotScatter3(d, "x", "y", "g"))
+  native <- vctrs::vec_unique
+  local_mocked_bindings(vec_unique = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == n) stop("hashed an ordered time group column")
+    native(x, ...)
+  }, .package = "vctrs")
+  actual <- suppressWarnings(PlotScatter3(d, "x", "y", "g"))
+  expect_identical(actual$data, expected$data)
+})

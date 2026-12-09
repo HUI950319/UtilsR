@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` discovers exactly two contiguous date or timestamp groups without building a full distinct-value dictionary.
+
 * `fct_num()` uses cumulative bin counts to find exact type-7 quantiles in compact whole-number double vectors.
 
 * `PlotButterfly2()` discovers the two native time groups directly from a descending calendar column.
