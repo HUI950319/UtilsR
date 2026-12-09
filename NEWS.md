@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster(method = "ragg")` keeps a masked panel as a vector so the mask applies to each child in its original draw order.
+
 * Category set displays map factor codes directly when every level is selected and all observations are present.
 
 * `fmt_point()` skips building conversion dictionaries when the supplied numeric symbols are already fillable or stay unchanged.

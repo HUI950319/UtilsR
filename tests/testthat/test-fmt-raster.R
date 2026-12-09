@@ -1845,3 +1845,20 @@ test_that("Custom raster panel drawing preserves semi-transparent pixels exactly
   backed <- grid::grobTree(grid::rectGrob(gp = grid::gpar(fill = "white", col = NA)), panel)
   expect_identical(capture(with_bg), capture(backed))
 })
+
+test_that("Raster panels preserve per-child alpha under a real grid mask", {
+  skip_if_not_installed("ragg")
+  capture <- function(g) {
+    pixels <- ragg::agg_capture(width = 100, height = 100, units = "px", res = 100,
+                                background = "transparent")
+    on.exit(grDevices::dev.off(), add = TRUE)
+    grid::grid.draw(g)
+    pixels(native = TRUE)
+  }
+  rect <- grid::rectGrob(gp = grid::gpar(fill = "red", col = NA))
+  mask <- grid::rectGrob(gp = grid::gpar(fill = "#FFFFFF80", col = NA))
+  panel <- grid::grobTree(rect, rect, vp = grid::viewport(mask = mask))
+  expected <- capture(panel)
+  actual <- capture(.rasterize_panel_grob(panel, 1, 1, 100, "in", "transparent"))
+  expect_identical(actual, expected)
+})

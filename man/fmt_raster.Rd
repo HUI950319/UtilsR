@@ -111,7 +111,8 @@ name or class identifies text/labels, or whose descendants contain text,
 are kept as vectors, as are the panel's background grid and border. Mixed
 text/geometry trees are retained together to preserve their internal
 layout. Custom panel gTree subclasses remain vector to preserve their
-drawing methods. A viewport alone does not prevent rasterization. Empty grobs are
+drawing methods. Panels with grid masks stay vector to preserve per-child
+alpha. An ordinary viewport alone does not prevent rasterization. Empty grobs are
 dropped. Other children (points, lines, polygons, raster, etc.) are
 captured in contiguous runs and inserted as \code{rasterGrob} objects,
 each after an empty opaque polygon so that \code{pdf()} does not draw it
