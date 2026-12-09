@@ -3762,3 +3762,21 @@ test_that("Factor and logical dot-count keys retain the original group order", {
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, names(d)), expected)
 })
+
+test_that("Equivalent large comparison samples look up the cached group once", {
+  x <- as.double(seq_len(1600L))
+  ref <- list2env(list(value = x), parent = emptyenv())
+  cache <- list(list(x = ref, y = ref, p.value = 1, warnings = "cached"))
+  callback <- .con_cached_test(function(...) list(p.value = 0.25), list(), cache)
+  env <- environment(callback)
+  native <- env$find_group
+  calls <- 0L
+  env$find_group <- function(value) {
+    calls <<- calls + 1L
+    native(value)
+  }
+  expect_warning(result <- callback(x, x), "cached")
+  expect_identical(result$p.value, 1)
+  expect_identical(calls, 1L)
+  expect_identical(callback(x, x + 1)$p.value, 0.25)
+})

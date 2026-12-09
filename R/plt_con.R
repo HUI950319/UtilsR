@@ -1455,8 +1455,14 @@ plt_con <- function(data,
     args <- list(...)
     if (identical(args, test.args)) {
       key_x <- if (is.object(x)) x else as.double(unname(x))
-      key_y <- if (is.object(y)) y else as.double(unname(y))
-      ids <- c(find_group(key_x), find_group(key_y))
+      id_x <- find_group(key_x)
+      id_y <- if (length(x) >= 1024L && length(x) == length(y) && identical(x, y)) {
+        id_x
+      } else {
+        key_y <- if (is.object(y)) y else as.double(unname(y))
+        find_group(key_y)
+      }
+      ids <- c(id_x, id_y)
       if (!anyNA(ids)) {
         entry <- get0(paste(ids, collapse = ":"), envir = index, inherits = FALSE)
         if (!is.null(entry)) {

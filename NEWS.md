@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the cached sample ID for matching vectors while preserving the selected test result and warnings.
+
 * Use character slices for printable ASCII text while preserving the active CLI ellipsis and rendered width.
 
 * Look for usable secondary and legacy release names when the readable primary file contains no distribution name.
