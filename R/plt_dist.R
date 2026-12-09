@@ -616,14 +616,16 @@ plt_dist <- function(data,
     }
     shared_facet <- is.null(facet) || single_level(facet_group)
     one_total <- shared_facet && single_level(x_group)
-    singleton_stacks <- !one_total && shared_facet &&
-      (identical(class(x_group), "factor") || identical(class(x_group), c("ordered", "factor"))) &&
-      isFALSE(is.unsorted(as.integer(x_group), strictly = TRUE))
-    stack_sizes <- if (!one_total && !singleton_stacks && shared_facet && length(x_group) >= 1024L &&
-                       native_factor(x_group) && isFALSE(is.unsorted(as.integer(x_group)))) {
+    stack_codes <- if (!one_total && shared_facet &&
+      (identical(class(x_group), "factor") || identical(class(x_group), c("ordered", "factor")))) {
+      as.integer(x_group)
+    }
+    singleton_stacks <- !is.null(stack_codes) && isFALSE(is.unsorted(stack_codes, strictly = TRUE))
+    stack_sizes <- if (!singleton_stacks && length(stack_codes) >= 1024L &&
+                       native_factor(x_group) && isFALSE(is.unsorted(stack_codes))) {
       if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-        getExportedValue("vctrs", "vec_run_sizes")(as.integer(x_group))
-      } else diff(c(0L, which(diff(as.integer(x_group)) != 0L), length(x_group)))
+        getExportedValue("vctrs", "vec_run_sizes")(stack_codes)
+      } else diff(c(0L, which(diff(stack_codes) != 0L), length(stack_codes)))
     }
     stack_ends <- if (length(stack_sizes)) cumsum(stack_sizes)
     group_id <- if (!one_total && !singleton_stacks && is.null(stack_ends)) {

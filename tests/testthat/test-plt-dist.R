@@ -1532,3 +1532,17 @@ test_that("Long ordered character distribution categories share the factor encod
   expect_identical(actual$data, expected$data)
   expect_identical(ggplot2::ggplot_build(actual)$data, ggplot2::ggplot_build(expected)$data)
 })
+
+test_that("Ordered distribution stacks extract factor codes once for their denominator", {
+  d <- expand.grid(x = factor(seq_len(60L)), fill = factor(seq_len(24L)))
+  f <- plt_dist
+  conversions <- 0L
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(x_group))) conversions <<- conversions + 1L
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar",
+    color = "Paired", label_args = list(style = "none")))$data
+  expect_identical(draw(f), draw(plt_dist))
+  expect_identical(conversions, 1L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` uses the same native factor codes to detect ordered stacks and count their consecutive runs.
+
 * `PlotCircleLollipop()` assigns the zero within-sector scale directly when every displayed sector contains one item.
 
 * `PlotHeatmapJaccard()` skips run counting for groups whose numeric features are strictly descending and unique.
