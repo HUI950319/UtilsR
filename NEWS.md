@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use native calendar and clock axes on the main scatter and align each marginal to its trained display range.
+
 * Retain native singleton summary coordinates while avoiding a separate mean call per one-row group.
 
 * Stop reading Linux CPU metadata once the first processor reports its model name, with full-file fallback for alternate field names.

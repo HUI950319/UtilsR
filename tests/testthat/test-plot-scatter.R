@@ -2954,3 +2954,15 @@ test_that("Scatter correlations accept native dates instants and durations", {
     expect_equal(actual$p.value, expected$p.value)
   }
 })
+
+test_that("Scatter calendar marginals keep native labels and aligned ranges", {
+  skip_if_not_installed("patchwork")
+  d <- data.frame(x = as.POSIXct("2025-01-01 12:00:00", tz = "America/New_York") + 3600 * (0:11),
+                  y = as.Date("2024-12-01") + 1:12, group = rep(c("A", "B"), 6L))
+  p <- PlotScatter2(d, "x", "y", "group")
+  panel <- function(i) ggplot2::ggplot_build(p[[i]])$layout$panel_params[[1L]]
+  expect_identical(panel(3L)$x.range, panel(1L)$x.range)
+  expect_identical(panel(2L)$y.range, panel(1L)$y.range)
+  expect_true(any(grepl(":", panel(3L)$x$get_labels(), fixed = TRUE)))
+  expect_true(any(grepl("[[:alpha:]]", panel(2L)$y$get_labels())))
+})
