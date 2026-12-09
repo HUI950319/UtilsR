@@ -376,3 +376,16 @@ test_that("Guide local tick themes keep visibility and adopt the shown frame", {
     }
   }
 })
+
+test_that("Frame border segments reuse native scalar rectangle geometry", {
+  skip_if(is.null(.frame_state$sides))
+  rect <- .frame_state$sides(sides = "tlbr", fill = NA, colour = "red", linewidth = 1)
+  local_mocked_bindings(unit.c = function(...) stop("concatenated native frame units"),
+                        .package = "grid")
+  grob <- .frame_sides_grob(rect, x = 0.5, y = 0.6, width = 0.4, height = 0.2)
+  segments <- grob$children[[2L]]
+  expect_equal(as.numeric(segments$x0), c(0.3, 0.3, 0.3, 0.7))
+  expect_equal(as.numeric(segments$y0), c(0.7, 0.5, 0.5, 0.5))
+  expect_equal(as.numeric(segments$x1), c(0.7, 0.3, 0.7, 0.7))
+  expect_equal(as.numeric(segments$y1), c(0.7, 0.7, 0.5, 0.7))
+})

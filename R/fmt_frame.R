@@ -68,13 +68,28 @@
   if (is.null(col) || all(is.na(col))) return(grid::grobTree(bg, name = "frame_sides"))
   sides <- intersect(c("t", "l", "b", "r"), strsplit(element$sides, "", fixed = TRUE)[[1]])
   if (!length(sides)) return(grid::grobTree(bg, name = "frame_sides"))
-  l <- x - width * 0.5
-  r <- x + width * 0.5
-  b <- y - height * 0.5
-  t <- y + height * 0.5
-  ends <- list(t = list(l, t, r, t), l = list(l, b, l, t),
-               b = list(l, b, r, b), r = list(r, b, r, t))[sides]
-  end <- function(k) do.call(grid::unit.c, lapply(ends, `[[`, k))
+  coordinates <- list(x, y, width, height)
+  scalar_npc <- all(vapply(coordinates, function(value) {
+    inherits(value, "simpleUnit") && length(value) == 1L &&
+      identical(grid::unitType(value), "npc")
+  }, logical(1)))
+  if (scalar_npc) {
+    l <- as.numeric(x) - as.numeric(width) * 0.5
+    r <- as.numeric(x) + as.numeric(width) * 0.5
+    b <- as.numeric(y) - as.numeric(height) * 0.5
+    t <- as.numeric(y) + as.numeric(height) * 0.5
+    at <- match(sides, c("t", "l", "b", "r"))
+    ends <- list(c(l, l, l, r), c(t, b, b, b), c(r, l, r, r), c(t, t, b, t))
+    end <- function(k) grid::unit(ends[[k]][at], "npc")
+  } else {
+    l <- x - width * 0.5
+    r <- x + width * 0.5
+    b <- y - height * 0.5
+    t <- y + height * 0.5
+    ends <- list(t = list(l, t, r, t), l = list(l, b, l, t),
+                 b = list(l, b, r, b), r = list(r, b, r, t))[sides]
+    end <- function(k) do.call(grid::unit.c, lapply(ends, `[[`, k))
+  }
   # Square ends close the corners of an unclipped strip; a clipped strip cuts
   # them off with the outer half of every side.
   border <- grid::segmentsGrob(

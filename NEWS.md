@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_frame()` uses vectorized segment coordinates for ordinary scalar native panel and strip rectangle dimensions.
+
 * `PlotRankCor()` skips hashing distinct feature and method keys when two contiguous methods already contain strictly ordered factor codes.
 
 * `PlotHeatmapJaccard()` accumulates sparse intersections directly when each feature occurs in at most eight groups.
