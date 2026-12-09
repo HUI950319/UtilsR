@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Slice complete ordered comparison groups directly while retaining sample values and group order.
+
 * Run suffix matching only on labels ending in a parenthesis, preserving prefix and whitespace formatting.
 
 * Use the grouping column's time zone for character selectors that describe calendar instants.

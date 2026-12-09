@@ -1357,7 +1357,15 @@ plt_con <- function(data,
       if (identical(available, used_groups)) observed_ids else
         match(available, used_groups)[observed_ids]
     }
-    group_data <- if (!is.object(values) && is.null(dim(values))) {
+    compact_runs <- !is.object(values) && is.null(dim(values)) && length(group_ids) >= 4096L &&
+      length(used_groups) < length(group_ids) / 4L &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(group_ids))
+    group_data <- if (compact_runs) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(group_ids)
+      ends <- cumsum(sizes)
+      samples <- Map(function(a, b) values[seq.int(a, b)], ends - sizes + 1L, ends)
+      stats::setNames(samples, as.character(group_ids[ends]))
+    } else if (!is.object(values) && is.null(dim(values))) {
       split(values, group_ids)
     } else {
       locations <- split(seq_along(groups), group_ids)

@@ -3793,3 +3793,23 @@ test_that("Native singleton mean-and-SD summaries preserve their centre and boun
     expect_true(identical(f(x, bounds_only = TRUE), c(expected$ymin, expected$ymax), num.eq = FALSE))
   }
 })
+
+test_that("Ordered continuous comparison samples keep their native cached values", {
+  skip_if_not_installed("ggpubr")
+  groups <- factor(rep(c("A", "B", "C"), each = 1500L))
+  values <- seq_along(groups) %% 150L + rep(c(0, 2, 5), each = 1500L)
+  pairs <- list(c("A", "B"), c("A", "C"))
+  f <- .con_comparisons
+  environment(f) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(f), quote(group_ids))) stop("split the ordered continuous comparison samples")
+    base::split(x, f, ...)
+  }), parent = environment(f))
+  cached <- attr(f(pairs, groups, "feature", values, "t.test"), ".con_test_cache")
+  for (i in seq_along(pairs)) {
+    a <- values[groups == pairs[[i]][1L]]
+    b <- values[groups == pairs[[i]][2L]]
+    expect_identical(cached[[i]]$x$value, as.double(a))
+    expect_identical(cached[[i]]$y$value, as.double(b))
+    expect_equal(cached[[i]]$p.value, stats::t.test(a, b)$p.value)
+  }
+})
