@@ -1755,3 +1755,16 @@ test_that("Numeric significance bands reuse validated probability extrema", {
   values <- c(values, NA, .999)
   expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
 })
+
+test_that("Mixed decimal tokens locate frequent scientific exponents without a second scan", {
+  raw <- rep(c("0.2", "0.06", "1.1e-12", "0.2", "3E-4", "0.05",
+               "0.08", "0.3", "0.04", "0.1", "0.4", "0.5"), 300L)
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "[eE]") && length(x) == length(raw))
+      stop("rescanned all decimal tokens for exponents")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(raw), .pvalue_decimal_parts(raw))
+  expect_equal(f(raw)$exponent[1:5], c(0, 0, -12, 0, -4))
+})

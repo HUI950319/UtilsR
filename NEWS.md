@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Decimal parsing for `stat_pval()` and `stat_ci()` locates exponents in one pass for long columns with frequent scientific notation.
+
 * `stat_pval()` reuses numeric probability limits for significance labels after validating the values.
 
 * `stat_ci()` reuses missingness from the first plain numeric vector when another confidence interval input is the same object.
