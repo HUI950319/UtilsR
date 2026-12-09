@@ -1849,3 +1849,16 @@ test_that("Sparse Jaccard overlaps include every pair for four memberships", {
   expect_equal(expected["1", "4"], 1 / 5)
   expect_equal(expected["1", "5"], 0)
 })
+
+test_that("Jaccard character group labels use the source time zone", {
+  d <- data.frame(g = as.POSIXct("2025-01-01 07:00:00", tz = "America/New_York") +
+                     3600 * rep(1:2, each = 4L), feature = c(1L, 2L, 3L, 4L, 3L, 4L, 5L, 6L))
+  labels <- unique(as.character(d$g))
+  plain <- PlotHeatmapJaccard(d, "g", "feature", return_type = "data")
+  explicit <- PlotHeatmapJaccard(d, "g", "feature", group_levels = labels, return_type = "data")
+  expect_identical(explicit, plain)
+  with_extra <- PlotHeatmapJaccard(d, "g", "feature", group_levels = c(labels, "unavailable"),
+                                   return_type = "data")
+  expect_identical(with_extra[labels, labels], plain)
+  expect_true(all(with_extra["unavailable", ] == 0))
+})

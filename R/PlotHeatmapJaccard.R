@@ -312,6 +312,13 @@ PlotHeatmapJaccard <- function(
           group_values == as.character(ct)
         } else if (timespan[1L] && inherits(ct, time_classes)) {
           vctrs::vec_equal(group_values, ct, na_equal = FALSE)
+        } else if (is.character(ct) && inherits(group_values, c("Date", "POSIXt"))) {
+          key <- tryCatch(
+            if (inherits(group_values, "Date")) as.Date(ct) else
+              as.POSIXct(ct, tz = (attr(group_values, "tzone", exact = TRUE) %||% "")[[1L]]),
+            error = function(e) NA
+          )
+          if (is.na(key)) FALSE else group_values == key
         } else {
           group_values == ct
         }
