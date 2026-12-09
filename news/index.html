@@ -50,7 +50,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li>New <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> draws a plot’s panel frames, strip borders and axis ticks with one line width. A panel clips its frame to the inner half, so a strip framed alike stacked two inner halves into an edge twice as wide as the outer ones, and ticks came out twice as wide as the frame looks. Strips now lose the side against their panel and keep their fills, the per-strip fills of ggh4x strips included; ticks take the width the frame shows, its colour and butt ends. It needs ggplot2 4.0: the strip element is an S7 subclass of <code>element_rect</code> built on load, so S7 joins Suggests (author, 2026-12-08).</li>
+<ul><li><p>Reuse the cached sample ID for matching vectors while preserving the selected test result and warnings.</p></li>
+<li><p>Use character slices for printable ASCII text while preserving the active CLI ellipsis and rendered width.</p></li>
+<li><p>Look for usable secondary and legacy release names when the readable primary file contains no distribution name.</p></li>
+<li><p>Keep complete logical strata in the compact dot-count key while preserving facet ordering.</p></li>
+<li><p>Apply the full-range transformation to classed scores in group vectors while preserving the displayed numeric results.</p></li>
+<li><p>Name mixed singleton and empty recode entries from their validated index vector.</p></li>
+<li><p>Avoid per-row background key lookup when categorical panels share one complete character label.</p></li>
+<li><p>Build indexed nodes and successors from one common stage path when every observation follows it.</p></li>
+<li><p>Reuse break positions for long descending numeric vectors and retain the right-closed interval convention.</p></li>
+<li><p>Reuse repeated P-value text only when its encoding permits exact round-tripping of explicit bounds.</p></li>
+<li><p>Use the observed runs of descending character values while retaining the factor’s ascending level order.</p></li>
+<li><p>Skip distinct-level matching for a single observed alluvial stratum even when the dictionary contains many unused levels.</p></li>
+<li><p>Share native factor missingness counting, including the all-missing case, in the missing-only report.</p></li>
+<li><p>Share exact integer64 axis conversion across matching inputs before running the requested correlation test.</p></li>
+<li><p>Keep first-observed logical group order and missing values without hashing a long logical vector.</p></li>
+<li><p>Reuse the categorical encoder for long ordered character columns in distribution plots.</p></li>
+<li><p>Keep stable tied ranks and avoid sorting the strictly increasing part of an ordered score vector.</p></li>
+<li><p>Use a finite sole donor’s original value and storage mode when imputing with one neighbour.</p></li>
+<li><p>Reuse the reference-layer batching decision when adjacent plots share identical facet expressions.</p></li>
+<li><p>Include all six group pairs for a feature shared by four groups while retaining sparse overlap counting.</p></li>
+<li><p>Use contiguous panel rows directly when laying out dense faceted histogram and density overlays.</p></li>
+<li><p>Reuse integer-bin counting for long ordinary numeric columns that contain only nearby whole values.</p></li>
+<li><p>Reuse the offset of sparse contiguous factor codes while preserving missing values and level order.</p></li>
+<li><p>Reuse resolved axis text edits on adjacent plot leaves with identical input themes.</p></li>
+<li><p>Return a zero failure count for long runs of empty or missing confidence interval strings.</p></li>
+<li><p>Avoid factoring a long uniform character aesthetic during seeded point sampling.</p></li>
+<li><p>Reuse factor codes across groups and keep an explicit missing-value level distinct from absent feature rows.</p></li>
+<li><p>Check membership directly for a requested date, time span or integer64 group in a one-cell Jaccard matrix.</p></li>
+<li><p>Reuse measurements for fixed grid cells without hashing duplicate start and end coordinates.</p></li>
+<li><p>Order single-digit facet and aesthetic strata by integer keys without changing seeded sampling.</p></li>
+<li><p>Skip row-level binning for complete vectors lying within a single explicit interval.</p></li>
+<li><p>Reuse a single categorical membership result when all rows have the same factor level.</p></li>
+<li><p>Compute the printed-unit powers once per homogeneous interval component instead of once per input row.</p></li>
+<li><p>Preserve the ranking of overflowing differences when one endpoint uses integer64 and the other uses representable whole numbers.</p></li>
+<li><p>Count repeated multi-column factor cells without hashing each full row, preserving displayed facet order.</p></li>
+<li><p>Reuse byte-level contrast calculations for palettes with many distinct RGB triples and repeated opacity.</p></li>
+<li><p>Encode predominantly opaque palette previews in six-digit CSS form and add alpha only where present.</p></li>
+<li><p>Ignore possible inside keys contributed only by native zero-row point layers with automatic scales.</p></li>
+<li><p>Derive shared marginal limits directly for a single point layer with finite plain numeric axes.</p></li>
+<li><p>Recover estimable unpaired brackets and adjust their probabilities together when a constant pair cannot be tested.</p></li>
+<li><p>Fill uniform size and alpha mappings directly in rank correlation output while pooling any variable mappings normally.</p></li>
+<li><p>Keep original group and method identifiers when the same columns also supply numeric point aesthetics.</p></li>
+<li><p>Let guide collection proceed for native inside colour bars whose fixed scale has no drawable keys.</p></li>
+<li><p>Check numeric P-value bounds once when formatting labels with external stars.</p></li>
+<li><p>Prevent a paired comparison’s private ID from changing literal or lexically named facet existence checks.</p></li>
+<li><p>Apply legend labels, layout controls and collection decisions to mapped point stroke scales.</p></li>
+<li><p>Preserve the named missing factor codes without hashing a complete missing numeric vector.</p></li>
+<li><p>Keep an entirely missing factor axis valid even when it has a large unused level dictionary.</p></li>
+<li><p>Validate ordinary long hexadecimal palettes directly once their literal syntax is known.</p></li>
+<li><p>Preserve pairwise t test results under large translations while reporting estimates in the original units.</p></li>
+<li><p>Place automatic annotations correctly when date and date-time scales are mixed.</p></li>
+<li><p>Compute compact factor codes directly while preserving the integer representation at the minimum supported value.</p></li>
+<li><p>Avoid an intermediate length-sized code vector when tallying compact ranges of observed factor levels.</p></li>
+<li><p>Keep the one-to-one decimal labels of distinct native integer levels without allocating a label dictionary.</p></li>
+<li><p>Find the distinct colour values from short runs instead of hashing every displayed preview row.</p></li>
+<li><p>Inspect and build missingness masks from the same native factor codes.</p></li>
+<li><p>Reuse the numeric time storage for native date and duration columns after detecting their missingness.</p></li>
+<li><p>Determine sorted calendar wings without building a full group dictionary when there are exactly two observed dates.</p></li>
+<li><p>Reuse every row when ordinary character butterfly labels have no missing or Mixed records.</p></li>
+<li><p>Reuse the observed order for distinct calendar categories whose display labels remain unique.</p></li>
+<li><p>Only measure the representative numeric label when a constant table column repeats that output.</p></li>
+<li><p>Reuse canonical fixed gtable widths and heights during raster capture.</p></li>
+<li><p>Avoid walking ordinary plot cells recursively when a common short layout is already flat.</p></li>
+<li><p>Keep the already selected cells when <code>select_inds</code> requests them all in their original order.</p></li>
+<li><p>Recognize when descending codes use every declared factor level exactly once.</p></li>
+<li><p>Mark a common numeric significance band directly while retaining empty star labels for missing probabilities.</p></li>
+<li><p>Avoid categorical scoring when all ordinary factor donors supply the same level.</p></li>
+<li><p>Reuse the exponentiation when a native HCL trajectory uses the same power for chroma and luminance.</p></li>
+<li><p>Validate colours once when a palette list repeats their specifications under different display labels.</p></li>
+<li><p>Expand the displayed colour and contrast directly when a palette has just one distinct colour.</p></li>
+<li><p>Apply frame width and colour to guide-local ticks while keeping guide-local blank ticks invisible.</p></li>
+<li><p>Reuse the three logical group states while keeping first appearance and all score names in rank input.</p></li>
+<li><p>Avoid row-sized rounding-boundary checks when every numeric P value lies below both rounding thresholds.</p></li>
+<li><p>Reuse the known logical and missing bar groups when computing their observed limits.</p></li>
+<li><p>Count observed logical and missing groups directly while preserving their first appearance.</p></li>
+<li><p>Avoid hashing a complete constant date or time column alongside the observed dot strata.</p></li>
+<li><p>Use a unit count wherever every already ordered date or time stratum occurs once.</p></li>
+<li><p>Resolve each tiled axis’s strip viewport relative to its own table so an identical reused plot draws its tiles in both cells.</p></li>
+<li><p>Reuse a validated vector of level indices when generating names for groups of three or more.</p></li>
+<li><p>Reuse native missing-count paths for factor storage while keeping explicit missing levels as observed values.</p></li>
+<li><p>Use native reference layers when a facet dynamically checks whether a variable exists.</p></li>
+<li><p>Retain inherited visibility when axis text has been blanked by a parent theme element.</p></li>
+<li><p>Order integer64 differences by their exact parts when their shared double representation loses distinctions.</p></li>
+<li><p>Preserve elementwise recycling in the integer64 difference helper when a mixed endpoint or overflow needs correction.</p></li>
+<li><p>Skip repeated bitwise merging when disjoint intervals prove that an UpSet membership writes unused rows.</p></li>
+<li><p>Avoid copying a full character lookup for a Sankey stage whose rows all share the same node.</p></li>
+<li><p>Avoid materializing temporary character group labels for every displayed matrix rank.</p></li>
+<li><p>Avoid repeating class and score storage checks for each column of an ordinary numeric rank matrix.</p></li>
+<li><p>Keep ggh4x grid and nested strip frames visible at their whole width when panel clipping is off.</p></li>
+<li><p>Avoid hashing all missing entries while retaining the parsed confidence interval columns and types.</p></li>
+<li><p>Avoid searching each row of a large measurement already contained within one of a few fixed bins.</p></li>
+<li><p>Keep fill-only rectangular strips from assembling unused border sides.</p></li>
+<li><p>Include native radial axes when <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> updates visible axis ticks.</p></li>
+<li><p>Read inherited panel geometry and ticks from the complete theme that ggplot2 draws.</p></li>
+<li><p>Restore solid full rectangles when <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> is reapplied after disabling coordinate clipping.</p></li>
+<li><p>Keep ggh4x strip clipping aligned with the panel, including strips with their own backgrounds.</p></li>
+<li><p>Apply <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code>’s frame width and colour to visible minor ticks as well as major ticks.</p></li>
+<li><p>Leave frameless plots unchanged when a border colour is transparent or its line type is blank.</p></li>
+<li><p>Respect per-axis <code>strip.placement</code> when <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> chooses the edges of a facet grid.</p></li>
+<li><p>Make <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> redraw the appropriate sides when an existing framed strip moves.</p></li>
+<li><p>New <code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> draws a plot’s panel frames, strip borders and axis ticks with one line width. A panel clips its frame to the inner half, so a strip framed alike stacked two inner halves into an edge twice as wide as the outer ones, and ticks came out twice as wide as the frame looks. Strips now lose the side against their panel and keep their fills, the per-strip fills of ggh4x strips included; ticks take the width the frame shows, its colour and butt ends. It needs ggplot2 4.0: the strip element is an S7 subclass of <code>element_rect</code> built on load, so S7 joins Suggests (author, 2026-12-08).</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.23" id="utilsr-0623">UtilsR 0.6.23<a class="anchor" aria-label="anchor" href="#utilsr-0623"></a></h2>
