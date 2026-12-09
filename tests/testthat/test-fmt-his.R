@@ -1186,3 +1186,12 @@ test_that("Histogram insertion orders its leading underlays without cumulative l
   expect_identical(unname(vapply(actual$layers, inherits, logical(1), "LayerHis")), c(TRUE, TRUE, FALSE))
   expect_equal(ggplot2::ggplot_build(actual)$data[[1L]]$count, c(10, 20, 30))
 })
+
+test_that("Explicit histogram source mappings use only their own data column", {
+  p <- his_test_plot()
+  out <- fmt_his(p, con_var = "x", binwidth = 1)
+  mapping <- out$layers[[1L]]$mapping$x
+  expect_identical(rlang::quo_get_env(mapping), baseenv())
+  expect_identical(rlang::quo_get_expr(mapping), quote(.data[["x"]]))
+  expect_equal(ggplot2::ggplot_build(out)$data[[1L]]$count, c(10, 20, 30))
+})

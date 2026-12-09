@@ -5969,7 +5969,8 @@ fmt_his <- function(plot,
     d <- data %||% p$data
     pronoun_column <- if (!is.null(con_var) && con_var %in% c(".data", ".env")) con_var
     x_mapping <- if (is.null(con_var)) p$mapping$x else {
-      rlang::new_quosure(rlang::sym(if (!is.null(pronoun_column)) ".fmt_his_x" else con_var))
+      column <- if (!is.null(pronoun_column)) ".fmt_his_x" else con_var
+      rlang::new_quosure(rlang::expr(.data[[!!column]]), rlang::base_env())
     }
     missing_column <- is.null(data) && !is.null(con_var) &&
       is.data.frame(d) && !con_var %in% names(d)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use a data-pronoun mapping with a fixed environment so an explicit overlay column does not capture its source plot.
+
 * Interpret the documented numeric annotation pair in calendar or time-axis units when an axis has a native time scale.
 
 * Keep the two observed comparison groups when missing rows are stored as a factor level.
