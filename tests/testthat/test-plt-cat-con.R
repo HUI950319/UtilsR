@@ -3220,3 +3220,22 @@ test_that("A complete selected factor set uses an all-member vector", {
   value[[2L]] <- NA
   expect_identical(fn(value, c("a", "b")), .cat_set_members(value, c("a", "b")))
 })
+
+test_that("Identical chord axes calculate only the shared diagonal frequencies", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  years <- factor(rep(c("2010", "2011", "2012"), 500L))
+  data <- vctrs::new_data_frame(list(a = years, b = years))
+  plotted <- NULL
+  local_mocked_bindings(chordDiagram = function(x, ...) plotted <<- x, .package = "circlize")
+  f <- .plt_cat_chord
+  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+    if (identical(substitute(bin), quote(cells))) stop("packed a full diagonal chord grid")
+    base::tabulate(bin, nbins, ...)
+  }), parent = environment(f))
+  palette <- stats::setNames(c("red", "green", "blue"), levels(years))
+  f(data, c("a", "b"), palette)
+  reference <- diag(500L, nrow = 3L)
+  dimnames(reference) <- list(from = levels(years), to = levels(years))
+  expect_identical(plotted, reference)
+})

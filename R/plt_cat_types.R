@@ -364,7 +364,12 @@
   if (n_cells >= 2^31) {
     cli::cli_abort("A chord frequency table must contain fewer than 2^31 cells. Reduce the number of categories.")
   }
-  m <- if (direct) {
+  m <- if (direct && n_from > 1L && length(from) >= 1024L && rlang::is_reference(from, to)) {
+    diagonal <- tabulate(as.integer(from), nbins = n_from)
+    cells <- matrix(0L, n_from, n_to, dimnames = list(from = levels(from), to = levels(to)))
+    diag(cells) <- diagonal
+    cells
+  } else if (direct) {
     cells <- if (n_from == 1L) as.integer(to) else if (n_to == 1L) as.integer(from) else
       as.integer(from) + (as.integer(to) - 1L) * n_from
     counts <- if (n_cells == 1L) length(from) else tabulate(cells, n_cells)

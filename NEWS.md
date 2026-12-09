@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Categorical chord diagrams reuse one factor tally when the origin and destination share the same factor vector.
+
 * Mean-ordered butterfly violins pool native scores in the original order without creating one temporary frame per wing.
 
 * `PlotButterfly()` reshapes wide numeric data directly when all category columns refer to the same underlying vector.
