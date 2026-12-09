@@ -1632,3 +1632,18 @@ test_that("Rank point aesthetics keep the feature's original logical keys and la
   expect_identical(out$scales$get_scales("size")$name, "item")
   expect_identical(out$scales$get_scales("alpha")$name, "item")
 })
+
+test_that("Rank label cleaning only sends possible score suffixes to its pattern", {
+  labels <- c("HALLMARK_FOO", "HALLMARK_BAR(3g)(-)", "KEGG_BAZ(+)",
+              "WP_TEST(1g) ", "PID_C(2g)\n", "REACTOME_LAST_")
+  ranks <- setNames(seq_along(labels), labels)
+  run <- function(fn) fn(ranks, return_type = "data", max_show = length(labels))
+  expected <- run(PlotRank)
+  f <- PlotRank
+  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (grepl("d+g", pattern, fixed = TRUE) && any(!endsWith(x, ")")))
+      stop("tested rank labels that cannot have a suffix")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expect_identical(run(f), expected)
+})

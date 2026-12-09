@@ -239,7 +239,12 @@ PlotRank <- function(
         labels <- keys
       }
     }
-    labels <- sub("(\\(\\d+g\\))?(\\(-\\))?(\\(\\+\\))?$", "", labels)
+    suffix <- which(endsWith(labels, ")"))
+    if (length(suffix)) {
+      pattern <- "(\\(\\d+g\\))?(\\(-\\))?(\\(\\+\\))?$"
+      if (length(suffix) == length(labels)) labels <- sub(pattern, "", labels) else
+        labels[suffix] <- sub(pattern, "", labels[suffix])
+    }
     labels <- trimws(labels)
     labels <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
                   "", labels, perl = TRUE)
