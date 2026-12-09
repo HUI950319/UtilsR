@@ -712,8 +712,16 @@ fmt_point <- function(plot,
           out[!constant] <- if (one_key) list(groups$key) else unname(as.list(groups$key))
           out
         } else groups$key
-        keys <- do.call(paste, c(unname(columns), sep = ":"))
-        if (is.unsorted(keys)) rows <- rows[order(keys)]
+        compact <- all(vapply(columns, function(values) {
+          isTRUE(min(values) >= 1L && max(values) <= 9L)
+        }, logical(1L)))
+        if (compact) {
+          ordering <- do.call(order, unname(as.list(columns)))
+          if (is.unsorted(ordering)) rows <- rows[ordering]
+        } else {
+          keys <- do.call(paste, c(unname(columns), sep = ":"))
+          if (is.unsorted(keys)) rows <- rows[order(keys)]
+        }
       }
     }
     large <- if (!sampled_runs) which(lengths(rows) > sample_n)

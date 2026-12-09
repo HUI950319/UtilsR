@@ -1902,3 +1902,15 @@ test_that("Ordered point strata sample directly and preserve random state", {
     expect_identical(.Random.seed, seed)
   }
 })
+
+test_that("Compact sampling tuples keep seeded lexical group order", {
+  d <- expand.grid(a = factor(c("r", "q")), b = factor(c("p", "o")), row = seq_len(15))
+  mapping <- ggplot2::aes(x = row, y = row, colour = a, fill = b)
+  expected <- .fmt_point_sample(d, mapping, sample_n = 3L, seed = 17L)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(paste = function(..., sep = " ") {
+    if (identical(sep, ":")) stop("formatted single-digit sampling tuple keys")
+    base::paste(..., sep = sep)
+  }), parent = environment(f))
+  expect_identical(f(d, mapping, sample_n = 3L, seed = 17L), expected)
+})

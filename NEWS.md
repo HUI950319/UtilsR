@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Order single-digit facet and aesthetic strata by integer keys without changing seeded sampling.
+
 * Skip row-level binning for complete vectors lying within a single explicit interval.
 
 * Reuse a single categorical membership result when all rows have the same factor level.
