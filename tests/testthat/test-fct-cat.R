@@ -1747,3 +1747,17 @@ test_that("Descending character runs preserve factor order and names", {
   }), parent = environment(f))
   expect_identical(f(x), factor(x))
 })
+
+test_that("Mixed singleton and empty recodes use previously validated indices", {
+  groups <- rep(list(integer()), 1300L)
+  picked <- seq.int(1L, 1300L, by = 2L)
+  groups[picked] <- as.list(picked)
+  x <- factor(seq_len(1400L))
+  f <- fct_to_group
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(selected)) && identical(substitute(FUN), quote(as.integer)))
+      stop("coerced each already checked recode index")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})

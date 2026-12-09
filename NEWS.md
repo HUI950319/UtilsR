@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Name mixed singleton and empty recode entries from their validated index vector.
+
 * Avoid per-row background key lookup when categorical panels share one complete character label.
 
 * Build indexed nodes and successors from one common stage path when every observation follows it.

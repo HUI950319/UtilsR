@@ -95,6 +95,11 @@ fct_to_group <- function(x, g_lis,
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
+  } else if (length(unnamed) && length(group_indices) && max(sizes) <= 1L) {
+    suffix <- character(length(unnamed))
+    single <- sizes[unnamed] == 1L
+    suffix[single] <- group_indices[cumsum(sizes)[unnamed[single]]]
+    cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && !is.null(group_indices) &&
              !is.null(group_size) && group_size > 1L && group_size <= 32L) {
     offsets <- (as.double(unnamed) - 1) * group_size
