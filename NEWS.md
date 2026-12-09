@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse integer-bin counting for long ordinary numeric columns that contain only nearby whole values.
+
 * Reuse the offset of sparse contiguous factor codes while preserving missing values and level order.
 
 * Reuse resolved axis text edits on adjacent plot leaves with identical input themes.

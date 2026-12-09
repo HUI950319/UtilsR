@@ -3509,3 +3509,18 @@ test_that("Constant numeric table labels share one width measurement", {
   d$value <- rep(1e60, nrow(d))
   expect_identical(capture(print_table, d), capture(pr_table, d))
 })
+
+test_that("Whole-valued compact double sparklines share direct bin counts", {
+  withr::local_options(cli.num_colors = 1L, cli.width = 90L)
+  d <- data.frame(v = rep(c(-1, 0, 0, 2, 3), 300L))
+  expect <- utils::capture.output(pr_spark(d))
+  f <- pr_spark
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == nrow(d) && length(table) == 4L)
+      stop("matched each compact numeric sparkline value")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(utils::capture.output(f(d)), expect)
+  d$v[[1L]] <- 0.5
+  expect_identical(utils::capture.output(f(d)), utils::capture.output(pr_spark(d)))
+})

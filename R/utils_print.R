@@ -1569,7 +1569,9 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
   bin <- function(x, rng = c(min(x), max(x)), whole = FALSE) {
     if (rng[1L] == rng[2L]) return(length(x))
     span <- as.double(rng[2L]) - rng[1L]
-    if (whole && span < bins) {
+    compact <- span < bins && (whole || (length(x) >= 1024L && is.double(x) &&
+      all(rng == trunc(rng)) && all(x == trunc(x))))
+    if (compact) {
       counts <- tabulate(x - rng[1L] + 1L, nbins = span + 1L)
       return(counts[counts > 0L])
     }
