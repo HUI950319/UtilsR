@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep stable tied ranks and avoid sorting the strictly increasing part of an ordered score vector.
+
 * Use a finite sole donor's original value and storage mode when imputing with one neighbour.
 
 * Reuse the reference-layer batching decision when adjacent plots share identical facet expressions.

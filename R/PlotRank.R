@@ -435,8 +435,10 @@ PlotRank <- function(
   first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
   last <- findInterval(cutoff, scores)
   higher <- if (last < length(scores)) seq.int(last + 1L, length(scores)) else integer()
-  c(higher[order(scores[higher], decreasing = TRUE, method = "radix")],
-    seq.int(first, length.out = n - length(higher)))
+  higher <- if (length(higher) <= 1L || isFALSE(is.unsorted(scores[higher], strictly = TRUE))) {
+    rev(higher)
+  } else higher[order(scores[higher], decreasing = TRUE, method = "radix")]
+  c(higher, seq.int(first, length.out = n - length(higher)))
 }
 
 #' Parse diverse inputs into a named list of named numeric vectors

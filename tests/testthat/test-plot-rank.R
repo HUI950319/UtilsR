@@ -1583,3 +1583,12 @@ test_that("Uniform rank aesthetics bypass group matching", {
   expect_identical(p$data$sizes, rep(2, 600L))
   expect_identical(p$data$alpha, rep(0.5, 600L))
 })
+
+test_that("Ascending top rank selection reverses distinct higher scores without sorting", {
+  scores <- c(rep(1:3, each = 10L), 4:20)
+  expect_identical(.top_ascending_rows(scores, 23L), head(order(scores, decreasing = TRUE), 23L))
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list(order = function(...) stop("sorted strictly ordered higher score rows")),
+                            parent = environment(f))
+  expect_identical(f(scores, 23L), head(order(scores, decreasing = TRUE), 23L))
+})
