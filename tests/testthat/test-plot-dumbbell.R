@@ -1713,3 +1713,14 @@ test_that("Overflowing integer64 dumbbell differences keep exact rank and ties",
     }
   }
 })
+
+test_that("Mixed integer64 dumbbell deltas rank beyond double precision", {
+  skip_if_not_installed("bit64")
+  d <- data.frame(label = c("larger", "smaller"), a = c(-1L, -1L),
+                  b = bit64::as.integer64(c("9223372036854775807", "9223372036854775806")))
+  p <- suppressWarnings(PlotDumbbell(d, "a", "b", "label", sort_by = "delta", top_n = 1L))
+  expect_identical(as.character(p$data$label), "larger")
+  reversed <- suppressWarnings(PlotDumbbell(d, "b", "a", "label", sort_by = "delta",
+                                             sort_descending = TRUE, top_n = 1L))
+  expect_identical(as.character(reversed$data$label), "larger")
+})
