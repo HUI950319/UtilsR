@@ -1077,25 +1077,35 @@ plt_con <- function(data,
     rownames(counts) <- NULL
     return(counts)
   }
-  packed <- if (length(keys) == 2L && nrow(keys) >= 1024L &&
+  packed <- if (length(keys) >= 2L && nrow(keys) >= 1024L &&
                 all(vapply(keys, function(value) {
                   (identical(class(value), "factor") ||
                     identical(class(value), c("ordered", "factor"))) && !anyNA(unclass(value))
                 }, logical(1)))) {
-    width <- nlevels(keys[[1L]])
-    if (as.double(width) * nlevels(keys[[2L]]) <= .Machine$integer.max) {
-      as.integer(keys[[1L]]) + width * (as.integer(keys[[2L]]) - 1L)
+    sizes <- vapply(keys, nlevels, integer(1L))
+    slots <- prod(as.double(sizes))
+    if (slots <= .Machine$integer.max) {
+      cell <- as.integer(keys[[length(keys)]])
+      for (j in rev(seq_len(length(keys) - 1L)))
+        cell <- as.integer(keys[[j]]) + sizes[[j]] * (cell - 1L)
+      cell
     }
   }
-  ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else packed %||% keys)
-  n_keys <- attr(ids, "n")
-  if (n_keys == length(ids)) {
-    counts <- as.data.frame(groups)
-    counts$n <- rep.int(1L, n_keys)
-  } else {
-    first <- if (n_keys == 1L) 1L else !duplicated(ids, nmax = n_keys)
+  if (!is.null(packed) && slots <= 4096L && slots <= length(packed) / 4L) {
+    first <- !duplicated(packed, nmax = slots)
     counts <- as.data.frame(groups[first, , drop = FALSE])
-    counts$n <- tabulate(ids, n_keys)
+    counts$n <- tabulate(packed, nbins = slots)[packed[first]]
+  } else {
+    ids <- vctrs::vec_group_id(if (length(keys) == 1L) only_key else packed %||% keys)
+    n_keys <- attr(ids, "n")
+    if (n_keys == length(ids)) {
+      counts <- as.data.frame(groups)
+      counts$n <- rep.int(1L, n_keys)
+    } else {
+      first <- if (n_keys == 1L) 1L else !duplicated(ids, nmax = n_keys)
+      counts <- as.data.frame(groups[first, , drop = FALSE])
+      counts$n <- tabulate(ids, n_keys)
+    }
   }
   ordinary_key <- (!is.object(only_key) &&
     (is.numeric(only_key) || is.character(only_key) || is.logical(only_key))) ||

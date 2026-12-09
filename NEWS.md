@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count repeated multi-column factor cells without hashing each full row, preserving displayed facet order.
+
 * Reuse byte-level contrast calculations for palettes with many distinct RGB triples and repeated opacity.
 
 * Encode predominantly opaque palette previews in six-digit CSS form and add alpha only where present.

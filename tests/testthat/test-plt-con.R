@@ -3736,3 +3736,17 @@ test_that("Missing logical bar groups avoid a general dictionary", {
   }, .package = "vctrs")
   expect_identical(lapply(inputs, test), expected)
 })
+
+test_that("Three complete factor dot keys preserve counts and panel order", {
+  keys <- data.frame(x = factor(c("b", "a", "a", "b")),
+                     z = ordered(c("q", "p", "q", "p")), g = factor(c("u", "v", "u", "u")))
+  d <- keys[rep(seq_len(nrow(keys)), times = c(600L, 450L, 200L, 100L)), ]
+  expected <- .con_dot_counts(d, names(d))
+  native <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == nrow(d)) stop("hashed three full factor dot keys")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+  expect_identical(sort(expected$n), c(100L, 200L, 450L, 600L))
+})
