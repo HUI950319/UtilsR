@@ -506,3 +506,22 @@ test_that("Axis text formatting preserves blanks inherited from theme void", {
   visible <- p + ggplot2::theme(axis.text.x.bottom = ggplot2::element_text())
   expect_gt(axis_text(fmt_axisText(visible, x = 45, color = "red")), 0L)
 })
+
+test_that("Identically themed plots reuse their axis text edits", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  q <- p + ggplot2::theme(axis.text.x = ggplot2::element_blank())
+  native <- ggplot2::calc_element
+  expected <- lapply(list(p, p, q), function(plot) fmt_axisText(plot, x = 60)$theme)
+  calls <- 0L
+  local_mocked_bindings(calc_element = function(element, theme, ...) {
+    if (identical(substitute(element), quote(name))) calls <<- calls + 1L
+    native(element, theme, ...)
+  }, .package = "ggplot2")
+  single <- fmt_axisText(p, x = 60)
+  single_calls <- calls
+  calls <- 0L
+  out <- fmt_axisText(list(p, p), x = 60)
+  expect_identical(calls, single_calls)
+  expect_identical(lapply(out, function(plot) plot$theme), expected[1:2])
+  expect_identical(lapply(fmt_axisText(list(p, p, q), x = 60), function(plot) plot$theme), expected)
+})

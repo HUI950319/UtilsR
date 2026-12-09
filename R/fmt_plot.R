@@ -3850,9 +3850,14 @@ fmt_axisText <- function(plot,
   # ---- Apply to plots ----
   info <- .to_plot_list(plot, recurse = TRUE)
   global_theme <- if (length(axes)) ggplot2::theme_get()
+  previous_theme <- text_theme <- NULL
   info$plots <- lapply(info$plots, function(p) {
     if (!length(axes)) return(p + extra)
-    p <- p + text_theme_for(global_theme + p$theme)
+    if (is.null(text_theme) || !identical(previous_theme, p$theme)) {
+      previous_theme <<- p$theme
+      text_theme <<- text_theme_for(global_theme + p$theme)
+    }
+    p <- p + text_theme
     radial <- inherits(p$coordinates, "CoordRadial")
     guide_axes <- if (radial) c(x = "theta", y = "r")[axes] else
       stats::setNames(axes, axes)

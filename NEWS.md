@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse resolved axis text edits on adjacent plot leaves with identical input themes.
+
 * Return a zero failure count for long runs of empty or missing confidence interval strings.
 
 * Avoid factoring a long uniform character aesthetic during seeded point sampling.
