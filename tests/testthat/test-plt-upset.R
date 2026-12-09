@@ -1892,3 +1892,10 @@ test_that("Disjoint ordered memberships write unused UpSet rows directly", {
   sets[[2L]][[17L]] <- 2L
   expect_error(f(sets, n), "merged codes for disjoint memberships")
 })
+
+test_that("Set pattern counts accept exact double row addresses", {
+  sets <- list(c(1, 3, 5), c(2, 3, 7), c(5, 8), numeric())
+  integer_sets <- lapply(sets, as.integer)
+  expect_identical(.upset_observed_intersections(sets), .upset_observed_intersections(integer_sets))
+  expect_identical(.upset_row_codes(sets), .upset_row_codes(integer_sets))
+})

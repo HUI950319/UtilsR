@@ -690,9 +690,9 @@ plt_upset <- function(data,
     }
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }
-  last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1))
+  last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
   observed <- which(sizes > 0L)
-  starts <- vapply(sets[observed], function(rows) rows[[1L]], integer(1L))
+  starts <- vapply(sets[observed], function(rows) rows[[1L]], numeric(1L))
   if (all(starts == starts[1L]) && all(last[observed] == last[observed[1L]]) &&
       all(sizes[observed] == sizes[observed[1L]])) {
     reference <- sets[[observed[1L]]]
@@ -746,7 +746,7 @@ plt_upset <- function(data,
 
 .upset_row_codes <- function(sets, n = NULL, sizes = lengths(sets)) {
   if (is.null(n)) {
-    last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0L, integer(1L))
+    last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
     n <- max(last)
   }
   if (n == 0L) return(integer())

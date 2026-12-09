@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use numeric endpoint prototypes for long or ordinary double row keys when counting UpSet intersections.
+
 * Use the trained native guide directly while retaining the named guide-box fallback.
 
 * Read repeated tag colours once when validating many labels, keeping native handling of missing and numeric colours.
