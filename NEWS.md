@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` drops wholly missing ordinary score groups without first creating a full row mask.
+
 * Continuous bar limits reuse the existing order of distinct factor groups to avoid a duplicate search.
 
 * `plt_con()` reuses the facet's feature order when each free-y scale already occupies its own sequential layout row.

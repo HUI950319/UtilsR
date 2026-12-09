@@ -1656,3 +1656,16 @@ test_that("An untied ordered top cutoff uses its immediate neighbours", {
   expect_identical(f(scores, 17L), seq.int(10000L, by = -1L, length.out = 17L))
   expect_identical(f(scores, 1L), 10000L)
 })
+
+test_that("All-missing score groups can be dropped without a rank mask", {
+  input <- cbind(empty = rep(c(NA_real_, NaN), 800L), observed = seq_len(1600L))
+  rownames(input) <- paste0("item", seq_len(nrow(input)))
+  fn <- PlotRank
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(v)) && length(x) == 1600L)
+      stop("masked every value of an empty rank group")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(input, return_type = "data"), PlotRank(input, return_type = "data"))
+  expect_error(fn(input[, "empty", drop = FALSE], return_type = "data"), "No valid scores remain")
+})

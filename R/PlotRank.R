@@ -199,7 +199,14 @@ PlotRank <- function(
     score_list <- score_list[intersect(group_levels, names(score_list))]
   }
   score_list <- lapply(score_list, function(v) {
-    if (!is.object(v) && !anyNA(v)) return(v)
+    if (!is.object(v)) {
+      if (!anyNA(v)) return(v)
+      n <- length(v)
+      if (n >= 1024L && is.na(v[[1L]]) && is.na(v[[n]]) &&
+          min(Inf, v, na.rm = TRUE) == Inf && max(-Inf, v, na.rm = TRUE) == -Inf) {
+        return(v[integer()])
+      }
+    }
     v[!is.na(v)]
   })
   nonempty <- lengths(score_list) > 0L
