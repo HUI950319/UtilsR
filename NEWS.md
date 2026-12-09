@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid copying a full sequence of flattened cells when the same indices are supplied as whole numbers.
+
 * Find the first native layer directly when inserting repeated distribution underlays.
 
 * Reuse each flag's code when two logical inputs are identical, including their missing rows.

@@ -718,7 +718,10 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
     if (!valid) {
       cli::cli_abort("{.arg select_inds} must contain finite integer indices within the plot range, without mixing positive and negative indices.")
     }
-    if (!identical(select_inds, seq_along(all_subplots))) all_subplots <- all_subplots[select_inds]
+    identity_order <- length(select_inds) > 0L && length(select_inds) == length(all_subplots) &&
+      isTRUE(select_inds[[1L]] == 1L && select_inds[[length(select_inds)]] == length(all_subplots)) &&
+      isFALSE(is.unsorted(select_inds, strictly = TRUE))
+    if (!identity_order) all_subplots <- all_subplots[select_inds]
   }
   if (length(all_subplots) == 0L) {
     cli::cli_abort("There are no plots to arrange after flattening and selection.")

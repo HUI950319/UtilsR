@@ -589,3 +589,19 @@ test_that("Short ordinary lists flatten without searching each leaf for a free c
   expect_identical(out[[1L]]$labels$title, "left")
   expect_identical(out[[2L]]$labels$title, "right")
 })
+
+test_that("Whole numeric plot identity selections avoid reconstructing the cell list", {
+  skip_if_not_installed("patchwork")
+  p <- ggplot2::ggplot()
+  plots <- list(p + ggplot2::labs(title = "one"), p + ggplot2::labs(title = "two"), p)
+  f <- fmt_flatten
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(all_subplots)) &&
+        identical(substitute(i), quote(select_inds))) stop("copied the full numeric plot index")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  actual <- f(plots, select_inds = c(1, 2, 3))
+  expected <- fmt_flatten(plots)
+  expect_identical(lapply(as.list(actual), function(p) p$labels$title),
+                   lapply(as.list(expected), function(p) p$labels$title))
+})
