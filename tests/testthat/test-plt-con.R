@@ -3867,3 +3867,15 @@ test_that("Sequential free-y scales use their existing feature positions", {
   scales <- fn(base, ranges)$init_scales(layout, NULL, ggplot2::scale_y_continuous(), list())$y
   expect_identical(lapply(scales, function(scale) scale$limits), unname(ranges))
 })
+
+test_that("Ordered singleton bar groups need no duplicate search", {
+  groups <- structure(seq_len(1500L), levels = paste0("s", seq_len(1500L)), class = "factor")
+  values <- seq_len(1500L) / 8
+  fn <- .con_bar_range
+  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(groups))) stop("hashed ordered singleton bar groups")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(values, groups), .con_bar_range(values, groups))
+  expect_identical(fn(values, groups), c(0, max(values)))
+})

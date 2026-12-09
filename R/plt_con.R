@@ -1749,7 +1749,9 @@ plt_con <- function(data,
     identical(class(groups), c("ordered", "factor"))
   # A one-observation group has no SD interval; the observed values suffice.
   if (!is.object(values) && ordinary_factor && nlevels(groups) >= length(groups) &&
-      !anyNA(levels(groups)) && !anyDuplicated(groups)) {
+      !anyNA(levels(groups)) &&
+      ((length(groups) >= 1024L && isFALSE(is.unsorted(unclass(groups), strictly = TRUE))) ||
+       !anyDuplicated(groups))) {
     return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
   }
   if (identical(class(groups), c("mapped_discrete", "numeric"))) groups <- unclass(groups)
