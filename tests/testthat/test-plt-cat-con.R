@@ -3207,3 +3207,16 @@ test_that("Descending unique category cells reuse row order for counts and perce
   expect_identical(lapply(c("count", "percent"), function(stat) f(d, "a", "b", stat)),
                    expected)
 })
+
+test_that("A complete selected factor set uses an all-member vector", {
+  value <- factor(rep(c("b", "a"), 700L))
+  fn <- .cat_set_members
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(codes)) && !anyNA(x))
+      stop("built a missing mask for a complete factor set")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(value, c("a", "b")), rep(TRUE, length(value)))
+  value[[2L]] <- NA
+  expect_identical(fn(value, c("a", "b")), .cat_set_members(value, c("a", "b")))
+})
