@@ -3780,3 +3780,16 @@ test_that("Equivalent large comparison samples look up the cached group once", {
   expect_identical(calls, 1L)
   expect_identical(callback(x, x + 1)$p.value, 0.25)
 })
+
+test_that("Native singleton mean-and-SD summaries preserve their centre and bounds", {
+  f <- .con_mean_sd
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (length(x) == 1L && !is.object(x)) stop("averaged a singleton continuous observation")
+    base::mean(x, ...)
+  }), parent = environment(f))
+  for (x in list(1L, -0, 5.4, Inf, -Inf, c(named = 8))) {
+    expected <- .con_mean_sd(x)
+    expect_true(identical(f(x), expected, num.eq = FALSE))
+    expect_true(identical(f(x, bounds_only = TRUE), c(expected$ymin, expected$ymax), num.eq = FALSE))
+  }
+})

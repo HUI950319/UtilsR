@@ -1701,6 +1701,8 @@ plt_con <- function(data,
   constant <- length(bounds) && bounds[1L] == bounds[2L]
   centre <- if (constant) {
     if (bounds[1L] == 0) 0 else as.double(bounds[1L])
+  } else if (plain && n == 1L && !is.complex(x)) {
+    as.double(x[[1L]]) + 0
   } else mean(x)
   spread <- if (constant) 0 else if (n > 1L) stats::sd(x) else NaN
   if (!constant && plain && isTRUE(spread == 0) && is.null(bounds)) {
