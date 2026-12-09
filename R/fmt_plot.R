@@ -4070,6 +4070,10 @@ fmt_axisTile <- function(plot,
         !(is.character(value) || identical(value, NA)))) {
       cli::cli_abort("{.arg {arg}} must be one valid R colour or NA.")
     }
+    if (arg == "colors" && length(value) > 1024L && !is.object(value) &&
+        ._pr_shared_encoding(value) && .pal_use_unique(value)) {
+      value <- unique(value)
+    }
     tryCatch(grDevices::col2rgb(value, alpha = TRUE), error = function(e) {
       cli::cli_abort("{.arg {arg}} must contain valid R colours.", parent = e)
     })

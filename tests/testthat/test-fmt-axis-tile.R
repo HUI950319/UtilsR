@@ -889,3 +889,18 @@ test_that("Reusing one axis tile grob draws strip tiles in both table cells", {
   expect_gt(sum(red[, 321:640]), 100)
   expect_equal(sum(red[, 1:320]), sum(red[, 321:640]), tolerance = .04)
 })
+
+test_that("Axis tile palettes validate repeated colours from a compact dictionary", {
+  data <- data.frame(x = factor(c("a", "b")), y = 1:2)
+  p <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_col()
+  colors <- stats::setNames(rep(c("red", "navy"), 750L),
+                            c("a", "b", paste0("label", 3:1500)))
+  decode <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) == length(colors)) stop("decoded every repeated axis tile colour")
+    decode(col, ...)
+  }, .package = "grDevices")
+  expect_no_error(fmt_axisTile(p, colors))
+  colors[[1000L]] <- "bad-literal"
+  expect_error(fmt_axisTile(p, colors), "must contain valid R colours")
+})
