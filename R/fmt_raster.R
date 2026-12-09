@@ -713,7 +713,9 @@ fmt_raster <- function(
       sizes <- stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
     } else {
       ids <- if (n >= 16L && !isFALSE(is.unsorted(first, strictly = TRUE))) {
-        vctrs::vec_group_id(vctrs::new_data_frame(list(first = first, last = last)))
+        key <- if (identical(first, last)) first else if (min(first) == max(first)) last else
+          vctrs::new_data_frame(list(first = first, last = last))
+        vctrs::vec_group_id(key)
       }
       if (is.null(ids) || attr(ids, "n") == n) {
         sizes <- vapply(panel_index, measure, numeric(1L))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse measurements for fixed grid cells without hashing duplicate start and end coordinates.
+
 * Order single-digit facet and aesthetic strata by integer keys without changing seeded sampling.
 
 * Skip row-level binning for complete vectors lying within a single explicit interval.

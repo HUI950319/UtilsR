@@ -1785,3 +1785,18 @@ test_that("Fixed raster layout widths are reused in the requested unit", {
   expect_identical(raster_find_grobs(got, "rastergrob")[[1L]]$raster,
                    raster_find_grobs(expected, "rastergrob")[[1L]]$raster)
 })
+
+test_that("Raster panel measurements can group single cells by one coordinate", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  g <- gtable::gtable(widths = grid::unit(c(2, 3), "cm"), heights = grid::unit(rep(1, 10L), "cm"))
+  cols <- rep(1:2, 10L)
+  g$layout <- data.frame(t = rep(seq_len(10L), each = 2L), b = rep(seq_len(10L), each = 2L),
+                         l = cols, r = cols)
+  native <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("first", "last"))) stop("hashed coincident panel cell coordinates")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_equal(.resolve_panel_size(g, seq_along(cols), "width", NULL, "cm"), rep(c(2, 3), 10L))
+})
