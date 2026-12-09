@@ -1290,3 +1290,16 @@ test_that("Identical long flag pairs retain tuple levels without packed arithmet
     expect_identical(fn(values, values), fct_to_combine(values, values))
   }
 })
+
+test_that("Repeated ordinary combination columns use one dictionary encoding", {
+  x <- rep(c("b", "a", "c", NA_character_), 500L)
+  expected <- fct_to_combine(x, x)
+  group_id <- vctrs::vec_group_id
+  scans <- 0L
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && length(x) == 1500L) scans <<- scans + 1L
+    group_id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(fct_to_combine(x, x), expected)
+  expect_identical(scans, 1L)
+})

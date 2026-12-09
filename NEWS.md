@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` reuses the label dictionary and codes when the same ordinary vector occurs twice.
+
 * `PlotDumbbell()` recognizes decreasing Date and POSIXct endpoints before sorting rows.
 
 * Auto insets in `PlotDumbbell()` reuse the check that both ordinary endpoint columns are finite.
