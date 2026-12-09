@@ -1053,9 +1053,9 @@ test_that("Native percentage missing counts inspect each time class once", {
   expected <- draw()
   count <- 0L
   check <- .native_time_na
-  local_mocked_bindings(.native_time_na = function(x) {
+  local_mocked_bindings(.native_time_na = function(x, ...) {
     if (inherits(x, c("Date", "difftime"))) count <<- count + 1L
-    check(x)
+    check(x, ...)
   }, .package = "UtilsR")
   expect_identical(draw(), expected)
   expect_identical(count, 2L)
@@ -1077,4 +1077,21 @@ test_that("Missingness plots extract ordinary factor codes once", {
     expect_identical(run(f, mode), run(plt_na, mode))
     expect_identical(times, 1L)
   }
+})
+
+test_that("Time percentage plots do not repeat their raw missingness scan", {
+  n <- 1024L
+  data <- data.frame(time = as.POSIXct("2025-01-01", tz = "UTC") +
+                                rep(c(0, NA_real_, 2, 3), n / 4L))
+  original <- .native_time_na
+  counted <- logical()
+  local_mocked_bindings(.native_time_na = function(x, count = FALSE) {
+    if (inherits(x, "POSIXct")) counted <<- c(counted, count)
+    args <- list(x)
+    if ("count" %in% names(formals(original))) args$count <- count
+    do.call(original, args)
+  }, .package = "UtilsR")
+  plot <- suppressMessages(plt_na(data, output = "percentage"))
+  expect_identical(counted, TRUE)
+  expect_identical(plot$data$num, c(768L, 256L))
 })

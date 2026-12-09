@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na(output = "percentage")` builds native time summaries from a single missingness count.
+
 * `fmt_bg()` reuses category matches when assigning the named part of a background stripe palette.
 
 * `PlotScatter2()` gives automatic annotations a compatible fallback position when an entire date or time axis is missing.
