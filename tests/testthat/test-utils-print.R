@@ -3537,3 +3537,16 @@ test_that("Wide ASCII console columns retain the CLI ellipsis without ANSI parsi
   expect_identical(._pr_trim(labels, 12L), expected)
   expect_identical(._pr_trim(c("abc", "long label"), 1L), as.character(native(c("abc", "long label"), 1L)))
 })
+
+test_that("Repeated console probability cells keep Latin-1 and UTF-8 labels", {
+  withr::local_options(cli.num_colors = 1L)
+  word <- paste0("p", intToUtf8(233L))
+  latin <- iconv(word, "UTF-8", "latin1")
+  skip_if(is.na(latin), "Latin-1 conversion unavailable")
+  Encoding(latin) <- "latin1"
+  small <- ._p_cells(c(word, latin))
+  expect_identical(Encoding(small), c("UTF-8", "latin1"))
+  actual <- ._p_cells(rep(c(word, latin), 900L))
+  expect_identical(actual, rep(small, 900L))
+  expect_identical(Encoding(actual), rep(Encoding(small), 900L))
+})

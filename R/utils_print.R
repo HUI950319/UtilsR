@@ -613,7 +613,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
   } else {
     txt <- .trim_pvalue_space(as.character(v))
     if (length(txt) > 1024L && (anyDuplicated(txt[seq_len(128L)]) ||
-        anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)]))) {
+        anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)])) &&
+        ._pr_shared_encoding(txt)) {
       n <- length(txt)
       probe <- seq.int(1L, n - 1L, length.out = 32L)
       left <- txt[probe]

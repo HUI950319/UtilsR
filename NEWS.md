@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep source character encodings intact when reusing repeated probability cells would merge distinct representations.
+
 * Keep displayed date and time axes while passing their numeric coordinates to the scatter correlation test.
 
 * Keep the original sampling source when a previous underlay supplied its own data.
