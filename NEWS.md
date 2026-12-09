@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* The ordered `PlotRank()` top selection checks adjacent scores before searching for the extent of a boundary tie.
+
 * `fmt_raster()` reuses the existing layout coordinates when a table consists entirely of the panels being measured.
 
 * `fct_cat()` checks many plain numeric reordering arguments in one pass while retaining the original diagnostics for invalid inputs.

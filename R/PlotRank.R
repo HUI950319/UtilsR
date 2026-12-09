@@ -442,20 +442,21 @@ PlotRank <- function(
   pivot <- total - n + 1L
   cutoff <- scores[[pivot]]
   if (total >= 8192L) {
-    left <- 0
-    right <- pivot
-    while (right - left > 1) {
-      middle <- floor((left + right) / 2)
-      if (scores[[middle]] < cutoff) left <- middle else right <- middle
+    first <- last <- pivot
+    if (pivot > 1L && scores[[pivot - 1L]] == cutoff) {
+      left <- 0
+      while (first - left > 1) {
+        middle <- floor((left + first) / 2)
+        if (scores[[middle]] < cutoff) left <- middle else first <- middle
+      }
     }
-    first <- right
-    left <- pivot
-    right <- as.double(total) + 1
-    while (right - left > 1) {
-      middle <- floor((left + right) / 2)
-      if (scores[[middle]] <= cutoff) left <- middle else right <- middle
+    if (pivot < total && scores[[pivot + 1L]] == cutoff) {
+      right <- as.double(total) + 1
+      while (right - last > 1) {
+        middle <- floor((last + right) / 2)
+        if (scores[[middle]] <= cutoff) last <- middle else right <- middle
+      }
     }
-    last <- left
   } else {
     first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
     last <- findInterval(cutoff, scores)

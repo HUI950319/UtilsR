@@ -1647,3 +1647,12 @@ test_that("Rank label cleaning only sends possible score suffixes to its pattern
   }), parent = environment(f))
   expect_identical(run(f), expected)
 })
+
+test_that("An untied ordered top cutoff uses its immediate neighbours", {
+  scores <- seq_len(10000L)
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list(floor = function(...) stop("searched past an untied rank")),
+                             parent = environment(f))
+  expect_identical(f(scores, 17L), seq.int(10000L, by = -1L, length.out = 17L))
+  expect_identical(f(scores, 1L), 10000L)
+})
