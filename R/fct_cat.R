@@ -237,9 +237,17 @@ fct_cat <- function(x, ...,
         cli::cli_abort("Level{?s} not found: {.val {bad}}.")
       }
     } else {
-      indices <- lapply(dots, .check_integer_index,
-                        arg_name = "reorder index", n_levels = length(cur))
-      indices <- unlist(indices, use.names = FALSE)
+      indices <- if (length(dots) >= 128L && all(vapply(dots, function(value) {
+        (is.integer(value) || is.double(value)) && is.null(attributes(value))
+      }, logical(1L)))) {
+        tryCatch(.check_integer_index(unlist(dots, use.names = FALSE),
+                                      "reorder index", length(cur)), error = function(e) NULL)
+      }
+      if (is.null(indices)) {
+        indices <- lapply(dots, .check_integer_index,
+                          arg_name = "reorder index", n_levels = length(cur))
+        indices <- unlist(indices, use.names = FALSE)
+      }
       if (identical(indices, seq_along(indices))) return(x)
       if (anyDuplicated(indices)) cli::cli_abort("Reorder levels must not be duplicated.")
       if (length(indices) == length(cur)) return(.relevel_factor(x, cur[indices], indices))

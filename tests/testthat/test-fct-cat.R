@@ -1774,3 +1774,19 @@ test_that("An already leading factor selection does not create a complement", {
   expect_identical(f(x, integer()), x)
   expect_error(f(x, 2:1), "built a complement for the unchanged factor")
 })
+
+test_that("Long lists of native factor positions share index validation", {
+  x <- factor(seq_len(512L))
+  args <- c(list(x), as.list(seq.int(350L, 1L)))
+  expected <- do.call(fct_cat, args)
+  validator <- .check_integer_index
+  seen <- 0L
+  local_mocked_bindings(.check_integer_index = function(x, arg_name, n_levels) {
+    seen <<- seen + 1L
+    validator(x, arg_name, n_levels)
+  }, .package = "UtilsR")
+  expect_identical(do.call(fct_cat, args), expected)
+  expect_identical(seen, 1L)
+  args[[200L]] <- -1L
+  expect_error(do.call(fct_cat, args), "must be between")
+})

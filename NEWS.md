@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` checks many plain numeric reordering arguments in one pass while retaining the original diagnostics for invalid inputs.
+
 * `pr_spark()` reports wholly missing ordinary numeric and logical vectors without constructing their missingness masks.
 
 * `pr_table()` repeats the formatted missing cell in a completely missing numeric column without building its logical row mask.
