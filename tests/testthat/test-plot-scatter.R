@@ -3098,3 +3098,10 @@ test_that("Built-in scatter mappings are ready to use in observed group order", 
   expect_identical(key(a), key(b))
   expect_error(f(data, "x", "y", "g", colors = "red"), "must supply at least 2")
 })
+
+test_that("Explicit scatter groups must not select a coded missing factor level", {
+  d <- data.frame(x = 1:8, y = 8:1, g = rep(c("no", "yes"), each = 4L))
+  bad <- factor(c("no", NA_character_), exclude = NULL)
+  expect_error(PlotScatter3(d, "x", "y", "g", group_levels = bad),
+               "group_levels.*must contain two distinct, non-missing values")
+})

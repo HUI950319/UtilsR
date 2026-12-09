@@ -321,6 +321,8 @@ PlotScatter3 <- function(
   if (!is.atomic(group_levels) || is.complex(group_levels) ||
       !is.null(dim(group_levels)) || length(group_levels) != 2L ||
       anyNA(group_levels) ||
+      (is.factor(group_levels) && anyNA(levels(group_levels)) &&
+       anyNA(as.character(group_levels))) ||
       (if (inherits(group_levels, "Period")) vctrs::vec_duplicate_any(group_levels) else
         anyDuplicated(group_levels) > 0L))
     stop("'group_levels' must contain two distinct, non-missing values.", call. = FALSE)
