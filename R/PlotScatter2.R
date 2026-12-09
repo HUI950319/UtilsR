@@ -673,6 +673,7 @@ PlotScatter2 <- function(
     fill_vals <- mv$fill
     grp_name  <- mv$label
     lvls <- names(fill_vals)
+    if (!length(lvls)) next
 
     at <- seq_along(lvls)
     groups <- if (anyNA(lvls) || anyDuplicated(lvls)) factor(lvls, levels = lvls) else

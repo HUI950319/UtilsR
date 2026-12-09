@@ -2974,3 +2974,18 @@ test_that("Dual scatter factor colours retain their palette text", {
   expect_no_warning(p <- PlotScatter2(d, "x", "y", "g", colors = colour))
   expect_identical(ggplot2::layer_data(p[[1L]])$colour, rep(c("#123456", "#345678"), 4L))
 })
+
+test_that("An empty scatter marginal group dictionary needs no dummy legend data", {
+  native <- ggplot2::ggplotGrob
+  local_mocked_bindings(ggplotGrob = function(x, ...) {
+    if (identical(substitute(x), quote(p_dummy)) && nrow(x$data) == 0L)
+      stop("built a dummy legend with no scatter categories")
+    native(x, ...)
+  }, .package = "ggplot2")
+  entries <- list(list(fill = setNames(character(), character()), label = "Missing"))
+  out <- .make_scatter2_legend(entries, 13)
+  expect_length(out$layers, 0L)
+  valid <- list(fill = c(A = "#112233"), label = "Observed")
+  with_empty <- .make_scatter2_legend(c(entries, list(valid)), 13)
+  expect_length(with_empty$layers, length(.make_scatter2_legend(list(valid), 13)$layers))
+})

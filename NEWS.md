@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid building a dummy guide when a marginal has no observed groups.
+
 * Keep the colour strings when factor vectors supply the scatter and marginal palettes.
 
 * Reverse verified descending cell keys directly when building the categorical count and percentage table.
