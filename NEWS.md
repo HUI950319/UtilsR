@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous comparison panels reuse the resolved scale transformation when converting automatic limits back to the data scale.
+
 * Two-stage Sankey layouts reuse their terminal node vector when constructing successor labels.
 
 * `impute_na_knn()` reports insufficient donors for large all-missing ordinary columns without creating a complete logical mask.

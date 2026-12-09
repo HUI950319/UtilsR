@@ -1694,7 +1694,7 @@ plt_con <- function(data,
           bounds[["y"]][automatic] <- NA_real_
           if (.position_scale_decreasing(transformation, bounds[["y"]])) bounds[["y"]] <- rev(bounds[["y"]])
         } else {
-          inverse <- scale_y$get_transformation()$inverse(shared(scale_y)[["limits"]])
+          inverse <- transformation$inverse(shared(scale_y)[["limits"]])
           bounds[["y"]][automatic] <- sort(inverse)[automatic]
           if (inverse[1L] > inverse[2L]) bounds[["y"]] <- rev(bounds[["y"]])
         }

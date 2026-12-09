@@ -3828,3 +3828,25 @@ test_that("Repeated dot count key references keep both columns without regroupin
   tally <- .con_dot_counts(d, c("a", "b"))
   expect_identical(tally, reference)
 })
+
+test_that("Continuous limits reuse their existing transformation inverse", {
+  scale <- ggplot2::scale_y_log10()
+  resolved <- scale$get_transformation()
+  calls <- 0L
+  scale$get_transformation <- function(self) {
+    direct <- any(vapply(sys.calls(), function(call) {
+      is.call(call) && identical(call[[1L]], quote(scale_y$get_transformation))
+    }, logical(1L)))
+    if (direct) calls <<- calls + 1L
+    if (calls > 1L) stop("resolved the same continuous coordinate transform again")
+    resolved
+  }
+  shared <- function(scale) list(data = c(0, 1), limits = c(0, 1))
+  coord <- .con_coord(FALSE, c(1, 10), c(FALSE, TRUE), shared)
+  x <- ggplot2::scale_x_continuous()
+  x$train(1:2)
+  scale$train(log10(1:10))
+  params <- coord$setup_panel_params(x, scale)
+  expect_true(all(is.finite(params$y.range)))
+  expect_identical(calls, 1L)
+})
