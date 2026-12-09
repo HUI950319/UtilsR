@@ -1076,6 +1076,7 @@ test_that("PlotScatter2 preserves integer64 group identifiers in a fresh process
   input_file <- file.path(scratch, "groups.rds")
   script_file <- file.path(scratch, "verify.R")
   dump(c("PlotScatter2", ".make_scatter2_legend", ".scatter_group_factor",
+         ".scatter_margin_scale", ".scatter_margin_limits",
          ".butterfly_category_labels", ".cat_time_key", ".register_integer64"), file = source_file,
        envir = environment(PlotScatter2))
   data <- data.frame(x = 1:12, y = 12:1)
@@ -1182,6 +1183,7 @@ test_that("scatter and rank groups decode integer64 storage in cold processes", 
   input_file <- file.path(scratch, "input.rds")
   script_file <- file.path(scratch, "verify.R")
   dump(c("PlotScatter1", "PlotScatter3", "PlotRank", ".pr_parse", ".resolve_theme",
+         ".scatter_margin_scale", ".scatter_margin_limits",
          ".scatter_group_factor", ".butterfly_category_labels", ".cat_time_key",
          ".register_integer64"), source_file, envir = environment(PlotScatter1))
   labels <- c("9007199254740993", "9007199254740995")
@@ -1386,6 +1388,8 @@ test_that("scatter axes decode integer64 in fresh R processes", {
   plots <- lapply(list(PlotScatter1, PlotScatter2, PlotScatter3), function(fn) {
     env <- new.env(parent = environment(fn))
     env$.scatter_axis_values <- .scatter_axis_values
+    env$.scatter_margin_scale <- .scatter_margin_scale
+    env$.scatter_margin_limits <- .scatter_margin_limits
     environment(fn) <- env
     fn
   })
@@ -2988,4 +2992,17 @@ test_that("An empty scatter marginal group dictionary needs no dummy legend data
   valid <- list(fill = c(A = "#112233"), label = "Observed")
   with_empty <- .make_scatter2_legend(c(entries, list(valid)), 13)
   expect_length(with_empty$layers, length(.make_scatter2_legend(list(valid), 13)$layers))
+})
+
+test_that("Single scatter calendar and time marginals inherit their trained ranges", {
+  d <- data.frame(x = as.Date("2025-01-01") + seq_len(20L),
+                  y = as.POSIXct("2025-01-01", tz = "UTC") + 3600 * seq_len(20L),
+                  group = rep(c("A", "B"), 10L))
+  actual <- scatter1_capture_panels(d, "x", "y", "group", marginal_type = "violin",
+                                    show_ellipse = FALSE, show_refline = FALSE,
+                                    box_jitter = FALSE)$panels
+  panel <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1L]]
+  main <- panel(actual$main)
+  expect_identical(panel(actual$top)$x.range, main$x.range)
+  expect_identical(panel(actual$right)$y.range, main$y.range)
 })

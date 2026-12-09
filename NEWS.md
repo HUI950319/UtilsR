@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse native date and time scale adapters so distribution tails do not stretch beyond the scatter viewport.
+
 * Avoid building a dummy guide when a marginal has no observed groups.
 
 * Keep the colour strings when factor vectors supply the scatter and marginal palettes.

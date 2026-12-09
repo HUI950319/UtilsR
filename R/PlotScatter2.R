@@ -347,14 +347,8 @@ PlotScatter2 <- function(
   p_main <- p_main +
     ggplot2::labs(x = xlab, y = ylab)
 
-  axis_scale <- function(column, axis, ...) {
-    type <- if (inherits(column, "Date")) "date" else
-      if (inherits(column, "POSIXt")) "datetime" else
-        if (inherits(column, "hms")) "time" else "continuous"
-    getExportedValue("ggplot2", paste0("scale_", axis, "_", type))(...)
-  }
   # X axis position
-  if (x_top) p_main <- p_main + axis_scale(df[[x]], "x", position = "top")
+  if (x_top) p_main <- p_main + .scatter_margin_scale(df[[x]], "x", position = "top")
 
   # Ellipses
   if (show_ellipse) {
@@ -458,17 +452,8 @@ PlotScatter2 <- function(
     ))
   }
 
-  restore_range <- function(bounds, values) {
-    if (inherits(values, "Date")) return(structure(bounds, class = "Date"))
-    if (inherits(values, "POSIXt")) {
-      time <- as.POSIXct(values)
-      return(structure(bounds, class = c("POSIXct", "POSIXt"), tzone = attr(time, "tzone")))
-    }
-    if (inherits(values, "hms")) return(scales::transform_hms()$inverse(bounds))
-    bounds
-  }
-  x_margin <- restore_range(main_ranges$x.range, df[[x]])
-  y_margin <- if (x == y) x_margin else restore_range(main_ranges$y.range, df[[y]])
+  x_margin <- .scatter_margin_limits(main_ranges$x.range, df[[x]])
+  y_margin <- if (x == y) x_margin else .scatter_margin_limits(main_ranges$y.range, df[[y]])
 
   # ---- Helper: add marginal geom ----
   .add_mg <- function(p, mtype, w) {
@@ -494,7 +479,7 @@ PlotScatter2 <- function(
       p <- .add_mg(p, marginal_type, box_width)
       p <- p +
         ggplot2::coord_flip(ylim = x_margin) +
-        axis_scale(df[[var_axis]], "y", expand = ggplot2::expansion(mult = 0)) +
+        .scatter_margin_scale(df[[var_axis]], "y", expand = ggplot2::expansion(mult = 0)) +
         ggplot2::scale_fill_manual(values = fill_vals) +
         base_theme +
         ggplot2::theme(
@@ -536,12 +521,12 @@ PlotScatter2 <- function(
       # Last right panel shows y-axis ticks
       if (show_axis_text) {
         p <- p +
-          axis_scale(df[[var_axis]], "y", position = "right",
+          .scatter_margin_scale(df[[var_axis]], "y", position = "right",
                      expand = ggplot2::expansion(mult = 0)) +
           ggplot2::scale_x_discrete(position = "top")
       } else {
         p <- p +
-          axis_scale(df[[var_axis]], "y", expand = ggplot2::expansion(mult = 0)) +
+          .scatter_margin_scale(df[[var_axis]], "y", expand = ggplot2::expansion(mult = 0)) +
           ggplot2::scale_x_discrete(position = "top")
       }
 

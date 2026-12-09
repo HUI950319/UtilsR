@@ -400,7 +400,7 @@ PlotScatter1 <- function(
   main_built <- ggplot2::ggplot_build(p_main)
   main_panel <- main_built$layout$panel_params[[1L]]
   same_axis <- function(value, range) {
-    !is.object(value) && is.numeric(value) &&
+    ((!is.object(value) && is.numeric(value)) || inherits(value, c("Date", "POSIXt", "hms"))) &&
       length(range) == 2L && all(is.finite(range))
   }
   shared_x <- same_axis(df[[x]], main_panel$x.range)
@@ -419,7 +419,7 @@ PlotScatter1 <- function(
   p_top <- p_top +
     ggplot2::scale_fill_manual(values = colors) +
     (if (shared_x)
-       ggplot2::coord_flip(ylim = main_panel$x.range, expand = is.null(xlim))
+       ggplot2::coord_flip(ylim = .scatter_margin_limits(main_panel$x.range, df[[x]]), expand = is.null(xlim))
      else if (!is.null(xlim))
        ggplot2::coord_flip(ylim = xlim, expand = FALSE)
      else
@@ -438,7 +438,7 @@ PlotScatter1 <- function(
       plot.margin  = ggplot2::margin(0, 0, 0, 0)
     )
 
-  if (shared_x) p_top <- p_top + ggplot2::scale_y_continuous(expand = c(0, 0))
+  if (shared_x) p_top <- p_top + .scatter_margin_scale(df[[x]], "y", expand = c(0, 0))
 
   # ---- Right marginal (y variable by group) --------------------------------
   # Y scale values are on p_main left; only group names remain at bottom.
@@ -452,7 +452,7 @@ PlotScatter1 <- function(
   p_right <- p_right +
     ggplot2::scale_fill_manual(values = colors) +
     (if (shared_y)
-       ggplot2::coord_cartesian(ylim = main_panel$y.range, expand = is.null(ylim))
+       ggplot2::coord_cartesian(ylim = .scatter_margin_limits(main_panel$y.range, df[[y]]), expand = is.null(ylim))
      else if (!is.null(ylim))
        ggplot2::coord_cartesian(ylim = ylim, expand = FALSE)
      else
@@ -473,7 +473,7 @@ PlotScatter1 <- function(
       plot.margin  = ggplot2::margin(0, 0, 0, 0)
     )
 
-  if (shared_y) p_right <- p_right + ggplot2::scale_y_continuous(expand = c(0, 0))
+  if (shared_y) p_right <- p_right + .scatter_margin_scale(df[[y]], "y", expand = c(0, 0))
 
   # ---- Top-right annotation panel ------------------------------------------
   p_annot <- ggplot2::ggplot() + ggplot2::theme_void() +
@@ -565,6 +565,23 @@ PlotScatter1 <- function(
 }
 
 # Keep exact typed categories separate from their potentially rounded labels.
+.scatter_margin_scale <- function(column, axis, ...) {
+  type <- if (inherits(column, "Date")) "date" else
+    if (inherits(column, "POSIXt")) "datetime" else
+      if (inherits(column, "hms")) "time" else "continuous"
+  getExportedValue("ggplot2", paste0("scale_", axis, "_", type))(...)
+}
+
+.scatter_margin_limits <- function(bounds, values) {
+  if (inherits(values, "Date")) return(structure(bounds, class = "Date"))
+  if (inherits(values, "POSIXt")) {
+    tz <- attr(as.POSIXct(values), "tzone")
+    return(structure(bounds, class = c("POSIXct", "POSIXt"), tzone = tz))
+  }
+  if (inherits(values, "hms")) return(scales::transform_hms()$inverse(bounds))
+  bounds
+}
+
 .scatter_group_factor <- function(value, levels = vctrs::vec_unique(value)) {
   if (missing(levels) && is.logical(value) && !is.object(value) &&
       is.null(dim(value)) && length(value) >= 1024L) {
