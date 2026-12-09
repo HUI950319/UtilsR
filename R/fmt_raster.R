@@ -652,8 +652,12 @@ fmt_raster <- function(
   layout <- gtable[["layout"]]
   if (!is.null(cell_sizes)) {
     # Each cell was measured in the parent layout, including aspect constraints.
-    from <- layout[[if (dim == "width") "l" else "t"]][panel_index]
-    to <- layout[[if (dim == "width") "r" else "b"]][panel_index]
+    from <- layout[[if (dim == "width") "l" else "t"]]
+    to <- layout[[if (dim == "width") "r" else "b"]]
+    if (!identical(panel_index, seq_len(nrow(layout)))) {
+      from <- from[panel_index]
+      to <- to[panel_index]
+    }
     uniform <- n >= 8L && isTRUE(min(from) == max(from) && min(to) == max(to))
     if (uniform) {
       size <- if (from[1L] == to[1L]) cell_sizes[from[1L]] else sum(cell_sizes[from[1L]:to[1L]])

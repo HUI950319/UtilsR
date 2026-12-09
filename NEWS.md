@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` reuses the existing layout coordinates when a table consists entirely of the panels being measured.
+
 * `fct_cat()` checks many plain numeric reordering arguments in one pass while retaining the original diagnostics for invalid inputs.
 
 * `pr_spark()` reports wholly missing ordinary numeric and logical vectors without constructing their missingness masks.

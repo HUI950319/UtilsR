@@ -1800,3 +1800,17 @@ test_that("Raster panel measurements can group single cells by one coordinate", 
   }, .package = "vctrs")
   expect_equal(.resolve_panel_size(g, seq_along(cols), "width", NULL, "cm"), rep(c(2, 3), 10L))
 })
+
+test_that("All raster panels reuse the full layout position vectors", {
+  n <- 36L
+  table <- list(layout = data.frame(l = seq_len(n), r = seq_len(n), t = 1L, b = 1L))
+  fn <- .resolve_panel_size
+  environment(fn) <- list2env(list(`[` = function(x, ...) {
+    if (identical(substitute(list(...))[[2L]], quote(panel_index)))
+      stop("copied all raster layout coordinates")
+    base::`[`(x, ...)
+  }), parent = environment(fn))
+  sizes <- seq_len(n) / 12
+  expect_identical(fn(table, seq_len(n), "width", NULL, "in", sizes), sizes)
+  expect_identical(fn(table, seq_len(n), "height", NULL, "in", 1), rep(1, n))
+})
