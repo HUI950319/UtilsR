@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Split unstyled console box lines directly while preserving trailing empty lines and styled text.
+
 * Slice complete ordered comparison groups directly while retaining sample values and group order.
 
 * Run suffix matching only on labels ending in a parenthesis, preserving prefix and whitespace formatting.

@@ -137,7 +137,8 @@ console_width <- function() {
   cat_text[is.na(cat_text)] <- "NA"
   if (any(grepl("\n", cat_text, fixed = TRUE))) {
     cat_text <- gsub("\r\n", "\n", cat_text, fixed = TRUE)
-    cat_text <- unlist(cli::ansi_strsplit(paste0(cat_text, "\n"), "\n", fixed = TRUE),
+    split_lines <- if (any(grepl("\033", cat_text, fixed = TRUE))) cli::ansi_strsplit else strsplit
+    cat_text <- unlist(split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE),
                        use.names = FALSE)
   }
   label <- paste(cfg$symbol, cat_text, cfg$symbol)

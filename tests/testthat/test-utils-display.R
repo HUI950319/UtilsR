@@ -1800,3 +1800,17 @@ test_that("Console notices skip wrapping already fitting plain lines", {
   run <- function(fn) capture.output(fn(values, timestamp_format = NULL), type = "message")
   expect_identical(run(f), run(.cat_message))
 })
+
+test_that("Unstyled console boxes preserve line breaks without ANSI splitting", {
+  withr::local_options(cli.num_colors = 1L, cli.width = 68L)
+  message <- c("first\r\nsecond\n", "", "final")
+  read <- function() capture.output(.cat_box(message), type = "message")
+  expected <- read()
+  original <- cli::ansi_strsplit
+  local_mocked_bindings(ansi_strsplit = function(x, split, ...) {
+    if (identical(split, "\n") && any(startsWith(x, "first")))
+      stop("used ANSI splitting in a plain console box")
+    original(x, split, ...)
+  }, .package = "cli")
+  expect_identical(read(), expected)
+})
