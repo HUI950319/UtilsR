@@ -365,13 +365,19 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           if (isTRUE(bound_codes[[1L]] == bound_codes[[2L]])) code <- bound_codes[[1L]]
         }
       }
+      in_order <- !is.object(x) && is.null(code) && n >= 8192L && last >= 4L && last <= n / 64
+      descending <- in_order && isTRUE(x[[1L]] > x[[n]] &&
+        x[[n]] >= breaks[[1L]] && x[[1L]] <= breaks[[last]])
+      reversed <- if (descending && isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))) -x
       if (!is.null(code)) {
         rep.int(code, n)
-      } else if (!is.object(x) && n >= 8192L && last >= 4L && last <= n / 64 &&
-                 isTRUE(x[[1L]] >= breaks[[1L]] && x[[n]] <= breaks[[last]]) &&
+      } else if (in_order && isTRUE(x[[1L]] >= breaks[[1L]] && x[[n]] <= breaks[[last]]) &&
                  isFALSE(is.unsorted(x))) {
         ends <- findInterval(breaks[seq.int(2L, last - 1L)], x)
         rep.int(seq_len(last - 1L), diff(c(0L, ends, n)))
+      } else if (length(reversed) && isFALSE(is.unsorted(reversed))) {
+        ends <- n - findInterval(-breaks[seq.int(2L, last - 1L)], reversed, left.open = TRUE)
+        rep.int(seq.int(last - 1L, 1L), rev(diff(c(0L, ends, n))))
       } else {
         sizes <- if (!is.object(x) && n >= 1024L && last >= 17L &&
                      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {

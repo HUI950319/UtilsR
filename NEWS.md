@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse break positions for long descending numeric vectors and retain the right-closed interval convention.
+
 * Reuse repeated P-value text only when its encoding permits exact round-tripping of explicit bounds.
 
 * Use the observed runs of descending character values while retaining the factor's ascending level order.

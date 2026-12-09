@@ -763,3 +763,16 @@ test_that("Complete values inside one numeric interval share their bin", {
   expect_identical(f(x, c(0, 5), "retained"),
                    cut(x, c(0, 5), labels = "retained", include.lowest = TRUE))
 })
+
+test_that("Descending numeric bins retain right-closed cut points", {
+  x <- rep(1100:1, each = 10L)
+  b <- c(1, 2, 75, 100, 400, 472, 1100)
+  labels <- letters[seq_len(length(b) - 1L)]
+  expected <- cut(x, b, labels = labels, include.lowest = TRUE)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) > 2L) stop("binned each descending numeric value")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, b, labels), expected)
+})
