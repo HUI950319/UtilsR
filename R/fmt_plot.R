@@ -5657,7 +5657,9 @@ fmt_bg <- function(plot,
     if (!deferred && !has_observations) return(p)
     lvs <- if (identical(class(axis_values), "factor") ||
                identical(class(axis_values), c("ordered", "factor"))) {
-      levels(axis_values)[.factor_tally(axis_values)$codes]
+      labels <- levels(axis_values)
+      observed <- .factor_tally(axis_values)$codes
+      if (length(observed) == length(labels)) labels else labels[observed]
     } else if (is.factor(axis_values)) {
       levels(droplevels(axis_values))
     } else if (is.character(axis_values) && !is.object(axis_values) && is.null(dim(axis_values))) {

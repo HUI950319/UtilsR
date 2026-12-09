@@ -867,3 +867,18 @@ test_that("Partial stripe palettes match their named entries once per resolution
   expect_identical(stripes(q), stripes(p))
   expect_length(stripes(q), 3L)
 })
+
+test_that("Observed factor stripe palettes retain their full level dictionary", {
+  data <- data.frame(x = factor(c("b", "a", "c", "b")), y = 1:4)
+  p <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_col()
+  f <- fmt_bg
+  environment(f) <- list2env(list(`[` = function(x, ...) {
+    if (identical(substitute(x), quote(levels(axis_values))))
+      stop("copied all background factor labels")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  a <- f(p)
+  b <- fmt_bg(p)
+  stripe_data <- function(p) ggplot2::ggplot_build(p)$data[[1L]]
+  expect_identical(stripe_data(a), stripe_data(b))
+})
