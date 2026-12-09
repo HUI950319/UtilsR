@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Apply the full-range transformation to classed scores in group vectors while preserving the displayed numeric results.
+
 * Name mixed singleton and empty recode entries from their validated index vector.
 
 * Avoid per-row background key lookup when categorical panels share one complete character label.

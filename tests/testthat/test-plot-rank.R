@@ -1592,3 +1592,17 @@ test_that("Ascending top rank selection reverses distinct higher scores without 
                             parent = environment(f))
   expect_identical(f(scores, 23L), head(order(scores, decreasing = TRUE), 23L))
 })
+
+test_that("Classed group-scaled rank scores are transformed in group vectors", {
+  skip_if_not_installed("haven")
+  d <- data.frame(group = rep(c("A", "B"), each = 3L), label = rep(letters[1:3], 2L),
+                  score = haven::labelled(c(3, 1, 2, 4, 8, 12), label = "score"))
+  run <- function(fn) fn(d, group_col = "group", name_col = "label", value_col = "score",
+                         value_scale = "group", return_type = "data")
+  expected <- run(PlotRank)
+  f <- PlotRank
+  environment(f) <- list2env(list(mapply = function(...) stop("scaled classed rank scores one row at a time")),
+                            parent = environment(f))
+  expect_identical(run(f), expected)
+  expect_identical(expected$Score, rep(c(1, 0.5, 0), 2L))
+})

@@ -347,9 +347,11 @@ PlotRank <- function(
   if (value_scale == "group") {
     # Scale using the FULL group range from original data (before max_show)
     if (is.object(plot_df$Score)) {
-      plot_df$Score <- mapply(function(s, g) {
-        scale_scores(s, orig_ranges[[match(as.character(g), names(orig_ranges))]])
-      }, plot_df$Score, as.character(plot_df$Group))
+      values <- lapply(all_df, function(part) {
+        group <- match(as.character(part$Group[[1L]]), names(orig_ranges))
+        as.double(scale_scores(part$Score, orig_ranges[[group]]))
+      })
+      plot_df$Score <- unlist(values, use.names = FALSE)
     } else if (length(all_df) == 1L) {
       plot_df$Score <- as.double(scale_scores(plot_df$Score, orig_ranges[[1L]]))
     } else {
