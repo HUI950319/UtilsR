@@ -1832,3 +1832,20 @@ test_that("Jaccard sets reuse factor codes including an explicit missing label",
   expect_equal(expected["A", "B"], 2 / 3)
   expect_equal(expected["A", "C"], 0)
 })
+
+test_that("Sparse Jaccard overlaps include every pair for four memberships", {
+  d <- data.frame(g = rep(seq_len(24L), each = 3L),
+                  feature = as.vector(rbind(rep(seq_len(6L), each = 4L),
+                    rep(7:12, each = 4L)[c(2:24, 1)], seq.int(101L, 124L))))
+  calc <- function(fn) fn(d, "g", "feature", return_type = "data")
+  expected <- calc(PlotHeatmapJaccard)
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
+      stop("fell back to pairwise Jaccard scans")
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  expect_identical(calc(f), expected)
+  expect_equal(expected["1", "4"], 1 / 5)
+  expect_equal(expected["1", "5"], 0)
+})

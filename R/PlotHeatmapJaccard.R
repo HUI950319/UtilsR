@@ -420,7 +420,8 @@ PlotHeatmapJaccard <- function(
     repeated <- which(first_at != seq_along(membership))
     first <- first_at[repeated]
     extra <- which(duplicated(first))
-    sparse_pairs <- !anyDuplicated(first[extra])
+    fourth <- extra[duplicated(first[extra])]
+    sparse_pairs <- !anyDuplicated(first[fourth])
     if (sparse_pairs && length(repeated)) {
       if (length(repeated) < length(membership) / 8) {
         ends <- cumsum(set_sizes)
@@ -431,11 +432,12 @@ PlotHeatmapJaccard <- function(
         i <- groups[repeated]
         j <- groups[first]
       }
-      # A triple also contributes the pair between its two later memberships.
+      # Count pairs between later memberships as well as pairs with the first.
       if (length(extra)) {
         previous <- match(first[extra], first)
-        j <- c(j, i[previous])
-        i <- c(i, i[extra])
+        third <- if (length(fourth)) extra[match(first[fourth], first[extra])]
+        j <- c(j, i[previous], i[third])
+        i <- c(i, i[extra], i[fourth])
       }
       slots <- as.double(n_ct) * n_ct
       keys <- if (slots <= .Machine$integer.max) {
