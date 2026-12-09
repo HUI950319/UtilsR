@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous dot plots reuse a grouping column's keys when another grouping column refers to the same native vector.
+
 * Palette mapping expands consecutive colour runs directly when their decoded keys are already unique and ordered.
 
 * `grob_insert()` checks a single added margin span directly when aligning to a plot.

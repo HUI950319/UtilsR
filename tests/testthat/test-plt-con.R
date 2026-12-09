@@ -3813,3 +3813,18 @@ test_that("Ordered continuous comparison samples keep their native cached values
     expect_equal(cached[[i]]$p.value, stats::t.test(a, b)$p.value)
   }
 })
+
+test_that("Repeated dot count key references keep both columns without regrouping them", {
+  n <- 1600L
+  keys <- factor(rep(c("b", "a", NA, "c"), n / 4L))
+  d <- vctrs::new_data_frame(list(a = keys, b = keys))
+  reference <- .con_dot_counts(d, c("a", "b"))
+  f <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("a", "b")))
+      stop("grouped two references to the same dot key")
+    f(x, ...)
+  }, .package = "vctrs")
+  tally <- .con_dot_counts(d, c("a", "b"))
+  expect_identical(tally, reference)
+})

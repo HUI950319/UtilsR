@@ -960,6 +960,13 @@ plt_con <- function(data,
       return(counts)
     }
     if (any(constant) && !all(constant)) keys <- groups[!constant]
+    if (length(keys) == 2L && nrow(groups) >= 1024L &&
+        rlang::is_reference(keys[[1L]], keys[[2L]]) &&
+        (!is.object(keys[[1L]]) ||
+         ((identical(class(keys[[1L]]), "factor") ||
+           identical(class(keys[[1L]]), c("ordered", "factor"))) && !anyNA(levels(keys[[1L]]))))) {
+      keys <- keys[1L]
+    }
   }
   only_key <- if (length(keys) == 1L) keys[[1L]]
   large_key <- length(only_key) >= 1024L && !is.object(only_key) && is.null(dim(only_key))
