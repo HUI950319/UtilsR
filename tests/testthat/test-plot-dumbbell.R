@@ -1738,3 +1738,17 @@ test_that("Dumbbells with the same finite endpoint reuse exact zero differences"
   expect_identical(actual$data, expected$data)
   expect_identical(actual$data$.delta, integer(nrow(d)))
 })
+
+test_that("Fully finite dumbbell inset endpoints need no paired row mask", {
+  data <- data.frame(a = seq_len(64L), b = seq_len(64L) + rep(c(2, 3), 32L))
+  f <- .build_dumbbell_inset
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(test_x)) && length(x) == nrow(data))
+      stop("masked finite dumbbell test pairs")
+    base::is.finite(x)
+  }), parent = environment(f))
+  draw <- function(fn) fn(data, "a", "b", "Start", "End", "red", "blue",
+                          "boxplot", "t.test", FALSE, FALSE, ggplot2::theme_test())
+  expect_identical(ggplot2::ggplot_build(draw(f))$data,
+                   ggplot2::ggplot_build(draw(.build_dumbbell_inset))$data)
+})

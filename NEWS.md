@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Auto insets in `PlotDumbbell()` reuse the check that both ordinary endpoint columns are finite.
+
 * The ordered `PlotRank()` top selection checks adjacent scores before searching for the extent of a boundary tie.
 
 * `fmt_raster()` reuses the existing layout coordinates when a table consists entirely of the panels being measured.

@@ -981,7 +981,8 @@ PlotDumbbell <- function(
                (is.integer(test_xend) && !is.object(test_xend))) {
       test_xend <- as.double(test_xend)
     }
-    test_pairs <- if (difference_test) is.finite(test_x) else
+    test_pairs <- if (difference_test) is.finite(test_x) else if (!is.null(inset_bounds) &&
+      !is.object(test_x) && !is.object(test_xend)) TRUE else
       is.finite(test_x) & is.finite(test_xend)
     if (!all(test_pairs)) {
       test_x <- test_x[test_pairs]
