@@ -5967,7 +5967,7 @@ fmt_his <- function(plot,
     if (is.null(x_mapping) || is.null(d) || inherits(d, "waiver") || missing_column || empty_parent) {
       layers <- p$layers
       guides <- vapply(layers, function(layer) {
-        inherits(layer$geom, c("GeomBlank", "GeomText", "GeomLabel"))
+        inherits(layer, "LayerHis") || inherits(layer$geom, c("GeomBlank", "GeomText", "GeomLabel"))
       }, logical(1))
       for (layer in c(layers[!guides], layers[guides])) {
         candidate <- layer$mapping$x %||% if (isTRUE(layer$inherit.aes)) p$mapping$x

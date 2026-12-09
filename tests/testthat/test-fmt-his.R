@@ -1165,3 +1165,14 @@ test_that("Dense histogram facet rows reuse ordered panel runs", {
   build <- function(fn) his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(build(f), build(fmt_his))
 })
+
+test_that("Repeated distribution underlays prefer the original point data", {
+  original <- data.frame(x = rep(1:3, c(6L, 4L, 2L)), y = seq_len(12L))
+  external <- data.frame(x = rep(1:3, c(2L, 4L, 6L)))
+  p <- ggplot2::ggplot() + ggplot2::geom_point(ggplot2::aes(x, y), data = original)
+  injected <- fmt_his(p, data = external, con_var = "x", binwidth = 1)
+  out <- ggplot2::ggplot_build(fmt_his(injected, binwidth = 1))
+  expect_equal(out$data[[1L]]$count, c(2, 4, 6))
+  expect_equal(out$data[[2L]]$count, c(6, 4, 2))
+  expect_identical(out$data[[3L]], ggplot2::ggplot_build(p)$data[[1L]])
+})
