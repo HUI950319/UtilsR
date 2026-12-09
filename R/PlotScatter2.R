@@ -394,6 +394,9 @@ PlotScatter2 <- function(
         if (is.finite(x_span)) x_rng[1L] + x_span * 0.02 else 0.98 * x_rng[1L] + 0.02 * x_rng[2L],
         if (is.finite(y_span)) y_rng[2L] - y_span * 0.02 else 0.02 * y_rng[1L] + 0.98 * y_rng[2L]
       )
+    } else {
+      annot_pos <- list(.scatter_margin_limits(annot_pos[[1L]], df[[x]]),
+                        .scatter_margin_limits(annot_pos[[2L]], df[[y]]))
     }
     p_main <- p_main +
       ggplot2::annotate("text", x = annot_pos[[1L]], y = annot_pos[[2L]],

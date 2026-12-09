@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Interpret the documented numeric annotation pair in calendar or time-axis units when an axis has a native time scale.
+
 * Keep the two observed comparison groups when missing rows are stored as a factor level.
 
 * Reuse the current theme element names to build both axis-hiding themes.

@@ -3034,3 +3034,15 @@ test_that("Paired scatter groups ignore an explicit missing level during discove
   expect_identical(q$childrenOrder, p$childrenOrder)
   expect_s3_class(q, class(p)[1L])
 })
+
+test_that("Explicit scatter annotation coordinates preserve date and instant axes", {
+  d <- data.frame(x = as.Date("2025-01-01") + seq_len(8L),
+                  y = as.POSIXct("2025-01-01", tz = "UTC") + 3600 * seq_len(8L),
+                  g = rep(c("a", "b"), 4L))
+  at <- c(as.numeric(d$x[2L]), as.numeric(d$y[7L]))
+  expect_no_warning(p <- PlotScatter2(d, "x", "y", "g", annot_text = "marker", annot_pos = at))
+  expect_s3_class(p[[1L]]$layers[[2L]]$data$x, "Date")
+  expect_s3_class(p[[1L]]$layers[[2L]]$data$y, "POSIXct")
+  annotation <- ggplot2::layer_data(p[[1L]], 2L)
+  expect_equal(c(annotation$x, annotation$y), at)
+})
