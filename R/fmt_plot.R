@@ -2764,7 +2764,7 @@ fmt_strip2 <- function(plot,
     rows <- if (byrow) indices %/% nc + 1L else indices %% nr + 1L
     cols <- if (byrow) indices %% nc + 1L else indices %/% nr + 1L
     special <- c("patchwork", "wrapped_patch", "spacer", "guide_area", "inset_patch")
-    if (n >= 4L && n == length(children) &&
+    if (n == length(children) &&
         !any(vapply(children, inherits, logical(1L), special))) {
       entries <- Map(function(p, row, col) list(plot = p, row = row, col = col),
                      children, as.integer(rows), as.integer(cols))

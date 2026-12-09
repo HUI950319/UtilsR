@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip2()` builds direct strip entries for small regular layouts of plain ggplots.
+
 * Continuous dot plots reuse a grouping column's keys when another grouping column refers to the same native vector.
 
 * Palette mapping expands consecutive colour runs directly when their decoded keys are already unique and ordered.

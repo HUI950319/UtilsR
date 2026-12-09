@@ -1432,3 +1432,19 @@ test_that("Strip grid margins reuse the resolved left and right theme elements",
   expect_identical(lapply(as.list(actual), function(p) p$facet$strip$given_elements),
                    lapply(as.list(expected), function(p) p$facet$strip$given_elements))
 })
+
+test_that("Small flat strip grids skip nested row and column offsets", {
+  p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Width, Petal.Width)) + ggplot2::geom_point()
+  flat <- patchwork::wrap_plots(p, p, ncol = 2L)
+  original <- fmt_strip2
+  f <- original
+  environment(f) <- list2env(list(cumsum = function(x) {
+    if (identical(substitute(x), quote(row_sizes))) stop("built nested strip offsets")
+    base::cumsum(x)
+  }), parent = environment(f))
+  actual <- f(flat, top_label = c("First", "Second"))
+  reference <- original(flat, top_label = c("First", "Second"))
+  expect_identical(actual$patches$layout, reference$patches$layout)
+  expect_identical(actual[[1L]]$labels, reference[[1L]]$labels)
+  expect_identical(actual[[2L]]$labels, reference[[2L]]$labels)
+})
