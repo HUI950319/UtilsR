@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` skips run counting for groups whose numeric features are strictly descending and unique.
+
 * Scatter grouping reuses the existing factor labels when every code occurs once in dictionary order.
 
 * `fct_to_combine()` reuses the label dictionary and codes when the same ordinary vector occurs twice.

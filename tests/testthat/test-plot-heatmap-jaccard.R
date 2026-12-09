@@ -1887,3 +1887,19 @@ test_that("Sparse Jaccard matrices index features shared by up to eight groups",
   expect_error(indexed(data, "group", "feature", return_type = "data"),
                "scanned two sparse sets")
 })
+
+test_that("Descending unique Jaccard feature sets need no run counts", {
+  d <- data.frame(g = rep(c("a", "b"), each = 1500L),
+                  f = c(1500:1, 1950:451))
+  expected <- PlotHeatmapJaccard(d, "g", "f", return_type = "data")
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+    native <- base::getExportedValue(ns, name)
+    if (!identical(name, "vec_run_sizes")) return(native)
+    function(x, ...) {
+      if (is.numeric(x) && length(x) == 1500L) stop("counted runs in unique descending features")
+      native(x, ...)
+    }
+  }), parent = environment(f))
+  expect_identical(f(d, "g", "f", return_type = "data"), expected)
+})

@@ -335,7 +335,9 @@ PlotHeatmapJaccard <- function(
         n <- length(values)
         if (n >= 1024L && isTRUE(values[[1L]] == values[[n]] && min(values) == max(values)))
           return(values[1L])
-        if (isFALSE(is.unsorted(values, strictly = TRUE))) return(values)
+        if (isFALSE(is.unsorted(values, strictly = TRUE)) ||
+            (n >= 1024L && isTRUE(values[[1L]] > values[[n]]) &&
+             isFALSE(is.unsorted(-values, strictly = TRUE)))) return(values)
       }
       if (is.numeric(values) && length(values) >= 1024L &&
           (isFALSE(is.unsorted(values)) ||
