@@ -579,6 +579,7 @@ plt_dist <- function(data,
       tally <- .factor_tally(value)
       return(length(tally$codes) + as.integer(anyNA(tally$row_codes)))
     }
+    if (native) return(length(unique(as.integer(value))))
     length(unique(value))
   }
 

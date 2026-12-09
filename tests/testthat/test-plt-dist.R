@@ -1546,3 +1546,17 @@ test_that("Ordered distribution stacks extract factor codes once for their denom
   expect_identical(draw(f), draw(plt_dist))
   expect_identical(conversions, 1L)
 })
+
+test_that("Wide factor distribution sizes count codes without gathering a factor dictionary", {
+  x <- factor(sprintf("x%03d", seq_len(400L)), levels = sprintf("x%03d", seq_len(450L)))
+  data <- data.frame(x = x, fill = factor(rep(c("a", "b"), 200L)))
+  f <- plt_dist
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.factor(x) && nlevels(x) > 256L)
+      stop("gathered a wide factor for distribution sizing")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
+  sizes <- function(fn) fn(data, c("x", "fill"), type = "bar", label_args = list(style = "none"))
+  expect_identical(sizes(f), sizes(plt_dist))
+})

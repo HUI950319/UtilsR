@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` estimates the size of wide categorical plots by counting native factor codes without building a separate factor.
+
 * `plt_dist()` uses the same native factor codes to detect ordered stacks and count their consecutive runs.
 
 * `PlotCircleLollipop()` assigns the zero within-sector scale directly when every displayed sector contains one item.
