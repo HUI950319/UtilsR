@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` assigns the zero within-sector scale directly when every displayed sector contains one item.
+
 * `PlotHeatmapJaccard()` skips run counting for groups whose numeric features are strictly descending and unique.
 
 * Scatter grouping reuses the existing factor labels when every code occurs once in dictionary order.

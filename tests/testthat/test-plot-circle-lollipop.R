@@ -2323,3 +2323,21 @@ test_that("A single circular group scales against the validated full bounds", {
   suppressMessages(f(d, top_n = 2L, show_labels = FALSE, value_scale = "group"))
   expect_equal(sort(heights), c(0.75, 1))
 })
+
+test_that("Single-item circular sectors share the zero top scale", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = paste0("g", 1:8), name = letters[1:8], value = seq_len(8L))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(x))) stop("scaled a single circular score individually")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  points <- circlize::circos.points
+  scaled <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    if (length(y)) scaled <<- c(scaled, y)
+    points(x, y, ...)
+  }, .package = "circlize")
+  suppressMessages(f(d, value_scale = "top_n", show_labels = FALSE))
+  expect_identical(scaled, numeric(nrow(d)))
+})

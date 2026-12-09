@@ -521,6 +521,11 @@ PlotCircleLollipop <- function(
     }
     df$value <- scaled
 
+  } else if (value_scale == "top_n" && length(sector_rows) == nrow(df) &&
+             all(lengths(sector_rows) == 1L)) {
+    scaled <- numeric(nrow(df))
+    if (anyNA(df$value)) scaled[is.na(df$value)] <- NA_real_
+    df$value <- scaled
   } else if (value_scale == "top_n") {
     # Scale using only the displayed (post-top_n) values within each group
     scaled <- numeric(nrow(df))
