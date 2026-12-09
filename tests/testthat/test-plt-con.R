@@ -3850,3 +3850,20 @@ test_that("Continuous limits reuse their existing transformation inverse", {
   expect_true(all(is.finite(params$y.range)))
   expect_identical(calls, 1L)
 })
+
+test_that("Sequential free-y scales use their existing feature positions", {
+  base <- ggplot2::ggproto(NULL, ggplot2::FacetWrap,
+    init_scales = function(layout, x_scale, y_scale, params) {
+      list(y = lapply(seq_len(nrow(layout)), function(i) y_scale$clone()))
+    })
+  fn <- .con_facet_scales
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(layout$SCALE_Y)))
+      stop("matched sequential continuous facet positions")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  layout <- data.frame(SCALE_Y = 1:3, feature = factor(c("a", "b", "c")))
+  ranges <- list(a = c(0, 1), b = c(2, 4), c = c(0, 8))
+  scales <- fn(base, ranges)$init_scales(layout, NULL, ggplot2::scale_y_continuous(), list())$y
+  expect_identical(lapply(scales, function(scale) scale$limits), unname(ranges))
+})

@@ -1632,7 +1632,9 @@ plt_con <- function(data,
       result <- facet$init_scales(layout, x_scale, y_scale, params)
       if (!length(result$y)) return(result)
       transformation <- y_scale$get_transformation()
-      features <- as.character(layout$feature[match(seq_along(result$y), layout$SCALE_Y)])
+      at <- seq_along(result$y)
+      features <- if (identical(layout$SCALE_Y, at)) as.character(layout$feature) else
+        as.character(layout$feature[match(at, layout$SCALE_Y)])
       for (i in seq_along(result$y)) {
         scale <- result$y[[i]]
         raw_bounds <- limits[[features[[i]]]]

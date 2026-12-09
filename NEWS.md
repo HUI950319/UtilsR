@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` reuses the facet's feature order when each free-y scale already occupies its own sequential layout row.
+
 * Categorical background tiles reuse data rows when every plotted category position is already finite.
 
 * `fct_num()` assigns its one remaining automatic quantile bin directly while keeping missing observations missing.
