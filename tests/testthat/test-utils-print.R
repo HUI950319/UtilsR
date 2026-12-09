@@ -3524,3 +3524,16 @@ test_that("Whole-valued compact double sparklines share direct bin counts", {
   d$v[[1L]] <- 0.5
   expect_identical(utils::capture.output(f(d)), utils::capture.output(pr_spark(d)))
 })
+
+test_that("Wide ASCII console columns retain the CLI ellipsis without ANSI parsing", {
+  labels <- sprintf("row_%05d additional text", seq_len(568L))
+  expected <- ._pr_trim(labels, 12L)
+  native <- cli::ansi_strtrim
+  local_mocked_bindings(ansi_strtrim = function(x, ...) {
+    if (length(x) > 128L && all(grepl("^[ -~]*$", x, useBytes = TRUE)))
+      stop("parsed ANSI while trimming a printable ASCII column")
+    native(x, ...)
+  }, .package = "cli")
+  expect_identical(._pr_trim(labels, 12L), expected)
+  expect_identical(._pr_trim(c("abc", "long label"), 1L), as.character(native(c("abc", "long label"), 1L)))
+})

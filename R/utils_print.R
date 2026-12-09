@@ -124,13 +124,18 @@
       working <- keys
     }
   }
-  widths <- if (is.character(working) && length(working) >= 128L &&
-                all(grepl("^[ -~]*$", working, useBytes = TRUE))) {
-    nchar(working, type = "bytes")
-  } else cli::ansi_nchar(working, type = "width")
+  printable_ascii <- is.character(working) && length(working) >= 128L &&
+    all(grepl("^[ -~]*$", working, useBytes = TRUE))
+  widths <- if (printable_ascii) nchar(working, type = "bytes") else
+    cli::ansi_nchar(working, type = "width")
   over <- which(widths > width)
   if (!length(over)) return(text)
-  working[over] <- cli::ansi_strtrim(working[over], width)
+  ellipsis <- if (printable_ascii && length(width) == 1L && is.finite(width) &&
+                  width == trunc(width)) cli::symbol$ellipsis
+  remaining <- if (length(ellipsis)) width - cli::ansi_nchar(ellipsis, type = "width")
+  working[over] <- if (length(remaining) && remaining > 0L) {
+    paste0(substr(working[over], 1L, remaining), ellipsis)
+  } else cli::ansi_strtrim(working[over], width)
   if (length(working) == length(text)) return(working)
   text[] <- if (length(working) == 1L) working else working[match(text, keys)]
   text
