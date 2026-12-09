@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter2()` uses its generated colour, shape and fill mappings directly while retaining validation for supplied mappings.
+
 * Scatter correlation checks reuse one numeric conversion when both axes reference the same native calendar vector.
 
 * `fmt_strip()` matches replacement levels once per consecutive run when a strip repeats only a small number of keys.

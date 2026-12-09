@@ -283,8 +283,9 @@ PlotScatter2 <- function(
                       "#FF7F00", "#A65628", "#F781BF", "#999999",
                       "#66C2A5", "#FC8D62", "#8DA0CB", "#E78AC3")
     colors <- stats::setNames(default_cols[seq_len(n_color)], color_lvls)
+  } else {
+    colors <- match_mapping(colors, color_lvls, "colors")
   }
-  colors <- match_mapping(colors, color_lvls, "colors")
 
   separate_shape_margin <- !is.null(group2) && group2 != group
   if (!is.null(group2)) {
@@ -300,14 +301,14 @@ PlotScatter2 <- function(
     if (is.null(shapes)) {
       shapes <- stats::setNames(c(16, 17, 15, 18, 8, 7)[seq_len(n_shape)],
                                  shape_lvls)
+    } else {
+      shapes <- match_mapping(shapes, shape_lvls, "shapes")
     }
     if (needs_fill) {
       shape_pal <- c("#FFA500", "#4682B4", "#2CA02C", "#D62728",
                      "#9467BD", "#8C564B")
       fill_colors_shape <- stats::setNames(shape_pal[seq_len(n_shape)], shape_lvls)
-    }
-    shapes <- match_mapping(shapes, shape_lvls, "shapes")
-    if (separate_shape_margin) {
+    } else if (separate_shape_margin) {
       fill_colors_shape <- match_mapping(fill_colors_shape, shape_lvls,
                                          "fill_colors_shape")
     }

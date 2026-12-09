@@ -3082,3 +3082,19 @@ test_that("A shared calendar scatter axis is converted once before correlation",
   expect_identical(fn(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
   expect_identical(n, 1L)
 })
+
+test_that("Built-in scatter mappings are ready to use in observed group order", {
+  data <- data.frame(x = 1:8, y = 8:1,
+                     g = rep(c("B", "A"), 4L), h = rep(c("d", "c"), each = 4L))
+  f <- PlotScatter2
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(names(values))))
+      stop("validated an internally generated scatter mapping")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  a <- f(data, "x", "y", "g", "h")
+  b <- PlotScatter2(data, "x", "y", "g", "h")
+  key <- function(p) lapply(1:5, function(i) ggplot2::ggplot_build(p[[i]])$data)
+  expect_identical(key(a), key(b))
+  expect_error(f(data, "x", "y", "g", colors = "red"), "must supply at least 2")
+})
