@@ -240,6 +240,7 @@ fct_cat <- function(x, ...,
       indices <- lapply(dots, .check_integer_index,
                         arg_name = "reorder index", n_levels = length(cur))
       indices <- unlist(indices, use.names = FALSE)
+      if (identical(indices, seq_along(indices))) return(x)
       if (anyDuplicated(indices)) cli::cli_abort("Reorder levels must not be duplicated.")
       if (length(indices) == length(cur)) return(.relevel_factor(x, cur[indices], indices))
       remaining <- rep.int(TRUE, length(cur))

@@ -1761,3 +1761,16 @@ test_that("Mixed singleton and empty recodes use previously validated indices", 
   }), parent = environment(f))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("An already leading factor selection does not create a complement", {
+  x <- ordered(rep(c("a", "b", "c"), 500L), levels = c("a", "b", "c", "d"))
+  f <- fct_cat
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, TRUE) && identical(substitute(times), quote(length(cur))))
+      stop("built a complement for the unchanged factor")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expect_identical(f(x, 1:2), x)
+  expect_identical(f(x, integer()), x)
+  expect_error(f(x, 2:1), "built a complement for the unchanged factor")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` skips rebuilding the remaining dictionary when requested numeric levels already form its leading sequence.
+
 * `fmt_bg()` keeps a factor's existing label dictionary when every level is observed.
 
 * `fmt_strip2()` builds direct strip entries for small regular layouts of plain ggplots.
