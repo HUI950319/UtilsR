@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Stop reading Linux CPU metadata once the first processor reports its model name, with full-file fallback for alternate field names.
+
 * Collect strip labels without visiting patchwork replacement hooks before the actual update.
 
 * Keep source character encodings intact when reusing repeated probability cells would merge distinct representations.

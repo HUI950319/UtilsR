@@ -343,16 +343,24 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
 
             cpu_name <- "Unknown"
             if (file.exists("/proc/cpuinfo")) {
-              cpuinfo <- tryCatch(suppressWarnings(readLines("/proc/cpuinfo")),
-                                  error = function(e) character())
-              for (field in c("model name", "Model", "Hardware")) {
-                model <- grep(paste0("^", field, "[[:space:]]*:[ \t\r\n]*[^ \t\r\n]"),
-                              cpuinfo)[1L]
-                if (!is.na(model)) {
-                  cpu_name <- trimws(sub("^[^:]+:", "", cpuinfo[model]))
-                  break
+              read_cpuinfo <- function(n) tryCatch(
+                suppressWarnings(readLines("/proc/cpuinfo", n = n)), error = function(e) character()
+              )
+              cpuinfo <- read_cpuinfo(64L)
+              model_field <- "^model name[[:space:]]*:[ \t\r\n]*[^ \t\r\n]"
+              model <- grep(model_field, cpuinfo, value = TRUE)
+              if (!length(model) && length(cpuinfo) == 64L) {
+                cpuinfo <- read_cpuinfo(-1L)
+                model <- grep(model_field, cpuinfo, value = TRUE)
+              }
+              if (!length(model)) {
+                for (field in c("Model", "Hardware")) {
+                  model <- grep(paste0("^", field, "[[:space:]]*:[ \t\r\n]*[^ \t\r\n]"),
+                                cpuinfo, value = TRUE)
+                  if (length(model)) break
                 }
               }
+              if (length(model)) cpu_name <- trimws(sub("^[^:]+:", "", model[[1L]]))
             }
 
             list(

@@ -722,3 +722,24 @@ test_that("Linux release lookup continues past empty or nameless files", {
                      if (length(secondary)) "Secondary Linux" else "Debian 12.9")
   }
 })
+
+test_that("Linux CPU metadata stops after the first ordinary model name", {
+  f <- .check_system_fixture(meminfo = c("MemTotal: 8388608 kB", "MemAvailable: 4194304 kB"))
+  env <- environment(f)
+  native <- env$readLines
+  calls <- integer()
+  text <- c("processor : 0", "model name : Fixture CPU", rep("bogomips : 1.0", 100L))
+  env$readLines <- function(con, n = -1L, ...) {
+    if (con != "/proc/cpuinfo") return(native(con, ...))
+    calls <<- c(calls, n)
+    if (n < 0L) text else head(text, n)
+  }
+  invisible(capture.output(first <- f(return_result = TRUE)))
+  expect_identical(first$cpu$name, "Fixture CPU")
+  expect_identical(calls, 64L)
+  text <- c(rep("processor : 0", 65L), "Hardware : Alternate device")
+  calls <- integer()
+  invisible(capture.output(second <- f(return_result = TRUE)))
+  expect_identical(second$cpu$name, "Alternate device")
+  expect_identical(calls, c(64L, -1L))
+})
