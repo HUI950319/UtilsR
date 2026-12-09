@@ -1444,3 +1444,14 @@ test_that("One finite numeric KNN donor contributes its original value", {
     expect_identical(out$target[[3L]], x[[2L]])
   }
 })
+
+test_that("All-missing ordinary KNN variables need no donor mask", {
+  d <- data.frame(a = rep(NA_real_, 1200L), b = seq_len(1200L))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(if (native_time) unclass(x) else x)) && length(x) == 1200L)
+      stop("allocated a complete absent donor mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_error(f(d, k = 2L, verbose = FALSE), "Not enough observed donors")
+})

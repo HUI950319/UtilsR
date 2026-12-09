@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reports insufficient donors for large all-missing ordinary columns without creating a complete logical mask.
+
 * `plt_upset()` derives the dense intersection patterns from each member range's start and end.
 
 * `plt_upset()` counts disconnected membership ranges separately without building row codes across the full span.

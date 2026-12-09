@@ -154,6 +154,10 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   restore_rows <- list()
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
+    n <- length(x)
+    if (n >= 1024L && !is.object(x) && (is.logical(x) || is.numeric(x)) &&
+        is.na(x[[1L]]) && is.na(x[[n]]) &&
+        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(0L)
     native_time <- is.object(x) && !is.null(.native_time_na(x))
     missing <- is.na(if (native_time) unclass(x) else x)
     native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
