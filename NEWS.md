@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Find the first native layer directly when inserting repeated distribution underlays.
+
 * Reuse each flag's code when two logical inputs are identical, including their missing rows.
 
 * Resolve the strip border once for adjacent plot leaves that share an identical theme.

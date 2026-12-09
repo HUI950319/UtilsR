@@ -6137,7 +6137,7 @@ fmt_his <- function(plot,
     # running through the bars was drawn pale under them).
     n <- length(p$layers)
     below <- vapply(p$layers[-n], inherits, logical(1), "LayerHis")
-    p$layers <- append(p$layers[-n], p$layers[n], after = sum(cumprod(below)))
+    p$layers <- append(p$layers[-n], p$layers[n], after = match(FALSE, below, nomatch = n) - 1L)
     class(p) <- unique(c("ggplot_his", class(p)))
     p
   }

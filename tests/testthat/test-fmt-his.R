@@ -1176,3 +1176,13 @@ test_that("Repeated distribution underlays prefer the original point data", {
   expect_equal(out$data[[2L]]$count, c(6, 4, 2))
   expect_identical(out$data[[3L]], ggplot2::ggplot_build(p)$data[[1L]])
 })
+
+test_that("Histogram insertion orders its leading underlays without cumulative layer scans", {
+  p <- his_test_plot()
+  f <- fmt_his
+  environment(f) <- list2env(list(cumprod = function(...) stop("allocated cumulative overlay placement")),
+                            parent = environment(f))
+  actual <- f(f(p, binwidth = 1), binwidth = 2)
+  expect_identical(unname(vapply(actual$layers, inherits, logical(1), "LayerHis")), c(TRUE, TRUE, FALSE))
+  expect_equal(ggplot2::ggplot_build(actual)$data[[1L]]$count, c(10, 20, 30))
+})
