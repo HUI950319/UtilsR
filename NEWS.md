@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep displayed date and time axes while passing their numeric coordinates to the scatter correlation test.
+
 * Keep the original sampling source when a previous underlay supplied its own data.
 
 * `fmt_his()` draws its distribution overlays under the plot's own layers, a later overlay above the earlier ones, so a curve, band or point passing through the bars keeps its colour (author, 2026-12-09, paper-pac MTC distant metastasis paper 9, Figure 3B: an RCS curve of `RegR::get_rcs_all(fmt_his = )` ran pale under the half-transparent histogram). The overlay and every other layer draw the same data as before; code reading the overlay by layer position finds it before the plot's own layers.

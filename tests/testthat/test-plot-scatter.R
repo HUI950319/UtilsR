@@ -2941,3 +2941,16 @@ test_that("Matching integer64 scatter axes reuse their exact ranks", {
   expect_identical(actual$estimate, expected$estimate)
   expect_identical(actual$p.value, expected$p.value)
 })
+
+test_that("Scatter correlations accept native dates instants and durations", {
+  y <- c(4, 1, 2, 6, 5, 3)
+  axes <- list(as.Date("2025-01-01") + c(1:5, NA),
+               as.POSIXlt(as.POSIXct("2025-01-01", tz = "UTC") + c(1:5, NA)),
+               as.difftime(c(1:5, NA), units = "hours"))
+  for (x in axes) for (method in c("pearson", "spearman", "kendall")) {
+    expected <- stats::cor.test(as.numeric(x), y, method = method)
+    actual <- .scatter_cor_test(x, y, method)
+    expect_equal(actual$estimate, expected$estimate)
+    expect_equal(actual$p.value, expected$p.value)
+  }
+})

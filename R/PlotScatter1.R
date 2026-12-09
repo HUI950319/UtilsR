@@ -815,7 +815,10 @@ PlotScatter1 <- function(
     }
   }
   rank_axis <- function(value) {
-    if (!inherits(value, "integer64")) return(.scatter_axis_values(value))
+    if (!inherits(value, "integer64")) {
+      if (inherits(value, c("Date", "POSIXt", "difftime"))) return(as.numeric(value))
+      return(.scatter_axis_values(value))
+    }
     .register_integer64(value)
     if (!pearson) return(vctrs::vec_rank(value, ties = "min", incomplete = "na"))
     if (length(value) && (!anyNA(value) || any(!is.na(value)))) {
