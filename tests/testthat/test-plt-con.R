@@ -3750,3 +3750,15 @@ test_that("Three complete factor dot keys preserve counts and panel order", {
   expect_identical(.con_dot_counts(d, names(d)), expected)
   expect_identical(sort(expected$n), c(100L, 200L, 450L, 600L))
 })
+
+test_that("Factor and logical dot-count keys retain the original group order", {
+  d <- data.frame(x = factor(rep(c("c", "b", "b", "a"), 500L)),
+                  valid = rep(c(TRUE, FALSE, TRUE, FALSE), 500L))
+  expected <- .con_dot_counts(d, names(d))
+  native <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == nrow(d)) stop("hashed the full logical and factor dots")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+})

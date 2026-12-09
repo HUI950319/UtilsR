@@ -1079,15 +1079,16 @@ plt_con <- function(data,
   }
   packed <- if (length(keys) >= 2L && nrow(keys) >= 1024L &&
                 all(vapply(keys, function(value) {
-                  (identical(class(value), "factor") ||
-                    identical(class(value), c("ordered", "factor"))) && !anyNA(unclass(value))
+                  (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")) ||
+                    (is.logical(value) && !is.object(value) && is.null(dim(value)))) && !anyNA(unclass(value))
                 }, logical(1)))) {
-    sizes <- vapply(keys, nlevels, integer(1L))
+    sizes <- vapply(keys, function(value) if (is.logical(value)) 2L else nlevels(value), integer(1L))
     slots <- prod(as.double(sizes))
     if (slots <= .Machine$integer.max) {
-      cell <- as.integer(keys[[length(keys)]])
+      codes_for <- function(value) if (is.logical(value)) value + 1L else as.integer(value)
+      cell <- codes_for(keys[[length(keys)]])
       for (j in rev(seq_len(length(keys) - 1L)))
-        cell <- as.integer(keys[[j]]) + sizes[[j]] * (cell - 1L)
+        cell <- codes_for(keys[[j]]) + sizes[[j]] * (cell - 1L)
       cell
     }
   }
