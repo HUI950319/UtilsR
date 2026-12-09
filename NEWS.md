@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Look for usable secondary and legacy release names when the readable primary file contains no distribution name.
+
 * Keep complete logical strata in the compact dot-count key while preserving facet ordering.
 
 * Apply the full-range transformation to classed scores in group vectors while preserving the displayed numeric results.

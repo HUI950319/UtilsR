@@ -309,14 +309,10 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
       } else {
         sys_info <- tryCatch({
           if (os_name == "Linux") {
-            distro <- "Unknown Linux"
-            release <- NULL
+            distro <- NA_character_
             for (path in c("/etc/os-release", "/usr/lib/os-release")) {
               if (!file.exists(path)) next
-              release <- tryCatch(suppressWarnings(readLines(path)), error = function(e) NULL)
-              if (!is.null(release)) break
-            }
-            if (!is.null(release)) {
+              release <- tryCatch(suppressWarnings(readLines(path)), error = function(e) character())
               for (key in c("PRETTY_NAME=", "NAME=")) {
                 line <- release[startsWith(release, key)]
                 if (!length(line)) next
@@ -331,15 +327,19 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
                   break
                 }
               }
-            } else if (file.exists("/etc/redhat-release")) {
+              if (.valid_text(distro)) break
+            }
+            if (!.valid_text(distro) && file.exists("/etc/redhat-release")) {
               value <- tryCatch(suppressWarnings(readLines("/etc/redhat-release"))[1L],
                                 error = function(e) NA_character_)
               if (.valid_text(value)) distro <- value
-            } else if (file.exists("/etc/debian_version")) {
+            }
+            if (!.valid_text(distro) && file.exists("/etc/debian_version")) {
               value <- tryCatch(suppressWarnings(readLines("/etc/debian_version"))[1L],
                                 error = function(e) NA_character_)
               if (.valid_text(value)) distro <- paste("Debian", value)
             }
+            if (!.valid_text(distro)) distro <- "Unknown Linux"
 
             cpu_name <- "Unknown"
             if (file.exists("/proc/cpuinfo")) {

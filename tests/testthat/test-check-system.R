@@ -703,3 +703,22 @@ test_that("an optional Linux CPU probe does not leak a command warning", {
   expect_no_warning(invisible(capture.output(result <- query(return_result = TRUE))))
   expect_identical(result$cpu$physical_cores, NA_integer_)
 })
+
+test_that("Linux release lookup continues past empty or nameless files", {
+  for (secondary in list(c("VERSION=1", "NAME='Secondary Linux'"), character())) {
+    query <- .check_system_fixture(meminfo = c("MemTotal: 8388608 kB", "MemAvailable: 4194304 kB"))
+    env <- environment(query)
+    env$file.exists <- function(path) path %in% c(
+      "/etc/os-release", "/usr/lib/os-release", "/etc/debian_version", "/proc/meminfo")
+    read_fixture <- env$readLines
+    env$readLines <- function(con, ...) {
+      if (con == "/etc/os-release") return(c("ID=test", "PRETTY_NAME=''"))
+      if (con == "/usr/lib/os-release") return(secondary)
+      if (con == "/etc/debian_version") return("12.9")
+      read_fixture(con, ...)
+    }
+    utils::capture.output(result <- query(return_result = TRUE))
+    expect_identical(result$system_info$os_full_name,
+                     if (length(secondary)) "Secondary Linux" else "Debian 12.9")
+  }
+})
