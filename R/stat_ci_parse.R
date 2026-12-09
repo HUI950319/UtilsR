@@ -661,7 +661,16 @@ stat_ci_parse <- function(x,
   d <- if (need_digits) restore(pmax(dec[[1L]], dec[[2L]], dec[[3L]], 0L), 2L)
   # Display-only callers use the printed precision but never infer a scale.
   unit <- if (need_unit) {
-    units <- 10^-do.call(cbind, dec)
+    if (length(hit) >= 1024L) {
+      common <- vapply(dec, function(values) {
+        first <- values[[1L]]
+        if (isTRUE(first == values[[length(values)]] && min(values) == max(values))) first else NA_real_
+      }, numeric(1L))
+      if (!anyNA(common)) {
+        units <- rep(10^-common, each = length(hit))
+        dim(units) <- c(length(hit), 3L)
+      } else units <- 10^-do.call(cbind, dec)
+    } else units <- 10^-do.call(cbind, dec)
     if (complete) units else {
       full <- matrix(NA_real_, n, 3L)
       full[hit, ] <- units

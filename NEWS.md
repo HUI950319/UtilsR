@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Compute the printed-unit powers once per homogeneous interval component instead of once per input row.
+
 * Preserve the ranking of overflowing differences when one endpoint uses integer64 and the other uses representable whole numbers.
 
 * Count repeated multi-column factor cells without hashing each full row, preserving displayed facet order.

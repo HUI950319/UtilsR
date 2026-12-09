@@ -2264,3 +2264,17 @@ test_that("Completely missing interval text reuses the sampled missing key", {
   expect_identical(f(x), wanted)
   expect_identical(f(x, need_unit = FALSE, need_digits = FALSE)$unit, NULL)
 })
+
+test_that("Stable printed CI precision reuses powers across distinct intervals", {
+  text <- sprintf("%.2f [%.3f, %.4f]", seq_len(1600L), seq_len(1600L) - .5, seq_len(1600L) + .5)
+  expected <- matrix(rep(c(10^-2, 10^-3, 10^-4), each = length(text)), ncol = 3L)
+  f <- .ci_extract
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, cbind) && length(args[[1L]]) > 100L) stop("recomputed printed CI unit powers")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  expect_identical(f(text)$unit, expected)
+  text[[300L]] <- NA_character_
+  expected[300L, ] <- NA_real_
+  expect_identical(f(text)$unit, expected)
+})
