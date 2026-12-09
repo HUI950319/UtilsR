@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse repeated P-value text only when its encoding permits exact round-tripping of explicit bounds.
+
 * Use the observed runs of descending character values while retaining the factor's ascending level order.
 
 * Skip distinct-level matching for a single observed alluvial stratum even when the dictionary contains many unused levels.

@@ -1727,3 +1727,16 @@ test_that("Validated external probabilities reuse their observed bounds", {
   expect_identical(f(x, add_star_p = p), expected)
   expect_identical(calls, 1L)
 })
+
+test_that("Repeated P-value bounds retain separate UTF-8 and Latin-1 encodings", {
+  token <- paste0("<=", intToUtf8(160L), "0.03")
+  latin <- iconv(token, from = "UTF-8", to = "latin1")
+  skip_if(is.na(latin), "Latin-1 conversion unavailable")
+  Encoding(latin) <- "latin1"
+  expected <- stat_pval(c(token, latin), mode = "pvalue")
+  expect_identical(Encoding(expected), c("UTF-8", "latin1"))
+  values <- rep(c(token, latin), 900L)
+  actual <- stat_pval(values, mode = "pvalue")
+  expect_identical(actual, rep(expected, 900L))
+  expect_identical(Encoding(actual), rep(Encoding(expected), 900L))
+})

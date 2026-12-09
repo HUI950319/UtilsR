@@ -268,7 +268,8 @@ stat_pval <- function(x,
     return(stats::setNames(rep.int(NA_character_, length(x)), input_names))
   }
   if (is.character(x) && !is.object(x) && length(x) > 1024L &&
-      length(unique(x[seq.int(1L, length(x), length.out = 1024L)])) < 512L) {
+      length(unique(x[seq.int(1L, length(x), length.out = 1024L)])) < 512L &&
+      ._pr_shared_encoding(x)) {
     first <- x[[1L]]
     keys <- if (!is.na(first) && Encoding(first) != "bytes" &&
                 identical(first, x[[length(x)]]) && isTRUE(all(x == first))) first else unique(x)
