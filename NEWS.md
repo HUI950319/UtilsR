@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_point()` preserves seeded sampling order when one grouping key is constant and the remaining groups use compact codes.
+
 * `PlotScatter3()` discovers exactly two contiguous date or timestamp groups without building a full distinct-value dictionary.
 
 * `fct_num()` uses cumulative bin counts to find exact type-7 quantiles in compact whole-number double vectors.

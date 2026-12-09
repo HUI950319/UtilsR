@@ -738,6 +738,7 @@ fmt_point <- function(plot,
           isTRUE(min(values) >= 1L && max(values) <= 9L)
         }, logical(1L)))
         if (compact) {
+          if (reduce) columns <- columns[!constant]
           ordering <- do.call(order, unname(as.list(columns)))
           if (is.unsorted(ordering)) rows <- rows[ordering]
         } else {

@@ -1952,3 +1952,15 @@ test_that("Already filled plotting symbols skip construction of their conversion
   ready <- FALSE
   expect_identical(f(c(0L, 1L, 2L)), c(22, 21, 24))
 })
+
+test_that("Compact point sampling ignores constant columns when ordering strata", {
+  d <- data.frame(x = 1:1200, y = 1200:1, g = factor(rep(c("B", "A"), 600L),
+                    levels = c("B", "A")), panel = "all")
+  mapping <- ggplot2::aes(x, y, group = g)
+  expected <- .fmt_point_sample(d, mapping, 3L, 19L)
+  actual <- .fmt_point_sample(d, mapping, 3L, 19L,
+                              facets = ggplot2::vars(panel), facet_columns = "panel")
+  expect_identical(actual, expected)
+  p <- ggplot2::ggplot(d, mapping) + ggplot2::facet_wrap(ggplot2::vars(panel))
+  expect_no_error(fmt_point(p, sample_n = 3L, seed = 19L))
+})
