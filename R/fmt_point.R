@@ -815,11 +815,8 @@ fmt_point <- function(plot,
       }
     }
   }
-  dict <- c("0" = 22, "15" = 22,
-            "1" = 21, "16" = 21, "19" = 21, "20" = 21,
-            "2" = 24, "17" = 24,
-            "5" = 23, "18" = 23, "6" = 25)
   numeric_shape <- !is.object(x) && (is.integer(x) || is.double(x))
+  constant <- FALSE
   if (numeric_shape && length(x)) {
     smallest <- min(Inf, x, na.rm = TRUE)
     if (smallest > 20L) return(x)
@@ -830,11 +827,16 @@ fmt_point <- function(plot,
       # mixed open symbols or missing shapes make the values non-uniform).
       if (!is.null(largest) && ((smallest < 5 && largest < 5) ||
                                 (smallest >= 7 && largest < 15))) return(x)
-      if (!anyNA(x) && (largest %||% max(x)) == smallest) {
-        mapped <- unname(dict[as.character(smallest)])
-        return(if (is.na(mapped)) x else rep.int(mapped, length(x)))
-      }
+      constant <- !anyNA(x) && (largest %||% max(x)) == smallest
     }
+  }
+  dict <- c("0" = 22, "15" = 22,
+            "1" = 21, "16" = 21, "19" = 21, "20" = 21,
+            "2" = 24, "17" = 24,
+            "5" = 23, "18" = 23, "6" = 25)
+  if (constant) {
+    mapped <- unname(dict[as.character(smallest)])
+    return(if (is.na(mapped)) x else rep.int(mapped, length(x)))
   }
   if (numeric_shape && length(x) >= 1024L &&
       isTRUE(smallest >= 0L && max(x, na.rm = TRUE) <= 25L) &&

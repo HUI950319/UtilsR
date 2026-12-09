@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_point()` skips building conversion dictionaries when the supplied numeric symbols are already fillable or stay unchanged.
+
 * `PlotScatter3()` gives its group-level validation error when a supplied factor level explicitly represents missingness.
 
 * `plt_alluvial()` checks clustered Date and POSIXct columns for missing labels without formatting the entire column.

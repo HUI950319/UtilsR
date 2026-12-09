@@ -1938,3 +1938,17 @@ test_that("Sampling resolves mapped columns selected from native frame and list 
   expect_error(compute(ggplot2::aes(x, y, colour = data.frame(g = ext)$g)),
                "external row vectors")
 })
+
+test_that("Already filled plotting symbols skip construction of their conversion dictionary", {
+  f <- .shape_convert
+  ready <- TRUE
+  environment(f) <- list2env(list(c = function(...) {
+    if ("0" %in% names(list(...)) && ready) stop("built a symbol dictionary for native fillable shapes")
+    base::c(...)
+  }), parent = environment(f))
+  x <- c(rep(21L, 1100L), NA_integer_, 24L)
+  expect_identical(f(x), x)
+  expect_identical(f(rep(4L, 300L)), rep(4L, 300L))
+  ready <- FALSE
+  expect_identical(f(c(0L, 1L, 2L)), c(22, 21, 24))
+})
