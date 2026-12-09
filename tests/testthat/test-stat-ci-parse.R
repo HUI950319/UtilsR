@@ -2278,3 +2278,12 @@ test_that("Stable printed CI precision reuses powers across distinct intervals",
   expected[300L, ] <- NA_real_
   expect_identical(f(text)$unit, expected)
 })
+
+test_that("Empty and missing CI text skip encoding checks for unparsed counts", {
+  text <- rep(c("", NA_character_), 800L)
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list(validEnc = function(x) stop("validated blank CI text encoding")),
+                            parent = environment(f))
+  expect_identical(f(text), 0L)
+  expect_identical(.ci_unparsed_count(c(text, "unknown")), 1L)
+})
