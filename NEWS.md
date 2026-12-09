@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` places the observed singleton facet and category pairs directly into their group strata.
+
 * Continuous comparison panels reuse the resolved scale transformation when converting automatic limits back to the data scale.
 
 * Two-stage Sankey layouts reuse their terminal node vector when constructing successor labels.

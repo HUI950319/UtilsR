@@ -2041,3 +2041,16 @@ test_that("Sparse alluvial factors with one observed category share its stratum 
   }), parent = environment(f))
   expect_identical(f(d, "category", "group")$data, plt_alluvial(d, "category", "group")$data)
 })
+
+test_that("Singleton alluvial pairs populate exactly one group stratum", {
+  d <- data.frame(category = letters[1:8], group = rep(c("b", "a"), 4L),
+                  facet = rep(c("f1", "f2"), each = 4L))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+    if (identical(substitute(bin), quote(count_id))) stop("tabulated singleton alluvial strata")
+    base::tabulate(bin, nbins)
+  }), parent = environment(f))
+  expected <- plt_alluvial(d, cat_var = "category", group = "group", facet = "facet")
+  actual <- f(d, cat_var = "category", group = "group", facet = "facet")
+  expect_identical(actual$data, expected$data)
+})
