@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the reference-layer batching decision when adjacent plots share identical facet expressions.
+
 * Include all six group pairs for a feature shared by four groups while retaining sparse overlap counting.
 
 * Use contiguous panel rows directly when laying out dense faceted histogram and density overlays.

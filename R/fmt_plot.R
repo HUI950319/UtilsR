@@ -1747,12 +1747,16 @@ fmt_ref <- function(plot,
     }
     FALSE
   }
+  previous_facets <- NULL
+  previous_native <- FALSE
   for (i in seq_along(plots)) {
     native <- !batch_dots
     if (!native) {
       facets <- c(plots[[i]]$facet$params$facets, plots[[i]]$facet$params$rows,
                   plots[[i]]$facet$params$cols)
-      if (length(facets)) {
+      if (identical(facets, previous_facets)) {
+        native <- previous_native
+      } else if (length(facets)) {
         # Native layers cannot supply our helper columns as spurious facet values.
         native <- any(grepl(".fmt_ref_", names(facets), fixed = TRUE))
         if (!native) {
@@ -1767,6 +1771,8 @@ fmt_ref <- function(plot,
           }
         }
       }
+      previous_facets <- facets
+      previous_native <- native
     }
     plot_layers <- if (native) {
       c(.ref_layers(x, "x", x_styles, native = TRUE), .ref_layers(y, "y", y_styles, native = TRUE))

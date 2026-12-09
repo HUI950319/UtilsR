@@ -742,3 +742,19 @@ test_that("Dynamic facet existence checks ignore private reference columns", {
   expect_identical(formatted$layout$layout$flag, native$layout$layout$flag)
   expect_identical(formatted$data[[1L]]$PANEL, native$data[[1L]]$PANEL)
 })
+
+test_that("Reference-line plots with identical facets share expression inspection", {
+  d <- data.frame(x = 1:6, y = 6:1, g = rep(c("a", "b"), 3L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(identity(g)))
+  f <- fmt_ref
+  calls <- 0L
+  environment(f) <- list2env(list(deparse = function(expr, ...) {
+    if (identical(expr, quote(identity(g)))) calls <<- calls + 1L
+    base::deparse(expr, ...)
+  }), parent = environment(f))
+  out <- f(list(p, p, p), x = c(2, 3))
+  expect_identical(calls, 1L)
+  expect_identical(lapply(out, function(plot) ggplot2::layer_data(plot, 2L)),
+                   rep(list(ggplot2::layer_data(fmt_ref(p, x = c(2, 3)), 2L)), 3L))
+})
