@@ -253,6 +253,23 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         observed_n <- cumulative[[length(cumulative)]]
       }
     }
+    if (plain_x && !integer_quantiles && !ordered_x && n >= 4096L && !is.null(plain_range)) {
+      start <- plain_range[[1L]]
+      span <- plain_range[[2L]] - start
+      if (is.finite(start) && is.finite(span) && start >= -.Machine$integer.max &&
+          plain_range[[2L]] <= .Machine$integer.max && start == trunc(start) &&
+          span < 4096L && span < n / 8L) {
+        probe <- x[seq.int(1L, n, length.out = 32L)]
+        if (all(probe == trunc(probe), na.rm = TRUE)) {
+          integer_x <- as.integer(x)
+          if (all(x == integer_x, na.rm = TRUE)) {
+            bins <- if (start == 1) integer_x else integer_x - as.integer(start) + 1L
+            cumulative <- cumsum(tabulate(bins, nbins = span + 1L))
+            observed_n <- cumulative[[length(cumulative)]]
+          }
+        }
+      }
+    }
     bin_breaks <- if (ordered_x || !is.null(cumulative)) {
       # Read type-7 order statistics from the sorted input or cumulative counts.
       value_at <- if (!is.null(cumulative)) {

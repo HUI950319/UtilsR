@@ -805,3 +805,17 @@ test_that("Automatic two-bin factors use their internal threshold directly", {
   expect_identical(fn(x, nbins = 2L, type = "equal"), expected)
   expect_identical(fn(c(-2, 0, 1, 5), nbins = 2L), fct_num(c(-2, 0, 1, 5), nbins = 2L))
 })
+
+test_that("Compact whole-number double quantiles use cumulative counts", {
+  values <- rep(c(4, 8, 5, 2, 9, 1, 10, NA_real_, 7), 1000L)
+  expected <- fct_num(values, nbins = 3L)
+  old <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (identical(x, values)) stop("sorted a compact whole-number double column")
+    old(x, ...)
+  }, .package = "stats")
+  expect_identical(fct_num(values, nbins = 3L), expected)
+  fraction <- replace(values, 30L, 4.25)
+  expect_identical(fct_num(fraction, nbins = 3L), fct_num(fraction, nbins = 3L,
+    labels = levels(expected)))
+})
