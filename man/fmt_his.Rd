@@ -73,7 +73,9 @@ Counts and densities are scaled from statistical zero, preserving
   coordinate reversal; explicit \code{y_rescale} retains its endpoint order.
   Nested patchwork layouts and annotations are preserved;
   spacers, wrapped grobs and inset overlays are skipped. Repeated calls add
-  additional distribution layers.
+  additional distribution layers. Distribution layers are drawn under the
+  plot's own layers, a later one above the earlier ones, so curves,
+  bands and points passing through the overlay keep their colour.
   Mapping expressions and data callbacks are evaluated during the normal
   plot build; formatting does not build or refit the original plot.
   Final \code{after_scale()} x mappings are retained.

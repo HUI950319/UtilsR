@@ -5752,7 +5752,9 @@ ggplot_build.ggplot_his <- function(plot, ...) {
 #'   coordinate reversal; explicit \code{y_rescale} retains its endpoint order.
 #'   Nested patchwork layouts and annotations are preserved;
 #'   spacers, wrapped grobs and inset overlays are skipped. Repeated calls add
-#'   additional distribution layers.
+#'   additional distribution layers. Distribution layers are drawn under the
+#'   plot's own layers, a later one above the earlier ones, so curves,
+#'   bands and points passing through the overlay keep their colour.
 #'   Mapping expressions and data callbacks are evaluated during the normal
 #'   plot build; formatting does not build or refit the original plot.
 #'   Final \code{after_scale()} x mappings are retained.
@@ -6124,6 +6126,12 @@ fmt_his <- function(plot,
         data
       }
     )), stat_env)
+    # Under the plot's own layers, above earlier overlays (author, 2026-12-09,
+    # paper-pac MTC distant metastasis paper 9, Figure 3B: an RCS curve
+    # running through the bars was drawn pale under them).
+    n <- length(p$layers)
+    below <- vapply(p$layers[-n], inherits, logical(1), "LayerHis")
+    p$layers <- append(p$layers[-n], p$layers[n], after = sum(cumprod(below)))
     class(p) <- unique(c("ggplot_his", class(p)))
     p
   }

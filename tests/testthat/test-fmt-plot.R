@@ -251,7 +251,8 @@ test_that("histogram positions share one unbinned restore index", {
     ggplot2::geom_histogram(bins = 100L)
   p <- fmt_his(p)
   expected <- ggplot2::ggplot_build(p)$data
-  index <- length(p$layers)
+  # the overlay is drawn under the plot's layers (2026-12-09)
+  index <- which(vapply(p$layers, inherits, logical(1), "LayerHis"))
   geom <- p$layers[[index]]$geom
   method <- environment(geom$use_defaults)$f
   env <- new.env(parent = environment(method))
@@ -481,10 +482,11 @@ test_that("One histogram bin per ordered facet keeps the native panel rows", {
     ggplot2::facet_wrap(ggplot2::vars(facet))
   p <- fmt_his(p, binwidth = 50)
   built <- ggplot2::ggplot_build(p)
-  expected <- built$data[[2L]]
+  # the overlay is drawn under the plot's layers (2026-12-09)
+  expected <- built$data[[1L]]
   expect_identical(nrow(expected), n)
   data <- expected
-  attr(data, "fmt_his_layer") <- p$layers[[2L]]
+  attr(data, "fmt_his_layer") <- p$layers[[1L]]
   facet <- built$plot$facet
   method <- environment(facet$finish_data)$f
   environment(method) <- list2env(list(unique = function(x, ...) {

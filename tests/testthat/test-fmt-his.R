@@ -4,9 +4,53 @@ his_test_plot <- function(ylim = c(0, 10)) {
     ggplot2::coord_cartesian(xlim = c(0.5, 3.5), ylim = ylim, expand = FALSE)
 }
 
-his_test_build <- function(plot, ...) {
-  ggplot2::ggplot_build(suppressMessages(fmt_his(plot, ...)))
+# fmt_his() draws its overlays under the plot's own layers (2026-12-09).
+# The assertions below read the built layers in the order they were added,
+# the plot's own first, so his_build() puts the overlays back last; the
+# drawing order itself is tested with ggplot2::ggplot_build() directly.
+his_last <- function(built) {
+  his <- vapply(built$plot$layers, inherits, logical(1), "LayerHis")
+  if (any(his)) built$data <- c(built$data[!his], built$data[his])
+  built
 }
+his_build <- function(plot) his_last(ggplot2::ggplot_build(plot))
+his_layer_data <- function(plot, i = 1L) his_build(plot)$data[[i]]
+
+his_test_build <- function(plot, ...) {
+  his_build(suppressMessages(fmt_his(plot, ...)))
+}
+
+test_that("distribution overlays are drawn under the plot's own layers", {
+  # paper-pac MTC distant metastasis paper 9, Figure 3B (author,
+  # 2026-12-09): an RCS curve running through the bars was drawn pale under
+  # a half-transparent histogram
+  d <- data.frame(x = rep(1:3, c(10, 20, 30)), y = c(1:60) / 10)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = y - 1, ymax = y + 1), alpha = 0.2) +
+    ggplot2::geom_line()
+  q <- suppressMessages(fmt_his(p, binwidth = 1, his_alpha = 0.4))
+  is_his <- unname(vapply(q$layers, inherits, logical(1), "LayerHis"))
+  expect_identical(is_his, c(TRUE, FALSE, FALSE))
+  expect_identical(q$layers[-1L], p$layers)
+  built <- ggplot2::ggplot_build(q)
+  expect_equal(built$data[[1L]]$count, c(10, 20, 30))
+  expect_identical(built$data[-1L], ggplot2::ggplot_build(p)$data)
+  # the panel draws the bars first
+  panel <- ggplot2::ggplotGrob(q)
+  panel <- panel$grobs[[which(panel$layout$name == "panel")]]
+  first <- function(pattern) which(grepl(pattern, names(panel$children)))[1L]
+  expect_lt(first("^geom_rect"), first("^geom_ribbon"))
+  expect_lt(first("^geom_ribbon"), first("^GRID.polyline|^geom_line"))
+  # a later overlay lies above the earlier ones, still under the plot
+  r <- suppressMessages(fmt_his(q, type = "density", adjust = 1))
+  is_his <- unname(vapply(r$layers, inherits, logical(1), "LayerHis"))
+  expect_identical(is_his, c(TRUE, TRUE, FALSE, FALSE))
+  expect_identical(r$layers[[1L]], q$layers[[1L]])
+  expect_s3_class(r$layers[[2L]]$geom, "GeomDensity")
+  # a layer added afterwards is drawn on top, as in ggplot2
+  s <- q + ggplot2::geom_point()
+  expect_s3_class(s$layers[[4L]]$geom, "GeomPoint")
+})
 
 test_that("distribution overlays reject dimensional colours and selectors", {
   p <- his_test_plot()
@@ -58,10 +102,10 @@ test_that("overlays preserve transformed axes and original coordinates", {
                 p + ggplot2::scale_y_reverse(), p + ggplot2::coord_flip(clip = "off"),
                 p + ggplot2::coord_fixed(ratio = 2))
   for (plot in plots) {
-    before <- ggplot2::ggplot_build(plot)
+    before <- his_build(plot)
     for (type in c("h", "d")) {
       q <- suppressMessages(fmt_his(plot, type = type))
-      after <- ggplot2::ggplot_build(q)
+      after <- his_build(q)
       expect_equal(after$layout$panel_params[[1L]]$x.range, before$layout$panel_params[[1L]]$x.range)
       expect_equal(after$layout$panel_params[[1L]]$y.range, before$layout$panel_params[[1L]]$y.range)
       expect_identical(after$data[[1L]], before$data[[1L]])
@@ -85,10 +129,10 @@ test_that("each facet keeps its own ranges and overlay height", {
   for (scales in c("fixed", "free_x", "free_y", "free")) {
     p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
       ggplot2::facet_wrap(~panel, scales = scales)
-    before <- ggplot2::ggplot_build(p)
+    before <- his_build(p)
     for (type in c("h", "d")) {
       q <- suppressMessages(fmt_his(p, type = type, binwidth = 1))
-      after <- ggplot2::ggplot_build(q)
+      after <- his_build(q)
       expect_identical(after$data[[1L]], before$data[[1L]])
       for (i in seq_along(before$layout$panel_params)) {
         pp <- before$layout$panel_params[[i]]
@@ -107,7 +151,7 @@ test_that("each facet keeps its own ranges and overlay height", {
 
 test_that("external samples are counted without retraining the original axes", {
   p <- his_test_plot()
-  before <- ggplot2::ggplot_build(p)
+  before <- his_build(p)
   d <- data.frame(x = rep(100:102, c(10, 20, 30)))
   after <- his_test_build(p, data = d, con_var = "x", binwidth = 1)
   expect_equal(sum(after$data[[2L]]$count), 60)
@@ -128,7 +172,7 @@ test_that("distribution overlays do not inherit grouping or weights", {
     if (type == "h") expect_equal(sum(overlay$count), 120)
     else expect_equal(unique(overlay$n), 120)
     external <- his_test_build(p, type = type, data = d["x"], con_var = "x", binwidth = 1)
-    expect_identical(external$data[[1L]], ggplot2::ggplot_build(p)$data[[1L]])
+    expect_identical(external$data[[1L]], his_build(p)$data[[1L]])
     expect_length(unique(external$data[[2L]]$group), 1L)
   }
 })
@@ -188,7 +232,7 @@ test_that("distribution data and mappings fall back to applicable layers", {
     ggplot2::ggplot(mapping = ggplot2::aes(x, y)) + ggplot2::geom_point(data = d),
     ggplot2::ggplot() + ggplot2::geom_point(data = d, ggplot2::aes(x, y)))
   for (p in plots) {
-    before <- ggplot2::ggplot_build(p)$data[[1L]]
+    before <- his_build(p)$data[[1L]]
     after <- his_test_build(p, binwidth = 1)
     expect_equal(after$data[[2L]]$count, c(10, 20, 30))
     expect_identical(after$data[[1L]], before)
@@ -205,7 +249,7 @@ test_that("layer data fallback skips annotations and missing requested columns",
     ggplot2::ggplot(mapping = ggplot2::aes(x, y)) +
       ggplot2::geom_hline(yintercept = 0) + ggplot2::geom_point(data = d))
   for (p in plots) {
-    before <- ggplot2::ggplot_build(p)
+    before <- his_build(p)
     for (con_var in list(NULL, "x")) {
       for (type in c("h", "d")) {
         after <- his_test_build(p, type = type, con_var = con_var, binwidth = 1)
@@ -233,7 +277,7 @@ test_that("annotation fallback keeps function and formula data lazy", {
       ggplot2::geom_hline(yintercept = 0) + ggplot2::geom_point(data = callback)
     q <- fmt_his(p, binwidth = 1)
     expect_equal(calls, 0L)
-    built <- ggplot2::ggplot_build(q)
+    built <- his_build(q)
     expect_equal(calls, 2L)
     expect_equal(built$data[[3L]]$count, c(10, 20, 30))
   }
@@ -293,7 +337,7 @@ test_that("nullable defaults and mode-specific controls remain compatible", {
   expect_equal(his_test_build(p, type = "h", adjust = 0, binwidth = 1)$data[[2L]]$count, c(10, 20, 30))
   expect_equal(his_test_build(p, type = "d", binwidth = 0)$data[[2L]]$n, rep(60, 512))
   q <- suppressMessages(fmt_his(p, binwidth = 1, ylim = c(NA, 12)))
-  expect_equal(ggplot2::ggplot_build(q)$layout$panel_params[[1L]]$y.range[[2L]], 12)
+  expect_equal(his_build(q)$layout$panel_params[[1L]]$y.range[[2L]], 12)
 })
 
 test_that("formatting defers original statistics until one display build", {
@@ -317,7 +361,7 @@ test_that("function and formula data remain lazy during formatting", {
     p <- ggplot2::ggplot() + ggplot2::geom_point(data = callback, ggplot2::aes(x, y))
     q <- suppressMessages(fmt_his(p, binwidth = 1))
     expect_equal(calls, 0L)
-    built <- ggplot2::ggplot_build(q)
+    built <- his_build(q)
     expect_equal(calls, 2L)
     expect_equal(built$data[[2L]]$count, c(10, 20, 30))
   }
@@ -326,13 +370,13 @@ test_that("function and formula data remain lazy during formatting", {
 test_that("overlay heights follow later scale and coordinate changes", {
   q <- suppressMessages(fmt_his(his_test_plot(), binwidth = 1))
   q <- suppressMessages(q + ggplot2::coord_cartesian(ylim = c(-5, 15), expand = FALSE))
-  bars <- ggplot2::ggplot_build(q)$data[[2L]]
+  bars <- his_build(q)$data[[2L]]
   expect_equal(bars$ymin, rep(-5, 3))
   expect_equal(bars$ymax, c(-3, -1, 1))
   q <- fmt_his(his_test_plot(), binwidth = 1) + ggplot2::scale_y_reverse()
-  bars <- ggplot2::ggplot_build(q)$data[[2L]]
+  bars <- his_build(q)$data[[2L]]
   # Older ggplot2 retains decreasing coordinate ranges under a reverse scale.
-  reference <- ggplot2::ggplot_build(his_test_plot() + ggplot2::scale_y_reverse())
+  reference <- his_build(his_test_plot() + ggplot2::scale_y_reverse())
   range <- reference$layout$panel_params[[1L]]$y.range
   expect_equal(bars$ymin, rep(range[[1L]], 3))
   expect_equal(bars$ymax, range[[1L]] + diff(range) * c(0.1, 0.2, 0.3))
@@ -342,7 +386,7 @@ test_that("repeated calls retain independent overlay settings", {
   p <- his_test_plot()
   q <- suppressMessages(fmt_his(p, type = "h", binwidth = 1, height_ratio = 0.2))
   q <- suppressMessages(fmt_his(q, type = "d", height_ratio = 0.5))
-  built <- ggplot2::ggplot_build(q)
+  built <- his_build(q)
   expect_length(q$layers, 3L)
   expect_equal(max(built$data[[2L]]$ymax), 2)
   expect_equal(max(built$data[[3L]]$ymax), 5)
@@ -353,12 +397,12 @@ test_that("repeated calls retain independent overlay settings", {
 
 test_that("sparse and empty distribution panels preserve the original plot", {
   p <- his_test_plot()
-  before <- ggplot2::ggplot_build(p)
+  before <- his_build(p)
   for (type in c("h", "d")) {
     for (x in list(numeric(), rep(NA_real_, 3), 1)) {
       warnings <- character()
       q <- fmt_his(p, type = type, data = data.frame(x = x), binwidth = 1)
-      built <- withCallingHandlers(ggplot2::ggplot_build(q), warning = function(w) {
+      built <- withCallingHandlers(his_build(q), warning = function(w) {
         warnings <<- c(warnings, conditionMessage(w))
         invokeRestart("muffleWarning")
       })
@@ -376,7 +420,7 @@ test_that("sparse and empty distribution panels preserve the original plot", {
   curve <- built$data[[2L]]
   expect_true(any(is.finite(curve$y[as.integer(curve$PANEL) == 1L])))
   expect_false(any(is.finite(curve$y[as.integer(curve$PANEL) == 2L])))
-  expect_identical(built$data[[1L]], ggplot2::ggplot_build(p)$data[[1L]])
+  expect_identical(built$data[[1L]], his_build(p)$data[[1L]])
 })
 
 test_that("distribution layers survive facets added after formatting", {
@@ -389,7 +433,7 @@ test_that("distribution layers survive facets added after formatting", {
       facet <- ggplot2::facet_wrap(~panel, scales = scales)
       before <- his_test_build(p + facet, type = type, binwidth = 1)
       q <- fmt_his(p, type = type, binwidth = 1) + facet
-      after <- ggplot2::ggplot_build(q)
+      after <- his_build(q)
       expect_identical(after$data[[1L]], before$data[[1L]])
       expect_equal(after$data[[2L]], before$data[[2L]])
       expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
@@ -398,7 +442,7 @@ test_that("distribution layers survive facets added after formatting", {
   q <- fmt_his(p, type = "h", height_ratio = 0.2, binwidth = 1) +
     ggplot2::facet_grid(. ~ panel)
   q <- fmt_his(q, type = "d", height_ratio = 0.5)
-  built <- ggplot2::ggplot_build(q)
+  built <- his_build(q)
   range <- built$layout$panel_params[[1L]]$y.range
   expect_equal(max(built$data[[2L]]$ymax), range[[1L]] + diff(range) * 0.2)
   expect_equal(max(built$data[[3L]]$ymax), range[[1L]] + diff(range) * 0.5)
@@ -413,9 +457,9 @@ test_that("coordinate reversal keeps the default baseline at the display bottom"
     for (reverse in c("x", "y", "xy")) {
       coord <- ggplot2::coord_cartesian(ylim = c(0, 10), expand = FALSE,
                                         reverse = reverse)
-      before <- suppressMessages(ggplot2::ggplot_build(p + coord))
+      before <- suppressMessages(his_build(p + coord))
       q <- suppressMessages(fmt_his(p, type = type, binwidth = 1) + coord)
-      built <- ggplot2::ggplot_build(q)
+      built <- his_build(q)
       curve <- built$data[[2L]]
       view <- q$coordinates$transform(
         data.frame(x = curve$x, y = curve$ymin), built$layout$panel_params[[1L]])
@@ -441,14 +485,14 @@ test_that("individual facet transforms are applied once to distribution layers",
   scales <- ggh4x::facetted_pos_scales(
     x = list(NULL, ggplot2::scale_x_log10()),
     y = list(NULL, ggplot2::scale_y_log10()))
-  reference <- ggplot2::ggplot_build(p + facet + scales)
+  reference <- his_build(p + facet + scales)
   for (type in c("h", "d")) {
     plots <- list(
       fmt_his(p + facet + scales, type = type, binwidth = 1),
       fmt_his(p + facet, type = type, binwidth = 1) + scales,
       fmt_his(p, type = type, binwidth = 1) + facet + scales)
     for (q in plots) {
-      built <- ggplot2::ggplot_build(q)
+      built <- his_build(q)
       expect_identical(built$data[[1L]], reference$data[[1L]])
       curve <- built$data[[2L]][as.integer(built$data[[2L]]$PANEL) == 2L, ]
       expect_equal(range(curve$x), c(1, 3))
@@ -458,7 +502,7 @@ test_that("individual facet transforms are applied once to distribution layers",
     }
     q <- fmt_his(p + facet + scales, type = type, binwidth = 1,
                  y_rescale = c(10, 100))
-    curve <- ggplot2::ggplot_build(q)$data[[2L]]
+    curve <- his_build(q)$data[[2L]]
     curve <- curve[as.integer(curve$PANEL) == 2L, ]
     expect_equal(unique(curve$ymin), 1)
     expect_equal(max(curve$ymax), 2)
@@ -476,7 +520,7 @@ test_that("each distribution layer evaluates its x mapping once per build", {
     p$mapping <- ggplot2::aes(map_x(x), y)
     q <- fmt_his(p, type = type, binwidth = 1)
     expect_equal(calls, 0L)
-    built <- ggplot2::ggplot_build(q)
+    built <- his_build(q)
     expect_equal(calls, 2L)
     expect_equal(range(built$data[[2L]]$x), c(1, 3))
     expect_equal(range(built$data[[1L]]$x), c(1, 3))
@@ -487,10 +531,10 @@ test_that("internal distribution markers do not alter unrelated mapped fields", 
   p <- his_test_plot()
   p$mapping <- ggplot2::aes(x, y, .fmt_his = 1, .fmt_his_input = 999,
                             .fmt_his_x = 42, .fmt_his_binned = TRUE)
-  before <- ggplot2::ggplot_build(p)
+  before <- his_build(p)
   for (type in c("h", "d")) {
     q <- fmt_his(p, type = type, binwidth = 1)
-    built <- ggplot2::ggplot_build(q)
+    built <- his_build(q)
     expect_identical(built$data[[1L]], before$data[[1L]])
     expect_equal(built$layout$panel_params[[1L]]$x.range,
                  before$layout$panel_params[[1L]]$x.range)
@@ -511,7 +555,7 @@ test_that("distribution builds reject non-Cartesian coordinates added later", {
     q <- fmt_his(p, type = type, binwidth = 1)
     for (coord in list(ggplot2::coord_polar(), transformed)) {
       invalid <- suppressMessages(q + coord)
-      expect_error(ggplot2::ggplot_build(invalid),
+      expect_error(his_build(invalid),
                    "Distribution overlays require Cartesian coordinates.", fixed = TRUE)
       expect_error(ggplot2::ggplotGrob(invalid),
                    "Distribution overlays require Cartesian coordinates.", fixed = TRUE)
@@ -543,7 +587,7 @@ test_that("distribution scales transform x samples once per layer", {
       q <- fmt_his(p + ggplot2::scale_x_continuous(transform = trans),
                    type = type, data = samples, binwidth = 0.25, adjust = 1)
       expect_equal(calls, 0L)
-      built <- ggplot2::ggplot_build(q)
+      built <- his_build(q)
       expect_equal(calls, if (external) 1L else 2L)
       expect_equal(built$data[[1L]], reference$data[[1L]])
       expect_equal(built$data[[2L]], reference$data[[2L]])
@@ -561,13 +605,13 @@ test_that("unscaled x mappings retain native distribution statistics", {
     p + ggplot2::scale_x_log10(limits = c(10^(-0.5), 10^3.5)),
     reversed + ggplot2::scale_x_reverse(limits = c(4, 0)))
   for (plot in plots) {
-    original <- ggplot2::ggplot_build(plot)
+    original <- his_build(plot)
     for (type in c("h", "d")) {
       native <- if (type == "h") ggplot2::geom_histogram(
         ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 1,
         position = "identity") else ggplot2::geom_density(
           ggplot2::aes(y = ggplot2::after_stat(density)), adjust = 1)
-      reference <- ggplot2::ggplot_build(plot + native)$data[[2L]]
+      reference <- his_build(plot + native)$data[[2L]]
       built <- his_test_build(plot, type = type, binwidth = 1, adjust = 1)
       actual <- built$data[[2L]]
       if (type == "h") {
@@ -592,8 +636,8 @@ test_that("external densities retain the original statistical domain", {
                  ~range(.x) + c(-1, 1), c(NA, 4))
   for (limit in limits) {
     plot <- p + ggplot2::scale_x_continuous(limits = limit)
-    before <- ggplot2::ggplot_build(plot)
-    reference <- ggplot2::ggplot_build(plot + ggplot2::geom_density(
+    before <- his_build(plot)
+    reference <- his_build(plot + ggplot2::geom_density(
       data = samples, ggplot2::aes(x, ggplot2::after_stat(density)),
       inherit.aes = FALSE, adjust = 1))$data[[2L]]
     built <- his_test_build(plot, type = "d", data = samples, adjust = 1)
@@ -616,7 +660,7 @@ test_that("histogram limits retain the original resolved endpoints", {
   for (limit in list(function(x) range(x) + c(-1, 1),
                      ~range(.x) + c(-1, 1), c(NA, 4))) {
     plot <- p + ggplot2::scale_x_continuous(limits = limit)
-    reference <- ggplot2::ggplot_build(plot + ggplot2::geom_histogram(
+    reference <- his_build(plot + ggplot2::geom_histogram(
       data = samples, ggplot2::aes(x, ggplot2::after_stat(count)),
       inherit.aes = FALSE, binwidth = 1, position = "identity"))$data[[2L]]
     actual <- his_test_build(plot, data = samples, binwidth = 1)$data[[2L]]
@@ -631,8 +675,8 @@ test_that("external density domains follow each panel's position scale", {
   for (scales in c("fixed", "free_x")) {
     p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
       ggplot2::facet_wrap(~panel, scales = scales)
-    before <- ggplot2::ggplot_build(p)
-    reference <- ggplot2::ggplot_build(p + ggplot2::geom_density(
+    before <- his_build(p)
+    reference <- his_build(p + ggplot2::geom_density(
       data = samples, ggplot2::aes(x, ggplot2::after_stat(density)),
       inherit.aes = FALSE, adjust = 1))$data[[2L]]
     built <- his_test_build(p, type = "d", data = samples, adjust = 1)
@@ -650,12 +694,12 @@ test_that("time-difference samples retain native units and statistics", {
     d <- his_test_plot()$data
     d$x <- as.difftime(d$x, units = units)
     p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-    before <- suppressMessages(ggplot2::ggplot_build(p))
+    before <- suppressMessages(his_build(p))
     for (type in c("h", "d")) {
       native <- if (type == "h") ggplot2::geom_histogram(
         ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 1,
         position = "identity") else ggplot2::geom_density(adjust = 1)
-      reference <- suppressMessages(ggplot2::ggplot_build(p + native))$data[[2L]]
+      reference <- suppressMessages(his_build(p + native))$data[[2L]]
       built <- suppressMessages(his_test_build(p, type = type, binwidth = 1, adjust = 1))
       fields <- if (type == "h") c("x", "count") else c("x", "density", "n")
       expect_equal(built$data[[2L]][fields], reference[fields])
@@ -677,19 +721,19 @@ test_that("distribution layers preserve native after-scale x mappings", {
     native <- if (type == "h") ggplot2::geom_histogram(
       ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 1,
       position = "identity") else ggplot2::geom_density(adjust = 1)
-    reference <- ggplot2::ggplot_build(p + native)
+    reference <- his_build(p + native)
     native_calls <- calls
     calls <- 0L
     q <- fmt_his(p, type = type, binwidth = 1, adjust = 1)
     expect_equal(calls, 0L)
-    built <- ggplot2::ggplot_build(q)
+    built <- his_build(q)
     expect_equal(calls, native_calls)
     fields <- if (type == "h") c("x", "xmin", "xmax", "count") else
       c("x", "density", "n")
     expect_equal(built$data[[2L]][fields], reference$data[[2L]][fields])
     expect_identical(built$data[[1L]], reference$data[[1L]])
     expect_equal(built$layout$panel_params[[1L]]$x.range,
-                 ggplot2::ggplot_build(p)$layout$panel_params[[1L]]$x.range)
+                 his_build(p)$layout$panel_params[[1L]]$x.range)
   }
 })
 
@@ -698,13 +742,13 @@ test_that("unscaled histograms work without an explicit x scale", {
   d$x <- d$x / 4
   p <- ggplot2::ggplot(d, ggplot2::aes(I(x), y)) + ggplot2::geom_point() +
     ggplot2::coord_cartesian(xlim = c(0, 1), ylim = c(0, 10), expand = FALSE)
-  reference <- suppressWarnings(ggplot2::ggplot_build(p + ggplot2::geom_histogram(
+  reference <- suppressWarnings(his_build(p + ggplot2::geom_histogram(
     ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 0.25,
     position = "identity")))$data[[2L]]
   skip_if(!nrow(reference), "Native ggplot2 does not support this unscaled histogram.")
-  before <- ggplot2::ggplot_build(p)
+  before <- his_build(p)
   q <- fmt_his(p, binwidth = 0.25)
-  built <- ggplot2::ggplot_build(q)
+  built <- his_build(q)
   expect_equal(built$data[[2L]][c("x", "count")], reference[c("x", "count")])
   expect_equal(sum(built$data[[2L]]$count), 60)
   expect_identical(built$data[[1L]], before$data[[1L]])
@@ -725,12 +769,12 @@ test_that("binned position scales retain native statistics and mapped geometry",
     logged + ggplot2::scale_x_binned(n.breaks = 3, transform = "log10"),
     unscaled + ggplot2::scale_x_binned(n.breaks = 3, limits = c(1, 3)))
   for (plot in plots) {
-    before <- ggplot2::ggplot_build(plot)
+    before <- his_build(plot)
     for (type in c("h", "d")) {
       native <- if (type == "h") ggplot2::geom_histogram(
         ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 1,
         position = "identity") else ggplot2::geom_density(adjust = 1)
-      reference <- ggplot2::ggplot_build(plot + native)$data[[2L]]
+      reference <- his_build(plot + native)$data[[2L]]
       built <- his_test_build(plot, type = type, binwidth = 1, adjust = 1)
       fields <- if (type == "h") c("x", "xmin", "xmax", "count") else
         c("x", "density", "n")
@@ -751,12 +795,12 @@ test_that("individual facets can mix binned and continuous position scales", {
     ggplot2::facet_wrap(~panel, scales = "free_x") +
     ggh4x::facetted_pos_scales(x = list(ggplot2::scale_x_continuous(),
       ggplot2::scale_x_binned(n.breaks = 3)))
-  before <- ggplot2::ggplot_build(p)
+  before <- his_build(p)
   for (type in c("h", "d")) {
     native <- if (type == "h") ggplot2::geom_histogram(
       ggplot2::aes(y = ggplot2::after_stat(count)), binwidth = 1,
       position = "identity") else ggplot2::geom_density(adjust = 1)
-    reference <- ggplot2::ggplot_build(p + native)$data[[2L]]
+    reference <- his_build(p + native)$data[[2L]]
     built <- his_test_build(p, type = type, binwidth = 1, adjust = 1)
     fields <- c("x", "PANEL", if (type == "h") "count" else "density")
     expect_equal(built$data[[2L]][fields], reference[fields])
@@ -770,17 +814,17 @@ test_that("histogram overlays retain native discrete-x validation", {
                  rep(c(TRUE, FALSE), each = 30))) {
     p <- his_test_plot()
     p$data$x <- x
-    expect_error(ggplot2::ggplot_build(fmt_his(p, binwidth = 1)), "requires a continuous")
+    expect_error(his_build(fmt_his(p, binwidth = 1)), "requires a continuous")
   }
 })
 
 test_that("distribution overlays interpolate extreme finite ranges", {
   d <- data.frame(x = rep(1:3, c(2L, 3L, 4L)), y = 1:9)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  explicit <- ggplot2::ggplot_build(fmt_his(p, type = "h", binwidth = 1, y_rescale = c(-1e308, 1e308)))$data[[2L]]
+  explicit <- his_build(fmt_his(p, type = "h", binwidth = 1, y_rescale = c(-1e308, 1e308)))$data[[2L]]
   expect_equal(explicit$y / 1e308, c(0, .5, 1))
   p <- p + ggplot2::coord_cartesian(ylim = c(-1e308, 1e308), expand = FALSE)
-  automatic <- ggplot2::ggplot_build(fmt_his(p, type = "h", binwidth = 1))$data[[2L]]
+  automatic <- his_build(fmt_his(p, type = "h", binwidth = 1))$data[[2L]]
   expect_equal(automatic$y / 1e308, c(-.7, -.55, -.4))
   expect_equal(automatic$ymin / 1e308, rep(-1, 3L))
 })
@@ -790,8 +834,8 @@ test_that("distribution overlays find explicit variables in their source layer",
   layer <- data.frame(score = c(1, 2, 4, 5), y = 1:4)
   plot <- ggplot2::ggplot(parent, ggplot2::aes(x, y)) +
     ggplot2::geom_point(data = layer, ggplot2::aes(x = score))
-  result <- ggplot2::ggplot_build(fmt_his(plot, con_var = "score", binwidth = 1))$data[[2L]]
-  reference <- ggplot2::ggplot_build(fmt_his(plot, data = layer, con_var = "score",
+  result <- his_build(fmt_his(plot, con_var = "score", binwidth = 1))$data[[2L]]
+  reference <- his_build(fmt_his(plot, data = layer, con_var = "score",
                                            binwidth = 1))$data[[2L]]
   expect_identical(result[c("x", "count")], reference[c("x", "count")])
   expect_error(fmt_his(plot, data = parent, con_var = "score"), "not found")
@@ -801,12 +845,12 @@ test_that("distribution overlays decode integer64 samples before counting", {
   skip_if_not_installed("bit64")
   plot <- ggplot2::ggplot(data.frame(x = 1:5, y = 1:5), ggplot2::aes(x, y)) + ggplot2::geom_point()
   values <- c(1, 2, 4, 5)
-  expected <- ggplot2::ggplot_build(fmt_his(plot, data = data.frame(score = values),
+  expected <- his_build(fmt_his(plot, data = data.frame(score = values),
                                           con_var = "score", binwidth = 1))$data[[2L]]
-  result <- ggplot2::ggplot_build(fmt_his(plot, data = data.frame(score = bit64::as.integer64(values)),
+  result <- his_build(fmt_his(plot, data = data.frame(score = bit64::as.integer64(values)),
                                         con_var = "score", binwidth = 1))$data[[2L]]
   expect_identical(result[c("x", "count")], expected[c("x", "count")])
-  density <- ggplot2::ggplot_build(fmt_his(plot, data = data.frame(score = bit64::as.integer64(values)),
+  density <- his_build(fmt_his(plot, data = data.frame(score = bit64::as.integer64(values)),
                                          con_var = "score", type = "density"))$data[[2L]]
   expect_true(any(density$density > 0))
 })
@@ -814,12 +858,12 @@ test_that("distribution overlays decode integer64 samples before counting", {
 test_that("distribution overlays map a literal data-pronoun column", {
   plot <- ggplot2::ggplot(data.frame(x = 1:5, y = 1:5), ggplot2::aes(x, y)) + ggplot2::geom_point()
   values <- data.frame(.data = c(1, 2, 4, 5))
-  expected <- ggplot2::ggplot_build(fmt_his(plot, data = setNames(values, "score"),
+  expected <- his_build(fmt_his(plot, data = setNames(values, "score"),
                                           con_var = "score", binwidth = 1))$data[[2L]]
-  result <- ggplot2::ggplot_build(fmt_his(plot, data = values, con_var = ".data",
+  result <- his_build(fmt_his(plot, data = values, con_var = ".data",
                                         binwidth = 1))$data[[2L]]
   expect_identical(result[c("x", "count", "y")], expected[c("x", "count", "y")])
-  deferred <- ggplot2::ggplot_build(fmt_his(plot, data = function(...) values, con_var = ".data",
+  deferred <- his_build(fmt_his(plot, data = function(...) values, con_var = ".data",
                                           binwidth = 1))$data[[2L]]
   expect_identical(deferred[c("x", "count")], expected[c("x", "count")])
 })
@@ -827,10 +871,10 @@ test_that("distribution overlays map a literal data-pronoun column", {
 test_that("distribution overlays map a literal environment-pronoun column", {
   plot <- ggplot2::ggplot(data.frame(x = 1:5, y = 1:5), ggplot2::aes(x, y)) + ggplot2::geom_point()
   values <- data.frame(.env = c(1, 2, 4, 5), .fmt_his_x = 11:14)
-  expected <- ggplot2::layer_data(fmt_his(plot, data = setNames(values, c("score", "other")),
+  expected <- his_layer_data(fmt_his(plot, data = setNames(values, c("score", "other")),
     con_var = "score", binwidth = 1), 2L)
   for (input in list(values, function(...) values)) {
-    result <- ggplot2::layer_data(fmt_his(plot, data = input, con_var = ".env", binwidth = 1), 2L)
+    result <- his_layer_data(fmt_his(plot, data = input, con_var = ".env", binwidth = 1), 2L)
     expect_identical(result[c("x", "count")], expected[c("x", "count")])
   }
 })
@@ -845,10 +889,10 @@ test_that("distribution overlays prefer sample layers over guides", {
   for (annotation in annotations) {
     scaffold <- ggplot2::ggplot() + annotation
     p <- scaffold + ggplot2::geom_point(ggplot2::aes(x, y), data = samples)
-    result <- ggplot2::layer_data(fmt_his(p, binwidth = 1), 3L)
-    expected <- ggplot2::layer_data(fmt_his(p, data = samples, con_var = "x", binwidth = 1), 3L)
+    result <- his_layer_data(fmt_his(p, binwidth = 1), 3L)
+    expected <- his_layer_data(fmt_his(p, data = samples, con_var = "x", binwidth = 1), 3L)
     expect_identical(result[c("x", "count")], expected[c("x", "count")])
-    expect_equal(sum(ggplot2::layer_data(fmt_his(scaffold, binwidth = 1), 2L)$count), nrow(guide))
+    expect_equal(sum(his_layer_data(fmt_his(scaffold, binwidth = 1), 2L)$count), nrow(guide))
   }
 })
 
@@ -858,7 +902,7 @@ test_that("distribution overlays exclude SPSS user-missing samples", {
   values <- haven::labelled_spss(c(1, 2, 4, 5, 97, 98, 99), na_values = 99,
     na_range = c(97, 98), label = "Score")
   stat <- function(samples, type) {
-    ggplot2::layer_data(fmt_his(p, data = data.frame(score = samples),
+    his_layer_data(fmt_his(p, data = data.frame(score = samples),
       con_var = "score", type = type, binwidth = 1), 2L)
   }
   for (type in c("histogram", "density")) {
@@ -873,7 +917,7 @@ test_that("distribution overlays use nonempty layer data after empty plot data",
   p <- ggplot2::ggplot(d[FALSE, ], ggplot2::aes(x, y)) +
     ggplot2::geom_point(ggplot2::aes(x = actual), data = d)
   reference <- ggplot2::ggplot(d, ggplot2::aes(actual, y)) + ggplot2::geom_point()
-  draw <- function(plot, ...) ggplot2::layer_data(fmt_his(plot, binwidth = 1, ...), 2L)
+  draw <- function(plot, ...) his_layer_data(fmt_his(plot, binwidth = 1, ...), 2L)
   expect_identical(draw(p)$count, draw(reference)$count)
   expect_identical(draw(p)$x, draw(reference)$x)
   expect_equal(nrow(draw(p, data = d[FALSE, ], con_var = "x")), 0L)
@@ -884,7 +928,7 @@ test_that("distribution overlay panel indices are read once", {
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
     ggplot2::facet_wrap(~site, scales = "free")
   q <- fmt_his(p, binwidth = 1)
-  expected <- ggplot2::ggplot_build(q)$data[[2L]]
+  expected <- his_build(q)$data[[2L]]
   fn <- fmt_his
   env <- new.env(parent = environment(fn))
   environment(fn) <- env
@@ -897,7 +941,7 @@ test_that("distribution overlay panel indices are read once", {
     }
     base::as.integer(x, ...)
   }
-  actual <- ggplot2::ggplot_build(fn(p, binwidth = 1))$data[[2L]]
+  actual <- his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(reads, 1L)
   expect_identical(actual, expected)
 })
@@ -942,8 +986,8 @@ test_that("distribution overlays reuse contiguous facet row codes", {
   }
   environment(fn) <- env
   env$fmt_his <- fn
-  expected <- ggplot2::ggplot_build(fmt_his(p, binwidth = .2))$data
-  expect_identical(ggplot2::ggplot_build(fn(p, binwidth = .2))$data, expected)
+  expected <- his_build(fmt_his(p, binwidth = .2))$data
+  expect_identical(his_build(fn(p, binwidth = .2))$data, expected)
 })
 
 test_that("histogram layer fallback keeps its effective x mapping", {
@@ -951,7 +995,7 @@ test_that("histogram layer fallback keeps its effective x mapping", {
   p <- ggplot2::ggplot(mapping = ggplot2::aes(x, y)) +
     ggplot2::geom_point(ggplot2::aes(x = actual), data = d)
   ref <- ggplot2::ggplot(d, ggplot2::aes(actual, y)) + ggplot2::geom_point()
-  overlay <- function(p, ...) ggplot2::layer_data(fmt_his(p, binwidth = 1, ...), 2L)
+  overlay <- function(p, ...) his_layer_data(fmt_his(p, binwidth = 1, ...), 2L)
   expect_identical(overlay(p)$count, overlay(ref)$count)
   expect_identical(overlay(p)$x, overlay(ref)$x)
   expect_identical(overlay(p, con_var = "actual")$x, overlay(ref)$x)
@@ -960,11 +1004,11 @@ test_that("histogram layer fallback keeps its effective x mapping", {
 test_that("removing built distribution layers restores facet training", {
   d <- data.frame(x = 1:6, y = 6:1)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  q <- ggplot2::ggplot_build(fmt_his(p, binwidth = 1))$plot
+  q <- his_build(fmt_his(p, binwidth = 1))$plot
   q$layers <- Filter(function(layer) !inherits(layer, "LayerHis"), q$layers)
   added <- ggplot2::geom_point(data = data.frame(x = 100, y = 100))
-  actual <- ggplot2::ggplot_build(q + added)
-  expected <- ggplot2::ggplot_build(p + added)
+  actual <- his_build(q + added)
+  expected <- his_build(p + added)
   expect_identical(actual$layout$panel_params[[1L]]$x.range,
                    expected$layout$panel_params[[1L]]$x.range)
   expect_identical(actual$data[[2L]]$x, expected$data[[2L]]$x)
@@ -982,8 +1026,8 @@ test_that("overlay height adjustment uses contiguous panel positions directly", 
   }), parent = environment(fn))
   environment(fn) <- env
   env$fmt_his <- fn
-  expect_identical(ggplot2::layer_data(fn(p, binwidth = 1), 2L),
-    ggplot2::layer_data(fmt_his(p, binwidth = 1), 2L))
+  expect_identical(his_layer_data(fn(p, binwidth = 1), 2L),
+    his_layer_data(fmt_his(p, binwidth = 1), 2L))
 })
 
 test_that("complete histogram overlays do not allocate finite bin flags", {
@@ -997,7 +1041,7 @@ test_that("complete histogram overlays do not allocate finite bin flags", {
   }), parent = environment(fn))
   environment(fn) <- env
   env$fmt_his <- fn
-  draw <- function(f, type) ggplot2::layer_data(f(p, type = type, binwidth = 0.4), 2L)
+  draw <- function(f, type) his_layer_data(f(p, type = type, binwidth = 0.4), 2L)
   for (type in c("histogram", "density")) expect_identical(draw(fn, type), draw(fmt_his, type))
 })
 
@@ -1012,7 +1056,7 @@ test_that("single-panel histogram overlays reuse the full row sequence", {
   }), parent = environment(fn))
   environment(fn) <- env
   env$fmt_his <- fn
-  draw <- function(f, p) ggplot2::layer_data(f(p, binwidth = 1), 2L)
+  draw <- function(f, p) his_layer_data(f(p, binwidth = 1), 2L)
   expect_identical(draw(fn, p), draw(fmt_his, p))
   faceted <- p + ggplot2::facet_wrap(ggplot2::vars(y %% 2L))
   expect_identical(draw(fn, faceted), draw(fmt_his, faceted))
@@ -1022,8 +1066,9 @@ test_that("finite overlay panels skip complete input flags", {
   p <- ggplot2::ggplot(data.frame(x = seq(.5, 9.5, by = .5), y = seq_len(19L)),
                        ggplot2::aes(x, y)) + ggplot2::geom_point()
   p <- fmt_his(p, binwidth = 1)
-  expected <- ggplot2::ggplot_build(p)$data
-  layer <- p$layers[[2L]]
+  expected <- his_build(p)$data
+  # the overlay is drawn first (2026-12-09)
+  layer <- p$layers[[1L]]
   parent <- layer$stat
   f <- environment(parent$compute_panel)$f
   environment(f) <- list2env(list(is.finite = function(x) {
@@ -1031,8 +1076,8 @@ test_that("finite overlay panels skip complete input flags", {
       stop("flagged wholly finite histogram overlay inputs")
     base::is.finite(x)
   }), parent = environment(f))
-  p$layers[[2L]]$stat <- ggplot2::ggproto(NULL, parent, compute_panel = f)
-  expect_warning(actual <- ggplot2::ggplot_build(p)$data, NA)
+  p$layers[[1L]]$stat <- ggplot2::ggproto(NULL, parent, compute_panel = f)
+  expect_warning(actual <- his_build(p)$data, NA)
   expect_identical(actual, expected)
 })
 
@@ -1049,7 +1094,7 @@ test_that("single-panel distributions rescale the entire bin vector directly", {
   environment(fn) <- env
   env$fmt_his <- fn
   draw <- function(f, type, range = NULL) {
-    ggplot2::layer_data(f(p, type = type, binwidth = 1, y_rescale = range), 2L)
+    his_layer_data(f(p, type = type, binwidth = 1, y_rescale = range), 2L)
   }
   for (type in c("histogram", "density")) {
     expect_identical(draw(fn, type), draw(fmt_his, type))
@@ -1071,7 +1116,7 @@ test_that("One-bin histogram facets reuse the position of each bin", {
     base::split(x, f, ...)
   }), parent = environment(f))
   environment(f)$fmt_his <- f
-  run <- function(fn) ggplot2::ggplot_build(suppressMessages(fn(p, binwidth = 2)))$data[[2L]]
+  run <- function(fn) his_build(suppressMessages(fn(p, binwidth = 2)))$data[[2L]]
   want <- run(fmt_his)
   expect_identical(run(f), want)
   expect_equal(nrow(want), 8L)
@@ -1087,7 +1132,7 @@ test_that("Histogram panels aligned to the layout need no matching permutation",
     base::match(x, table, ...)
   }), parent = environment(f))
   environment(f)$fmt_his <- f
-  run <- function(fn) ggplot2::ggplot_build(suppressMessages(fn(p, binwidth = 1)))$data[[2L]]
+  run <- function(fn) his_build(suppressMessages(fn(p, binwidth = 1)))$data[[2L]]
   expect_identical(run(f), run(fmt_his))
 })
 
@@ -1101,7 +1146,7 @@ test_that("Uniform nonzero histogram bins use the same overlay coordinate", {
     base::"/"(e1, e2)
   }), parent = environment(f))
   environment(f)$fmt_his <- f
-  draw <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1))$data[[2L]]
+  draw <- function(fn) his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(draw(f), draw(fmt_his))
   expect_length(unique(draw(f)$y), 1L)
 })
@@ -1117,6 +1162,6 @@ test_that("Dense histogram facet rows reuse ordered panel runs", {
     base::split(x, f, ...)
   }), parent = environment(f))
   environment(f)$fmt_his <- f
-  build <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1))$data[[2L]]
+  build <- function(fn) his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(build(f), build(fmt_his))
 })
