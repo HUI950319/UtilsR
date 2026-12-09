@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip()` matches replacement levels once per consecutive run when a strip repeats only a small number of keys.
+
 * `plt_dist()` estimates the size of wide categorical plots by counting native factor codes without building a separate factor.
 
 * `plt_dist()` uses the same native factor codes to detect ordered stacks and count their consecutive runs.

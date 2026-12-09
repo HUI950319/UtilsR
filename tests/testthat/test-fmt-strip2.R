@@ -1448,3 +1448,18 @@ test_that("Small flat strip grids skip nested row and column offsets", {
   expect_identical(actual[[1L]]$labels, reference[[1L]]$labels)
   expect_identical(actual[[2L]]$labels, reference[[2L]]$labels)
 })
+
+test_that("Repeated named strip runs match their labels before expansion", {
+  n <- 900L
+  values <- data.frame(key = rep(c("a", "b", "a", "c"), each = n))
+  labels <- c(a = "Alpha", b = "Beta", c = "Gamma")
+  f <- .fmt_strip_labeller
+  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+    if (identical(substitute(y), quote(keys)) && length(y) >= 1024L)
+      stop("looked up every repeated strip key")
+    base::setdiff(x, y, ...)
+  }), parent = environment(f))
+  actual <- f(ggplot2::label_value, "key", labels)(values)
+  expect_identical(actual, .fmt_strip_labeller(ggplot2::label_value, "key", labels)(values))
+  expect_identical(actual$key, rep(c("Alpha", "Beta", "Alpha", "Gamma"), each = n))
+})

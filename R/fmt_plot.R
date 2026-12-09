@@ -2118,7 +2118,22 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
       n <- length(keys)
       repeated <- n >= 1024L && identical(keys[[1L]], keys[[n]]) &&
         isTRUE(all(keys == keys[[1L]]))
-      if (repeated) keys <- keys[1L]
+      sizes <- NULL
+      if (repeated) {
+        keys <- keys[1L]
+      } else if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        probe <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(keys[probe] == keys[probe + 1L], na.rm = TRUE) >= 24L) {
+          runs <- getExportedValue("vctrs", "vec_run_sizes")(keys)
+          if (length(runs) < n / 4L) {
+            heads <- keys[cumsum(runs) - runs + 1L]
+            if (!any(Encoding(heads) == "bytes")) {
+              keys <- heads
+              sizes <- runs
+            }
+          }
+        }
+      }
       mapped <- if (identical(keys, names(replacement)) && !anyDuplicated(keys)) {
         unname(replacement)
       } else {
@@ -2129,6 +2144,7 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
         unname(replacement[keys])
       }
       if (repeated) mapped <- rep.int(mapped, n)
+      if (length(sizes)) mapped <- rep.int(mapped, sizes)
       if (anyNA(mapped)) {
         kept <- is.na(mapped)
         if (length(values) > 1L) out <- original(values)
