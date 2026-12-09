@@ -1560,3 +1560,18 @@ test_that("Uniform indexed Sankey paths repeat their rows without transposition"
   expect_identical(f(d, names(d), levels), expected)
   expect_identical(head(expected$next_node, 6L), rep(c("nodeB", "nodeC", NA_character_), 2L))
 })
+
+test_that("Count-only Sankey labels skip unused share calculation", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = rep(c("x", "y"), c(9L, 3L)), b = rep(c("p", "q"), 6L))
+  run <- function(fn, threshold) suppressMessages(fn(d, names(d), show_text = "n",
+                                                     label_args = list(min_pct = threshold), theme_use = ggplot2::theme_minimal()))
+  expected <- run(plt_sankey, 0)
+  fn <- plt_sankey
+  environment(fn) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote(counts))) stop("computed unused Sankey proportions")
+    base::`/`(e1, e2)
+  }), parent = environment(fn))
+  expect_identical(run(fn, 0)$data, expected$data)
+  expect_error(run(fn, 0.26), "computed unused Sankey proportions")
+})

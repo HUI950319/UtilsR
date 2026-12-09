@@ -290,6 +290,8 @@ plt_sankey <- function(data,
   observed_levels <- integer(length(vars))
   total <- nrow(data)
   label_style <- if (show_text == "none") "all" else show_text
+  show_share <- label_style %in% c("all", "all_wrap", "pct")
+  need_shares <- show_share || label_args$min_pct > 0
   offset <- 0L
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
@@ -312,8 +314,8 @@ plt_sankey <- function(data,
     } else levels(value)[observed]
     missing_names <- anyNA(names_at)
     observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
-    proportion <- counts / total
-    pct <- if (label_style %in% c("all", "all_wrap", "pct")) {
+    proportion <- if (need_shares) counts / total
+    pct <- if (show_share) {
       if (length(proportion) > 1L && min(proportion) == max(proportion)) {
         rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
       } else {
@@ -331,7 +333,7 @@ plt_sankey <- function(data,
     )
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
     node_labels[[i]] <- stats::setNames(labels, node_levels)
-    node_pct[[i]] <- stats::setNames(proportion, node_levels)
+    if (need_shares) node_pct[[i]] <- stats::setNames(proportion, node_levels)
     if (missing == total ||
         (!missing && length(observed) == 1L && (offset > 0L || nlevels(value) > 1L))) {
       data[[label_vars[i]]] <- rep.int(1L + offset, total)
