@@ -588,3 +588,18 @@ test_that("Plot aligned insets retain the original margins after adding side gro
   extra <- grob_add(extra, inset, position = "top", space = grid::unit(1, "cm"))
   expect_equal(bounds(extra), expected + c(2, 2, 0, 0))
 })
+
+test_that("One added grob margin covers its plot edge without enumerating cells", {
+  plot <- ggplot2::ggplot(data.frame(x = 1:2, y = 2:1), ggplot2::aes(x, y)) +
+    ggplot2::geom_point()
+  with_margin <- grob_add(plot, grid::textGrob("Title"), position = "top")
+  inset <- grid::pointsGrob(0.5, 0.5)
+  f <- grob_insert
+  environment(f) <- list2env(list(Map = function(f, ...) {
+    if (identical(substitute(f), quote(seq.int))) stop("expanded a complete grob margin")
+    base::Map(f, ...)
+  }), parent = environment(f))
+  result <- f(with_margin, inset, align_to = "plot")
+  reference <- grob_insert(with_margin, inset, align_to = "plot")
+  expect_identical(result$layout, reference$layout)
+})

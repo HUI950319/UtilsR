@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `grob_insert()` checks a single added margin span directly when aligning to a plot.
+
 * `plt_na(output = "percentage")` builds native time summaries from a single missingness count.
 
 * `fmt_bg()` reuses category matches when assigning the named part of a background stripe palette.

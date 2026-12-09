@@ -425,6 +425,7 @@ grob_insert <- function(
         at <- which(startsWith(keys, paste0("grob_add_", side)) &
                     start >= first & end <= last)
         if (!length(at)) return(FALSE)
+        if (any(start[at] == first & end[at] == last)) return(TRUE)
         all(seq.int(first, last) %in% unlist(Map(seq.int, start[at], end[at]), use.names = FALSE))
       }
       if (ggplot_layout &&
