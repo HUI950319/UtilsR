@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_formula()` retains ordinary syntactic names directly and quotes only terms that need escaping in long formulas.
+
 * `fmt_axisTile()` validates repeated long axis palettes on their distinct colour values.
 
 * `fmt_point()` preserves seeded sampling order when one grouping key is constant and the remaining groups use compact codes.

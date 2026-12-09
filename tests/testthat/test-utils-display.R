@@ -1814,3 +1814,16 @@ test_that("Unstyled console boxes preserve line breaks without ANSI splitting", 
   }, .package = "cli")
   expect_identical(read(), expected)
 })
+
+test_that("Long formula notices only quote terms requiring R name escaping", {
+  heads <- c(paste0("var", seq_len(128L)), "if", ".1", "café", "a b")
+  data <- data.frame(outcome = 0:1)
+  f <- .cat_formula
+  environment(f) <- list2env(list(deparse1 = function(expr, ...) {
+    if (is.name(expr) && startsWith(as.character(expr), "var"))
+      stop("deparsed an ordinary formula name")
+    base::deparse1(expr, ...)
+  }), parent = environment(f))
+  capture <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(data, heads, time = NULL, outcome = "outcome")))
+  expect_identical(capture(f), capture(.cat_formula))
+})

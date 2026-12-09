@@ -472,8 +472,18 @@ console_width <- function() {
     cli::cli_abort("{.arg co_var} must be a character vector of non-missing, non-empty column names.")
   adj  <- if (length(co_var) <= 1L) "unadjusted" else "adjusted"
   quote_names <- function(x) {
-    vapply(x, function(nm) deparse1(as.name(nm), backtick = TRUE),
-           character(1L), USE.NAMES = FALSE)
+    quote_one <- function(nm) deparse1(as.name(nm), backtick = TRUE)
+    if (length(x) >= 64L && !is.object(x)) {
+      needs_quote <- which(!grepl("^[A-Za-z.][A-Za-z0-9._]*$", x, useBytes = TRUE))
+      plain <- if (length(needs_quote)) setdiff(seq_along(x), needs_quote) else seq_along(x)
+      needs_quote <- c(needs_quote, plain[make.names(x[plain]) != x[plain]])
+      out <- unname(x)
+      if (length(needs_quote)) {
+        out[needs_quote] <- vapply(x[needs_quote], quote_one, character(1L), USE.NAMES = FALSE)
+      }
+      return(out)
+    }
+    vapply(x, quote_one, character(1L), USE.NAMES = FALSE)
   }
   rhs  <- if (length(co_var)) paste(quote_names(co_var), collapse = " + ") else "1"
   # one line in place of a box and a rule, nine lines per model (2026-10-25)
