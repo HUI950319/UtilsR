@@ -290,7 +290,11 @@ PlotDumbbell <- function(
   }
   mixed_integer64 <- (start_integer64 && is.numeric(end_values) && !is.object(end_values)) ||
     (end_integer64 && is.numeric(start_values) && !is.object(start_values))
-  if ((start_integer64 && end_integer64) || mixed_integer64) {
+  if (x_col == xend_col && !is.object(start_values) && is.numeric(start_values) &&
+      length(start_values) >= 1024L && isTRUE(is.finite(min(start_values)) && is.finite(max(start_values)))) {
+    delta_values <- if (is.integer(start_values)) integer(length(start_values)) else numeric(length(start_values))
+    names(delta_values) <- names(start_values)
+  } else if ((start_integer64 && end_integer64) || mixed_integer64) {
     delta_values <- .dumbbell_integer64_difference(end_values, start_values)
   } else if (is.integer(start_values) && is.integer(end_values) &&
              !is.object(start_values) && !is.object(end_values)) {

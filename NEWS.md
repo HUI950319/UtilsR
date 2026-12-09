@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the numeric column's storage and row names without subtracting it from itself.
+
 * Use a data-pronoun mapping with a fixed environment so an explicit overlay column does not capture its source plot.
 
 * Interpret the documented numeric annotation pair in calendar or time-axis units when an axis has a native time scale.

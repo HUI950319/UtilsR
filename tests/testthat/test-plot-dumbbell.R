@@ -1724,3 +1724,17 @@ test_that("Mixed integer64 dumbbell deltas rank beyond double precision", {
                                              sort_descending = TRUE, top_n = 1L))
   expect_identical(as.character(reversed$data$label), "larger")
 })
+
+test_that("Dumbbells with the same finite endpoint reuse exact zero differences", {
+  d <- data.frame(x = seq_len(1200L), label = paste0("row", seq_len(1200L)))
+  expected <- PlotDumbbell(d, "x", "x", "label")
+  f <- PlotDumbbell
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(end_values)) && identical(substitute(e2), quote(start_values)))
+      stop("subtracted a complete dumbbell endpoint from itself")
+    if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
+  }), parent = environment(f))
+  actual <- f(d, "x", "x", "label")
+  expect_identical(actual$data, expected$data)
+  expect_identical(actual$data$.delta, integer(nrow(d)))
+})
