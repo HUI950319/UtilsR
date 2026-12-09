@@ -1862,3 +1862,28 @@ test_that("Jaccard character group labels use the source time zone", {
   expect_identical(with_extra[labels, labels], plain)
   expect_true(all(with_extra["unavailable", ] == 0))
 })
+
+test_that("Sparse Jaccard matrices index features shared by up to eight groups", {
+  fixture <- function(repetitions) {
+    groups <- 24L
+    rows <- rep(seq_len(groups), times = repetitions)
+    offsets <- rep(seq_len(repetitions) - 1L, each = groups)
+    data.frame(group = sprintf("g%02d", (rows + offsets - 1L) %% groups + 1L),
+               feature = rep(sprintf("id%02d", seq_len(groups)), repetitions))
+  }
+  ordinary <- PlotHeatmapJaccard
+  indexed <- ordinary
+  environment(indexed) <- list2env(list(`%in%` = function(x, table) {
+    if (is.integer(x) && is.integer(table) && length(x) > 1L && length(table) > 1L)
+      stop("scanned two sparse sets")
+    base::`%in%`(x, table)
+  }), parent = environment(ordinary))
+  for (repetitions in 5:8) {
+    data <- fixture(repetitions)
+    expect_identical(indexed(data, "group", "feature", return_type = "data"),
+                     ordinary(data, "group", "feature", return_type = "data"))
+  }
+  data <- fixture(9L)
+  expect_error(indexed(data, "group", "feature", return_type = "data"),
+               "scanned two sparse sets")
+})

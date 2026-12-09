@@ -428,7 +428,17 @@ PlotHeatmapJaccard <- function(
     first <- first_at[repeated]
     extra <- which(duplicated(first))
     fourth <- extra[duplicated(first[extra])]
-    sparse_pairs <- !anyDuplicated(first[fourth])
+    higher_pairs <- list()
+    rest <- fourth
+    next_rows <- rest[duplicated(first[rest])]
+    # Each additional occurrence contributes one pair with each earlier one.
+    while (length(next_rows) && length(higher_pairs) < 4L) {
+      prior <- rest[match(first[next_rows], first[rest])]
+      higher_pairs[[length(higher_pairs) + 1L]] <- list(later = next_rows, prior = prior)
+      rest <- next_rows
+      next_rows <- rest[duplicated(first[rest])]
+    }
+    sparse_pairs <- !length(next_rows)
     if (sparse_pairs && length(repeated)) {
       if (length(repeated) < length(membership) / 8) {
         ends <- cumsum(set_sizes)
@@ -443,8 +453,13 @@ PlotHeatmapJaccard <- function(
       if (length(extra)) {
         previous <- match(first[extra], first)
         third <- if (length(fourth)) extra[match(first[fourth], first[extra])]
-        j <- c(j, i[previous], i[third])
-        i <- c(i, i[extra], i[fourth])
+        later_groups <- i
+        j <- c(j, later_groups[previous], later_groups[third])
+        i <- c(i, later_groups[extra], later_groups[fourth])
+        for (step in higher_pairs) {
+          j <- c(j, later_groups[step$prior])
+          i <- c(i, later_groups[step$later])
+        }
       }
       slots <- as.double(n_ct) * n_ct
       keys <- if (slots <= .Machine$integer.max) {
