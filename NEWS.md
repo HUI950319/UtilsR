@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` skips hashing distinct feature and method keys when two contiguous methods already contain strictly ordered factor codes.
+
 * `PlotHeatmapJaccard()` accumulates sparse intersections directly when each feature occurs in at most eight groups.
 
 * Use the numeric column's storage and row names without subtracting it from itself.

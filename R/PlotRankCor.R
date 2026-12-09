@@ -505,9 +505,26 @@ PlotRankCor <- function(
   values <- pivot_data[[plot_value]]
   if (is.numeric(values) && !is.object(values)) {
     count_keys <- if (is.null(group.by)) c(stat.by, method.by_internal) else pivot_keys
-    ids <- vctrs::vec_group_id(pivot_data[count_keys])
-    n_keys <- attr(ids, "n")
-    complete <- n_keys == length(ids)
+    feature <- pivot_data[[stat.by]]
+    n_long <- nrow(pivot_data)
+    unique_rows <- FALSE
+    if (is.null(group.by) && n_long >= 1024L &&
+        (identical(class(feature), "factor") || identical(class(feature), c("ordered", "factor")))) {
+      method <- pivot_data[[method.by_internal]]
+      first_method <- method[[1L]]
+      last_method <- method[[n_long]]
+      if (first_method != last_method &&
+          isFALSE(is.unsorted(if (first_method == 2L) -method else method))) {
+        codes <- as.integer(feature)
+        total <- sum(method)
+        split_at <- if (first_method == 1L) 2 * n_long - total else total - n_long
+        unique_rows <- isFALSE(is.unsorted(codes[seq_len(split_at)], strictly = TRUE)) &&
+          isFALSE(is.unsorted(codes[seq.int(split_at + 1L, n_long)], strictly = TRUE))
+      }
+    }
+    ids <- if (!unique_rows) vctrs::vec_group_id(pivot_data[count_keys])
+    n_keys <- if (unique_rows) n_long else attr(ids, "n")
+    complete <- unique_rows || n_keys == length(ids)
     first <- if (!complete) !duplicated(ids, nmax = n_keys)
     pivot_data <- if (complete) pivot_data[pivot_keys] else pivot_data[first, pivot_keys, drop = FALSE]
     scores <- as.double(if (complete) values else values[first])

@@ -2128,3 +2128,22 @@ test_that("One complete rank correlation panel needs no feature-row dictionary",
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Two ordered rank methods certify their feature keys without hashing", {
+  n <- 1024L
+  data <- data.frame(item = factor(rep(seq_len(n), 2L)),
+                     score = c(seq_len(n), rev(seq_len(n))),
+                     method = rep(c("a", "b"), each = n))
+  before <- suppressMessages(PlotRankCor(data, "item", "score", method.by = "method",
+                                          show.label = FALSE, use_rank = FALSE))
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == 2L * n && identical(names(x)[1L], "item") &&
+        ncol(x) == 2L) stop("hashed ordered rank pivot keys")
+    group(x, ...)
+  }, .package = "vctrs")
+  after <- suppressMessages(PlotRankCor(data, "item", "score", method.by = "method",
+                                         show.label = FALSE, use_rank = FALSE))
+  expect_identical(after$data, before$data)
+  expect_identical(attr(after, "cor_results"), attr(before, "cor_results"))
+})
