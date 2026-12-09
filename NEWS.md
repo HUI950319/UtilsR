@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid factoring a long uniform character aesthetic during seeded point sampling.
+
 * Reuse factor codes across groups and keep an explicit missing-value level distinct from absent feature rows.
 
 * Check membership directly for a requested date, time span or integer64 group in a one-cell Jaccard matrix.

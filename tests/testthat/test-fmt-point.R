@@ -1914,3 +1914,15 @@ test_that("Compact sampling tuples keep seeded lexical group order", {
   }), parent = environment(f))
   expect_identical(f(d, mapping, sample_n = 3L, seed = 17L), expected)
 })
+
+test_that("Uniform character point strata preserve the sample without refactoring", {
+  d <- data.frame(row = seq_len(2200L), group = "fixed")
+  mapping <- ggplot2::aes(x = row, y = row, group = group)
+  expected <- .fmt_point_sample(d, mapping, 7L, 36L)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(as.factor = function(x) {
+    if (is.character(x) && length(x) == nrow(d)) stop("factored each uniform point stratum row")
+    base::as.factor(x)
+  }), parent = environment(f))
+  expect_identical(f(d, mapping, 7L, 36L), expected)
+})
