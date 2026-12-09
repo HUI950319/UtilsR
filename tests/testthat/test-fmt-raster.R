@@ -1862,3 +1862,25 @@ test_that("Raster panels preserve per-child alpha under a real grid mask", {
   actual <- capture(.rasterize_panel_grob(panel, 1, 1, 100, "in", "transparent"))
   expect_identical(actual, expected)
 })
+
+test_that("Grid clip paths preserve clipped pixels without an unclipped-panel warning", {
+  skip_if_not_installed("ragg")
+  make <- function(clip) {
+    table <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+    rect <- grid::rectGrob(gp = grid::gpar(fill = "red", col = NA))
+    panel <- grid::grobTree(rect, vp = grid::viewport(clip = clip))
+    gtable::gtable_add_grob(table, panel, 1L, 1L, clip = "on", name = "panel")
+  }
+  capture <- function(g) {
+    grab <- ragg::agg_capture(width = 100, height = 100, units = "px", res = 100,
+                              background = "white")
+    on.exit(grDevices::dev.off(), add = TRUE)
+    grid::grid.draw(patchwork::patchworkGrob(g))
+    grab(native = TRUE)
+  }
+  panel <- make(grid::circleGrob(r = .3))
+  expect_no_warning(actual <- fmt_raster(panel, method = "ragg", dpi = 100))
+  expect_identical(capture(actual), capture(patchwork::wrap_plots(panel)))
+  expect_warning(fmt_raster(make("off"), method = "ragg", dpi = 100),
+                 "Panels with clipping disabled")
+})

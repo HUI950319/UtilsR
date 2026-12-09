@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster(method = "ragg")` keeps grid clip paths intact without reporting that clipping is disabled.
+
 * `PlotScatter1()` uses the axis class for the zero reference on date and time scales.
 
 * `fct_num()` uses one comparison at the internal break when its two automatic bins cover the entire input range.
