@@ -2283,3 +2283,24 @@ test_that("Unscaled circular plots retain the validated data range", {
   draw <- function(fn) fn(d, value_scale = "none", show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
   expect_no_error(suppressWarnings(draw(f)))
 })
+
+test_that("Single-item circle sectors share the exact same center", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = paste0("g", 1:8), name = paste0("item", 1:8),
+                  value = seq_len(8L) / 10)
+  original <- PlotCircleLollipop
+  f <- original
+  environment(f) <- list2env(list(seq_along = function(along.with) {
+    if (identical(substitute(along.with), quote(rows)) && length(along.with) == 1L)
+      stop("computed per-sector midpoint")
+    base::seq_along(along.with)
+  }), parent = environment(original))
+  points <- circlize::circos.points
+  mid <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    if (length(x)) mid <<- c(mid, x)
+    points(x, y, ...)
+  }, .package = "circlize")
+  suppressMessages(f(d, show_labels = FALSE, value_scale = "none"))
+  expect_identical(mid, rep(0.5, nrow(d)))
+})

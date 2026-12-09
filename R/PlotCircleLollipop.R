@@ -429,6 +429,8 @@ PlotCircleLollipop <- function(
   # ---- Per-group x positions (uniform spacing within each sector) ----
   if (length(sector_rows) == 1L) {
     df$x_pos <- (seq_len(nrow(df)) - 0.5) / nrow(df)
+  } else if (length(sector_rows) == nrow(df) && all(lengths(sector_rows) == 1L)) {
+    df$x_pos <- rep.int(0.5, nrow(df))
   } else {
     positions <- numeric(nrow(df))
     for (rows in sector_rows) {
