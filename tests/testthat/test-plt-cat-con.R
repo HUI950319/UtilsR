@@ -3178,3 +3178,14 @@ test_that("Uniform factor set membership only examines the observed level", {
   expect_identical(f(d, "b"), setNames(rep(TRUE, length(d)), names(d)))
   expect_identical(f(d, "a"), setNames(rep(FALSE, length(d)), names(d)))
 })
+
+test_that("Uniform character backgrounds reuse one label for every group", {
+  d <- data.frame(group = factor(rep(c("a", "b"), 800L)), bg = "shared")
+  f <- .build_bg_layer
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(group_codes))) stop("looked up every uniform background key")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "group", "bg", 0.2, axis_levels = c("a", "b"))$data
+  expect_identical(run(f), run(.build_bg_layer))
+})

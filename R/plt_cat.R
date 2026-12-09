@@ -1452,7 +1452,11 @@ plt_cat <- function(data,
   factor_codes <- (identical(class(backgrounds), "factor") ||
     identical(class(backgrounds), c("ordered", "factor"))) && !anyNA(bg_dictionary)
   values <- if (factor_codes) as.integer(backgrounds) else as.character(backgrounds)
-  uniform <- factor_codes && length(values) && isTRUE(min(values) == max(values))
+  n_values <- length(values)
+  uniform <- (factor_codes && n_values && isTRUE(min(values) == max(values))) ||
+    (is.character(backgrounds) && !is.object(backgrounds) && n_values >= 1024L &&
+      !is.na(values[[1L]]) && identical(values[[1L]], values[[n_values]]) &&
+      Encoding(values[[1L]]) != "bytes" && isTRUE(all(values == values[[1L]])))
   if (uniform) {
     bg_map <- rep.int(values[1L], length(group_ids))
     consistent <- TRUE
