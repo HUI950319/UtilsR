@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Resolve the strip border once for adjacent plot leaves that share an identical theme.
+
 * Use native calendar and clock axes on the main scatter and align each marginal to its trained display range.
 
 * Retain native singleton summary coordinates while avoiding a separate mean call per one-row group.

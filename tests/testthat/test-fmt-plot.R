@@ -547,3 +547,19 @@ test_that("Collect strip leaves in read-only mode before applying labels", {
   expect_identical(a$layout, b$layout)
   expect_error(f(p + patchwork::wrap_elements(grid::rectGrob()), "x"), "wrapped|wrap_elements")
 })
+
+test_that("Shared strip themes reuse the inherited border resolution", {
+  skip_if_not_installed("ggh4x")
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  p <- p + ggplot2::theme(strip.background = ggplot2::element_blank())
+  native <- ggplot2::calc_element
+  calls <- 0L
+  local_mocked_bindings(calc_element = function(element, theme, ...) {
+    if (identical(element, "strip.background")) calls <<- calls + 1L
+    native(element, theme, ...)
+  }, .package = "ggplot2")
+  out <- fmt_strip(list(p, p, p), c("a", "b", "c"), label_fill = "red")
+  expect_identical(calls, 1L)
+  for (plot in out)
+    expect_identical(plot$facet$strip$given_elements$background_x[[1L]]$colour, "transparent")
+})

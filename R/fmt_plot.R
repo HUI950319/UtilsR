@@ -2407,10 +2407,16 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
   # from an unrelated parent element. ggh4x reads NA as "inherit", so the
   # border is made transparent instead.
   base_theme <- NULL
+  previous_border_theme <- NULL
+  transparent_border <- NULL
   border_colour <- function(p) {
     if (is.null(base_theme)) base_theme <<- ggplot2::theme_get()
-    background <- ggplot2::calc_element("strip.background", base_theme + p$theme)
-    if (inherits(background, "element_blank")) "transparent" else NULL
+    if (is.null(transparent_border) || !identical(previous_border_theme, p$theme)) {
+      background <- ggplot2::calc_element("strip.background", base_theme + p$theme)
+      previous_border_theme <<- p$theme
+      transparent_border <<- inherits(background, "element_blank")
+    }
+    if (transparent_border) "transparent" else NULL
   }
 
   create_strip <- function(lc, lf, border = NULL, shift = 0) {
