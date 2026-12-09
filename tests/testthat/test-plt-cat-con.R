@@ -3239,3 +3239,18 @@ test_that("Identical chord axes calculate only the shared diagonal frequencies",
   dimnames(reference) <- list(from = levels(years), to = levels(years))
   expect_identical(plotted, reference)
 })
+
+test_that("Finite categorical background positions need no row subset", {
+  f <- environment(.GeomBg$setup_data)$f
+  before <- f
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (length(x) == 1200L) stop("selected every categorical tile row")
+    base::is.finite(x)
+  }), parent = environment(f))
+  x <- structure(as.double(seq_len(1200L)), class = c("mapped_discrete", "numeric"))
+  data <- data.frame(x = x, ymin = 0, ymax = 4)
+  expect_identical(f(data, list()), before(data, list()))
+  data$x[2:3] <- c(Inf, NA)
+  out <- before(data, list())
+  expect_identical(nrow(out), 1198L)
+})

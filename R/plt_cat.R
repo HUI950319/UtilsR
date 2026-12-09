@@ -1395,7 +1395,11 @@ plt_cat <- function(data,
 .GeomBg <- ggplot2::ggproto(NULL, ggplot2::GeomRect,
   required_aes = c("x", "ymin", "ymax"),
   setup_data = function(data, params) {
-    data <- data[is.finite(data$x), , drop = FALSE]
+    x <- data$x
+    complete <- identical(class(data), "data.frame") && length(x) &&
+      (!is.object(x) || identical(class(x), c("mapped_discrete", "numeric"))) &&
+      is.finite(min(x)) && is.finite(max(x))
+    if (!complete) data <- data[is.finite(x), , drop = FALSE]
     data$xmin <- data$x - 0.5
     data$xmax <- data$x + 0.5
     data

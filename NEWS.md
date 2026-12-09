@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Categorical background tiles reuse data rows when every plotted category position is already finite.
+
 * `fct_num()` assigns its one remaining automatic quantile bin directly while keeping missing observations missing.
 
 * `fmt_point()` converts repeated native dates and timestamps to strata once per run while retaining the same seeded row selection.
