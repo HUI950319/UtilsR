@@ -282,7 +282,7 @@ PlotButterfly2 <- function(
     if (edge == n) first else if (wing_codes[[edge + 1L]] == last) c(first, last) else unique(wing_codes)
   } else unique(wing_codes)
   groups <- if (factor_group) base::levels(group)[observed] else if (time_group) {
-    as.character(group[match(observed, wing_codes)])
+    as.character(.scatter_margin_limits(observed, group))
   } else as.character(observed)
   if (anyNA(groups)) cli::cli_abort("{.arg group.by} must not contain missing group values.")
   if (length(groups) != 2L)

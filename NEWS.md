@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` formats observed native calendar groups directly from their keys without matching the full column again.
+
 * `fmt_frame()` uses vectorized segment coordinates for ordinary scalar native panel and strip rectangle dimensions.
 
 * `PlotRankCor()` skips hashing distinct feature and method keys when two contiguous methods already contain strictly ordered factor codes.

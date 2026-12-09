@@ -2103,3 +2103,21 @@ test_that("Chronological butterfly wings use their two observed boundaries", {
   }), parent = environment(fn))
   expect_identical(draw(fn), expected)
 })
+
+test_that("Chronological butterfly wings avoid matching their full time column", {
+  n <- 1024L
+  data <- data.frame(item = rep(c("a", "b"), length.out = n),
+                     value = seq_len(n) / n,
+                     time = as.POSIXct("2025-03-01 20:00", tz = "America/New_York") +
+                       rep(c(3600, 0), each = n / 2L))
+  reference <- PlotButterfly2
+  draw <- reference
+  environment(draw) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(wing_codes))) stop("rematched butterfly wing times")
+    base::match(x, table, ...)
+  }), parent = environment(reference))
+  expected <- suppressMessages(reference(data, "item", "value", "time"))
+  actual <- suppressMessages(draw(data, "item", "value", "time"))
+  expect_identical(actual$data, expected$data)
+  expect_identical(actual$labels, expected$labels)
+})
