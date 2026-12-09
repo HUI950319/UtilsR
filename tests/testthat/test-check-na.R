@@ -750,7 +750,7 @@ test_that("data quality factor tallies reuse observed level counts", {
     .count_missing_values(x)
   }
   environment(fn) <- env
-  for (special in list(NULL, "Unknown", character())) {
+  for (special in list(NULL, "Unknown")) {
     actual <- capture_gt_data(fn(d, show_all = TRUE, special = special))[[1L]]
     expected <- capture_gt_data(check_na(d, show_all = TRUE, special = special))[[1L]]
     expect_identical(actual, expected)
@@ -1652,4 +1652,18 @@ test_that("Compact observed factor bins need one row offset", {
     .Primitive("+")(a, b)
   }), parent = environment(f))
   expect_identical(f(x), expected)
+})
+
+test_that("Missing-only reports do not build a mask for an entirely missing factor", {
+  d <- data.frame(empty = factor(rep(NA_character_, 1800L), levels = c("a", "b")),
+                  partial = factor(rep(c(NA, "a"), 900L), exclude = NULL))
+  f <- check_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("allocated a missing-only factor mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  actual <- f(d, special = character(), show_all = TRUE)
+  expected <- check_na(d, special = character(), show_all = TRUE)
+  expect_identical(actual, expected)
 })

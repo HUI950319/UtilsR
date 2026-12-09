@@ -151,11 +151,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
   }
   if (!is.null(special) && !length(special)) {
-    missing_count <- vapply(data, function(x) {
-      if (!ordinary_factor(x)) return(.count_missing_values(x))
-      codes <- unclass(x)
-      if (anyNA(codes)) sum(is.na(codes)) else 0L
-    }, numeric(1L), USE.NAMES = FALSE)
+    missing_count <- vapply(data, .count_missing_values, numeric(1L), USE.NAMES = FALSE)
     special_count <- rep.int(0, ncol(data))
   } else {
     previous_levels <- previous_hits <- NULL
