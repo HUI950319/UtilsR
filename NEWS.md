@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` checks clustered Date and POSIXct columns for missing labels without formatting the entire column.
+
 * `fct_num()` uses the same optimized bin calculation for numeric vectors protected with `I()`.
 
 * `fmt_point()` supports local layer columns selected from a base list or data frame inside a sampled aesthetic.

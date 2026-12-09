@@ -2054,3 +2054,17 @@ test_that("Singleton alluvial pairs populate exactly one group stratum", {
   actual <- f(d, cat_var = "category", group = "group", facet = "facet")
   expect_identical(actual$data, expected$data)
 })
+
+test_that("Alluvial calendar validity formats only distinct run values", {
+  date <- as.Date("2025-08-08") + rep(c(0, NA, 2, 4), each = 600L)
+  d <- data.frame(day = date, group = rep(c("a", "b"), length.out = length(date)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && inherits(x, "Date") && length(x) == nrow(d))
+      stop("formatted every calendar row for validity")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "day", "group", label_args = list(style = "none")))$data
+  expect_identical(run(f), run(plt_alluvial))
+  expect_false(anyNA(run(f)$.cat_var))
+})
