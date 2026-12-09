@@ -699,8 +699,17 @@ plt_upset <- function(data,
     if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
   }
   by_start <- order(starts)
-  if (all(last[observed[by_start[-nonempty]]] < starts[by_start[-1L]])) return(nonempty)
   ends <- last[observed]
+  gaps <- which(cummax(ends[by_start])[-nonempty] < starts[by_start[-1L]])
+  if (length(gaps) == nonempty - 1L) return(nonempty)
+  if (length(gaps)) {
+    next_block <- c(gaps, nonempty)
+    counts <- vapply(seq_along(next_block), function(i) {
+      lower <- if (i == 1L) 1L else gaps[[i - 1L]] + 1L
+      .upset_observed_intersections(sets[observed[by_start[lower:next_block[[i]]]]])
+    }, integer(1L))
+    return(sum(counts))
+  }
   dense <- sizes[observed] == ends - starts + 1L
   sparse <- which(!dense)
   one_sparse <- length(sparse) == 1L && sizes[observed[sparse]] <= max(ends) / 16

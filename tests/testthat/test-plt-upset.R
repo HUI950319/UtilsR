@@ -1899,3 +1899,12 @@ test_that("Set pattern counts accept exact double row addresses", {
   expect_identical(.upset_observed_intersections(sets), .upset_observed_intersections(integer_sets))
   expect_identical(.upset_row_codes(sets), .upset_row_codes(integer_sets))
 })
+
+test_that("Disconnected upset ranges preserve each component's observed intersections", {
+  sets <- list(c(1L, 4L, 7L), c(4L, 6L, 10L),
+               1000000L + c(1L, 4L, 7L), 1000000L + c(4L, 6L, 10L))
+  local_mocked_bindings(.upset_row_codes = function(...) stop("built disconnected upset row codes"),
+                        .package = "UtilsR")
+  expect_identical(.upset_observed_intersections(sets), 6L)
+  expect_identical(.upset_observed_intersections(list(1:100, 2:5, 10:12)), 3L)
+})

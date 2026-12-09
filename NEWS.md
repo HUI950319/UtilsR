@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` counts disconnected membership ranges separately without building row codes across the full span.
+
 * `fct_cat()` skips rebuilding the remaining dictionary when requested numeric levels already form its leading sequence.
 
 * `fmt_bg()` keeps a factor's existing label dictionary when every level is observed.
