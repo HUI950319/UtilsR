@@ -3165,3 +3165,16 @@ test_that("An all missing categorical axis drops its unused level dictionary", {
   expect_identical(.cat_axis_factor(x), factor(x))
   expect_identical(.cat_axis_factor(x[0L]), factor(x[0L]))
 })
+
+test_that("Uniform factor set membership only examines the observed level", {
+  d <- factor(rep("b", 4000L), levels = c("a", "b", NA), exclude = NULL)
+  names(d) <- paste0("row", seq_along(d))
+  native <- base::`%in%`
+  f <- .cat_set_members
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (identical(substitute(x), quote(levels(values)))) stop("matched unused factor set levels")
+    native(x, table)
+  }), parent = environment(f))
+  expect_identical(f(d, "b"), setNames(rep(TRUE, length(d)), names(d)))
+  expect_identical(f(d, "a"), setNames(rep(FALSE, length(d)), names(d)))
+})
