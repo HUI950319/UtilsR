@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse each flag's code when two logical inputs are identical, including their missing rows.
+
 * Resolve the strip border once for adjacent plot leaves that share an identical theme.
 
 * Use native calendar and clock axes on the main scatter and align each marginal to its trained display range.

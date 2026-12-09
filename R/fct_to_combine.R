@@ -230,6 +230,14 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if ((n_args %in% 2:4 || (n_args %in% 5:8 && n >= 1024L)) &&
       all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
     # Missing flag values propagate through the tuple code.
+    if (n_args == 2L && n >= 1024L && identical(args[[1L]], args[[2L]])) {
+      flags <- args[[1L]]
+      has_false <- !all(flags, na.rm = TRUE)
+      has_true <- any(flags, na.rm = TRUE)
+      codes <- if (has_false) 1L + flags else as.integer(flags)
+      labels <- paste(c(FALSE, TRUE), c(FALSE, TRUE), sep = sep)[c(has_false, has_true)]
+      return(structure(unname(codes), levels = labels, class = "factor"))
+    }
     packed <- 2L * args[[1L]] + args[[2L]]
     for (i in seq_along(args)[-(1:2)]) packed <- 2L * packed + args[[i]]
     packed <- packed + 1L

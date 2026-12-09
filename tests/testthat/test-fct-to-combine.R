@@ -1274,3 +1274,19 @@ test_that("Contiguous text combinations preserve their sorted level order", {
   }, .package = "vctrs")
   expect_identical(draw(), want)
 })
+
+test_that("Identical long flag pairs retain tuple levels without packed arithmetic", {
+  fn <- fct_to_combine.default
+  environment(fn) <- list2env(list("*" = function(e1, e2) {
+    if (is.logical(e2) && length(e2) >= 1024L) stop("packed identical logical columns")
+    base::`*`(e1, e2)
+  }), parent = environment(fn))
+  flags <- rep(c(NA, TRUE, TRUE, FALSE), 800L)
+  actual <- fn(flags, flags, sep = "/")
+  expect_identical(actual, fct_to_combine(flags, flags, sep = "/"))
+  expect_identical(levels(actual), c("FALSE/FALSE", "TRUE/TRUE"))
+  for (flag in c(FALSE, TRUE, NA)) {
+    values <- rep(flag, 1200L)
+    expect_identical(fn(values, values), fct_to_combine(values, values))
+  }
+})
