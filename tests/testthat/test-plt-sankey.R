@@ -1575,3 +1575,18 @@ test_that("Count-only Sankey labels skip unused share calculation", {
   expect_identical(run(fn, 0)$data, expected$data)
   expect_error(run(fn, 0.26), "computed unused Sankey proportions")
 })
+
+test_that("Two-stage Sankey successors use the native terminal node labels", {
+  data <- data.frame(a = rep(1:2, 10L), b = rep(c(3L, 4L, 4L, 3L), 5L))
+  levels <- c("first-a", "first-b", "last-a", "last-b")
+  expected <- .sankey_path_rows(data, c("a", "b"), levels)
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(substitute(args), quote(c(columns[-1L], list(rep.int(missing_node, n))))))
+      stop("transposed all Sankey successors")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  expect_identical(f(data, c("a", "b"), levels), expected)
+  expect_identical(expected$next_node[seq.int(1L, nrow(expected), by = 2L)], levels[data$b])
+  expect_true(all(is.na(expected$next_node[seq.int(2L, nrow(expected), by = 2L)])))
+})

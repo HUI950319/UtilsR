@@ -490,6 +490,7 @@ plt_sankey <- function(data,
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
+  two_stages <- indexed && length(columns) == 2L && n > 1L
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
   constant <- if (fill_successors) vapply(columns, function(codes) {
     isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
@@ -516,6 +517,10 @@ plt_sankey <- function(data,
     rep.int(missing_node, n)
   } else if (n == 1L && length(columns)) {
     c(nodes[-1L], missing_node)
+  } else if (two_stages) {
+    labels <- rep.int(NA_character_, length(nodes))
+    labels[seq.int(1L, length(nodes), by = 2L)] <- node_levels[columns[[2L]]]
+    labels
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))
     offsets <- seq.int(0L, length(nodes) - length(columns), by = length(columns))
@@ -531,7 +536,7 @@ plt_sankey <- function(data,
   } else character()
   if (indexed) {
     nodes <- structure(nodes, levels = node_levels, class = "factor")
-    if (!fill_successors) next_node <- node_levels[next_node]
+    if (!fill_successors && !two_stages) next_node <- node_levels[next_node]
   }
   tibble::tibble(
     x = structure(stage, levels = stage_levels, class = "factor"), node = nodes,
