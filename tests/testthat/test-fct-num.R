@@ -819,3 +819,18 @@ test_that("Compact whole-number double quantiles use cumulative counts", {
   expect_identical(fct_num(fraction, nbins = 3L), fct_num(fraction, nbins = 3L,
     labels = levels(expected)))
 })
+
+test_that("One surviving automatic quantile bin fills its observed codes", {
+  values <- c(rep.int(0L, 2000L), 1L, NA_integer_)
+  fn <- fct_num
+  cut <- .fct_num_cut
+  environment(cut) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) == length(values)) stop("binned every value of a single automatic interval")
+    base::.bincode(x, ...)
+  }), parent = environment(cut))
+  environment(fn) <- list2env(list(.fct_num_cut = cut), parent = environment(fn))
+  expect_warning(ref <- fct_num(values, nbins = 2L), "Ties in quantiles")
+  expect_warning(out <- fn(values, nbins = 2L), "Ties in quantiles")
+  expect_identical(out, ref)
+  expect_identical(tail(as.integer(out), 2L), c(1L, NA_integer_))
+})

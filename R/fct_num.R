@@ -346,7 +346,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       is.null(dim(labels)) && length(labels) == length(breaks) - 1L &&
       length(breaks) > 1L && isFALSE(is.unsorted(breaks, strictly = TRUE))) {
     if (identical(class(x), "AsIs") && is.null(dim(x))) x <- unclass(x)
-    codes <- if (!is.object(x) && length(breaks) == 3L &&
+    codes <- if (!is.object(x) && covered && length(breaks) == 2L) {
+      result <- rep.int(1L, length(x))
+      if (anyNA(x)) result[is.na(x)] <- NA_integer_
+      result
+    } else if (!is.object(x) && length(breaks) == 3L &&
                  (covered || (breaks[1L] == -Inf && breaks[3L] == Inf))) {
       # When the endpoints cover the data, only the internal break matters.
       cutpoint <- breaks[[2L]]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` assigns its one remaining automatic quantile bin directly while keeping missing observations missing.
+
 * `fmt_point()` converts repeated native dates and timestamps to strata once per run while retaining the same seeded row selection.
 
 * Categorical chord diagrams reuse one factor tally when the origin and destination share the same factor vector.
