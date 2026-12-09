@@ -1802,3 +1802,18 @@ test_that("Small Jaccard memberships use exact positions in a large ordered set"
   run <- function(fn) fn(d, group_col = "group", name_col = "name", return_type = "data")
   expect_identical(run(f), run(PlotHeatmapJaccard))
 })
+
+test_that("A single typed Jaccard group matches one key without expanding row IDs", {
+  skip_if_not_installed("bit64")
+  d <- data.frame(g = bit64::as.integer64(rep(c("9007199254740992", "9007199254740993"), 1024L)),
+                  x = rep(c("a", "b", "c"), length.out = 2048L))
+  present <- d$g[2L]
+  absent <- bit64::as.integer64("9007199254740994")
+  native <- vctrs::vec_match
+  local_mocked_bindings(vec_match = function(needles, haystack, ...) {
+    if (inherits(needles, "integer64") && length(needles) > 1L) stop("expanded typed Jaccard row matches")
+    native(needles, haystack, ...)
+  }, .package = "vctrs")
+  expect_identical(as.vector(PlotHeatmapJaccard(d, "g", "x", group_levels = present, return_type = "data")), 1)
+  expect_identical(as.vector(PlotHeatmapJaccard(d, "g", "x", group_levels = absent, return_type = "data")), 0)
+})

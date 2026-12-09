@@ -238,9 +238,10 @@ PlotHeatmapJaccard <- function(
       if (!integer64[1L]) keys <- as_group_key(keys)
       if (!integer64_levels) labels <- as_group_key(labels)
     }
-    if (return_type == "data" && is.null(filename) && n_ct == 1L &&
-        !integer64_groups && !time_groups && !scalar_time_groups) {
-      found <- if (factor_groups) {
+    if (return_type == "data" && is.null(filename) && n_ct == 1L) {
+      found <- if (integer64_groups || time_groups) {
+        !is.na(vctrs::vec_match(labels, keys))
+      } else if (factor_groups) {
         code <- match(labels[[1L]], levels(keys))
         !is.na(code) && match(code, as.integer(keys), nomatch = 0L) > 0L
       } else match(labels[[1L]], keys, nomatch = 0L) > 0L

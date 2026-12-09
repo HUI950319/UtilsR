@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check membership directly for a requested date, time span or integer64 group in a one-cell Jaccard matrix.
+
 * Reuse measurements for fixed grid cells without hashing duplicate start and end coordinates.
 
 * Order single-digit facet and aesthetic strata by integer keys without changing seeded sampling.
