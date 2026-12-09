@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid repeatedly measuring Latin words with simple printable characters, preserving console line width.
+
 * Use numeric endpoint prototypes for long or ordinary double row keys when counting UpSet intersections.
 
 * Use the trained native guide directly while retaining the named guide-box fallback.

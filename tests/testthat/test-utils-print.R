@@ -3550,3 +3550,20 @@ test_that("Repeated console probability cells keep Latin-1 and UTF-8 labels", {
   expect_identical(actual, rep(small, 900L))
   expect_identical(Encoding(actual), rep(Encoding(small), 900L))
 })
+
+test_that("Accented single-word console wrapping keeps every complete character", {
+  text <- strrep(paste0(intToUtf8(233), "clair"), 100L)
+  expected <- ._pr_wrap(text, 11L)
+  native <- cli::ansi_strwrap
+  local_mocked_bindings(ansi_strwrap = function(x, ...) {
+    if (identical(x, text)) stop("used ANSI wrapping for an unstyled accented word")
+    native(x, ...)
+  }, .package = "cli")
+  ascii <- "long words wrapped at an ordinary space"
+  expect_no_warning(wrapped <- ._pr_wrap(ascii, 11L))
+  expect_identical(paste(wrapped, collapse = " "), ascii)
+  actual <- ._pr_wrap(text, 11L)
+  expect_identical(actual, expected)
+  expect_identical(paste0(actual, collapse = ""), text)
+  expect_true(all(cli::ansi_nchar(actual, type = "width") <= 11L))
+})

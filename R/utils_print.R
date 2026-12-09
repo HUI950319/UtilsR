@@ -152,6 +152,13 @@
       first <- seq.int(1L, bytes, by = width)
       return(substring(text, first, first + width - 1L))
     }
+    if (bytes > width && exdent == 0L && grepl("[^ -~]", text, useBytes = TRUE) &&
+        Encoding(text) != "bytes" && validEnc(text) &&
+        grepl("(*UTF)^[!-~\\x{00c0}-\\x{017f}]+$", enc2utf8(text), perl = TRUE)) {
+      chars <- nchar(text)
+      first <- seq.int(1L, chars, by = width)
+      return(substring(text, first, first + width - 1L))
+    }
     if (width >= 2L && exdent == 0L && bytes > width &&
         grepl("^[\u4e00-\u9fff]+$", text, perl = TRUE)) {
       stride <- width %/% 2L
