@@ -103,7 +103,8 @@
 #' name or class identifies text/labels, or whose descendants contain text,
 #' are kept as vectors, as are the panel's background grid and border. Mixed
 #' text/geometry trees are retained together to preserve their internal
-#' layout. A viewport alone does not prevent rasterization. Empty grobs are
+#' layout. Custom panel gTree subclasses remain vector to preserve their
+#' drawing methods. A viewport alone does not prevent rasterization. Empty grobs are
 #' dropped. Other children (points, lines, polygons, raster, etc.) are
 #' captured in contiguous runs and inserted as \code{rasterGrob} objects,
 #' each after an empty opaque polygon so that \code{pdf()} does not draw it
@@ -741,6 +742,12 @@ fmt_raster <- function(
 #' @noRd
 .rasterize_panel_grob <- function(g, w, h, dpi, units, bg) {
   background <- !is.na(bg) && bg != "transparent"
+  if (inherits(g, "gTree") && !identical(class(g), c("gTree", "grob", "gDesc"))) {
+    # A custom draw or makeContent method may supply geometry independently of children.
+    if (!background) return(g)
+    backdrop <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
+    return(grid::grobTree(backdrop, g))
+  }
   if (!inherits(g, "gTree")) {
     if (!background && .is_text_grob(g, g$name)) return(g)
     g <- grid::grobTree(g)

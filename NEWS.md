@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster(method = "ragg")` preserves custom panel grob trees as vectors so their drawing methods run once.
+
 * `PlotScatter2()` uses its generated colour, shape and fill mappings directly while retaining validation for supplied mappings.
 
 * Scatter correlation checks reuse one numeric conversion when both axes reference the same native calendar vector.

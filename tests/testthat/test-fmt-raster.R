@@ -1814,3 +1814,34 @@ test_that("All raster panels reuse the full layout position vectors", {
   expect_identical(fn(table, seq_len(n), "width", NULL, "in", sizes), sizes)
   expect_identical(fn(table, seq_len(n), "height", NULL, "in", 1), rep(1, n))
 })
+
+test_that("Custom raster panel drawing preserves semi-transparent pixels exactly", {
+  skip_if_not_installed("ragg")
+  class_name <- "UtilsRTestShadedPanel"
+  register <- get("registerS3method", envir = baseenv())
+  methods <- get(".__S3MethodsTable__.", envir = asNamespace("grid"))
+  method <- paste("drawDetails", class_name, sep = ".")
+  previous <- get0(method, envir = methods, inherits = FALSE)
+  withr::defer({
+    if (is.null(previous)) rm(list = method, envir = methods) else assign(method, previous, envir = methods)
+  })
+  register("drawDetails", class_name, function(x, recording) {
+    grid::grid.draw(grid::rectGrob(gp = grid::gpar(fill = "#FF000080", col = NA)),
+                    recording = FALSE)
+  }, envir = asNamespace("grid"))
+  panel <- grid::gTree(children = grid::gList(grid::circleGrob(
+    x = .7, y = .7, r = .2, gp = grid::gpar(fill = "royalblue", col = NA)
+  )), cl = class_name)
+  capture <- function(g) {
+    snapshot <- ragg::agg_capture(width = 100, height = 100, units = "px", res = 100,
+                                  background = "transparent")
+    on.exit(grDevices::dev.off(), add = TRUE)
+    grid::grid.draw(g)
+    snapshot(native = TRUE)
+  }
+  actual <- .rasterize_panel_grob(panel, 1, 1, 100, "in", "transparent")
+  expect_identical(capture(actual), capture(panel))
+  with_bg <- .rasterize_panel_grob(panel, 1, 1, 100, "in", "white")
+  backed <- grid::grobTree(grid::rectGrob(gp = grid::gpar(fill = "white", col = NA)), panel)
+  expect_identical(capture(with_bg), capture(backed))
+})
