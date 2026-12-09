@@ -283,7 +283,10 @@ PlotHeatmapJaccard <- function(
   }
   # Cache equality proxies without repeatedly restoring S4 time span objects.
   typed_features <- timespan[2L] || integer64[2L] || inherits(features, "POSIXlt")
-  feature_values <- if (typed_features) vctrs::vec_proxy_equal(features) else features
+  factor_features <- identical(class(features), "factor") ||
+    identical(class(features), c("ordered", "factor"))
+  feature_values <- if (typed_features) vctrs::vec_proxy_equal(features) else
+    if (factor_features) as.integer(features) else features
   if (is.null(group_rows)) {
     ct_keys <- if (inherits(ct_names, time_classes)) {
       lapply(seq_len(n_ct), function(i) ct_names[i])

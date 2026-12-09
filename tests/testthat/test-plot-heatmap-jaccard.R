@@ -1817,3 +1817,18 @@ test_that("A single typed Jaccard group matches one key without expanding row ID
   expect_identical(as.vector(PlotHeatmapJaccard(d, "g", "x", group_levels = present, return_type = "data")), 1)
   expect_identical(as.vector(PlotHeatmapJaccard(d, "g", "x", group_levels = absent, return_type = "data")), 0)
 })
+
+test_that("Jaccard sets reuse factor codes including an explicit missing label", {
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 4L),
+                  x = structure(c(1L, 1L, 3L, NA, 1L, 2L, 3L, 3L, 2L, 2L, NA, NA),
+                                levels = c("a", "b", NA), class = "factor"))
+  expected <- PlotHeatmapJaccard(d, "g", "x", return_type = "data")
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(as.vector = function(x, ...) {
+    if (is.factor(x)) stop("decoded Jaccard feature labels for one group")
+    base::as.vector(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, "g", "x", return_type = "data"), expected)
+  expect_equal(expected["A", "B"], 2 / 3)
+  expect_equal(expected["A", "C"], 0)
+})
