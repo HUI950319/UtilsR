@@ -2304,3 +2304,22 @@ test_that("Single-item circle sectors share the exact same center", {
   suppressMessages(f(d, show_labels = FALSE, value_scale = "none"))
   expect_identical(mid, rep(0.5, nrow(d)))
 })
+
+test_that("A single circular group scales against the validated full bounds", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = "A", name = paste0("item", 1:8),
+                  value = c(1, 9, 2, 3, 5, 7, 6, 4))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(x))) stop("scanned the same circle sector")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  points <- circlize::circos.points
+  heights <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    if (length(y)) heights <<- c(heights, y)
+    points(x, y, ...)
+  }, .package = "circlize")
+  suppressMessages(f(d, top_n = 2L, show_labels = FALSE, value_scale = "group"))
+  expect_equal(sort(heights), c(0.75, 1))
+})

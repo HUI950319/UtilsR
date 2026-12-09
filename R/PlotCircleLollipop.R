@@ -516,7 +516,7 @@ PlotCircleLollipop <- function(
         if (length(reference_rows) == length(numeric_values)) numeric_values else
           numeric_values[reference_rows]
       }
-      bounds <- score_range(reference)
+      bounds <- if (length(sector_rows) == 1L) parsed$bounds else score_range(reference)
       scaled[rows] <- scale_values(values, bounds[1L], bounds[2L])
     }
     df$value <- scaled

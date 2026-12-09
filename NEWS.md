@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` reuses validated score bounds when the full reference set is one circular sector.
+
 * `PlotCircleLollipop()` assigns the common midpoint directly when every circular sector contains one item.
 
 * `PlotButterfly2()` formats observed native calendar groups directly from their keys without matching the full column again.
