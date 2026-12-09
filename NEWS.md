@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter2()` gives automatic annotations a compatible fallback position when an entire date or time axis is missing.
+
 * `lv()` uses the missing count already computed in its summary when preparing a continuous column's distribution.
 
 * Decimal parsing for `stat_pval()` and `stat_ci()` locates exponents in one pass for long columns with frequent scientific notation.

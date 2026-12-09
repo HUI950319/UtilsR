@@ -3046,3 +3046,13 @@ test_that("Explicit scatter annotation coordinates preserve date and instant axe
   annotation <- ggplot2::layer_data(p[[1L]], 2L)
   expect_equal(c(annotation$x, annotation$y), at)
 })
+
+test_that("Automatic scatter annotations keep the class of an empty time axis", {
+  data <- data.frame(day = rep(as.Date(NA), 4L), y = 1:4,
+                     g = rep(c("a", "b"), each = 2L))
+  result <- suppressWarnings(PlotScatter2(data, "day", "y", "g",
+                                           annot_text = "Empty date axis", x_top = FALSE))
+  layer <- result[[1L]]$layers[[2L]]
+  expect_s3_class(layer$data[["x"]], "Date")
+  expect_equal(as.numeric(layer$data[["x"]]), 0.02)
+})
