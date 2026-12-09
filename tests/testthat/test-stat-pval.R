@@ -1740,3 +1740,18 @@ test_that("Repeated P-value bounds retain separate UTF-8 and Latin-1 encodings",
   expect_identical(actual, rep(expected, 900L))
   expect_identical(Encoding(actual), rep(Encoding(expected), 900L))
 })
+
+test_that("Numeric significance bands reuse validated probability extrema", {
+  values <- seq(0.01, 0.02, length.out = 1500L)
+  f <- stat_pval
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(Inf)) &&
+        length(substitute(list(...))) > 2L &&
+        identical(substitute(list(...))[[3L]], quote(pvals)))
+      stop("recomputed validated significance limits")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
+  values <- c(values, NA, .999)
+  expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
+})

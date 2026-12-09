@@ -340,7 +340,7 @@ stat_pval <- function(x,
       x_num[edge[one & !negative]] <- 1
     }
   }
-  if (mode != "plain") .validate_p(x_num, "x")
+  p_bounds <- if (mode != "plain") .validate_p(x_num, "x")
   if (!length(x_num)) {
     if (mode == "stars") .add_stars(x_num, map_signif)
     return(stats::setNames(character(), input_names))
@@ -467,7 +467,8 @@ stat_pval <- function(x,
     endpoints <- if (is.character(x)) {
       if (selective) values[format_at] else values
     } else NULL
-    stars <- .add_stars(format_x, map_signif, endpoints)
+    stars <- .add_stars(format_x, map_signif, endpoints,
+                        bounds = if (!is.character(x)) p_bounds)
     if (!is.null(stars)) out <- paste0(out, stars)
   }
   if (selective) {
