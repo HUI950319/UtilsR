@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly()` reshapes wide numeric data directly when all category columns refer to the same underlying vector.
+
 * `.cat_formula()` retains ordinary syntactic names directly and quotes only terms that need escaping in long formulas.
 
 * `fmt_axisTile()` validates repeated long axis palettes on their distinct colour values.

@@ -535,7 +535,14 @@ PlotButterfly <- function(
           (is.integer(column) || is.double(column)) && is.null(attributes(column))
         }, logical(1L)))
       long <- if (plain) {
-        values <- if (ncol(wide) == 1L) wide[[1L]] else do.call(rbind, unname(as.list(wide)))
+        columns <- unname(as.list(wide))
+        values <- if (length(columns) == 1L) columns[[1L]] else if (
+          all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
+        ) {
+          rep(columns[[1L]], each = length(columns))
+        } else {
+          do.call(rbind, columns)
+        }
         dim(values) <- NULL
         tibble::tibble(Variable = rep.int(names(wide), nrow(wide)), Value = values)
       } else tidyr::pivot_longer(wide, cols = tidyr::everything(),

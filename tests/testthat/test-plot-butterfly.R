@@ -2135,3 +2135,19 @@ test_that("Descending calendar butterfly groups use their contiguous boundary", 
   expect_identical(draw(fn)$data, draw(PlotButterfly2)$data)
   expect_identical(draw(fn)$labels, draw(PlotButterfly2)$labels)
 })
+
+test_that("Repeated wide butterfly columns keep row-major score order", {
+  v <- c(NA_integer_, seq_len(1299L))
+  wide <- vctrs::new_data_frame(list(a = v, b = v, c = v))
+  f <- PlotButterfly
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind) && length(args) == 3L)
+      stop("bound repeated butterfly values into a temporary matrix")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(type = "violin", data.left = wide, data.right = wide)
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly))
+})
