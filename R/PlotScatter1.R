@@ -624,7 +624,10 @@ PlotScatter1 <- function(
           getExportedValue("vctrs", "vec_run_sizes")(raw_codes)
         }
         if (distinct || length(sizes)) {
-          labels <- current_levels[if (distinct) raw_codes else raw_codes[cumsum(sizes)]]
+          dictionary_order <- distinct && n == length(current_levels) &&
+            raw_codes[[1L]] == 1L && raw_codes[[n]] == n
+          labels <- if (dictionary_order) current_levels else
+            current_levels[if (distinct) raw_codes else raw_codes[cumsum(sizes)]]
           if (!anyNA(labels) && !anyDuplicated(labels)) {
             codes <- if (distinct) seq_along(raw_codes) else rep.int(seq_along(sizes), sizes)
             return(structure(codes, names = names(value), levels = labels, class = class(value)))

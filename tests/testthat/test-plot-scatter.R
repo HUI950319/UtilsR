@@ -3056,3 +3056,17 @@ test_that("Automatic scatter annotations keep the class of an empty time axis", 
   expect_s3_class(layer$data[["x"]], "Date")
   expect_equal(as.numeric(layer$data[["x"]]), 0.02)
 })
+
+test_that("A complete scatter factor retains its dictionary in original order", {
+  n <- 1400L
+  lev <- paste0("level", seq_len(n))
+  x <- structure(seq_len(n), levels = lev, class = c("ordered", "factor"))
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list(`[` = function(x, ...) {
+    if (identical(substitute(x), quote(current_levels)) &&
+        identical(length(x), n) && length(list(...)[[1L]]) == n)
+      stop("copied every scatter factor level")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), x)
+})

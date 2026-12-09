@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scatter grouping reuses the existing factor labels when every code occurs once in dictionary order.
+
 * `fct_to_combine()` reuses the label dictionary and codes when the same ordinary vector occurs twice.
 
 * `PlotDumbbell()` recognizes decreasing Date and POSIXct endpoints before sorting rows.
