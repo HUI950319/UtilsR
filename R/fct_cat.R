@@ -449,6 +449,10 @@ fct_cat <- function(x, ...,
       codes
     } else if (identical(tally$row_codes, observed)) {
       positions
+    } else if (length(x) >= 1024L && length(observed) > 1L &&
+               observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
+      offset <- observed[[1L]] - 1L
+      positions[if (offset) tally$row_codes - offset else tally$row_codes]
     } else positions[match(tally$row_codes, observed)]
   } else if (!is.null(permutation) && ordinary && !anyDuplicated(old_levels)) {
     # Reuse the known level positions rather than matching the string dictionary.

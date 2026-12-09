@@ -1723,3 +1723,17 @@ test_that("An all missing numeric factor does not build a dictionary", {
   x[[10L]] <- Inf
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Contiguous sparse factor levels relevel without matching every row", {
+  levels <- paste0("l", seq_len(5000L))
+  x <- structure(rep(c(3502L, 3504L, NA, 3503L), 400L), levels = levels, class = "factor")
+  target <- rev(levels)
+  expected <- .relevel_factor(x, target)
+  f <- .relevel_factor
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched each contiguous factor code")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, target), expected)
+  expect_identical(as.character(expected), as.character(x))
+})
