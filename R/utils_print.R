@@ -1648,6 +1648,13 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     v <- ._pr_restore(v)
     if (inherits(v, "POSIXlt")) v <- as.POSIXct(v)
     if (!length(v)) return(c("", "empty", "NA n/a"))
+    n <- length(v)
+    if (n >= 1024L && !is.object(v) && is.null(dim(v)) &&
+        (is.logical(v) || is.integer(v) || is.double(v)) &&
+        is.na(v[[1L]]) && is.na(v[[n]]) &&
+        min(Inf, v, na.rm = TRUE) == Inf && max(-Inf, v, na.rm = TRUE) == -Inf) {
+      return(c("", "all missing", sprintf("NA %.1f%%", 100)))
+    }
     factor_tally <- NULL
     ordinary_time <- identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))
     if (identical(class(v), "factor") || identical(class(v), c("ordered", "factor"))) {

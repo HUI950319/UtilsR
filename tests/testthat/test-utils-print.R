@@ -3579,3 +3579,16 @@ test_that("Long empty numeric console columns repeat their missing cell", {
   print <- function(fn) utils::capture.output(fn(d, n = NULL, width = 60))
   expect_identical(print(f), print(pr_table))
 })
+
+test_that("A wholly missing sparkline variable keeps its summary without allocating a mask", {
+  d <- data.frame(a = rep(c(NA_real_, NaN), 1100L), b = rep(NA, 2200L))
+  f <- pr_spark
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
+      stop("allocated an empty sparkline mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  render <- function(fn) utils::capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+  expect_true(any(grepl("all missing", render(f), fixed = TRUE)))
+})
