@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` uses the same optimized bin calculation for numeric vectors protected with `I()`.
+
 * `fmt_point()` supports local layer columns selected from a base list or data frame inside a sampled aesthetic.
 
 * `fmt_raster(method = "ragg")` preserves custom panel grob trees as vectors so their drawing methods run once.

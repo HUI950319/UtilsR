@@ -776,3 +776,17 @@ test_that("Descending numeric bins retain right-closed cut points", {
   }), parent = environment(f))
   expect_identical(f(x, b, labels), expected)
 })
+
+test_that("AsIs numeric bins reuse one repeated observed code", {
+  x <- I(rep(11.5, 3000L))
+  breaks <- c(-Inf, seq_len(50L), Inf)
+  expected <- .fct_num_cut(x, breaks, paste0("bin", seq_len(51L)))
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) == 3000L) stop("binned every AsIs observation")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, breaks, paste0("bin", seq_len(51L))), expected)
+  expect_identical(f(I(c(NA, NaN, Inf, -Inf, 0.5)), breaks, seq_len(51L)),
+                   .fct_num_cut(c(NA, NaN, Inf, -Inf, 0.5), breaks, seq_len(51L)))
+})
