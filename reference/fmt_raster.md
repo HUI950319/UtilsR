@@ -140,10 +140,12 @@ The function inspects each grob child inside a panel. Children whose own
 name or class identifies text/labels, or whose descendants contain text,
 are kept as vectors, as are the panel's background grid and border.
 Mixed text/geometry trees are retained together to preserve their
-internal layout. A viewport alone does not prevent rasterization. Empty
-grobs are dropped. Other children (points, lines, polygons, raster,
-etc.) are captured in contiguous runs and inserted as `rasterGrob`
-objects, each after an empty opaque polygon so that
+internal layout. Custom panel gTree subclasses remain vector to preserve
+their drawing methods. Panels with grid masks stay vector to preserve
+per-child alpha. An ordinary viewport alone does not prevent
+rasterization. Empty grobs are dropped. Other children (points, lines,
+polygons, raster, etc.) are captured in contiguous runs and inserted as
+`rasterGrob` objects, each after an empty opaque polygon so that
 [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) does not draw it with
 the transparency of the grob before it. Vector text and rasterized
 geometry retain their original draw order, including text covered by a

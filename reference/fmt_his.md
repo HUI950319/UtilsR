@@ -103,9 +103,12 @@ including when added after formatting. The default baseline follows the
 display bottom under coordinate reversal; explicit `y_rescale` retains
 its endpoint order. Nested patchwork layouts and annotations are
 preserved; spacers, wrapped grobs and inset overlays are skipped.
-Repeated calls add additional distribution layers. Mapping expressions
-and data callbacks are evaluated during the normal plot build;
-formatting does not build or refit the original plot. Final
+Repeated calls add additional distribution layers. Distribution layers
+are drawn under the plot's own layers, a later one above the earlier
+ones, so curves, bands and points passing through the overlay keep their
+colour. Mapping expressions and data callbacks are evaluated during the
+normal plot build; formatting does not build or refit the original plot.
+Final
 [`after_scale()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
 x mappings are retained. Each distribution layer evaluates its x mapping
 once per build. Continuous x values are transformed once using their

@@ -186,7 +186,9 @@ benefit of rasterization.</p>
 name or class identifies text/labels, or whose descendants contain text,
 are kept as vectors, as are the panel's background grid and border. Mixed
 text/geometry trees are retained together to preserve their internal
-layout. A viewport alone does not prevent rasterization. Empty grobs are
+layout. Custom panel gTree subclasses remain vector to preserve their
+drawing methods. Panels with grid masks stay vector to preserve per-child
+alpha. An ordinary viewport alone does not prevent rasterization. Empty grobs are
 dropped. Other children (points, lines, polygons, raster, etc.) are
 captured in contiguous runs and inserted as <code>rasterGrob</code> objects,
 each after an empty opaque polygon so that <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> does not draw it
