@@ -752,3 +752,19 @@ test_that("Extended panel tags reuse short prefixes and preserve their order", {
   expect_identical(f(n), expected)
   expect_lte(made, n)
 })
+
+test_that("Repeated label colours validate their small tag palette once", {
+  skip_if_not_installed("ggpp")
+  p <- ggplot2::ggplot() + ggplot2::geom_blank()
+  native <- grDevices::col2rgb
+  cols <- rep(c("#AA6633", "#4477EE"), 600L)
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(col, cols)) stop("decoded all repeated tag colours")
+    native(col, ...)
+  }, .package = "grDevices")
+  q <- fmt_tag(list(p, p), labels = c("A", "B"), color = cols)
+  expect_identical(q[[1L]]$layers[[2L]]$aes_params$colour, "#AA6633")
+  expect_identical(q[[2L]]$layers[[2L]]$aes_params$colour, "#4477EE")
+  cols[[88L]] <- "not-a-colour"
+  expect_error(fmt_tag(p, color = cols), "valid R colour")
+})

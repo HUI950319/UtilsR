@@ -600,10 +600,13 @@ fmt_tag <- function(plot,
       (is.numeric(color) && any(!is.finite(color) & !is.na(color)))) {
     cli::cli_abort("{.arg color} must contain valid R colour specifications.")
   }
-  rgba <- tryCatch(grDevices::col2rgb(color, alpha = TRUE), error = function(e) {
+  missing_color <- anyNA(color)
+  palette <- if (!missing_color && is.character(color) && !is.object(color) &&
+                 length(color) >= 1024L && .pal_use_unique(color)) unique(color) else color
+  rgba <- tryCatch(grDevices::col2rgb(palette, alpha = TRUE), error = function(e) {
     cli::cli_abort("{.arg color} must contain valid R colour specifications.", parent = e)
   })
-  if (anyNA(color)) {
+  if (missing_color) {
     missing <- is.na(color)
     color <- if (is.numeric(color)) {
       grDevices::rgb(rgba[1, ], rgba[2, ], rgba[3, ], rgba[4, ], maxColorValue = 255)
