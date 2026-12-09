@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip row-level binning for complete vectors lying within a single explicit interval.
+
 * Reuse a single categorical membership result when all rows have the same factor level.
 
 * Compute the printed-unit powers once per homogeneous interval component instead of once per input row.

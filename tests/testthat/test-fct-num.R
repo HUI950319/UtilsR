@@ -745,3 +745,21 @@ test_that("Short cut dictionaries reuse one proven interior bin", {
   x[[6L]] <- -2
   expect_identical(f(x, limits, labels), cut(x, limits, labels, include.lowest = TRUE))
 })
+
+test_that("Complete values inside one numeric interval share their bin", {
+  x <- rep(c(2L, 0L, 5L, 1L), 1024L)
+  expected <- cut(x, c(0, 5), labels = "retained", include.lowest = TRUE)
+  native <- base::.bincode
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (is.integer(x) && !anyNA(x) && length(x) > 2L) stop("recomputed each single-interval bin")
+    native(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, c(0, 5), "retained"), expected)
+  fractional <- as.double(x) / 2
+  expect_identical(f(fractional, c(0, 5), "retained"),
+                   cut(fractional, c(0, 5), labels = "retained", include.lowest = TRUE))
+  x[[2L]] <- NA_integer_
+  expect_identical(f(x, c(0, 5), "retained"),
+                   cut(x, c(0, 5), labels = "retained", include.lowest = TRUE))
+})
