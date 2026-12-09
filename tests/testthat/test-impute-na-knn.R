@@ -1423,3 +1423,24 @@ test_that("One complete categorical donor level needs no probability score", {
   }, .package = "VIM")
   expect_identical(as.character(impute_na_knn(d, k = 2, verbose = FALSE)$target[3L]), expected)
 })
+
+test_that("One finite numeric KNN donor contributes its original value", {
+  skip_if_not_installed("VIM")
+  native <- stats::weighted.mean
+  local_mocked_bindings(weighted.mean = function(x, ...) {
+    if (length(x) == 1L) stop("averaged a single numeric imputation donor")
+    native(x, ...)
+  }, .package = "stats")
+  local_mocked_bindings(kNN = function(data, variable, k, numFun, ...) {
+    donor <- data[[variable[[1L]]]][2L]
+    got <- numFun(donor, 0.3)
+    expect_identical(got, donor)
+    data[[variable[[1L]]]][3L] <- got
+    data
+  }, .package = "VIM")
+  for (x in list(c(1, 2^42 + 0.125, NA), c(1L, 2L, NA_integer_))) {
+    d <- data.frame(target = x, comparator = c(0, 1, 1))
+    out <- impute_na_knn(d, k = 1L, verbose = FALSE)
+    expect_identical(out$target[[3L]], x[[2L]])
+  }
+})

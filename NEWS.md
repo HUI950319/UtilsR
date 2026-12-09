@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use a finite sole donor's original value and storage mode when imputing with one neighbour.
+
 * Reuse the reference-layer batching decision when adjacent plots share identical facet expressions.
 
 * Include all six group pairs for a feature shared by four groups while retaining sparse overlap counting.

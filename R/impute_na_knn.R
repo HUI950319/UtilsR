@@ -276,6 +276,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (for_mean && length(upper) && upper < sqrt(.Machine$double.eps)) weights / upper else weights
   }
   weighted_mean <- function(x, weights = NULL, ...) {
+    if (!is.object(x) && is.numeric(x) && length(x) == 1L && is.null(dim(x)) &&
+        is.finite(x) && (is.null(weights) || (!is.object(weights) && is.numeric(weights) &&
+                                           length(weights) == 1L && is.null(dim(weights))))) {
+      return(unname(x))
+    }
     weights <- distance_weights(weights, for_mean = TRUE)
     remove_na <- is.object(x) || anyNA(x)
     value <- if (is.null(weights)) mean(x, na.rm = remove_na) else
