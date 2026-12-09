@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotDumbbell()` recognizes decreasing Date and POSIXct endpoints before sorting rows.
+
 * Auto insets in `PlotDumbbell()` reuse the check that both ordinary endpoint columns are finite.
 
 * The ordered `PlotRank()` top selection checks adjacent scores before searching for the extent of a boundary tie.

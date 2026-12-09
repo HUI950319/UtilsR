@@ -352,19 +352,20 @@ PlotDumbbell <- function(
         ord <- order(sort_vals, within, decreasing = sort_descending)
       }
     }
-    calendar_order <- !sort_descending && n >= 1024L &&
+    calendar_order <- n >= 1024L &&
       (identical(class(sort_vals), "Date") || identical(class(sort_vals), c("POSIXct", "POSIXt")))
     already_ordered <- !sort_descending &&
       ((ordinary_order && isFALSE(is.unsorted(sort_vals))) ||
        (calendar_order && isFALSE(is.unsorted(unclass(sort_vals)))))
-    if (sort_descending && ordinary_order && n >= 1024L) {
-      first <- sort_vals[[1L]]
-      last <- sort_vals[[n]]
+    if (sort_descending && (ordinary_order || calendar_order) && n >= 1024L) {
+      raw <- if (calendar_order) unclass(sort_vals) else sort_vals
+      first <- raw[[1L]]
+      last <- raw[[n]]
       if (isTRUE(first > last)) {
-        probe <- sort_vals[seq.int(1L, n, length.out = 64L)]
-        already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-sort_vals))
+        probe <- raw[seq.int(1L, n, length.out = 64L)]
+        already_ordered <- isFALSE(is.unsorted(-probe)) && isFALSE(is.unsorted(-raw))
       } else if (isTRUE(first == last)) {
-        already_ordered <- isTRUE(min(sort_vals) == first && max(sort_vals) == first)
+        already_ordered <- isTRUE(min(raw) == first && max(raw) == first)
       }
     }
     if (is.null(ord) && !already_ordered && identical(cap, 1L) && n >= 1024L &&

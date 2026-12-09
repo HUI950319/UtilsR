@@ -1752,3 +1752,17 @@ test_that("Fully finite dumbbell inset endpoints need no paired row mask", {
   expect_identical(ggplot2::ggplot_build(draw(f))$data,
                    ggplot2::ggplot_build(draw(.build_dumbbell_inset))$data)
 })
+
+test_that("Decreasing calendar dumbbell endpoints keep stable incoming order", {
+  time <- as.Date("2025-01-01") + rep(600:1, each = 2L)
+  data <- data.frame(start = time - 2, end = time, category = paste0("row", seq_along(time)))
+  expected <- PlotDumbbell(data, sort_descending = TRUE, show_zero_line = FALSE,
+                           legend_pos = "none")$data
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(sort_vals))) stop("sorted descending calendar endpoints")
+    base::order(...)
+  }), parent = environment(f))
+  actual <- f(data, sort_descending = TRUE, show_zero_line = FALSE, legend_pos = "none")$data
+  expect_identical(actual, expected)
+})
