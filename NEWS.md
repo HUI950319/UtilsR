@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the categorical encoder for long ordered character columns in distribution plots.
+
 * Keep stable tied ranks and avoid sorting the strictly increasing part of an ordered score vector.
 
 * Use a finite sole donor's original value and storage mode when imputing with one neighbour.

@@ -1519,3 +1519,16 @@ test_that("Compact factor heatmaps keep the same factor cells and counts", {
   }, .package = "dplyr")
   expect_identical(draw(), expected)
 })
+
+test_that("Long ordered character distribution categories share the factor encoder", {
+  d <- data.frame(x = rep(c("a", "b", "c"), each = 700L), y = rep(c("u", "v"), 1050L))
+  expected <- plt_dist(d, c("x", "y"), type = "bar")
+  f <- plt_dist
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (identical(x, d$x)) stop("factored every ordered distribution category")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  actual <- f(d, c("x", "y"), type = "bar")
+  expect_identical(actual$data, expected$data)
+  expect_identical(ggplot2::ggplot_build(actual)$data, ggplot2::ggplot_build(expected)$data)
+})

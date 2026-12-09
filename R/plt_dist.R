@@ -550,7 +550,9 @@ plt_dist <- function(data,
   for (v in dis_vars) {
     value <- data[[v]]
     if (!is.factor(value)) {
-      data[[v]] <- if (is.logical(value) && !is.object(value)) .as_factor(value) else factor(value)
+      plain <- !is.object(value) && is.null(dim(value))
+      data[[v]] <- if (plain && (is.logical(value) || is.character(value))) .as_factor(value) else
+        factor(value)
     }
   }
 
