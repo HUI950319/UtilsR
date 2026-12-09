@@ -2151,3 +2151,20 @@ test_that("Repeated wide butterfly columns keep row-major score order", {
   }
   expect_identical(draw(f), draw(PlotButterfly))
 })
+
+test_that("Butterfly violin means pool plain numeric wings without temporary frames", {
+  left <- data.frame(a = c(NA_integer_, 1:49), b = 51:100)
+  right <- data.frame(a = seq(1, 3, length.out = 32L), b = seq(10, 20, length.out = 32L))
+  f <- PlotButterfly
+  environment(f) <- list2env(list(rbind = function(...) {
+    if (all(vapply(list(...), function(x) is.data.frame(x) &&
+        identical(names(x), c("Variable", "Value")), logical(1L))))
+      stop("bound temporary butterfly mean tables")
+    base::rbind(...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(type = "violin", data.left = left, data.right = right, levels = "down")
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly))
+})

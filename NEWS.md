@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Mean-ordered butterfly violins pool native scores in the original order without creating one temporary frame per wing.
+
 * `PlotButterfly()` reshapes wide numeric data directly when all category columns refer to the same underlying vector.
 
 * `.cat_formula()` retains ordinary syntactic names directly and quotes only terms that need escaping in long formulas.

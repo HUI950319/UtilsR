@@ -555,10 +555,17 @@ PlotButterfly <- function(
 
     # Variable order: support "up" / "down" auto-sort by mean value
     if (is.character(levels) && length(levels) == 1L && levels %in% c("up", "down")) {
-      all_long <- rbind(
-        data.frame(Variable = long_left$Variable,  Value = long_left$Value),
-        data.frame(Variable = long_right$Variable, Value = long_right$Value)
-      )
+      native_values <- !is.object(long_left$Value) && !is.object(long_right$Value) &&
+        is.numeric(long_left$Value) && is.numeric(long_right$Value)
+      all_long <- if (native_values) {
+        data.frame(Variable = c(long_left$Variable, long_right$Variable),
+                   Value = c(long_left$Value, long_right$Value))
+      } else {
+        rbind(
+          data.frame(Variable = long_left$Variable,  Value = long_left$Value),
+          data.frame(Variable = long_right$Variable, Value = long_right$Value)
+        )
+      }
       mean_vals <- stats::aggregate(Value ~ Variable, data = all_long,
                                     FUN = .mean_plot_values, na.rm = TRUE)
       mean_vals <- mean_vals[order(mean_vals$Value,
