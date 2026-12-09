@@ -1547,3 +1547,16 @@ test_that("Constant Sankey successors need one node label lookup", {
   }), parent = environment(read_rows))
   expect_identical(read_rows(d, names(d), lev), expected)
 })
+
+test_that("Uniform indexed Sankey paths repeat their rows without transposition", {
+  d <- data.frame(a = rep.int(1L, 1800L), b = rep.int(2L, 1800L), c = rep.int(3L, 1800L))
+  levels <- c("nodeA", "nodeB", "nodeC")
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, rbind)) stop("transposed repeated Sankey paths")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  expected <- .sankey_path_rows(d, names(d), levels)
+  expect_identical(f(d, names(d), levels), expected)
+  expect_identical(head(expected$next_node, 6L), rep(c("nodeB", "nodeC", NA_character_), 2L))
+})

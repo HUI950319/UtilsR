@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Build indexed nodes and successors from one common stage path when every observation follows it.
+
 * Reuse break positions for long descending numeric vectors and retain the right-closed interval convention.
 
 * Reuse repeated P-value text only when its encoding permits exact round-tripping of explicit bounds.

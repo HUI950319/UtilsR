@@ -488,7 +488,14 @@ plt_sankey <- function(data,
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
-  nodes <- if (length(columns) == 1L) unname(columns[[1L]]) else if (n == 1L && length(columns)) {
+  fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
+  constant <- if (fill_successors) vapply(columns, function(codes) {
+    isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
+  }, logical(1L))
+  pattern <- if (fill_successors && all(constant)) unlist(lapply(columns, `[`, 1L), use.names = FALSE)
+  nodes <- if (length(pattern)) {
+    rep.int(pattern, n)
+  } else if (length(columns) == 1L) unname(columns[[1L]]) else if (n == 1L && length(columns)) {
     unlist(columns, use.names = FALSE)
   } else {
     values <- do.call(rbind, columns)
@@ -501,8 +508,9 @@ plt_sankey <- function(data,
   }
   successors <- if (length(stage_ids)) c(stage_ids[-1L], NA_integer_) else integer()
   next_stage <- rep.int(successors, n)
-  fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
-  next_node <- if (length(columns) == 1L) {
+  next_node <- if (length(pattern)) {
+    rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
+  } else if (length(columns) == 1L) {
     rep.int(missing_node, n)
   } else if (n == 1L && length(columns)) {
     c(nodes[-1L], missing_node)
@@ -511,8 +519,7 @@ plt_sankey <- function(data,
     offsets <- seq.int(0L, length(nodes) - length(columns), by = length(columns))
     for (j in seq_len(length(columns) - 1L)) {
       codes <- columns[[j + 1L]]
-      single_node <- isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
-      labels[offsets + j] <- if (single_node) node_levels[[codes[[1L]]]] else node_levels[codes]
+      labels[offsets + j] <- if (constant[[j + 1L]]) node_levels[[codes[[1L]]]] else node_levels[codes]
     }
     labels
   } else if (length(columns)) {
