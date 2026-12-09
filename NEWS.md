@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` discovers the two native time groups directly from a descending calendar column.
+
 * `fmt_raster(method = "ragg")` keeps grid clip paths intact without reporting that clipping is disabled.
 
 * `PlotScatter1()` uses the axis class for the zero reference on date and time scales.

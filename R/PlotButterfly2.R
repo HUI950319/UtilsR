@@ -267,6 +267,13 @@ PlotButterfly2 <- function(
     identical(class(group), c("POSIXct", "POSIXt")))
   wing_codes <- if (factor_group) as.integer(group) else if (time_group) unclass(group) else
     if (logical_group) group else as.character(group)
+  ordered_time <- if (time_group) {
+    n <- length(wing_codes)
+    descending <- isTRUE(wing_codes[[1L]] > wing_codes[[n]]) &&
+      isFALSE(is.unsorted(-wing_codes[seq.int(1L, n, length.out = 32L)]))
+    keys <- if (descending) -wing_codes else wing_codes
+    if (isFALSE(is.unsorted(keys))) keys
+  }
   observed <- if (logical_group) {
     first <- wing_codes[[1L]]
     both <- if (first) !all(wing_codes) else any(wing_codes)
@@ -274,11 +281,11 @@ PlotButterfly2 <- function(
   } else if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
       !anyNA(wing_codes) && min(wing_codes) == 1L && max(wing_codes) == 2L) {
     c(wing_codes[1L], 3L - wing_codes[1L])
-  } else if (time_group && isFALSE(is.unsorted(wing_codes))) {
+  } else if (!is.null(ordered_time)) {
     first <- wing_codes[[1L]]
     n <- length(wing_codes)
     last <- wing_codes[[n]]
-    edge <- findInterval(first, wing_codes)
+    edge <- findInterval(ordered_time[[1L]], ordered_time)
     if (edge == n) first else if (wing_codes[[edge + 1L]] == last) c(first, last) else unique(wing_codes)
   } else unique(wing_codes)
   groups <- if (factor_group) base::levels(group)[observed] else if (time_group) {

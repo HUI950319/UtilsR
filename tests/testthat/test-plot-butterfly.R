@@ -2121,3 +2121,17 @@ test_that("Chronological butterfly wings avoid matching their full time column",
   expect_identical(actual$data, expected$data)
   expect_identical(actual$labels, expected$labels)
 })
+
+test_that("Descending calendar butterfly groups use their contiguous boundary", {
+  n <- 1400L
+  d <- data.frame(item = rep(c("a", "b"), length.out = n), value = seq_len(n),
+                  wing = as.Date("2025-01-01") + rep(c(2, 1), each = n / 2L))
+  fn <- PlotButterfly2
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(wing_codes))) stop("built a descending butterfly wing dictionary")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  draw <- function(f) suppressMessages(f(d, "item", "value", "wing"))
+  expect_identical(draw(fn)$data, draw(PlotButterfly2)$data)
+  expect_identical(draw(fn)$labels, draw(PlotButterfly2)$labels)
+})
