@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the current theme element names to build both axis-hiding themes.
+
 * Split unstyled console box lines directly while preserving trailing empty lines and styled text.
 
 * Slice complete ordered comparison groups directly while retaining sample values and group order.

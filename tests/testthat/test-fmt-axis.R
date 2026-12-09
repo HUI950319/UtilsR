@@ -554,3 +554,17 @@ test_that("Automatic axes consume nested patchwork children in their original or
   build <- function(fn) patchwork::patchworkGrob(fn(nested, plot_dims = c(2, 2)))$layout
   expect_identical(build(f), build(fmt_axis))
 })
+
+test_that("Both hidden axes share the same ggplot theme element tree", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  real <- ggplot2::get_element_tree
+  calls <- 0L
+  local_mocked_bindings(get_element_tree = function(...) {
+    if (identical(sys.call()[[1L]], quote(ggplot2::get_element_tree))) calls <<- calls + 1L
+    real(...)
+  }, .package = "ggplot2")
+  actual <- fmt_axis(p, x.axis = TRUE, y.axis = TRUE)
+  expect_identical(calls, 1L)
+  expect_s3_class(actual$theme$axis.text.x, "element_blank")
+  expect_s3_class(actual$theme$axis.text.y, "element_blank")
+})

@@ -270,6 +270,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   idx_y <- resolve_idx(y.axis, if (n > 1L) 2L:n else 1L)
   if (!length(idx_x) && !length(idx_y)) return(plot)
 
+  element_names <- names(ggplot2::get_element_tree())
   hide_theme <- function(axis) {
     sides <- if (axis == "x") c("bottom", "top") else c("left", "right")
     radial_axis <- if (axis == "x") "theta" else "r"
@@ -289,7 +290,7 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
                       length_names)
     )
     # Keep compatibility with ggplot2 versions without minor-tick elements.
-    args <- args[names(args) %in% names(ggplot2::get_element_tree())]
+    args <- args[names(args) %in% element_names]
     do.call(ggplot2::theme, args)
   }
   hide_x_theme <- if (length(idx_x)) hide_theme("x") else NULL
