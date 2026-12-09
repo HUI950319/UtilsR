@@ -784,3 +784,18 @@ test_that("Equal-size inventory objects reuse their formatted size labels", {
   run <- function(fn) fn(envir = envir)[["_data"]]
   expect_identical(run(f), run(check_size))
 })
+
+test_that("Shared object aliases reuse the first measured lobstr total", {
+  skip_if_not_installed("lobstr")
+  value <- list(payload = rep(1.2, 10000L))
+  names <- paste0("alias", seq_len(48L))
+  env <- list2env(setNames(rep(list(value), 48L), names), parent = emptyenv())
+  expected <- check_size(envir = env, method = "lobstr")
+  native <- lobstr::obj_size
+  local_mocked_bindings(obj_size = function(..., env) {
+    if (...length() > 1L) stop("measured the same shared object again")
+    native(..., env = env)
+  }, .package = "lobstr")
+  actual <- check_size(envir = env, method = "lobstr")
+  expect_identical(actual[["_data"]], expected[["_data"]])
+})

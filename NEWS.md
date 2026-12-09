@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the existing measurement when every displayed binding references the same object.
+
 * Avoid repeatedly measuring Latin words with simple printable characters, preserving console line width.
 
 * Use numeric endpoint prototypes for long or ordinary double row keys when counting UpSet intersections.

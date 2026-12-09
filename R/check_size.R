@@ -225,8 +225,14 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     readable <- if (length(failed)) object_metrics[!failed] else object_metrics
     values <- unname(lapply(readable, `[[`, "value"))
     total_mb <- tryCatch({
-      bytes <- do.call(lobstr::obj_size, c(values, list(env = envir)), quote = TRUE)
-      as.numeric(bytes) / (1024^2)
+      same_object <- length(values) >= 32L &&
+        all(vapply(values[-1L], rlang::is_reference, logical(1L), y = values[[1L]]))
+      if (same_object) {
+        object_info$Size[[1L]]
+      } else {
+        bytes <- do.call(lobstr::obj_size, c(values, list(env = envir)), quote = TRUE)
+        as.numeric(bytes) / (1024^2)
+      }
     }, error = function(e) {
       warning("Could not measure the shared total: ", conditionMessage(e), call. = FALSE)
       NA_real_
