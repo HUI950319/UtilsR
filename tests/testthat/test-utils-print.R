@@ -3567,3 +3567,15 @@ test_that("Accented single-word console wrapping keeps every complete character"
   expect_identical(paste0(actual, collapse = ""), text)
   expect_true(all(cli::ansi_nchar(actual, type = "width") <= 11L))
 })
+
+test_that("Long empty numeric console columns repeat their missing cell", {
+  d <- data.frame(a = rep(c(NA_real_, NaN), 1200L))
+  f <- pr_table
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
+      stop("allocated an empty console column mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  print <- function(fn) utils::capture.output(fn(d, n = NULL, width = 60))
+  expect_identical(print(f), print(pr_table))
+})

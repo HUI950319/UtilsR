@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` repeats the formatted missing cell in a completely missing numeric column without building its logical row mask.
+
 * `plt_alluvial()` places the observed singleton facet and category pairs directly into their group strata.
 
 * Continuous comparison panels reuse the resolved scale transformation when converting automatic limits back to the data scale.

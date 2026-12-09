@@ -873,8 +873,12 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       }, character(1)))
     }
     if (is.double(v) && is.numeric(v) && !is.object(v)) {
-      if (length(v) >= 64L && is.na(v[[1L]]) && all(is.na(v))) {
-        return(rep.int(cli::col_grey("NA"), length(v)))
+      n_values <- length(v)
+      if (n_values >= 64L && is.na(v[[1L]]) && is.na(v[[n_values]]) &&
+          (if (n_values >= 1024L) {
+            min(Inf, v, na.rm = TRUE) == Inf && max(-Inf, v, na.rm = TRUE) == -Inf
+          } else all(is.na(v)))) {
+        return(rep.int(cli::col_grey("NA"), n_values))
       }
       bounds <- if (length(v)) c(min(v), max(v)) else c(Inf, -Inf)
       finite <- if (all(is.finite(bounds)) || !length(v)) TRUE else is.finite(v)
