@@ -1606,3 +1606,17 @@ test_that("Classed group-scaled rank scores are transformed in group vectors", {
   expect_identical(run(f), expected)
   expect_identical(expected$Score, rep(c(1, 0.5, 0), 2L))
 })
+
+test_that("Large ascending top rank cutoffs preserve exact stable ties", {
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+    if (length(vec) >= 8192L) stop("rescanned ascending scores to find the cutoff")
+    base::findInterval(x, vec, ...)
+  }), parent = environment(f))
+  base <- rep(seq_len(3000L), each = 5L)
+  for (scores in list(base, c(-Inf, as.double(base), Inf, Inf), rep.int(0, 15000L))) {
+    for (n in c(1L, 9L, 23L)) {
+      expect_equal(f(scores, n), head(order(scores, decreasing = TRUE, method = "radix"), n))
+    }
+  }
+})

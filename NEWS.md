@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep stable ties and avoid repeated full-length order checks for a small top selection from an already ordered score vector.
+
 * Skip proportion vectors when Sankey labels show names or counts without a minimum-share filter.
 
 * Avoid copying a full sequence of flattened cells when the same indices are supplied as whole numbers.

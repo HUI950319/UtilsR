@@ -433,9 +433,28 @@ PlotRank <- function(
 
 # Earliest rows of each tied score are kept in a descending top selection.
 .top_ascending_rows <- function(scores, n) {
-  cutoff <- scores[[length(scores) - n + 1L]]
-  first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
-  last <- findInterval(cutoff, scores)
+  total <- length(scores)
+  pivot <- total - n + 1L
+  cutoff <- scores[[pivot]]
+  if (total >= 8192L) {
+    left <- 0
+    right <- pivot
+    while (right - left > 1) {
+      middle <- floor((left + right) / 2)
+      if (scores[[middle]] < cutoff) left <- middle else right <- middle
+    }
+    first <- right
+    left <- pivot
+    right <- as.double(total) + 1
+    while (right - left > 1) {
+      middle <- floor((left + right) / 2)
+      if (scores[[middle]] <= cutoff) left <- middle else right <- middle
+    }
+    last <- left
+  } else {
+    first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
+    last <- findInterval(cutoff, scores)
+  }
   higher <- if (last < length(scores)) seq.int(last + 1L, length(scores)) else integer()
   higher <- if (length(higher) <= 1L || isFALSE(is.unsorted(scores[higher], strictly = TRUE))) {
     rev(higher)
