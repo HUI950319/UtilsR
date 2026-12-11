@@ -683,3 +683,14 @@ test_that("Repeated interval inputs share their missingness mask", {
   }), parent = environment(f))
   expect_identical(f(a, a, b), stat_ci(a, a, b))
 })
+
+test_that("Repeated interval value references use one formatter key", {
+  x <- rep(c(3.125, -2.5, 0), 500L)
+  ref <- stat_ci(x, x, x)
+  original <- vctrs::new_data_frame
+  local_mocked_bindings(new_data_frame = function(x, ...) {
+    if (identical(names(x), c("v1", "v2", "v3"))) stop("grouped three copies of one confidence vector")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(stat_ci(x, x, x), ref)
+})

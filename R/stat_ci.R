@@ -147,6 +147,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
       }, logical(1L)))
       if (!distinct_rows) {
         key_args <- args[varying[!constant]]
+        keep <- rep.int(TRUE, length(key_args))
+        for (i in seq_along(key_args)[-1L]) {
+          keep[[i]] <- !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,
+                                   logical(1L), y = key_args[[i]]))
+        }
+        key_args <- key_args[keep]
         one_field <- length(key_args) == 1L
         keys <- if (one_field) key_args[[1L]] else vctrs::new_data_frame(
           stats::setNames(key_args, paste0("v", seq_along(key_args)))
