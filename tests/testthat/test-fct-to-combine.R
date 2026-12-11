@@ -1303,3 +1303,16 @@ test_that("Repeated ordinary combination columns use one dictionary encoding", {
   expect_identical(fct_to_combine(x, x), expected)
   expect_identical(scans, 1L)
 })
+
+test_that("Repeated ordinary factor inputs do not scan the same missing rows twice", {
+  x <- factor(rep(c("b", NA_character_, "a"), 650L))
+  ref <- fct_to_combine(x, x, sep = ":")
+  fn <- fct_to_combine.default
+  calls <- 0L
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (is.factor(x) && length(x) == 1950L) calls <<- calls + 1L
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x, sep = ":"), ref)
+  expect_identical(calls, 1L)
+})

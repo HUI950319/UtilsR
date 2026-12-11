@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` skips a duplicate missingness scan when multiple inputs refer to the same ordinary vector.
+
 * `PlotRankCor()` uses packed codes for adjacent rank pairs with two complete factor identifiers.
 
 * `PlotScatter3()` uses compact counts for small ranges of exactly whole paired differences.
