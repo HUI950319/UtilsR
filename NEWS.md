@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Table highlighting reuses matching rows when adjacent columns share an ordinary text or factor vector.
+
 * `plt_na()` reuses the missingness result when adjacent columns share an ordinary vector.
 
 * `PlotHeatmapJaccard()` counts contiguous whole-number double feature intervals without member-by-member comparisons.

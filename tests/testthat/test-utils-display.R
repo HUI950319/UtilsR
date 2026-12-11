@@ -1827,3 +1827,19 @@ test_that("Long formula notices only quote terms requiring R name escaping", {
   capture <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(data, heads, time = NULL, outcome = "outcome")))
   expect_identical(capture(f), capture(.cat_formula))
 })
+
+test_that("Adjacent table highlights reuse the same rows for shared text columns", {
+  x <- rep(c("match", "other", NA_character_), 440L)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  pattern <- "^match$"
+  expected <- .cat_tb(d, highlight_pattern = pattern, theme = "none")[["_styles"]]
+  calls <- 0L
+  f <- .cat_tb
+  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(pattern, "^match$") && length(x) > 1L) calls <<- calls + 1L
+    base::grepl(pattern, x, ...)
+  }), parent = environment(f))
+  out <- f(d, highlight_pattern = pattern, theme = "none")
+  expect_identical(calls, 1L)
+  expect_identical(out[["_styles"]], expected)
+})

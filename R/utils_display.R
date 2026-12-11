@@ -613,11 +613,15 @@ console_width <- function() {
 
   .highlight_cells <- function(tb, df, pattern, color) {
     if (is.null(pattern) || !nzchar(pattern)) return(tb)
+    previous_values <- previous_rows <- NULL
     for (j in seq_len(ncol(df))) {
       values <- df[[j]]
       if (!is.character(values) && !is.factor(values)) next
       if (!is.null(dim(values))) values <- values[seq_len(nrow(df))]
-      rows <- if (is.factor(values)) {
+      shared <- length(values) >= 1024L && rlang::is_reference(values, previous_values) &&
+        (!is.object(values) || identical(class(values), "factor") ||
+         identical(class(values), c("ordered", "factor")))
+      rows <- if (shared) previous_rows else if (is.factor(values)) {
         codes <- as.integer(values)
         if (nlevels(values) > length(values)) {
           n <- length(codes)
@@ -675,6 +679,8 @@ console_width <- function() {
           } else which(hit[match(values, keys)])
         }
       }
+      previous_values <- values
+      previous_rows <- rows
       if (length(rows)) {
         tb <- gt::tab_style(tb,
           style     = gt::cell_fill(color = color),
