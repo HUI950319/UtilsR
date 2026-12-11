@@ -1264,3 +1264,15 @@ test_that("An untestable unpaired constant contrast keeps the other brackets", {
   expect_identical(as.character(out$group1), as.character(ref$group1))
   expect_identical(as.character(out$group2), as.character(ref$group2))
 })
+
+test_that("Comparisons use the layer that supplies an inherited data pronoun column", {
+  skip_if_not_installed("ggpubr")
+  d <- data.frame(g = rep(c("A", "B"), each = 6L), score = c(1:6, 11:16))
+  p <- ggplot2::ggplot(data.frame(unrelated = 1), ggplot2::aes(.data$g, .data[["score"]])) +
+    ggplot2::geom_point(data = d)
+  run <- function(plot) suppressMessages(fmt_com(plot, com_method = list(c("A", "B"))))
+  ref <- run(ggplot2::ggplot(d, ggplot2::aes(.data$g, .data[["score"]])) +
+               ggplot2::geom_point())
+  got <- run(p)
+  expect_identical(ggplot2::layer_data(got, 2L), ggplot2::layer_data(ref, 2L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_com()` uses an eligible layer's data when the inherited statistical mapping refers to columns absent from the parent.
+
 * `plt_dist()` uses unit stack proportions when each x category occurs once across the counted facet rows.
 
 * `PlotDumbbell()` selects top displayed rows directly from oppositely ordered date and date-time endpoints.

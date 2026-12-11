@@ -4831,7 +4831,25 @@ fmt_com <- function(plot,
       cli::cli_abort("Statistical data must be an explicit data.frame; data callbacks are not supported.")
     source_mapping <- if (isFALSE(dots$inherit.aes)) ggplot2::aes() else p$mapping
     source_mapping <- merge_mapping(source_mapping, dots$mapping)
-    use_layer_data <- is.null(dots$data) && is.data.frame(source_data) && nrow(source_data) == 0L
+    absent_column <- function(mapping, data) {
+      expr <- rlang::get_expr(mapping)
+      if (is.symbol(expr)) {
+        name <- as.character(expr)
+        return(!name %in% names(data) &&
+          !exists(name, envir = rlang::get_env(mapping, default = emptyenv()), inherits = TRUE))
+      }
+      if (!is.call(expr) || length(expr) != 3L || !identical(expr[[2L]], quote(.data)))
+        return(FALSE)
+      name <- if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]])) {
+        as.character(expr[[3L]])
+      } else if (identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]])) expr[[3L]]
+      length(name) && !name %in% names(data)
+    }
+    missing_axis <- function(mapping, data) {
+      absent_column(mapping$x, data) || absent_column(mapping$y, data)
+    }
+    use_layer_data <- is.null(dots$data) && is.data.frame(source_data) &&
+      (nrow(source_data) == 0L || missing_axis(source_mapping, source_data))
     if (is.null(source_mapping$x) || is.null(source_mapping$y) ||
         !is.data.frame(source_data) || use_layer_data) {
       first <- NULL
@@ -4843,7 +4861,7 @@ fmt_com <- function(plot,
         data <- if (!is.null(dots$data)) dots$data else existing$data
         if (is.null(data) || inherits(data, "waiver")) data <- p$data
         if (is.null(mapping$x) || is.null(mapping$y) || !is.data.frame(data) ||
-            (use_layer_data && nrow(data) == 0L)) next
+            (use_layer_data && (nrow(data) == 0L || missing_axis(mapping, data)))) next
         if (is.null(first)) {
           first <- list(data = data, mapping = mapping)
           first_group <- if (grouped) comparison_group(mapping)
