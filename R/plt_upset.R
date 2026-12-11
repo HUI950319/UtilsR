@@ -326,11 +326,16 @@ plt_upset <- function(data,
     }
     # Use row indices as shared member identities for both input formats.
     first_set <- data[[1L]]
-    same_set <- length(first_set) >= 1024L && is.null(attributes(first_set)) &&
+    native_factor <- identical(class(first_set), "factor") &&
+      all(names(attributes(first_set)) %in% c("levels", "class"))
+    same_set <- length(first_set) >= 1024L && (is.null(attributes(first_set)) || native_factor) &&
       all(vapply(data[-1L], rlang::is_reference, logical(1L), y = first_set))
     prototype <- if (same_set) first_set else unlist(data, use.names = FALSE)
     codes <- NULL
-    if (all(factor_members) && any(vapply(data, function(x) anyNA(base::levels(x)), logical(1)))) {
+    if (same_set && native_factor) {
+      all_elements <- structure(unique(as.integer(first_set)),
+                                levels = base::levels(first_set), class = "factor")
+    } else if (all(factor_members) && any(vapply(data, function(x) anyNA(base::levels(x)), logical(1)))) {
       prototype_levels <- base::levels(prototype)
       codes <- lapply(data, function(x) {
         current <- base::levels(x)

@@ -1945,3 +1945,16 @@ test_that("Identically referenced UpSet sets reuse the original member vector", 
   }), parent = environment(fn))
   expect_identical(fn(input, output = "data"), ref)
 })
+
+test_that("Matching factor UpSet sets keep coded and genuine missing member identities", {
+  x <- structure(rep(c(1L, 2L, NA_integer_, 1L, 3L), 360L),
+                 levels = c("a", NA_character_, "b", "unused"), class = "factor")
+  sets <- list(first = x, second = x, third = x)
+  ref <- plt_upset(sets, output = "data")
+  f <- plt_upset
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("assembled multiple references to the same factor set")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(sets, output = "data"), ref)
+})
