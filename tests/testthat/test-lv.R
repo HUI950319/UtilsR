@@ -2615,3 +2615,15 @@ test_that("Complete continuous inspection data reuse the summary missing count",
   read <- function(fn) cli::ansi_strip(utils::capture.output(suppressMessages(fn(d))))
   expect_identical(read(f), read(lv.data.frame))
 })
+
+test_that("Ordered integer inspection quartiles retain the exact console text", {
+  run <- function(x) cli::ansi_strip(utils::capture.output(suppressMessages(lv(data.frame(score = x)))))
+  x <- rep(seq_len(3000L), each = 3L)
+  expected <- list(run(x), run(rev(x)))
+  quantile <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (length(x) == 9000L) stop("sorted the complete integer inspection column")
+    quantile(x, ...)
+  }, .package = "stats")
+  expect_identical(list(run(x), run(rev(x))), expected)
+})

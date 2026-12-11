@@ -788,7 +788,14 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       num <- function(v) {
         vapply(v, format, character(1), digits = 3, big.mark = grouping_mark, trim = TRUE)
       }
-      q <- num(stats::quantile(x, c(0, 0.25, 0.5, 0.75, 1), names = FALSE))
+      probs <- c(0, 0.25, 0.5, 0.75, 1)
+      ordered <- complete && length(x) >= 8192L && is.integer(col_data) && !is.object(col_data)
+      decreasing <- ordered && x[[1L]] > x[[length(x)]]
+      quantiles <- if (ordered && isFALSE(is.unsorted(if (decreasing) -x else x))) {
+        n <- length(x)
+        .ordered_type_seven(n, probs, function(i) x[if (decreasing) n + 1 - i else i])
+      } else stats::quantile(x, probs, names = FALSE)
+      q <- num(quantiles)
       pr_kv(list(
         Distribution = format(cli::spark_bar(bins / max(bins))),
         Range = paste(q[[1]], "to", q[[5]]),

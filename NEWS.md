@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` computes the five-number summary directly for long ascending or descending integer data.
+
 * `PlotRankCor()` builds rank method IDs directly for long ordinary method columns with two contiguous observed values.
 
 * Scatter correlations reuse native paired data when a single numeric column supplies both axes.
