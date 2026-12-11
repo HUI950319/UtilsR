@@ -1980,3 +1980,18 @@ test_that("Consecutive time strata convert only their distinct run values", {
   expect_identical(f(d, mapping, 4L, 19L), .fmt_point_sample(d, mapping, 4L, 19L))
   if (!is.null(rng)) expect_identical(.Random.seed, rng)
 })
+
+test_that("Literal point sampling pronouns preserve seeded groups without a data mask", {
+  d <- data.frame(x = 1:100, y = rep(1:20, 5L), g = factor(rep(c("a", "b"), 50L)))
+  mappings <- list(ggplot2::aes(x, y, group = .data$g),
+                   ggplot2::aes(x, y, colour = .data[["g"]]))
+  want <- lapply(mappings, function(mapping) .fmt_point_sample(d, mapping, 7L, 42L))
+  fn <- rlang::eval_tidy
+  local_mocked_bindings(eval_tidy = function(expr, ...) {
+    if (any(vapply(list(quote(.data$g), quote(.data[["g"]])), identical, logical(1L),
+                   y = rlang::get_expr(expr)))) stop("constructed a mask for literal point strata")
+    fn(expr, ...)
+  }, .package = "rlang")
+  expect_identical(lapply(mappings, function(mapping) .fmt_point_sample(d, mapping, 7L, 42L)),
+                   want)
+})

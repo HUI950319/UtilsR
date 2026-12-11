@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_point()` reads literal `.data` group and colour columns directly when sampling ordinary plot data.
+
 * `fct_num()` assigns a fully covered double vector directly to its single specified interval.
 
 * `check_system()` reads `/proc/meminfo` using literal field prefixes and still rejects duplicate counters.

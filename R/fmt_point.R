@@ -537,7 +537,12 @@ fmt_point <- function(plot,
       aesthetic <- rlang::new_quosure(expr, rlang::get_env(aesthetic, default = baseenv()))
     }
     if (is_late(expr)) next
-    column <- if (is.symbol(expr)) as.character(expr)
+    column <- if (is.symbol(expr)) {
+      as.character(expr)
+    } else if (is.call(expr) && length(expr) == 3L && identical(expr[[2L]], quote(.data))) {
+      if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]])) as.character(expr[[3L]]) else
+        if (identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]])) expr[[3L]]
+    }
     plain_data <- identical(class(data), "data.frame") ||
       identical(class(data), c("tbl_df", "tbl", "data.frame"))
     values <- if (plain_data && length(column) &&
