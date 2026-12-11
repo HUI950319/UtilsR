@@ -758,6 +758,15 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         values <- values[c(1L, cumsum(runs)[-length(runs)] + 1L)]
         lookup <- rep.int(seq_along(runs), runs)
       }
+    } else if (is.integer(values) && long && ends[[2L]] - ends[[1L]] <= 255L) {
+      slots <- as.integer(diff(ends)) + 1L
+      bins <- values - as.integer(ends[[1L]]) + 1L
+      first <- !duplicated(bins, nmax = slots + 1L)
+      keys <- bins[first]
+      positions <- integer(slots)
+      positions[keys] <- seq_along(keys)
+      lookup <- positions[bins]
+      values <- values[first]
     } else {
       ids <- vctrs::vec_group_id(values)
       n_keys <- attr(ids, "n")

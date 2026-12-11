@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Palette interpolation prepares repeated integer inputs within a small range without hashing the full numeric vector.
+
 * `impute_na_knn()` uses its captured positions of typed missing values to count available donors.
 
 * `plt_dist()` and `plt_alluvial()` check representative calendar labels instead of formatting a complete repeated date column.

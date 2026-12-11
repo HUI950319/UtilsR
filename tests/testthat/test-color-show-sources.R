@@ -4281,3 +4281,14 @@ test_that("Distinct consecutive palette runs reuse their original decoded order"
   expect_identical(f(rep("white", 2800L), alpha = 0.4),
                    .pal_apply(rep("white", 2800L), alpha = 0.4))
 })
+
+test_that("Numeric palettes reuse bounded sparse integer codes and preserve positions", {
+  x <- rep(c(1005L, 1002L, NA_integer_, 1017L, 1005L, 1000L), 2400L)
+  wanted <- lapply(c(TRUE, FALSE), function(reverse) .pal_numeric_positions(x, reverse))
+  group <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) >= 10000L) stop("hashed every bounded integer palette position")
+    group(x, ...)
+  }, .package = "vctrs")
+  for (i in 1:2) expect_identical(.pal_numeric_positions(x, i == 1L), wanted[[i]])
+})
