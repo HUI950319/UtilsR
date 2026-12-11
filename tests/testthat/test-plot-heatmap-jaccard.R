@@ -1917,3 +1917,19 @@ test_that("Descending singleton Jaccard groups map directly to requested rows", 
   expect_identical(direct(data, "group", "item", return_type = "data"),
                    PlotHeatmapJaccard(data, "group", "item", return_type = "data"))
 })
+
+test_that("Decreasing sparse Jaccard indices use range overlap without a full mask", {
+  a <- 1:3000
+  b <- seq.int(5998L, 2L, by = -2L)
+  d <- data.frame(group = rep(c("left", "right"), c(length(a), length(b))),
+                  feature = c(a, b))
+  expected <- PlotHeatmapJaccard(d, "group", "feature", return_type = "data")
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(sparse >= lower & sparse <= upper)))
+      stop("built a full mask for descending sparse Jaccard features")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(d, "group", "feature", return_type = "data"), expected)
+  expect_identical(unname(expected[1L, 2L]), 1500 / 4499)
+})

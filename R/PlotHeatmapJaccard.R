@@ -579,6 +579,10 @@ PlotHeatmapJaccard <- function(
             if (isFALSE(is.unsorted(sparse))) {
               at <- findInterval(c(as.double(lower) - 1, upper), sparse)
               at[2L] - at[1L]
+            } else if (isTRUE(sparse[[1L]] > sparse[[length(sparse)]]) &&
+                       isFALSE(is.unsorted(-sparse))) {
+              at <- findInterval(c(-as.double(upper) - 1, -as.double(lower)), -sparse)
+              at[2L] - at[1L]
             } else sum(sparse >= lower & sparse <= upper)
           } else sum(gi %in% gj)
         } else sum(gi %in% gj)
