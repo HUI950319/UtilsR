@@ -2163,3 +2163,19 @@ test_that("Constant rank scores do not repeat per-key averages after pivoting", 
     fn(data, "item", "score", method.by = "method", use_rank = FALSE, show.label = FALSE)))
   expect_identical(draw(f)$data, draw(PlotRankCor)$data)
 })
+
+test_that("Long contiguous rank methods need no full method dictionary", {
+  n <- 750L
+  d <- data.frame(item = rep(sprintf("feature%04d", seq_len(n)), 2L),
+                  score = c(seq_len(n), rev(seq_len(n))) / 13,
+                  method = rep(c("m2", "m1"), each = n))
+  run <- function() suppressMessages(PlotRankCor(d, "item", "score", method.by = "method",
+                                                  use_rank = FALSE, show.label = FALSE))$data
+  ref <- run()
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.character(x) && identical(x, d$method)) stop("hashed contiguous rank method values")
+    ids(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), ref)
+})

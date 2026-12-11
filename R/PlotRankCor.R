@@ -288,7 +288,18 @@ PlotRankCor <- function(
     structure(ids, n = 1L + both)
   } else if (!is.object(method_values) &&
              typeof(method_values) %in% c("character", "integer", "double", "logical")) {
-    vctrs::vec_group_id(method_values)
+    n <- length(method_values)
+    sizes <- if (n >= 1024L && !anyNA(method_values) &&
+                 (!is.character(method_values) || (._pr_shared_encoding(method_values) &&
+                   all(validEnc(method_values)))) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(method_values[probe] == method_values[probe + 1L]) >= 30L)
+        getExportedValue("vctrs", "vec_run_sizes")(method_values)
+    }
+    if (length(sizes) == 2L) {
+      structure(rep.int(1:2, sizes), n = 2L)
+    } else vctrs::vec_group_id(method_values)
   }
   method_keys <- if (method_factor) {
     levels(method_values)[method_tally$codes]
