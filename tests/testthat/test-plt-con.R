@@ -3971,3 +3971,17 @@ test_that("Constant continuous bar ranges retain the baseline without partitioni
     expect_identical(.con_bar_range(values, g), range(c(0, val)))
   }
 })
+
+test_that("Descending dot bins preserve right-closed breaks and repeated boundaries", {
+  values <- rep(seq(4, -4, by = -.001), each = 3L)
+  breaks <- seq(-4, 4, by = .5)
+  expected <- .con_dot_bins(values, breaks)
+  f <- .con_dot_bins
+  environment(f) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) > 20000L) stop("looked up each descending dot bin")
+    base::.bincode(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values, breaks), expected)
+  expect_identical(expected[1L], 3.75)
+  expect_identical(tail(expected, 1L), -3.75)
+})

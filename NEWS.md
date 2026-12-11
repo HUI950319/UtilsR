@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous dot bins reuse boundaries for descending complete data while retaining the original row order.
+
 * Continuous bar range calculation skips group partitioning when all ordinary observations have the same finite value.
 
 * `PlotRank()` keeps the first requested rows of a repeated maximum without fully sorting the score vector.

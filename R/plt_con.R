@@ -912,12 +912,17 @@ plt_con <- function(data,
     !is.object(values) && length(values) >= 1024L &&
     isTRUE(min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
   n <- length(values)
-  ordered <- !one_bin && n >= 8192L && !is.object(values) && is.numeric(values) &&
+  ordered_candidate <- !one_bin && n >= 8192L && !is.object(values) && is.numeric(values) &&
     !is.complex(values) && !is.object(breaks) && is.numeric(breaks) &&
     length(breaks) >= 3L && length(breaks) <= n / 64L &&
-    isFALSE(is.unsorted(breaks, strictly = TRUE)) &&
-    isTRUE(values[[1L]] >= breaks[[1L]] && values[[n]] <= breaks[[length(breaks)]]) &&
-    isFALSE(is.unsorted(values))
+    isFALSE(is.unsorted(breaks, strictly = TRUE))
+  descending <- ordered_candidate && isTRUE(values[[1L]] > values[[n]] &&
+    values[[n]] >= breaks[[1L]] && values[[1L]] <= breaks[[length(breaks)]]) &&
+    isFALSE(is.unsorted(-values[seq.int(1L, n, length.out = 32L)]))
+  ordered_values <- if (descending) rev(values) else values
+  ordered <- ordered_candidate &&
+    isTRUE(ordered_values[[1L]] >= breaks[[1L]] && ordered_values[[n]] <= breaks[[length(breaks)]]) &&
+    isFALSE(is.unsorted(ordered_values))
   if (!one_bin && !ordered) {
     sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
@@ -940,8 +945,9 @@ plt_con <- function(data,
   if (one_bin) return(rep.int(midpoints, n))
   if (ordered) {
     cutpoints <- breaks[seq.int(2L, length(breaks) - 1L)]
-    ends <- findInterval(cutpoints, values)
-    return(rep.int(midpoints, diff(c(0L, ends, n))))
+    ends <- findInterval(cutpoints, ordered_values)
+    sizes <- diff(c(0L, ends, n))
+    return(if (descending) rep.int(rev(midpoints), rev(sizes)) else rep.int(midpoints, sizes))
   }
   midpoints[ids]
 }
