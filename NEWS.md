@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_his()` reuses known finite sample bounds when training a native cloned continuous scale.
+
 * Continuous comparisons with a dense set of cached results reuse numeric pair positions during plot building.
 
 * UpSet row encoding assigns disjoint memberships without combining bit masks, regardless of set order.

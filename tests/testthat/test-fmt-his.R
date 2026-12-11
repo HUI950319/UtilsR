@@ -1072,7 +1072,7 @@ test_that("finite overlay panels skip complete input flags", {
   parent <- layer$stat
   f <- environment(parent$compute_panel)$f
   environment(f) <- list2env(list(is.finite = function(x) {
-    if (length(x) > 1L && all(base::is.finite(x)))
+    if (length(x) == nrow(p$data) && all(base::is.finite(x)))
       stop("flagged wholly finite histogram overlay inputs")
     base::is.finite(x)
   }), parent = environment(f))
@@ -1220,4 +1220,21 @@ test_that("Layer-free histogram inputs still train both native position scales",
   out <- fmt_his(p, binwidth = 1)
   expect_identical(panel_ranges(out), panel_ranges(p))
   expect_equal(ggplot2::layer_data(out)$count, rep(1, 6))
+})
+
+test_that("Native histogram ranges train on endpoints without changing bin counts", {
+  d <- data.frame(x = seq(0, 5, length.out = 1300L), y = seq_len(1300L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  ranges <- function(built) built$layout$panel_params[[1L]][c("x.range", "y.range")]
+  before <- ranges(ggplot2::ggplot_build(p))
+  lengths <- integer()
+  train <- scales::train_continuous
+  local_mocked_bindings(train_continuous = function(new, ...) {
+    lengths <<- c(lengths, length(new))
+    train(new, ...)
+  }, .package = "scales")
+  built <- ggplot2::ggplot_build(fmt_his(p, binwidth = 1))
+  expect_identical(sum(lengths == nrow(d)), 4L)
+  expect_identical(ranges(built), before)
+  expect_equal(sum(built$data[[1L]]$count), nrow(d))
 })

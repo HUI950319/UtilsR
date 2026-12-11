@@ -6175,7 +6175,10 @@ fmt_his <- function(plot,
           else if (!is.null(scales$x$limits)) data$x <- scales$x$oob(data$x, scales$x$get_limits())
         }
         values <- data$x
-        if (is.object(values) || !length(values) || !is.finite(min(values)) || !is.finite(max(values))) {
+        bounds <- if (!is.object(values) && length(values) &&
+                      typeof(values) %in% c("integer", "double")) c(min(values), max(values))
+        known_bounds <- length(bounds) && all(is.finite(bounds))
+        if (!known_bounds) {
           finite <- is.finite(values)
           if (!all(finite)) data <- data[finite, , drop = FALSE]
         }
@@ -6187,7 +6190,12 @@ fmt_his <- function(plot,
         } else if (inherits(parent_stat, "StatDensity")) {
           x_scale$range$train(scales$x$range$range)
         }
-        x_scale$range$train(data$x)
+        range_train <- x_scale$range$train
+        endpoint_training <- known_bounds && !binned && length(values) >= 1024L &&
+          identical(class(x_scale$range), c("ContinuousRange", "Range", "R6")) &&
+          identical(body(range_train), body(scales::ContinuousRange$public_methods$train)) &&
+          identical(parent.env(environment(range_train)), asNamespace("scales"))
+        range_train(if (endpoint_training) bounds else data$x)
         data <- parent_stat$compute_panel(data, list(x = x_scale, y = scales$y), ...)
         if (binned) data$.fmt_his_binned <- rep(TRUE, nrow(data))
         data
