@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` and `plt_alluvial()` check representative calendar labels instead of formatting a complete repeated date column.
+
 * The categorical Sankey builder uses compact factor counts for small complete multi-stage grids.
 
 * `stat_ci()` omits duplicate vector references from the grouping keys used to format repeated rows.

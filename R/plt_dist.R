@@ -387,7 +387,13 @@ plt_dist <- function(data,
         keep <- if (is.null(keep)) valid else keep & valid
       }
       if (alluvial && is.object(value)) {
-        valid <- !is.na(as.character(value))
+        sizes <- .alluvial_calendar_runs(value)
+        if (length(sizes)) {
+          keys <- value[cumsum(sizes) - sizes + 1L]
+          complete <- !is.na(as.character(keys))
+          if (all(complete)) next
+          valid <- rep.int(complete, sizes)
+        } else valid <- !is.na(as.character(value))
         keep <- if (is.null(keep)) valid else keep & valid
       }
     }

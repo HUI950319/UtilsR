@@ -839,7 +839,8 @@ test_that("flow plots retain integer64 categories in cold processes", {
   d$g <- bit64::as.integer64(rep(c("-1", "-2"), each = 2L))
   saveRDS(list(data = d, functions = list(plt_alluvial = plt_alluvial, plt_sankey = plt_sankey,
     .butterfly_category_labels = .butterfly_category_labels, .factor_tally = .factor_tally,
-    .sankey_path_rows = .sankey_path_rows)), fixture)
+    .sankey_path_rows = .sankey_path_rows,
+    .alluvial_calendar_runs = .alluvial_calendar_runs)), fixture)
   for (mode in c("alluvial", "sankey")) {
     writeLines(c("options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = 'quiet')",
       sprintf("payload <- readRDS(%s)", deparse(fixture)),

@@ -427,17 +427,7 @@ plt_alluvial <- function(
         valid <- !is.na(value)
       } else next
     } else if (is.object(value)) {
-      calendar <- identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
-      n <- length(value)
-      sizes <- NULL
-      if (calendar && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-        raw <- unclass(value)
-        probe <- seq.int(1L, n - 1L, length.out = 32L)
-        if (sum(raw[probe] == raw[probe + 1L], na.rm = TRUE) >= 24L) {
-          runs <- getExportedValue("vctrs", "vec_run_sizes")(raw)
-          if (length(runs) < n / 4L) sizes <- runs
-        }
-      }
+      sizes <- .alluvial_calendar_runs(value)
       if (length(sizes)) {
         keys <- value[cumsum(sizes) - sizes + 1L]
         good <- !is.na(keys) & !is.na(as.character(keys))
@@ -903,4 +893,16 @@ plt_alluvial <- function(
     lead = "alluvial plot laid out for",
     filename = "Figure X. Alluvial plot.pdf"
   )
+}
+
+.alluvial_calendar_runs <- function(value) {
+  calendar <- identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
+  n <- length(value)
+  if (!calendar || n < 1024L || !"vec_run_sizes" %in% getNamespaceExports("vctrs")) return(NULL)
+  raw <- unclass(value)
+  probe <- seq.int(1L, n - 1L, length.out = 32L)
+  if (sum(raw[probe] == raw[probe + 1L], na.rm = TRUE) >= 24L) {
+    runs <- getExportedValue("vctrs", "vec_run_sizes")(raw)
+    if (length(runs) < n / 4L) runs
+  }
 }

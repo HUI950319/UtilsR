@@ -1560,3 +1560,17 @@ test_that("Wide factor distribution sizes count codes without gathering a factor
   sizes <- function(fn) fn(data, c("x", "fill"), type = "bar", label_args = list(style = "none"))
   expect_identical(sizes(f), sizes(plt_dist))
 })
+
+test_that("Alluvial distributions check calendar labels on their distinct runs", {
+  skip_if_not_installed("ggalluvial")
+  time <- as.Date("2025-01-01") + rep(1:3, each = 400L)
+  d <- data.frame(visit = time, status = factor(rep(c("a", "b"), 600L)))
+  run <- function(fn) fn(d, dis_vars = c("visit", "status"), type = "alluvial")
+  ref <- run(plt_dist)
+  fn <- plt_dist
+  environment(fn) <- list2env(list(as.character = function(x, ...) {
+    if (inherits(x, "Date") && length(x) == 1200L) stop("formatted every calendar row before plotting its runs")
+    base::as.character(x, ...)
+  }), parent = environment(fn))
+  expect_identical(run(fn)$data, ref$data)
+})
