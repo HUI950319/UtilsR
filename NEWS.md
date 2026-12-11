@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous dot counts preserve sorted distinct character keys with one observed row per group.
+
 * `PlotRank()` cleans long ordinary label vectors without running the database-prefix replacement on unrelated labels.
 
 * Console escaping reuses its encoding check across repeated-value and control-character scans.

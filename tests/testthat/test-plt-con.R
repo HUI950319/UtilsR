@@ -3947,3 +3947,14 @@ test_that("Dense continuous comparison caches use indexed tests and preserve dup
   expect_identical(out$p.value, .79)
   expect_identical(test(groups[[1]]$value, groups[[2]]$value, extra = TRUE)$p.value, .95)
 })
+
+test_that("Ordered distinct character dot keys retain every observation without grouping", {
+  d <- data.frame(key = sprintf("key%05d", seq_len(1600L)))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (length(x) == 1600L || (is.data.frame(x) && nrow(x) == 1600L))
+      stop("grouped the complete unique character dot keys")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "key"), transform(d, n = 1L))
+})

@@ -1049,7 +1049,14 @@ plt_con <- function(data,
       return(counts)
     }
   }
-  if (large_key && is.character(only_key) && is.null(dim(only_key)) &&
+  if (large_key && is.character(only_key) &&
+      isFALSE(is.unsorted(only_key, strictly = TRUE))) {
+    counts <- as.data.frame(groups)
+    counts$n <- rep.int(1L, nrow(counts))
+    rownames(counts) <- NULL
+    return(counts)
+  }
+  if (large_key && is.character(only_key) &&
       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     probe <- only_key[seq.int(1L, length(only_key), length.out = 32L)]
     if (length(unique(probe)) <= 16L) {
