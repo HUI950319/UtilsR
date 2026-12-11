@@ -743,3 +743,19 @@ test_that("Linux CPU metadata stops after the first ordinary model name", {
   expect_identical(second$cpu$name, "Alternate device")
   expect_identical(calls, c(64L, -1L))
 })
+
+test_that("Linux fallback reads only exact memory field prefixes", {
+  data <- c("MemTotal: 8388608 kB", "MemFree: 1048576 kB",
+            "Cached: 1048576 kB", "SwapCached: 4194304 kB")
+  fn <- .check_system_fixture(meminfo = data)
+  environment(fn)$grep <- function(pattern, x, ...) {
+    if (identical(substitute(x), quote(meminfo))) stop("searched memory counters with regular expressions")
+    base::grep(pattern, x, ...)
+  }
+  invisible(utils::capture.output(result <- fn(return_result = TRUE, show_warnings = FALSE)))
+  expect_equal(result$system_memory$total_gb, 8)
+  expect_equal(result$system_memory$free_gb, 2)
+  duplicate <- .check_system_fixture(meminfo = c(data, data[[1L]]))
+  invisible(utils::capture.output(out <- duplicate(return_result = TRUE, show_warnings = FALSE)))
+  expect_true(is.na(out$system_memory$total_gb))
+})

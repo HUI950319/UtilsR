@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_system()` reads `/proc/meminfo` using literal field prefixes and still rejects duplicate counters.
+
 * `plt_upset()` builds the member dictionary once when multiple supplied sets share one ordinary vector.
 
 * Palette interpolation prepares repeated integer inputs within a small range without hashing the full numeric vector.

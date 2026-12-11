@@ -184,10 +184,10 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
           tryCatch(readLines("/proc/meminfo"), error = function(e) character())
         }
         if (length(meminfo)) {
-          get_mem_value <- function(pat) {
-            line <- grep(paste0("^", pat), meminfo, value = TRUE)
+          get_mem_value <- function(prefix) {
+            line <- meminfo[startsWith(meminfo, prefix) %in% TRUE]
             if (length(line) == 1L) {
-              value <- trimws(sub("^[^:]+:", "", line))
+              value <- trimws(substring(line, nchar(prefix) + 1L))
               if (!grepl("^[0-9]+[[:space:]]+kB$", value)) return(NA_real_)
               as.numeric(sub("[[:space:]]+kB$", "", value)) / 1024^2
             } else {
