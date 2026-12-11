@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scatter grouping uses matched date codes without building full calendar label keys when all dates match two specified levels.
+
 * `fmt_axisTile()` can style literal mapped categories when a layer has zero source rows but produces discrete axis data.
 
 * `plt_upset()` reuses a shared factor dictionary across matching sets, including explicit missing levels.

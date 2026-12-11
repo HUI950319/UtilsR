@@ -759,6 +759,18 @@ PlotScatter1 <- function(
       return(structure(codes, levels = level_labels, class = "factor"))
     }
   }
+  if (identical(class(value), "Date") && identical(class(levels), "Date") &&
+      is.null(dim(value)) && length(value) >= 1024L && length(levels) == 2L &&
+      all(is.finite(unclass(levels))) && !anyDuplicated(levels)) {
+    codes <- match(unclass(value), unclass(levels))
+    if (!anyNA(codes)) {
+      labels <- as.character(.butterfly_category_labels(levels))
+      if (!anyNA(labels) && !anyDuplicated(labels)) {
+        names(codes) <- names(value)
+        return(structure(codes, levels = labels, class = "factor"))
+      }
+    }
+  }
   if (inherits(value, "haven_labelled_spss")) value <- .scatter_axis_values(value)
   if (inherits(levels, "haven_labelled_spss")) levels <- .scatter_axis_values(levels)
   if (identical(class(value), "integer64") && identical(class(levels), "integer64") &&

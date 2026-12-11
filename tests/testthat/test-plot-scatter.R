@@ -3167,3 +3167,20 @@ test_that("Complete explicit scatter pairs avoid rediscovering the observed keys
   expect_identical(fn(values, levels), ref)
   expect_identical(as.integer(ref), rep.int(c(2L, 1L), 700L))
 })
+
+test_that("Exact explicit date scatter groups avoid concatenating all date values", {
+  days <- as.Date(c("2026-02-04", "2025-11-21"))
+  values <- stats::setNames(rep(rev(days), 850L), paste0("r", 1:1700))
+  want <- .scatter_group_factor(values, days)
+  fn <- vctrs::vec_c
+  concatenated <- 0L
+  local_mocked_bindings(vec_c = function(...) {
+    if (any(vapply(list(...), length, integer(1L)) == 1700L))
+      concatenated <<- concatenated + 1L
+    fn(...)
+  }, .package = "vctrs")
+  out <- .scatter_group_factor(values, days)
+  expect_identical(concatenated, 0L)
+  expect_identical(out, want)
+  expect_identical(levels(out), as.character(days))
+})
