@@ -799,3 +799,17 @@ test_that("Shared object aliases reuse the first measured lobstr total", {
   actual <- check_size(envir = env, method = "lobstr")
   expect_identical(actual[["_data"]], expected[["_data"]])
 })
+
+test_that("Object-size inventories measure identical long text vectors once", {
+  v <- sprintf("object%06d", 1:1600)
+  env <- list2env(list(first = v, second = v), parent = emptyenv())
+  expected <- check_size(envir = env)[["_data"]]
+  native <- utils::object.size
+  calls <- 0L
+  local_mocked_bindings(object.size = function(x) {
+    if (is.character(x) && length(x) == length(v)) calls <<- calls + 1L
+    native(x)
+  }, .package = "utils")
+  expect_identical(check_size(envir = env)[["_data"]], expected)
+  expect_identical(calls, 1L)
+})

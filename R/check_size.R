@@ -181,12 +181,20 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   } else {
     function(obj) as.numeric(utils::object.size(obj))
   }
+  previous_obj <- previous_bytes <- NULL
   object_metrics <- pbapply::pblapply(objects, function(x) {
     tryCatch({
       obj <- get(x, envir = envir, inherits = FALSE)
       # lobstr needs the values again for a total that counts shared storage once.
       classes <- class(obj)
-      metrics <- list(size = size_bytes(obj) / (1024^2),
+      cacheable <- method == "object.size" && is.character(obj) &&
+        length(obj) >= 1024L && is.null(attributes(obj))
+      bytes <- if (cacheable && rlang::is_reference(obj, previous_obj)) previous_bytes else size_bytes(obj)
+      if (cacheable) {
+        previous_obj <<- obj
+        previous_bytes <<- bytes
+      }
+      metrics <- list(size = bytes / (1024^2),
                       class = if (length(classes) == 1L) classes else paste(classes, collapse = ", "))
       if (method == "lobstr") metrics["value"] <- list(obj)
       metrics

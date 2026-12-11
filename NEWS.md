@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` reuses a measurement when adjacent objects reference the same long ordinary character vector.
+
 * `fmt_text()` constructs one common plain element per text style while retaining custom rich elements on individual plots.
 
 * `PlotRankCor()` formats nonnegative axes including zero and strictly negative axes without a separate sign vector.
