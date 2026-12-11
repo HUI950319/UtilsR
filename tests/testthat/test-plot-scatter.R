@@ -3203,3 +3203,17 @@ test_that("Whole-double paired differences retain their exact histogram median",
   }, .package = "stats")
   expect_identical(run(), wanted)
 })
+
+test_that("Aliased ordinary scatter columns share their display range calculation", {
+  x <- seq_len(1300L) / 5
+  d <- vctrs::new_data_frame(list(x = x, y = x, g = factor(rep(c("A", "B"), 650L))))
+  f <- scales::expand_range
+  calls <- 0L
+  local_mocked_bindings(expand_range = function(range, ...) {
+    if (identical(substitute(range), quote(bounds))) calls <<- calls + 1L
+    f(range, ...)
+  }, .package = "scales")
+  result <- PlotScatter2(d, "x", "y", "g", show_cor = FALSE)
+  expect_s3_class(result, "patchwork")
+  expect_identical(calls, 1L)
+})

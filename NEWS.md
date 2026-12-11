@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter2()` computes matching axis bounds once when two plotting columns reference the same values.
+
 * Confidence interval parsing shares numeric work when two columns of exact input tokens match.
 
 * `fct_to_combine()` skips a duplicate missingness scan when multiple inputs refer to the same ordinary vector.

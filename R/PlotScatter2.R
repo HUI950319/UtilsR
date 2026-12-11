@@ -238,6 +238,7 @@ PlotScatter2 <- function(
   for (col in if (x == y) x else c(x, y)) {
     if (inherits(df[[col]], "integer64")) df[[col]] <- .scatter_axis_values(df[[col]])
   }
+  same_axis_values <- x == y || rlang::is_reference(df[[x]], df[[y]])
   df[[group]] <- .scatter_group_factor(df[[group]])
   if (!is.null(group2) && group2 != group) {
     df[[group2]] <- .scatter_group_factor(df[[group2]])
@@ -388,7 +389,7 @@ PlotScatter2 <- function(
         if (length(z)) range(z) else c(0, 1)
       }
       x_rng <- finite_range(df[[x]])
-      y_rng <- if (x == y) x_rng else finite_range(df[[y]])
+      y_rng <- if (same_axis_values) x_rng else finite_range(df[[y]])
       x_span <- diff(x_rng)
       y_span <- diff(y_rng)
       annot_pos <- list(
@@ -449,7 +450,7 @@ PlotScatter2 <- function(
   main_ranges <- NULL
   if (length(p_main$layers) == 1L) {
     x_range <- expanded_range(df[[x]])
-    y_range <- if (x == y) x_range else expanded_range(df[[y]])
+    y_range <- if (same_axis_values) x_range else expanded_range(df[[y]])
     if (!is.null(x_range) && !is.null(y_range))
       main_ranges <- list(x.range = x_range, y.range = y_range)
   }
