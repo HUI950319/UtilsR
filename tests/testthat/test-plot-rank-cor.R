@@ -2196,3 +2196,15 @@ test_that("Grouped rank pairs use integer runs when both identifiers are complet
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("One-sided correlation axes preserve zero and negative transformations", {
+  d <- data.frame(item = rep(1:120, 2L), method = rep(c("A", "B"), each = 120L),
+                  value = c(-0, 1:119, -rep(c(9, 12, 5), 40L)))
+  run <- function(fn) fn(d, "item", "value", method.by = "method", use_rank = FALSE,
+                         scale_x = "log1p", scale_y = "log1p", show.label = FALSE)$data
+  ref <- run(PlotRankCor)
+  f <- PlotRankCor
+  environment(f) <- list2env(list(sign = function(x) stop("allocated a one-sided rank axis sign vector")),
+                              parent = environment(f))
+  expect_true(identical(run(f), ref, num.eq = FALSE))
+})

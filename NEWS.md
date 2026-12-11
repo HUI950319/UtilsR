@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` formats nonnegative axes including zero and strictly negative axes without a separate sign vector.
+
 * `fct_to_combine()` uses a code offset for a single factor whose observed levels occupy a contiguous interval.
 
 * `fmt_tag()` uses its generated letter labels directly and continues to validate labels supplied by the caller.
