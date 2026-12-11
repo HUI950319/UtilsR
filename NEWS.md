@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` uses packed codes for adjacent rank pairs with two complete factor identifiers.
+
 * `PlotScatter3()` uses compact counts for small ranges of exactly whole paired differences.
 
 * P-value and confidence-limit formatting scan ASCII exponent marks without locale-dependent character matching.

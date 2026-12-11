@@ -2179,3 +2179,20 @@ test_that("Long contiguous rank methods need no full method dictionary", {
   }, .package = "vctrs")
   expect_identical(run(), ref)
 })
+
+test_that("Grouped rank pairs use integer runs when both identifiers are complete factors", {
+  d <- data.frame(feature = factor(rep(sprintf("f%04d", 1:600), 4L)),
+                  method = factor(rep(c("A", "B"), each = 600L, times = 2L)),
+                  group = factor(rep(c("g1", "g2"), each = 1200L)),
+                  value = (seq_len(2400L) %% 29L) + rep(c(0, 30), each = 600L, times = 2L))
+  run <- function() PlotRankCor(d, stat.by = "feature", method.by = "method",
+                                value.by = "value", group.by = "group")$data
+  want <- run()
+  f <- vctrs::vec_identify_runs
+  local_mocked_bindings(vec_identify_runs = function(x, ...) {
+    if (is.data.frame(x) && setequal(names(x), c("feature", "group")))
+      stop("grouped full factor rank keys as data frames")
+    f(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})
