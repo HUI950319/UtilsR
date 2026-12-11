@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_boxplot()` looks up only the requested columns in wide source and layer data.
+
 * `plt_con()` maps the group positions for larger lists of ordinary comparisons in a single lookup.
 
 * `fmt_his()` preserves axis training and panel ranges when the input plot has no explicit layers.

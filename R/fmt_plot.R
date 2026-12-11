@@ -6786,13 +6786,13 @@ fmt_boxplot <- function(plot,
         "GeomSegment", "GeomCurve", "GeomAbline", "GeomHline", "GeomVline")), p$layers)
       requested_axes <- intersect(positions, names(mapping))
       if (is.null(args[["data"]]) && length(requested_axes)) {
-        source_names <- unique(c(names(p$data), unlist(lapply(layers, function(layer) {
-          if (is.data.frame(layer$data)) names(layer$data)
-        }), use.names = FALSE)))
         for (axis in requested_axes) {
           expr <- rlang::get_expr(mapping[[axis]])
           column <- if (is.symbol(expr)) {
-            intersect(as.character(expr), source_names)
+            name <- as.character(expr)
+            if (name %in% names(p$data) || any(vapply(layers, function(layer) {
+              is.data.frame(layer$data) && name %in% names(layer$data)
+            }, logical(1L)))) name
           } else if (is.call(expr) && length(expr) == 3L && identical(expr[[2L]], quote(.data))) {
             if (identical(expr[[1L]], quote(`[[`)) && is.character(expr[[3L]])) expr[[3L]] else
               if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]])) as.character(expr[[3L]])

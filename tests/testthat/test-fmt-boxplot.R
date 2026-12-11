@@ -1273,3 +1273,18 @@ test_that("Explicit fixed boxplot axis positions need no source discovery", {
   result <- f(p, boxplot.args = args, inherit.aes = FALSE)
   expect_identical(ggplot2::layer_data(result), ggplot2::layer_data(expected))
 })
+
+test_that("Boxplot resolution only looks up columns referred to by its mapping", {
+  data <- data.frame(x = factor(rep(1:2, each = 4)), y = 1:8)
+  extra <- stats::setNames(as.list(rep(0L, 1024)), paste0("col", seq_len(1024)))
+  data <- cbind(data, as.data.frame(extra))
+  p <- ggplot2::ggplot(data) + ggplot2::geom_point(ggplot2::aes(x, y))
+  control <- fmt_boxplot(p, boxplot.args = list(mapping = ggplot2::aes(x)), inherit.aes = FALSE)
+  fn <- fmt_boxplot
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (is.character(x) && length(x) > 1024L) stop("combined every boxplot source column")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  out <- fn(p, boxplot.args = list(mapping = ggplot2::aes(x)), inherit.aes = FALSE)
+  expect_identical(ggplot2::layer_data(out, 2), ggplot2::layer_data(control, 2))
+})
