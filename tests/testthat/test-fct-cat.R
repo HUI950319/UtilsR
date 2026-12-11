@@ -1790,3 +1790,16 @@ test_that("Long lists of native factor positions share index validation", {
   args[[200L]] <- -1L
   expect_error(do.call(fct_cat, args), "must be between")
 })
+
+test_that("A matching factor level prefix needs no lookup and retains its attributes", {
+  levels <- sprintf("lv%04d", 1:1300)
+  x <- structure(c(1L, 10L, NA_integer_), levels = levels, class = "factor",
+                 label = "Category")
+  f <- fct_cat
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(new_order))) stop("looked up a factor prefix already in order")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, levels[1:300]), x)
+  expect_identical(fct_cat(x, levels[1:300]), x)
+})

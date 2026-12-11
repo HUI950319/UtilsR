@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` reuses the original factor when its requested character prefix already matches the existing level order.
+
 * `check_na()` avoids resorting filtered output when all displayed special counts tie and the missing counts are already ordered.
 
 * `fmt_point()` groups complete small-cardinality sampling strata through integer keys while preserving the seeded row order.

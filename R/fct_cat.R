@@ -231,6 +231,8 @@ fct_cat <- function(x, ...,
     }
     if (all(is_character)) {
       new_order <- unname(c(...))
+      if (length(new_order) >= 128L && length(new_order) <= length(cur) &&
+          identical(new_order, cur[seq_along(new_order)]) && !anyDuplicated(new_order)) return(x)
       indices <- match(new_order, cur)
       if (anyNA(indices)) {
         bad <- unique(new_order[is.na(indices)])
