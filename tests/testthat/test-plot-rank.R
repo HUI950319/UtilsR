@@ -1682,3 +1682,18 @@ test_that("Complete logical chart groups do not compare every value to each key"
   expect_identical(parse(d, "group", "label", "score", NULL),
                    .pr_parse(d, "group", "label", "score", NULL))
 })
+
+test_that("Rank label cleanup applies exact prefix rules only to possible database labels", {
+  x <- stats::setNames(1800:1, paste0("Feature_", 1:1800))
+  names(x)[2:4] <- c(" HALLMARK_KEGG_Signal(2g)", "WP_Immune", "simple_name")
+  run <- function(fn) fn(x, max_show = length(x), clean_names = TRUE)$data$Label
+  reference <- run(PlotRank)
+  fn <- PlotRank
+  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+    if (grepl("HALLMARK", pattern, fixed = TRUE) && length(x) > 1000L)
+      stop("replaced prefixes on every rank label")
+    base::sub(pattern, replacement, x, ...)
+  }), parent = environment(fn))
+  expect_identical(run(fn), reference)
+  expect_identical(reference[2:4], c("Signal", "Immune", "simple name"))
+})

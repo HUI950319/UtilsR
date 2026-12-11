@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` cleans long ordinary label vectors without running the database-prefix replacement on unrelated labels.
+
 * Console escaping reuses its encoding check across repeated-value and control-character scans.
 
 * `fmt_point()` reads literal `.data` group and colour columns directly when sampling ordinary plot data.

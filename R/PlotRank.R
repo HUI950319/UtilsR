@@ -253,8 +253,11 @@ PlotRank <- function(
         labels[suffix] <- sub(pattern, "", labels[suffix])
     }
     labels <- trimws(labels)
-    labels <- sub("^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?",
-                  "", labels, perl = TRUE)
+    prefix <- "^(?:HALLMARK_)?(?:KEGG_)?(?:REACTOME_)?(?:GOBP_)?(?:PROGENY_)?(?:WP_)?(?:PID_)?(?:BIOCARTA_)?"
+    if (length(labels) >= 1024L && ._pr_shared_encoding(labels) && all(validEnc(labels))) {
+      rows <- grep("^[HKRGPWB]", labels, useBytes = TRUE)
+      if (length(rows)) labels[rows] <- sub(prefix, "", labels[rows], perl = TRUE)
+    } else labels <- sub(prefix, "", labels, perl = TRUE)
     labels <- gsub("_", " ", labels)
     if (!is.null(repeat_n)) labels <- rep.int(labels, repeat_n)
     if (!is.null(from)) labels <- labels[from]
