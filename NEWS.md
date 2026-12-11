@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` assigns a fully covered double vector directly to its single specified interval.
+
 * `check_system()` reads `/proc/meminfo` using literal field prefixes and still rejects duplicate counters.
 
 * `plt_upset()` builds the member dictionary once when multiple supplied sets share one ordinary vector.

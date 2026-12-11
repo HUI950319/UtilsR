@@ -834,3 +834,16 @@ test_that("One surviving automatic quantile bin fills its observed codes", {
   expect_identical(out, ref)
   expect_identical(tail(as.integer(out), 2L), c(1L, NA_integer_))
 })
+
+test_that("One covered interval assigns complete doubles without a per-value bin search", {
+  x <- c(-0, seq(0, 2.5, length.out = 2400L))
+  fn <- .fct_num_cut
+  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) > 1000L) stop("searched every covered numeric value in one bin")
+    base::.bincode(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, c(0, 2.5), "one"), factor(rep("one", length(x))))
+  boundary <- c(x, NA_real_, 3)
+  expect_identical(.fct_num_cut(boundary, c(0, 2.5), "one"),
+                   cut(boundary, c(0, 2.5), labels = "one", include.lowest = TRUE))
+})
