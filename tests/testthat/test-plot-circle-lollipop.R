@@ -2341,3 +2341,22 @@ test_that("Single-item circular sectors share the zero top scale", {
   suppressMessages(f(d, value_scale = "top_n", show_labels = FALSE))
   expect_identical(scaled, numeric(nrow(d)))
 })
+
+test_that("A single scaled circular sector does not index all original rows", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = "A", name = sprintf("row%d", 1:2400), value = 1:2400)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(seq_along = function(along.with) {
+    if (identical(substitute(along.with), quote(group_ids))) stop("indexed every row of the single circular sector")
+    base::seq_along(along.with)
+  }), parent = environment(f))
+  points <- circlize::circos.points
+  y_drawn <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    if (length(y)) y_drawn <<- c(y_drawn, y)
+    points(x, y, ...)
+  }, .package = "circlize")
+  suppressMessages(f(d, top_n = 2L, value_scale = "group",
+                     show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
+  expect_equal(sort(y_drawn), c(2398 / 2399, 1))
+})

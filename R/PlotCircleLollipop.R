@@ -483,7 +483,8 @@ PlotCircleLollipop <- function(
       suppressWarnings(as.numeric(lo)) / 2
     out / (suppressWarnings(as.numeric(hi)) / 2 - suppressWarnings(as.numeric(lo)) / 2)
   }
-  original_rows <- if (value_scale == "group" && !is.null(selected)) {
+  original_rows <- if (value_scale == "group" && !is.null(selected) &&
+                       (integer64_scores || length(sector_rows) > 1L)) {
     missing_labels <- anyNA(group_labels)
     if (length(group_labels) == 1L && !missing_labels && !anyNA(group_ids)) {
       stats::setNames(list(seq_along(group_ids)), group_labels)
