@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` derives captions for mixed-size anonymous groups from the already validated flat index vector.
+
 * Repeated ordinary unparsed confidence interval strings share one warning classification.
 
 * Table highlighting reuses matching rows when adjacent columns share an ordinary text or factor vector.

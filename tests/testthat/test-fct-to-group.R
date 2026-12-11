@@ -168,3 +168,19 @@ test_that("Uniform factor triples reuse their flattened naming indices", {
   }), parent = environment(draw))
   expect_identical(draw(x, groups, name_prefix = "set_", name_sep = ":"), expected)
 })
+
+test_that("Mixed-size anonymous factor groups name the already validated integer positions", {
+  sizes <- rep(c(1L, 0L, 2L), 370L)
+  end <- cumsum(sizes)
+  groups <- Map(function(n, last) if (n) as.double(seq.int(last - n + 1L, last)) else numeric(),
+                sizes, end)
+  x <- factor(seq_len(sum(sizes)))
+  want <- fct_to_group(x, groups)
+  f <- fct_to_group
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(selected)) && identical(FUN, base::as.integer))
+      stop("reconverted the already validated factor group indices")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups), want)
+})
