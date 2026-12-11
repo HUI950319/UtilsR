@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` uses the count-table keys directly when the heatmap has one complete fill category.
+
 * `lv()` reads exact quartiles from a compact histogram for long unordered integer measurements.
 
 * Grob layout lookup tests the strict panel pattern only on names with the panel prefix.

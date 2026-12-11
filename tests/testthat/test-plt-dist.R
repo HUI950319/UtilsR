@@ -1589,3 +1589,16 @@ test_that("Distinct distribution x categories need no faceted stack identifiers"
   }, .package = "vctrs")
   expect_identical(run(), ref)
 })
+
+test_that("One complete heatmap fill needs no duplicate hash across axes", {
+  d <- data.frame(x = rep(c("X", "Y"), 16L), y = rep(c("A", "A", "B", "B"), 8L),
+                  fill = factor("same"))
+  run <- function() plt_dist(d, dis_vars = c("x", "y", "fill"))$data
+  wanted <- run()
+  f <- plt_dist
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("compared the axis codes of a single-fill heatmap")
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, dis_vars = c("x", "y", "fill"))$data, wanted)
+})

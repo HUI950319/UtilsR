@@ -782,7 +782,11 @@ plt_dist <- function(data,
   compressed <- ordinary(x_cells) && ordinary(y_cells) &&
     as.double(nlevels(x_cells)) * nlevels(y_cells) <= .Machine$integer.max &&
     !anyNA(x_cells) && !anyNA(y_cells) && !anyNA(levels(x_cells)) && !anyNA(levels(y_cells))
-  duplicates <- if (compressed) {
+  fill_cells <- plotdata[[fill_var]]
+  single_fill <- ordinary(fill_cells) && nlevels(fill_cells) == 1L && !anyNA(fill_cells)
+  duplicates <- if (single_fill) {
+    FALSE
+  } else if (compressed) {
     codes <- if (nlevels(x_cells) == 1L) as.integer(y_cells) else
       if (nlevels(y_cells) == 1L) as.integer(x_cells) else
         as.integer(y_cells) + (as.integer(x_cells) - 1L) * nlevels(y_cells)
