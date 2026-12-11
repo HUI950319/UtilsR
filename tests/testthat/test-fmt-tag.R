@@ -785,3 +785,16 @@ test_that("Tag panels with matching facet mappings reuse the column inspection",
   expect_identical(lapply(out, function(p) names(p$facet$params$facets)),
                    list("g", "g", "h", "h"))
 })
+
+test_that("Generated tags retain their letters without rescanning for blank labels", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  f <- fmt_tag
+  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("validated the generated letter tags")
+    base::grepl(pattern, x, ...)
+  }), parent = environment(f))
+  out <- f(rep(list(p), 4L))
+  expect_identical(vapply(out, function(p) p$layers[[2L]]$data$label, character(1L)),
+                   LETTERS[1:4])
+  expect_error(fmt_tag(p, labels = " "), "blank labels")
+})

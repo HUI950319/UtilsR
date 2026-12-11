@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_tag()` uses its generated letter labels directly and continues to validate labels supplied by the caller.
+
 * `fmt_bg()` uses an observed first row to certify that an ordinary categorical column contains data.
 
 * `plt_alluvial()` assigns ordered row codes directly for decreasing distinct numeric categories.
