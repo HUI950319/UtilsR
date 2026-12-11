@@ -892,3 +892,18 @@ test_that("Layer-free categorical backgrounds retain the original trained axes",
   expect_identical(panel(out)$y.range, panel(p)$y.range)
   expect_no_warning(ggplot2::ggplotGrob(out))
 })
+
+test_that("Adjacent categorical backgrounds reuse their prepared colours", {
+  d <- data.frame(x = factor(c("B", "A", "C")), y = c(1, 3, 2))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  calls <- 0L
+  rainbow <- grDevices::rainbow
+  local_mocked_bindings(rainbow = function(...) {
+    calls <<- calls + 1L
+    rainbow(...)
+  }, .package = "grDevices")
+  out <- fmt_bg(list(p, p))
+  expect_identical(calls, 1L)
+  expect_s3_class(out[[1L]]$layers[[1L]]$geom, "GeomBgStripes")
+  expect_s3_class(out[[2L]]$layers[[1L]]$geom, "GeomBgStripes")
+})

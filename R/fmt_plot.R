@@ -5563,16 +5563,13 @@ fmt_bg <- function(plot,
                                              parent = environment(fmt_bg))
 
   # Unified background layer builder for both x and y axes
-  build_bg_layer <- function(lvs, alpha, bg_axis = "x") {
+  build_bg_layer <- function(lvs, alpha, bg_axis, bg_color) {
     # Keep lazy arguments from retaining the caller's plot in ggproto closures.
     force(lvs)
     force(alpha)
     force(bg_axis)
 
-    bg_color <- if (length(lvs) &&
-                    (is.null(names(palcolor)) || all(lvs %in% names(palcolor)))) {
-      resolve_bg_colors(lvs)
-    } else NULL
+    force(bg_color)
 
     bg_data <- data.frame(row.names = 1L)
 
@@ -5664,6 +5661,7 @@ fmt_bg <- function(plot,
                                               palcolor = palcolor),
                                           parent = environment(fmt_bg))
 
+  previous_levels <- previous_colours <- NULL
   fmt_bg_one <- function(p) {
     mapping_var <- p$mapping[[bg_axis]]
     axis_values <- NULL
@@ -5739,7 +5737,14 @@ fmt_bg <- function(plot,
     } else {
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }
-    bg_layer <- build_bg_layer(lvs, alpha = alpha, bg_axis = bg_axis)
+    if (!identical(lvs, previous_levels)) {
+      previous_colours <<- if (length(lvs) &&
+                             (is.null(names(palcolor)) || all(lvs %in% names(palcolor)))) {
+        resolve_bg_colors(lvs)
+      } else NULL
+      previous_levels <<- lvs
+    }
+    bg_layer <- build_bg_layer(lvs, alpha, bg_axis, previous_colours)
     if (!length(p$layers)) p <- p + ggplot2::geom_blank()
     p$layers <- c(list(bg_layer), Filter(function(layer) {
       !inherits(layer$geom, "GeomBgStripes")
