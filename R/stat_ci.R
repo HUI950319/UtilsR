@@ -205,8 +205,11 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
         if (inherits(value, "haven_labelled")) loadNamespace("labelled")
       }
-      if (is.logical(value) && all(is.na(value))) {
-        inputs[[arg]] <- as.double(value)
+      if (is.logical(value)) {
+        all_missing <- if (!is.object(value) && length(value) >= 1024L) {
+          .count_missing_values(value) == length(value)
+        } else all(is.na(value))
+        if (all_missing) inputs[[arg]] <- as.double(value)
       }
     }
     x <- inputs[["x"]]

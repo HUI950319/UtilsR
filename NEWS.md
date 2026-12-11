@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` reuses the shared missing-value counter for large logical columns with no observations.
+
 * `stat_pval()` expands formatted ordered blocks directly, reducing allocation on repeated probabilities.
 
 * `fmt_strip()` reads the active border theme once for a set of newly attached strips.

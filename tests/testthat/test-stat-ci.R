@@ -694,3 +694,17 @@ test_that("Repeated interval value references use one formatter key", {
   }, .package = "vctrs")
   expect_identical(stat_ci(x, x, x), ref)
 })
+
+test_that("Large missing logical intervals avoid a coercion mask", {
+  missing <- rep(NA, 1300L)
+  labels <- paste0("patient", seq_along(missing))
+  values <- stats::setNames(rep(.5, length(missing)), labels)
+  f <- stat_ci
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) == 1300L && all(base::is.na(x)))
+      stop("allocated a logical coercion mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(values, missing, values), stats::setNames(rep(NA_character_, 1300L), labels))
+  expect_error(f(values, replace(missing, 3L, TRUE), values), "All inputs must be numeric")
+})
