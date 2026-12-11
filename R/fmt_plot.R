@@ -6721,10 +6721,11 @@ fmt_boxplot <- function(plot,
   identity_stat <- (is.character(stat) && identical(unname(stat), "identity")) ||
     inherits(stat, "StatIdentity")
   keep_mapping <- identity_stat && !is.null(mapping)
+  x_given <- !is.null(mapping[["x"]]) || !is.null(boxplot.args[["x"]])
+  y_given <- !is.null(mapping[["y"]]) || !is.null(boxplot.args[["y"]])
   resolve_source <- !inherit.aes && (is.null(boxplot.args[["data"]]) ||
     inherits(boxplot.args[["data"]], "waiver") ||
-    !(keep_mapping || all(c("x", "y") %in% names(mapping)) &&
-      (!is.null(mapping[["x"]]) || !is.null(mapping[["y"]]))))
+    !(keep_mapping || (x_given && y_given)))
   positions <- c("x", "y")
   if (identity_stat) {
     positions <- c(positions, "ymin", "lower", "middle", "upper", "ymax",

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_boxplot(inherit.aes = FALSE)` retains valid explicit positions and data when adding a boxplot to an empty plot.
+
 * Sankey plots reuse their observed label vector when all node captions are already distinct.
 
 * `fmt_strip()` preserves the original combined label for facets whose key was not named in a replacement.

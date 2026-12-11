@@ -1259,3 +1259,17 @@ test_that("bare boxplot column mappings select their data layer", {
   expect_identical(out$layers[[3L]]$data, d1)
   expect_equal(ggplot2::layer_data(out, 3L)$middle, c(23, 28))
 })
+
+test_that("Explicit fixed boxplot axis positions need no source discovery", {
+  data <- data.frame(y = c(2, 3, 5, 8, 10, 11))
+  p <- ggplot2::ggplot()
+  args <- list(mapping = ggplot2::aes(y = y), data = data, x = 1)
+  f <- fmt_boxplot
+  environment(f) <- list2env(list(Filter = function(f, x) {
+    if (identical(substitute(x), quote(p$layers))) stop("searched the plot for explicit box coordinates")
+    base::Filter(f, x)
+  }), parent = environment(f))
+  expected <- fmt_boxplot(p, boxplot.args = args, inherit.aes = FALSE)
+  result <- f(p, boxplot.args = args, inherit.aes = FALSE)
+  expect_identical(ggplot2::layer_data(result), ggplot2::layer_data(expected))
+})
