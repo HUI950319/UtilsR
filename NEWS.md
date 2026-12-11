@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` formats plain integer vectors directly when the requested precision is zero.
+
 * `fct_cat()` reuses the original factor when its requested character prefix already matches the existing level order.
 
 * `check_na()` avoids resorting filtered output when all displayed special counts tie and the missing counts are already ordered.

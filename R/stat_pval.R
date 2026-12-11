@@ -417,7 +417,9 @@ stat_pval <- function(x,
   below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
     isTRUE(max(format_x) < step)
   bounded <- below_step
-  out <- if (below_step) {
+  out <- if (mode == "plain" && d == 0L && is.integer(format_x) && !is.object(format_x)) {
+    as.character(format_x)
+  } else if (below_step) {
     rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
   } else {
     hidden <- if (!is.null(step) && step > 0 && !is.character(x) &&

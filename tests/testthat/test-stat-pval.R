@@ -1793,3 +1793,15 @@ test_that("Decimal tokens find infrequent exponent marks while keeping their man
   expect_identical(fn(x), ref)
   expect_identical(ref$exponent[c(11L, 173L, 919L)], c(-3, -2, 3))
 })
+
+test_that("Plain integer P-value formatting preserves names without double formatting", {
+  values <- stats::setNames(c(-701:701, NA_integer_), paste0("row", 1:1404))
+  expected <- stat_pval(values, mode = "plain", digits = 0)
+  f <- stat_pval
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (identical(fmt, "%.0f") && length(list(...)[[1L]]) > 1000L)
+      stop("formatted every plain integer value as a double")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  expect_identical(f(values, mode = "plain", digits = 0), expected)
+})
