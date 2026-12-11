@@ -164,9 +164,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (labelled_cols[[var]] || integer64_cols[[var]] ||
         (native_factor && anyNA(levels(x))) ||
         inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
-      restore_rows[[var]] <<- which(missing)
+      rows <- which(missing)
+      restore_rows[[var]] <<- rows
+      return(n - length(rows))
     }
-    length(x) - sum(missing)
+    n - sum(missing)
   }, integer(1))
   insufficient <- donor_counts < k
   if (any(insufficient)) {

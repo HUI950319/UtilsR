@@ -1455,3 +1455,14 @@ test_that("All-missing ordinary KNN variables need no donor mask", {
   }), parent = environment(f))
   expect_error(f(d, k = 2L, verbose = FALSE), "Not enough observed donors")
 })
+
+test_that("KNN donor validation counts typed missing positions without summing them again", {
+  d <- data.frame(date = as.Date(c("2020-01-01", NA, "2020-01-03", NA)), value = 1:4)
+  fn <- impute_na_knn
+  environment(fn) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(missing)))
+      stop("scanned the recorded missing donors twice")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(fn))
+  expect_error(fn(d, k = 3, verbose = FALSE), "Insufficient donors.*date.*2")
+})
