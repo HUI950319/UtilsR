@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Repeated ordinary unparsed confidence interval strings share one warning classification.
+
 * Table highlighting reuses matching rows when adjacent columns share an ordinary text or factor vector.
 
 * `plt_na()` reuses the missingness result when adjacent columns share an ordinary vector.

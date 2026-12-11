@@ -2328,3 +2328,13 @@ test_that("Repeated confidence columns reuse token parsing and retain precision"
   expect_identical(fn(text), ref)
   expect_identical(parsed, 2L)
 })
+
+test_that("Repeated interval warning strings use only one printable label check", {
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list(validEnc = function(x) {
+    if (length(x) >= 1024L) stop("validated every repeated unparsed interval string")
+    base::validEnc(x)
+  }), parent = environment(f))
+  expect_identical(f(rep("no confidence limits", 1600L)), 1600L)
+  expect_identical(f(rep(" ", 1600L)), 0L)
+})

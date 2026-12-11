@@ -479,8 +479,15 @@ stat_ci_parse <- function(x,
 #' @noRd
 .ci_unparsed_count <- function(text) {
   n <- length(text)
-  if (n >= 1024L && !any(nzchar(text[c(1L, n)], keepNA = TRUE), na.rm = TRUE) &&
-      !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
+  if (n >= 1024L) {
+    first <- text[[1L]]
+    if (!is.na(first) && identical(first, text[[n]]) &&
+        grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(text == first))) {
+      return(if (nzchar(trimws(first))) n else 0L)
+    }
+    if (!any(nzchar(text[c(1L, n)], keepNA = TRUE), na.rm = TRUE) &&
+        !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
+  }
   bad <- !validEnc(text) | Encoding(text) == "bytes"
   if (!any(bad)) return(sum(grepl("[^\\h\\v]", text, perl = TRUE)))
   sum(bad) + sum(grepl("[^\\h\\v]", text[!bad], perl = TRUE))
