@@ -6445,7 +6445,9 @@ fmt_scale <- function(plot, x = NULL, y = NULL) {
       if (is.null(scale) && is.null(defer_scale)) {
         defer_scale <- .has_layer_data_function(p$layers)
       }
-      fn_name <- if (is.null(scale) && !defer_scale)
+      pending_scale <- length(p$scales$.fmt_scale_args[[axis]]) ||
+        !is.null(p$scales$.fmt_expand[[axis]])
+      fn_name <- if (is.null(scale) && !defer_scale && !pending_scale)
         .detect_scale_type(p, axis, defer = TRUE) else NULL
       if (is.null(scale) && (defer_scale || is.null(fn_name))) {
         previous <- p$scales$.fmt_scale_args[[axis]] %||% list()
@@ -6584,7 +6586,9 @@ fmt_expand <- function(plot, mult = 0, add = c(0, 0), axis = NULL) {
       if (is.null(scale) && is.null(defer_scale)) {
         defer_scale <- .has_layer_data_function(p$layers)
       }
-      fn_name <- if (is.null(scale) && !defer_scale)
+      pending_scale <- length(p$scales$.fmt_scale_args[[ax]]) ||
+        !is.null(p$scales$.fmt_expand[[ax]])
+      fn_name <- if (is.null(scale) && !defer_scale && !pending_scale)
         .detect_scale_type(p, ax, defer = TRUE) else NULL
       if (!is.null(scale)) {
         if (identical(scale$expand, expansion_setting)) next

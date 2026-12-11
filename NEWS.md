@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_scale()` and `fmt_expand()` retain deferred settings for an axis after its mapping becomes directly inferable.
+
 * `fmt_strip()` preserves visible x and y strip borders when the parent strip background is blank.
 
 * `fmt_frame()` completes a shared theme once for adjacent plots with identical theme inputs.

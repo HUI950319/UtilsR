@@ -938,3 +938,22 @@ test_that("Half-open position limits retain the correct side of bounded decreasi
     expect_identical(visible_y(changed), visible_y(original))
   }
 })
+
+test_that("Queued scale formatting survives a mapping that becomes directly inferable", {
+  d <- data.frame(x = 1:4, y = 1:4)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = x + 1, y = y)) + ggplot2::geom_point()
+  ref <- p + ggplot2::aes(x = x) + ggplot2::scale_x_continuous(
+    name = "Keep label", expand = ggplot2::expansion(add = 2)
+  )
+  first_scale <- fmt_scale(p, x = list(name = "Keep label")) + ggplot2::aes(x = x)
+  first_expand <- fmt_expand(p, axis = "x", add = 2) + ggplot2::aes(x = x)
+  spec <- function(plot) {
+    b <- ggplot2::ggplot_build(plot)
+    list(name = b$layout$panel_scales_x[[1L]]$name, range = b$layout$panel_params[[1L]]$x.range)
+  }
+  out <- list(fmt_expand(first_scale, axis = "x", add = 2),
+              fmt_scale(first_expand, x = list(name = "Keep label")))
+  for (plot in out) expect_identical(spec(plot), spec(ref))
+  override <- out[[1L]] + ggplot2::scale_x_continuous(name = "Override")
+  expect_identical(spec(override)$name, "Override")
+})
