@@ -264,6 +264,10 @@ PlotHeatmapJaccard <- function(
       list(if (anyNA(ids)) rows[which(ids == 1L)] else rows)
     } else if (n_ct >= 128L && identical(ids, seq_len(n_ct))) {
       as.list(rows)
+    } else if (n_ct >= 128L && length(ids) == n_ct &&
+               isTRUE(ids[[1L]] == n_ct && ids[[n_ct]] == 1L) &&
+               identical(ids, seq.int(n_ct, 1L))) {
+      as.list(rev(rows))
     } else if (complete && length(ids) >= 1024L && n_ct <= length(ids) / 4L &&
                "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                (isFALSE(is.unsorted(ids)) ||

@@ -1903,3 +1903,17 @@ test_that("Descending unique Jaccard feature sets need no run counts", {
   }), parent = environment(f))
   expect_identical(f(d, "g", "f", return_type = "data"), expected)
 })
+
+test_that("Descending singleton Jaccard groups map directly to requested rows", {
+  keys <- sprintf("group-%03d", 1:140)
+  data <- data.frame(group = factor(rev(keys), levels = keys),
+                     item = as.character((1:140) %% 19L))
+  direct <- PlotHeatmapJaccard
+  environment(direct) <- list2env(list(split = function(x, f, ...) {
+    if (identical(substitute(x), quote(rows)))
+      stop("split singleton Jaccard groups")
+    base::split(x, f, ...)
+  }), parent = environment(direct))
+  expect_identical(direct(data, "group", "item", return_type = "data"),
+                   PlotHeatmapJaccard(data, "group", "item", return_type = "data"))
+})
