@@ -3879,3 +3879,21 @@ test_that("Ordered singleton bar groups need no duplicate search", {
   expect_identical(fn(values, groups), .con_bar_range(values, groups))
   expect_identical(fn(values, groups), c(0, max(values)))
 })
+
+test_that("Compact whole-number double zooms use exact counted quantiles", {
+  x <- rep(c(1, 3, 7, 2, NA_real_, 4, 8, 7), 700L)
+  bounds <- c("q15", "q51", "q82")
+  quantile <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (is.double(x) && length(x) == 5600L && all(x == trunc(x), na.rm = TRUE))
+      stop("sorted every compact whole double")
+    quantile(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_quantile_limits(x, bounds),
+                   quantile(x, c(.15, .51, .82), na.rm = TRUE))
+  expect_identical(.con_quantile_limits(-x, bounds),
+                   quantile(-x, c(.15, .51, .82), na.rm = TRUE))
+  x[4L] <- 1.625
+  expect_identical(.con_quantile_limits(x, bounds),
+                   quantile(x, c(.15, .51, .82), na.rm = TRUE))
+})

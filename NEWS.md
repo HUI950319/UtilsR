@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous quantile zoom uses bounded cumulative counts for plain double vectors that contain only exactly represented nonzero integers.
+
 * `PlotRank()` drops wholly missing ordinary score groups without first creating a full row mask.
 
 * Continuous bar limits reuse the existing order of distinct factor groups to avoid a duplicate search.

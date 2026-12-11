@@ -869,17 +869,26 @@ plt_con <- function(data,
       }
     }
   }
-  if (!is.object(values) && is.integer(values) && n >= 4096L) {
+  if (!is.object(values) && n >= 4096L &&
+      (is.integer(values) || is.double(values))) {
     low <- min(Inf, values, na.rm = remove_missing)
     high <- max(-Inf, values, na.rm = remove_missing)
     bins <- as.double(high) - low + 1
     if (is.finite(low) && bins <= 4096L && bins < n / 8L) {
-      low <- as.integer(low)
-      codes <- if (low == 1L) values else values - low + 1L
-      totals <- cumsum(tabulate(codes, nbins = bins))
-      observed <- totals[[length(totals)]]
-      bounds <- .ordered_type_seven(observed, probs, function(i) low + findInterval(i - 1, totals))
-      return(stats::setNames(bounds, paste0(probs * 100, "%")))
+      integers <- if (is.integer(values)) values else if (
+        (low > 0 || high < 0) && low >= -.Machine$integer.max && high <= .Machine$integer.max &&
+        low == trunc(low) && high == trunc(high)
+      ) {
+        converted <- as.integer(values)
+        if (all(values == converted, na.rm = TRUE)) converted
+      }
+      if (!is.null(integers)) {
+        codes <- if (low == 1L) integers else integers - as.integer(low) + 1L
+        totals <- cumsum(tabulate(codes, nbins = bins))
+        observed <- totals[[length(totals)]]
+        bounds <- .ordered_type_seven(observed, probs, function(i) low + findInterval(i - 1, totals))
+        return(stats::setNames(bounds, paste0(probs * 100, "%")))
+      }
     }
   }
   stats::quantile(values, probs, na.rm = remove_missing)
