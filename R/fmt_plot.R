@@ -2438,12 +2438,11 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
   # A fill on a theme without strip backgrounds would otherwise take its border
   # from an unrelated parent element. ggh4x reads NA as "inherit", so the
   # border is made transparent instead.
-  base_theme <- NULL
+  delayedAssign("base_theme", ggplot2::theme_get())
   previous_border_theme <- NULL
   border_theme <- NULL
   transparent_border <- list()
   border_colour <- function(p, field = "strip.background") {
-    if (is.null(base_theme)) base_theme <- ggplot2::theme_get()
     if (is.null(border_theme) || !identical(previous_border_theme, p$theme)) {
       previous_border_theme <<- p$theme
       border_theme <<- base_theme + p$theme
@@ -2521,7 +2520,6 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
       text_element_y <- centered_strip_text(lc_val, face = strip_face, axis = "y",
                                             shift = strip_shift)
       slots <- c("strip.text", "strip.text.x", "strip.text.y", hidden_elements[1:4])
-      if (is.null(base_theme)) base_theme <- ggplot2::theme_get()
       rich_text <- function(element) {
         inherits(element, "element_text") && !identical(class(element), class(text_element))
       }

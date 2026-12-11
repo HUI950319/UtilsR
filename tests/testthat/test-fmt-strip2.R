@@ -1475,3 +1475,22 @@ test_that("Partial facet strip labels keep the original unselected combined capt
   expect_identical(after[c(2L, 4L)], before[c(2L, 4L)])
   expect_true(all(startsWith(after[c(1L, 3L)], "New")))
 })
+
+test_that("Unfaceted strip fills fetch the active border theme once", {
+  skip_if_not_installed("ggh4x")
+  p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- rep(list(p), 4L)
+  style <- function(x) x$facet$strip$given_elements$background_x
+  expected <- lapply(fmt_strip(plots, label_fill = "pink"), style)
+  getter <- ggplot2::theme_get
+  border_lookups <- 0L
+  local_mocked_bindings(theme_get = function() {
+    if (any(vapply(sys.calls(), function(call) {
+      identical(call[[1L]], quote(border_colour))
+    }, logical(1L)))) border_lookups <<- border_lookups + 1L
+    getter()
+  }, .package = "ggplot2")
+  result <- fmt_strip(plots, label_fill = "pink")
+  expect_identical(border_lookups, 1L)
+  expect_identical(lapply(result, style), expected)
+})

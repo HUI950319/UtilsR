@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip()` reads the active border theme once for a set of newly attached strips.
+
 * `plt_sankey()` uses compact numeric keys to reuse default palettes for repeated stage and node counts.
 
 * Continuous dot bins reuse boundaries for descending complete data while retaining the original row order.
