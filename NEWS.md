@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Grob layout lookup tests the strict panel pattern only on names with the panel prefix.
+
 * `fct_to_group()` derives captions for mixed-size anonymous groups from the already validated flat index vector.
 
 * Repeated ordinary unparsed confidence interval strings share one warning classification.

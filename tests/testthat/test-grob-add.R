@@ -443,3 +443,19 @@ test_that("Adding two native plots shares one headless conversion device", {
     info = "opened two separate devices for a headless plot pair")
   expect_identical(grDevices::dev.cur(), current)
 })
+
+test_that("Panel lookup screens other layout names before applying the strict expression", {
+  layout <- data.frame(t = c(7L, 2L, rep(1L, 1500L)), b = c(9L, 8L, rep(5L, 1500L)),
+                       l = c(4L, 3L, rep(1L, 1500L)), r = c(4L, 6L, rep(9L, 1500L)),
+                       name = c("panel-2-1", "panel-area", rep("guide-box", 1500L)))
+  f <- .grob_panel_bounds
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (startsWith(pattern, "^(") && length(x) > 1500L)
+      stop("applied the strict panel expression to unrelated grobs")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expected <- c(t = 2L, b = 9L, l = 3L, r = 6L)
+  expect_identical(f(layout), expected)
+  layout$name <- factor(layout$name)
+  expect_identical(.grob_panel_bounds(layout), expected)
+})

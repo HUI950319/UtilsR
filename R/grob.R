@@ -626,8 +626,13 @@ grob_to_gg <- function(grob, ...) {
 }
 
 .grob_panel_bounds <- function(layout) {
-  index <- grep("^(panel(-[0-9]+)*|panel-area)$", layout$name)
-  if (!length(index)) index <- grep("panel", layout$name)
+  layout_names <- layout$name
+  pattern <- "^(panel(-[0-9]+)*|panel-area)$"
+  index <- if (is.character(layout_names)) {
+    candidates <- which(startsWith(layout_names, "panel"))
+    candidates[grep(pattern, layout_names[candidates])]
+  } else grep(pattern, layout_names)
+  if (!length(index)) index <- grep("panel", layout_names)
   if (!length(index)) stop("Cannot find the panel area in 'plot'.", call. = FALSE)
   if (length(index) == 1L) {
     return(c(t = layout$t[[index]], b = layout$b[[index]], l = layout$l[[index]], r = layout$r[[index]]))
