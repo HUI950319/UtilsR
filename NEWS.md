@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` counts contiguous whole-number double feature intervals without member-by-member comparisons.
+
 * `PlotHeatmapJaccard()` looks up overlap positions for decreasing sparse integer feature sets.
 
 * Categorical intersection plots process ordinary logical membership without allocating character values for the source rows.

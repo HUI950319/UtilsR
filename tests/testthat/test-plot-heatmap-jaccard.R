@@ -1933,3 +1933,19 @@ test_that("Decreasing sparse Jaccard indices use range overlap without a full ma
   expect_identical(f(d, "group", "feature", return_type = "data"), expected)
   expect_identical(unname(expected[1L, 2L]), 1500 / 4499)
 })
+
+test_that("Whole-double Jaccard intervals keep the same exact overlap as integer intervals", {
+  a <- as.double(c(1701:3500, 1:1700))
+  b <- as.double(c(3000:2001, 3001:5000))
+  d <- data.frame(group = rep(c("a", "b"), c(length(a), length(b))), feature = c(a, b))
+  ref <- PlotHeatmapJaccard(d, "group", "feature", return_type = "data")
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (identical(substitute(x), quote(gi))) stop("compared each whole-double interval feature")
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  expect_identical(f(d, "group", "feature", return_type = "data"), ref)
+  expect_identical(unname(ref[1L, 2L]), (3500 - 2001 + 1) / 5000)
+  mixed <- transform(d, feature = feature + ifelse(group == "b", 0.5, 0))
+  expect_identical(unname(PlotHeatmapJaccard(mixed, "group", "feature", return_type = "data")[1, 2]), 0)
+})
