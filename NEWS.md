@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_text()` constructs one common plain element per text style while retaining custom rich elements on individual plots.
+
 * `PlotRankCor()` formats nonnegative axes including zero and strictly negative axes without a separate sign vector.
 
 * `fct_to_combine()` uses a code offset for a single factor whose observed levels occupy a contiguous interval.

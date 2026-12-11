@@ -371,3 +371,19 @@ test_that("Matching explicit text labels need no new label layer", {
   expect_identical(lapply(actual, function(plot) plot$labels), list(p$labels, p$labels))
   expect_identical(fmt_text(p, title = "New")$labels$title, "New")
 })
+
+test_that("Plain text elements are built once across differing plot themes", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- list(p + ggplot2::theme(plot.title = ggplot2::element_text(family = "sans")),
+                p + ggplot2::theme(plot.title = ggplot2::element_text(family = "mono")))
+  before <- fmt_text(plots, title_size = 17)
+  calls <- 0L
+  f <- ggplot2::element_text
+  local_mocked_bindings(element_text = function(..., size = NULL) {
+    if (identical(size, 17)) calls <<- calls + 1L
+    f(..., size = size)
+  }, .package = "ggplot2")
+  after <- fmt_text(plots, title_size = 17)
+  expect_identical(calls, 1L)
+  expect_identical(lapply(after, function(x) x$theme), lapply(before, function(x) x$theme))
+})

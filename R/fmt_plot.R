@@ -3550,13 +3550,17 @@ fmt_text <- function(plot,
     names(ggplot2::get_element_tree())
   )
   last_text_theme <- last_text_style <- NULL
+  plain_styles <- list()
   style_theme_for <- function(p) {
     if (!is.null(last_text_style) && identical(p$theme, last_text_theme)) return(last_text_style)
     theme <- global_theme + p$theme
     args <- lapply(names(styles), function(name) {
       element <- theme[[name]]
       if (!inherits(element, "element_text") || identical(class(element), plain_class)) {
-        return(do.call(ggplot2::element_text, styles[[name]]))
+        if (is.null(plain_styles[[name]])) {
+          plain_styles[[name]] <<- do.call(ggplot2::element_text, styles[[name]])
+        }
+        return(plain_styles[[name]])
       }
       for (field in names(styles[[name]])) element[[field]] <- styles[[name]][[field]]
       element
