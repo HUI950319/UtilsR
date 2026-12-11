@@ -920,3 +920,26 @@ test_that("Categorical background scans stop when the first category is availabl
   expect_s3_class(out$layers[[1L]]$geom, "GeomBgStripes")
   expect_identical(ggplot2::layer_data(out, 2L), ggplot2::layer_data(p, 1L))
 })
+
+test_that("Aligned named stripe palettes bypass a second index lookup", {
+  d <- data.frame(group = factor(c("A", "B", "A")), value = 1:3)
+  p <- ggplot2::ggplot(d, ggplot2::aes(group, value)) + ggplot2::geom_point()
+  fill <- c(A = "#225577", B = "#AACC99")
+  output <- fmt_bg(p, palcolor = fill)
+  expected <- ggplot2::ggplotGrob(output)
+  geom <- output$layers[[1L]]$geom
+  draw <- environment(geom$draw_layer)$f
+  environment(draw) <- list2env(list(`[` = function(x, i, ...) {
+    if (identical(x, fill) && !missing(i) && identical(i, names(fill)))
+      stop("reordered an aligned stripe palette")
+    base::`[`(x, i, ...)
+  }), parent = environment(draw))
+  output$layers[[1L]]$geom <- ggplot2::ggproto(NULL, geom, draw_layer = draw)
+  actual <- ggplot2::ggplotGrob(output)
+  rect <- function(g) {
+    panel <- g$grobs[[match("panel", g$layout$name)]]
+    panel$children[["fmt-bg-stripes"]]$gp$fill
+  }
+  expect_identical(rect(actual), rect(expected))
+  expect_length(rect(actual), 2L)
+})

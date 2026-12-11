@@ -5592,7 +5592,9 @@ fmt_bg <- function(plot,
         }
         trained_limits <- unlist(lapply(trained, as.character), use.names = FALSE)
         shown <- unique(if (anyNA(trained_limits)) trained_limits[!is.na(trained_limits)] else trained_limits)
-        colors <- if (!is.null(names(palcolor)) && all(shown %in% names(palcolor))) {
+        colors <- if (identical(shown, names(palcolor))) {
+          palcolor
+        } else if (!is.null(names(palcolor)) && all(shown %in% names(palcolor))) {
           palcolor[shown]
         } else if (!is.null(bg_color) && all(shown %in% lvs)) {
           bg_color
