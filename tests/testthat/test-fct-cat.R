@@ -1803,3 +1803,19 @@ test_that("A matching factor level prefix needs no lookup and retains its attrib
   expect_identical(f(x, levels[1:300]), x)
   expect_identical(fct_cat(x, levels[1:300]), x)
 })
+
+test_that("Sorted replacement labels keep factor codes and metadata", {
+  labels <- sprintf("label_%04d", seq_len(200L))
+  x <- stats::setNames(ordered(rep(c("old_0004", "old_0001", NA), 17L),
+    levels = sprintf("old_%04d", seq_len(200L))), paste0("row", seq_len(51L)))
+  attr(x, "label") <- "Band"
+  expected <- fct_cat(x, new_labels = labels)
+  f <- fct_cat
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(x, labels)) stop("hashed sorted replacement labels")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, new_labels = labels), expected)
+  expect_identical(levels(expected), labels)
+  expect_identical(attr(expected, "label"), "Band")
+})

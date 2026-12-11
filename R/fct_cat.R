@@ -184,7 +184,9 @@ fct_cat <- function(x, ...,
     }
     complete <- !anyNA(new_labels)
     if (complete && identical(old_levels, new_labels)) return(x)
-    if (complete && !anyDuplicated(new_labels)) {
+    distinct <- complete && ((length(new_labels) >= 128L &&
+      isFALSE(is.unsorted(new_labels, strictly = TRUE))) || !anyDuplicated(new_labels))
+    if (distinct) {
       attr(x, "levels") <- new_labels
     } else {
       levels(x) <- new_labels

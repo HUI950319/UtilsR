@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` reuses strict ordering to recognize distinct labels in wide factor dictionaries.
+
 * `fmt_bg()` uses an already aligned named palette directly when drawing categorical stripes.
 
 * `stat_ci()` reuses the shared missing-value counter for large logical columns with no observations.
