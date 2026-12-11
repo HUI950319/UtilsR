@@ -3958,3 +3958,16 @@ test_that("Ordered distinct character dot keys retain every observation without 
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, "key"), transform(d, n = 1L))
 })
+
+test_that("Constant continuous bar ranges retain the baseline without partitioning values", {
+  g <- rep(c("b", "a", NA_character_), 530L)
+  f <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (length(x) == length(g)) stop("partitioned a constant continuous bar range")
+    f(x, ...)
+  }, .package = "vctrs")
+  for (val in c(-4, 3.25, 0)) {
+    values <- rep.int(val, length(g))
+    expect_identical(.con_bar_range(values, g), range(c(0, val)))
+  }
+})

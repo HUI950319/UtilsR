@@ -1792,6 +1792,11 @@ plt_con <- function(data,
 .con_bar_range <- function(values, groups) {
   ordinary_factor <- identical(class(groups), "factor") ||
     identical(class(groups), c("ordered", "factor"))
+  if (!is.object(values) && is.numeric(values) && !is.complex(values) && length(values) >= 1024L &&
+      is.finite(values[[1L]]) && isTRUE(values[[1L]] == values[[length(values)]] &&
+                                        min(values) == max(values))) {
+    return(range(c(0, values[[1L]])))
+  }
   # A one-observation group has no SD interval; the observed values suffice.
   if (!is.object(values) && ordinary_factor && nlevels(groups) >= length(groups) &&
       !anyNA(levels(groups)) &&

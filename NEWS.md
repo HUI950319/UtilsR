@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous bar range calculation skips group partitioning when all ordinary observations have the same finite value.
+
 * `PlotRank()` keeps the first requested rows of a repeated maximum without fully sorting the score vector.
 
 * `fmt_ref()` validates repeated integer palette indices once per colour while keeping their original line assignments.
