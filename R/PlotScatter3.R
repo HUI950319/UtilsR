@@ -535,9 +535,12 @@ PlotScatter3 <- function(
     lower <- hist_bin_breaks[1L]
     upper <- hist_bin_breaks[[length(hist_bin_breaks)]]
     inside <- finite_bounds && diff_bounds[1L] >= lower && diff_bounds[2L] <= upper
+    outside <- finite_bounds && (diff_bounds[2L] < lower || diff_bounds[1L] > upper)
     single_bin <- length(hist_bin_breaks) == 2L ||
       (finite_bounds && diff_bounds[1L] == diff_bounds[2L])
-    if (single_bin) {
+    if (outside) {
+      median_line_yend <- 1
+    } else if (single_bin) {
       peak <- if (inside && !incomplete_diffs) length(diff_values) else if (inside) {
         sum(!is.na(diff_values))
       } else sum(diff_values >= lower & diff_values <= upper, na.rm = TRUE)

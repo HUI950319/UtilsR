@@ -3217,3 +3217,21 @@ test_that("Aliased ordinary scatter columns share their display range calculatio
   expect_s3_class(result, "patchwork")
   expect_identical(calls, 1L)
 })
+
+test_that("Disjoint histogram windows keep the empty median-marker height", {
+  d <- data.frame(Control = seq_len(60L), Treat = seq_len(60L) + rep(c(11, 12, 14), 20L),
+                  group = rep(c("NS", "S"), 30L))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(diff_values >= lower & diff_values <= upper)))
+      stop("checked every paired difference outside the histogram window")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) withCallingHandlers(
+    fn(d, "Control", "Treat", "group", show_refline = FALSE, test_method = "none",
+       cor_method = "none", hist_x_limits = c(-10, -5), hist_bins = 1L),
+    warning = function(w) {
+      if (grepl("^Removed [0-9]+ rows?|^No shared levels found|^no non-missing", conditionMessage(w))) invokeRestart("muffleWarning")
+    })
+  expect_s3_class(run(f), "patchwork")
+})

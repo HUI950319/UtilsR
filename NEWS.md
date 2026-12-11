@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` recognizes empty histogram windows from the already computed difference bounds.
+
 * `stat_pval()` formats plain integer vectors directly when the requested precision is zero.
 
 * `fct_cat()` reuses the original factor when its requested character prefix already matches the existing level order.
