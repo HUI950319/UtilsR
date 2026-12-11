@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_frame()` completes a shared theme once for adjacent plots with identical theme inputs.
+
 * Scatter grouping reuses the declared numeric labels and row codes when all values match two ordinary endpoints.
 
 * `PlotCircleLollipop()` selects one row per already grouped complete factor sector without regrouping the ranking data.

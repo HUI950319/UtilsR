@@ -145,12 +145,22 @@
 #' @family plot formatting
 fmt_frame <- function(plot) {
   if (is.null(.frame_state$sides)) return(plot)
-  .map_plot_leaves(plot, .frame_leaf)
+  local_theme <- global_theme <- completed <- NULL
+  .map_plot_leaves(plot, function(p) {
+    if (!inherits(p, "ggplot")) return(p)
+    current <- ggplot2::theme_get()
+    if (is.null(completed) || !identical(p$theme, local_theme) ||
+        !identical(current, global_theme)) {
+      local_theme <<- p$theme
+      global_theme <<- current
+      completed <<- ggplot2::complete_theme(local_theme)
+    }
+    .frame_leaf(p, completed)
+  })
 }
 
-.frame_leaf <- function(p) {
+.frame_leaf <- function(p, th = ggplot2::complete_theme(p$theme)) {
   if (!inherits(p, "ggplot")) return(p)
-  th <- ggplot2::complete_theme(p$theme)
   border <- ggplot2::calc_element("panel.border", th)
   if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth) ||
       is.null(border$colour) || all(is.na(border$colour))) return(p)

@@ -389,3 +389,21 @@ test_that("Frame border segments reuse native scalar rectangle geometry", {
   expect_equal(as.numeric(segments$x1), c(0.7, 0.3, 0.7, 0.7))
   expect_equal(as.numeric(segments$y1), c(0.7, 0.7, 0.5, 0.7))
 })
+
+test_that("Framed plot lists reuse completed themes without sharing coordinate clipping", {
+  skip_if(is.null(.frame_state$sides), "current ggplot2 frame elements are unavailable")
+  theme <- ggplot2::theme(panel.border = ggplot2::element_rect(fill = NA, colour = "red", linewidth = 1))
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() + theme
+  q <- p + ggplot2::coord_cartesian(clip = "off")
+  expected <- lapply(list(p, q), fmt_frame)
+  complete <- ggplot2::complete_theme
+  calls <- 0L
+  local_mocked_bindings(complete_theme = function(...) {
+    calls <<- calls + 1L
+    complete(...)
+  }, .package = "ggplot2")
+  out <- fmt_frame(list(p, q))
+  expect_identical(calls, 1L)
+  expect_identical(lapply(out, function(x) x$theme), lapply(expected, function(x) x$theme))
+  expect_identical(lapply(out, function(x) x$coordinates$clip), list("on", "off"))
+})
