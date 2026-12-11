@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* The categorical Sankey builder uses compact factor counts for small complete multi-stage grids.
+
 * `stat_ci()` omits duplicate vector references from the grouping keys used to format repeated rows.
 
 * `fmt_raster()` groups repeated panel measurements by a single cell coordinate when their end cells match.

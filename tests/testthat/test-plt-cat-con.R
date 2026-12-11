@@ -3254,3 +3254,18 @@ test_that("Finite categorical background positions need no row subset", {
   out <- before(data, list())
   expect_identical(nrow(out), 1198L)
 })
+
+test_that("Categorical Sankey paths use compact complete counts across three stages", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(c("A", "B"), 2400L)),
+                  b = ordered(rep(c("D", "C", "D"), 1600L), levels = c("C", "D")),
+                  c = factor(rep(c("G", "H", "I", "J"), 1200L)))
+  cols <- stats::setNames(rep("grey50", 8), c("A", "B", "C", "D", "G", "H", "I", "J"))
+  before <- .plt_cat_sankey(d, names(d), cols)$data
+  count <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if (identical(names(x), paste0(".stage", 1:3))) stop("grouped every complete categorical sankey row")
+    count(x, ...)
+  }, .package = "dplyr")
+  expect_identical(.plt_cat_sankey(d, names(d), cols)$data, before)
+})

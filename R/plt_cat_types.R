@@ -305,7 +305,10 @@
   sizes <- vapply(data, nlevels, integer(1L))
   small_table <- length(sizes) == 2L && nrow(data) >= 1024L && prod(sizes) <= 4096L &&
     all(sizes > 0L) && !any(vapply(data, anyNA, logical(1L)))
-  if (small_table) {
+  compact <- if (length(sizes) > 2L) .factor_cell_counts(data, stage_names, ".count")
+  if (!is.null(compact)) {
+    data <- vctrs::new_data_frame(compact)
+  } else if (small_table) {
     n_second <- sizes[[2L]]
     cells <- (as.integer(data[[1L]]) - 1L) * n_second + as.integer(data[[2L]])
     counts <- tabulate(cells, prod(sizes))
