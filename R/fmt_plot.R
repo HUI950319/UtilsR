@@ -699,6 +699,8 @@ fmt_tag <- function(plot,
     pad_y <- (label.padding[3L] - label.padding[1L]) / 2
     border_width <- label.size * ggplot2::.pt
   }
+  previous_facets <- facet_columns <- NULL
+  dynamic_facets <- FALSE
   for (i in seq_len(n)) {
     if (outside) {
       # Boxed label drawn OUTSIDE the panel, in the plot's margin region:
@@ -754,15 +756,18 @@ fmt_tag <- function(plot,
         if (isTRUE(rlang::call_name(expr) %in% c("get", "get0"))) return(TRUE)
         any(vapply(as.list(expr)[-1L], uses_lookup, logical(1)))
       }
-      dynamic_facets <- any(vapply(facets, function(facet) {
-        uses_lookup(rlang::get_expr(facet))
-      }, logical(1)))
+      if (!identical(facets, previous_facets)) {
+        dynamic_facets <- any(vapply(facets, function(facet) {
+          uses_lookup(rlang::get_expr(facet))
+        }, logical(1L)))
+        facet_columns <- if (!dynamic_facets) .plot_facet_columns(plots[[i]])
+        previous_facets <- facets
+      }
       plots[[i]] <- plots[[i]] + .fmt_tag_layer(
         npcx[i], npcy[i], labels[i], size = size[i], fontface = fontface,
         color = color[i], theme_family = family[i], label.size = label.size,
         label.padding = label.padding, label.r = label.r,
-        facet_columns = if (!dynamic_facets) .plot_facet_columns(plots[[i]]),
-        dynamic_facets = dynamic_facets, ...
+        facet_columns = facet_columns, dynamic_facets = dynamic_facets, ...
       )
     }
   }

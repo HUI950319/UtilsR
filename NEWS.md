@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_tag()` reuses facet-column discovery across adjacent panels with the same facet mappings.
+
 * Continuous dot counts preserve sorted distinct character keys with one observed row per group.
 
 * `PlotRank()` cleans long ordinary label vectors without running the database-prefix replacement on unrelated labels.

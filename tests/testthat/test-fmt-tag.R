@@ -768,3 +768,20 @@ test_that("Repeated label colours validate their small tag palette once", {
   cols[[88L]] <- "not-a-colour"
   expect_error(fmt_tag(p, color = cols), "valid R colour")
 })
+
+test_that("Tag panels with matching facet mappings reuse the column inspection", {
+  d <- data.frame(x = 1:6, y = 1:6, g = rep(c("A", "B"), each = 3L), h = "all")
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  a <- p + ggplot2::facet_wrap(ggplot2::vars(g))
+  b <- p + ggplot2::facet_wrap(ggplot2::vars(h))
+  fn <- fmt_tag
+  calls <- 0L
+  environment(fn) <- list2env(list(.plot_facet_columns = function(plot) {
+    calls <<- calls + 1L
+    .plot_facet_columns(plot)
+  }), parent = environment(fn))
+  out <- fn(list(a, a, b, b), labels = letters[1:4], label_position = "tl")
+  expect_identical(calls, 2L)
+  expect_identical(lapply(out, function(p) names(p$facet$params$facets)),
+                   list("g", "g", "h", "h"))
+})
