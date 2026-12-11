@@ -187,7 +187,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     selected <- which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else {
       counts <- missing_count[selected]
-      if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = !same_special))) {
+      tied_special <- same_special
+      if (!tied_special && length(selected) >= 32L && length(selected) < length(special_count)) {
+        shown_special <- special_count[selected]
+        tied_special <- min(shown_special) == max(shown_special)
+      }
+      if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
         selected
       } else selected[order(counts, special_count[selected], decreasing = TRUE)]
     }

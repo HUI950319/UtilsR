@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids resorting filtered output when all displayed special counts tie and the missing counts are already ordered.
+
 * `fmt_point()` groups complete small-cardinality sampling strata through integer keys while preserving the seeded row order.
 
 * `plt_dist()` uses the count-table keys directly when the heatmap has one complete fill category.

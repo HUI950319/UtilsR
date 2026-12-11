@@ -1696,3 +1696,17 @@ test_that("Factor tallies keep a narrow code dictionary with missing boundary ro
   expect_identical(f(x), list(codes = c(9002L, 9004L, 9008L),
                               counts = rep.int(4000L, 3L), row_codes = raw))
 })
+
+test_that("Filtered missingness rows retain stable ties without sorting the inventory again", {
+  cols <- c(rep(list(c("unknown", "known")), 40L), rep(list(c("ok", "ok")), 5L))
+  d <- vctrs::new_data_frame(stats::setNames(cols, sprintf("item%02d", 1:45)))
+  run <- function(fn) utils::capture.output(result <- fn(d, show_all = FALSE))
+  ref <- run(check_na)
+  f <- check_na
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(counts)))
+      stop("resorted already ordered filtered missingness counts")
+    base::order(...)
+  }), parent = environment(f))
+  expect_identical(run(f), ref)
+})
