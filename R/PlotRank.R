@@ -602,6 +602,16 @@ PlotRank <- function(
         }
         if (constant) {
           list(key = grouping[1L], loc = list(seq_len(n)))
+        } else if (plain_default && is.logical(grouping) && n >= 1024L && is.null(dim(grouping)) &&
+                   !anyNA(grouping)) {
+          first <- grouping[[1L]]
+          members <- which(grouping)
+          nonmembers <- if (!length(members)) seq_len(n) else
+            if (length(members) == n) integer() else which(!grouping)
+          keys <- if (length(members) && length(nonmembers)) c(first, !first) else first
+          loc <- if (length(keys) == 1L) list(seq_len(n)) else
+            if (first) list(members, nonmembers) else list(nonmembers, members)
+          list(key = keys, loc = loc)
         } else if (plain_default && is.logical(grouping) && n >= 1024L && is.null(dim(grouping))) {
           keys <- c(FALSE, TRUE, NA)
           first <- vapply(keys, match, integer(1L), table = grouping)

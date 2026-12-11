@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` uses native truth indices for complete logical groups without comparing the full column to each possible key.
+
 * `lv()` computes the five-number summary directly for long ascending or descending integer data.
 
 * `PlotRankCor()` builds rank method IDs directly for long ordinary method columns with two contiguous observed values.

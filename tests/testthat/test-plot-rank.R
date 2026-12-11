@@ -1669,3 +1669,16 @@ test_that("All-missing score groups can be dropped without a rank mask", {
   expect_identical(fn(input, return_type = "data"), PlotRank(input, return_type = "data"))
   expect_error(fn(input[, "empty", drop = FALSE], return_type = "data"), "No valid scores remain")
 })
+
+test_that("Complete logical chart groups do not compare every value to each key", {
+  d <- data.frame(group = rep(c(TRUE, FALSE, FALSE), 480L),
+                  label = paste0("f", seq_len(1440L)), score = as.double(seq_len(1440L)))
+  parse <- .pr_parse
+  environment(parse) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(if (is.na(key)) is.na(grouping) else grouping == key)) &&
+        length(x) == nrow(d)) stop("recomputed complete rank group comparisons")
+    base::which(x, ...)
+  }), parent = environment(parse))
+  expect_identical(parse(d, "group", "label", "score", NULL),
+                   .pr_parse(d, "group", "label", "score", NULL))
+})
