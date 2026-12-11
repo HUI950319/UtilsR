@@ -3269,3 +3269,12 @@ test_that("Categorical Sankey paths use compact complete counts across three sta
   }, .package = "dplyr")
   expect_identical(.plt_cat_sankey(d, names(d), cols)$data, before)
 })
+
+test_that("Two ordinary axis levels are retained when the boundaries certify both", {
+  x <- ordered(rep(c("first", NA, "second"), 500L), levels = c("second", "first"))
+  fn <- .cat_axis_factor
+  environment(fn) <- list2env(list(.factor_tally = function(...) {
+    stop("tallied two axis levels already present at the boundaries")
+  }), parent = environment(fn))
+  expect_identical(fn(x), x)
+})

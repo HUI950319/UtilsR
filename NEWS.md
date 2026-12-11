@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Categorical axis preparation can reuse the existing ordinary factor when both levels are already observed.
+
 * Scatter grouping uses matched date codes without building full calendar label keys when all dates match two specified levels.
 
 * `fmt_axisTile()` can style literal mapped categories when a layer has zero source rows but produces discrete axis data.
