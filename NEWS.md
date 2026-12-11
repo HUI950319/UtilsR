@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_legend()` collects other legends when a named native colour bar has no breaks within its limits.
+
 * `PlotRank()` uses native truth indices for complete logical groups without comparing the full column to each possible key.
 
 * `lv()` computes the five-number summary directly for long ascending or descending integer data.

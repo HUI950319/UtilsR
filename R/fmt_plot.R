@@ -1520,9 +1520,10 @@ fmt_legend <- function(plot,
             identical(environment(active_scale$get_breaks)[["f"]],
                       environment(ggplot2::ScaleDiscrete$get_breaks)[["f"]])) next
       }
-      native_colourbar <- identical(class(guide), class(ggplot2::GuideColourbar)) &&
-        identical(environment(guide$extract_key)[["f"]],
-                  environment(ggplot2::GuideColourbar$extract_key)[["f"]])
+      native_colourbar <- identical(guide, "colourbar") || identical(guide, "colorbar") ||
+        (identical(class(guide), class(ggplot2::GuideColourbar)) &&
+         identical(environment(guide$extract_key)[["f"]],
+                   environment(ggplot2::GuideColourbar$extract_key)[["f"]]))
       if ((standard || native_colourbar) && !is.null(guide) && !inherits(guide, "waiver") &&
           inherits(active_scale, "ScaleContinuous") && identical(active_scale$trans$name, "identity") &&
           identical(active_scale$trans$transform, scales::transform_identity()$transform) &&

@@ -1538,3 +1538,19 @@ test_that("Empty native point layers with automatic scales allow inside legend c
   expect_warning(kept <- fmt_legend(forced + p, collect = TRUE), "Guide collection is skipped")
   expect_identical(kept$patches$layout$guides, "keep")
 })
+
+test_that("String colour bar guides respect static break availability", {
+  skip_if_not_installed("patchwork")
+  p <- legend_test_plot(continuous = TRUE) + ggplot2::theme(legend.position = "inside")
+  for (guide in c("colourbar", "colorbar")) {
+    make <- function(breaks) p + ggplot2::scale_colour_continuous(
+      limits = c(1, 6), breaks = breaks, guide = guide
+    )
+    empty <- make(10)
+    expect_no_warning(out <- fmt_legend(empty + empty, collect = TRUE))
+    expect_identical(out$patches$layout$guides, "collect")
+    active <- make(3)
+    expect_warning(kept <- fmt_legend(active + active, collect = TRUE), "inside")
+    expect_identical(kept$patches$layout$guides, "keep")
+  }
+})
