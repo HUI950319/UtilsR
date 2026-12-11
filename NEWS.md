@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_com()` reuses the existing quosures for mappings that refer directly to supplied data columns.
+
 * `stat_pval()` avoids allocating a missingness mask for long native numeric vectors containing only missing values.
 
 * `fmt_axisText()` computes alignment once for each physical side shared by axis theme elements.

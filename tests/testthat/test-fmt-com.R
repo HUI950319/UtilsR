@@ -1276,3 +1276,19 @@ test_that("Comparisons use the layer that supplies an inherited data pronoun col
   got <- run(p)
   expect_identical(ggplot2::layer_data(got, 2L), ggplot2::layer_data(ref, 2L))
 })
+
+test_that("Direct statistical mappings do not create additional enclosing environments", {
+  skip_if_not_installed("ggpubr")
+  d <- data.frame(g = rep(c("A", "B"), each = 6L), y = c(1:6, 11:16))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  ref <- fmt_com(p, com_method = list(c("A", "B")))
+  child_env <- rlang::child_env
+  calls <- 0L
+  local_mocked_bindings(child_env = function(...) {
+    calls <<- calls + 1L
+    child_env(...)
+  }, .package = "rlang")
+  out <- fmt_com(p, com_method = list(c("A", "B")))
+  expect_identical(calls, 0L)
+  expect_identical(ggplot2::layer_data(out, 2L), ggplot2::layer_data(ref, 2L))
+})

@@ -4939,8 +4939,10 @@ fmt_com <- function(plot,
     }
     clean_quosure <- function(quo) {
       if (!rlang::is_quosure(quo)) return(quo)
+      expr <- rlang::get_expr(quo)
+      if (is.symbol(expr) && as.character(expr) %in% names(mapped_data)) return(quo)
       env <- rlang::child_env(rlang::get_env(quo))
-      rlang::new_quosure(clean_expr(rlang::get_expr(quo), env), env)
+      rlang::new_quosure(clean_expr(expr, env), env)
     }
     stat_mapping <- list(x = source_mapping$x, y = source_mapping$y)
     if (grouped) stat_mapping$group <- group_quo
