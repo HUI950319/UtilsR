@@ -600,7 +600,17 @@ stat_ci_parse <- function(x,
   has_trailing <- logical(length(hit))
   if (length(extra)) has_trailing[extra] <- grepl("[^\\h\\v]",
     substring(text[extra], end[extra]), perl = TRUE)
-  values <- lapply(g[c(1, 3, 5)], .parse_decimal_tokens)
+  tokens <- g[c(1L, 3L, 5L)]
+  use <- c(1L, 2L, 3L)
+  if (length(hit) >= 1024L) {
+    if (identical(tokens[[2L]], tokens[[1L]])) use[[2L]] <- 1L
+    if (identical(tokens[[3L]], tokens[[1L]])) {
+      use[[3L]] <- 1L
+    } else if (use[[2L]] == 2L && identical(tokens[[3L]], tokens[[2L]])) use[[3L]] <- 2L
+  }
+  token_columns <- unique(use)
+  token_index <- match(use, token_columns)
+  values <- lapply(tokens[token_columns], .parse_decimal_tokens)[token_index]
   finite <- vapply(values, function(v) !length(v) ||
     (is.finite(min(v)) && is.finite(max(v))), logical(1))
   ok <- TRUE
@@ -647,7 +657,7 @@ stat_ci_parse <- function(x,
   }
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)
   dec <- if (need_unit || need_digits) {
-    lapply(g[c(1, 3, 5)], function(s) {
+    lapply(g[c(1L, 3L, 5L)][token_columns], function(s) {
       parts <- .pvalue_decimal_parts(s)
       s <- parts$mantissa
       ex <- parts$exponent
@@ -660,7 +670,7 @@ stat_ci_parse <- function(x,
         ex[dotted] <- ex[dotted] - (nchar(s[dotted], type = "bytes") - at[dotted])
       }
       -ex + 0
-    })
+    })[token_index]
   }
   d <- if (need_digits) restore(pmax(dec[[1L]], dec[[2L]], dec[[3L]], 0L), 2L)
   # Display-only callers use the printed precision but never infer a scale.

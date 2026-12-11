@@ -2314,3 +2314,17 @@ test_that("Predominantly ASCII confidence intervals avoid full Unicode punctuati
   }), parent = environment(f))
   expect_identical(f(x), ref)
 })
+
+test_that("Repeated confidence columns reuse token parsing and retain precision", {
+  text <- sprintf("%d.00 (%d.00, %d.25)", 1:1500, 1:1500, 2:1501)
+  text[650L] <- "5e-323 (5e-323, 8e-323)"
+  ref <- .ci_extract(text)
+  fn <- .ci_extract
+  parsed <- 0L
+  environment(fn) <- list2env(list(.parse_decimal_tokens = function(x) {
+    parsed <<- parsed + 1L
+    .parse_decimal_tokens(x)
+  }), parent = environment(fn))
+  expect_identical(fn(text), ref)
+  expect_identical(parsed, 2L)
+})
