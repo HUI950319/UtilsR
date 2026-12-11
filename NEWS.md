@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Factor tallies use a compact counter for narrow code ranges with missing endpoint rows.
+
 * `lv()` builds a two-way table directly when its complete factor cell counts are already available.
 
 * `grob_insert()` checks coverage of adjacent margin grobs using their layout spans.

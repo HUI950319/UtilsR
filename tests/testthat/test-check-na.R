@@ -1684,3 +1684,15 @@ test_that("Native calendar missing counts check their storage only once", {
   expect_identical(scans, 1L)
   expect_identical(local$.count_missing_values(as.difftime(rep(NA_real_, 1024L), units = "secs")), 1024L)
 })
+
+test_that("Factor tallies keep a narrow code dictionary with missing boundary rows", {
+  raw <- c(NA_integer_, rep(c(9002L, 9004L, 9008L), 4000L), NA_integer_)
+  x <- structure(raw, levels = sprintf("L%d", 1:12000), class = "factor")
+  f <- .factor_tally
+  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+    if (nbins > 4096L) stop("allocated an unused factor tally prefix")
+    base::tabulate(bin, nbins)
+  }), parent = environment(f))
+  expect_identical(f(x), list(codes = c(9002L, 9004L, 9008L),
+                              counts = rep.int(4000L, 3L), row_codes = raw))
+})

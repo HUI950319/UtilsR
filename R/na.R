@@ -553,6 +553,18 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (k > 4096L && (is.na(row_codes[[1L]]) || row_codes[[1L]] < k / 4L)) {
     k <- min(k, max(0L, row_codes, na.rm = TRUE))
     if (!k) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+    if (k > 4096L && n >= 1024L) {
+      probe <- row_codes[seq.int(1L, n, length.out = 32L)]
+      lo <- min(k, probe, na.rm = TRUE)
+      if (lo >= k - 4095L) {
+        first <- min(lo, row_codes, na.rm = TRUE)
+        if (first >= k - 4095L) {
+          counts <- tabulate(row_codes - (first - 1L), nbins = k - first + 1L)
+          used <- which(counts > 0L)
+          return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
+        }
+      }
+    }
   }
   counts <- tabulate(row_codes, nbins = k)
   if (min(counts) > 0L) {
