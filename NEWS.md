@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` assigns ordered row codes directly for decreasing distinct numeric categories.
+
 * `fmt_bg()` prepares the same discrete background colours once for adjacent plots with matching levels.
 
 * `PlotScatter2()` computes matching axis bounds once when two plotting columns reference the same values.

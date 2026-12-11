@@ -2069,3 +2069,18 @@ test_that("Alluvial calendar validity formats only distinct run values", {
   expect_identical(run(f), run(plt_alluvial))
   expect_false(anyNA(run(f)$.cat_var))
 })
+
+test_that("Descending distinct alluvial categories avoid hashing and preserve order", {
+  d <- data.frame(x = seq(1100, 1) / 4, g = "A")
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  run <- function() suppressMessages(plt_alluvial(d, "x", "g", save = NULL,
+                                        label_args = list(style = "none")))$data
+  want <- run()
+  f <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.numeric(x) && length(x) == nrow(d))
+      stop("hashed decreasing unique alluvial category keys")
+    f(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), want)
+})
