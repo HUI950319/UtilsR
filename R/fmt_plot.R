@@ -3850,6 +3850,11 @@ fmt_axisText <- function(plot,
       target <- targets[[axis]]
       parent <- target$parent
       side_elements <- target$side_elements
+      sides <- unique(unname(target$physical_side[target$elements]))
+      justification <- stats::setNames(lapply(sides, function(side) {
+        auto_just(fields$angle, if (axis == "x") x_hjust else y_hjust,
+                  if (axis == "x") x_vjust else y_vjust, side)
+      }), sides)
       for (name in target$elements) {
         element <- theme[[name]]
         side <- target$physical_side[[name]]
@@ -3870,8 +3875,7 @@ fmt_axisText <- function(plot,
         if (inherits(fields$size, "rel") && name != parent) {
           element_fields$size <- ggplot2::rel(1)
         }
-        just <- auto_just(fields$angle, if (axis == "x") x_hjust else y_hjust,
-                            if (axis == "x") x_vjust else y_vjust, side)
+        just <- justification[[side]]
         if (!is.null(just$hjust)) element_fields$hjust <- just$hjust
         if (!is.null(just$vjust)) element_fields$vjust <- just$vjust
         if (name != parent && inherits(extra[[parent]], "element_text")) {

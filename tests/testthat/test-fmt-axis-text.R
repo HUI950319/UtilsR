@@ -525,3 +525,17 @@ test_that("Identically themed plots reuse their axis text edits", {
   expect_identical(lapply(out, function(plot) plot$theme), expected[1:2])
   expect_identical(lapply(fmt_axisText(list(p, p, q), x = 60), function(plot) plot$theme), expected)
 })
+
+test_that("Axis text computes a rotated side's alignment once for its theme slots", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  ref <- fmt_axisText(p, x = 45)
+  calls <- 0L
+  f <- fmt_axisText
+  environment(f) <- list2env(list(sin = function(x) {
+    calls <<- calls + 1L
+    base::sin(x)
+  }), parent = environment(f))
+  out <- f(p, x = 45)
+  expect_identical(calls, 3L)
+  expect_identical(out$theme, ref$theme)
+})
