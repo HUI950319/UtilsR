@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` uses unit stack proportions when each x category occurs once across the counted facet rows.
+
 * `PlotDumbbell()` selects top displayed rows directly from oppositely ordered date and date-time endpoints.
 
 * `fmt_bg()` preserves the trained categorical axis when the original plot has no explicit layers.

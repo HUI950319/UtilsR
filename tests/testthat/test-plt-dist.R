@@ -1574,3 +1574,18 @@ test_that("Alluvial distributions check calendar labels on their distinct runs",
   }), parent = environment(fn))
   expect_identical(run(fn)$data, ref$data)
 })
+
+test_that("Distinct distribution x categories need no faceted stack identifiers", {
+  n <- 1200L
+  d <- data.frame(x = factor(sprintf("a%04d", seq_len(n))),
+                  y = factor(rep(c("g", "h"), n / 2L)),
+                  site = factor(rep(c("Site 1", "Site 2"), each = n / 2L)))
+  run <- function() plt_dist(d, dis_vars = c("x", "y"), facet = "site", type = "bar")$data
+  ref <- run()
+  fn <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) == n) stop("grouped independent singleton distribution stacks")
+    fn(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), ref)
+})
