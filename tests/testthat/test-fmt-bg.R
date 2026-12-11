@@ -882,3 +882,13 @@ test_that("Observed factor stripe palettes retain their full level dictionary", 
   stripe_data <- function(p) ggplot2::ggplot_build(p)$data[[1L]]
   expect_identical(stripe_data(a), stripe_data(b))
 })
+
+test_that("Layer-free categorical backgrounds retain the original trained axes", {
+  d <- data.frame(x = factor(c("B", "A", "C")), y = c(10, 20, 40))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y))
+  panel <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_params[[1L]]
+  out <- fmt_bg(p)
+  expect_identical(panel(out)$x$get_limits(), panel(p)$x$get_limits())
+  expect_identical(panel(out)$y.range, panel(p)$y.range)
+  expect_no_warning(ggplot2::ggplotGrob(out))
+})

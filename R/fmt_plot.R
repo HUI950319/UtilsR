@@ -5726,6 +5726,7 @@ fmt_bg <- function(plot,
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }
     bg_layer <- build_bg_layer(lvs, alpha = alpha, bg_axis = bg_axis)
+    if (!length(p$layers)) p <- p + ggplot2::geom_blank()
     p$layers <- c(list(bg_layer), Filter(function(layer) {
       !inherits(layer$geom, "GeomBgStripes")
     }, p$layers))
