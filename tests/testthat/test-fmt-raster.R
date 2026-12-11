@@ -1902,3 +1902,19 @@ test_that("Full raster viewport measurements reuse their layout endpoints", {
   expect_identical(f(g, seq_len(n), "height", NULL, "cm"),
                    .resolve_panel_size(g, seq_len(n), "height", NULL, "cm"))
 })
+
+test_that("Raster measurements group shared ending columns without a coordinate frame", {
+  gt <- gtable::gtable(widths = grid::unit(1:3, "cm"), heights = grid::unit(1, "cm"))
+  g <- rep(list(grid::rectGrob()), 20)
+  starts <- rep(c(2L, 1L), 10)
+  gt <- gtable::gtable_add_grob(gt, g, t = 1L, l = starts, r = 3L)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  original <- vctrs::new_data_frame
+  local_mocked_bindings(new_data_frame = function(x, ...) {
+    if (identical(names(x), c("first", "last"))) stop("built a raster frame for a shared end cell")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_equal(.resolve_panel_size(gt, seq_along(g), "width", NULL, "cm"),
+               rep(c(5, 6), 10))
+})

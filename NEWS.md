@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` groups repeated panel measurements by a single cell coordinate when their end cells match.
+
 * Sankey path rows reuse node codes and captions when several stages share the same input vector.
 
 * `fmt_scale()` and `fmt_expand()` retain deferred settings for an axis after its mapping becomes directly inferable.
