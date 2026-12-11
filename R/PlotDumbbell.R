@@ -379,6 +379,17 @@ PlotDumbbell <- function(
       }
       ord <- if (length(last)) last else utils::tail(which(sort_vals == extreme), 1L)
     }
+    if (is.null(ord) && !already_ordered && !is.null(cap) && cap > 1L &&
+        cap <= 32L && ordinary_order && n >= 4096L) {
+      rows <- seq.int(n - 127L, n)
+      sample <- sort_vals[rows]
+      extreme <- if (sort_descending) min(sample) else max(sample)
+      tied <- which(sample == extreme)
+      if (length(tied) >= cap) {
+        global <- if (sort_descending) min(sort_vals) else max(sort_vals)
+        if (isTRUE(global == extreme)) ord <- utils::tail(rows[tied], cap)
+      }
+    }
     if (is.null(ord) && !already_ordered && !is.null(cap) && ordinary_order && n >= 1024L) {
       reverse_order <- if (sort_descending) {
         isFALSE(is.unsorted(sort_vals, strictly = TRUE))

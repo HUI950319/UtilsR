@@ -1766,3 +1766,20 @@ test_that("Decreasing calendar dumbbell endpoints keep stable incoming order", {
   actual <- f(data, sort_descending = TRUE, show_zero_line = FALSE, legend_pos = "none")$data
   expect_identical(actual, expected)
 })
+
+test_that("Extreme dumbbell ties retain the stable tail without sorting all rows", {
+  n <- 5000L
+  end <- rep_len(c(1L, 6L, 3L, 1L, 2L, 6L), n)
+  d <- data.frame(start = 0L, end = end, category = sprintf("c%d", seq_len(n)))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(sort_vals)))
+      stop("sorted the entire dumbbell vector for extreme ties")
+    base::order(..., decreasing = decreasing)
+  }), parent = environment(f))
+  for (desc in c(FALSE, TRUE)) {
+    expected <- tail(order(d$end, decreasing = desc), 9L)
+    out <- f(d, sort_by = "end", sort_descending = desc, top_n = 9L, legend_pos = "none")
+    expect_identical(as.character(out$data$category), d$category[expected])
+  }
+})

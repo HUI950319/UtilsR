@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotDumbbell()` avoids sorting when its last rows already contain enough ties at the requested extreme.
+
 * Confidence interval parsing skips Unicode punctuation matching for ASCII rows in large inputs.
 
 * Factor tallies use a compact counter for narrow code ranges with missing endpoint rows.
