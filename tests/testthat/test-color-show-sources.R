@@ -4292,3 +4292,15 @@ test_that("Numeric palettes reuse bounded sparse integer codes and preserve posi
   }, .package = "vctrs")
   for (i in 1:2) expect_identical(.pal_numeric_positions(x, i == 1L), wanted[[i]])
 })
+
+test_that("Short transparent flat palettes reuse one colour without changing its encoding", {
+  x <- seq(0, 1, length.out = 1700L)
+  cols <- c("#22335588", "#22335588", "#22335588")
+  expected <- lapply(c(0, .31, 1), function(a) .pal_ramp(cols, x, a))
+  f <- grDevices::colorRamp
+  local_mocked_bindings(colorRamp = function(colors, ...) {
+    if (identical(colors, cols)) stop("interpolated every point of a short flat ramp")
+    f(colors, ...)
+  }, .package = "grDevices")
+  expect_identical(lapply(c(0, .31, 1), function(a) .pal_ramp(cols, x, a)), expected)
+})

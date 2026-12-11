@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Palette interpolation uses one native colour conversion for short flat ramps with many requested positions.
+
 * `PlotScatter3()` recognizes empty histogram windows from the already computed difference bounds.
 
 * `stat_pval()` formats plain integer vectors directly when the requested precision is zero.
