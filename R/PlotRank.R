@@ -289,7 +289,14 @@ PlotRank <- function(
     ascending_ties <- !leading_ties && !is.object(scores) && length(scores) >= 8192L &&
       n > 1L && n <= length(scores) / 64 && scores[[1L]] < scores[[length(scores)]] &&
       isFALSE(is.unsorted(scores))
-    if (!leading_ties && !ascending_ties && n > 1L && !is.object(scores) &&
+    first_tied <- if (!leading_ties && !ascending_ties && n > 1L && n <= 32L &&
+                      !is.object(scores) && length(scores) >= 8192L) {
+      first <- scores[seq_len(128L)]
+      largest <- max(first)
+      tied <- which(first == largest)
+      if (length(tied) >= n && max(scores) == largest) tied[seq_len(n)]
+    }
+    if (!length(first_tied) && !leading_ties && !ascending_ties && n > 1L && !is.object(scores) &&
         (is.double(scores) || (is.integer(scores) && length(scores) >= 65536L)) &&
         length(scores) >= 8192L && n <= length(scores) / 64) {
       probe <- scores[seq.int(1L, length(scores), length.out = 1024L)]
@@ -308,6 +315,8 @@ PlotRank <- function(
       if (n == length(scores)) scores else scores[seq_len(n)]
     } else if (ascending_ties) {
       scores[.top_ascending_rows(scores, n)]
+    } else if (length(first_tied)) {
+      scores[first_tied]
     } else if (!is.object(scores) && !is.unsorted(scores, strictly = TRUE)) {
       scores[seq.int(length(scores), length.out = n, by = -1L)]
     } else if (!is.null(candidates)) {

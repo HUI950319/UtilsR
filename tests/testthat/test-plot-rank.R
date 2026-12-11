@@ -1697,3 +1697,18 @@ test_that("Rank label cleanup applies exact prefix rules only to possible databa
   expect_identical(run(fn), reference)
   expect_identical(reference[2:4], c("Signal", "Immune", "simple name"))
 })
+
+test_that("Ranking repeated maxima keeps the earliest tied input rows", {
+  scores <- stats::setNames(rep_len(c(1L, 9L, 3L, 2L, 9L, 7L), 9000L),
+                            sprintf("row%d", 1:9000))
+  f <- PlotRank
+  environment(f) <- list2env(list(order = function(...) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(scores)))
+      stop("ordered the entire vector of tied maxima")
+    base::order(...)
+  }), parent = environment(f))
+  run <- function(fn) fn(scores, max_show = 12L, return_type = "data")
+  out <- run(f)
+  expect_identical(out, run(PlotRank))
+  expect_identical(out$Label, names(scores)[head(which(scores == 9L), 12L)])
+})

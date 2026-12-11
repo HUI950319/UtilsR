@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` keeps the first requested rows of a repeated maximum without fully sorting the score vector.
+
 * `fmt_ref()` validates repeated integer palette indices once per colour while keeping their original line assignments.
 
 * Palette interpolation uses one native colour conversion for short flat ramps with many requested positions.
