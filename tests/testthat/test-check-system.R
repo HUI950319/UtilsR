@@ -759,3 +759,13 @@ test_that("Linux fallback reads only exact memory field prefixes", {
   invisible(utils::capture.output(out <- duplicate(return_result = TRUE, show_warnings = FALSE)))
   expect_true(is.na(out$system_memory$total_gb))
 })
+
+test_that("Windows fallback memory only reads the requested assignment", {
+  query <- .check_system_fixture(os = "Windows", legacy = list(
+    "wmic OS get TotalVisibleMemorySize /Value" = c("ReportedTotalVisibleMemorySize=42", " TotalVisibleMemorySize=8388608"),
+    "wmic OS get FreePhysicalMemory /Value" = c("PreviousFreePhysicalMemory=42", "FreePhysicalMemory=4194304")
+  ))
+  invisible(capture.output(result <- query(return_result = TRUE)))
+  expect_equal(result$system_memory$total_gb, 8)
+  expect_equal(result$system_memory$free_gb, 4)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_system()` recognizes the selected Windows memory fields without accepting similarly named lines.
+
 * `fct_cat()` reuses strict ordering to recognize distinct labels in wide factor dictionaries.
 
 * `fmt_bg()` uses an already aligned named palette directly when drawing categorical stripes.

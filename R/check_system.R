@@ -164,11 +164,14 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
           total_info <- read_command(total_cmd)
           free_info <- read_command(free_cmd)
 
-          total_line <- total_info[grep("TotalVisibleMemorySize", total_info)]
-          free_line <- free_info[grep("FreePhysicalMemory", free_info)]
-
-          total_mem_kb <- as.numeric(gsub("TotalVisibleMemorySize=", "", total_line))
-          free_mem_kb <- as.numeric(gsub("FreePhysicalMemory=", "", free_line))
+          field_kb <- function(output, key) {
+            field <- paste0(key, "=")
+            output <- trimws(output)
+            line <- output[startsWith(output, field)]
+            if (length(line) == 1L) as.numeric(substring(line, nchar(field) + 1L)) else NA_real_
+          }
+          total_mem_kb <- field_kb(total_info, "TotalVisibleMemorySize")
+          free_mem_kb <- field_kb(free_info, "FreePhysicalMemory")
         }
 
         list(
