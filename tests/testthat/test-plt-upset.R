@@ -1933,3 +1933,15 @@ test_that("Out-of-order disjoint UpSet memberships do not need bitwise merges", 
   expect_identical(.upset_row_codes(overlap)[c(1L, 2000L, 2001L, 3001L, 3002L)],
                    c(2L, 6L, 4L, 5L, 1L))
 })
+
+test_that("Identically referenced UpSet sets reuse the original member vector", {
+  members <- rep(c("z", "a", NA_character_, "b"), 600L)
+  input <- list(A = members, B = members, C = members)
+  ref <- plt_upset(input, output = "data")
+  fn <- plt_upset
+  environment(fn) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("concatenated the same upset set repeatedly")
+    base::unlist(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(input, output = "data"), ref)
+})

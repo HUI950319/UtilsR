@@ -325,7 +325,10 @@ plt_upset <- function(data,
       }
     }
     # Use row indices as shared member identities for both input formats.
-    prototype <- unlist(data, use.names = FALSE)
+    first_set <- data[[1L]]
+    same_set <- length(first_set) >= 1024L && is.null(attributes(first_set)) &&
+      all(vapply(data[-1L], rlang::is_reference, logical(1L), y = first_set))
+    prototype <- if (same_set) first_set else unlist(data, use.names = FALSE)
     codes <- NULL
     if (all(factor_members) && any(vapply(data, function(x) anyNA(base::levels(x)), logical(1)))) {
       prototype_levels <- base::levels(prototype)
@@ -349,7 +352,9 @@ plt_upset <- function(data,
     ordinary_factors <- all(factor_members) && all(vapply(data, function(x) {
       identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     }, logical(1)))
-    if (homogeneous || ordinary_factors) {
+    if (same_set) {
+      set_list <- stats::setNames(rep(list(seq_along(all_elements)), length(data)), names(data))
+    } else if (homogeneous || ordinary_factors) {
       indices <- if (length(all_elements) != length(prototype)) {
         if (ordinary_factors) {
           flattened <- if (is.null(codes)) as.integer(prototype) else unlist(codes, use.names = FALSE)

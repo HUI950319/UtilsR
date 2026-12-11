@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` builds the member dictionary once when multiple supplied sets share one ordinary vector.
+
 * Palette interpolation prepares repeated integer inputs within a small range without hashing the full numeric vector.
 
 * `impute_na_knn()` uses its captured positions of typed missing values to count available donors.
