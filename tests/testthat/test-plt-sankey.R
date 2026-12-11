@@ -1604,3 +1604,18 @@ test_that("Sorted Sankey captions require no repeated label dictionary", {
     label_args = list(min_pct = 1), theme_use = ggplot2::theme_void()))$data
   expect_identical(draw(f), draw(plt_sankey))
 })
+
+test_that("Repeated indexed Sankey stages keep all paths without assembling a matrix", {
+  x <- rep(c(2L, 3L, NA_integer_, 1L), 480L)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
+  levels <- c("first", "second", "third")
+  ref <- .sankey_path_rows(d, names(d), levels)
+  fn <- .sankey_path_rows
+  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind)) stop("assembled duplicate sankey stage columns")
+    base::do.call(what, args, ...)
+  }), parent = environment(fn))
+  out <- fn(d, names(d), levels)
+  expect_identical(out, ref)
+  expect_identical(out$next_node[1:9], c("second", "second", NA, "third", "third", NA, NA, NA, NA))
+})

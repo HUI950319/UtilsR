@@ -498,8 +498,12 @@ plt_sankey <- function(data,
     isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
   }, logical(1L))
   pattern <- if (fill_successors && all(constant)) unlist(lapply(columns, `[`, 1L), use.names = FALSE)
+  same_columns <- fill_successors && !length(pattern) && length(columns) > 2L &&
+    all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
   nodes <- if (length(pattern)) {
     rep.int(pattern, n)
+  } else if (same_columns) {
+    rep(columns[[1L]], each = length(columns))
   } else if (length(columns) == 1L) unname(columns[[1L]]) else if (n == 1L && length(columns)) {
     unlist(columns, use.names = FALSE)
   } else {
@@ -515,6 +519,10 @@ plt_sankey <- function(data,
   next_stage <- rep.int(successors, n)
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
+  } else if (same_columns) {
+    labels <- rep(node_levels[columns[[1L]]], each = length(columns))
+    labels[seq.int(length(columns), length(labels), by = length(columns))] <- NA_character_
+    labels
   } else if (length(columns) == 1L) {
     rep.int(missing_node, n)
   } else if (n == 1L && length(columns)) {
