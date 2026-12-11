@@ -563,3 +563,28 @@ test_that("Shared strip themes reuse the inherited border resolution", {
   for (plot in out)
     expect_identical(plot$facet$strip$given_elements$background_x[[1L]]$colour, "transparent")
 })
+
+test_that("New facet strip fills retain explicit directional border colours", {
+  d <- data.frame(x = 1:4, y = 1:4, a = rep(c("a", "b"), each = 2L), b = rep(c("c", "d"), 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_grid(a ~ b) + ggplot2::theme(
+      strip.background = ggplot2::element_blank(),
+      strip.background.x = ggplot2::element_rect(colour = "red", fill = "yellow", inherit.blank = FALSE),
+      strip.background.y = ggplot2::element_rect(colour = "blue", fill = "orange", inherit.blank = FALSE)
+    )
+  out <- fmt_strip(p, label = "Name", label_fill = "green")
+  th <- ggplot2::theme_get() + out$theme
+  x <- ggplot2::calc_element("strip.background.x", th)
+  y <- ggplot2::calc_element("strip.background.y", th)
+  expect_identical(c(x$colour, y$colour), c("red", "blue"))
+  expect_identical(c(x$fill, y$fill), rep("green", 2L))
+  themed <- p + ggh4x::facet_grid2(a ~ b, strip = ggh4x::strip_themed(
+    background_x = list(ggplot2::element_rect(fill = "yellow", colour = "green4")),
+    background_y = list(ggplot2::element_rect(fill = "orange", colour = "purple"))
+  ))
+  themed <- fmt_strip(themed, label_fill = "green")
+  elements <- themed$facet$strip$given_elements
+  expect_identical(c(elements$background_x[[1]]$colour, elements$background_y[[1]]$colour),
+                   c("green4", "purple"))
+  expect_s3_class(ggplot2::ggplotGrob(out), "gtable")
+})

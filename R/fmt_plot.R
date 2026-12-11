@@ -2442,15 +2442,20 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
   # border is made transparent instead.
   base_theme <- NULL
   previous_border_theme <- NULL
-  transparent_border <- NULL
-  border_colour <- function(p) {
-    if (is.null(base_theme)) base_theme <<- ggplot2::theme_get()
-    if (is.null(transparent_border) || !identical(previous_border_theme, p$theme)) {
-      background <- ggplot2::calc_element("strip.background", base_theme + p$theme)
+  border_theme <- NULL
+  transparent_border <- list()
+  border_colour <- function(p, field = "strip.background") {
+    if (is.null(base_theme)) base_theme <- ggplot2::theme_get()
+    if (is.null(border_theme) || !identical(previous_border_theme, p$theme)) {
       previous_border_theme <<- p$theme
-      transparent_border <<- inherits(background, "element_blank")
+      border_theme <<- base_theme + p$theme
+      transparent_border <<- list()
     }
-    if (transparent_border) "transparent" else NULL
+    if (is.null(transparent_border[[field]])) {
+      background <- ggplot2::calc_element(field, border_theme)
+      transparent_border[[field]] <<- inherits(background, "element_blank")
+    }
+    if (transparent_border[[field]]) "transparent" else NULL
   }
 
   create_strip <- function(lc, lf, border = NULL, shift = 0) {
@@ -2539,10 +2544,9 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
         } else strip_theme[[nm]] <- target
       }
       if (!is.null(label_fill)) {
-        background_element <- ggplot2::element_rect(fill = label_fill[i],
-                                                    colour = border_colour(plots[[i]]))
         for (nm in c("strip.background", "strip.background.x", "strip.background.y")) {
-          strip_theme[[nm]] <- background_element
+          strip_theme[[nm]] <- ggplot2::element_rect(fill = label_fill[i],
+                                                    colour = border_colour(plots[[i]], nm))
         }
       }
       plots[[i]] <- plots[[i]] + do.call(ggplot2::theme, strip_theme)
@@ -2568,8 +2572,12 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
           if (!is.null(label_fill)) {
             for (nm in c("background_x", "background_y")) {
               if (!is.null(given[[nm]])) {
+                field <- paste0("strip.", sub("_", ".", nm, fixed = TRUE))
                 given[[nm]] <- lapply(given[[nm]], function(el) {
-                  ggplot2::merge_element(background_element, el)
+                  target <- if (inherits(el, "element_rect") && !is.null(el$colour)) {
+                    ggplot2::element_rect(fill = label_fill[i])
+                  } else strip_theme[[field]]
+                  ggplot2::merge_element(target, el)
                 })
               }
             }
@@ -2588,7 +2596,7 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
       cur_strip <- create_strip(
         lc = if (!is.null(label_color)) label_color[i] else NULL,
         lf = if (!is.null(label_fill))  label_fill[i]  else NULL,
-        border = border_colour(plots[[i]]),
+        border = border_colour(plots[[i]], "strip.background.x"),
         shift = .strip_optical_shift(label[i], .strip_text_size(plots[[i]]))
       )
       facet_formula <- ggplot2::vars(.strip_label. = !!label[i])
