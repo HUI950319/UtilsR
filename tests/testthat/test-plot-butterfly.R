@@ -2168,3 +2168,22 @@ test_that("Butterfly violin means pool plain numeric wings without temporary fra
   }
   expect_identical(draw(f), draw(PlotButterfly))
 })
+
+test_that("Adjacent time butterfly wings use their existing boundary instead of row masks", {
+  n <- 1200L
+  d <- data.frame(category = factor(rep(c("c", "b", "a"), length.out = n)),
+                  score = seq_len(n) / 7,
+                  wing = as.Date("2024-03-01") + rep(c(1L, 2L), each = n / 2L))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(which = function(x, ...) {
+    expr <- substitute(x)
+    if (is.call(expr) && identical(expr[[2L]], quote(wing_codes)))
+      stop("built a full butterfly time group mask")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    p <- fn(d, "category", "score", "wing")
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly2))
+})

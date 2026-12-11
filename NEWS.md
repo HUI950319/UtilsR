@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` uses the known calendar-group boundary when widening the two samples for violin and box panels.
+
 * Large key–value listings format consecutive repeated ordinary integers once per run.
 
 * Interval scale inference evaluates only the run heads when many consecutive confidence intervals are identical.

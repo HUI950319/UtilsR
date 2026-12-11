@@ -303,8 +303,15 @@ PlotButterfly2 <- function(
   # ==================================================================
   if (is.null(fill.by) && !is_beeswarm) {
     category <- data[[stat.by]]
-    left <- which(wing_codes == observed[1L])
-    right <- which(wing_codes == observed[2L])
+    adjacent_wings <- !is.null(ordered_time) && edge < length(wing_codes) &&
+      wing_codes[[edge + 1L]] == observed[[2L]]
+    if (adjacent_wings) {
+      left <- seq_len(edge)
+      right <- seq.int(edge + 1L, length(wing_codes))
+    } else {
+      left <- which(wing_codes == observed[1L])
+      right <- which(wing_codes == observed[2L])
+    }
     simple_factor <- identical(class(category), "factor") ||
       identical(class(category), c("ordered", "factor"))
     one_category <- simple_factor && nlevels(category) == 1L
