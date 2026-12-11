@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Sankey plots reuse their observed label vector when all node captions are already distinct.
+
 * `fmt_strip()` preserves the original combined label for facets whose key was not named in a replacement.
 
 * `fmt_his()` discovers a native source layer when the plot's default data does not contain its inherited x column.

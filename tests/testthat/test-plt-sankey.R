@@ -1590,3 +1590,17 @@ test_that("Two-stage Sankey successors use the native terminal node labels", {
   expect_identical(expected$next_node[seq.int(1L, nrow(expected), by = 2L)], levels[data$b])
   expect_true(all(is.na(expected$next_node[seq.int(2L, nrow(expected), by = 2L)])))
 })
+
+test_that("Sorted Sankey captions require no repeated label dictionary", {
+  labels <- sprintf("item%04d", 1:1800)
+  data <- data.frame(a = factor(labels), b = factor("zzzzzz"))
+  f <- plt_sankey
+  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(substitute(x), quote(node_labels)) && length(x) == 1801L)
+      stop("hashed sorted Sankey captions")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(data, c("a", "b"), show_text = "name", reverse_levels = FALSE,
+    label_args = list(min_pct = 1), theme_use = ggplot2::theme_void()))$data
+  expect_identical(draw(f), draw(plt_sankey))
+})

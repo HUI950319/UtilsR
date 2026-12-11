@@ -382,7 +382,9 @@ plt_sankey <- function(data,
   plot_data <- .sankey_path_rows(data, label_vars, node_levels = all_levels)
   caption_codes <- as.integer(plot_data$node)
   missing_captions <- anyNA(node_labels)
-  if (!missing_captions && !anyDuplicated(node_labels)) {
+  if (!missing_captions &&
+      ((length(node_labels) >= 1024L && isFALSE(is.unsorted(unname(node_labels), strictly = TRUE))) ||
+        !anyDuplicated(node_labels))) {
     captions <- unname(node_labels)
   } else {
     captions <- unique(if (missing_captions) unname(node_labels[!is.na(node_labels)]) else unname(node_labels))
