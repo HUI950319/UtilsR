@@ -1210,3 +1210,14 @@ test_that("Histogram overlays find an inherited x column in a native layer", {
   plot <- ggplot2::ggplot(data.frame(y = 1:2), ggplot2::aes(x, y)) + ggplot2::geom_point()
   expect_equal(sum(ggplot2::ggplot_build(fmt_his(plot, binwidth = 1))$data[[1L]]$count), 2)
 })
+
+test_that("Layer-free histogram inputs still train both native position scales", {
+  data <- data.frame(x = 11:16, y = 108:113)
+  p <- ggplot2::ggplot(data, ggplot2::aes(x, y))
+  panel_ranges <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_params[[1L]][
+    c("x.range", "y.range")
+  ]
+  out <- fmt_his(p, binwidth = 1)
+  expect_identical(panel_ranges(out), panel_ranges(p))
+  expect_equal(ggplot2::layer_data(out)$count, rep(1, 6))
+})

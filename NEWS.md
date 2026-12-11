@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_his()` preserves axis training and panel ranges when the input plot has no explicit layers.
+
 * `fmt_legend()` preserves inside legends when zero-row point data still have nonempty mapped aesthetics.
 
 * `fmt_legend()` collects other legends when a named native colour bar has no breaks within its limits.

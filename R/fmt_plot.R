@@ -6080,6 +6080,7 @@ fmt_his <- function(plot,
     id <- length(specs) + 1L
     specs[[id]] <- list(type = type, height_ratio = height_ratio, y_rescale = y_rescale)
     p$coordinates <- new_coord
+    if (!length(p$layers)) p <- p + ggplot2::geom_blank()
 
     if (type == "histogram") {
       p <- p +
