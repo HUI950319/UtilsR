@@ -3154,3 +3154,16 @@ test_that("Shared numeric correlation axes filter and normalize the same values 
   expect_identical(fn(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
   expect_identical(scans, 0L)
 })
+
+test_that("Complete explicit scatter pairs avoid rediscovering the observed keys", {
+  levels <- c(1 + .Machine$double.eps, 1)
+  values <- stats::setNames(rep(rev(levels), 700L), paste0("c", 1:1400))
+  ref <- .scatter_group_factor(values, levels)
+  fn <- .scatter_group_factor
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("regrouped an explicitly matched scatter pair")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(values, levels), ref)
+  expect_identical(as.integer(ref), rep.int(c(2L, 1L), 700L))
+})

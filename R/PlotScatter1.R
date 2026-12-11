@@ -730,6 +730,18 @@ PlotScatter1 <- function(
   if (!is.object(value) && !is.object(levels) && is.numeric(value) && is.numeric(levels) &&
       !is.complex(value) && !is.complex(levels)) {
     default_levels <- missing(levels)
+    if (!default_levels && is.double(value) && length(value) >= 1024L &&
+        is.null(dim(value)) && length(levels) == 2L && all(is.finite(levels)) &&
+        !anyDuplicated(levels)) {
+      codes <- match(value, levels)
+      if (!anyNA(codes)) {
+        labels <- as.character(.butterfly_category_labels(levels))
+        if (!anyDuplicated(labels) && !anyNA(labels)) {
+          names(codes) <- names(value)
+          return(structure(codes, levels = labels, class = "factor"))
+        }
+      }
+    }
     observed <- if (default_levels) NULL else unique(value)
     combined <- c(observed, levels)
     labels <- as.character(.butterfly_category_labels(combined))

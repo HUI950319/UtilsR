@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scatter grouping reuses the declared numeric labels and row codes when all values match two ordinary endpoints.
+
 * `PlotCircleLollipop()` selects one row per already grouped complete factor sector without regrouping the ranking data.
 
 * `PlotCircleLollipop()` uses validated full bounds without allocating original row positions for one ordinary sector.
