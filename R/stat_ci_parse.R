@@ -705,7 +705,24 @@ stat_ci_parse <- function(x,
       return(lapply(single, rep.int, times = n))
     }
     if (sample_count < 64L) {
-      groups <- vctrs::vec_group_id(vctrs::new_data_frame(parts))
+      data <- vctrs::new_data_frame(parts)
+      if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        probe <- seq.int(1L, n - 1L, length.out = 32L)
+        equal <- Reduce(`&`, lapply(parts, function(x) {
+          a <- x[probe]
+          b <- x[probe + 1L]
+          a == b | (is.na(a) & is.na(b))
+        }))
+        if (sum(equal, na.rm = TRUE) >= 24L) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(data)
+          if (length(sizes) < n / 4L) {
+            at <- cumsum(sizes) - sizes + 1L
+            result <- .ci_scale(est[at], lo[at], hi[at], unit[at, , drop = FALSE], exp, valid[at])
+            return(lapply(result, rep.int, times = sizes))
+          }
+        }
+      }
+      groups <- vctrs::vec_group_id(data)
       count <- attr(groups, "n")
       if (count < n / 2L) {
         at <- if (count == 1L) 1L else which(!duplicated(groups, nmax = count))

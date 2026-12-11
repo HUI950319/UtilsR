@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Interval scale inference evaluates only the run heads when many consecutive confidence intervals are identical.
+
 * `PlotRankCor()` reuses the validated constant finite score across duplicate feature, group and method combinations.
 
 * Use aligned layout coordinates directly when raster fallback dimensions refer to all panel rows.

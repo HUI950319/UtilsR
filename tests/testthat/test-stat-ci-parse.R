@@ -2287,3 +2287,16 @@ test_that("Empty and missing CI text skip encoding checks for unparsed counts", 
   expect_identical(f(text), 0L)
   expect_identical(.ci_unparsed_count(c(text, "unknown")), 1L)
 })
+
+test_that("Consecutive confidence intervals infer scale from their run heads", {
+  x <- rep(c("2.0 [1.0, 4.0]", "0.0 [-0.1, 0.1]", NA_character_,
+             "1.0 [0.8, 1.2]"), each = 1200L)
+  ref <- suppressWarnings(stat_ci_parse(x, output = "p"))
+  saved <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == 4800L && identical(names(x)[1L], "est"))
+      stop("grouped every repeated confidence interval")
+    saved(x, ...)
+  }, .package = "vctrs")
+  expect_identical(suppressWarnings(stat_ci_parse(x, output = "p")), ref)
+})
