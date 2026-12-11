@@ -318,7 +318,21 @@ PlotCircleLollipop <- function(
 
   # ---- top_n: keep top-N rows per group by value (descending) ----
   if (!is.null(top_n)) {
-    selected <- if (top_n == 1 && length(group_labels) == 1L && !integer64_scores) {
+    ordered_codes <- if (top_n == 1L && length(group_labels) > 1L &&
+                         length(numeric_values) >= 1024L && !integer64_scores &&
+                         (identical(class(group_input), "factor") ||
+                          identical(class(group_input), c("ordered", "factor"))) &&
+                         !anyNA(levels(group_input)) && !anyNA(numeric_values) &&
+                         "vec_run_sizes" %in% getNamespaceExports("vctrs")) as.integer(group_input)
+    selected <- if (length(ordered_codes) && isFALSE(is.unsorted(ordered_codes))) {
+      sizes <- getExportedValue("vctrs", "vec_run_sizes")(ordered_codes)
+      ends <- cumsum(sizes)
+      starts <- ends - sizes + 1L
+      vapply(seq_along(sizes), function(i) {
+        from <- starts[[i]]
+        from - 1L + which.max(numeric_values[seq.int(from, ends[[i]])])
+      }, integer(1L))
+    } else if (top_n == 1 && length(group_labels) == 1L && !integer64_scores) {
       which.max(numeric_values)
     } else if (top_n == 1 && length(group_labels) == 1L &&
                identical(class(data[[value_col]]), "integer64")) {

@@ -2360,3 +2360,24 @@ test_that("A single scaled circular sector does not index all original rows", {
                      show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
   expect_equal(sort(y_drawn), c(2398 / 2399, 1))
 })
+
+test_that("Ordered circular factor sectors choose the first row at a tied maximum", {
+  skip_if_not_installed("circlize")
+  d <- data.frame(group = factor(rep(c("b", "x", "a"), each = 500L),
+                                 levels = c("b", "unused", "x", "a")),
+                  name = sprintf("pt%04d", 1:1500),
+                  value = rep(c(.75, .5, .75, rep(.2, 497L)), 3L))
+  draw <- function() suppressMessages(PlotCircleLollipop(
+    d, top_n = 1L, value_scale = "none", show_labels = TRUE, show_yaxis = FALSE, show_links = FALSE
+  ))
+  polygons <- circlize::circos.genomicLabels
+  labels <- character()
+  local_mocked_bindings(circos.genomicLabels = function(bed, ...) {
+    labels <<- as.character(bed[[4L]])
+    polygons(bed, ...)
+  }, .package = "circlize")
+  local_mocked_bindings(slice_max = function(...) stop("regrouped ordered circular ranking rows"),
+                        .package = "dplyr")
+  draw()
+  expect_identical(labels, d$name[c(1L, 501L, 1001L)])
+})
