@@ -3278,3 +3278,15 @@ test_that("Two ordinary axis levels are retained when the boundaries certify bot
   }), parent = environment(fn))
   expect_identical(fn(x), x)
 })
+
+test_that("Categorical logical sets preserve names and exclude missing values", {
+  v <- stats::setNames(rep(c(FALSE, NA, TRUE), 520L), sprintf("r%d", 1:1560))
+  choices <- list("TRUE", "FALSE", c("TRUE", "FALSE"), c("NA", "Not a level"))
+  expected <- lapply(choices, function(selected) .cat_set_members(v, selected))
+  fn <- .cat_set_members
+  environment(fn) <- list2env(list(as.character = function(x, ...) {
+    if (is.logical(x) && length(x) > 1024L) stop("converted all logical categorical set members to text")
+    base::as.character(x, ...)
+  }), parent = environment(fn))
+  expect_identical(lapply(choices, function(selected) fn(v, selected)), expected)
+})

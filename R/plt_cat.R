@@ -1381,6 +1381,16 @@ plt_cat <- function(data,
     return(found)
   }
   plain <- !is.object(values)
+  if (plain && is.logical(values) && is.null(dim(values)) &&
+      length(values) >= 1024L && is.character(selected) && !is.object(selected)) {
+    members <- c("FALSE", "TRUE") %in% selected
+    found <- if (all(members)) !is.na(values) else if (!any(members)) {
+      rep.int(FALSE, length(values))
+    } else if (members[[2L]]) values else !values
+    if (anyNA(found)) found[is.na(found)] <- FALSE
+    names(found) <- names(values)
+    return(found)
+  }
   members <- if (plain && is.character(values) && is.null(dim(values))) values else as.character(values)
   found <- if (plain && is.character(members) && length(selected) == 1L && !anyNA(selected)) {
     members == selected
