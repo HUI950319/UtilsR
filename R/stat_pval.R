@@ -569,7 +569,7 @@ stat_pval <- function(x,
   }
   mantissa <- text
   exponent <- numeric(n)
-  scientific <- if (is.null(positions)) grep("[eE]", text) else which(positions > 0L)
+  scientific <- if (is.null(positions)) grep("[eE]", text, useBytes = TRUE) else which(positions > 0L)
   if (length(scientific)) {
     all_scientific <- length(scientific) == n
     tokens <- if (all_scientific) text else text[scientific]

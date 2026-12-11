@@ -1780,3 +1780,16 @@ test_that("Long missing P-values retain names without building a whole-vector ma
     expect_identical(fn(x, mode = mode), stats::setNames(rep(NA_character_, 2000L), names(x)))
   }
 })
+
+test_that("Decimal tokens find infrequent exponent marks while keeping their mantissas exact", {
+  x <- sprintf(".%06d", 1:1600)
+  x[c(11L, 173L, 919L)] <- c("3.4e-003", "-9E-02", "8e+003")
+  ref <- .pvalue_decimal_parts(x)
+  fn <- .pvalue_decimal_parts
+  environment(fn) <- list2env(list(grep = function(pattern, x, ..., useBytes = FALSE) {
+    if (identical(pattern, "[eE]") && !useBytes) stop("used locale matching for ASCII decimal exponent marks")
+    base::grep(pattern, x, ..., useBytes = useBytes)
+  }), parent = environment(fn))
+  expect_identical(fn(x), ref)
+  expect_identical(ref$exponent[c(11L, 173L, 919L)], c(-3, -2, 3))
+})

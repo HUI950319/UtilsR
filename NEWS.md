@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* P-value and confidence-limit formatting scan ASCII exponent marks without locale-dependent character matching.
+
 * Categorical axis preparation can reuse the existing ordinary factor when both levels are already observed.
 
 * Scatter grouping uses matched date codes without building full calendar label keys when all dates match two specified levels.
