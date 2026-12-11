@@ -1783,3 +1783,23 @@ test_that("Extreme dumbbell ties retain the stable tail without sorting all rows
     expect_identical(as.character(out$data$category), d$category[expected])
   }
 })
+
+test_that("Opposite calendar order keeps the stable tail at a tied boundary", {
+  n <- 2400L
+  offset <- rep(1:12, each = n / 12)
+  input <- list(as.Date("2025-01-01") + offset,
+                as.POSIXct("2025-01-01", tz = "America/New_York") + offset)
+  fn <- PlotDumbbell
+  environment(fn) <- list2env(list(order = function(...) {
+    if (identical(as.list(substitute(list(...)))[[2L]], quote(sort_vals)))
+      stop("sorted all opposite calendar dumbbell rows")
+    base::order(...)
+  }), parent = environment(fn))
+  for (value in input) {
+    x <- data.frame(a = value - 1, b = value, label = sprintf("row%d", seq_len(n)))
+    expected <- tail(order(x$b, decreasing = TRUE), 14L)
+    result <- fn(x, "a", "b", "label",
+                 sort_by = "end", sort_descending = TRUE, top_n = 14L)
+    expect_identical(as.character(result$data$label), x$label[expected])
+  }
+})

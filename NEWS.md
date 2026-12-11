@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotDumbbell()` selects top displayed rows directly from oppositely ordered date and date-time endpoints.
+
 * `fmt_bg()` preserves the trained categorical axis when the original plot has no explicit layers.
 
 * `fmt_tag()` reuses facet-column discovery across adjacent panels with the same facet mappings.
