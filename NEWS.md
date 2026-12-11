@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use aligned layout coordinates directly when raster fallback dimensions refer to all panel rows.
+
 * `PlotHeatmapJaccard()` gathers singleton groups directly when the input contains one row per requested group in reverse order.
 
 * Continuous dot plots divide a long sorted vector at its right-closed bin boundaries without classifying each point.

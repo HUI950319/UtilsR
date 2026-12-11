@@ -1884,3 +1884,21 @@ test_that("Grid clip paths preserve clipped pixels without an unclipped-panel wa
   expect_warning(fmt_raster(make("off"), method = "ragg", dpi = 100),
                  "Panels with clipping disabled")
 })
+
+test_that("Full raster viewport measurements reuse their layout endpoints", {
+  withr::local_pdf(NULL)
+  n <- 24L
+  g <- gtable::gtable(grid::unit(rep(1, n), "cm"), grid::unit(1, "cm"))
+  for (i in seq_len(n))
+    g <- gtable::gtable_add_grob(g, grid::rectGrob(), 1L, i)
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list(`[` = function(x, ...) {
+    expr <- substitute(list(...))
+    if (length(expr) > 1L && identical(expr[[2L]], quote(panel_index)))
+      stop("copied the complete raster viewport coordinates")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  expect_equal(f(g, seq_len(n), "width", NULL, "cm"), rep(1, n))
+  expect_identical(f(g, seq_len(n), "height", NULL, "cm"),
+                   .resolve_panel_size(g, seq_len(n), "height", NULL, "cm"))
+})

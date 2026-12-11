@@ -712,8 +712,12 @@ fmt_raster <- function(
       on.exit(grid::popViewport(), add = TRUE)
       convert_fn(full_cell, units, valueOnly = TRUE)
     }
-    first <- layout[[if (dim == "width") "l" else "t"]][panel_index]
-    last <- layout[[if (dim == "width") "r" else "b"]][panel_index]
+    first <- layout[[if (dim == "width") "l" else "t"]]
+    last <- layout[[if (dim == "width") "r" else "b"]]
+    if (!identical(panel_index, seq_len(nrow(layout)))) {
+      first <- first[panel_index]
+      last <- last[panel_index]
+    }
     uniform <- n >= 8L && isTRUE(min(first) == max(first) && min(last) == max(last))
     if (uniform) {
       sizes <- stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
