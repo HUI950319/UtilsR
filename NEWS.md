@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` uses compact numeric keys to reuse default palettes for repeated stage and node counts.
+
 * Continuous dot bins reuse boundaries for descending complete data while retaining the original row order.
 
 * Continuous bar range calculation skips group partitioning when all ordinary observations have the same finite value.

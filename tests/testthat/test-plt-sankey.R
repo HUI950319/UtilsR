@@ -1619,3 +1619,22 @@ test_that("Repeated indexed Sankey stages keep all paths without assembling a ma
   expect_identical(out, ref)
   expect_identical(out$next_node[1:9], c("second", "second", NA, "third", "third", NA, NA, NA, NA))
 })
+
+test_that("Repeated Sankey palette cycles keep the same ramp assignments without string keys", {
+  skip_if_not_installed("ggsankey")
+  d <- stats::setNames(rep(list(factor(rep(c("first", "second"), 40L))), 13L),
+                       paste0("p", 1:13))
+  d <- vctrs::new_data_frame(d)
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  run <- function(fn) fn(d, vars = names(d), show_text = "none",
+                          theme_use = ggplot2::theme_minimal(), save = NULL)$scales$get_scales("fill")$palette(26L)
+  ref <- run(plt_sankey)
+  f <- plt_sankey
+  environment(f) <- list2env(list(paste = function(..., sep = " ", collapse = NULL) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) && identical(args[[1L]], quote(stage_palette)))
+      stop("created string keys for repeated Sankey palettes")
+    base::paste(..., sep = sep, collapse = collapse)
+  }), parent = environment(f))
+  expect_identical(run(f), ref)
+})

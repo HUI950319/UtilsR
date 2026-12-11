@@ -402,7 +402,7 @@ plt_sankey <- function(data,
       grDevices::colorRampPalette(as.character(pal_get(paste0("hcl_", name), n = 5))[2:4])
     })
     if (length(vars) > length(hcl_pals)) {
-      keys <- paste(stage_palette, node_counts, sep = ":")
+      keys <- (stage_palette - 1L) * (as.double(max(node_counts)) + 1) + node_counts
       first <- !duplicated(keys)
       colors <- Map(function(ramp, n) ramp(n), ramps[stage_palette[first]], node_counts[first])
       mycol <- unlist(colors[match(keys, keys[first])])
