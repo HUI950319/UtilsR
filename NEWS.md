@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_ref()` validates repeated integer palette indices once per colour while keeping their original line assignments.
+
 * Palette interpolation uses one native colour conversion for short flat ramps with many requested positions.
 
 * `PlotScatter3()` recognizes empty histogram windows from the already computed difference bounds.

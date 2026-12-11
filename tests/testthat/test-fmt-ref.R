@@ -758,3 +758,17 @@ test_that("Reference-line plots with identical facets share expression inspectio
   expect_identical(lapply(out, function(plot) ggplot2::layer_data(plot, 2L)),
                    rep(list(ggplot2::layer_data(fmt_ref(p, x = c(2, 3)), 2L)), 3L))
 })
+
+test_that("Reference lines preserve repeated numeric palette indices after validation", {
+  d <- data.frame(x = 1:9, y = 9:1)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  colours <- rep(c(1L, 2L, NA_integer_), 520L)
+  run <- function() fmt_ref(p, x = seq_along(colours), color = colours)$layers[[2L]]$data
+  wanted <- run()
+  f <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (is.integer(col) && length(col) == 1560L) stop("validated all repeated numeric reference colours")
+    f(col, ...)
+  }, .package = "grDevices")
+  expect_identical(run(), wanted)
+})
