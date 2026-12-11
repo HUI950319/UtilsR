@@ -1463,3 +1463,15 @@ test_that("Repeated named strip runs match their labels before expansion", {
   expect_identical(actual, .fmt_strip_labeller(ggplot2::label_value, "key", labels)(values))
   expect_identical(actual$key, rep(c("Alpha", "Beta", "Alpha", "Gamma"), each = n))
 })
+
+test_that("Partial facet strip labels keep the original unselected combined captions", {
+  data <- data.frame(a = rep(c("A", "B"), 2), b = rep(c("C", "D"), each = 2))
+  attr(data, "facet") <- "grid"
+  attr(data, "type") <- "rows"
+  base <- ggplot2::labeller(.rows = ggplot2::label_both, .multi_line = FALSE)
+  updated <- .fmt_strip_labeller(base, "a", c(A = "New"))
+  before <- base(data)[[1L]]
+  after <- updated(data)[[1L]]
+  expect_identical(after[c(2L, 4L)], before[c(2L, 4L)])
+  expect_true(all(startsWith(after[c(1L, 3L)], "New")))
+})

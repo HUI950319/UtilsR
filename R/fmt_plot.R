@@ -2098,6 +2098,7 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
     position <- if (identical(variable, variables)) 1L else match(variable, variables)
     if (is.na(position)) return(original(values))
     out <- NULL
+    kept <- NULL
     if (is.null(names(replacement)) && length(replacement) == 1L) {
       mapped <- rep_len(replacement, length(values[[variable]]))
     } else if (is.null(names(replacement))) {
@@ -2171,6 +2172,7 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
     others <- values[setdiff(names(values), variable)]
     for (nm in c("type", "facet")) attr(others, nm) <- attr(values, nm)
     remaining <- original(others)[[1L]]
+    original_combined <- out[[1L]]
     out[[1L]] <- if (is.expression(remaining) || is.list(remaining) ||
                         is.expression(mapped) || is.list(mapped)) {
       Map(function(text, value) {
@@ -2182,6 +2184,7 @@ fmt_plot_base <- function(plot, ggtheme = NULL, labs_list = NULL,
     } else {
       paste(mapped, remaining, sep = ", ")
     }
+    if (length(kept)) out[[1L]][kept] <- original_combined[kept]
     out
   }
   class(labeller) <- c("function", "labeller")
