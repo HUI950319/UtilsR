@@ -603,3 +603,20 @@ test_that("One added grob margin covers its plot edge without enumerating cells"
   reference <- grob_insert(with_margin, inset, align_to = "plot")
   expect_identical(result$layout, reference$layout)
 })
+
+test_that("Split plot margins are checked without expanding layout cells", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  inset <- grid::rectGrob()
+  two <- grob_add(grob_add(p, inset, "top"), inset, "top")
+  ref <- grob_insert(two, inset, align_to = "plot")
+  f <- grob_insert
+  environment(f) <- list2env(list(Map = function(f, ...) {
+    if (identical(substitute(f), quote(seq.int))) stop("expanded the split grob margin")
+    base::Map(f, ...)
+  }), parent = environment(f))
+  expect_identical(f(two, inset, align_to = "plot")$layout, ref$layout)
+  at <- which(startsWith(two$layout$name, "grob_add_top"))
+  two$layout$name[at[1L]] <- "unmatched"
+  expect_identical(f(two, inset, align_to = "plot")$layout,
+                   grob_insert(two, inset, align_to = "plot")$layout)
+})

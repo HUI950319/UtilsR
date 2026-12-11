@@ -426,7 +426,15 @@ grob_insert <- function(
                     start >= first & end <= last)
         if (!length(at)) return(FALSE)
         if (any(start[at] == first & end[at] == last)) return(TRUE)
-        all(seq.int(first, last) %in% unlist(Map(seq.int, start[at], end[at]), use.names = FALSE))
+        starts <- start[at]
+        ends <- end[at]
+        if (all(starts == floor(starts)) && all(ends == floor(ends))) {
+          at <- order(starts)
+          covered <- cummax(ends[at])
+          return(starts[at[1L]] == first && covered[length(at)] == last &&
+            all(starts[at[-1L]] <= covered[-length(at)] + 1L))
+        }
+        all(seq.int(first, last) %in% unlist(Map(seq.int, starts, ends), use.names = FALSE))
       }
       if (ggplot_layout &&
           added_edge("top", 1L, ref_t - 1L, gt$layout$t, gt$layout$b) &&
