@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scatter correlations reuse native paired data when a single numeric column supplies both axes.
+
 * `fmt_boxplot(inherit.aes = FALSE)` retains valid explicit positions and data when adding a boxplot to an empty plot.
 
 * Sankey plots reuse their observed label vector when all node captions are already distinct.

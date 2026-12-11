@@ -3142,3 +3142,15 @@ test_that("Ordered date scatter groups retain chronological keys without hashing
   actual <- suppressWarnings(PlotScatter3(d, "x", "y", "g"))
   expect_identical(actual$data, expected$data)
 })
+
+test_that("Shared numeric correlation axes filter and normalize the same values once", {
+  x <- c(seq_len(3000L) / 7, NA_real_, Inf)
+  fn <- .scatter_cor_test
+  scans <- 0L
+  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(y))) scans <<- scans + 1L
+    base::anyNA(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
+  expect_identical(scans, 0L)
+})

@@ -856,13 +856,16 @@ PlotScatter1 <- function(
       identical(class(x), c("hms", "difftime"))))
   x <- rank_axis(x)
   y <- if (same_axes) x else rank_axis(y)
+  shared <- !is.object(x) && is.atomic(x) && is.null(dim(x)) && rlang::is_reference(x, y)
   complete <- if (is.object(x) || is.object(y) || !is.null(dim(x)) || !is.null(dim(y)) ||
                   length(x) != length(y) || !is.atomic(x) || !is.atomic(y)) {
     stats::complete.cases(x, y)
   } else {
     missing_x <- anyNA(x)
-    missing_y <- anyNA(y)
-    if (missing_x && missing_y) stats::complete.cases(x, y) else
+    missing_y <- if (shared) missing_x else anyNA(y)
+    if (shared) {
+      if (missing_x) !is.na(x)
+    } else if (missing_x && missing_y) stats::complete.cases(x, y) else
       if (missing_x) !is.na(x) else if (missing_y) !is.na(y)
   }
   n_complete <- if (is.null(complete)) length(x) else sum(complete)
@@ -871,7 +874,7 @@ PlotScatter1 <- function(
   }
   if (!is.null(complete) && n_complete < length(complete)) {
     x <- x[complete]
-    y <- y[complete]
+    y <- if (shared) x else y[complete]
   }
   # Paired ranks must not treat an infinite, non-measurement coordinate as
   # the largest/smallest observed value. Avoid row-sized masks when all
@@ -882,16 +885,18 @@ PlotScatter1 <- function(
     }
   }
   x_bounds <- if (pearson) plain_bounds(x)
-  y_bounds <- if (pearson) plain_bounds(y)
+  y_bounds <- if (shared) x_bounds else if (pearson) plain_bounds(y)
   has_infinite <- function(value, bounds) {
     if (!is.null(bounds)) return(any(is.infinite(bounds)))
     is.double(value) && length(value) &&
       (is.infinite(min(value)) || is.infinite(max(value)))
   }
   infinite_x <- has_infinite(x, x_bounds)
-  infinite_y <- has_infinite(y, y_bounds)
+  infinite_y <- if (shared) infinite_x else has_infinite(y, y_bounds)
   if (infinite_x || infinite_y) {
-    finite <- if (infinite_x && infinite_y) {
+    finite <- if (shared) {
+      !is.infinite(x)
+    } else if (infinite_x && infinite_y) {
       !is.infinite(x) & !is.infinite(y)
     } else if (infinite_x) {
       !is.infinite(x)
@@ -902,7 +907,7 @@ PlotScatter1 <- function(
       return(list(estimate = NA_real_, p.value = NA_real_))
     }
     x <- x[finite]
-    y <- y[finite]
+    y <- if (shared) x else y[finite]
     x_bounds <- y_bounds <- NULL
   }
   if (pearson) {
@@ -925,7 +930,7 @@ PlotScatter1 <- function(
       } else value
     }
     x <- normalize(x, x_bounds)
-    y <- normalize(y, y_bounds)
+    y <- if (shared) x else normalize(y, y_bounds)
   }
   stats::cor.test(x, y, method = method)
 }
