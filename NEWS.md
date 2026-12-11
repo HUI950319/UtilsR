@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Large key–value listings format consecutive repeated ordinary integers once per run.
+
 * Interval scale inference evaluates only the run heads when many consecutive confidence intervals are identical.
 
 * `PlotRankCor()` reuses the validated constant finite score across duplicate feature, group and method combinations.

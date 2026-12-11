@@ -280,7 +280,20 @@
   }
   keys <- ._pr_escape(keys)
   vals <- if (bulk) {
-    text <- ._as_text(x)
+    size <- length(x)
+    text <- NULL
+    if (is.integer(x) && !is.object(x) && size >= 1024L &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      at <- seq.int(1L, size - 1L, length.out = 32L)
+      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+        runs <- getExportedValue("vctrs", "vec_run_sizes")(x)
+        if (length(runs) < size / 4L) {
+          keys_at <- cumsum(runs) - runs + 1L
+          text <- rep.int(._as_text(x[keys_at]), runs)
+        }
+      }
+    }
+    if (is.null(text)) text <- ._as_text(x)
     if (anyNA(text)) text[is.na(text)] <- "NA"
     text
   } else vapply(x, function(v) {

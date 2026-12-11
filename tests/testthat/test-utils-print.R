@@ -3592,3 +3592,14 @@ test_that("A wholly missing sparkline variable keeps its summary without allocat
   expect_identical(render(f), render(pr_spark))
   expect_true(any(grepl("all missing", render(f), fixed = TRUE)))
 })
+
+test_that("Key value output formats only the heads of repeated integer runs", {
+  x <- setNames(rep(c(5L, 13L, NA_integer_, -3L), each = 600L),
+                paste0("v", seq_len(2400L)))
+  helper <- ._as_text
+  local_mocked_bindings(._as_text = function(v) {
+    if (is.integer(v) && length(v) == length(x)) stop("formatted every repeated key value")
+    helper(v)
+  }, .package = "UtilsR")
+  expect_identical(._kv_lines(x), ._kv_lines(as.list(x)))
+})
