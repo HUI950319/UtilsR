@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` maps the group positions for larger lists of ordinary comparisons in a single lookup.
+
 * `fmt_his()` preserves axis training and panel ranges when the input plot has no explicit layers.
 
 * `fmt_legend()` preserves inside legends when zero-row point data still have nonempty mapped aesthetics.

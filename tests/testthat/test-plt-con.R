@@ -3911,3 +3911,21 @@ test_that("Ordered continuous dot values use the same right-closed bin intervals
   base_reply <- fn(x[1:30], c(-2000, -1994, -1990))
   expect_identical(base_reply, .con_dot_bins(x[1:30], c(-2000, -1994, -1990)))
 })
+
+test_that("Large repeated comparison lists use one lookup for test group positions", {
+  skip_if_not_installed("ggpubr")
+  groups <- factor(rep(c("B", "A", "C"), each = 6L))
+  value <- rep(1:6, 3L) + rep(c(0L, 3L, 10L), each = 6L)
+  pairs <- rep(list(c("A", "B"), c("C", "A"), c("B", "C")), 16L)
+  fn <- .con_comparisons
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(pair))) stop("looked up cached comparison positions separately")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  out <- fn(pairs, groups, "value", value, "t.test")
+  cache <- attr(out, ".con_test_cache")
+  expect_identical(unname(lapply(cache, function(entry) as.integer(entry$x$value))),
+                   lapply(pairs, function(pair) value[groups == pair[[1L]]]))
+  expect_identical(out, structure(pairs, .con_test_cache = cache))
+  expect_equal(length(cache), 48L)
+})

@@ -1374,7 +1374,13 @@ plt_con <- function(data,
       comparisons = if (all_available) comparisons else comparisons[available_indices],
       method = method)$stat_params
     test <- .con_pairwise_test(test_params[["test"]])
-    used_groups <- unique(unlist(if (all_available) pairs else pairs[available_indices], use.names = FALSE))
+    available_pairs <- if (all_available) pairs else pairs[available_indices]
+    pair_values <- unlist(available_pairs, use.names = FALSE)
+    used_groups <- unique(pair_values)
+    pair_ids <- if (length(available_pairs) >= 16L &&
+        all(vapply(available_pairs, is.vector, logical(1L), mode = "character"))) {
+      matrix(match(pair_values, used_groups), nrow = 2L)
+    }
     group_ids <- if (!ordinary_factor) {
       match(groups, used_groups)
     } else if (length(group_levels) <= length(groups)) {
@@ -1403,9 +1409,10 @@ plt_con <- function(data,
     cache_data <- lapply(group_data, function(x) list2env(list(
       value = if (is.object(x)) x else as.double(unname(x))
     ), parent = emptyenv()))
-    for (i in available_indices) {
+    for (j in seq_along(available_indices)) {
+      i <- available_indices[[j]]
       pair <- pairs[[i]]
-      at <- match(pair, used_groups)
+      at <- if (is.null(pair_ids)) match(pair, used_groups) else pair_ids[, j]
       x <- group_data[[at[1L]]]
       y <- group_data[[at[2L]]]
       test_warnings <- character()
