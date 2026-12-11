@@ -1316,3 +1316,19 @@ test_that("Repeated ordinary factor inputs do not scan the same missing rows twi
   expect_identical(fn(x, x, sep = ":"), ref)
   expect_identical(calls, 1L)
 })
+
+test_that("A combined factor keeps contiguous observed codes and genuine missing rows", {
+  raw <- rep(c(1000L, 1002L, NA_integer_, 1001L), 410L)
+  x <- structure(raw, levels = sprintf("lv%d", 1:1400), class = "factor")
+  ref <- fct_to_combine(x)
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("matched a contiguous combined factor interval")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ref)
+  expect_identical(as.integer(ref), raw - 999L)
+  x[] <- NA
+  expect_identical(fct_to_combine(x),
+                   structure(rep.int(NA_integer_, length(x)), levels = character(), class = "factor"))
+})

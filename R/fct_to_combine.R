@@ -302,6 +302,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
         codes <- rep.int(1L, n)
         if (tally$counts[[1L]] < n) codes[is.na(tally$row_codes)] <- NA_integer_
         codes
+      } else if (n >= 1024L && length(observed) > 1L &&
+                 observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
+        tally$row_codes - (observed[[1L]] - 1L)
       } else {
         match(tally$row_codes, observed)
       }
