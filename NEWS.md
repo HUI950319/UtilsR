@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` reads exact quartiles from a compact histogram for long unordered integer measurements.
+
 * Grob layout lookup tests the strict panel pattern only on names with the panel prefix.
 
 * `fct_to_group()` derives captions for mixed-size anonymous groups from the already validated flat index vector.

@@ -2661,3 +2661,16 @@ test_that("Compact factor counts produce identical inspection cross-tables witho
                         .package = "tidyr")
   expect_identical(run(lv.data.frame), ref)
 })
+
+test_that("Unordered compact integer inspection quartiles preserve the console output", {
+  x <- rep(c(88:43, 91:111), length.out = 8300L)
+  run <- function() cli::ansi_strip(utils::capture.output(suppressMessages(lv(data.frame(score = x)))))
+  ref <- run()
+  f <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 8300L)
+      stop("partially sorted compact integer inspection quartiles")
+    f(x, ...)
+  }, .package = "stats")
+  expect_identical(run(), ref)
+})
