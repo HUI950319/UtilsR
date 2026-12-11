@@ -3929,3 +3929,21 @@ test_that("Large repeated comparison lists use one lookup for test group positio
   expect_identical(out, structure(pairs, .con_test_cache = cache))
   expect_equal(length(cache), 48L)
 })
+
+test_that("Dense continuous comparison caches use indexed tests and preserve duplicate order", {
+  groups <- lapply(1:6, function(i) list2env(list(value = rep.int(as.double(i), i)),
+                                            parent = emptyenv()))
+  entry <- function(x, y, p, warnings = character()) {
+    list(x = groups[[x]], y = groups[[y]], p.value = p, warnings = warnings)
+  }
+  grid <- expand.grid(x = 1:6, y = 1:6)
+  cache <- Map(entry, grid$x, grid$y, seq_len(nrow(grid)) / 100)
+  cache <- c(cache, list(entry(2L, 3L, .79, "cached warning")))
+  fallback <- function(x, y, ...) list(p.value = .95)
+  test <- .con_cached_test(fallback, list(), cache)
+  expect_type(environment(test)$index, "list")
+  expect_identical(test(groups[[6]]$value, groups[[1]]$value)$p.value, .06)
+  expect_warning(out <- test(groups[[2]]$value, groups[[3]]$value), "cached warning")
+  expect_identical(out$p.value, .79)
+  expect_identical(test(groups[[1]]$value, groups[[2]]$value, extra = TRUE)$p.value, .95)
+})

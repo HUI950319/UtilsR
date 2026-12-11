@@ -1481,17 +1481,26 @@ plt_con <- function(data,
     group_ids[reference_ids[i]] <- at
   }
   ids <- matrix(group_ids[reference_ids], nrow = 2L)
-  keys <- paste(ids[1L, ], ids[2L, ], sep = ":")
-  index <- new.env(hash = TRUE, parent = emptyenv())
-  for (i in seq_along(cache)) {
-    assign(keys[i], cache[[i]][c("p.value", "warnings")], envir = index)
+  n_groups <- length(groups)
+  dense_index <- length(cache) >= 16L && n_groups <= 64L && n_groups^2 <= 4 * length(cache)
+  if (dense_index) {
+    keys <- ids[1L, ] + (ids[2L, ] - 1L) * n_groups
+    index <- vector("list", n_groups^2)
+    for (i in seq_along(cache)) index[[keys[[i]]]] <- cache[[i]][c("p.value", "warnings")]
+  } else {
+    keys <- paste(ids[1L, ], ids[2L, ], sep = ":")
+    index <- new.env(hash = TRUE, parent = emptyenv())
+    for (i in seq_along(cache)) {
+      assign(keys[i], cache[[i]][c("p.value", "warnings")], envir = index)
+    }
   }
   if (length(group_sizes) >= 16L && any(group_sizes != group_sizes[[1L]])) {
     by_length <- list2env(split(seq_along(group_sizes), group_sizes), hash = TRUE, parent = emptyenv())
   }
   # Keep compiled loop bindings and construction data outside the returned test.
   env <- list2env(list(test = test, test.args = test.args, groups = groups, group_sizes = group_sizes,
-                       by_length = by_length, index = index), parent = baseenv())
+                       by_length = by_length, index = index, n_groups = n_groups,
+                       dense_index = dense_index), parent = baseenv())
   environment(find_group) <- env
   env[["find_group"]] <- find_group
   callback <- function(x, y, ...) {
@@ -1505,9 +1514,10 @@ plt_con <- function(data,
         key_y <- if (is.object(y)) y else as.double(unname(y))
         find_group(key_y)
       }
-      ids <- c(id_x, id_y)
-      if (!anyNA(ids)) {
-        entry <- get0(paste(ids, collapse = ":"), envir = index, inherits = FALSE)
+      if (!is.na(id_x) && !is.na(id_y)) {
+        entry <- if (dense_index) {
+          index[[id_x + (id_y - 1L) * n_groups]]
+        } else get0(paste(id_x, id_y, sep = ":"), envir = index, inherits = FALSE)
         if (!is.null(entry)) {
           for (message in entry[["warnings"]]) warning(message, call. = FALSE)
           return(list(p.value = entry[["p.value"]]))

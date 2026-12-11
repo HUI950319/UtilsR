@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous comparisons with a dense set of cached results reuse numeric pair positions during plot building.
+
 * UpSet row encoding assigns disjoint memberships without combining bit masks, regardless of set order.
 
 * `lv()` uses ordinary factor codes to check the width of two-way count tables at the 100-category boundary.
