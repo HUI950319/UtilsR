@@ -1921,3 +1921,15 @@ test_that("Dense upset intersections sweep distinct row boundaries", {
   expect_identical(f(sets), expected)
   expect_identical(f(sets[1:4]), .upset_observed_intersections(sets[1:4]))
 })
+
+test_that("Out-of-order disjoint UpSet memberships do not need bitwise merges", {
+  sets <- list(3001:5000, 1:2000, 2001:3000)
+  fn <- .upset_row_codes
+  environment(fn) <- list2env(list(bitwOr = function(...) {
+    stop("merged bitmasks for disjoint upset memberships")
+  }), parent = environment(fn))
+  expect_identical(fn(sets), rep.int(c(2L, 4L, 1L), c(2000, 1000, 2000)))
+  overlap <- list(3001:5000, 1:2000, 2000:3001)
+  expect_identical(.upset_row_codes(overlap)[c(1L, 2000L, 2001L, 3001L, 3002L)],
+                   c(2L, 6L, 4L, 5L, 1L))
+})
