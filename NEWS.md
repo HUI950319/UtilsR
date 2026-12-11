@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous dot plots divide a long sorted vector at its right-closed bin boundaries without classifying each point.
+
 * Continuous quantile zoom uses bounded cumulative counts for plain double vectors that contain only exactly represented nonzero integers.
 
 * `PlotRank()` drops wholly missing ordinary score groups without first creating a full row mask.

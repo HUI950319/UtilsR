@@ -911,8 +911,14 @@ plt_con <- function(data,
     !is.complex(breaks) && is.numeric(values) && !is.complex(values) &&
     !is.object(values) && length(values) >= 1024L &&
     isTRUE(min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
-  if (!one_bin) {
-    n <- length(values)
+  n <- length(values)
+  ordered <- !one_bin && n >= 8192L && !is.object(values) && is.numeric(values) &&
+    !is.complex(values) && !is.object(breaks) && is.numeric(breaks) &&
+    length(breaks) >= 3L && length(breaks) <= n / 64L &&
+    isFALSE(is.unsorted(breaks, strictly = TRUE)) &&
+    isTRUE(values[[1L]] >= breaks[[1L]] && values[[n]] <= breaks[[length(breaks)]]) &&
+    isFALSE(is.unsorted(values))
+  if (!one_bin && !ordered) {
     sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
@@ -931,7 +937,13 @@ plt_con <- function(data,
   tiny <- which(abs(lower) < 2 * .Machine$double.xmin &
                 abs(upper) < 2 * .Machine$double.xmin)
   if (length(tiny)) midpoints[tiny] <- (lower[tiny] + upper[tiny]) / 2
-  if (one_bin) rep.int(midpoints, length(values)) else midpoints[ids]
+  if (one_bin) return(rep.int(midpoints, n))
+  if (ordered) {
+    cutpoints <- breaks[seq.int(2L, length(breaks) - 1L)]
+    ends <- findInterval(cutpoints, values)
+    return(rep.int(midpoints, diff(c(0L, ends, n))))
+  }
+  midpoints[ids]
 }
 
 .con_dot_counts <- function(data, by) {

@@ -3897,3 +3897,17 @@ test_that("Compact whole-number double zooms use exact counted quantiles", {
   expect_identical(.con_quantile_limits(x, bounds),
                    quantile(x, c(.15, .51, .82), na.rm = TRUE))
 })
+
+test_that("Ordered continuous dot values use the same right-closed bin intervals", {
+  x <- rep(seq.int(-2000L, 2000L), each = 4L)
+  breaks <- c(-2000, -1500, -2, 0, 2, 1500, 2000)
+  expected <- .con_dot_bins(x, breaks)
+  fn <- .con_dot_bins
+  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+    if (length(x) >= 1000L) stop("binned every sorted dot value")
+    base::.bincode(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, breaks), expected)
+  base_reply <- fn(x[1:30], c(-2000, -1994, -1990))
+  expect_identical(base_reply, .con_dot_bins(x[1:30], c(-2000, -1994, -1990)))
+})
