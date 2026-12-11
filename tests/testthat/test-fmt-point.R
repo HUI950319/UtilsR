@@ -1995,3 +1995,20 @@ test_that("Literal point sampling pronouns preserve seeded groups without a data
   expect_identical(lapply(mappings, function(mapping) .fmt_point_sample(d, mapping, 7L, 42L)),
                    want)
 })
+
+test_that("Compact point strata preserve the seed when sampled from packed integer groups", {
+  d <- data.frame(x = 1:2000, y = 2000:1,
+                  g = factor(rep(c("A", "B", "C", "D"), 500L)),
+                  f = factor(rep(c("east", "west"), each = 1000L)))
+  mapping <- ggplot2::aes(x, y, colour = g)
+  run <- function() .fmt_point_sample(d, mapping, 4L, 22L, facets = ggplot2::vars(f))
+  ref <- run()
+  f <- vctrs::vec_group_loc
+  local_mocked_bindings(vec_group_loc = function(x, ...) {
+    if (is.data.frame(x) && identical(names(x), c("s1", "s2")))
+      stop("grouped every compact point stratum as a data frame")
+    f(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run(), ref)
+  expect_equal(nrow(ref), 32L)
+})

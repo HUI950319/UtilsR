@@ -744,8 +744,20 @@ fmt_point <- function(plot,
       reduce <- any(constant) && !all(constant)
       varying <- if (reduce) codes[!constant] else codes
       one_key <- length(varying) == 1L
-      groups <- vctrs::vec_group_loc(if (one_key) varying[[1L]] else vctrs::new_data_frame(varying))
+      packed <- if (!one_key && nrow(data) >= 1024L && length(varying) <= 4L) {
+        sizes <- vapply(varying, function(x) max(x), integer(1L))
+        if (!anyNA(sizes) && prod(as.double(sizes)) <= 4096L) {
+          key <- varying[[1L]]
+          for (j in seq_along(varying)[-1L]) key <- (key - 1L) * sizes[[j]] + varying[[j]]
+          key
+        }
+      }
+      groups <- vctrs::vec_group_loc(if (one_key) varying[[1L]] else packed %||% vctrs::new_data_frame(varying))
       rows <- groups$loc
+      if (!is.null(packed)) {
+        first <- vapply(rows, function(index) index[[1L]], integer(1L))
+        groups$key <- lapply(varying, `[`, first)
+      }
       if (length(rows) > 1L) {
         # Format only distinct keys, retaining legacy lexical group order.
         columns <- if (reduce) {
