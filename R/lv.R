@@ -1228,15 +1228,30 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         key[is.na(key)] <- missing_key
         wide_data[[count_vars[2L]]] <- key
       }
-      cross_wide <- wide_data %>%
-        tidyr::pivot_wider(
-          names_from = dplyr::all_of(count_vars[2]),
-          values_from = dplyr::all_of(n_name),
-          values_fill = 0,
-          names_prefix = ".lv_",
-          names_repair = "minimal",
-          names_sort = TRUE
-        )
+      cross_wide <- if (!is.null(compact)) {
+        row_factor <- wide_data[[count_vars[1L]]]
+        row_codes <- as.integer(row_factor)
+        col_codes <- as.integer(key)
+        rows <- unique(row_codes)
+        cols <- .factor_tally(key)$codes
+        cells <- matrix(0L, length(rows), length(cols))
+        cells[cbind(match(row_codes, rows), match(col_codes, cols))] <- wide_data[[n_name]]
+        columns <- lapply(seq_along(cols), function(i) cells[, i])
+        vctrs::new_data_frame(stats::setNames(
+          c(list(row_factor[match(rows, row_codes)]), columns),
+          c(count_vars[1L], paste0(".lv_", levels(key)[cols]))
+        ))
+      } else {
+        wide_data %>%
+          tidyr::pivot_wider(
+            names_from = dplyr::all_of(count_vars[2]),
+            values_from = dplyr::all_of(n_name),
+            values_fill = 0,
+            names_prefix = ".lv_",
+            names_repair = "minimal",
+            names_sort = TRUE
+          )
+      }
       names(cross_wide)[-1L] <- substring(names(cross_wide)[-1L], 5L)
       names(cross_wide)[names(cross_wide) == ""] <- "(blank)"
       names(cross_wide) <- make.unique(names(cross_wide), sep = "_")

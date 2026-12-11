@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` builds a two-way table directly when its complete factor cell counts are already available.
+
 * `grob_insert()` checks coverage of adjacent margin grobs using their layout spans.
 
 * `fmt_scale()` keeps the correct side of a half-open limit under a decreasing transformation with uninformative domain endpoints.

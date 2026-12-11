@@ -2646,3 +2646,18 @@ test_that("Inspection factor category bounds do not hash the complete count colu
   expect_message(utils::capture.output(lv(missing, count = c("group", "name"))),
                  "more than 100 categories")
 })
+
+test_that("Compact factor counts produce identical inspection cross-tables without a pivot", {
+  d <- data.frame(row = ordered(rep(c("B", "B", "A"), 1600L),
+                                levels = c("A", "unused", "B")),
+                  col = factor(rep(c("Total", "", ""), 1600L),
+                               levels = c("", "unused", "Total")))
+  baseline <- lv.data.frame
+  environment(baseline) <- list2env(list(.factor_cell_counts = function(...) NULL),
+                                   parent = environment(baseline))
+  run <- function(fn) utils::capture.output(fn(d, count = c("row", "col")))
+  ref <- run(baseline)
+  local_mocked_bindings(pivot_wider = function(...) stop("pivoted compact factor counts"),
+                        .package = "tidyr")
+  expect_identical(run(lv.data.frame), ref)
+})
