@@ -414,7 +414,10 @@ PlotScatter3 <- function(
     middle <- (n + 1) %/% 2
     if (n %% 2L) diff_values[middle] else mean(diff_values[c(middle, middle + 1)])
   } else if (finite_bounds && !incomplete_diffs && length(diff_values) >= 4096L &&
-             is.integer(data[[x]]) && is.integer(data[[y]]) && diff(diff_bounds) <= 255L) {
+             diff(diff_bounds) <= 255L &&
+             ((is.integer(data[[x]]) && is.integer(data[[y]])) ||
+              ((diff_bounds[[1L]] > 0 || diff_bounds[[2L]] < 0) &&
+               all(diff_values == trunc(diff_values))))) {
     lower <- diff_bounds[[1L]]
     counts <- cumsum(tabulate(as.integer(diff_values - lower + 1), nbins = diff(diff_bounds) + 1))
     positions <- floor((length(diff_values) + c(1, 2)) / 2)

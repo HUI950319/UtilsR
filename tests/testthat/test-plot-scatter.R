@@ -3184,3 +3184,22 @@ test_that("Exact explicit date scatter groups avoid concatenating all date value
   expect_identical(out, want)
   expect_identical(levels(out), as.character(days))
 })
+
+test_that("Whole-double paired differences retain their exact histogram median", {
+  changes <- rep(c(14, 9, 13, 10), 1100L)
+  d <- data.frame(Control = seq_along(changes) / 4, Treat = seq_along(changes) / 4 + changes,
+                  group = rep(c("a", "b"), length.out = length(changes)))
+  run <- function() {
+    p <- scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
+                               cor_method = "none")$inset
+    layer <- Filter(function(g) is.data.frame(g$data) && "median_diff" %in% names(g$data), p$layers)
+    layer[[1L]]$data$median_diff
+  }
+  wanted <- stats::median(changes)
+  median <- stats::median
+  local_mocked_bindings(median = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values))) stop("selected the whole-double paired median by sorting")
+    median(x, ...)
+  }, .package = "stats")
+  expect_identical(run(), wanted)
+})

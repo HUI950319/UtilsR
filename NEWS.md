@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` uses compact counts for small ranges of exactly whole paired differences.
+
 * P-value and confidence-limit formatting scan ASCII exponent marks without locale-dependent character matching.
 
 * Categorical axis preparation can reuse the existing ordinary factor when both levels are already observed.
