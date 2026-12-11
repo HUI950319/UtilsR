@@ -2627,3 +2627,22 @@ test_that("Ordered integer inspection quartiles retain the exact console text", 
   }, .package = "stats")
   expect_identical(list(run(x), run(rev(x))), expected)
 })
+
+test_that("Inspection factor category bounds do not hash the complete count columns", {
+  k <- sprintf("label%03d", 1:100)
+  d <- data.frame(group = factor(rep("g", 100L)), name = factor(k))
+  before <- utils::capture.output(lv(d, count = c("group", "name")))
+  original <- dplyr::n_distinct
+  local_mocked_bindings(n_distinct = function(...) {
+    args <- list(...)
+    if (length(args) == 1L && is.factor(args[[1L]]) && nlevels(args[[1L]]) == 100L)
+      stop("hashed the bounded inspection factor categories")
+    original(...)
+  }, .package = "dplyr")
+  after <- utils::capture.output(lv(d, count = c("group", "name")))
+  expect_identical(after, before)
+
+  missing <- rbind(d, data.frame(group = factor("g"), name = factor(NA_character_, levels = k)))
+  expect_message(utils::capture.output(lv(missing, count = c("group", "name"))),
+                 "more than 100 categories")
+})

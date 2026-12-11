@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` uses ordinary factor codes to check the width of two-way count tables at the 100-category boundary.
+
 * `PlotButterfly2()` retains its native delegated layers when the requested violin scaling is already in use.
 
 * `PlotButterfly2()` shares the fill-level calculation between shape and colour guides for gradient beeswarms.
