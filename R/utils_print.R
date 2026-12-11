@@ -89,7 +89,8 @@
     if (is.vector(text)) {
       values <- if (length(affected) == length(text)) text else text[affected]
       lookup <- NULL
-      if (length(values) > 1024L && ._pr_shared_encoding(values) &&
+      shared_encoding <- length(values) >= 128L && ._pr_shared_encoding(values)
+      if (length(values) > 1024L && shared_encoding &&
           length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
         first <- values[[1L]]
         keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
@@ -99,7 +100,7 @@
           values <- keys
         }
       }
-      present <- if (length(values) >= 128L && ._pr_shared_encoding(values)) {
+      present <- if (length(values) >= 128L && shared_encoding) {
         which(vapply(from, function(mark) any(grepl(mark, values, fixed = TRUE, useBytes = TRUE)),
                      logical(1L)))
       } else seq_along(from)

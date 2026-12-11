@@ -3603,3 +3603,16 @@ test_that("Key value output formats only the heads of repeated integer runs", {
   }, .package = "UtilsR")
   expect_identical(._kv_lines(x), ._kv_lines(as.list(x)))
 })
+
+test_that("Console escaping checks the shared encoding once for a long text vector", {
+  x <- sprintf("line%04d\tvalue", 1:1800)
+  ref <- ._pr_escape(x)
+  fn <- ._pr_escape
+  checks <- 0L
+  environment(fn) <- list2env(list(._pr_shared_encoding = function(x) {
+    checks <<- checks + 1L
+    ._pr_shared_encoding(x)
+  }), parent = environment(fn))
+  expect_identical(fn(x), ref)
+  expect_identical(checks, 1L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console escaping reuses its encoding check across repeated-value and control-character scans.
+
 * `fmt_point()` reads literal `.data` group and colour columns directly when sampling ordinary plot data.
 
 * `fct_num()` assigns a fully covered double vector directly to its single specified interval.
