@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` reuses the validated constant finite score across duplicate feature, group and method combinations.
+
 * Use aligned layout coordinates directly when raster fallback dimensions refer to all panel rows.
 
 * `PlotHeatmapJaccard()` gathers singleton groups directly when the input contains one row per requested group in reverse order.

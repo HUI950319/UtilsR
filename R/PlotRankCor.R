@@ -531,7 +531,9 @@ PlotRankCor <- function(
     if (anyNA(scores)) scores[is.na(scores)] <- NaN
     if (!is.integer(values) && length(scores) && !isTRUE(min(scores) > 0 || max(scores) < 0))
       scores[which(scores == 0)] <- 0
-    if (!complete) {
+    constant_scores <- !complete && length(values) >= 1024L && is.finite(values[[1L]]) &&
+      isTRUE(values[[1L]] == values[[length(values)]] && min(values) == max(values))
+    if (!complete && !constant_scores) {
       repeated <- tabulate(ids, nbins = n_keys) > 1L
       rows <- which(repeated[ids])
       groups <- split(rows, ids[rows])

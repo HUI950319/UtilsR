@@ -2147,3 +2147,19 @@ test_that("Two ordered rank methods certify their feature keys without hashing",
   expect_identical(after$data, before$data)
   expect_identical(attr(after, "cor_results"), attr(before, "cor_results"))
 })
+
+test_that("Constant rank scores do not repeat per-key averages after pivoting", {
+  n <- 600L
+  data <- data.frame(item = rep(sprintf("f%04d", seq_len(n)), each = 4L),
+                     method = rep(c("a", "a", "b", "b"), n),
+                     score = 0.75)
+  f <- PlotRankCor
+  environment(f) <- list2env(list(tabulate = function(bin, ...) {
+    if (identical(substitute(bin), quote(ids)) && length(bin) == 4L * n)
+      stop("allocated duplicate rank score groups")
+    base::tabulate(bin, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressWarnings(suppressMessages(
+    fn(data, "item", "score", method.by = "method", use_rank = FALSE, show.label = FALSE)))
+  expect_identical(draw(f)$data, draw(PlotRankCor)$data)
+})
