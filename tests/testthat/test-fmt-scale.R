@@ -922,3 +922,19 @@ test_that("Scale inference respects a local data pronoun accessor", {
   built <- ggplot2::ggplot_build(fmt_scale(p, x = list(drop = FALSE)))
   expect_identical(built$layout$panel_scales_x[[1L]]$get_limits(), c("low", "mid", "high"))
 })
+
+test_that("Half-open position limits retain the correct side of bounded decreasing transforms", {
+  tr <- scales::new_transform("bounded reverse", function(x) -x / sqrt(1 + x * x),
+                              function(z) -z / sqrt(1 - z * z))
+  d <- data.frame(x = 1:6, y = 1:6)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  for (limits in list(c(NA, 4), c(3, NA))) {
+    original <- p + ggplot2::scale_x_continuous(limits = limits)
+    changed <- fmt_scale(original, x = list(transform = tr))
+    visible_y <- function(plot) {
+      layer <- ggplot2::layer_data(plot)
+      layer$y[!is.na(layer$x)]
+    }
+    expect_identical(visible_y(changed), visible_y(original))
+  }
+})

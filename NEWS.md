@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_scale()` keeps the correct side of a half-open limit under a decreasing transformation with uninformative domain endpoints.
+
 * `fmt_his()` reuses known finite sample bounds when training a native cloned continuous scale.
 
 * Continuous comparisons with a dense set of cached results reuse numeric pair positions during plot building.

@@ -24,11 +24,17 @@
   ends <- tryCatch(suppressWarnings(transformation$transform(transformation$domain)),
                    error = function(e) NULL)
   if (isTRUE(ends[1L] > ends[2L])) return(TRUE)
-  if (isTRUE(ends[1L] < ends[2L]) || !is.function(transformation$d_transform))
-    return(FALSE)
+  if (isTRUE(ends[1L] < ends[2L])) return(FALSE)
   bound <- limits[is.finite(limits)][1L]
-  isTRUE(is.finite(bound)) &&
-    isTRUE(suppressWarnings(transformation$d_transform(bound)) < 0)
+  if (!isTRUE(is.finite(bound))) return(FALSE)
+  if (is.function(transformation$d_transform)) {
+    return(isTRUE(suppressWarnings(transformation$d_transform(bound)) < 0))
+  }
+  step <- sqrt(.Machine$double.eps) * max(1, abs(bound))
+  domain <- transformation$domain
+  around <- pmin(domain[2L], pmax(domain[1L], bound + c(-step, step)))
+  ends <- tryCatch(suppressWarnings(transformation$transform(around)), error = function(e) NULL)
+  isTRUE(ends[1L] > ends[2L])
 }
 
 #' @noRd
