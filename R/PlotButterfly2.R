@@ -374,6 +374,9 @@ PlotButterfly2 <- function(
       legend.position = legend.position, legend_theme = legend_theme,
       width = width, height = height, filename = NULL
     )
+    if (type != "box" && identical(violin.scale, "area")) {
+      return(.save_result(combined))
+    }
     for (i in seq_len(length(combined))) {
       panel <- combined[[i]]
       violin <- which(vapply(panel$layers, function(layer) {

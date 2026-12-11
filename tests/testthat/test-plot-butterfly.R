@@ -2207,3 +2207,25 @@ test_that("Butterfly beeswarm fill levels are counted only once", {
   expect_identical(result[[1L]]$scales$get_scales("shape")$get_limits(),
                    ref[[1L]]$scales$get_scales("shape")$get_limits())
 })
+
+test_that("Delegated area violins need no replacement geometry", {
+  d <- data.frame(cat = rep("one", 16L), score = as.numeric(1:16),
+                  side = rep(c("a", "b"), each = 8L))
+  run <- function(scale) PlotButterfly2(d, stat.by = "cat", value.by = "score",
+    group.by = "side", type = "violin", violin.scale = scale)
+  expect_true(all(vapply(1:2, function(i) {
+    identical(run("area")[[i]]$layers[[1]]$stat_params$scale, "area")
+  }, logical(1))))
+  original <- ggplot2::geom_violin
+  calls <- 0L
+  local_mocked_bindings(geom_violin = function(...) {
+    if ("scale" %in% names(list(...))) calls <<- calls + 1L
+    original(...)
+  }, .package = "ggplot2")
+  area <- run("area")
+  expect_identical(calls, 0L)
+  expect_length(area, 2L)
+  width <- run("width")
+  expect_identical(calls, 2L)
+  expect_identical(width[[1L]]$layers[[1L]]$stat_params$scale, "width")
+})
