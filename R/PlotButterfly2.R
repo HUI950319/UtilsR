@@ -461,26 +461,20 @@ PlotButterfly2 <- function(
     cols <- NULL
   }
 
-  shape_values <- NULL
-  if (has_fill && is_beeswarm && color_by == "logFC") {
-    values <- data[[fill.by]]
-    shape_levels <- levels(values)
-    shape_levels <- if (identical(class(values), "factor") ||
-                        identical(class(values), c("ordered", "factor"))) {
-      shape_levels[.factor_tally(values)$codes]
-    } else shape_levels[shape_levels %in% as.character(values)]
-    shape_levels <- shape_levels[!is.na(shape_levels)]
-    if (length(shape_levels) > 4L)
-      cli::cli_abort("Gradient-coloured beeswarm plots support at most 4 observed {.arg fill.by} categories.")
-    shape_values <- stats::setNames(c(16, 17, 15, 18)[seq_along(shape_levels)], shape_levels)
-  }
-
   fill_keys <- if (has_fill) {
     value <- data[[fill.by]]
     fill_seen <- if (identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))) {
       levels(value)[.factor_tally(value)$codes]
     } else levels(value)[levels(value) %in% as.character(value)]
     if (anyNA(value) && !anyNA(fill_seen)) c(fill_seen, NA_character_) else fill_seen
+  }
+
+  shape_values <- NULL
+  if (has_fill && is_beeswarm && color_by == "logFC") {
+    shape_levels <- fill_keys[!is.na(fill_keys)]
+    if (length(shape_levels) > 4L)
+      cli::cli_abort("Gradient-coloured beeswarm plots support at most 4 observed {.arg fill.by} categories.")
+    shape_values <- stats::setNames(c(16, 17, 15, 18)[seq_along(shape_levels)], shape_levels)
   }
 
   gradient_limits <- NULL

@@ -2187,3 +2187,23 @@ test_that("Adjacent time butterfly wings use their existing boundary instead of 
   }
   expect_identical(draw(f), draw(PlotButterfly2))
 })
+
+test_that("Butterfly beeswarm fill levels are counted only once", {
+  skip_if_not_installed("ggbeeswarm")
+  d <- data.frame(cat = rep(c("c1", "c2"), 6L), score = as.numeric(1:12),
+                  side = rep(c("right", "left"), each = 6L),
+                  fill = factor(rep(c("r", "b"), 6L), levels = c("b", "unseen", "r")))
+  run <- function(fn) fn(d, stat.by = "cat", value.by = "score", group.by = "side",
+                         fill.by = "fill", type = "beeswarm", color_by = "logFC")
+  ref <- run(PlotButterfly2)
+  calls <- 0L
+  fn <- PlotButterfly2
+  environment(fn) <- list2env(list(.factor_tally = function(x) {
+    if (identical(x, d$fill)) calls <<- calls + 1L
+    .factor_tally(x)
+  }), parent = environment(fn))
+  result <- run(fn)
+  expect_identical(calls, 1L)
+  expect_identical(result[[1L]]$scales$get_scales("shape")$get_limits(),
+                   ref[[1L]]$scales$get_scales("shape")$get_limits())
+})

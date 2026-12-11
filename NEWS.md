@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` shares the fill-level calculation between shape and colour guides for gradient beeswarms.
+
 * `fmt_boxplot()` looks up only the requested columns in wide source and layer data.
 
 * `plt_con()` maps the group positions for larger lists of ordinary comparisons in a single lookup.
