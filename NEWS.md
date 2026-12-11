@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_axisTile()` can style literal mapped categories when a layer has zero source rows but produces discrete axis data.
+
 * `plt_upset()` reuses a shared factor dictionary across matching sets, including explicit missing levels.
 
 * `fmt_com()` reuses the existing quosures for mappings that refer directly to supplied data columns.

@@ -1491,16 +1491,7 @@ fmt_legend <- function(plot,
                   environment(ggplot2::StatIdentity$setup_data)[["f"]]) &&
         identical(environment(layer$stat$compute_layer)[["f"]],
                   environment(ggplot2::StatIdentity$compute_layer)[["f"]]) &&
-        all(vapply(layer_mapping, function(value) {
-          expr <- rlang::get_expr(value)
-          if (is.symbol(expr)) return(as.character(expr) %in% names(layer_data))
-          if (!is.call(expr) || length(expr) != 3L || !identical(expr[[2L]], quote(.data)))
-            return(FALSE)
-          if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]]))
-            return(as.character(expr[[3L]]) %in% names(layer_data))
-          identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]]) &&
-            expr[[3L]] %in% names(layer_data)
-        }, logical(1L)))
+        .plot_source_columns_only(layer_mapping, names(layer_data))
       list(mapped = aesthetics, drawn = drawn, empty = empty_points)
     })
     candidates <- unique(unlist(lapply(mapped, "[[", "mapped")))
@@ -4142,14 +4133,13 @@ fmt_axisTile <- function(plot,
       cli::cli_abort("fmt_axisTile() supports Cartesian coordinates only, including coord_flip().")
     }
     if (is.data.frame(p$data) && nrow(p$data) == 0L) {
-      empty <- TRUE
-      for (layer in p$layers) {
-        layer_data <- layer$data
-        if (is.null(layer_data) || inherits(layer_data, "waiver") ||
-            (is.data.frame(layer_data) && nrow(layer_data) == 0L)) next
-        empty <- FALSE
-        break
-      }
+      empty <- if (!length(p$layers)) .plot_source_columns_only(p$mapping, names(p$data)) else
+        all(vapply(p$layers, function(layer) {
+          layer_data <- layer$data
+          if (is.null(layer_data) || inherits(layer_data, "waiver")) layer_data <- p$data
+          is.data.frame(layer_data) && nrow(layer_data) == 0L &&
+            .plot_source_columns_only(.legend_layer_mapping(layer, p$mapping), names(layer_data))
+        }, logical(1L)))
       if (empty) return(p)
     }
     original <- p$guides$guides[[axis]]

@@ -904,3 +904,16 @@ test_that("Axis tile palettes validate repeated colours from a compact dictionar
   colors[[1000L]] <- "bad-literal"
   expect_error(fmt_axisTile(p, colors), "must contain valid R colours")
 })
+
+test_that("Axis tiles see literal mapped data even on an empty source", {
+  skip_if_not_installed("patchwork")
+  p <- ggplot2::ggplot(data.frame(), ggplot2::aes(x = c("A", "B"), y = c(1, 3))) +
+    ggplot2::geom_point()
+  expect_equal(nrow(ggplot2::layer_data(p)), 2)
+  out <- fmt_axisTile(p, c(A = "red", B = "blue"))
+  expect_s3_class(out$guides$guides$x, "AxisTileGuide")
+  expect_s3_class(ggplot2::ggplotGrob(out), "gtable")
+  blank <- ggplot2::ggplot(data.frame(x = character(), y = numeric()),
+                            ggplot2::aes(.data$x, .data[["y"]])) + ggplot2::geom_point()
+  expect_identical(fmt_axisTile(blank, c(A = "red")), blank)
+})

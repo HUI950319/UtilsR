@@ -389,6 +389,21 @@
   mask
 }
 
+# A literal mapping to an empty data column cannot supply new layer rows.
+.plot_source_columns_only <- function(mapping, columns) {
+  all(vapply(mapping, function(value) {
+    expr <- rlang::get_expr(value)
+    if (is.null(expr)) return(TRUE)
+    if (is.symbol(expr)) return(as.character(expr) %in% columns)
+    if (!is.call(expr) || length(expr) != 3L || !identical(expr[[2L]], quote(.data)))
+      return(FALSE)
+    if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]]))
+      return(as.character(expr[[3L]]) %in% columns)
+    identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]]) &&
+      expr[[3L]] %in% columns
+  }, logical(1L)))
+}
+
 # Names referenced by standard wrap and grid facet expressions.
 .plot_facet_columns <- function(plot) {
   params <- plot$facet$params
