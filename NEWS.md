@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids allocating a missingness mask for long native numeric vectors containing only missing values.
+
 * `fmt_axisText()` computes alignment once for each physical side shared by axis theme elements.
 
 * `fmt_com()` uses an eligible layer's data when the inherited statistical mapping refers to columns absent from the parent.

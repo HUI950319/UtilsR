@@ -1768,3 +1768,15 @@ test_that("Mixed decimal tokens locate frequent scientific exponents without a s
   expect_identical(f(raw), .pvalue_decimal_parts(raw))
   expect_equal(f(raw)$exponent[1:5], c(0, 0, -12, 0, -4))
 })
+
+test_that("Long missing P-values retain names without building a whole-vector mask", {
+  x <- stats::setNames(rep(c(NA_real_, NaN), 1000L), sprintf("p%d", 1:2000))
+  fn <- stat_pval
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (length(x) == 2000L) stop("allocated a mask for entirely missing P-values")
+    base::is.na(x)
+  }), parent = environment(fn))
+  for (mode in c("plain", "stars")) {
+    expect_identical(fn(x, mode = mode), stats::setNames(rep(NA_character_, 2000L), names(x)))
+  }
+})

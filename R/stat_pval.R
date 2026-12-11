@@ -263,7 +263,8 @@ stat_pval <- function(x,
 
   if (length(x) > 1024L && !is.object(x) &&
       (is.character(x) || is.numeric(x) || is.logical(x)) &&
-      is.na(x[[1L]]) && is.na(x[[length(x)]]) && all(is.na(x))) {
+      is.na(x[[1L]]) && is.na(x[[length(x)]]) &&
+      (if (is.character(x)) all(is.na(x)) else .count_missing_values(x) == length(x))) {
     if (mode == "stars") .add_stars(numeric(), map_signif)
     return(stats::setNames(rep.int(NA_character_, length(x)), input_names))
   }
