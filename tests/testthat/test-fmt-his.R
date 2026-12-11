@@ -1195,3 +1195,18 @@ test_that("Explicit histogram source mappings use only their own data column", {
   expect_identical(rlang::quo_get_expr(mapping), quote(.data[["x"]]))
   expect_equal(ggplot2::ggplot_build(out)$data[[1L]]$count, c(10, 20, 30))
 })
+
+test_that("Histogram overlays find an inherited x column in a native layer", {
+  d <- data.frame(x = 1:6, y = 6:1)
+  for (mapping in list(ggplot2::aes(x, y), ggplot2::aes(.data$x, y),
+                       ggplot2::aes(.data[["x"]], y))) {
+    p <- ggplot2::ggplot(data.frame(y = 8:9), mapping) + ggplot2::geom_point(data = d)
+    out <- fmt_his(p, binwidth = 1)
+    built <- ggplot2::ggplot_build(out)$data
+    expect_equal(sum(built[[1L]]$count), nrow(d))
+    expect_equal(built[[2L]]$x, d$x)
+  }
+  x <- 12:13
+  plot <- ggplot2::ggplot(data.frame(y = 1:2), ggplot2::aes(x, y)) + ggplot2::geom_point()
+  expect_equal(sum(ggplot2::ggplot_build(fmt_his(plot, binwidth = 1))$data[[1L]]$count), 2)
+})

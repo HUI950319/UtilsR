@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_his()` discovers a native source layer when the plot's default data does not contain its inherited x column.
+
 * `PlotButterfly2()` uses the known calendar-group boundary when widening the two samples for violin and box panels.
 
 * Large key–value listings format consecutive repeated ordinary integers once per run.

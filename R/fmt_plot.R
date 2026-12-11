@@ -5995,8 +5995,27 @@ fmt_his <- function(plot,
       column <- if (!is.null(pronoun_column)) ".fmt_his_x" else con_var
       rlang::new_quosure(rlang::expr(.data[[!!column]]), rlang::base_env())
     }
-    missing_column <- is.null(data) && !is.null(con_var) &&
-      is.data.frame(d) && !con_var %in% names(d)
+    lacks_x <- function(input, mapping) {
+      if (!is.data.frame(input)) return(FALSE)
+      if (!is.null(con_var)) return(!con_var %in% names(input))
+      if (is.null(mapping)) return(FALSE)
+      expr <- rlang::get_expr(mapping)
+      if (is.symbol(expr)) {
+        name <- as.character(expr)
+        return(!name %in% names(input) &&
+          !exists(name, envir = rlang::get_env(mapping, default = emptyenv()), inherits = TRUE))
+      }
+      if (is.call(expr) && length(expr) == 3L && identical(expr[[2L]], quote(.data))) {
+        name <- if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]])) {
+          as.character(expr[[3L]])
+        } else if (identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]])) {
+          expr[[3L]]
+        }
+        return(length(name) > 0L && !name %in% names(input))
+      }
+      FALSE
+    }
+    missing_column <- is.null(data) && lacks_x(d, x_mapping)
     empty_parent <- is.null(data) && is.data.frame(d) && !nrow(d)
     if (is.null(x_mapping) || is.null(d) || inherits(d, "waiver") || missing_column || empty_parent) {
       layers <- p$layers
@@ -6007,8 +6026,7 @@ fmt_his <- function(plot,
         candidate <- layer$mapping$x %||% if (isTRUE(layer$inherit.aes)) p$mapping$x
         layer_data <- data %||% if (is.null(layer$data) || inherits(layer$data, "waiver")) p$data else layer$data
         if (is.data.frame(layer_data) &&
-            ((empty_parent && !nrow(layer_data)) ||
-             (!is.null(con_var) && !con_var %in% names(layer_data)))) next
+            ((empty_parent && !nrow(layer_data)) || lacks_x(layer_data, candidate))) next
         if ((is.data.frame(layer_data) || is.function(layer_data) || inherits(layer_data, "formula")) &&
             (!is.null(con_var) || !is.null(candidate))) {
           d <- layer_data
