@@ -907,3 +907,16 @@ test_that("Adjacent categorical backgrounds reuse their prepared colours", {
   expect_s3_class(out[[1L]]$layers[[1L]]$geom, "GeomBgStripes")
   expect_s3_class(out[[2L]]$layers[[1L]]$geom, "GeomBgStripes")
 })
+
+test_that("Categorical background scans stop when the first category is available", {
+  d <- data.frame(x = factor(rep(c("B", NA, "A"), 700L)), y = seq_len(2100L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_bg
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (is.factor(x) && length(x) == nrow(d)) stop("rescanned an already observed background column")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  out <- f(p)
+  expect_s3_class(out$layers[[1L]]$geom, "GeomBgStripes")
+  expect_identical(ggplot2::layer_data(out, 2L), ggplot2::layer_data(p, 1L))
+})

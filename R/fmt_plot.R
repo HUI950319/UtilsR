@@ -5697,7 +5697,7 @@ fmt_bg <- function(plot,
         ordinary <- !is.object(values) || identical(class(values), "factor") ||
           identical(class(values), c("ordered", "factor"))
         has_observations <- length(values) > 0L &&
-          ((ordinary && !anyNA(values)) || any(!is.na(values)))
+          ((ordinary && (!is.na(values[1L]) || !anyNA(values))) || any(!is.na(values)))
         if (has_observations) break
       }
     }
