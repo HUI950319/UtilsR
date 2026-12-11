@@ -2300,3 +2300,17 @@ test_that("Consecutive confidence intervals infer scale from their run heads", {
   }, .package = "vctrs")
   expect_identical(suppressWarnings(stat_ci_parse(x, output = "p")), ref)
 })
+
+test_that("Predominantly ASCII confidence intervals avoid full Unicode punctuation scans", {
+  x <- sprintf("%d (%d, %d)", 2:1601, 1:1600, 3:1602)
+  x[19L] <- "19\uff0820\uff0c22\uff09"
+  x[59L] <- "59 [57\u201360]"
+  ref <- .ci_extract(x)
+  f <- .ci_extract
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (length(x) == 1600L && grepl("\u2212", pattern, fixed = TRUE))
+      stop("scanned ASCII confidence intervals for Unicode punctuation")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), ref)
+})

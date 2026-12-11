@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Confidence interval parsing skips Unicode punctuation matching for ASCII rows in large inputs.
+
 * Factor tallies use a compact counter for narrow code ranges with missing endpoint rows.
 
 * `lv()` builds a two-way table directly when its complete factor cell counts are already available.
