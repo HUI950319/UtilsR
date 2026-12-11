@@ -1805,3 +1805,20 @@ test_that("Plain integer P-value formatting preserves names without double forma
   }), parent = environment(f))
   expect_identical(f(values, mode = "plain", digits = 0), expected)
 })
+
+test_that("Ordered P-value blocks repeat the formatted strings directly", {
+  raw <- c(.0001, .0123, .244, .82)
+  sizes <- c(250L, 510L, 370L, 230L)
+  values <- rep.int(raw, sizes)
+  names(values) <- paste0("row", seq_along(values))
+  f <- stat_pval
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, seq_along(sizes)) && identical(times, sizes))
+      stop("expanded a row index for ordered probability blocks")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  for (mode in c("plain", "stars", "pvalue")) {
+    expected <- stats::setNames(rep.int(stat_pval(raw, mode = mode), sizes), names(values))
+    expect_identical(f(values, mode = mode), expected)
+  }
+})

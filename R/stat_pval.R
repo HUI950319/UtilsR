@@ -351,7 +351,7 @@ stat_pval <- function(x,
     return(stats::setNames(text, input_names))
   }
   # Reuse formatting work only for repeated ordinary numeric P-values.
-  expand <- NULL
+  expand <- repeats <- NULL
   repeat_one <- FALSE
   if (is.numeric(x) && !is.object(x) && length(x_num) > 1024L) {
     n <- length(x_num)
@@ -383,7 +383,9 @@ stat_pval <- function(x,
       }
       if (same_zeros) {
         repeat_one <- length(keys) == 1L
-        if (!repeat_one) expand <- if (length(sizes)) rep.int(seq_along(sizes), sizes) else match(x_num, keys)
+        if (!repeat_one) {
+          if (length(sizes)) repeats <- sizes else expand <- match(x_num, keys)
+        }
         x_num <- keys
       }
     }
@@ -481,6 +483,7 @@ stat_pval <- function(x,
     out <- formatted
   }
   if (repeat_one) out <- rep.int(out, length(x))
+  else if (!is.null(repeats)) out <- rep.int(out, repeats)
   else if (!is.null(expand)) out <- out[expand]
   names(out) <- input_names
   out

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` expands formatted ordered blocks directly, reducing allocation on repeated probabilities.
+
 * `fmt_strip()` reads the active border theme once for a set of newly attached strips.
 
 * `plt_sankey()` uses compact numeric keys to reuse default palettes for repeated stage and node counts.
