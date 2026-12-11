@@ -1095,3 +1095,21 @@ test_that("Time percentage plots do not repeat their raw missingness scan", {
   expect_identical(counted, TRUE)
   expect_identical(plot$data$num, c(768L, 256L))
 })
+
+test_that("Aliased missing-data columns retain their separate labels with one row scan", {
+  x <- rep(c(1L, NA_integer_, 3L, NA_integer_), 400L)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  run <- function(fun, output) suppressMessages(fun(d, output = output))$data
+  before <- lapply(c("matrix", "percentage"), function(output) run(plt_na, output))
+  calls <- 0L
+  f <- plt_na
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (length(x) == nrow(d) && identical(x, d$a)) calls <<- calls + 1L
+    base::is.na(x)
+  }), parent = environment(f))
+  for (i in 1:2) {
+    calls <- 0L
+    expect_identical(run(f, c("matrix", "percentage")[[i]]), before[[i]])
+    expect_identical(calls, 1L)
+  }
+})

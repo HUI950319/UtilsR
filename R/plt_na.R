@@ -179,11 +179,23 @@ plt_na <- function(
       if (isTRUE(known_missing) || any(mask)) mask else NULL
     } else sum(mask)
   }
+  previous_column <- previous_missing <- NULL
+  inspect_column <- function(x) {
+    reusable <- length(x) >= 1024L && is.null(attributes(x)) &&
+      typeof(x) %in% c("logical", "integer", "double", "character")
+    if (reusable && rlang::is_reference(x, previous_column)) return(previous_missing)
+    value <- column_missing(x)
+    if (reusable) {
+      previous_column <<- x
+      previous_missing <<- value
+    }
+    value
+  }
   if (keep_masks) {
-    missing_data <- lapply(df, column_missing)
+    missing_data <- lapply(df, inspect_column)
     missing_counts <- vapply(missing_data, sum, integer(1))
   } else {
-    missing_counts <- vapply(df, column_missing, integer(1))
+    missing_counts <- vapply(df, inspect_column, integer(1))
   }
 
   map_name <- function(x) {

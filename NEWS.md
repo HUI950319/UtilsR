@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` reuses the missingness result when adjacent columns share an ordinary vector.
+
 * `PlotHeatmapJaccard()` counts contiguous whole-number double feature intervals without member-by-member comparisons.
 
 * `PlotHeatmapJaccard()` looks up overlap positions for decreasing sparse integer feature sets.
