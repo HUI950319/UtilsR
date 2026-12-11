@@ -1554,3 +1554,15 @@ test_that("String colour bar guides respect static break availability", {
     expect_identical(kept$patches$layout$guides, "keep")
   }
 })
+
+test_that("Empty point sources can still train visible mapped legends", {
+  skip_if_not_installed("patchwork")
+  p <- ggplot2::ggplot(data.frame(), ggplot2::aes(
+    x = c(1, 2), y = c(3, 4), colour = c("A", "B")
+  )) + ggplot2::geom_point() + ggplot2::theme(legend.position = "inside")
+  expect_equal(nrow(ggplot2::layer_data(p)), 2L)
+  expect_warning(out <- fmt_legend(p + p, collect = TRUE), "inside")
+  expect_identical(out$patches$layout$guides, "keep")
+  table <- patchwork::patchworkGrob(out)
+  expect_equal(sum(grepl("^guide-box-inside-[12]$", table$layout$name)), 2L)
+})

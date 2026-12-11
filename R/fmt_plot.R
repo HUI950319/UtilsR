@@ -1459,8 +1459,8 @@ fmt_legend <- function(plot,
     })))
     mapped <- lapply(p$layers, function(layer) {
       if (identical(layer$show.legend, FALSE)) return(NULL)
-      mapping <- .legend_layer_mapping(layer, p$mapping)
-      mapping <- mapping[is_legend_aes(names(mapping))]
+      layer_mapping <- .legend_layer_mapping(layer, p$mapping)
+      mapping <- layer_mapping[is_legend_aes(names(layer_mapping))]
       asis <- vapply(mapping, function(value) {
         unscaled_mapping(rlang::get_expr(value), rlang::get_env(value, default = baseenv()))
       }, logical(1))
@@ -1485,7 +1485,17 @@ fmt_legend <- function(plot,
         identical(environment(layer$stat$setup_data)[["f"]],
                   environment(ggplot2::StatIdentity$setup_data)[["f"]]) &&
         identical(environment(layer$stat$compute_layer)[["f"]],
-                  environment(ggplot2::StatIdentity$compute_layer)[["f"]])
+                  environment(ggplot2::StatIdentity$compute_layer)[["f"]]) &&
+        all(vapply(layer_mapping, function(value) {
+          expr <- rlang::get_expr(value)
+          if (is.symbol(expr)) return(as.character(expr) %in% names(layer_data))
+          if (!is.call(expr) || length(expr) != 3L || !identical(expr[[2L]], quote(.data)))
+            return(FALSE)
+          if (identical(expr[[1L]], quote(`$`)) && is.symbol(expr[[3L]]))
+            return(as.character(expr[[3L]]) %in% names(layer_data))
+          identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]]) &&
+            expr[[3L]] %in% names(layer_data)
+        }, logical(1L)))
       list(mapped = aesthetics, drawn = drawn, empty = empty_points)
     })
     candidates <- unique(unlist(lapply(mapped, "[[", "mapped")))
