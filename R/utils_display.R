@@ -513,7 +513,15 @@ console_width <- function() {
       FALSE
     } else if (ordinary_factor && !anyNA(levels(values))) {
       length(.factor_tally(values)$codes) == 3L
-    } else dplyr::n_distinct(values, na.rm = TRUE) == 3L
+    } else {
+      bounds <- if (is.integer(values) && !is.object(values) && is.null(dim(values)) &&
+                    length(values) >= 1024L) {
+        c(min(Inf, values, na.rm = TRUE), max(-Inf, values, na.rm = TRUE))
+      }
+      if (length(bounds) && all(is.finite(bounds)) && diff(bounds) <= 255L) {
+        sum(tabulate(values - as.integer(bounds[[1L]]) + 1L, nbins = diff(bounds) + 1L) > 0L) == 3L
+      } else dplyr::n_distinct(values, na.rm = TRUE) == 3L
+    }
     model <- if (competing) "CRR" else "Cox"
     formula <- sprintf("Surv(%s, %s) ~ %s", quote_names(time),
                        quote_names(outcome), rhs)

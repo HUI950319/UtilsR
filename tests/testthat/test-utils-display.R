@@ -1895,3 +1895,14 @@ test_that("Binary outcome factors use their declared levels in formula notices",
   text <- capture.output(f(data, "age"), type = "message")
   expect_true(any(grepl("Cox model", text, fixed = TRUE)))
 })
+
+test_that("Compact integer model outcomes use direct counts for the formula notice", {
+  d <- data.frame(time = rep(12, 1440L), DSS = rep(c(-2L, 3L, 7L, NA_integer_), 360L))
+  original <- dplyr::n_distinct
+  local_mocked_bindings(n_distinct = function(..., na.rm = FALSE) {
+    if (identical(list(...)[[1L]], d$DSS)) stop("hashed a compact model outcome")
+    original(..., na.rm = na.rm)
+  }, .package = "dplyr")
+  output <- capture.output(.cat_formula(d, "age"), type = "message")
+  expect_true(any(grepl("CRR model", output, fixed = TRUE)))
+})

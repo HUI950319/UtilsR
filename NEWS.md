@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Formula messages reuse compact integer counts to recognize three observed outcome codes.
+
 * Dot counts use the row total for a fully observed single-level factor.
 
 * Unordered repeated dot-plot values expand their numeric bin centres without a row-sized index.
