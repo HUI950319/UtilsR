@@ -2349,3 +2349,20 @@ test_that("Scientific confidence intervals normalize Word dashes in exponents", 
   }
   expect_identical(stat_ci("0.4 (0.2\u20130.6)"), stat_ci("0.4 (0.2, 0.6)"))
 })
+
+test_that("Identical CI token columns share their parsed range checks", {
+  x <- sprintf("%d (%d, %d)", 1:1400, 1:1400, 2:1401)
+  reference <- .ci_extract(x)
+  f <- .ci_extract
+  checks <- 0L
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    values <- list(...)
+    if (length(values) == 1L && identical(values[[1L]], as.double(seq_len(1400L)))) {
+      checks <<- checks + 1L
+      if (checks > 1L) stop("checked identical decoded CI columns twice")
+    }
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(x), reference)
+  expect_identical(checks, 1L)
+})

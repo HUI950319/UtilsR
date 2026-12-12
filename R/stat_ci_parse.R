@@ -617,11 +617,11 @@ stat_ci_parse <- function(x,
   }
   token_columns <- unique(use)
   token_index <- match(use, token_columns)
-  values <- lapply(tokens[token_columns], .parse_decimal_tokens)[token_index]
-  finite <- vapply(values, function(v) !length(v) ||
-    (is.finite(min(v)) && is.finite(max(v))), logical(1))
+  decoded <- lapply(tokens[token_columns], .parse_decimal_tokens)
+  finite <- vapply(decoded, function(v) is.finite(min(v)) && is.finite(max(v)), logical(1))
   ok <- TRUE
-  for (value in values[!finite]) ok <- ok & is.finite(value)
+  for (value in decoded[!finite]) ok <- ok & is.finite(value)
+  values <- decoded[token_index]
   if (!all(ok)) {
     if (!any(ok)) return(empty_match())
     hit <- hit[ok]
