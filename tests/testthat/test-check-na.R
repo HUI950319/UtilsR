@@ -1710,3 +1710,22 @@ test_that("Filtered missingness rows retain stable ties without sorting the inve
   }), parent = environment(f))
   expect_identical(run(f), ref)
 })
+
+test_that("Missing and special summary counts are reused for aliased columns", {
+  x <- rep(c("Unknown", "observed", NA_character_), 420L)
+  d <- vctrs::new_data_frame(list(first = x, second = x))
+  f <- check_na
+  count <- .count_special_values
+  calls <- 0L
+  environment(f) <- list2env(list(.count_special_values = function(x, ...) {
+    calls <<- calls + 1L
+    if (calls > 1L) stop("rescanned shared special-value data")
+    count(x, ...)
+  }), parent = environment(f))
+  expected_output <- capture.output(expected <- check_na(d, special = "^unknown$"))
+  actual_output <- capture.output(actual <- f(d, special = "^unknown$"))
+  expect_identical(actual_output, expected_output)
+  expect_identical(actual[["_data"]], expected[["_data"]])
+  expect_identical(actual[["_styles"]], expected[["_styles"]])
+  expect_identical(calls, 1L)
+})

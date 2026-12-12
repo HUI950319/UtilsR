@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` keeps separate output rows while sharing the counts of aliased native columns.
+
 * Formula messages reuse compact integer counts to recognize three observed outcome codes.
 
 * Dot counts use the row total for a fully observed single-level factor.

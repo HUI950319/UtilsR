@@ -156,7 +156,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   } else {
     previous_levels <- previous_hits <- NULL
     cache_dictionary <- ncol(data) >= 8L
-    counts <- vapply(data, function(x) {
+    count_column <- function(x) {
       if (!ordinary_factor(x)) return(c(.count_missing_values(x), .count_special_values(x, special)))
       lvls <- levels(x)
       check_dictionary <- length(x) >= 4096L && length(lvls) <= 64L &&
@@ -172,6 +172,17 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         sum(tally$counts[previous_hits[tally$codes]])
       } else .count_special_values(x, special, tally = tally)
       c(length(x) - sum(tally$counts), markers)
+    }
+    previous <- previous_counts <- NULL
+    counts <- vapply(data, function(x) {
+      cacheable <- length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x))
+      if (cacheable && rlang::is_reference(x, previous)) return(previous_counts)
+      result <- count_column(x)
+      if (cacheable) {
+        previous <<- x
+        previous_counts <<- result
+      }
+      result
     }, numeric(2L), USE.NAMES = FALSE)
     missing_count <- counts[1L, ]
     special_count <- counts[2L, ]
