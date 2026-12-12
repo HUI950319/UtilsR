@@ -81,33 +81,34 @@
 
 # Escape layout controls without changing literal backslashes or ANSI styles.
 ._pr_escape <- function(text) {
+  affected <- if (is.character(text)) {
+    hit <- grep("[\n\r\t\b\f\v]", text, perl = TRUE, useBytes = TRUE)
+    if (!length(hit)) return(text)
+    hit
+  }
   from <- c("\n", "\r", "\t", "\b", "\f", "\v")
   to <- c("\\n", "\\r", "\\t", "\\b", "\\f", "\\v")
-  if (is.character(text)) {
-    affected <- grep("[\n\r\t\b\f\v]", text, perl = TRUE, useBytes = TRUE)
-    if (!length(affected)) return(text)
-    if (is.vector(text)) {
-      values <- if (length(affected) == length(text)) text else text[affected]
-      lookup <- NULL
-      shared_encoding <- length(values) >= 128L && ._pr_shared_encoding(values)
-      if (length(values) > 1024L && shared_encoding &&
-          length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
-        first <- values[[1L]]
-        keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
-          unique(values)
-        if (length(keys) < length(values) / 2L) {
-          if (length(keys) > 1L) lookup <- match(values, keys)
-          values <- keys
-        }
+  if (length(affected) && is.vector(text)) {
+    values <- if (length(affected) == length(text)) text else text[affected]
+    lookup <- NULL
+    shared_encoding <- length(values) >= 128L && ._pr_shared_encoding(values)
+    if (length(values) > 1024L && shared_encoding &&
+        length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
+      first <- values[[1L]]
+      keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
+        unique(values)
+      if (length(keys) < length(values) / 2L) {
+        if (length(keys) > 1L) lookup <- match(values, keys)
+        values <- keys
       }
-      present <- if (length(values) >= 128L && shared_encoding) {
-        which(vapply(from, function(mark) any(grepl(mark, values, fixed = TRUE, useBytes = TRUE)),
-                     logical(1L)))
-      } else seq_along(from)
-      for (i in present) values <- gsub(from[i], to[i], values, fixed = TRUE)
-      text[affected] <- if (is.null(lookup)) values else values[lookup]
-      return(text)
     }
+    present <- if (length(values) >= 128L && shared_encoding) {
+      which(vapply(from, function(mark) any(grepl(mark, values, fixed = TRUE, useBytes = TRUE)),
+                   logical(1L)))
+    } else seq_along(from)
+    for (i in present) values <- gsub(from[i], to[i], values, fixed = TRUE)
+    text[affected] <- if (is.null(lookup)) values else values[lookup]
+    return(text)
   }
   for (i in seq_along(from)) text <- gsub(from[i], to[i], text, fixed = TRUE)
   text

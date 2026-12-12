@@ -3684,3 +3684,16 @@ test_that("ASCII console trimming handles missing labels without ANSI parsing", 
   accented <- c(labels, "\u00E9tiquettes")
   expect_identical(._pr_trim(accented, 12L), c(expected, "\u00E9tiquettes"))
 })
+
+test_that("Escape mappings are built only for text with layout controls", {
+  fn <- ._pr_escape
+  environment(fn) <- list2env(list(c = function(...) {
+    if (length(list(...)) == 6L && identical(list(...)[[1L]], "\n"))
+      stop("allocated control mappings for plain console labels")
+    base::c(...)
+  }), parent = environment(fn))
+  labels <- c(a = "plain", b = "literal\\tab", c = NA_character_)
+  expect_identical(fn(labels), labels)
+  expect_identical(._pr_escape(c("a\tb", "c\n")), c("a\\tb", "c\\n"))
+  expect_identical(as.vector(._pr_escape(matrix("a\tb", 1L))), "a\\tb")
+})
