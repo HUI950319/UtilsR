@@ -318,7 +318,8 @@ PlotScatter1 <- function(
   # Reference lines
   if (show_refline) {
     x_zero <- .scatter_margin_limits(0, df[[x]])
-    y_zero <- .scatter_margin_limits(0, df[[y]])
+    y_zero <- if (x == y || rlang::is_reference(df[[x]], df[[y]])) x_zero else
+      .scatter_margin_limits(0, df[[y]])
     p_main <- p_main +
       ggplot2::geom_vline(xintercept = x_zero, linetype = "dotted", colour = "grey50") +
       ggplot2::geom_hline(yintercept = y_zero, linetype = "dotted", colour = "grey50")

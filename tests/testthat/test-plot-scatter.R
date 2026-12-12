@@ -3253,3 +3253,20 @@ test_that("Identical paired integer axes compute zero differences without a row 
   expect_identical(result[[1L]]$data, reference[[1L]]$data)
   expect_identical(ggplot2::layer_data(result[[2L]]), ggplot2::layer_data(reference[[2L]]))
 })
+
+test_that("Reference lines on shared time axes use one native zero", {
+  d <- data.frame(day = as.Date("2021-05-01") + 1:12, groups = rep(c("a", "b"), each = 6L))
+  f <- PlotScatter1
+  calls <- 0L
+  method <- .scatter_margin_limits
+  environment(f) <- list2env(list(.scatter_margin_limits = function(bounds, values) {
+    if (identical(bounds, 0)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("constructed a second time-zero reference")
+    }
+    method(bounds, values)
+  }), parent = environment(f))
+  out <- f(d, "day", "day", "groups", show_refline = TRUE, show_ellipse = FALSE, show_cor = FALSE)
+  expect_s3_class(out, "patch")
+  expect_identical(calls, 1L)
+})
