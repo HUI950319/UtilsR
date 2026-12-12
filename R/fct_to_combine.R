@@ -465,10 +465,11 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
 
   if (early_filter) {
-    if (length(args) == 2L && n >= 1024L && rlang::is_reference(args[[1L]], args[[2L]])) {
+    shared_inputs <- length(args) > 1L && n >= 1024L &&
+      all(vapply(args[-1L], rlang::is_reference, logical(1L), y = args[[1L]]))
+    if (shared_inputs) {
       value <- if (is.null(complete_rows)) args[[1L]] else args[[1L]][complete_rows]
-      encoded <- encode_input(value)
-      inputs <- list(encoded, encoded)
+      inputs <- rep(list(encode_input(value)), length(args))
     } else {
       if (!is.null(complete_rows)) args <- lapply(args, function(v) v[complete_rows])
       inputs <- unname(lapply(args, encode_input))

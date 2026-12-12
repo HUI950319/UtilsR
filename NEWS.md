@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Combining repeated native factor columns keeps all displayed tuple fields while sharing the input encoding.
+
 * Group-scaled rank plots reuse their already measured maximum when keeping the first tied features.
 
 * Windows fallback accepts repeated exact processor names and preserves the unknown result for conflicting models.

@@ -1346,3 +1346,20 @@ test_that("Combining shared logical flags keeps all tuple labels and missing cod
     }
   }
 })
+
+test_that("Aliased factor tuple columns share one native factor encoding", {
+  x <- factor(rep(c("small", "big", "medium"), 380L), levels = c("small", "medium", "big"))
+  f <- fct_to_combine.default
+  casts <- 0L
+  environment(f) <- list2env(list(as.integer = function(value, ...) {
+    if (rlang::is_reference(x, value)) {
+      casts <<- casts + 1L
+      if (casts > 1L) stop("encoded all aliased factor tuple columns separately")
+    }
+    base::as.integer(value, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x, x, sep = "|"), fct_to_combine(x, x, x, sep = "|"))
+  expect_identical(casts, 1L)
+  x[10L] <- NA
+  expect_identical(f(x, x, x, x), fct_to_combine(x, x, x, x))
+})
