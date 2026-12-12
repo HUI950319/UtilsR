@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Confidence interval formatting scans each distinct native vector once when deciding which rows to show.
+
 * KNN reuses native missingness detection to build donor row masks directly.
 
 * Missingness matrix summaries reuse totals for columns whose masks share storage.

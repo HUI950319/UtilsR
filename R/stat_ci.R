@@ -100,11 +100,17 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   .observed <- function(...) {
     inputs <- list(...)
-    first <- inputs[[1L]]
-    first_missing <- is.object(first) || anyNA(first)
-    incomplete <- c(first_missing, vapply(inputs[-1L], function(x) {
-      is.object(x) || if (length(x) >= 1024L && rlang::is_reference(x, first)) first_missing else anyNA(x)
-    }, logical(1L)))
+    if (length(inputs[[1L]]) >= 1024L) {
+      keep <- rep.int(TRUE, length(inputs))
+      for (i in seq_along(inputs)[-1L]) {
+        value <- inputs[[i]]
+        if (!is.object(value)) {
+          keep[[i]] <- !any(vapply(inputs[seq_len(i - 1L)], rlang::is_reference, logical(1L), y = value))
+        }
+      }
+      inputs <- inputs[keep]
+    }
+    incomplete <- vapply(inputs, function(x) is.object(x) || anyNA(x), logical(1L))
     if (!any(incomplete)) return(TRUE)
     incomplete_inputs <- inputs[incomplete]
     if (length(inputs[[1L]]) >= 1024L && !any(vapply(inputs, is.object, logical(1))) &&

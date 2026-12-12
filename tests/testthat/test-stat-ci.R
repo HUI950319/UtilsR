@@ -725,3 +725,20 @@ test_that("Aliased interval columns are checked for completeness once", {
   expect_identical(f(x, x, x), reference)
   expect_identical(calls, 1L)
 })
+
+test_that("Equal confidence limits use one missingness mask even when estimates differ", {
+  n <- 1350L
+  limits <- rep(c(0.1, .6, .8, NA_real_, .2), length.out = n)
+  estimates <- rep(c(.5, .2, NA_real_), n / 3L)
+  f <- stat_ci
+  scanned <- 0L
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (rlang::is_reference(x, limits)) {
+      scanned <<- scanned + 1L
+      if (scanned > 1L) stop("built the same confidence limit missingness mask twice")
+    }
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(estimates, limits, limits), stat_ci(estimates, limits, limits))
+  expect_identical(scanned, 1L)
+})
