@@ -1939,3 +1939,16 @@ test_that("Console boxes normalize only lines with carriage returns", {
   expect_identical(show(fn), expected)
   expect_match(paste(expected, collapse = "\n"), "line B")
 })
+
+test_that("Untimestamped console messages skip measuring an empty stamp", {
+  show <- function(stamp, style) cli::ansi_strip(
+    cli::cli_fmt(.cat_message(c("first", "second"), timestamp_format = stamp, style = style)))
+  expected <- lapply(c("full", "chip"), function(style) show(NULL, style))
+  native <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(x, "") && identical(sys.call(-1L)[[1L]], quote(.cat_message)))
+      stop("measured an absent console timestamp")
+    native(x, ...)
+  }, .package = "cli")
+  expect_identical(lapply(c("full", "chip"), function(style) show(NULL, style)), expected)
+})

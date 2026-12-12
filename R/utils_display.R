@@ -246,8 +246,9 @@ console_width <- function() {
   ts    <- if (is.null(timestamp_format) || !nzchar(timestamp_format)) "" else
     format(Sys.time(), timestamp_format)
   # columns the timestamp takes with the space after it
-  ts_width <- cli::ansi_nchar(ts, type = "width")
-  ts_w  <- if (nzchar(ts)) ts_width + 1L else 0L
+  has_stamp <- nzchar(ts)
+  ts_width <- if (has_stamp) cli::ansi_nchar(ts, type = "width") else 0L
+  ts_w <- if (has_stamp) ts_width + 1L else 0L
   # wrap at the console width, less the timestamp and the label or symbol
   if (wrap) {
     avail <- max(1, console_width() - ts_width - if (style == "chip") 10 else 6)
