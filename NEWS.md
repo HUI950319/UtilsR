@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* A native legend alias added after `fmt_legend()` replaces its earlier row and column arrangement.
+
 * `stat_ci()` checks the missingness of a shared estimate and endpoint vector just once.
 
 * Categorical UpSet plots directly reuse their sole membership label on every observation.

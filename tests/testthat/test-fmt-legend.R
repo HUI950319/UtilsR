@@ -1566,3 +1566,13 @@ test_that("Empty point sources can still train visible mapped legends", {
   table <- patchwork::patchworkGrob(out)
   expect_equal(sum(grepl("^guide-box-inside-[12]$", table$layout$name)), 2L)
 })
+
+test_that("A late standard legend alias replaces previously applied rows", {
+  d <- data.frame(x = rep(c("A", "B", "C"), 2L), y = 1:6)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y, colour = x)) + ggplot2::geom_point()
+  rows <- function(p) ggplot2::ggplot_build(p)$plot$guides$params[[1L]]$nrow
+  manual <- ggplot2::guides(colour = "legend")
+  expect_null(rows(fmt_legend(p, nrow = 1) + manual))
+  expect_identical(rows(fmt_legend(p + manual, nrow = 1)), 1)
+  expect_identical(rows(fmt_legend(fmt_legend(p, nrow = 1) + manual, nrow = 2)), 2)
+})

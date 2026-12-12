@@ -1364,7 +1364,11 @@ fmt_legend <- function(plot,
             inherits(guide, c("GuideColourbar", "GuideNone"))) return(guide)
         params <- guide$params
         updates <- self$.fmt_legend_args
-        if (!any(vapply(explicit, identical, logical(1), y = guide))) {
+        aesthetic <- if (length(aesthetics) >= j) aesthetics[[j]]
+        source <- if (!is.null(aesthetic)) self$guides[[aesthetic]]
+        later_alias <- is.character(source) &&
+          !identical(source, updates$layout_aliases[[aesthetic]])
+        if (!later_alias && !any(vapply(explicit, identical, logical(1), y = guide))) {
           params[names(updates$layout)] <- updates$layout
         }
         if (!is.null(updates$scale)) {
@@ -1391,6 +1395,7 @@ fmt_legend <- function(plot,
       updates <- utils::modifyList(guides$.fmt_legend_args %||% list(),
                                    list(layout = guide_args))
       if (scaling) updates$scale <- (updates$scale %||% 1) * factor
+      if (length(guide_args)) updates$layout_aliases <- Filter(is.character, guides$guides)
       if (identical(updates, guides$.fmt_legend_args)) next
       updated <- do.call(ggplot2::ggproto, list(NULL, parent,
         .fmt_legend_parent = parent, .fmt_legend_args = updates,
