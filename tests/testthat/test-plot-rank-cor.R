@@ -2208,3 +2208,24 @@ test_that("One-sided correlation axes preserve zero and negative transformations
                               parent = environment(f))
   expect_true(identical(run(f), ref, num.eq = FALSE))
 })
+
+test_that("Rank scatter means are reused for size and alpha with shared data", {
+  n <- 1100L
+  amounts <- rep(c(101.5, 103.25, 104.75, 107.5), length.out = n)
+  d <- vctrs::new_data_frame(list(item = rep(letters[1:5], length.out = n),
+      value = rep(c(.1, .3, .5), length.out = n),
+      method = rep(c("a", "b"), each = n / 2L), size = amounts, alpha = amounts))
+  f <- PlotRankCor
+  counts <- 0L
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (is.double(x) && length(x) && all(x > 100)) {
+      counts <<- counts + 1L
+      if (counts > 5L) stop("recomputed shared rank scatter aesthetic means")
+    }
+    base::mean(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "item", "value", method.by = "method", use_rank = FALSE,
+                         size_by = "size", alpha_by = "alpha", show.label = FALSE)$data
+  expect_identical(run(f), run(PlotRankCor))
+  expect_identical(counts, 5L)
+})
