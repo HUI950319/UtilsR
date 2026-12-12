@@ -4304,3 +4304,21 @@ test_that("Short transparent flat palettes reuse one colour without changing its
   }, .package = "grDevices")
   expect_identical(lapply(c(0, .31, 1), function(a) .pal_ramp(cols, x, a)), expected)
 })
+
+test_that("Ordered numeric colours expand the short palette result directly", {
+  palette <- c("#114455", "#AA5500", "#77CCDD")
+  distinct <- c(-100, 0, .5, 40)
+  sizes <- c(220L, 700L, 1300L, 150L)
+  x <- c(NA, rep.int(distinct, sizes), Inf)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, seq_along(sizes)) && identical(times, sizes))
+      stop("allocated a full index for ordered numeric colours")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  for (reversed in c(FALSE, TRUE)) {
+    expected <- .pal_apply_positions(palette, .pal_numeric_positions(distinct, reversed), .7)
+    observed <- .pal_apply_positions(palette, f(x, reversed), .7)
+    expect_identical(observed, c(NA_character_, rep.int(expected, sizes), NA_character_))
+  }
+})

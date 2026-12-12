@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Numeric colour ramps expand ordered repeated positions after interpolation and preserve missing locations.
+
 * `PlotRank()` shares the ordered subset used to check and sort tied leading scores.
 
 * A native legend alias added after `fmt_legend()` replaces its earlier row and column arrangement.

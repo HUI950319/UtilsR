@@ -743,7 +743,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     # A single midpoint colour recycles across the finite positions.
     return(list(n = n, placed = placed, at = 0.5, index = NULL))
   }
-  lookup <- NULL
+  lookup <- repeat_sizes <- NULL
   long <- length(values) >= 1024L
   decreasing <- long && values[[1L]] > values[[length(values)]] &&
     isFALSE(is.unsorted(-values[seq.int(1L, length(values), length.out = 32L)]))
@@ -757,7 +757,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     if (length(runs)) {
       if (length(runs) < length(values) / 2) {
         values <- values[c(1L, cumsum(runs)[-length(runs)] + 1L)]
-        lookup <- rep.int(seq_along(runs), runs)
+        repeat_sizes <- runs
       }
     } else if (is.integer(values) && long && ends[[2L]] - ends[[1L]] <= 255L) {
       slots <- as.integer(diff(ends)) + 1L
@@ -794,6 +794,12 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   distinct_positions <- unchanged ||
     (ordered && decreasing == reverse && length(at) <= 16384L &&
        isFALSE(is.unsorted(at, strictly = TRUE)))
+  if (length(repeat_sizes)) {
+    if (unchanged || !anyDuplicated(at)) {
+      return(list(n = n, placed = placed, at = at, index = NULL, repeats = repeat_sizes))
+    }
+    lookup <- rep.int(seq_along(repeat_sizes), repeat_sizes)
+  }
   if (!is.null(lookup) && (unchanged || !anyDuplicated(at))) {
     index <- lookup
   } else if (!is.null(lookup) || (!distinct_positions && .pal_use_unique(at))) {
@@ -814,6 +820,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (!length(mapping$at)) return(rep(NA_character_, n))
   colours <- .pal_ramp(cols, mapping$at, alpha, size)
   if (!is.null(mapping$index)) colours <- colours[mapping$index]
+  if (!is.null(mapping$repeats)) colours <- rep.int(colours, mapping$repeats)
   if (is.null(mapping$placed)) return(if (length(colours) == n) colours else rep_len(colours, n))
   out <- rep(NA_character_, n)
   out[mapping$placed] <- colours
