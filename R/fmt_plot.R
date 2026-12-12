@@ -6277,8 +6277,15 @@ fmt_his <- function(plot,
 .update_position_scale <- function(scale, args, axis, fn_name, fields_only = FALSE,
                                     arg_calls = NULL) {
   if (inherits(scale, "ScaleBinnedPosition")) fn_name <- paste0("scale_", axis, "_binned")
-  fn <- getExportedValue("ggplot2", fn_name)
   arg_names <- names(args)
+  if (!is.null(scale) && is.null(arg_calls) && identical(arg_names, "name") &&
+      (is.null(args$name) || (is.character(args$name) && is.null(attributes(args$name)) &&
+                             length(args$name) == 1L))) {
+    if (fields_only) return(args)
+    scale$name <- args$name
+    return(scale)
+  }
+  fn <- getExportedValue("ggplot2", fn_name)
   arg_calls <- arg_calls[arg_names]
   constructor_args <- names(formals(fn))
   allowed <- setdiff(constructor_args, "...")

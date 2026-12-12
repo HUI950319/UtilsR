@@ -957,3 +957,16 @@ test_that("Queued scale formatting survives a mapping that becomes directly infe
   override <- out[[1L]] + ggplot2::scale_x_continuous(name = "Override")
   expect_identical(spec(override)$name, "Override")
 })
+
+test_that("Changing an existing axis title needs no scale constructor lookup", {
+  update <- .update_position_scale
+  environment(update) <- list2env(list(getExportedValue = function(ns, name) {
+    if (identical(name, "scale_x_continuous")) stop("looked up an unused scale constructor for a title")
+    base::getExportedValue(ns, name)
+  }), parent = environment(update))
+  scale <- ggplot2::scale_x_continuous(name = "old", limits = c(1, 6))
+  expect_identical(update(scale, list(name = "new"), "x", "scale_x_continuous", fields_only = TRUE),
+                   list(name = "new"))
+  expect_identical(update(scale, list(name = NULL), "x", "scale_x_continuous")$limits, scale$limits)
+  expect_null(scale$name)
+})
