@@ -1866,3 +1866,10 @@ test_that("Table colour row selection is independent of internal field names", {
   expect_identical(sort(unique(styles[["rownum"]])), 1:2)
   expect_identical(unique(styles[["colname"]]), "value")
 })
+
+test_that("Highlights use resolved row positions when a table includes a rows column", {
+  data <- data.frame(rows = rep(1L, 3L), group = c("hit", "miss", "hit"))
+  result <- .cat_tb(data, theme = "none", highlight_pattern = "^hit$")
+  styles <- result[["_styles"]]
+  expect_identical(styles$rownum[styles$locname == "data" & styles$colname == "group"], c(1L, 3L))
+})

@@ -684,7 +684,7 @@ console_width <- function() {
       if (length(rows)) {
         tb <- gt::tab_style(tb,
           style     = gt::cell_fill(color = color),
-          locations = gt::cells_body(columns = dplyr::all_of(names(df)[j]), rows = rows)
+          locations = gt::cells_body(columns = dplyr::all_of(names(df)[j]), rows = !!rows)
         )
       }
     }

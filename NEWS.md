@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Table highlights use the matching row indices even when the table includes a column named `rows`.
+
 * Table gradients work when user columns share names with the internal row checks.
 
 * Numeric table formatting and colouring accept data columns named like the internal selectors.
