@@ -2949,12 +2949,13 @@ fmt_strip2 <- function(plot,
       luminance <- sum(c(0.2126, 0.7152, 0.0722) * linear)
       if (1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05) "white" else "black"
     }
+    text_theme <- base_theme + p$theme
     rich_header <- FALSE
     header_text <- function(axis, fill) {
       colour <- text_colour(fill)
       inherited <- given_text[[axis]]
       side <- if (axis == "text_x") "strip.text.x.top" else "strip.text.y.right"
-      resolved <- ggplot2::calc_element(side, base_theme + p$theme)
+      resolved <- ggplot2::calc_element(side, text_theme)
       # The headers carry labels of their own, so they are padded here rather
       # than keeping the padding the panel's own strip was given.
       header_margin <- .strip_text_margin(

@@ -1513,3 +1513,20 @@ test_that("A new single-panel strip inherits rich text without replacing its cla
   expect_s3_class(q$theme$strip.text.x.top, "element_markdown")
   expect_identical(q$theme$strip.text.x.top$colour, "purple")
 })
+
+test_that("Two strip headers use one prepared theme for their text elements", {
+  skip_if_not_installed("ggh4x")
+  p <- ggplot2::ggplot(mtcars[1:3, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  f <- fmt_strip2
+  merges <- 0L
+  environment(f) <- list2env(list(`+` = function(e1, e2) {
+    if (identical(substitute(e1), quote(base_theme)) &&
+        identical(substitute(e2), quote(p$theme))) merges <<- merges + 1L
+    base::`+`(e1, e2)
+  }), parent = environment(f))
+  expected <- fmt_strip2(p, top_label = "Top", right_label = "Right", top_right_fill = NULL)
+  result <- f(p, top_label = "Top", right_label = "Right", top_right_fill = NULL)
+  expect_identical(result$facet$params$rows, expected$facet$params$rows)
+  expect_identical(result$facet$strip$given_elements, expected$facet$strip$given_elements)
+  expect_identical(merges, 1L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip2()` shares its prepared theme across the horizontal and vertical header text.
+
 * Formula notices classify factors with fewer than three levels without counting their observed rows.
 
 * Console P-value columns with uniformly strong significance avoid per-row significance masks.
