@@ -505,10 +505,13 @@ stat_ci_parse <- function(x,
 }
 
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
-  valid_encoding <- validEnc(x)
-  bytes <- Encoding(x) == "bytes"
-  if (!all(valid_encoding) || any(bytes)) x[!valid_encoding | bytes] <- NA_character_
   n <- length(x)
+  rows <- if (n >= 1024L) grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE) else seq_len(n)
+  if (length(rows)) {
+    text <- if (length(rows) == n) x else x[rows]
+    bad <- !validEnc(text) | Encoding(text) == "bytes"
+    if (any(bad)) x[rows[bad]] <- NA_character_
+  }
   if (n > 1024L) {
     probe <- unique(x[seq.int(1L, n, length.out = 1024L)])
     sizes <- if (length(probe) > 1L && length(probe) <= 32L &&

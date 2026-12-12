@@ -2407,3 +2407,18 @@ test_that("Interval parsing expands repeated text fields directly from runs", {
                      .ci_extract(x, need_unit = FALSE, need_style = style))
   }
 })
+
+test_that("CI parsing inspects encoding only for rows that can need validation", {
+  values <- rep(c("1 [0, 2]", "-0.25 [-1, 0.5]"), each = 670L)
+  values[[100L]] <- "−3 (−4, −2)"
+  bytes <- rawToChar(as.raw(c(49L, 32L, 91L, 48L, 44L, 32L, 50L, 93L, 255L)))
+  Encoding(bytes) <- "bytes"
+  values[[1000L]] <- bytes
+  f <- .ci_extract
+  environment(f) <- list2env(list(validEnc = function(x) {
+    if (length(x) > 32L) stop("validated encoding for every ASCII interval")
+    base::validEnc(x)
+  }), parent = environment(f))
+  expect_identical(f(values), .ci_extract(values))
+  expect_false(f(values)$valid[[1000L]])
+})
