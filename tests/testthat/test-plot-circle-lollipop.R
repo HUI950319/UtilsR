@@ -2381,3 +2381,22 @@ test_that("Ordered circular factor sectors choose the first row at a tied maximu
   draw()
   expect_identical(labels, d$name[c(1L, 501L, 1001L)])
 })
+
+test_that("Tied circular top scores reuse their validated numeric bounds", {
+  skip_if_not_installed("circlize")
+  n <- 8200L
+  d <- data.frame(group = "a", name = paste0("row", seq_len(n)), value = .25)
+  f <- PlotCircleLollipop
+  calls <- 0L
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    x <- list(...)
+    if (length(x) == 1L && length(x[[1L]]) == n) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("rescanned tied circular scores for their minimum")
+    }
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_no_error(suppressMessages(f(d, top_n = 3L, value_scale = "none",
+                                    show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)))
+  expect_identical(calls, 1L)
+})

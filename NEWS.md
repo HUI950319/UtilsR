@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Circular top-N selection reuses the score range it already validated when every observed native score ties.
+
 * Facet expression masks omit repeated layer column lists while preserving first-seen names.
 
 * Point sampling uses native factor codes for large logical strata while retaining FALSE, TRUE and missing-group order.
