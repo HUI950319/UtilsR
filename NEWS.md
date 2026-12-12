@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Vectorize LaTeX escaping of simple palette names while retaining compound break points.
+
 * Skip raster span grouping for unique starts in descending layout order.
 
 * Generate labels for observed shared flag values without building unused levels.

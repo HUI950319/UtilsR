@@ -1156,9 +1156,19 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_name_formats <- local(list(
   latex = function(x) {
     parts <- strsplit(x, "(?<=[_.-])|(?<=[a-z])(?=[A-Z])", perl = TRUE)
-    vapply(parts, function(word) {
+    sizes <- lengths(parts)
+    result <- character(length(parts))
+    single <- which(sizes == 1L)
+    if (length(single)) {
+      escaped <- gt::escape_latex(unlist(parts[single], use.names = FALSE))
+      if (anyNA(escaped)) escaped[is.na(escaped)] <- "NA"
+      result[single] <- escaped
+    }
+    multiple <- which(sizes > 1L)
+    result[multiple] <- vapply(parts[multiple], function(word) {
       paste(gt::escape_latex(word), collapse = "\\allowbreak{}")
     }, character(1), USE.NAMES = FALSE)
+    result
   },
   default = function(x) rep(NA_character_, length(x))
 ), envir = new.env(parent = baseenv()))

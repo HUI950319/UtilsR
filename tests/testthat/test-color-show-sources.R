@@ -4350,3 +4350,17 @@ test_that("Rounded palette positions retain compact run indexes", {
     expect_identical(.pal_apply_positions(palette, mapping, .6), expected)
   }
 })
+
+test_that("Simple palette names use one LaTex escaping pass", {
+  x <- c(letters, "greenBlue", "green-blue", "", NA_character_, "&white")
+  expected <- .pal_name_formats$latex(x)
+  native <- gt::escape_latex
+  calls <- 0L
+  local_mocked_bindings(escape_latex = function(x, ...) {
+    calls <<- calls + 1L
+    native(x, ...)
+  }, .package = "gt")
+  expect_identical(.pal_name_formats$latex(x), expected)
+  expect_identical(calls, 3L)
+  expect_identical(.pal_name_formats$latex(character()), character())
+})
