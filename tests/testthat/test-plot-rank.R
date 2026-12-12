@@ -1712,3 +1712,19 @@ test_that("Ranking repeated maxima keeps the earliest tied input rows", {
   expect_identical(out, run(PlotRank))
   expect_identical(out$Label, names(scores)[head(which(scores == 9L), 12L)])
 })
+
+test_that("Top selections above a tied cutoff read their score subset once", {
+  x <- rep(seq_len(4500L), each = 3L)
+  n <- 75L
+  f <- .top_ascending_rows
+  reads <- 0L
+  environment(f) <- list2env(list(`[` = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(i), quote(higher))) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("copied the higher ranking scores twice")
+    }
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, n), order(x, decreasing = TRUE, method = "radix")[seq_len(n)])
+  expect_identical(reads, 1L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` shares the ordered subset used to check and sort tied leading scores.
+
 * A native legend alias added after `fmt_legend()` replaces its earlier row and column arrangement.
 
 * `stat_ci()` checks the missingness of a shared estimate and endpoint vector just once.

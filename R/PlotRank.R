@@ -481,9 +481,11 @@ PlotRank <- function(
     last <- findInterval(cutoff, scores)
   }
   higher <- if (last < length(scores)) seq.int(last + 1L, length(scores)) else integer()
-  higher <- if (length(higher) <= 1L || isFALSE(is.unsorted(scores[higher], strictly = TRUE))) {
-    rev(higher)
-  } else higher[order(scores[higher], decreasing = TRUE, method = "radix")]
+  if (length(higher) > 1L) {
+    high_scores <- scores[higher]
+    higher <- if (isFALSE(is.unsorted(high_scores, strictly = TRUE))) rev(higher) else
+      higher[order(high_scores, decreasing = TRUE, method = "radix")]
+  }
   c(higher, seq.int(first, length.out = n - length(higher)))
 }
 
