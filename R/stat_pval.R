@@ -228,8 +228,11 @@ stat_pval <- function(x,
 
   # --- Mode 2: Add stars to x based on external p ---
   if (!is.null(add_star_p)) {
-    if (is.logical(add_star_p) && all(is.na(add_star_p))) {
-      add_star_p <- as.double(add_star_p)
+    if (is.logical(add_star_p)) {
+      missing <- if (!is.object(add_star_p) && length(add_star_p) >= 1024L) {
+        .count_missing_values(add_star_p) == length(add_star_p)
+      } else all(is.na(add_star_p))
+      if (missing) add_star_p <- as.double(add_star_p)
     }
     if (!is.numeric(add_star_p)) cli::cli_abort("{.arg add_star_p} must be numeric.")
     p_bounds <- .validate_p(add_star_p, "add_star_p")

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* P-value annotations recognise all-missing logical inputs without allocating a full logical mask.
+
 * Continuous palettes retain separate run lengths when different numeric keys round to the same colour position.
 
 * Rasterization reuses the panel traversal of repeated table objects while measuring each placement separately.

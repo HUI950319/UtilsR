@@ -1850,3 +1850,17 @@ test_that("Copied scientific P-values preserve their exponent and original inequ
   expect_identical(stat_pval(x), expected)
   expect_identical(stat_pval(c("2e\u22123", "5E\u20132"), mode = "pvalue"), c("0.002", "0.050"))
 })
+
+test_that("Missing external logical probabilities do not require a row-sized mask", {
+  labels <- rep(c("OR", "RR", NA_character_), 480L)
+  p <- rep(NA, length(labels))
+  f <- stat_pval
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) >= 1024L)
+      stop("allocated an all-missing external P-value mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(labels, add_star_p = p), labels)
+  p[30L] <- TRUE
+  expect_error(f(labels, add_star_p = p), "numeric")
+})
