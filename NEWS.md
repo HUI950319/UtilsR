@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` identifies a packed grouping column by name before attempting to build plot panels.
+
 * `PlotScatter1()` shares the date, time or numeric zero used by reference lines on identical axes.
 
 * `fmt_axisTile()` directly uses an aligned palette when the trained axis order matches its names.

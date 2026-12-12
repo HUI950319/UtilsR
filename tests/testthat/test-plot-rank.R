@@ -1728,3 +1728,10 @@ test_that("Top selections above a tied cutoff read their score subset once", {
   expect_identical(f(x, n), order(x, decreasing = TRUE, method = "radix")[seq_len(n)])
   expect_identical(reads, 1L)
 })
+
+test_that("Rank panels diagnose packed grouping columns by their name", {
+  d <- data.frame(gene = c("A", "B", "C"), importance = 3:1)
+  d$method <- I(matrix(c("g1", "g2", "g1", "x", "y", "z"), ncol = 2L))
+  expect_error(PlotRank(d, group_col = "method", return_type = "data"),
+               "Grouping column 'method' must be one-dimensional")
+})

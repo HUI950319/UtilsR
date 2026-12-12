@@ -567,6 +567,9 @@ PlotRank <- function(
     # Has group column -> faceted
     if (group_col %in% columns) {
       grouping <- data[[group_col]]
+      if (!is.null(dim(grouping))) {
+        stop(sprintf("Grouping column '%s' must be one-dimensional.", group_col), call. = FALSE)
+      }
       if (inherits(grouping, "Period")) {
         grouping <- as.character(.butterfly_category_labels(grouping))
       }
