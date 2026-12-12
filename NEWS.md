@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use local transformed values when a position scale has no usable derivative.
+
 * Recognize facet column keys supplied after named lookup arguments.
 
 * Let computed layer data defer position-scale inference to ggplot2.

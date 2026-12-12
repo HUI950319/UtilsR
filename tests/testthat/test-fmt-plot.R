@@ -631,3 +631,13 @@ test_that("Facet data keys are located after reordered arguments", {
                                     d = mget(envir = parent.frame(), x = "vs")))
   expect_setequal(.plot_facet_columns(p), c("a", "b", "c", "d", "gear", "cyl", "am", "vs"))
 })
+
+test_that("Local position direction survives unavailable derivatives", {
+  make_transform <- function(derivative) {
+    list(name = "local", domain = c(-1, 1),
+         transform = function(x) -x * (1 - x ^ 2), d_transform = derivative)
+  }
+  expect_true(.position_scale_decreasing(make_transform(function(x) NA_real_), c(0, 0.1)))
+  expect_true(.position_scale_decreasing(make_transform(function(x) stop("undefined slope")), c(0, 0.1)))
+  expect_false(.position_scale_decreasing(make_transform(function(x) 1), c(0, 0.1)))
+})

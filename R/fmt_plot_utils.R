@@ -28,7 +28,10 @@
   bound <- limits[is.finite(limits)][1L]
   if (!isTRUE(is.finite(bound))) return(FALSE)
   if (is.function(transformation$d_transform)) {
-    return(isTRUE(suppressWarnings(transformation$d_transform(bound)) < 0))
+    slope <- tryCatch(suppressWarnings(transformation$d_transform(bound)),
+                      error = function(e) NA_real_)
+    if (isTRUE(slope < 0)) return(TRUE)
+    if (isTRUE(slope > 0)) return(FALSE)
   }
   step <- sqrt(.Machine$double.eps) * max(1, abs(bound))
   domain <- transformation$domain
