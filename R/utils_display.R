@@ -509,7 +509,9 @@ console_width <- function() {
     constant <- !binary && is.numeric(values) && !is.object(values) &&
       is.null(dim(values)) && length(values) >= 1024L &&
       isTRUE(values[[1L]] == values[[length(values)]] && min(values) == max(values))
-    competing <- if (binary || constant) FALSE else if (ordinary_factor && !anyNA(levels(values))) {
+    competing <- if (binary || constant || (ordinary_factor && nlevels(values) < 3L)) {
+      FALSE
+    } else if (ordinary_factor && !anyNA(levels(values))) {
       length(.factor_tally(values)$codes) == 3L
     } else dplyr::n_distinct(values, na.rm = TRUE) == 3L
     model <- if (competing) "CRR" else "Cox"

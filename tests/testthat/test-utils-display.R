@@ -1886,3 +1886,12 @@ test_that("Table headers keep existing fields when changing only a subtitle or t
   expect_identical(titled[["_heading"]][["subtitle"]], heading[["subtitle"]])
   expect_identical(subtitled[["_heading"]][["title"]], heading[["title"]])
 })
+
+test_that("Binary outcome factors use their declared levels in formula notices", {
+  data <- data.frame(time = rep(12, 1460L), DSS = ordered(rep(c("Dead", NA, "Alive", NA), 365L)))
+  f <- .cat_formula
+  environment(f) <- list2env(list(.factor_tally = function(...) stop("counted levels in a binary outcome")),
+                            parent = environment(f))
+  text <- capture.output(f(data, "age"), type = "message")
+  expect_true(any(grepl("Cox model", text, fixed = TRUE)))
+})

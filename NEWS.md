@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Formula notices classify factors with fewer than three levels without counting their observed rows.
+
 * Console P-value columns with uniformly strong significance avoid per-row significance masks.
 
 * Console tables recognize Unicode exponent minus signs when marking significance and keep the original text.
