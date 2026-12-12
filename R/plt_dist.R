@@ -561,12 +561,20 @@ plt_dist <- function(data,
   }
 
   # Ensure factors for the stacked-bar and heatmap branches.
+  previous <- previous_factor <- NULL
   for (v in dis_vars) {
     value <- data[[v]]
-    if (!is.factor(value)) {
-      plain <- !is.object(value) && is.null(dim(value))
-      data[[v]] <- if (plain && (is.logical(value) || is.character(value))) .as_factor(value) else
-        factor(value)
+    if (is.factor(value)) next
+    native <- !is.object(value) && is.null(dim(value)) && (is.logical(value) || is.character(value))
+    reusable <- native && length(value) >= 1024L
+    if (reusable && rlang::is_reference(value, previous)) {
+      data[[v]] <- previous_factor
+      next
+    }
+    data[[v]] <- if (native) .as_factor(value) else factor(value)
+    if (reusable) {
+      previous <- value
+      previous_factor <- data[[v]]
     }
   }
 

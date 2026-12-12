@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Distribution bar charts and heatmaps reuse the same factor codes when row and fill roles share native inputs.
+
 * Rank scatter plots with matching method values apply a shared requested axis transformation once.
 
 * Native logical factor conversion keeps original level order and missing rows without scanning twice when both flags are evident.

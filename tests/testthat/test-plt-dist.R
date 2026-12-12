@@ -1619,3 +1619,23 @@ test_that("Distribution role filters inspect the same native source column once"
   expect_identical(ggplot2::ggplot_build(draw(f))$data, ggplot2::ggplot_build(draw(plt_dist))$data)
   expect_identical(scans, 1L)
 })
+
+test_that("Distribution heatmaps and bars reuse categorical encoding across aliased axes", {
+  values <- rep(c("a", "b", "c", "b"), 300L)
+  d <- vctrs::new_data_frame(list(row = values, group = values, facet = rep(c("x", "y"), 600L)))
+  f <- plt_dist
+  encode <- .as_factor
+  visits <- 0L
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  environment(f) <- list2env(list(.as_factor = function(x) {
+    if (rlang::is_reference(x, values)) {
+      visits <<- visits + 1L
+      if (visits > 1L) stop("converted distinct distribution roles with shared data twice")
+    }
+    encode(x)
+  }), parent = environment(f))
+  actual <- f(d, c("row", "group"), type = "bar")
+  expected <- plt_dist(d, c("row", "group"), type = "bar")
+  expect_identical(actual$data, expected$data)
+  expect_identical(visits, 1L)
+})
