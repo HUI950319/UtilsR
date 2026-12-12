@@ -852,17 +852,18 @@ fmt_point <- function(plot,
   }
   numeric_shape <- !is.object(x) && (is.integer(x) || is.double(x))
   constant <- FALSE
+  largest <- NULL
   if (numeric_shape && length(x)) {
     smallest <- min(Inf, x, na.rm = TRUE)
     if (smallest > 20L) return(x)
     if (length(x) > 32L) {
-      largest <- if ((smallest >= 3 && smallest < 5) ||
-                     (smallest >= 7 && smallest < 15)) max(x, na.rm = TRUE)
+      largest <- max(x, na.rm = TRUE)
+      unchanged_interval <- (smallest >= 3 && smallest < 5) || (smallest >= 7 && smallest < 15)
       # These intervals contain no fillable conversions (including when
       # mixed open symbols or missing shapes make the values non-uniform).
-      if (!is.null(largest) && ((smallest < 5 && largest < 5) ||
-                                (smallest >= 7 && largest < 15))) return(x)
-      constant <- !anyNA(x) && (largest %||% max(x)) == smallest
+      if (unchanged_interval && ((smallest < 5 && largest < 5) ||
+                                 (smallest >= 7 && largest < 15))) return(x)
+      constant <- largest == smallest && !anyNA(x)
     }
   }
   dict <- c("0" = 22, "15" = 22,
@@ -874,12 +875,12 @@ fmt_point <- function(plot,
     return(if (is.na(mapped)) x else rep.int(mapped, length(x)))
   }
   if (numeric_shape && length(x) >= 1024L &&
-      isTRUE(smallest >= 0L && max(x, na.rm = TRUE) <= 25L) &&
+      isTRUE(smallest >= 0L && largest <= 25L) &&
       (is.integer(x) || all(x == trunc(x), na.rm = TRUE))) {
     codes <- rep.int(NA_real_, 26L)
     codes[as.integer(names(dict)) + 1L] <- unname(dict)
     converted <- unname(codes[x + 1L])
-    if (is.integer(x) && smallest >= 15L && max(x, na.rm = TRUE) <= 20L &&
+    if (is.integer(x) && smallest >= 15L && largest <= 20L &&
         is.null(names(x))) return(converted)
   } else {
     index <- if (numeric_shape) match(x, as.integer(names(dict))) else as.character(x)

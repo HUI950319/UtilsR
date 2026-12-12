@@ -2025,3 +2025,23 @@ test_that("Native logical point strata preserve seeded FALSE TRUE and missing gr
                      .fmt_point_sample(d, ggplot2::aes(colour = g), 5L, 3L))
   }
 })
+
+test_that("Shape conversion checks a compact numeric maximum only once", {
+  f <- .shape_convert
+  x <- rep(c(16L, 17L, 18L, 19L, 20L), 270L)
+  scans <- 0L
+  environment(f) <- list2env(list(max = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 1L && length(args[[1L]]) == length(x)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned the full shape mapping maximum")
+    }
+    base::max(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(x), .shape_convert(x))
+  expect_identical(scans, 1L)
+  for (other in list(replace(x, 4L, NA_integer_), c(NA, 0.1, 15:25), rep(c(2, 3, 14), 490L))) {
+    scans <- 0L
+    expect_identical(f(other), .shape_convert(other))
+  }
+})
