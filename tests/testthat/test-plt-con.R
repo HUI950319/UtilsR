@@ -4037,3 +4037,21 @@ test_that("Two observed factor groups need no count sweep to prepare comparisons
   expect_identical(attr(actual, ".con_test_cache")[[1L]]$p.value,
                    attr(expected, ".con_test_cache")[[1L]]$p.value)
 })
+
+test_that("Finite bounds handle visible endpoint gaps without a redundant range pass", {
+  f <- .con_finite_bounds
+  environment(f) <- list2env(list(
+    min = function(x, ..., na.rm = FALSE) {
+      if (length(x) >= 1024L && !na.rm) stop("scanned native bounds without removing a known NA")
+      base::min(x, ..., na.rm = na.rm)
+    },
+    max = function(x, ..., na.rm = FALSE) {
+      if (length(x) >= 1024L && !na.rm) stop("scanned native bounds without removing a known NA")
+      base::max(x, ..., na.rm = na.rm)
+    }
+  ), parent = environment(f))
+  for (xs in list(c(NA_integer_, seq_len(1270L)), c(seq_len(1270L) / 8, NA_real_),
+                 c(NA_real_, -Inf, seq_len(1270L), Inf))) {
+    expect_identical(f(xs), .con_finite_bounds(xs))
+  }
+})

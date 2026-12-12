@@ -1213,9 +1213,12 @@ plt_con <- function(data,
 
 .con_finite_bounds <- function(x) {
   if (length(x)) {
-    bounds <- c(min(x), max(x))
+    remove <- !is.object(x) && is.numeric(x) && !is.complex(x) &&
+      length(x) >= 1024L && (is.na(x[[1L]]) || is.na(x[[length(x)]]))
+    bounds <- if (remove) suppressWarnings(c(min(x, na.rm = TRUE), max(x, na.rm = TRUE))) else
+      c(min(x), max(x))
     if (all(is.finite(bounds))) return(bounds)
-    if (!is.object(x) && anyNA(bounds)) {
+    if (!remove && !is.object(x) && anyNA(bounds)) {
       bounds <- suppressWarnings(c(min(x, na.rm = TRUE), max(x, na.rm = TRUE)))
       if (all(is.finite(bounds))) return(bounds)
     }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous plot bounds avoid the initial unfiltered extrema scan when a native endpoint is already missing.
+
 * Pairwise comparisons avoid a factor tally when both valid levels are already observed at the ends.
 
 * Aliased 64-bit endpoints return exact zero differences while retaining native missing values.
