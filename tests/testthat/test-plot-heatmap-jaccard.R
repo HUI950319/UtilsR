@@ -1949,3 +1949,22 @@ test_that("Whole-double Jaccard intervals keep the same exact overlap as integer
   mixed <- transform(d, feature = feature + ifelse(group == "b", 0.5, 0))
   expect_identical(unname(PlotHeatmapJaccard(mixed, "group", "feature", return_type = "data")[1, 2]), 0)
 })
+
+test_that("Overlapping Jaccard sets check whole-number density once per set", {
+  keys <- lapply(0:5, function(i) as.double(seq.int(1L + 30L * i, 1600L + 30L * i)))
+  d <- data.frame(cell_type = rep(letters[1:6], lengths(keys)), gene = unlist(keys))
+  f <- PlotHeatmapJaccard
+  checks <- 0L
+  environment(f) <- list2env(list(trunc = function(x, ...) {
+    if (length(x) >= 1024L) {
+      checks <<- checks + 1L
+      if (checks > 6L) stop("checked Jaccard density for the same set again")
+    }
+    base::trunc(x, ...)
+  }), parent = environment(f))
+  expected <- outer(seq_along(keys), seq_along(keys), Vectorize(function(i, j)
+    length(intersect(keys[[i]], keys[[j]])) / length(union(keys[[i]], keys[[j]]))))
+  dimnames(expected) <- list(letters[1:6], letters[1:6])
+  expect_identical(f(d, return_type = "data"), expected)
+  expect_gt(checks, 0L)
+})

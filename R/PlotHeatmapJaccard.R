@@ -540,6 +540,14 @@ PlotHeatmapJaccard <- function(
                 is.numeric(feature_values) && sum(set_sizes[occupied] >= 1024L) > 2L) {
     lapply(top_sets, function(values) if (length(values) >= 1024L) range(values))
   }
+  dense <- rep.int(NA, n_ct)
+  dense_set <- function(i, values, limits) {
+    if (is.na(dense[[i]])) {
+      dense[[i]] <<- length(values) == as.double(limits[2L]) - limits[1L] + 1 &&
+        (is.integer(values) || (max(abs(limits)) < 2^52 && all(values == trunc(values))))
+    }
+    dense[[i]]
+  }
   for (pos in seq_along(occupied)) {
     i <- occupied[pos]
     for (j in occupied[seq_len(pos - 1L)]) {
@@ -570,10 +578,8 @@ PlotHeatmapJaccard <- function(
         if (upper < lower) {
           0L
         } else if (!is.object(gi) && !is.object(gj)) {
-          dense_i <- length(gi) == as.double(a[2L]) - a[1L] + 1 &&
-            (is.integer(gi) || (max(abs(a)) < 2^52 && all(gi == trunc(gi))))
-          dense_j <- length(gj) == as.double(b[2L]) - b[1L] + 1 &&
-            (is.integer(gj) || (max(abs(b)) < 2^52 && all(gj == trunc(gj))))
+          dense_i <- dense_set(i, gi, a)
+          dense_j <- dense_set(j, gj, b)
           if (dense_i && dense_j) {
             as.double(upper) - lower + 1
           } else if (is.integer(gi) && is.integer(gj) && (dense_i || dense_j)) {
