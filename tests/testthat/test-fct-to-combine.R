@@ -1363,3 +1363,19 @@ test_that("Aliased factor tuple columns share one native factor encoding", {
   x[10L] <- NA
   expect_identical(f(x, x, x, x), fct_to_combine(x, x, x, x))
 })
+
+test_that("Descending packed factor tuples generate final codes directly from runs", {
+  ids <- rep(80:1, each = 30L)
+  labels <- sprintf("k%03d", seq_len(80L))
+  x <- structure(ids, levels = labels, class = "factor")
+  y <- structure(ids, levels = paste0("q", labels), class = "factor")
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, seq_len(80L)) && identical(times, rep.int(30L, 80L)))
+      stop("expanded temporary ascending tuple IDs")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expected <- structure(ids, levels = paste(labels, paste0("q", labels), sep = "|"), class = "factor")
+  expect_identical(f(x, y, sep = "|"), expected)
+  expect_identical(fct_to_combine(rev(x), rev(y), sep = "|"), rev(expected))
+})

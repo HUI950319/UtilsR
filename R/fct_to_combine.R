@@ -541,7 +541,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   ids <- if (ordered_tuples) {
     seq_len(group_n)
   } else if (!is.null(ends)) {
-    rep.int(seq_along(runs), runs)
+    NULL
   } else if (!is.null(packed_wide)) {
     vctrs::vec_group_id(packed_wide)
   } else if (length(codes) == 1L) {
@@ -576,6 +576,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
 
   if (descending) {
     result <- ord
+  } else if (length(runs)) {
+    result <- rep.int(ord, runs)
   } else if (is.unsorted(ord)) {
     positions <- integer(length(ord))
     positions[ord] <- seq_along(ord)
