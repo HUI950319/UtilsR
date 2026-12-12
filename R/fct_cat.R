@@ -538,8 +538,10 @@ fct_cat <- function(x, ...,
   if (inherits(x, "haven_labelled")) x <- vctrs::vec_data(.scatter_axis_values(x))
   if (is.double(x) && identical(class(x), "AsIs") && is.null(dim(x))) x <- unclass(x)
   if (is.logical(x) && !is.object(x) && is.null(dim(x))) {
-    has_false <- !all(x, na.rm = TRUE)
-    has_true <- any(x, na.rm = TRUE)
+    n <- length(x)
+    both <- n >= 1024L && isTRUE(x[[1L]] != x[[n]])
+    has_false <- both || !all(x, na.rm = TRUE)
+    has_true <- both || any(x, na.rm = TRUE)
     codes <- if (has_false) x + 1L else as.integer(x)
     return(structure(codes, names = names(x), levels = c("FALSE", "TRUE")[c(has_false, has_true)],
                      class = "factor"))

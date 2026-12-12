@@ -1819,3 +1819,16 @@ test_that("Sorted replacement labels keep factor codes and metadata", {
   expect_identical(levels(expected), labels)
   expect_identical(attr(expected, "label"), "Band")
 })
+
+test_that("Opposite logical endpoints suffice to declare both factor levels", {
+  f <- .as_factor
+  x <- stats::setNames(c(rep(c(FALSE, NA, TRUE), 405L), TRUE), paste0("id", seq_len(1216L)))
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(list(...)[[1L]], x)) stop("rescanned both logical levels despite opposite endpoints")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(x), factor(x))
+  for (other in list(rep(NA, 1200L), rep(FALSE, 1200L), rep(TRUE, 1200L))) {
+    expect_identical(f(other), factor(other))
+  }
+})
