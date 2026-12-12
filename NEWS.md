@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous palettes retain separate run lengths when different numeric keys round to the same colour position.
+
 * Rasterization reuses the panel traversal of repeated table objects while measuring each placement separately.
 
 * Pearson correlation builds a single complete-pair mask when both native integer64 coordinates share storage.

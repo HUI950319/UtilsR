@@ -4335,3 +4335,18 @@ test_that("Ordered discrete numeric palettes read repeated input values only onc
   expect_identical(f(x), .pal_discrete_levels(x))
   expect_identical(.pal_discrete_levels(c(NA, rev(x))), rev(f(x)))
 })
+
+test_that("Rounded palette positions retain compact run indexes", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  keys <- c(0, .Machine$double.xmin, 1, 1e308)
+  sizes <- c(360L, 500L, 460L, 600L)
+  x <- rep.int(keys, sizes)
+  palette <- c("black", "green", "white")
+  for (reverse in c(TRUE, FALSE)) {
+    mapping <- .pal_numeric_positions(x, reverse)
+    expect_identical(mapping$repeats, sizes)
+    expect_lte(length(mapping$index), length(keys))
+    expected <- rep.int(.pal_apply_positions(palette, .pal_numeric_positions(keys, reverse), .6), sizes)
+    expect_identical(.pal_apply_positions(palette, mapping, .6), expected)
+  }
+})
