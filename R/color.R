@@ -959,7 +959,17 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
                isFALSE(is.unsorted(-x, strictly = TRUE))))) {
     x
   } else {
-    unique(if (!is.object(x) && !anyNA(x)) x else x[!is.na(x)])
+    n <- length(x)
+    sizes <- if (n >= 1024L && !is.object(x) && is.numeric(x) &&
+                 !is.complex(x) && is.null(dim(x)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      at <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L && isFALSE(is.unsorted(x))) {
+        getExportedValue("vctrs", "vec_run_sizes")(x)
+      }
+    }
+    if (length(sizes)) x[cumsum(sizes) - sizes + 1L] else
+      unique(if (!is.object(x) && !anyNA(x)) x else x[!is.na(x)])
   }
   if (is.object(values) || anyNA(values)) values <- values[!is.na(values)]
   if (ordinary_text) return(unname(values))

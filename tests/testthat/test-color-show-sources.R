@@ -4322,3 +4322,16 @@ test_that("Ordered numeric colours expand the short palette result directly", {
     expect_identical(observed, c(NA_character_, rep.int(expected, sizes), NA_character_))
   }
 })
+
+test_that("Ordered discrete numeric palettes read repeated input values only once", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c(-3, 0, 2.5, 11), each = 420L)
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (length(x) > 100L) stop("hashed all repeated discrete palette values")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), c("-3", "0", "2.5", "11"))
+  expect_identical(f(x), .pal_discrete_levels(x))
+  expect_identical(.pal_discrete_levels(c(NA, rev(x))), rev(f(x)))
+})
