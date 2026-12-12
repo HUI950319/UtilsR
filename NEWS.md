@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse native calendar missingness counts and masks for aliased plot columns.
+
 * Prepare integer jitter dodge groups through the package's efficient factor encoder.
 
 * Vectorize LaTeX escaping of simple palette names while retaining compound break points.

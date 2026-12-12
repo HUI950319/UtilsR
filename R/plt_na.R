@@ -183,7 +183,9 @@ plt_na <- function(
   inspect_column <- function(x) {
     reusable <- length(x) >= 1024L &&
       ((is.null(attributes(x)) && typeof(x) %in% c("logical", "integer", "double", "character")) ||
-       identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
+       identical(class(x), "factor") || identical(class(x), c("ordered", "factor")) ||
+       identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")) ||
+       identical(class(x), "difftime") || identical(class(x), c("hms", "difftime")))
     if (reusable && rlang::is_reference(x, previous_column)) return(previous_missing)
     value <- column_missing(x)
     if (reusable) {

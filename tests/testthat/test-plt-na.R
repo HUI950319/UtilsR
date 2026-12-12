@@ -1149,3 +1149,22 @@ test_that("Missingness plots count a shared logical mask once", {
   expect_identical(layers(f(d, output = "matrix")), layers(plt_na(d, output = "matrix")))
   expect_identical(counted, 1L)
 })
+
+test_that("Native aliased dates reuse their inspection in missingness plots", {
+  dates <- as.Date("2026-01-01") + seq_len(1300L)
+  dates[c(3L, 6L)] <- NA
+  d <- data.frame(first = dates, second = dates, complete = seq_along(dates))
+  f <- plt_na
+  views <- 0L
+  time_na <- .native_time_na
+  environment(f) <- list2env(list(.native_time_na = function(x, ...) {
+    if (inherits(x, "Date")) views <<- views + 1L
+    time_na(x, ...)
+  }), parent = environment(f))
+  expected <- plt_na(d, output = "percentage")
+  actual <- f(d, output = "percentage")
+  expect_identical(actual$data, expected$data)
+  expect_identical(views, 1L)
+  f(d, output = "matrix")
+  expect_identical(views, 2L)
+})
