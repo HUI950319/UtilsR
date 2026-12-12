@@ -1131,3 +1131,21 @@ test_that("Shared factor columns reuse the missing scan and preserve separate la
   expect_identical(result$data, reference$data)
   expect_identical(levels(result$data$label), names(d))
 })
+
+test_that("Missingness plots count a shared logical mask once", {
+  x <- rep(c(1, NA_real_, 3), 440L)
+  d <- vctrs::new_data_frame(list(left = x, right = x))
+  f <- plt_na
+  counted <- 0L
+  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 1L && is.logical(args[[1L]]) && length(args[[1L]]) == nrow(d)) {
+      counted <<- counted + 1L
+      if (counted > 1L) stop("counted the same missingness mask twice")
+    }
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(f))
+  layers <- function(p) ggplot2::ggplot_build(p)$data
+  expect_identical(layers(f(d, output = "matrix")), layers(plt_na(d, output = "matrix")))
+  expect_identical(counted, 1L)
+})

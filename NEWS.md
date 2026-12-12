@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Missingness matrix summaries reuse totals for columns whose masks share storage.
+
 * Sparklines compute a shared native column summary once and continue to print every selected column name.
 
 * Combining three or more identical logical columns now builds their shared factor code without materializing intermediate tuple codes.

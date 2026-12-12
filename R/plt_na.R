@@ -194,7 +194,16 @@ plt_na <- function(
   }
   if (keep_masks) {
     missing_data <- lapply(df, inspect_column)
-    missing_counts <- vapply(missing_data, sum, integer(1))
+    previous_mask <- NULL
+    previous_total <- 0L
+    missing_counts <- vapply(missing_data, function(mask) {
+      if (is.null(mask)) return(0L)
+      if (length(mask) < 1024L) return(sum(mask))
+      if (rlang::is_reference(mask, previous_mask)) return(previous_total)
+      previous_mask <<- mask
+      previous_total <<- sum(mask)
+      previous_total
+    }, integer(1L))
   } else {
     missing_counts <- vapply(df, inspect_column, integer(1))
   }
