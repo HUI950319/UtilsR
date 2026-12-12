@@ -1482,3 +1482,19 @@ test_that("Complete imputation input reuses missingness checks for shared column
   expect_identical(f(d, verbose = FALSE), d)
   expect_identical(calls, 1L)
 })
+
+test_that("KNN donor rows obtain an ordinary date mask directly", {
+  d <- data.frame(date = as.Date("2020-01-01") + c(0, 1, NA, 3), x = 1:4)
+  f <- impute_na_knn
+  detect <- .native_time_na
+  queries <- 0L
+  environment(f) <- list2env(list(.native_time_na = function(x, count = FALSE, mask = FALSE) {
+    if (inherits(x, "Date") && !mask) {
+      queries <<- queries + 1L
+      if (queries > 1L) stop("rescanned date missingness before building its donor mask")
+    }
+    if (mask) detect(x, count = count, mask = TRUE) else detect(x, count = count)
+  }), parent = environment(f))
+  expect_error(f(d, k = 4L, verbose = FALSE), "Not enough observed donors")
+  expect_identical(queries, 1L)
+})

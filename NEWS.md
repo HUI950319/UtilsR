@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* KNN reuses native missingness detection to build donor row masks directly.
+
 * Missingness matrix summaries reuse totals for columns whose masks share storage.
 
 * Sparklines compute a shared native column summary once and continue to print every selected column name.

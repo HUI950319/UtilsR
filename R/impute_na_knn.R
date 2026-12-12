@@ -167,8 +167,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (n >= 1024L && !is.object(x) && (is.logical(x) || is.numeric(x)) &&
         is.na(x[[1L]]) && is.na(x[[n]]) &&
         min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(0L)
-    native_time <- is.object(x) && !is.null(.native_time_na(x))
-    missing <- is.na(if (native_time) unclass(x) else x)
+    missing <- if (is.object(x)) .native_time_na(x, mask = TRUE)
+    if (is.null(missing)) missing <- is.na(x)
     native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (labelled_cols[[var]] || integer64_cols[[var]] ||
         (native_factor && anyNA(levels(x))) ||
