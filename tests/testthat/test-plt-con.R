@@ -4022,3 +4022,18 @@ test_that("A finite final plotted value avoids scanning an incomplete whole colu
   expect_true(f(c(NA_real_, Inf, .5, -Inf)))
   expect_false(f(c(NA_real_, Inf, -Inf, NaN)))
 })
+
+test_that("Two observed factor groups need no count sweep to prepare comparisons", {
+  skip_if_not_installed("ggpubr")
+  groups <- factor(rep(c("B", "A"), each = 610L))
+  x <- seq_len(length(groups)) / 8
+  f <- .con_comparisons
+  environment(f) <- list2env(list(.factor_tally = function(...)
+    stop("counted factor comparisons with both groups already observed")), parent = environment(f))
+  args <- list(list(c("A", "B")), groups, "feature", x, "t.test")
+  actual <- do.call(f, args)
+  expected <- do.call(.con_comparisons, args)
+  expect_identical(unname(actual[[1L]]), expected[[1L]])
+  expect_identical(attr(actual, ".con_test_cache")[[1L]]$p.value,
+                   attr(expected, ".con_test_cache")[[1L]]$p.value)
+})

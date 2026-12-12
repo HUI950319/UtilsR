@@ -1380,7 +1380,13 @@ plt_con <- function(data,
   ordinary_factor <- identical(class(groups), "factor") ||
     identical(class(groups), c("ordered", "factor"))
   group_levels <- levels(groups)
-  tally <- if (ordinary_factor) .factor_tally(groups)
+  tally <- if (ordinary_factor) {
+    n <- length(groups)
+    codes <- if (n >= 1024L && length(group_levels) == 2L && !anyNA(group_levels)) as.integer(groups)
+    if (length(codes) && isTRUE(codes[[1L]] != codes[[n]])) {
+      list(codes = 1:2, row_codes = codes)
+    } else .factor_tally(groups)
+  }
   available <- if (ordinary_factor) {
     group_levels[tally$codes]
   } else if (!is.object(groups) && !anyNA(groups)) {

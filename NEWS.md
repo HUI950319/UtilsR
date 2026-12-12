@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Pairwise comparisons avoid a factor tally when both valid levels are already observed at the ends.
+
 * Aliased 64-bit endpoints return exact zero differences while retaining native missing values.
 
 * Plot validation can accept incomplete native columns immediately when their final coordinate is finite.
