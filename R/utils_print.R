@@ -630,6 +630,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       txt <- as.character(._pr_escape(txt))
       return(if (._pr_colour()) as.character(cli::col_grey(txt)) else txt)
     }
+    if (!is.null(smallest) && length(v) >= 1024L && !anyNA(v) && max(v) < 0.001) {
+      return(if (._pr_colour()) as.character(cli::style_bold(cli::col_red(txt))) else paste0(txt, "***"))
+    }
     valid <- !is.na(num)
   } else {
     txt <- .trim_pvalue_space(as.character(v))

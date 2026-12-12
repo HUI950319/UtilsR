@@ -3624,3 +3624,18 @@ test_that("Console probabilities assign significance to copied scientific text",
   expect_identical(._p_cells(x), expected)
   expect_identical(._p_cells(rep(x, 450L)), rep(expected, 450L))
 })
+
+test_that("Uniformly strong complete probabilities use one significance style", {
+  x <- seq(.0001, .0009, length.out = 1600L)
+  f <- ._p_cells
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(num)) && length(x) == 1600L)
+      stop("created significance flags for an entirely strong column")
+    base::is.na(x)
+  }), parent = environment(f))
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), {
+      expect_identical(f(x), ._p_cells(x))
+    })
+  }
+})
