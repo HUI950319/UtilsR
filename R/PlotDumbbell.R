@@ -764,15 +764,10 @@ PlotDumbbell <- function(
     }
   }
   if (!n) return(NaN)
-  if (!missing) {
-    first <- value[1L]
-    if (n == 1L || (n > 32L && first == value[n] &&
-        min(value) == first && max(value) == first)) {
-      return(suppressWarnings(as.double(first)))
-    }
-  }
+  if (n == 1L && !missing) return(suppressWarnings(as.double(value[1L])))
   if (n > 32L) {
     bounds <- range(value, na.rm = missing)
+    if (bounds[1L] == bounds[2L]) return(suppressWarnings(as.double(bounds[1L])))
     lower <- suppressWarnings(as.double(bounds[1L]))
     upper <- suppressWarnings(as.double(bounds[2L]))
     if (max(abs(lower), abs(upper)) <= 2^53 / n) {

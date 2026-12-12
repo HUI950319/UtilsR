@@ -1813,3 +1813,16 @@ test_that("Shared ordinary endpoints reuse their native vector for extrema", {
   expect_identical(f(x, x), pmax(x, x))
   expect_identical(f(x, x, na.rm = TRUE), pmax(x, x, na.rm = TRUE))
 })
+
+test_that("A paired integer64 mean checks equal bounds from its exact range", {
+  skip_if_not_installed("bit64")
+  calculate <- .mean_plot_values
+  environment(calculate) <- list2env(list(min = function(...)
+    stop("checked the same leading integer64 bound again")), parent = environment(calculate))
+  x <- bit64::as.integer64(rep(c(11, 30, 11), 100L))
+  big <- bit64::as.integer64(rep("9007199254740997", length(x)))
+  for (values in list(x, big, replace(x, 10:22, NA), replace(big, 10:22, NA))) {
+    expect_identical(calculate(values), .mean_plot_values(values))
+    expect_identical(calculate(values, na.rm = FALSE), .mean_plot_values(values, na.rm = FALSE))
+  }
+})
