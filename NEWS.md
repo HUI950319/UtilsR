@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Block-structured Jaccard heatmaps format distinct scores once and expand their captions from consecutive cell counts.
+
 * Two-stage categorical Sankey paths place next-node labels directly in their alternating rows.
 
 * Factor combinations expand already ordered run codes in their final level order.

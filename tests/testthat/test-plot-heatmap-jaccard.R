@@ -1968,3 +1968,21 @@ test_that("Overlapping Jaccard sets check whole-number density once per set", {
   expect_identical(f(d, return_type = "data"), expected)
   expect_gt(checks, 0L)
 })
+
+test_that("Block Jaccard labels expand repeated text without a cell-sized lookup", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  n <- 42L
+  classes <- rep(seq_len(3L), each = n / 3L)
+  scores <- outer(classes, classes, function(i, j) ifelse(i == j, 1, .375))
+  labels <- paste0("type", seq_len(n))
+  style <- list(title = "Blocks", midpoint = .5, text_size = 2, show_diag = TRUE,
+                low_color = "white", high_color = "blue", show_strip = FALSE)
+  f <- .build_jaccard_plot
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (is.numeric(x) && length(x) == n * n && length(table) <= 2L)
+      stop("matched a separate Jaccard caption lookup for every cell")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  render <- function(fn) ggplot2::ggplot_build(fn(scores, labels, style))$data[[2L]]$label
+  expect_identical(render(f), render(.build_jaccard_plot))
+})

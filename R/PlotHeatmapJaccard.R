@@ -712,8 +712,24 @@ PlotHeatmapJaccard <- function(
           return(labels)
         }
       }
-      distinct <- if (length(values) > 1024L && .pal_use_unique(values)) unique(values) else values
-      if (length(distinct) >= length(values) / 2) distinct <- values
+      distinct <- values
+      if (length(values) > 1024L && .pal_use_unique(values)) {
+        n <- length(values)
+        sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          at <- seq.int(1L, n - 1L, length.out = 32L)
+          if (sum(values[at] == values[at + 1L], na.rm = TRUE) >= 24L)
+            getExportedValue("vctrs", "vec_run_sizes")(values)
+        }
+        if (length(sizes) && length(sizes) < n / 4L) {
+          heads <- values[cumsum(sizes) - sizes + 1L]
+          keys <- unique(heads)
+          labels <- sprintf("%.2f", keys)
+          if (anyNA(keys)) labels[is.na(keys)] <- ""
+          return(rep.int(labels[match(heads, keys)], sizes))
+        }
+        keys <- unique(values)
+        if (length(keys) < n / 2) distinct <- keys
+      }
       labels <- sprintf("%.2f", distinct)
       if (anyNA(distinct)) labels[is.na(distinct)] <- ""
       if (length(distinct) == length(values)) return(labels)
