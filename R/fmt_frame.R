@@ -76,10 +76,14 @@
       identical(grid::unitType(value), "npc")
   }, logical(1)))
   if (scalar_npc) {
-    l <- as.numeric(x) - as.numeric(width) * 0.5
-    r <- as.numeric(x) + as.numeric(width) * 0.5
-    b <- as.numeric(y) - as.numeric(height) * 0.5
-    t <- as.numeric(y) + as.numeric(height) * 0.5
+    cx <- as.numeric(x)
+    cy <- as.numeric(y)
+    half_width <- as.numeric(width) * 0.5
+    half_height <- as.numeric(height) * 0.5
+    l <- cx - half_width
+    r <- cx + half_width
+    b <- cy - half_height
+    t <- cy + half_height
     at <- match(sides, c("t", "l", "b", "r"))
     ends <- list(c(l, l, l, r), c(t, b, b, b), c(r, l, r, r), c(t, t, b, t))
     end <- function(k) grid::unit(ends[[k]][at], "npc")

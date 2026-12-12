@@ -450,3 +450,17 @@ test_that("Framed custom strip backgrounds share their axis placement", {
   expect_identical(vapply(backgrounds, function(x) x$fill, character(1L)), fills)
   expect_lte(placements, 3L)
 })
+
+test_that("Frame side coordinates convert each unit once", {
+  f <- .frame_sides_grob
+  calls <- 0L
+  environment(f) <- list2env(list(as.numeric = function(x, ...) {
+    if (grid::is.unit(x)) calls <<- calls + 1L
+    base::as.numeric(x, ...)
+  }), parent = environment(f))
+  g <- f(list(sides = "tlbr", colour = "black"), x = 0.4, y = 0.3, width = 0.4, height = 0.2)
+  sides <- g$children[[2L]]
+  expect_equal(as.numeric(sides$x0), c(0.2, 0.2, 0.2, 0.6))
+  expect_equal(as.numeric(sides$y0), c(0.4, 0.2, 0.2, 0.2))
+  expect_identical(calls, 4L)
+})

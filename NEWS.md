@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse native scalar frame coordinates across opposite edges.
+
 * Skip building control-character replacements for plain console text.
 
 * Count complete logical dot groups in a single pass, retaining first-seen order.
