@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console tables retain each header and alignment while rendering aliased values once per display type.
+
 * Dumbbell insets reuse the double representation of shared native integer64 endpoint values.
 
 * Variable previews derive observed logical labels from the already measured missing count.

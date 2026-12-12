@@ -3656,3 +3656,18 @@ test_that("Sparklines keep different names for aliased native columns", {
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
   expect_identical(scanned, 1L)
 })
+
+test_that("Console tables format aliased numeric columns once per display type", {
+  values <- rep(c(.0001, .123, .25, NA_real_), 280L)
+  d <- vctrs::new_data_frame(list(left = values, right = values))
+  f <- pr_table
+  restore <- ._pr_restore
+  seen <- 0L
+  environment(f) <- list2env(list(._pr_restore = function(x) {
+    if (rlang::is_reference(x, values)) seen <<- seen + 1L
+    restore(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d, n = NULL, width = 80))
+  expect_identical(draw(f), draw(pr_table))
+  expect_identical(seen, 1L)
+})

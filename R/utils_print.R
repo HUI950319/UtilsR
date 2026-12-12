@@ -875,7 +875,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     cli::cli_abort("The line width must leave at least one character per required column.")
   }
   is_num <- vapply(data, is.numeric, logical(1)) | is_p
-  format_column <- function(j) {
+  render_column <- function(j) {
     v <- ._pr_restore(data[[j]])
     if (inherits(v, "POSIXlt")) v <- as.POSIXct(v)
     if (is_p[j]) return(._p_cells(v))
@@ -981,6 +981,22 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     if (!is.object(v) && !anyNA(v)) return(txt)
     ifelse(is.na(v), if (!colour && !is.numeric(v)) "<NA>" else cli::col_grey("NA"),
            txt)
+  }
+
+  previous <- previous_cells <- previous_p <- NULL
+  format_column <- function(j) {
+    value <- data[[j]]
+    reusable <- length(value) >= 1024L && !is.object(value) && is.atomic(value) && is.null(dim(value))
+    probability <- is_p[[j]]
+    if (reusable && identical(probability, previous_p) &&
+        rlang::is_reference(value, previous)) return(previous_cells)
+    result <- render_column(j)
+    if (reusable) {
+      previous <<- value
+      previous_p <<- probability
+      previous_cells <<- result
+    }
+    result
   }
 
   align <- if (is.null(align)) ifelse(is_num, "right", "left") else rep_len(align, ncol(data))
