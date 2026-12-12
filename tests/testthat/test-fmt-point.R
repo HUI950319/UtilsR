@@ -2045,3 +2045,20 @@ test_that("Shape conversion checks a compact numeric maximum only once", {
     expect_identical(f(other), .shape_convert(other))
   }
 })
+
+test_that("The same facet and point group reuse one native stratum encoding", {
+  g <- factor(rep(c("small", "medium", "big", NA), 320L))
+  d <- vctrs::new_data_frame(list(x = seq_along(g), g = g))
+  f <- .fmt_point_sample
+  casts <- 0L
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (rlang::is_reference(x, g)) {
+      casts <<- casts + 1L
+      if (casts > 1L) stop("encoded the shared sampling group and facet twice")
+    }
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, ggplot2::aes(colour = g), 8L, 12L, facets = ggplot2::vars(g))
+  expect_identical(run(f), run(.fmt_point_sample))
+  expect_identical(casts, 1L)
+})

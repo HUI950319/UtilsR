@@ -590,7 +590,7 @@ fmt_point <- function(plot,
     return(data)
   }
   if (!is.null(group_values)) {
-    strata <- lapply(group_values, function(x) {
+    encode_stratum <- function(x) {
       if (inherits(x, "haven_labelled") && is.numeric(x)) {
         raw <- vctrs::vec_data(x)
         if (inherits(x, "haven_labelled_spss") || anyNA(raw)) raw[is.na(x)] <- NA
@@ -665,6 +665,19 @@ fmt_point <- function(plot,
       if ((identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
           !anyNA(unclass(x))) return(x)
       addNA(as.factor(x), ifany = TRUE)
+    }
+    previous <- previous_codes <- NULL
+    strata <- lapply(group_values, function(x) {
+      native <- (!is.object(x) && is.atomic(x)) ||
+        identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
+      cacheable <- length(x) >= 1024L && native
+      if (cacheable && rlang::is_reference(x, previous)) return(previous_codes)
+      result <- encode_stratum(x)
+      if (cacheable) {
+        previous <<- x
+        previous_codes <<- result
+      }
+      result
     })
     has_matrix <- any(vapply(data, is.matrix, logical(1)))
     sampled_runs <- FALSE

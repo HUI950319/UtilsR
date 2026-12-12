@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Point sampling retains both roles in its tuple order while computing a shared native stratum once.
+
 * Block-structured Jaccard heatmaps format distinct scores once and expand their captions from consecutive cell counts.
 
 * Two-stage categorical Sankey paths place next-node labels directly in their alternating rows.
