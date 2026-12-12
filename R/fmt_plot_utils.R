@@ -390,6 +390,7 @@
 }
 
 .facet_layer_mask <- function(data, possible_columns) {
+  if (!length(possible_columns)) return(data)
   absent <- setdiff(possible_columns, names(data))
   if (!length(absent)) return(data)
   bindings <- rlang::new_environment(as.list(data))

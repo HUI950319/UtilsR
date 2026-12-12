@@ -641,3 +641,17 @@ test_that("Local position direction survives unavailable derivatives", {
   expect_true(.position_scale_decreasing(make_transform(function(x) stop("undefined slope")), c(0, 0.1)))
   expect_false(.position_scale_decreasing(make_transform(function(x) 1), c(0, 0.1)))
 })
+
+test_that("Facet masks skip name comparison when no candidates exist", {
+  d <- data.frame(x = 1L, y = 2L)
+  fn <- .facet_layer_mask
+  environment(fn) <- list2env(list(setdiff = function(x, y) {
+    if (!length(x)) stop("compared layer names with no facet candidates")
+    base::setdiff(x, y)
+  }), parent = environment(fn))
+  expect_identical(fn(d, NULL), d)
+  expect_identical(fn(d, character()), d)
+  expect_identical(fn(d, "x"), d)
+  expect_error(rlang::eval_tidy(quote(absent), fn(d, "absent")),
+               class = "utilsr_missing_facet_column")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the original layer data immediately when there are no facet candidates.
+
 * Draw the strip fill when the frame side selection is an empty character vector.
 
 * Use local transformed values when a position scale has no usable derivative.
