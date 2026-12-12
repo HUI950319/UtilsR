@@ -1918,3 +1918,17 @@ test_that("Raster measurements group shared ending columns without a coordinate 
   expect_equal(.resolve_panel_size(gt, seq_along(g), "width", NULL, "cm"),
                rep(c(5, 6), 10))
 })
+
+test_that("Fully spanning raster panels do not copy unused single-cell sizes", {
+  bounds <- data.frame(l = 1:8, r = 2:9, t = 1L, b = 1L)
+  fixed <- list(layout = bounds)
+  values <- c(.4,.7,.8,.9,1,1.03,1.15,2,3)
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list(`[` = function(x, i, ...) {
+    if (identical(substitute(x), quote(cell_sizes)) && identical(substitute(i), quote(from)))
+      stop("copied unused single-cell sizes")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expected <- vapply(seq_len(8L), function(i) sum(values[i:(i + 1L)]), numeric(1))
+  expect_identical(f(fixed, 1:8, "width", NULL, "in", values), expected)
+})

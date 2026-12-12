@@ -665,8 +665,9 @@ fmt_raster <- function(
       size <- if (from[1L] == to[1L]) cell_sizes[from[1L]] else sum(cell_sizes[from[1L]:to[1L]])
       sizes <- rep(size, n)
     } else {
-      sizes <- cell_sizes[from]
       spanning <- if (!identical(from, to)) which(from != to)
+      all_spanning <- n > 0L && length(spanning) == n
+      sizes <- if (!all_spanning) cell_sizes[from]
     }
     if (!uniform && length(spanning)) {
       span_ids <- if (length(spanning) >= 8L) {
@@ -696,7 +697,12 @@ fmt_raster <- function(
       } else vapply(distinct, function(i) {
         sum(cell_sizes[from[i]:to[i]])
       }, numeric(1L))
-      sizes[spanning] <- if (same_spans) totals[span_ids] else totals
+      measured <- if (same_spans) totals[span_ids] else totals
+      if (all_spanning) {
+        sizes <- measured
+        cell_names <- names(cell_sizes)
+        if (!is.null(cell_names)) names(sizes) <- cell_names[from]
+      } else sizes[spanning] <- measured
     }
   } else {
     grid::pushViewport(grid::viewport(layout = grid::grid.layout(

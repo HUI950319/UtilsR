@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Raster panel sizing omits unused individual cell measurements when each selected panel spans several cells.
+
 * Categorical UpSet plots construct their membership list after selecting nonempty intersections.
 
 * `stat_ci_parse()` expands the rendering of sorted repeated values without rematching every row.
