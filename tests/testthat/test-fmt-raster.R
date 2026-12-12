@@ -1967,3 +1967,16 @@ test_that("A repeated nested raster table reuses the same panel plan", {
   expect_true(all(parent$layout$name %in% patchwork::patchworkGrob(out)$grobs[[1L]]$layout$name) ||
                 length(patchwork::patchworkGrob(out)$grobs) > 0L)
 })
+
+test_that("Raster leaf detection stops at the first compound unit", {
+  simple <- grid::rectGrob()
+  compound <- grid::rectGrob(x = grid::unit(1, "npc") + grid::unit(1, "mm"))
+  compound$sentinel <- structure(list(), class = "after_compound")
+  fn <- .is_native_raster_leaf
+  environment(fn) <- list2env(list(inherits = function(x, ...) {
+    if (identical(class(x), "after_compound")) stop("inspected fields after a compound unit")
+    base::inherits(x, ...)
+  }), parent = environment(fn))
+  expect_true(fn(simple))
+  expect_false(fn(compound))
+})

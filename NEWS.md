@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Short-circuit direct raster drawing checks when a grob needs compound unit evaluation.
+
 * Use threshold bounds to detect missing and out-of-range significance entries in one validation path.
 
 * Scan large confidence-string inputs for non-ASCII bytes once.

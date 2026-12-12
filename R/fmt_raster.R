@@ -639,7 +639,10 @@ fmt_raster <- function(
       !cls[[1L]] %in% c("rect", "circle", "polygon", "lines", "polyline",
                        "segments", "points", "text", "rastergrob") ||
       !is.null(g$vp) || is.object(g$gp$fill)) return(FALSE)
-  !any(vapply(g, function(x) inherits(x, "unit") && !inherits(x, "simpleUnit"), logical(1L)))
+  for (value in g) {
+    if (inherits(value, "unit") && !inherits(value, "simpleUnit")) return(FALSE)
+  }
+  TRUE
 }
 
 
