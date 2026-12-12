@@ -273,11 +273,12 @@ PlotRank <- function(
     grp <- names(score_list)[i]
     scores <- score_list[[i]]
     n <- min(length(scores), max_show)
+    maximum <- if (value_scale == "group") orig_ranges[[i]][2L]
     leading_ties <- n > 1L && !is.object(scores) &&
       length(scores) >= 8192L && scores[1L] == scores[n] &&
       ((scores[1L] == scores[length(scores)] && !is.unsorted(scores)) ||
        (n <= length(scores) / 64 && all(scores[seq_len(n)] == scores[1L]) &&
-        scores[1L] == max(scores)))
+        scores[1L] == (maximum %||% max(scores))))
     descending <- FALSE
     if (!leading_ties && n > 1L && !is.object(scores) && length(scores) >= 8192L &&
         scores[1L] > scores[length(scores)]) {
@@ -294,7 +295,7 @@ PlotRank <- function(
       first <- scores[seq_len(128L)]
       largest <- max(first)
       tied <- which(first == largest)
-      if (length(tied) >= n && max(scores) == largest) tied[seq_len(n)]
+      if (length(tied) >= n && (maximum %||% max(scores)) == largest) tied[seq_len(n)]
     }
     if (!length(first_tied) && !leading_ties && !ascending_ties && n > 1L && !is.object(scores) &&
         (is.double(scores) || (is.integer(scores) && length(scores) >= 65536L)) &&

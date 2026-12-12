@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Group-scaled rank plots reuse their already measured maximum when keeping the first tied features.
+
 * Windows fallback accepts repeated exact processor names and preserves the unknown result for conflicting models.
 
 * Shared dot sizes avoid empty range warnings and preserve plots that have no size scale.

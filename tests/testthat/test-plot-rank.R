@@ -1749,3 +1749,20 @@ test_that("Ranking detects all-missing logical scores without a full mask", {
   d$value[10L] <- TRUE
   expect_error(f(d, "group", "name", "value", NULL), "real numeric values")
 })
+
+test_that("Tied top ranks reuse the full range computed for group scaling", {
+  scores <- stats::setNames(c(rep(9, 20), rep(c(1, 5, 3, 8, 4), 1840L)), paste0("g", seq_len(9220L)))
+  f <- PlotRank
+  scans <- 0L
+  environment(f) <- list2env(list(max = function(..., na.rm = FALSE) {
+    x <- list(...)
+    if (length(x) == 1L && length(x[[1L]]) == length(scores)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned the top ranking score after group bounds")
+    }
+    base::max(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) fn(scores, max_show = 5L, value_scale = "group", return_type = "data")
+  expect_identical(run(f), run(PlotRank))
+  expect_identical(scans, 1L)
+})
