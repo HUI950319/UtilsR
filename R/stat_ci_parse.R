@@ -472,8 +472,12 @@ stat_ci_parse <- function(x,
       }
     },
     ci_star = {
-      starred <- stat_pval(ci_str, add_star_p = pval, map_signif = map_signif)
-      if (all_valid) starred else ifelse(valid, starred, x)
+      if (all_valid) {
+        stat_pval(ci_str, add_star_p = pval, map_signif = map_signif)
+      } else {
+        ci_str[valid] <- stat_pval(ci_str[valid], add_star_p = pval[valid], map_signif = map_signif)
+        ci_str
+      }
     }
   )
   names(out) <- names(x)

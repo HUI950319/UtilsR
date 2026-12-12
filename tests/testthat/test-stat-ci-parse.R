@@ -2379,3 +2379,14 @@ test_that("Ordered confidence intervals expand formatted numeric runs without a 
   }), parent = environment(f))
   expect_identical(f(text, exp = FALSE, digits = 2L), expected)
 })
+
+test_that("Incomplete confidence text applies significance only to parsed rows", {
+  raw <- c(estimate = "2 (1, 3)", blank = "", missing = NA_character_)
+  reference <- stat_ci_parse(raw, output = "ci_star", exp = FALSE)
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(stat_pval = function(x, ...) {
+    if (length(x) != 1L) stop("formatted invalid interval rows")
+    stat_pval(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(raw, output = "ci_star", exp = FALSE), reference)
+})
