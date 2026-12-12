@@ -484,8 +484,13 @@
     data <- data[integer(), , drop = FALSE]
     data[[intersection_col]] <- list()
   } else {
-    data[[intersection_col]] <- if (is.null(groups)) rep.int(combinations, nrow(data)) else combinations[groups]
-    if (!all(nonempty)) data <- data[nonempty[groups], , drop = FALSE]
+    if (!all(nonempty)) {
+      keep <- nonempty[groups]
+      data <- data[keep, , drop = FALSE]
+      data[[intersection_col]] <- combinations[groups[keep]]
+    } else {
+      data[[intersection_col]] <- if (is.null(groups)) rep.int(combinations, nrow(data)) else combinations[groups]
+    }
   }
 
   if (nrow(data) == 0) {

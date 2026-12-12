@@ -3305,3 +3305,20 @@ test_that("A constant categorical intersection avoids a repeated row-index vecto
   expect_identical(actual$data, reference$data)
   expect_identical(ggplot2::layer_data(actual), ggplot2::layer_data(reference))
 })
+
+test_that("Categorical intersection data builds list cells only for included rows", {
+  skip_if_not_installed("ggupset")
+  d <- data.frame(one = rep(c(FALSE, TRUE, FALSE), 420L),
+                  two = rep(c(FALSE, FALSE, TRUE), 420L))
+  f <- .plt_cat_upset
+  environment(f) <- list2env(list(`[` = function(x, i, ...) {
+    if (identical(substitute(x), quote(combinations)) &&
+        identical(substitute(i), quote(groups)) && length(i) == nrow(d))
+      stop("constructed list cells for excluded intersections")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expected <- .plt_cat_upset(d, names(d), "red", stat_level = TRUE)
+  actual <- f(d, names(d), "red", stat_level = TRUE)
+  expect_identical(actual$data, expected$data)
+  expect_identical(nrow(actual$data), 840L)
+})
