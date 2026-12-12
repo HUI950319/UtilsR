@@ -1873,3 +1873,16 @@ test_that("Highlights use resolved row positions when a table includes a rows co
   styles <- result[["_styles"]]
   expect_identical(styles$rownum[styles$locname == "data" & styles$colname == "group"], c(1L, 3L))
 })
+
+test_that("Table headers keep existing fields when changing only a subtitle or title", {
+  d <- data.frame(a = 1:3)
+  made <- .cat_tb(d, subtitles = "New subtitle", theme = "none")
+  expect_identical(as.character(made[["_heading"]][["subtitle"]]), "New subtitle")
+  expect_match(gt::as_raw_html(made), "New subtitle", fixed = TRUE)
+  original <- gt::tab_header(gt::gt(d), gt::md("**Original**"), gt::md("Old subtitle"))
+  heading <- original[["_heading"]]
+  titled <- .cat_tb(original, titles = "Changed")
+  subtitled <- .cat_tb(original, subtitles = "Changed")
+  expect_identical(titled[["_heading"]][["subtitle"]], heading[["subtitle"]])
+  expect_identical(subtitled[["_heading"]][["title"]], heading[["title"]])
+})

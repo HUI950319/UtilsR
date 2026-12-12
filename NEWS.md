@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Table display supports a subtitle by itself and preserves unspecified headings on existing gt tables.
+
 * Table highlights use the matching row indices even when the table includes a column named `rows`.
 
 * Table gradients work when user columns share names with the internal row checks.

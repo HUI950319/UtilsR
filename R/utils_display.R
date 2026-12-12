@@ -787,10 +787,11 @@ console_width <- function() {
 
     # Header / footer
     if (!is.null(title) || !is.null(subtitle)) {
-      args <- list()
-      if (!is.null(title))    args$title    <- gt::md(title)
-      if (!is.null(subtitle)) args$subtitle <- gt::md(subtitle)
-      tb <- do.call(gt::tab_header, c(list(tb), args))
+      heading <- tb[["_heading"]]
+      title <- if (is.null(title)) heading[["title"]] %||% "" else gt::md(title)
+      subtitle <- if (is.null(subtitle)) heading[["subtitle"]] else gt::md(subtitle)
+      tb <- gt::tab_header(tb, title = title, subtitle = subtitle,
+                           preheader = heading[["preheader"]])
     }
     if (!is.null(caption))  tb <- gt::tab_source_note(tb, source_note = gt::md(caption))
     if (!is.null(footnote)) tb <- gt::tab_footnote(tb, footnote = gt::md(footnote))
