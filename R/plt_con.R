@@ -1199,9 +1199,10 @@ plt_con <- function(data,
       if (length(n)) limits <- range(limits, min(n), max(n))
     }
   }
-  if (is.null(limits)) limits <- range(numeric())
+  if (is.null(limits)) return(plots)
   changed <- lapply(info$plots, function(p) {
-    if (identical(p$scales$get_scales("size")$limits, limits)) return(p)
+    scale <- p$scales$get_scales("size")
+    if (is.null(scale) || identical(scale$limits, limits)) return(p)
     p$scales <- p$scales$clone()
     size_scale <- p$scales$get_scales("size")
     size_scale$limits <- limits

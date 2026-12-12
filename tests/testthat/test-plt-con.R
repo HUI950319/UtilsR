@@ -4055,3 +4055,16 @@ test_that("Finite bounds handle visible endpoint gaps without a redundant range 
     expect_identical(f(xs), .con_finite_bounds(xs))
   }
 })
+
+test_that("Dot scale alignment preserves collections without counted dot layers", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  no_counts <- list(p, p + ggplot2::geom_line())
+  expect_no_warning(out <- .con_dot_scales(no_counts))
+  expect_identical(out, no_counts)
+  points <- data.frame(x = 1:4, y = 1:4, n = c(10, 20, 30, 40))
+  counted <- ggplot2::ggplot(points, ggplot2::aes(x, y)) +
+    ggplot2::geom_point(data = points, ggplot2::aes(size = n)) + ggplot2::scale_size()
+  mixed <- .con_dot_scales(list(p, counted))
+  expect_identical(mixed[[1L]], p)
+  expect_identical(mixed[[2L]]$scales$get_scales("size")$limits, c(10, 40))
+})

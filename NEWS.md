@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Shared dot sizes avoid empty range warnings and preserve plots that have no size scale.
+
 * Exact title-only scale edits avoid constructor lookup and keep the existing position scale settings.
 
 * Continuous plot bounds avoid the initial unfiltered extrema scan when a native endpoint is already missing.
