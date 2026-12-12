@@ -930,8 +930,12 @@ fmt_point <- function(plot,
 }
 
 .fmt_point_jitterdodge_setup <- function(self, data) {
-  if (!any(c("fill", "colour", "linetype", "shape", "size", "alpha") %in% names(data)))
-    data$fill <- factor(data$group)
+  if (!any(c("fill", "colour", "linetype", "shape", "size", "alpha") %in% names(data))) {
+    group <- data$group
+    data$fill <- if (is.integer(group) && !is.object(group) && length(group) >= 1024L) {
+      .as_factor(group)
+    } else factor(group)
+  }
   ggplot2::ggproto_parent(ggplot2::PositionJitterdodge, self)$setup_params(data)
 }
 

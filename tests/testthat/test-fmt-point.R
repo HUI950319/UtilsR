@@ -2062,3 +2062,19 @@ test_that("The same facet and point group reuse one native stratum encoding", {
   expect_identical(run(f), run(.fmt_point_sample))
   expect_identical(casts, 1L)
 })
+
+test_that("Integer jitter dodge groups use native factor encoding", {
+  n <- 1300L
+  d <- data.frame(x = rep(1:2, length.out = n), y = seq_len(n),
+                  group = rep(c(9L, 2L), length.out = n), PANEL = 1L)
+  self <- ggplot2::position_jitterdodge(seed = 1L)
+  native <- .fmt_point_jitterdodge_setup
+  position <- ggplot2::ggproto(NULL, self)
+  expected <- native(position, d)
+  fn <- .fmt_point_jitterdodge_setup
+  environment(fn) <- list2env(list(factor = function(x, ...) {
+    if (identical(x, d$group)) stop("used base factor on large jitter dodge groups")
+    base::factor(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(position, d), expected)
+})

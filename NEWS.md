@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Prepare integer jitter dodge groups through the package's efficient factor encoder.
+
 * Vectorize LaTeX escaping of simple palette names while retaining compound break points.
 
 * Skip raster span grouping for unique starts in descending layout order.
