@@ -1466,3 +1466,19 @@ test_that("KNN donor validation counts typed missing positions without summing t
   }), parent = environment(fn))
   expect_error(fn(d, k = 3, verbose = FALSE), "Insufficient donors.*date.*2")
 })
+
+test_that("Complete imputation input reuses missingness checks for shared columns", {
+  x <- seq_len(1300L) / 7
+  d <- vctrs::new_data_frame(list(one = x, two = x, three = x))
+  f <- impute_na_knn
+  calls <- 0L
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (is.double(x) && length(x) == 1300L) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("rescanned a complete imputation column")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, verbose = FALSE), d)
+  expect_identical(calls, 1L)
+})

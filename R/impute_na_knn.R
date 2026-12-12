@@ -123,12 +123,21 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   if (any(labelled_cols) && !requireNamespace("haven", quietly = TRUE)) {
     cli::cli_abort("Inspecting labelled columns requires package {.pkg haven}.")
   }
+  previous <- NULL
+  previous_missing <- FALSE
   missing_cols <- vapply(data_for_impute, function(x) {
     if (is.object(x)) {
       time_na <- .native_time_na(x)
       if (!is.null(time_na)) return(time_na)
     }
-    anyNA(x)
+    ordinary <- !is.object(x) && is.atomic(x) && length(x) >= 1024L
+    if (ordinary && rlang::is_reference(x, previous)) return(previous_missing)
+    missing <- anyNA(x)
+    if (ordinary) {
+      previous <<- x
+      previous_missing <<- missing
+    }
+    missing
   }, logical(1))
   vars_with_missing <- names(data_for_impute)[missing_cols]
   if (length(vars_with_missing) == 0L) {

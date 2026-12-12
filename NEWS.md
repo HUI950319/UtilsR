@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses missingness checks when plain input columns share their underlying vector.
+
 * `plt_na()` scans the missing values once when several factor columns share the same data.
 
 * CI parsing reuses finite-range checks when several fields share identical numeric tokens.
