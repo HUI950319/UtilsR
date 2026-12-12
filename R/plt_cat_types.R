@@ -462,7 +462,7 @@
     codes <- .upset_row_codes(sets, nrow(data))
     constant <- length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
       min(codes) == max(codes)
-    groups <- if (constant) rep.int(1L, length(codes)) else vctrs::vec_group_id(codes)
+    groups <- if (!constant) vctrs::vec_group_id(codes)
     bits <- bitwShiftL(1L, seq_along(stat.by) - 1L)
     n_keys <- if (constant) 1L else attr(groups, "n")
     observed <- if (n_keys == length(codes)) codes else if (n_keys == 1L) codes[1L] else
@@ -484,7 +484,7 @@
     data <- data[integer(), , drop = FALSE]
     data[[intersection_col]] <- list()
   } else {
-    data[[intersection_col]] <- combinations[groups]
+    data[[intersection_col]] <- if (is.null(groups)) rep.int(combinations, nrow(data)) else combinations[groups]
     if (!all(nonempty)) data <- data[nonempty[groups], , drop = FALSE]
   }
 

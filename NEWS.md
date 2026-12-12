@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Categorical UpSet plots directly reuse their sole membership label on every observation.
+
 * `impute_na_knn()` reuses missingness checks when plain input columns share their underlying vector.
 
 * `plt_na()` scans the missing values once when several factor columns share the same data.

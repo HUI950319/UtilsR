@@ -3290,3 +3290,18 @@ test_that("Categorical logical sets preserve names and exclude missing values", 
   }), parent = environment(fn))
   expect_identical(lapply(choices, function(selected) fn(v, selected)), expected)
 })
+
+test_that("A constant categorical intersection avoids a repeated row-index vector", {
+  skip_if_not_installed("ggupset")
+  n <- 1050L
+  data <- data.frame(first = rep(TRUE, n), second = rep(FALSE, n))
+  fun <- .plt_cat_upset
+  environment(fun) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, 1L) && identical(times, n)) stop("allocated indices for one categorical intersection")
+    base::rep.int(x, times)
+  }), parent = environment(fun))
+  reference <- .plt_cat_upset(data, names(data), "red", stat_level = TRUE)
+  actual <- fun(data, names(data), "red", stat_level = TRUE)
+  expect_identical(actual$data, reference$data)
+  expect_identical(ggplot2::layer_data(actual), ggplot2::layer_data(reference))
+})
