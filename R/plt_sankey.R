@@ -492,7 +492,7 @@ plt_sankey <- function(data,
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
-  two_stages <- indexed && length(columns) == 2L && n > 1L
+  two_stages <- length(columns) == 2L && n > 1L
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
   shared_columns <- fill_successors &&
     all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
@@ -534,7 +534,9 @@ plt_sankey <- function(data,
     c(nodes[-1L], missing_node)
   } else if (two_stages) {
     labels <- rep.int(NA_character_, length(nodes))
-    labels[seq.int(1L, length(nodes), by = 2L)] <- node_levels[columns[[2L]]]
+    labels[seq.int(1L, length(nodes), by = 2L)] <- if (indexed) {
+      node_levels[columns[[2L]]]
+    } else columns[[2L]]
     labels
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))

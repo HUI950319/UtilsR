@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Two-stage categorical Sankey paths place next-node labels directly in their alternating rows.
+
 * Factor combinations expand already ordered run codes in their final level order.
 
 * Combining repeated native factor columns keeps all displayed tuple fields while sharing the input encoding.

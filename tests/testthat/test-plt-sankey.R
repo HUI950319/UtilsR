@@ -1659,3 +1659,16 @@ test_that("Shared Sankey nodes use the same row path with two indexed stages", {
   expect_identical(as.character(actual$node), rep(levels[ids], each = 2L))
   expect_identical(actual$next_node, as.vector(rbind(levels[ids], NA_character_)))
 })
+
+test_that("Character successors for a two-stage path avoid constructing a second matrix", {
+  d <- data.frame(a = rep(c("first", "other"), 700L), b = rep(c("second", NA, "last", "next"), 350L))
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind) && length(args) == 2L && all(is.na(args[[2L]])))
+      stop("constructed a padded character successor matrix")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  out <- f(d, names(d))
+  expect_identical(out, .sankey_path_rows(d, names(d)))
+  expect_identical(out$next_node, as.vector(rbind(d$b, NA_character_)))
+})
