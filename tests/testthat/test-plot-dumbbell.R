@@ -1803,3 +1803,13 @@ test_that("Opposite calendar order keeps the stable tail at a tied boundary", {
     expect_identical(as.character(result$data$label), x$label[expected])
   }
 })
+
+test_that("Shared ordinary endpoints reuse their native vector for extrema", {
+  x <- stats::setNames(rep(c(-3L, 0L, 15L, NA_integer_), 350L), seq_len(1400L))
+  f <- .dumbbell_endpoint_max
+  environment(f) <- list2env(list(pmax = function(...) {
+    stop("recomputed maxima of the same endpoint vector")
+  }), parent = environment(f))
+  expect_identical(f(x, x), pmax(x, x))
+  expect_identical(f(x, x, na.rm = TRUE), pmax(x, x, na.rm = TRUE))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Dumbbell endpoint extrema avoid a duplicate row calculation when both axes use the same ordinary vector.
+
 * `fct_num()` detects large missing columns before building a row-sized coercion mask.
 
 * `fmt_strip()` keeps Markdown-capable strip text and its formatting when adding a strip to a bare plot.
