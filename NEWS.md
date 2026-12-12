@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Rank scatter plots with matching method values apply a shared requested axis transformation once.
+
 * Native logical factor conversion keeps original level order and missing rows without scanning twice when both flags are evident.
 
 * Point sampling retains both roles in its tuple order while computing a shared native stratum once.

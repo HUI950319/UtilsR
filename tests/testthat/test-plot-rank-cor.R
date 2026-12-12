@@ -2229,3 +2229,22 @@ test_that("Rank scatter means are reused for size and alpha with shared data", {
   expect_identical(run(f), run(PlotRankCor))
   expect_identical(counts, 5L)
 })
+
+test_that("Identical rank scatter scores share an identical raw-axis transformation", {
+  n <- 1200L
+  d <- data.frame(key = rep(sprintf("gene%04d", seq_len(n)), 2L), method = rep(c("A", "B"), each = n),
+                  value = rep(seq_len(n) / 7, 2L))
+  f <- PlotRankCor
+  passes <- 0L
+  environment(f) <- list2env(list(mean = function(x, ...) {
+    if (length(x) == n && min(x) == 0 && max(x) == 1) {
+      passes <<- passes + 1L
+      if (passes > 1L) stop("rescaled the same rank scatter values twice")
+    }
+    base::mean(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "key", "value", method.by = "method", use_rank = FALSE,
+                         scale_x = "zscore", scale_y = "zscore", show.label = FALSE)$data
+  expect_identical(run(f), run(PlotRankCor))
+  expect_identical(passes, 1L)
+})

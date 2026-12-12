@@ -740,7 +740,10 @@ PlotRankCor <- function(
   }
   if (!use_rank) {
     axis_scales <- c(scale_x, scale_y)
-    for (i in which(axis_scales != "none")) {
+    shared_scale <- nrow(rank_wide) >= 1024L && axis_scales[1L] == axis_scales[2L] &&
+      axis_scales[1L] != "none" &&
+      identical(rank_wide[[method_cols[1L]]], rank_wide[[method_cols[2L]]], num.eq = FALSE)
+    for (i in if (shared_scale) 1L else which(axis_scales != "none")) {
       values <- rank_wide[[method_cols[i]]]
       if (length(wide_groups) == 1L) {
         values <- .scale_vec(values, axis_scales[i])
@@ -749,6 +752,7 @@ PlotRankCor <- function(
       }
       rank_wide[[method_cols[i]]] <- values
     }
+    if (shared_scale) rank_wide[[method_cols[2L]]] <- rank_wide[[method_cols[1L]]]
   }
 
   # ---- Spearman correlation per group ----
