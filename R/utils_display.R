@@ -698,7 +698,7 @@ console_width <- function() {
     num_cols <- names(candidates)[vapply(candidates, is.numeric, logical(1))]
     if (is.null(cols)) fmt_cols <- num_cols
     if (length(fmt_cols) > 0L) {
-      tb <- gt::fmt_number(tb, columns = fmt_cols, decimals = 2)
+      tb <- gt::fmt_number(tb, columns = dplyr::all_of(fmt_cols), decimals = 2)
       labelled <- num_cols[vapply(candidates[num_cols], function(x) {
         (is.object(x) || isS4(x)) && inherits(x, "haven_labelled")
       }, logical(1))]
@@ -710,7 +710,7 @@ console_width <- function() {
           environment(callback) <- list2env(list(fn = fn), parent = baseenv())
           callback
         })
-        tb <- gt::fmt(tb, columns = labelled, fns = formatters)
+        tb <- gt::fmt(tb, columns = dplyr::all_of(labelled), fns = formatters)
       }
     }
     # Colour-map only when user explicitly passed numeric_columns
@@ -735,7 +735,7 @@ console_width <- function() {
           magnitude <- if (is.finite(diff(domain))) 1 else max(abs(domain))
           colour_fn <- scales::col_numeric(palette = palette, domain = domain / magnitude)
           tb <- gt::data_color(tb,
-            columns = col,
+            columns = dplyr::all_of(col),
             rows = if (complete || (ordinary && is.integer(v))) TRUE else which(!is.infinite(v)),
             fn = function(x) {
               if (encoded) x <- if (is.null(origin)) suppressWarnings(as.numeric(x)) else as.numeric(x - origin)

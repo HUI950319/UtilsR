@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Numeric table formatting and colouring accept data columns named like the internal selectors.
+
 * `check_system()` recognizes the selected Windows memory fields without accepting similarly named lines.
 
 * `fct_cat()` reuses strict ordering to recognize distinct labels in wide factor dictionaries.

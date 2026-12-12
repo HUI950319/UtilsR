@@ -1261,9 +1261,11 @@ test_that("table gradients do not interpret matrix cells as extra rows", {
   color <- gt::data_color
   calls <- list()
   local_mocked_bindings(data_color = function(data, columns, rows, ...) {
-    if (identical(columns, "x")) stop("numeric data colour called for a matrix")
-    calls[[length(calls) + 1L]] <<- columns
-    color(data, columns = columns, rows = rows, ...)
+    selector <- rlang::enquo(columns)
+    selected <- names(dplyr::select(data[["_data"]], !!selector))
+    if ("x" %in% selected) stop("numeric data colour called for a matrix")
+    calls[[length(calls) + 1L]] <<- selected
+    color(data, columns = !!selector, rows = {{ rows }}, ...)
   }, .package = "gt")
   out <- .cat_tb(d, theme = "none", numeric_columns = c("x", "y"))
   expect_s3_class(out, "gt_tbl")
@@ -1842,4 +1844,15 @@ test_that("Adjacent table highlights reuse the same rows for shared text columns
   out <- f(d, highlight_pattern = pattern, theme = "none")
   expect_identical(calls, 1L)
   expect_identical(out[["_styles"]], expected)
+})
+
+test_that("Numeric table selectors remain literal when local names are data columns", {
+  d <- data.frame(fmt_cols = c("x", "y"), col = c(FALSE, TRUE), value = c(2.3, 5.6))
+  formatted <- .cat_tb(d, theme = "none")
+  expect_identical(formatted[["_formats"]][[1L]][["cols"]], "value")
+  coloured <- .cat_tb(d, numeric_columns = "value", theme = "none")
+  styles <- coloured[["_styles"]]
+  cells <- styles[styles$locname == "data", , drop = FALSE]
+  expect_identical(unique(cells$colname), "value")
+  expect_identical(sort(unique(cells$rownum)), 1:2)
 })
