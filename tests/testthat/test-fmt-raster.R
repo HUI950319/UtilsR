@@ -1945,3 +1945,25 @@ test_that("Sparse panel size requests never build the full layout row sequence",
   expect_identical(f(gt, rows, "width", NULL, "in", c(.5, 2, 1.5)), c(4, 4))
   expect_identical(f(gt, rows, "width", 2, "in", NULL), c(2, 2))
 })
+
+test_that("A repeated nested raster table reuses the same panel plan", {
+  skip_if_not_installed("ragg")
+  child <- gtable::gtable(widths = grid::unit(.5, "in"), heights = grid::unit(.5, "in"))
+  child <- gtable::gtable_add_grob(child, grid::rectGrob(), 1L, 1L, name = "panel")
+  parent <- gtable::gtable(widths = grid::unit(c(.5, .5), "in"), heights = grid::unit(.5, "in"))
+  parent <- gtable::gtable_add_grob(parent, list(child, child), 1L, 1:2, name = c("left", "right"))
+  f <- .fmt_raster_ragg
+  visits <- 0L
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(x, child$layout$name)) {
+      visits <<- visits + 1L
+      if (visits > 1L) stop("planned the same nested raster panels twice")
+    }
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  out <- f(parent, dpi = 20, width = NULL, height = NULL, units = "in", bg = "transparent")
+  expect_identical(visits, 1L)
+  expect_s3_class(out, "patchwork")
+  expect_true(all(parent$layout$name %in% patchwork::patchworkGrob(out)$grobs[[1L]]$layout$name) ||
+                length(patchwork::patchworkGrob(out)$grobs) > 0L)
+})

@@ -284,7 +284,13 @@ fmt_raster <- function(
     nested <- which(vapply(gt$grobs, inherits, logical(1), "gtable"))
     children <- list()
     if (length(nested)) {
-      children <- lapply(gt$grobs[nested], plan_panels)
+      previous <- previous_plan <- NULL
+      children <- lapply(gt$grobs[nested], function(child) {
+        if (rlang::is_reference(child, previous)) return(previous_plan)
+        previous <<- child
+        previous_plan <<- plan_panels(child)
+        previous_plan
+      })
       counts <- vapply(children, `[[`, integer(1), "count")
       keep <- counts > 0L
       if (!all(keep)) {

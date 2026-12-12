@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Rasterization reuses the panel traversal of repeated table objects while measuring each placement separately.
+
 * Pearson correlation builds a single complete-pair mask when both native integer64 coordinates share storage.
 
 * When both logical flags are selected, the UpSet membership calculation uses all row positions directly for complete columns.
