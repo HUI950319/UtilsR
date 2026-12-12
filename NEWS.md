@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Two-stage Sankey diagrams now reuse shared node codes just as diagrams with more stages do.
+
 * Circular top-N selection reuses the score range it already validated when every observed native score ties.
 
 * Facet expression masks omit repeated layer column lists while preserving first-seen names.

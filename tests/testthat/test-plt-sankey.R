@@ -1638,3 +1638,24 @@ test_that("Repeated Sankey palette cycles keep the same ramp assignments without
   }), parent = environment(f))
   expect_identical(run(f), ref)
 })
+
+test_that("Shared Sankey nodes use the same row path with two indexed stages", {
+  stages <- c("first", "second")
+  ids <- rep(c(3L, 1L, 1L, 3L), 300L)
+  input <- vctrs::new_data_frame(stats::setNames(list(ids, ids), stages))
+  levels <- c("A", "B", "C")
+  f <- .sankey_path_rows
+  scans <- 0L
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (rlang::is_reference(x, ids)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned identical Sankey stage codes")
+    }
+    base::min(x, ...)
+  }), parent = environment(f))
+  actual <- f(input, stages, levels)
+  expect_identical(scans, 1L)
+  expect_identical(actual, .sankey_path_rows(input, stages, levels))
+  expect_identical(as.character(actual$node), rep(levels[ids], each = 2L))
+  expect_identical(actual$next_node, as.vector(rbind(levels[ids], NA_character_)))
+})

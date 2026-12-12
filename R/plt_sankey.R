@@ -494,12 +494,17 @@ plt_sankey <- function(data,
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
   two_stages <- indexed && length(columns) == 2L && n > 1L
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
-  constant <- if (fill_successors) vapply(columns, function(codes) {
-    isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
-  }, logical(1L))
-  pattern <- if (fill_successors && all(constant)) unlist(lapply(columns, `[`, 1L), use.names = FALSE)
-  same_columns <- fill_successors && !length(pattern) && length(columns) > 2L &&
+  shared_columns <- fill_successors &&
     all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
+  constant <- if (fill_successors) {
+    stage_is_constant <- function(codes) {
+      isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
+    }
+    if (shared_columns) rep.int(stage_is_constant(columns[[1L]]), length(columns)) else
+      vapply(columns, stage_is_constant, logical(1L))
+  }
+  pattern <- if (fill_successors && all(constant)) unlist(lapply(columns, `[`, 1L), use.names = FALSE)
+  same_columns <- shared_columns && !length(pattern) && !two_stages
   nodes <- if (length(pattern)) {
     rep.int(pattern, n)
   } else if (same_columns) {
