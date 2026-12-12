@@ -425,3 +425,11 @@ test_that("A shared themed axis guide is framed once for both positions", {
   expect_identical(result$guides$guides$x$params$theme, result$guides$guides$y$params$theme)
   expect_identical(p$guides$guides$x$params$theme, guide$params$theme)
 })
+
+test_that("An empty frame side selection retains its fill", {
+  element <- list(sides = character(), fill = "skyblue", colour = "black")
+  output <- .frame_sides_grob(element)
+  expect_length(output$children, 1L)
+  expect_s3_class(output$children[[1L]], "rect")
+  expect_identical(output$children[[1L]]$gp$fill, "skyblue")
+})

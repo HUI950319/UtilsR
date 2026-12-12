@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Draw the strip fill when the frame side selection is an empty character vector.
+
 * Use local transformed values when a position scale has no usable derivative.
 
 * Recognize facet column keys supplied after named lookup arguments.
