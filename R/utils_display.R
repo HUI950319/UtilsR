@@ -474,6 +474,12 @@ console_width <- function() {
   quote_names <- function(x) {
     quote_one <- function(nm) deparse1(as.name(nm), backtick = TRUE)
     if (length(x) >= 64L && !is.object(x)) {
+      if (length(x) >= 1024L && .pal_use_unique(x)) {
+        keys <- unique(x)
+        if (length(keys) < length(x) / 2) {
+          return(vapply(keys, quote_one, character(1L), USE.NAMES = FALSE)[match(x, keys)])
+        }
+      }
       needs_quote <- which(!grepl("^[A-Za-z.][A-Za-z0-9._]*$", x, useBytes = TRUE))
       plain <- if (length(needs_quote)) setdiff(seq_along(x), needs_quote) else seq_along(x)
       needs_quote <- c(needs_quote, plain[make.names(x[plain]) != x[plain]])

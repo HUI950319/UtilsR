@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Formula notices reuse quoted spellings for repeated covariates without changing the displayed formula.
+
 * Paired scatter plots reuse limits and the converted numeric vector when separate axis columns share native data.
 
 * Console tables retain each header and alignment while rendering aliased values once per display type.

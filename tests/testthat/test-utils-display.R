@@ -1906,3 +1906,23 @@ test_that("Compact integer model outcomes use direct counts for the formula noti
   output <- capture.output(.cat_formula(d, "age"), type = "message")
   expect_true(any(grepl("CRR model", output, fixed = TRUE)))
 })
+
+test_that("Formula notices quote repeated non-syntactic names only once", {
+  d <- data.frame(time = c(3, 6), DSS = c(0, 1))
+  terms <- rep(c("age", "score with space", "if", "x+z"), 300L)
+  f <- .cat_formula
+  calls <- 0L
+  environment(f) <- list2env(list(deparse1 = function(expr, ...) {
+    if (identical(expr, as.name("score with space"))) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("quoted the same formula term repeatedly")
+    }
+    base::deparse1(expr, ...)
+  }), parent = environment(f))
+  render <- function(fn) {
+    text <- cli::ansi_strip(capture.output(fn(d, terms), type = "message"))
+    sub("^\\[[^]]+\\] +", "", text)
+  }
+  expect_identical(render(f), render(.cat_formula))
+  expect_identical(calls, 1L)
+})
