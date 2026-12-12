@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Aliased 64-bit endpoints return exact zero differences while retaining native missing values.
+
 * Plot validation can accept incomplete native columns immediately when their final coordinate is finite.
 
 * P-value annotations recognise all-missing logical inputs without allocating a full logical mask.

@@ -1845,3 +1845,16 @@ test_that("Aliased integer64 inset endpoints share numeric plotting coordinates"
   expect_identical(run(f), run(.build_dumbbell_inset))
   expect_identical(casts, 1L)
 })
+
+test_that("Shared native integer64 endpoints yield exact zero and missing differences", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64(rep(c("9223372036854775807", NA, "-9223372036854775807"), 450L))
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(`-` = function(e1, e2) {
+    if (!missing(e2) && inherits(e1, "integer64") && rlang::is_reference(e1, e2))
+      stop("subtracted two copies of the same 64-bit integer endpoint")
+    if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
+  }), parent = environment(f))
+  expect_identical(f(x, x), .dumbbell_integer64_difference(x, x))
+  expect_identical(is.na(f(x, x)), is.na(x))
+})

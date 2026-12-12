@@ -794,6 +794,13 @@ PlotDumbbell <- function(
 .dumbbell_integer64_difference <- function(x, y) {
   if (!inherits(x, "integer64")) return(-.dumbbell_integer64_difference(y, x))
   n <- max(length(x), length(y))
+  if (n >= 1024L && identical(attributes(x), list(class = "integer64")) &&
+      rlang::is_reference(x, y)) {
+    difference <- numeric(n)
+    missing <- is.na(x)
+    if (any(missing)) difference[missing] <- unclass(bit64::NA_integer64_)
+    return(structure(difference, class = "integer64"))
+  }
   endpoint_at <- function(value, rows) {
     size <- length(value)
     if (size == 1L) return(value)
