@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count complete logical dot groups in a single pass, retaining first-seen order.
+
 * Keep nonnegative integer confidence intervals off the signed-zero cleanup path.
 
 * Reuse axis placement across custom strip backgrounds while keeping their individual fills.

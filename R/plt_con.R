@@ -1111,9 +1111,9 @@ plt_con <- function(data,
   if (length(only_key) >= 1024L && is.logical(only_key) && !is.object(only_key) &&
       is.null(dim(only_key))) {
     n <- length(only_key)
-    missing <- anyNA(only_key)
-    n_true <- sum(only_key, na.rm = missing)
-    if (missing) {
+    n_true <- sum(only_key)
+    if (is.na(n_true)) {
+      n_true <- sum(only_key, na.rm = TRUE)
       n_missing <- sum(is.na(only_key))
       tally <- c(n - n_true - n_missing, n_true, n_missing)
       keys <- c(FALSE, TRUE, NA)[tally > 0L]

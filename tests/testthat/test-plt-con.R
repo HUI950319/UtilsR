@@ -4068,3 +4068,17 @@ test_that("Dot scale alignment preserves collections without counted dot layers"
   expect_identical(mixed[[1L]], p)
   expect_identical(mixed[[2L]]$scales$get_scales("size")$limits, c(10, 40))
 })
+
+test_that("Complete logical dot groups are counted without a missing scan", {
+  n <- 1500L
+  d <- data.frame(g = rep(c(TRUE, FALSE, FALSE), n / 3L))
+  fn <- .con_dot_counts
+  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(only_key)) && is.logical(x))
+      stop("scanned complete logical groups before counting")
+    base::anyNA(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(d, "g"), data.frame(g = c(TRUE, FALSE), n = c(500L, 1000L)))
+  d$g[[1L]] <- NA
+  expect_identical(fn(d, "g"), data.frame(g = c(NA, FALSE, TRUE), n = c(1L, 1000L, 499L)))
+})
