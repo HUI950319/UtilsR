@@ -401,12 +401,12 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
   }
 
   # Observed values; a factor keeps its level order without unused levels.
-  .get_levels <- function(x, complete = FALSE) {
+  .get_levels <- function(x, complete = FALSE, missing_n = NULL) {
     if (is.expression(x)) x <- as.list(x)
     if (is.factor(x)) {
       levels(x)[.factor_tally(x)$codes]
     } else if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
-      present <- if (complete || !anyNA(x)) length(x) else length(x) - sum(is.na(x))
+      present <- if (complete) length(x) else length(x) - (missing_n %||% .count_missing_values(x))
       true <- sum(x, na.rm = TRUE)
       c(FALSE, TRUE)[c(present - true, true) > 0L]
     } else {
@@ -505,7 +505,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           } else sort(distinct, method = "radix")
         }
       } else {
-        unique_values <- .get_levels(col_data, complete = n_na == 0L)
+        unique_values <- .get_levels(col_data, complete = n_na == 0L, missing_n = n_na)
       }
     }
     n_unique <- n_unique %||% length(unique_values)
@@ -614,7 +614,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     labels
   }
 
-  .lv_frequencies <- function(x, var) {
+  .lv_frequencies <- function(x, var, known_missing = NULL) {
     x <- .label_na_level(x)
     time_codes <- if (is.null(dim(x)) && length(x) >= 1024L &&
                       !isTRUE(getOption("dplyr.legacy_locale")) &&
@@ -634,7 +634,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       n <- tally$counts
       missing_n <- length(x) - sum(n)
     } else if (is.logical(x) && !is.object(x) && is.null(dim(x))) {
-      missing_n <- if (anyNA(x)) sum(is.na(x)) else 0L
+      missing_n <- known_missing %||% .count_missing_values(x)
       true <- sum(x, na.rm = TRUE)
       counts <- c(length(x) - missing_n - true, true)
       observed <- counts > 0L
@@ -809,7 +809,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                                num(spread))
       ))
     } else {
-      pr_table(.lv_frequencies(col_data, var), n = NULL,
+      pr_table(.lv_frequencies(col_data, var, known_missing = stats$n_na), n = NULL,
                align = c("left", "right", "right", "right"))
     }
     # On a light grey ground, like inline code (user's choice, 2026-10-26):

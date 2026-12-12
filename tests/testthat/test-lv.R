@@ -2674,3 +2674,15 @@ test_that("Unordered compact integer inspection quartiles preserve the console o
   }, .package = "stats")
   expect_identical(run(), ref)
 })
+
+test_that("Inspection previews reuse the known missing count for logical levels", {
+  d <- data.frame(value = rep(c(FALSE, FALSE, TRUE, NA), 330L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) == nrow(d))
+      stop("built a logical level mask after counting missing entries")
+    base::is.na(x)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
