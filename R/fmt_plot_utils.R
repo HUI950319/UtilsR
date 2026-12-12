@@ -441,7 +441,11 @@
       if (identical(expr[[2L]], quote(.data))) return(as.character(expr[[3L]]))
     }
     if (isTRUE(name %in% c("exists", "get", "get0", "mget")) && length(expr) > 1L) {
-      possible <- static_lookup(expr[[2L]], env)
+      selector <- match("x", names(expr))
+      if (is.na(selector)) {
+        selector <- if (is.null(names(expr))) 2L else match("", names(expr)[-1L]) + 1L
+      }
+      possible <- if (!is.na(selector)) static_lookup(expr[[selector]], env)
       if (length(possible)) return(possible)
     }
     unlist(lapply(as.list(expr)[-1L], symbols, env = env), use.names = FALSE)

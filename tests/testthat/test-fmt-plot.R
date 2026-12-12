@@ -621,3 +621,13 @@ test_that("Functional layer data defers expansion scale selection", {
   expect_identical(.detect_scale_type(p, "x"), "scale_x_continuous")
   expect_identical(calls, 0L)
 })
+
+test_that("Facet data keys are located after reordered arguments", {
+  column <- "gear"
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::facet_wrap(ggplot2::vars(a = get(inherits = FALSE, x = column),
+                                    b = get0(inherits = FALSE, "cyl"),
+                                    c = exists(inherits = FALSE, x = "am"),
+                                    d = mget(envir = parent.frame(), x = "vs")))
+  expect_setequal(.plot_facet_columns(p), c("a", "b", "c", "d", "gear", "cyl", "am", "vs"))
+})
