@@ -1729,3 +1729,19 @@ test_that("Missing and special summary counts are reused for aliased columns", {
   expect_identical(actual[["_styles"]], expected[["_styles"]])
   expect_identical(calls, 1L)
 })
+
+test_that("Missing-only reports reuse alias counts", {
+  x <- c(NA_integer_, seq_len(1300L))
+  data <- data.frame(a = x, b = x)
+  fn <- check_na
+  inspected <- 0L
+  original <- .count_missing_values
+  environment(fn) <- list2env(list(.count_missing_values = function(x) {
+    inspected <<- inspected + 1L
+    original(x)
+  }), parent = environment(fn))
+  want <- check_na(data, special = character())
+  actual <- fn(data, special = character())
+  expect_identical(actual$summary, want$summary)
+  expect_identical(inspected, 1L)
+})

@@ -151,7 +151,18 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
   }
   if (!is.null(special) && !length(special)) {
-    missing_count <- vapply(data, .count_missing_values, numeric(1L), USE.NAMES = FALSE)
+    previous <- NULL
+    previous_count <- 0L
+    missing_count <- vapply(data, function(x) {
+      cacheable <- length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x))
+      if (cacheable && rlang::is_reference(x, previous)) return(previous_count)
+      count <- .count_missing_values(x)
+      if (cacheable) {
+        previous <<- x
+        previous_count <<- count
+      }
+      count
+    }, numeric(1L), USE.NAMES = FALSE)
     special_count <- rep.int(0, ncol(data))
   } else {
     previous_levels <- previous_hits <- NULL

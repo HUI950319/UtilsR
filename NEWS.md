@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share missing-value counts across aliased columns when special markers are disabled.
+
 * Reuse native calendar missingness counts and masks for aliased plot columns.
 
 * Prepare integer jitter dodge groups through the package's efficient factor encoder.
