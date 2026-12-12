@@ -3671,3 +3671,16 @@ test_that("Console tables format aliased numeric columns once per display type",
   expect_identical(draw(f), draw(pr_table))
   expect_identical(seen, 1L)
 })
+
+test_that("ASCII console trimming handles missing labels without ANSI parsing", {
+  labels <- c(sprintf("row_%05d additional text", seq_len(568L)), NA_character_)
+  expected <- c(as.character(cli::ansi_strtrim(labels[-length(labels)], 12L)), NA_character_)
+  native <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(x, labels)) stop("measured ASCII labels with ANSI handling")
+    native(x, ...)
+  }, .package = "cli")
+  expect_identical(._pr_trim(labels, 12L), expected)
+  accented <- c(labels, "\u00E9tiquettes")
+  expect_identical(._pr_trim(accented, 12L), c(expected, "\u00E9tiquettes"))
+})

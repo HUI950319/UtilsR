@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Trim ordinary ASCII labels with missing entries without measuring ANSI widths.
+
 * Reuse the original layer data immediately when there are no facet candidates.
 
 * Draw the strip fill when the frame side selection is an empty character vector.

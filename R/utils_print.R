@@ -126,7 +126,7 @@
     }
   }
   printable_ascii <- is.character(working) && length(working) >= 128L &&
-    all(grepl("^[ -~]*$", working, useBytes = TRUE))
+    !any(grepl("[^ -~]", working, useBytes = TRUE))
   widths <- if (printable_ascii) nchar(working, type = "bytes") else
     cli::ansi_nchar(working, type = "width")
   over <- which(widths > width)
