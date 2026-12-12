@@ -2390,3 +2390,20 @@ test_that("Incomplete confidence text applies significance only to parsed rows",
   }), parent = environment(f))
   expect_identical(f(raw, output = "ci_star", exp = FALSE), reference)
 })
+
+test_that("Interval parsing expands repeated text fields directly from runs", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  text <- c("1.00 (0.85, 1.30)", "2.00 [1.10, 4.00]", "1.00 (0.85, 1.30)", NA_character_)
+  sizes <- c(380L, 500L, 420L, 480L)
+  x <- rep.int(text, sizes)
+  f <- .ci_extract
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, c(1L, 2L, 1L, 3L)) && identical(times, sizes))
+      stop("expanded interval run lookup indices")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  for (style in c(TRUE, FALSE)) {
+    expect_identical(f(x, need_unit = FALSE, need_style = style),
+                     .ci_extract(x, need_unit = FALSE, need_style = style))
+  }
+})

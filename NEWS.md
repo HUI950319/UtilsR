@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Interval reformatting avoids a row-sized lookup vector when parsed data contain consecutive repeated strings.
+
 * Categorical frequency tables use the start and length of each ordered cell instead of expanding an observation-sized ID vector.
 
 * Distribution plots avoid combining the same native validity mask twice when separate roles share one column.
