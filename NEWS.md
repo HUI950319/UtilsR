@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* P-value formatting accepts Unicode minus and dash signs in exponents while preserving the original inequality text.
+
 * Plot-aligned insets can read named margin cells from gtables whose layout names are factors.
 
 * `grob_insert()` uses the same plot-aligned inset bounds for a standalone patchwork wrapper and its gtable.

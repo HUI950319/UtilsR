@@ -1841,3 +1841,11 @@ test_that("Numeric probability formatting reuses validated bounds across display
   expect_identical(f(x, mode = "pvalue"), reference)
   expect_identical(f(c("<0.001", "0.20", NA), mode = "pvalue"), c("<0.001", "0.200", NA))
 })
+
+test_that("Copied scientific P-values preserve their exponent and original inequality label", {
+  x <- c(estimate = "2e\u22123", bound = "<1E\u20133", text = " \u22642e\u20142 ", NA)
+  expected <- c(estimate = "0.002**", bound = "<1E\u20133", text = "\u22642e\u20142", NA)
+  names(expected)[4L] <- ""
+  expect_identical(stat_pval(x), expected)
+  expect_identical(stat_pval(c("2e\u22123", "5E\u20132"), mode = "pvalue"), c("0.002", "0.050"))
+})

@@ -289,17 +289,23 @@ stat_pval <- function(x,
     text <- .trim_pvalue_space(x)
     number <- "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
     prefix <- "(?:[<>]=?|[\u2264\u2265])[\\h\\v]*"
-    present <- if (anyNA(text)) which(!is.na(text))
-    observed <- if (is.null(present)) text else text[present]
+    normalized <- text
+    minus <- grep("[eE][\u2212\u2013\u2014](?=[0-9])", normalized, perl = TRUE)
+    if (length(minus)) {
+      normalized[minus] <- gsub("([eE])[\u2212\u2013\u2014](?=[0-9])", "\\1-",
+                                normalized[minus], perl = TRUE)
+    }
+    present <- if (anyNA(normalized)) which(!is.na(normalized))
+    observed <- if (is.null(present)) normalized else normalized[present]
     accepted <- paste0("^(?:", number, "|[+-]?Inf(?:inity)?|NaN|NA|", prefix, number, ")$")
     if (!all(grepl(accepted, observed, perl = TRUE))) {
       cli::cli_abort("{.arg x} must contain numeric strings or numeric bounds.")
     }
     bound_rows <- grep("^[<>\u2264\u2265]", observed)
     if (length(bound_rows)) bound_at <- if (is.null(present)) bound_rows else present[bound_rows]
-    values <- text
+    values <- normalized
     if (length(bound_rows)) {
-      values[bound_at] <- sub(paste0("^", prefix), "", text[bound_at], perl = TRUE)
+      values[bound_at] <- sub(paste0("^", prefix), "", normalized[bound_at], perl = TRUE)
     }
     missing_tokens <- values %in% c("NA", "NaN")
     if (any(missing_tokens)) values[missing_tokens] <- NA_character_
