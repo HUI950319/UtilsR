@@ -952,6 +952,7 @@ plt_cat <- function(data,
       stat_code <- (present - 1L) %% dimensions[1L] + 1L
       group_code <- (present - 1L) %/% dimensions[1L] + 1L
     } else {
+      sizes <- NULL
       ids <- if (dimensions[2L] == 1L) {
         vctrs::vec_group_id(stat_code)
       } else if (dimensions[1L] == 1L) {
@@ -971,21 +972,28 @@ plt_cat <- function(data,
                    (isFALSE(is.unsorted(cells)) || (decreasing && isFALSE(is.unsorted(-cells))))) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(cells)
           reversed_cells <- decreasing
-          structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
+          NULL
         } else vctrs::vec_group_id(cells)
       } else if (slots <= 2^53) {
         vctrs::vec_group_id(stat_code + (group_code - 1) * dimensions[1L])
       } else {
         vctrs::vec_group_id(data.frame(stat_code, group_code))
       }
-      distinct <- attr(ids, "n")
-      if (distinct == length(ids)) {
-        counts <- rep.int(1L, distinct)
-      } else {
-        first <- if (distinct == 1L) 1L else !duplicated(ids, nmax = distinct)
+      if (length(sizes)) {
+        first <- cumsum(sizes) - sizes + 1L
         stat_code <- stat_code[first]
         group_code <- group_code[first]
-        counts <- tabulate(ids, distinct)
+        counts <- sizes
+      } else {
+        distinct <- attr(ids, "n")
+        if (distinct == length(ids)) {
+          counts <- rep.int(1L, distinct)
+        } else {
+          first <- if (distinct == 1L) 1L else !duplicated(ids, nmax = distinct)
+          stat_code <- stat_code[first]
+          group_code <- group_code[first]
+          counts <- tabulate(ids, distinct)
+        }
       }
     }
     order_at <- if (bounded || ordered_cells) NULL else if (reversed_cells) {

@@ -3333,3 +3333,22 @@ test_that("Extreme plotted quantiles only scan the requested endpoint", {
                              parent = environment(.con_quantile_limits))
   expect_identical(f(x, "q0"), .con_quantile_limits(x, "q0"))
 })
+
+test_that("Ordered category tables count consecutive cells without expanding row IDs", {
+  a <- factor(rep(c("a", "b", "a"), c(400L, 500L, 600L)), levels = c("a", "b", paste0("A", 1:100)))
+  b <- factor(rep(c("first", "first", "second"), c(400L, 500L, 600L)),
+              levels = c("first", "second", paste0("B", 1:100)))
+  d <- data.frame(a = a, b = b)
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(x, 1:3) && identical(times, c(400L, 500L, 600L)))
+      stop("expanded one category cell ID per observation")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  for (i in list(seq_len(nrow(d)), rev(seq_len(nrow(d))))) {
+    result <- f(d[i, ], "a", "b", "freq")
+    expected <- .prepare_cat_data(d[i, ], "a", "b", "freq")
+    expect_identical(result, expected)
+    expect_identical(result$n, c(400L, 500L, 600L))
+  }
+})

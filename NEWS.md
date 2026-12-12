@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Categorical frequency tables use the start and length of each ordered cell instead of expanding an observation-sized ID vector.
+
 * Distribution plots avoid combining the same native validity mask twice when separate roles share one column.
 
 * Continuous summaries avoid the opposite extrema scan when all quantile limits request one endpoint.
