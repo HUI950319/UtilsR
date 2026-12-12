@@ -3322,3 +3322,14 @@ test_that("Categorical intersection data builds list cells only for included row
   expect_identical(actual$data, expected$data)
   expect_identical(nrow(actual$data), 840L)
 })
+
+test_that("Extreme plotted quantiles only scan the requested endpoint", {
+  f <- .con_quantile_limits
+  environment(f) <- list2env(list(min = function(...) stop("scanned an unused lower quantile")),
+                             parent = environment(f))
+  x <- rep(c(4L, 1L, 2L), 900L)
+  expect_identical(f(x, c("q100", "q100")), .con_quantile_limits(x, c("q100", "q100")))
+  environment(f) <- list2env(list(max = function(...) stop("scanned an unused upper quantile")),
+                             parent = environment(.con_quantile_limits))
+  expect_identical(f(x, "q0"), .con_quantile_limits(x, "q0"))
+})

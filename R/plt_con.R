@@ -835,8 +835,12 @@ plt_con <- function(data,
   remove_missing <- is.object(values) || anyNA(values)
   if (!remove_missing && length(values) && is.numeric(values) && !is.complex(values) &&
       length(probs) && all(probs %in% c(0, 1))) {
-    limits <- c("0%" = min(values), "100%" = max(values))[probs + 1L]
-    if (is.integer(values) || all(limits != 0)) return(limits)
+    limits <- if (all(probs == 0)) rep.int(min(values), length(probs)) else if (all(probs == 1)) {
+      rep.int(max(values), length(probs))
+    } else c(min(values), max(values))[probs + 1L]
+    if (is.integer(values) || all(limits != 0)) {
+      return(stats::setNames(limits, paste0(probs * 100, "%")))
+    }
   }
   if (remove_missing && !is.object(values) && is.numeric(values) && length(values) >= 1024L &&
       length(probs) && all(probs %in% c(0, 1))) {
