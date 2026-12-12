@@ -840,25 +840,32 @@ PlotScatter1 <- function(
   pearson <- identical(method, "pearson")
   x64 <- inherits(x, "integer64")
   y64 <- inherits(y, "integer64")
+  shared_integer64 <- x64 && y64 && identical(class(x), "integer64") &&
+    is.null(dim(x)) && rlang::is_reference(x, y)
   if (pearson && (x64 || y64) && length(x) == length(y) &&
       is.null(dim(x)) && is.null(dim(y)) &&
       (x64 || (!is.object(x) && is.numeric(x))) &&
       (y64 || (!is.object(y) && is.numeric(y)))) {
     if (x64) .register_integer64(x)
-    if (y64) .register_integer64(y)
+    if (y64 && !shared_integer64) .register_integer64(y)
     # Unpaired outliers must not determine whether integer64 coordinates fit
     # within an exact double range after translation.
     has_gap <- function(value, encoded) {
       if (encoded || is.integer(value)) return(anyNA(value))
       !is.finite(min(0, value)) || !is.finite(max(0, value))
     }
-    gap_x <- has_gap(x, x64)
-    gap_y <- has_gap(y, y64)
-    if (gap_x || gap_y) {
-      keep <- (if (!gap_x) TRUE else if (x64) !is.na(x) else is.finite(x)) &
-        (if (!gap_y) TRUE else if (y64) !is.na(y) else is.finite(y))
-      x <- x[keep]
-      y <- y[keep]
+    if (shared_integer64) {
+      observed <- !is.na(x)
+      if (!all(observed)) x <- y <- x[observed]
+    } else {
+      gap_x <- has_gap(x, x64)
+      gap_y <- has_gap(y, y64)
+      if (gap_x || gap_y) {
+        keep <- (if (!gap_x) TRUE else if (x64) !is.na(x) else is.finite(x)) &
+          (if (!gap_y) TRUE else if (y64) !is.na(y) else is.finite(y))
+        x <- x[keep]
+        y <- y[keep]
+      }
     }
   }
   rank_axis <- function(value) {
@@ -868,14 +875,14 @@ PlotScatter1 <- function(
     }
     .register_integer64(value)
     if (!pearson) return(vctrs::vec_rank(value, ties = "min", incomplete = "na"))
-    if (length(value) && (!anyNA(value) || any(!is.na(value)))) {
+    if (length(value) && (shared_integer64 || !anyNA(value) || any(!is.na(value)))) {
       bounds <- range(value, na.rm = TRUE)
       span <- suppressWarnings(as.double(bounds[2L] - bounds[1L]))
       if (is.finite(span) && span <= 2^53) return(as.double(value - bounds[1L]))
     }
     suppressWarnings(as.double(value))
   }
-  same_axes <- (x64 && y64 && identical(x, y, num.eq = FALSE)) ||
+  same_axes <- shared_integer64 || (x64 && y64 && identical(x, y, num.eq = FALSE)) ||
     (rlang::is_reference(x, y) && (identical(class(x), "Date") ||
       identical(class(x), c("POSIXct", "POSIXt")) || identical(class(x), "difftime") ||
       identical(class(x), c("hms", "difftime"))))

@@ -3294,3 +3294,20 @@ test_that("Paired scatter axes with shared native values reuse scale bounds and 
   expect_equal(ggplot2::ggplot_build(actual)$data, ggplot2::ggplot_build(expected)$data)
   expect_identical(casts, 1L)
 })
+
+test_that("Missing aliased integer64 correlation coordinates reuse their exact pair mask", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64(rep(c("9007199254740993", NA, "9007199254740994",
+                                 "9007199254740998"), 300L))
+  f <- .scatter_cor_test
+  calls <- 0L
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, "integer64") && length(x) > 1000L) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("built two missingness masks for shared integer64 correlation axes")
+    }
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
+  expect_identical(calls, 1L)
+})
