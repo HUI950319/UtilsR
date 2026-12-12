@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip()` keeps Markdown-capable strip text and its formatting when adding a strip to a bare plot.
+
 * `check_size()` measures shared plain list objects once while retaining separate report rows.
 
 * `stat_ci_parse()` skips formatting empty or unusable rows when it adds significance marks.

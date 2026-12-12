@@ -2460,22 +2460,9 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
     if (transparent_border[[field]]) "transparent" else NULL
   }
 
-  create_strip <- function(lc, lf, border = NULL, shift = 0) {
-    if (!is.null(lf)) {
-      ggh4x::strip_themed(
-        background_x = ggh4x::elem_list_rect(fill = lf, colour = border),
-        text_x = list(centered_strip_text(lc, face = if (is.null(lc)) NULL else "bold",
-                                          shift = shift))
-      )
-    } else if (!is.null(lc)) {
-      ggh4x::strip_themed(
-        text_x = list(centered_strip_text(lc, shift = shift))
-      )
-    } else {
-      ggh4x::strip_themed(
-        text_x = list(centered_strip_text(NULL, face = NULL, shift = shift))
-      )
-    }
+  create_strip <- function(fill, border, text) {
+    background <- if (!is.null(fill)) ggh4x::elem_list_rect(fill = fill, colour = border)
+    ggh4x::strip_themed(background_x = background, text_x = text)
   }
 
   # Helper: check if a plot already has a non-trivial facet
@@ -2594,12 +2581,23 @@ fmt_strip <- function(plot, label = NULL, label_color = "black", label_fill = NU
 
     } else {
       # A constant facet expression leaves plot/layer data and mappings intact.
-      cur_strip <- create_strip(
-        lc = if (!is.null(label_color)) label_color[i] else NULL,
-        lf = if (!is.null(label_fill))  label_fill[i]  else NULL,
-        border = border_colour(plots[[i]], "strip.background.x"),
-        shift = .strip_optical_shift(label[i], .strip_text_size(plots[[i]]))
-      )
+      fill <- if (!is.null(label_fill)) label_fill[[i]]
+      border <- if (!is.null(fill)) border_colour(plots[[i]], "strip.background.x")
+      colour <- if (!is.null(label_color)) label_color[[i]]
+      side <- "strip.text.x.top"
+      inherited <- ggplot2::calc_element(side, base_theme + plots[[i]]$theme)
+      shift <- .strip_optical_shift(label[[i]], .strip_text_size(element = inherited))
+      text <- centered_strip_text(colour, face = if (is.null(colour)) NULL else "bold",
+                                  shift = shift)
+      rich <- inherits(inherited, "element_text") && !identical(class(inherited), class(text))
+      if (rich) {
+        for (field in c("colour", "face", "hjust", "vjust", "margin")) {
+          if (!is.null(text[[field]])) inherited[[field]] <- text[[field]]
+        }
+        plots[[i]]$theme[[side]] <- inherited
+      }
+      cur_strip <- create_strip(fill, border, if (!rich) list(text))
+      if (rich) cur_strip <- .fmt_strip_rich_dimensions(cur_strip)
       facet_formula <- ggplot2::vars(.strip_label. = !!label[i])
       facet <- ggh4x::facet_wrap2(facet_formula, strip = cur_strip)
       facet$.fmt_strip_generated <- TRUE

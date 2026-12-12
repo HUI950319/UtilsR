@@ -1494,3 +1494,22 @@ test_that("Unfaceted strip fills fetch the active border theme once", {
   expect_identical(border_lookups, 1L)
   expect_identical(lapply(result, style), expected)
 })
+
+test_that("A new single-panel strip inherits rich text without replacing its class", {
+  skip_if_not_installed("ggh4x")
+  skip_if_not_installed("ggtext")
+  p <- ggplot2::ggplot(mtcars[1:2, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::theme(strip.text.x.top = ggtext::element_markdown(size = 20, colour = "brown"))
+  q <- fmt_strip(p, "<b>New strip</b>", label_color = "purple", label_fill = "white")
+  expected <- p + ggplot2::facet_wrap(ggplot2::vars(cyl))
+  expected <- fmt_strip(expected, "<b>New strip</b>", label_color = "purple", label_fill = "white")
+  rich <- function(g) {
+    if (inherits(g, "richtext_grob")) return(list(g))
+    unlist(lapply(c(g$grobs, as.list(g$children)), rich), recursive = FALSE)
+  }
+  actual <- rich(ggplot2::ggplotGrob(q))
+  expect_length(actual, 1L)
+  expect_length(rich(ggplot2::ggplotGrob(expected)), 1L)
+  expect_s3_class(q$theme$strip.text.x.top, "element_markdown")
+  expect_identical(q$theme$strip.text.x.top$colour, "purple")
+})
