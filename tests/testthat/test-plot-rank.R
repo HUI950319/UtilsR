@@ -1735,3 +1735,17 @@ test_that("Rank panels diagnose packed grouping columns by their name", {
   expect_error(PlotRank(d, group_col = "method", return_type = "data"),
                "Grouping column 'method' must be one-dimensional")
 })
+
+test_that("Ranking detects all-missing logical scores without a full mask", {
+  x <- stats::setNames(rep(NA, 1500L), paste0("feature", seq_len(1500L)))
+  f <- .pr_parse
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) > 1024L) stop("allocated a ranking score missingness mask")
+    base::is.na(x)
+  }), parent = environment(f))
+  d <- data.frame(name = names(x), value = unname(x))
+  expect_identical(f(d, "group", "name", "value", NULL),
+                   .pr_parse(d, "group", "name", "value", NULL))
+  d$value[10L] <- TRUE
+  expect_error(f(d, "group", "name", "value", NULL), "real numeric values")
+})

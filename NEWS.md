@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Ranking recognizes native all-missing logical scores without building a logical mask for every entry.
+
 * Rank scatter plots preserve both extra aesthetics while grouping an aliased native column just once.
 
 * Confidence interval formatting scans each distinct native vector once when deciding which rows to show.

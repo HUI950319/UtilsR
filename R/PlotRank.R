@@ -493,7 +493,10 @@ PlotRank <- function(
 #' @keywords internal
 .pr_parse <- function(data, group_col, name_col, value_col, groups) {
   score_values <- function(x) {
-    if (!is.object(x) && is.null(dim(x)) && is.logical(x) && all(is.na(x))) x <- as.double(x)
+    if (!is.object(x) && is.null(dim(x)) && is.logical(x)) {
+      missing <- if (length(x) >= 1024L) .count_missing_values(x) == length(x) else all(is.na(x))
+      if (missing) x <- as.double(x)
+    }
     if (inherits(x, "integer64")) {
       stop("Scores with integer64 storage are not supported; convert explicitly after checking precision.",
            call. = FALSE)
