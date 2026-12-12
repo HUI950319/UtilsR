@@ -1379,3 +1379,23 @@ test_that("Descending packed factor tuples generate final codes directly from ru
   expect_identical(f(x, y, sep = "|"), expected)
   expect_identical(fct_to_combine(rev(x), rev(y), sep = "|"), rev(expected))
 })
+
+test_that("Repeated flag columns format only their observed levels", {
+  flags <- rep(c(TRUE, FALSE, NA), 400L)
+  columns <- rep(list(flags), 8L)
+  fn <- fct_to_combine.default
+  observe <- do.call
+  environment(fn) <- new.env(parent = environment(fn))
+  expected <- factor(rep(c(paste(rep(TRUE, 8L), collapse = " & "),
+                           paste(rep(FALSE, 8L), collapse = " & "), NA), 400L))
+  expect_identical(do.call(fn, columns), expected)
+  single <- rep.int(TRUE, length(flags))
+  environment(fn)$do.call <- function(what, args, ...) {
+    if (identical(what, paste) && length(args) == 9L && length(args[[1L]]) > 1L)
+      stop("formatted an unobserved flag level")
+    observe(what, args, ...)
+  }
+  expect_identical(do.call(fn, rep(list(single), 8L)),
+                   factor(rep.int(paste(rep(TRUE, 8L), collapse = " & "), length(flags))))
+  expect_identical(do.call(fn, rep(list(rep(NA, length(flags))), 8L)), factor(rep(NA, length(flags))))
+})
