@@ -300,9 +300,10 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
         if (!.valid_text(sys_info[["cpu_name"]])) {
           cpu_info <- tryCatch(read_command("wmic cpu get Name /format:list"),
                                error = function(e) character())
-          cpu_line <- grep("^Name=", cpu_info, value = TRUE)
-          if (length(cpu_line) == 1L)
-            sys_info[["cpu_name"]] <- trimws(sub("^Name=", "", cpu_line))
+          cpu_line <- grep("^Name=", trimws(cpu_info), value = TRUE)
+          cpu_names <- unique(trimws(sub("^Name=", "", cpu_line)))
+          cpu_names <- cpu_names[!is.na(cpu_names) & nzchar(cpu_names)]
+          if (length(cpu_names) == 1L) sys_info[["cpu_name"]] <- cpu_names
         }
         if (!.valid_text(sys_info[["os_full_name"]]))
           sys_info[["os_full_name"]] <- paste("Windows", os_release)

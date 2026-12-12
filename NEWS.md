@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Windows fallback accepts repeated exact processor names and preserves the unknown result for conflicting models.
+
 * Shared dot sizes avoid empty range warnings and preserve plots that have no size scale.
 
 * Exact title-only scale edits avoid constructor lookup and keep the existing position scale settings.

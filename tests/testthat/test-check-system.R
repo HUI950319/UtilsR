@@ -769,3 +769,19 @@ test_that("Windows fallback memory only reads the requested assignment", {
   expect_equal(result$system_memory$total_gb, 8)
   expect_equal(result$system_memory$free_gb, 4)
 })
+
+test_that("Windows fallback recognizes the same processor name reported by multiple sockets", {
+  legacy <- list(
+    "wmic OS get TotalVisibleMemorySize /Value" = "TotalVisibleMemorySize=8388608",
+    "wmic OS get FreePhysicalMemory /Value" = "FreePhysicalMemory=4194304",
+    "wmic os get Caption,Version /format:list" = c("Caption=Windows fixture", "Version=10.0"),
+    "wmic cpu get Name /format:list" = c("Name=Chip A", "  Name=Chip A  ", "Name=Chip A", "AliasName=Other")
+  )
+  query <- .check_system_fixture(os = "Windows", legacy = legacy)
+  invisible(capture.output(result <- query(return_result = TRUE)))
+  expect_identical(result$cpu$name, "Chip A")
+  legacy[[4L]] <- c("  Name=Chip A", "  Name=Chip B")
+  query <- .check_system_fixture(os = "Windows", legacy = legacy)
+  invisible(capture.output(result <- query(return_result = TRUE)))
+  expect_identical(result$cpu$name, "Unknown")
+})
