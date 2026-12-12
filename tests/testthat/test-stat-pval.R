@@ -1864,3 +1864,15 @@ test_that("Missing external logical probabilities do not require a row-sized mas
   p[30L] <- TRUE
   expect_error(f(labels, add_star_p = p), "numeric")
 })
+
+test_that("Significance threshold bounds already detect missing entries", {
+  fn <- .validate_signif_map
+  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+    if (is.numeric(x)) stop("scanned thresholds before checking their bounds")
+    base::anyNA(x, ...)
+  }), parent = environment(fn))
+  expect_null(fn(c(a = 0, b = 0.05, c = 1)))
+  expect_error(fn(c(a = NA_real_, b = 0.05)), "map_signif")
+  expect_error(fn(c(a = 0.05, b = Inf)), "map_signif")
+  expect_error(fn(c(a = -0.01, b = 0.05)), "map_signif")
+})

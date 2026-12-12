@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use threshold bounds to detect missing and out-of-range significance entries in one validation path.
+
 * Scan large confidence-string inputs for non-ASCII bytes once.
 
 * Count observations once for aliased unclassed KNN input columns.
