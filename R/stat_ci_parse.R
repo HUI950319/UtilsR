@@ -406,6 +406,13 @@ stat_ci_parse <- function(x,
         isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
         isFALSE(is.unsorted(-v, strictly = TRUE))
       if (!descending && !isFALSE(is.unsorted(v, strictly = TRUE)) && .pal_use_unique(v)) {
+        if (isFALSE(is.unsorted(v)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
+          if (length(sizes) < n / 2L) {
+            first <- cumsum(sizes) - sizes + 1L
+            return(rep.int(.format_once(v[first], d[[1L]]), sizes))
+          }
+        }
         keys <- unique(v)
         if (length(keys) < n / 2) {
           rendered <- .format_once(keys, d[[1L]])

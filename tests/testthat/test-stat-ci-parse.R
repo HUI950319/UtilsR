@@ -2366,3 +2366,16 @@ test_that("Identical CI token columns share their parsed range checks", {
   expect_identical(f(x), reference)
   expect_identical(checks, 1L)
 })
+
+test_that("Ordered confidence intervals expand formatted numeric runs without a lookup", {
+  centres <- rep.int(c(0, 2, 5, 10), c(250L, 350L, 251L, 305L))
+  text <- sprintf("%d (%d, %d)", centres, centres - 1, centres + 1)
+  expected <- stat_ci_parse(text, exp = FALSE, digits = 2L)
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == length(centres))
+      stop("hashed ordered confidence-interval runs")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text, exp = FALSE, digits = 2L), expected)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` expands the rendering of sorted repeated values without rematching every row.
+
 * Numeric colour ramps expand ordered repeated positions after interpolation and preserve missing locations.
 
 * `PlotRank()` shares the ordered subset used to check and sort tied leading scores.
