@@ -923,6 +923,7 @@ plt_con <- function(data,
   ordered <- ordered_candidate &&
     isTRUE(ordered_values[[1L]] >= breaks[[1L]] && ordered_values[[n]] <= breaks[[length(breaks)]]) &&
     isFALSE(is.unsorted(ordered_values))
+  run_sizes <- NULL
   if (!one_bin && !ordered) {
     sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
@@ -932,8 +933,9 @@ plt_con <- function(data,
       }
     }
     ids <- if (length(sizes) && length(sizes) < n / 4L) {
+      run_sizes <- sizes
       keys <- values[cumsum(sizes) - sizes + 1L]
-      rep.int(.bincode(keys, breaks, right = TRUE, include.lowest = TRUE), sizes)
+      .bincode(keys, breaks, right = TRUE, include.lowest = TRUE)
     } else .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
   }
   lower <- breaks[-length(breaks)]
@@ -949,7 +951,8 @@ plt_con <- function(data,
     sizes <- diff(c(0L, ends, n))
     return(if (descending) rep.int(rev(midpoints), rev(sizes)) else rep.int(midpoints, sizes))
   }
-  midpoints[ids]
+  positions <- midpoints[ids]
+  if (length(run_sizes)) rep.int(positions, run_sizes) else positions
 }
 
 .con_dot_counts <- function(data, by) {

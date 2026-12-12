@@ -3985,3 +3985,17 @@ test_that("Descending dot bins preserve right-closed breaks and repeated boundar
   expect_identical(expected[1L], 3.75)
   expect_identical(tail(expected, 1L), -3.75)
 })
+
+test_that("Repeated dot bins expand coordinates without expanding intermediate bin IDs", {
+  blocks <- c(2.5, 3.1, NA_real_, -1.2)
+  sizes <- c(2500L, 3000L, 2200L, 3120L)
+  x <- rep.int(blocks, sizes)
+  breaks <- seq(-2, 4, by = .5)
+  f <- .con_dot_bins
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (is.integer(x) && identical(times, sizes)) stop("allocated a row-sized vector of dot-bin IDs")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  expected <- rep.int(.con_dot_bins(blocks, breaks), sizes)
+  expect_identical(f(x, breaks), expected)
+})
