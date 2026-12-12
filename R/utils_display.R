@@ -134,9 +134,13 @@ console_width <- function() {
                      type = c("info", "success", "warning", "error")) {
   cfg <- ._type_cfg(match.arg(type))
   cat_text <- as.character(cat_text)
-  cat_text[is.na(cat_text)] <- "NA"
-  if (any(grepl("\n", cat_text, fixed = TRUE))) {
-    cat_text <- gsub("\r\n", "\n", cat_text, fixed = TRUE)
+  if (anyNA(cat_text)) cat_text[is.na(cat_text)] <- "NA"
+  multiline <- grep("\n", cat_text, fixed = TRUE)
+  if (length(multiline)) {
+    windows_lines <- multiline[grep("\r\n", cat_text[multiline], fixed = TRUE)]
+    if (length(windows_lines)) {
+      cat_text[windows_lines] <- gsub("\r\n", "\n", cat_text[windows_lines], fixed = TRUE)
+    }
     split_lines <- if (any(grepl("\033", cat_text, fixed = TRUE))) cli::ansi_strsplit else strsplit
     cat_text <- unlist(split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE),
                        use.names = FALSE)

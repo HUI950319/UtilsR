@@ -1926,3 +1926,16 @@ test_that("Formula notices quote repeated non-syntactic names only once", {
   expect_identical(render(f), render(.cat_formula))
   expect_identical(calls, 1L)
 })
+
+test_that("Console boxes normalize only lines with carriage returns", {
+  x <- c(sprintf("entry %02d", 1:40), "line A\r\nline B", "with\nnewline", NA)
+  show <- function(f) cli::ansi_strip(cli::cli_fmt(f(x)))
+  expected <- show(.cat_box)
+  fn <- .cat_box
+  environment(fn) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "\r\n") && length(x) > 1L) stop("rewrote unaffected console box lines")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(fn))
+  expect_identical(show(fn), expected)
+  expect_match(paste(expected, collapse = "\n"), "line B")
+})

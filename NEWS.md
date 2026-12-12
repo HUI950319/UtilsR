@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep single-line and LF-only console box entries out of carriage-return replacement.
+
 * Share missing-value counts across aliased columns when special markers are disabled.
 
 * Reuse native calendar missingness counts and masks for aliased plot columns.
