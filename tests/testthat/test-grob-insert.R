@@ -630,3 +630,13 @@ test_that("Wrapped patchwork plots align insets like their converted tables", {
   expect_identical(area(grob_insert(wrapped, inset, align_to = "plot")),
                    area(grob_insert(patchwork::wrap_plots(wrapped), inset, align_to = "plot")))
 })
+
+test_that("Margin-aware insets accept factor layout names", {
+  p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  g <- grob_add(p, grid::textGrob("top"), position = "top", space = grid::unit(1, "cm"))
+  label <- grid::textGrob("inset")
+  area <- function(t) unname(unlist(t$layout[t$layout$name == "inset", c("t", "l", "b", "r")]))
+  expected <- area(grob_insert(g, label, align_to = "plot"))
+  g$layout$name <- factor(g$layout$name)
+  expect_identical(area(grob_insert(g, label, align_to = "plot")), expected)
+})

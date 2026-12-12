@@ -422,6 +422,7 @@ grob_insert <- function(
       added_edge <- function(side, first, last, start, end) {
         if (first > last) return(TRUE)
         keys <- gt$layout$name
+        if (!is.character(keys)) keys <- as.character(keys)
         at <- which(startsWith(keys, paste0("grob_add_", side)) &
                     start >= first & end <= last)
         if (!length(at)) return(FALSE)

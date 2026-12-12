@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Plot-aligned insets can read named margin cells from gtables whose layout names are factors.
+
 * `grob_insert()` uses the same plot-aligned inset bounds for a standalone patchwork wrapper and its gtable.
 
 * `stat_pval()` shares numeric bounds between input validation and display thresholds.
