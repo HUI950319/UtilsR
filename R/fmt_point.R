@@ -612,6 +612,9 @@ fmt_point <- function(plot,
           x <- structure(as.integer(x), levels = as.character(seq_along(levels(x))), class = "factor")
         }
       }
+      if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
+        return(addNA(.as_factor(x), ifany = TRUE))
+      }
       if (is.character(x) && !is.object(x) && length(x) >= 1024L) {
         first <- x[[1L]]
         if (!is.na(first) && identical(first, x[[length(x)]]) &&

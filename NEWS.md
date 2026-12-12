@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Point sampling uses native factor codes for large logical strata while retaining FALSE, TRUE and missing-group order.
+
 * Dumbbell summaries reuse the same exact extrema to detect constant 64-bit integer input and choose a summation method.
 
 * `check_na()` keeps separate output rows while sharing the counts of aliased native columns.

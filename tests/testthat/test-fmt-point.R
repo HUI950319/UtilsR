@@ -2012,3 +2012,16 @@ test_that("Compact point strata preserve the seed when sampled from packed integ
   expect_identical(run(), ref)
   expect_equal(nrow(ref), 32L)
 })
+
+test_that("Native logical point strata preserve seeded FALSE TRUE and missing groups", {
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(as.factor = function(x) {
+    if (is.logical(x)) stop("converted every logical point stratum through as.factor")
+    base::as.factor(x)
+  }), parent = environment(f))
+  for (keys in list(c(FALSE, TRUE, NA), c(NA, TRUE), NA, c(TRUE, FALSE))) {
+    d <- data.frame(x = seq_len(1400L), g = rep_len(keys, 1400L))
+    expect_identical(f(d, ggplot2::aes(colour = g), 5L, 3L),
+                     .fmt_point_sample(d, ggplot2::aes(colour = g), 5L, 3L))
+  }
+})
