@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Alluvial labels reuse formatted counts directly when equal values occupy consecutive strata.
+
 * Butterfly plots avoid additional extrema scans when complete two-level group codes already show both wings at the endpoints.
 
 * UpSet group calculations reuse identical native membership rows while keeping separate set names.

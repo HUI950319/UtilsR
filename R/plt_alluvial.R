@@ -706,8 +706,11 @@ plt_alluvial <- function(
         distinct <- unique(values)
         if (length(distinct) < length(values) / 2) {
           text <- formatter(distinct, accuracy = accuracy)
-          return(if (length(distinct) == 1L) rep.int(text, length(values)) else
-            text[match(values, distinct)])
+          sizes <- if (isFALSE(is.unsorted(values)) &&
+                       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+            getExportedValue("vctrs", "vec_run_sizes")(values)
+          }
+          return(if (length(sizes)) rep.int(text, sizes) else text[match(values, distinct)])
         }
       }
       formatter(values, accuracy = accuracy)

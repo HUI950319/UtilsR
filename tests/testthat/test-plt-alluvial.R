@@ -2102,3 +2102,19 @@ test_that("Alluvial category and group roles share the encoding of aliased nativ
   expect_identical(draw(f)$data, draw(plt_alluvial)$data)
   expect_identical(converted, 1L)
 })
+
+test_that("Sorted repeated alluvial counts expand label text from their run sizes", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  stages <- sprintf("stage%04d", seq_len(1100L))
+  vals <- rep(stages, times = rep(2:3, each = 550L))
+  d <- data.frame(stage = vals, group = "present")
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  f <- plt_alluvial
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(table, 2:3) && length(x) == length(stages))
+      stop("matched repeated alluvial count labels once per stratum")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, cat_var = "stage", group = "group", label_args = list(style = "count"))
+  expect_identical(draw(f)$data, draw(plt_alluvial)$data)
+})
