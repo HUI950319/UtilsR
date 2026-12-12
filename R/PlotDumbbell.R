@@ -797,8 +797,7 @@ PlotDumbbell <- function(
   if (n >= 1024L && identical(attributes(x), list(class = "integer64")) &&
       rlang::is_reference(x, y)) {
     difference <- numeric(n)
-    missing <- is.na(x)
-    if (any(missing)) difference[missing] <- unclass(bit64::NA_integer64_)
+    if (is.na(min(x))) difference[is.na(x)] <- unclass(bit64::NA_integer64_)
     return(structure(difference, class = "integer64"))
   }
   endpoint_at <- function(value, rows) {

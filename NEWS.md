@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Allocate a missing mask for aliased integer64 endpoints only when missing rows are present.
+
 * Use zero timestamp width directly when a console log omits its timestamp.
 
 * Keep single-line and LF-only console box entries out of carriage-return replacement.

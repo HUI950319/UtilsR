@@ -1858,3 +1858,17 @@ test_that("Shared native integer64 endpoints yield exact zero and missing differ
   expect_identical(f(x, x), .dumbbell_integer64_difference(x, x))
   expect_identical(is.na(f(x, x)), is.na(x))
 })
+
+test_that("Complete aliased integer64 endpoints need no missing mask", {
+  x <- bit64::as.integer64(rep.int("9007199254740993", 1300L))
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(is.na = function(value) {
+    if (length(value) >= 1024L && inherits(value, "integer64") && !base::anyNA(value)) stop("allocated a complete endpoint mask")
+    base::is.na(value)
+  }), parent = environment(f))
+  expect_identical(f(x, x), bit64::as.integer64(rep.int(0L, length(x))))
+  x[7L] <- bit64::NA_integer64_
+  expected <- bit64::as.integer64(rep.int(0L, length(x)))
+  expected[7L] <- bit64::NA_integer64_
+  expect_identical(f(x, x), expected)
+})
