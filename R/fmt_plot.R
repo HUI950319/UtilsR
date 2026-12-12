@@ -4385,7 +4385,8 @@ fmt_axisTile <- function(plot,
         high <- high[keep]
         values <- values[keep]
       }
-      fill <- unname(settings$colors[as.character(values)])
+      fill <- if (identical(values, names(settings$colors))) unname(settings$colors) else
+        unname(settings$colors[if (is.character(values)) values else as.character(values)])
       if (anyNA(fill)) fill[is.na(fill)] <- "grey70"
       position <- (low + high) / 2
       width <- high - low

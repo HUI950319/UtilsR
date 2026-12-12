@@ -933,3 +933,25 @@ test_that("A later blank axis text theme is honored by partial tile palettes", {
   expect_length(native_text(actual), 0L)
   expect_length(native_text(axis(ggplot2::ggplotGrob(fmt_axisTile(p, c(A = "red"), mode = "text")))), 3L)
 })
+
+test_that("Tiles in trained palette order reuse their fill values", {
+  colours <- c(A = "red", B = "blue", C = "green")
+  d <- data.frame(g = c("A", "B", "C"), y = 1:3)
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  f <- fmt_axisTile
+  guide <- .axis_tile_guide
+  env <- new.env(parent = environment(guide))
+  env[["["]] <- function(x, i, ...) {
+    if (!missing(i) && identical(x, colours) && identical(i, names(colours)))
+      stop("reindexed an aligned tile palette")
+    base::`[`(x, i, ...)
+  }
+  environment(guide) <- env
+  environment(f) <- list2env(list(.axis_tile_guide = guide), parent = environment(f))
+  out <- ggplot2::ggplotGrob(f(p, colours))
+  tiles <- function(g) {
+    if (identical(g$name, "axis-color-tiles")) return(g$gp$fill)
+    unlist(lapply(c(g$grobs, as.list(g$children)), tiles), use.names = FALSE)
+  }
+  expect_identical(unique(tiles(out)), unname(colours))
+})

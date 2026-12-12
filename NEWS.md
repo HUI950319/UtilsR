@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_axisTile()` directly uses an aligned palette when the trained axis order matches its names.
+
 * `PlotScatter3()` obtains zero differences directly when both axes share the same integers.
 
 * Dumbbell endpoint extrema avoid a duplicate row calculation when both axes use the same ordinary vector.
