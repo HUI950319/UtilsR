@@ -1856,3 +1856,13 @@ test_that("Numeric table selectors remain literal when local names are data colu
   expect_identical(unique(cells$colname), "value")
   expect_identical(sort(unique(cells$rownum)), 1:2)
 })
+
+test_that("Table colour row selection is independent of internal field names", {
+  d <- data.frame(complete = c(FALSE, TRUE), ordinary = 1:2,
+                  rows = c(40L, 50L), value = c(2.3, 5.6))
+  table <- .cat_tb(d, numeric_columns = "value", theme = "none")
+  styles <- table[["_styles"]]
+  styles <- styles[styles$locname == "data", , drop = FALSE]
+  expect_identical(sort(unique(styles[["rownum"]])), 1:2)
+  expect_identical(unique(styles[["colname"]]), "value")
+})

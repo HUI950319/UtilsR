@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Table gradients work when user columns share names with the internal row checks.
+
 * Numeric table formatting and colouring accept data columns named like the internal selectors.
 
 * `check_system()` recognizes the selected Windows memory fields without accepting similarly named lines.

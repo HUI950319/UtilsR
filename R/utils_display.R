@@ -734,9 +734,10 @@ console_width <- function() {
           }
           magnitude <- if (is.finite(diff(domain))) 1 else max(abs(domain))
           colour_fn <- scales::col_numeric(palette = palette, domain = domain / magnitude)
+          rows <- if (complete || (ordinary && is.integer(v))) TRUE else which(!is.infinite(v))
           tb <- gt::data_color(tb,
             columns = dplyr::all_of(col),
-            rows = if (complete || (ordinary && is.integer(v))) TRUE else which(!is.infinite(v)),
+            rows = !!rows,
             fn = function(x) {
               if (encoded) x <- if (is.null(origin)) suppressWarnings(as.numeric(x)) else as.numeric(x - origin)
               colour_fn(x / magnitude)
