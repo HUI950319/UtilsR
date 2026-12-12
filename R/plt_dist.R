@@ -356,8 +356,16 @@ plt_dist <- function(data,
   }
   if (!plain_frame) data <- dplyr::ungroup(data)
   keep <- NULL
+  previous <- NULL
   for (v in required) {
     value <- data[[v]]
+    cacheable <- length(value) >= 1024L && is.null(dim(value)) &&
+      ((!is.object(value) && is.atomic(value)) ||
+       identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
+    if (cacheable) {
+      if (rlang::is_reference(value, previous)) next
+      previous <- value
+    }
     if (!is.null(dim(value)) || (is.list(value) && !inherits(value, "POSIXlt"))) {
       cli::cli_abort("Column {.val {v}} must be a one-dimensional vector.")
     }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Distribution plots avoid combining the same native validity mask twice when separate roles share one column.
+
 * Continuous summaries avoid the opposite extrema scan when all quantile limits request one endpoint.
 
 * Alluvial plots preserve role-specific output while reusing factors for shared native data.

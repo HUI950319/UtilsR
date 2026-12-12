@@ -1602,3 +1602,20 @@ test_that("One complete heatmap fill needs no duplicate hash across axes", {
   }), parent = environment(f))
   expect_identical(f(d, dis_vars = c("x", "y", "fill"))$data, wanted)
 })
+
+test_that("Distribution role filters inspect the same native source column once", {
+  x <- rep(c("north", "south", NA_character_), 440L)
+  d <- vctrs::new_data_frame(list(site = x, area = x))
+  f <- plt_dist
+  scans <- 0L
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (rlang::is_reference(x, d$site)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned an aliased distribution column for missingness")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, c("site", "area"), type = "bar"))
+  expect_identical(ggplot2::ggplot_build(draw(f))$data, ggplot2::ggplot_build(draw(plt_dist))$data)
+  expect_identical(scans, 1L)
+})
