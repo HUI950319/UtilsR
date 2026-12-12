@@ -259,7 +259,11 @@
       }
       if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
     }
-    if (is.null(var_quo) || is.function(data)) next
+    if (is.null(var_quo)) next
+    if (is.function(data)) {
+      if (defer) return(NULL)
+      next
+    }
     if (defer && !is.null(layer) && is.numeric(layer$layout)) return(NULL)
     expr <- rlang::get_expr(var_quo)
     if (mapping_is_late(expr)) {

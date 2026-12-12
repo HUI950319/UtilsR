@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Let computed layer data defer position-scale inference to ggplot2.
+
 * Distribution bar charts and heatmaps reuse the same factor codes when row and fill roles share native inputs.
 
 * Rank scatter plots with matching method values apply a shared requested axis transformation once.

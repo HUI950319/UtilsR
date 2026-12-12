@@ -605,3 +605,19 @@ test_that("Facet masks combine shared layer schemas only once per run", {
                    c("x", "panel", "layer_only", "later_only"))
   expect_null(get_columns(p, ggplot2::vars(panel)))
 })
+
+test_that("Functional layer data defers expansion scale selection", {
+  d <- data.frame(x = c(1, 2), y = c(3, 4), g = c("a", "b"))
+  calls <- 0L
+  change <- function(data) {
+    calls <<- calls + 1L
+    transform(data, x = g)
+  }
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) +
+    ggplot2::geom_point(data = change) +
+    ggplot2::geom_point()
+  expect_null(.detect_scale_type(p, "x", defer = TRUE))
+  expect_identical(calls, 0L)
+  expect_identical(.detect_scale_type(p, "x"), "scale_x_continuous")
+  expect_identical(calls, 0L)
+})
