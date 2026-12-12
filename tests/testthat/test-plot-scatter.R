@@ -3235,3 +3235,21 @@ test_that("Disjoint histogram windows keep the empty median-marker height", {
     })
   expect_s3_class(run(f), "patchwork")
 })
+
+test_that("Identical paired integer axes compute zero differences without a row subtraction", {
+  x <- rep(1:26, 45L)
+  d <- data.frame(a = x, group = rep(c("no", "yes"), length.out = length(x)))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(`-` = function(e1, e2) {
+    if (length(e1) == length(x) && !missing(e2) && length(e2) == length(x) &&
+        rlang::is_reference(e1, e2)) stop("subtracted shared integer scatter coordinates")
+    if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
+  }), parent = environment(f))
+  args <- list(data = d, x = "a", y = "a", group = "group",
+               show_refline = FALSE, test_method = "none", cor_method = "none",
+               hist_x_limits = c(-2, 2), hist_bins = 2L)
+  result <- do.call(f, args)
+  reference <- do.call(PlotScatter3, args)
+  expect_identical(result[[1L]]$data, reference[[1L]]$data)
+  expect_identical(ggplot2::layer_data(result[[2L]]), ggplot2::layer_data(reference[[2L]]))
+})

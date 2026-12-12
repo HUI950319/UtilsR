@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` obtains zero differences directly when both axes share the same integers.
+
 * Dumbbell endpoint extrema avoid a duplicate row calculation when both axes use the same ordinary vector.
 
 * `fct_num()` detects large missing columns before building a row-sized coercion mask.
