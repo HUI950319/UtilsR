@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* UpSet group calculations reuse identical native membership rows while keeping separate set names.
+
 * Comparison layout takes observed native axis levels directly from factor codes.
 
 * Size inventories avoid repeating the traversal of aliased named lists, including names in each reported size.

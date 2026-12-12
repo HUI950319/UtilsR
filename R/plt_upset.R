@@ -446,7 +446,7 @@ plt_upset <- function(data,
     time_classes <- c("Date", "POSIXt", "difftime", "Duration", "Period", "Interval")
     time_classes <- time_classes[vapply(time_classes, function(cls) inherits(value_levels, cls),
                                        logical(1))]
-    set_list <- lapply(selected, function(values) {
+    member_rows <- function(values) {
       if (!length(value_levels)) {
         return(if (missing_levels) which(is.na(values)) else integer())
       }
@@ -475,6 +475,19 @@ plt_upset <- function(data,
           (is.atomic(values) && !is.object(values) && !anyNA(values))) return(which(selected))
       missing <- if (isTRUE(native_time_na)) is.na(unclass(values)) else is.na(values)
       if (missing_levels) which(selected | missing) else which(selected & !missing)
+    }
+    previous <- previous_rows <- NULL
+    set_list <- lapply(selected, function(values) {
+      native <- !is.object(values) && is.atomic(values) ||
+        identical(class(values), "factor") || identical(class(values), c("ordered", "factor"))
+      cacheable <- length(values) >= 1024L && native
+      if (cacheable && rlang::is_reference(values, previous)) return(previous_rows)
+      rows <- member_rows(values)
+      if (cacheable) {
+        previous <<- values
+        previous_rows <<- rows
+      }
+      rows
     })
 
   } else {

@@ -1958,3 +1958,21 @@ test_that("Matching factor UpSet sets keep coded and genuine missing member iden
   }), parent = environment(f))
   expect_identical(f(sets, output = "data"), ref)
 })
+
+test_that("Aliased binary set columns keep their separate UpSet group names", {
+  x <- rep(c("selected", "other", NA_character_), 480L)
+  d <- vctrs::new_data_frame(list(first = x, second = x))
+  f <- plt_upset
+  original <- base::match
+  scans <- 0L
+  environment(f) <- list2env(list(`%in%` = function(x, table) {
+    if (length(x) == nrow(d) && identical(table, "selected")) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("searched the same UpSet set column twice")
+    }
+    original(x, table, nomatch = 0L) > 0L
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, vars = c("first", "second"), levels = "selected", output = "data")
+  expect_identical(draw(f), draw(plt_upset))
+  expect_identical(scans, 1L)
+})
