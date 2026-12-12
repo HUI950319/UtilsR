@@ -917,3 +917,19 @@ test_that("Axis tiles see literal mapped data even on an empty source", {
                             ggplot2::aes(.data$x, .data[["y"]])) + ggplot2::geom_point()
   expect_identical(fmt_axisTile(blank, c(A = "red")), blank)
 })
+
+test_that("A later blank axis text theme is honored by partial tile palettes", {
+  d <- data.frame(x = rep(c("A", "B", "C"), 2L), y = 1:6)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  blank <- ggplot2::theme(axis.text.x = ggplot2::element_blank())
+  before <- ggplot2::ggplotGrob(p + blank)
+  after <- ggplot2::ggplotGrob(fmt_axisTile(p, c(A = "red"), mode = "text") + blank)
+  axis <- function(g) g$grobs[[match("axis-b", g$layout$name)]]
+  expected <- axis(before)
+  actual <- axis(after)
+  expect_identical(actual[["childrenOrder"]], expected[["childrenOrder"]])
+  native_text <- function(g) if (inherits(g, "text")) g$label else
+    unlist(lapply(c(g$grobs, as.list(g$children)), native_text), use.names = FALSE)
+  expect_length(native_text(actual), 0L)
+  expect_length(native_text(axis(ggplot2::ggplotGrob(fmt_axisTile(p, c(A = "red"), mode = "text")))), 3L)
+})

@@ -4413,6 +4413,7 @@ fmt_axisTile <- function(plot,
       }
       labels <- parent$build_labels(key, elements, params)
       if (settings$mode != "text" || !settings$show_text || !nrow(key) ||
+          !inherits(elements$text, "element_text") ||
           isTRUE(elements$fmt_colour_override)) return(labels)
       fill <- unname(settings$colors[as.character(key$.value)])
       if (anyNA(fill)) fill[is.na(fill)] <- settings$text_color %||% elements$text$colour
