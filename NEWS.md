@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Alluvial plots preserve role-specific output while reusing factors for shared native data.
+
 * Plot frames resolve themed tick styles once for a guide object reused across axes.
 
 * Sparse raster panel sizing avoids constructing a row sequence for the whole table.

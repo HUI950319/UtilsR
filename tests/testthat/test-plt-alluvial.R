@@ -2084,3 +2084,21 @@ test_that("Descending distinct alluvial categories avoid hashing and preserve or
   }, .package = "vctrs")
   expect_identical(run(), want)
 })
+
+test_that("Alluvial category and group roles share the encoding of aliased native columns", {
+  keys <- rep(c("a", "b", "b", "c"), 300L)
+  d <- vctrs::new_data_frame(list(stage = keys, group = keys))
+  f <- plt_alluvial
+  converted <- 0L
+  code <- .scatter_group_factor
+  environment(f) <- list2env(list(.scatter_group_factor = function(value) {
+    if (rlang::is_reference(value, keys)) {
+      converted <<- converted + 1L
+      if (converted > 1L) stop("encoded the same alluvial role column twice")
+    }
+    code(value)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, cat_var = "stage", group = "group")
+  expect_identical(draw(f)$data, draw(plt_alluvial)$data)
+  expect_identical(converted, 1L)
+})

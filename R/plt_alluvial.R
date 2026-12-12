@@ -565,11 +565,25 @@ plt_alluvial <- function(
     factor(value_chr, levels = value_levels, ordered = is.ordered(value))
   }
 
+  previous <- previous_factor <- NULL
+  role_factor <- function(name) {
+    value <- data[[name]]
+    native <- (!is.object(value) && is.atomic(value)) ||
+      identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
+    reusable <- length(value) >= 1024L && native
+    if (reusable && rlang::is_reference(value, previous)) return(previous_factor)
+    result <- observed_factor(value)
+    if (reusable) {
+      previous <<- value
+      previous_factor <<- result
+    }
+    result
+  }
   facet_used <- !is.null(facet)
   plot_input <- data.frame(
-    .facet = if (facet_used) observed_factor(data[[facet]]) else factor("All"),
-    .cat_var = observed_factor(data[[cat_var]]),
-    .group = observed_factor(data[[group]])
+    .facet = if (facet_used) role_factor(facet) else factor("All"),
+    .cat_var = role_factor(cat_var),
+    .group = role_factor(group)
   )
   cat_levels <- levels(plot_input$.cat_var)
   group_levels <- levels(plot_input$.group)
