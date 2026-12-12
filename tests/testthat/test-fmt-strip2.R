@@ -1530,3 +1530,23 @@ test_that("Two strip headers use one prepared theme for their text elements", {
   expect_identical(result$facet$strip$given_elements, expected$facet$strip$given_elements)
   expect_identical(merges, 1L)
 })
+
+test_that("Consecutive same-colour headers reuse the contrast result", {
+  skip_if_not_installed("ggh4x")
+  p <- ggplot2::ggplot(mtcars[1:3, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- rep(list(p), 6L)
+  paint <- "#15456C"
+  reference <- fmt_strip2(plots, top_label = "Label", top_fill = paint, top_right_fill = NULL,
+                          ncol = 6L, label_color = "auto")
+  convert <- grDevices::col2rgb
+  renders <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(substitute(col), quote(fill)) && identical(col, paint)) renders <<- renders + 1L
+    convert(col, ...)
+  }, .package = "grDevices")
+  result <- fmt_strip2(plots, top_label = "Label", top_fill = paint, top_right_fill = NULL,
+                       ncol = 6L, label_color = "auto")
+  style <- function(p) p$facet$strip$given_elements$text_x
+  expect_identical(lapply(result, style), lapply(reference, style))
+  expect_identical(renders, 1L)
+})

@@ -2899,6 +2899,7 @@ fmt_strip2 <- function(plot,
 
   base_theme <- ggplot2::theme_get()
   base_strip_theme <- base_theme[grepl("^strip\\.", names(base_theme))]
+  last_fill <- last_text_colour <- NULL
   for (i in seq_len(n)) {
     grid_row <- grid_rows[i]
     grid_col <- grid_cols[i]
@@ -2942,12 +2943,19 @@ fmt_strip2 <- function(plot,
     # WCAG contrast: white text when it contrasts more with the fill than black.
     text_colour <- function(fill) {
       if (!identical(label_color, "auto")) return(label_color)
+      if (identical(fill, last_fill)) return(last_text_colour)
       rgba <- grDevices::col2rgb(fill, alpha = TRUE)[, 1L] / 255
-      if (rgba[[4L]] == 0) return("black")
-      linear <- ifelse(rgba[1:3] <= 0.03928, rgba[1:3] / 12.92,
-                       ((rgba[1:3] + 0.055) / 1.055)^2.4)
-      luminance <- sum(c(0.2126, 0.7152, 0.0722) * linear)
-      if (1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05) "white" else "black"
+      colour <- if (rgba[[4L]] == 0) {
+        "black"
+      } else {
+        linear <- ifelse(rgba[1:3] <= 0.03928, rgba[1:3] / 12.92,
+                         ((rgba[1:3] + 0.055) / 1.055)^2.4)
+        luminance <- sum(c(0.2126, 0.7152, 0.0722) * linear)
+        if (1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05) "white" else "black"
+      }
+      last_fill <<- fill
+      last_text_colour <<- colour
+      colour
     }
     text_theme <- base_theme + p$theme
     rich_header <- FALSE

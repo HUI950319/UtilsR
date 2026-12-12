@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip2()` calculates text contrast once for consecutive headers with the same fill.
+
 * `fmt_strip2()` shares its prepared theme across the horizontal and vertical header text.
 
 * Formula notices classify factors with fewer than three levels without counting their observed rows.
