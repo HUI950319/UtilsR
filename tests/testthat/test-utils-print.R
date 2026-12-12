@@ -3616,3 +3616,11 @@ test_that("Console escaping checks the shared encoding once for a long text vect
   expect_identical(fn(x), ref)
   expect_identical(checks, 1L)
 })
+
+test_that("Console probabilities assign significance to copied scientific text", {
+  withr::local_options(list(cli.num_colors = 1L))
+  x <- c("2e\u22124", "<1E\u20133", "2e\u20142", "0.8")
+  expected <- paste0(x, c("***", "***", "*", ""))
+  expect_identical(._p_cells(x), expected)
+  expect_identical(._p_cells(rep(x, 450L)), rep(expected, 450L))
+})

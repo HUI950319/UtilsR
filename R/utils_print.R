@@ -663,13 +663,14 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     }
     number <- "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
     bound <- "(?:[<>]=?|[\u2264\u2265])"
-    valid <- grepl(paste0("^(?:", bound, "[\\h\\v]*)?", number, "$"), txt, perl = TRUE)
+    normalized <- .normalize_pvalue_exponent(txt)
+    valid <- grepl(paste0("^(?:", bound, "[\\h\\v]*)?", number, "$"), normalized, perl = TRUE)
     if (!any(valid)) {
       if (anyNA(txt)) txt[is.na(txt)] <- "NA"
       txt <- ._pr_escape(txt)
       return(if (._pr_colour()) as.character(cli::col_grey(txt)) else as.character(txt))
     }
-    parsed <- replace(txt, !valid, NA_character_)
+    parsed <- replace(normalized, !valid, NA_character_)
     bounded <- grep(paste0("^", bound), parsed, perl = TRUE)
     op <- ""
     decimal <- parsed

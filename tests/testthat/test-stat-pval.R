@@ -501,6 +501,7 @@ stat_pval_in_fresh_r <- function(args) {
   isolated$.parse_decimal_tokens <- get(".parse_decimal_tokens", envir = environment(stat_pval))
   isolated$.pvalue_decimal_parts <- get(".pvalue_decimal_parts", envir = environment(stat_pval))
   isolated$.trim_pvalue_space <- get(".trim_pvalue_space", envir = environment(stat_pval))
+  isolated$.normalize_pvalue_exponent <- get(".normalize_pvalue_exponent", envir = environment(stat_pval))
   isolated$`%||%` <- function(x, y) if (is.null(x)) y else x
   for (name in ls(isolated, all.names = TRUE)) environment(isolated[[name]]) <- isolated
   saveRDS(list(fn = isolated$stat_pval, args = args, libs = .libPaths()), files[["input"]])

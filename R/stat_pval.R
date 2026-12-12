@@ -289,12 +289,7 @@ stat_pval <- function(x,
     text <- .trim_pvalue_space(x)
     number <- "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
     prefix <- "(?:[<>]=?|[\u2264\u2265])[\\h\\v]*"
-    normalized <- text
-    minus <- grep("[eE][\u2212\u2013\u2014](?=[0-9])", normalized, perl = TRUE)
-    if (length(minus)) {
-      normalized[minus] <- gsub("([eE])[\u2212\u2013\u2014](?=[0-9])", "\\1-",
-                                normalized[minus], perl = TRUE)
-    }
+    normalized <- .normalize_pvalue_exponent(text)
     present <- if (anyNA(normalized)) which(!is.na(normalized))
     observed <- if (is.null(present)) normalized else normalized[present]
     accepted <- paste0("^(?:", number, "|[+-]?Inf(?:inity)?|NaN|NA|", prefix, number, ")$")
@@ -496,6 +491,22 @@ stat_pval <- function(x,
   else if (!is.null(expand)) out <- out[expand]
   names(out) <- input_names
   out
+}
+
+# Keep input spelling for display; only normalize copies used for parsing.
+.normalize_pvalue_exponent <- function(text) {
+  rows <- grep("[\\x80-\\xff]", text, perl = TRUE, useBytes = TRUE)
+  if (!length(rows)) return(text)
+  unicode <- text[rows]
+  valid <- validEnc(unicode) & Encoding(unicode) != "bytes"
+  if (!all(valid)) {
+    rows <- rows[valid]
+    unicode <- unicode[valid]
+  }
+  pattern <- "([eE])[\u2212\u2013\u2014](?=[0-9])"
+  hit <- grep(pattern, unicode, perl = TRUE)
+  if (length(hit)) text[rows[hit]] <- gsub(pattern, "\\1-", unicode[hit], perl = TRUE)
+  text
 }
 
 # Subnormal decimal strings can lose their first significant digit in a double.

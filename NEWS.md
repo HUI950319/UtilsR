@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console tables recognize Unicode exponent minus signs when marking significance and keep the original text.
+
 * `PlotRank()` identifies a packed grouping column by name before attempting to build plot panels.
 
 * `PlotScatter1()` shares the date, time or numeric zero used by reference lines on identical axes.
