@@ -433,3 +433,20 @@ test_that("An empty frame side selection retains its fill", {
   expect_s3_class(output$children[[1L]], "rect")
   expect_identical(output$children[[1L]]$gp$fill, "skyblue")
 })
+
+test_that("Framed custom strip backgrounds share their axis placement", {
+  fills <- c("pink", "blue", "green", "red", "purple", "white")
+  strip <- ggh4x::strip_themed(background_x = lapply(fills, ggplot2::element_rect))
+  p <- ggplot2::ggplot(frame_data(), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + theme_my() + ggh4x::facet_wrap2(~g, strip = strip)
+  calc <- ggplot2::calc_element
+  placements <- 0L
+  local_mocked_bindings(calc_element = function(element, ...) {
+    if (identical(element, "strip.placement")) placements <<- placements + 1L
+    calc(element, ...)
+  }, .package = "ggplot2")
+  framed <- fmt_frame(p)
+  backgrounds <- framed$facet$strip$given_elements$background_x
+  expect_identical(vapply(backgrounds, function(x) x$fill, character(1L)), fills)
+  expect_lte(placements, 3L)
+})

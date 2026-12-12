@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse axis placement across custom strip backgrounds while keeping their individual fills.
+
 * Trim ordinary ASCII labels with missing entries without measuring ANSI widths.
 
 * Reuse the original layer data immediately when there are no facet candidates.

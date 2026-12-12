@@ -228,14 +228,14 @@ fmt_frame <- function(plot) {
   given <- strip$given_elements
   has_backgrounds <- length(given$background_x) || length(given$background_y)
   if (has_backgrounds) {
-    redo <- function(elements, pos) {
+    redo <- function(elements, side) {
       lapply(elements, function(el) {
         if (!inherits(el, "ggplot2::element_rect")) return(el)
-        strip_rect(side_of(pos), el$fill)
+        strip_rect(side, el$fill)
       })
     }
-    given$background_x <- redo(given$background_x, x_pos)
-    given$background_y <- redo(given$background_y, y_pos)
+    given$background_x <- redo(given$background_x, side_of(x_pos))
+    given$background_y <- redo(given$background_y, side_of(y_pos))
   }
   params <- strip$params
   strip_clip <- new$strip.clip
