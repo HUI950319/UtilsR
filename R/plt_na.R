@@ -181,8 +181,9 @@ plt_na <- function(
   }
   previous_column <- previous_missing <- NULL
   inspect_column <- function(x) {
-    reusable <- length(x) >= 1024L && is.null(attributes(x)) &&
-      typeof(x) %in% c("logical", "integer", "double", "character")
+    reusable <- length(x) >= 1024L &&
+      ((is.null(attributes(x)) && typeof(x) %in% c("logical", "integer", "double", "character")) ||
+       identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
     if (reusable && rlang::is_reference(x, previous_column)) return(previous_missing)
     value <- column_missing(x)
     if (reusable) {

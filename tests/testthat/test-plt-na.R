@@ -1113,3 +1113,21 @@ test_that("Aliased missing-data columns retain their separate labels with one ro
     expect_identical(calls, 1L)
   }
 })
+
+test_that("Shared factor columns reuse the missing scan and preserve separate labels", {
+  x <- ordered(rep(c("low", NA, "high"), 450L))
+  d <- vctrs::new_data_frame(list(one = x, two = x))
+  f <- plt_na
+  scans <- 0L
+  environment(f) <- list2env(list(unclass = function(x) {
+    if (is.factor(x) && length(x) == 1350L) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rescanned a shared factor column")
+    }
+    base::unclass(x)
+  }), parent = environment(f))
+  reference <- suppressMessages(plt_na(d, output = "percentage"))
+  result <- suppressMessages(f(d, output = "percentage"))
+  expect_identical(result$data, reference$data)
+  expect_identical(levels(result$data$label), names(d))
+})

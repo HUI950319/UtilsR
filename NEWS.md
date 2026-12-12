@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` scans the missing values once when several factor columns share the same data.
+
 * CI parsing reuses finite-range checks when several fields share identical numeric tokens.
 
 * Confidence interval formatting accepts en or em dashes in scientific exponents while keeping range separators.
