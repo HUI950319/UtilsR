@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` checks the missingness of a shared estimate and endpoint vector just once.
+
 * Categorical UpSet plots directly reuse their sole membership label on every observation.
 
 * `impute_na_knn()` reuses missingness checks when plain input columns share their underlying vector.

@@ -708,3 +708,20 @@ test_that("Large missing logical intervals avoid a coercion mask", {
   expect_identical(f(values, missing, values), stats::setNames(rep(NA_character_, 1300L), labels))
   expect_error(f(values, replace(missing, 3L, TRUE), values), "All inputs must be numeric")
 })
+
+test_that("Aliased interval columns are checked for completeness once", {
+  x <- seq_len(1600L) / 77
+  x[777L] <- NA_real_
+  reference <- stat_ci(x, x, x)
+  f <- stat_ci
+  calls <- 0L
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (length(x) == 1600L && is.double(x)) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("repeated a missingness check on aliased CI columns")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x, x), reference)
+  expect_identical(calls, 1L)
+})
