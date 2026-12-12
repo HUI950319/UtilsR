@@ -859,3 +859,19 @@ test_that("All-missing numeric factors reject large inputs without a missingness
   x[800L] <- 3
   expect_identical(f(x, breaks = 5), fct_num(x, breaks = 5))
 })
+
+test_that("A repeated two-bin input checks only the reachable threshold bound", {
+  f <- .fct_num_cut
+  kind <- c("low", "high")
+  breaks <- c(-Inf, 3, Inf)
+  low <- rep(c(0, 1), 600L)
+  high <- rep(c(4, 5), 600L)
+  environment(f) <- list2env(list(max = function(...) stop("checked the wrong upper limit of high values")),
+                             parent = environment(.fct_num_cut))
+  expect_identical(f(high, breaks, kind), .fct_num_cut(high, breaks, kind))
+  environment(f) <- list2env(list(min = function(...) stop("checked the wrong lower limit of low values")),
+                             parent = environment(.fct_num_cut))
+  expect_identical(f(low, breaks, kind), .fct_num_cut(low, breaks, kind))
+  mixed <- replace(low, 9L, 4)
+  expect_identical(f(mixed, breaks, kind), .fct_num_cut(mixed, breaks, kind))
+})

@@ -359,7 +359,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       cutpoint <- breaks[[2L]]
       same_side <- length(x) >= 1024L && isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint))
       code <- if (same_side) {
-        if (isTRUE(max(x) <= cutpoint)) 1L else if (isTRUE(min(x) > cutpoint)) 2L
+        if (x[[1L]] > cutpoint) {
+          if (isTRUE(min(x) > cutpoint)) 2L
+        } else if (isTRUE(max(x) <= cutpoint)) 1L
       }
       if (is.null(code)) unname(1L + (x > breaks[2L])) else rep.int(code, length(x))
     } else {
