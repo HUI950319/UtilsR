@@ -813,3 +813,20 @@ test_that("Object-size inventories measure identical long text vectors once", {
   expect_identical(check_size(envir = env)[["_data"]], expected)
   expect_identical(calls, 1L)
 })
+
+test_that("Aliased list columns reuse their recursive object size traversal", {
+  shared <- as.list(seq_len(1300L))
+  env <- list2env(list(a = shared, b = shared), parent = emptyenv())
+  original <- utils::object.size
+  reads <- 0L
+  local_mocked_bindings(object.size = function(x) {
+    if (rlang::is_reference(x, shared)) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("counted the same list elements again")
+    }
+    original(x)
+  }, .package = "utils")
+  result <- check_size(envir = env)
+  expect_identical(reads, 1L)
+  expect_equal(result[["_data"]][["Size"]][2:3], rep(as.double(original(shared)) / 1024^2, 2L))
+})

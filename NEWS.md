@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` measures shared plain list objects once while retaining separate report rows.
+
 * `stat_ci_parse()` skips formatting empty or unusable rows when it adds significance marks.
 
 * P-value formatting accepts Unicode minus and dash signs in exponents while preserving the original inequality text.

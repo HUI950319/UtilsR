@@ -187,7 +187,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
       obj <- get(x, envir = envir, inherits = FALSE)
       # lobstr needs the values again for a total that counts shared storage once.
       classes <- class(obj)
-      cacheable <- method == "object.size" && is.character(obj) &&
+      cacheable <- method == "object.size" && (is.character(obj) || is.list(obj)) &&
         length(obj) >= 1024L && is.null(attributes(obj))
       bytes <- if (cacheable && rlang::is_reference(obj, previous_obj)) previous_bytes else size_bytes(obj)
       if (cacheable) {
