@@ -454,7 +454,10 @@ plt_upset <- function(data,
           !is.object(value_levels)) {
         has_false <- FALSE %in% value_levels
         has_true <- TRUE %in% value_levels
-        if (has_false && has_true) return(if (missing_levels) seq_along(values) else which(!is.na(values)))
+        if (has_false && has_true) {
+          if (missing_levels || !anyNA(values)) return(seq_along(values))
+          return(which(!is.na(values)))
+        }
         selected <- if (has_true) values else !values
         return(which(if (missing_levels) selected | is.na(values) else selected))
       }

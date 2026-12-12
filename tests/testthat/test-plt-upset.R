@@ -1976,3 +1976,14 @@ test_that("Aliased binary set columns keep their separate UpSet group names", {
   expect_identical(draw(f), draw(plt_upset))
   expect_identical(scans, 1L)
 })
+
+test_that("Complete logical sets selected on both flags need no missingness mask", {
+  d <- data.frame(a = rep(c(TRUE, FALSE), 650L), b = rep(c(FALSE, TRUE, TRUE, FALSE), 325L))
+  f <- plt_upset
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (is.logical(x) && length(x) == nrow(d)) stop("allocated a mask for already complete logical sets")
+    base::is.na(x)
+  }), parent = environment(f))
+  run <- function(fn, d) fn(d, vars = c("a", "b"), levels = c(TRUE, FALSE), output = "data")
+  expect_identical(run(f, d), run(plt_upset, d))
+})

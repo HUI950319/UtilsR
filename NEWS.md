@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* When both logical flags are selected, the UpSet membership calculation uses all row positions directly for complete columns.
+
 * Formula notices reuse quoted spellings for repeated covariates without changing the displayed formula.
 
 * Paired scatter plots reuse limits and the converted numeric vector when separate axis columns share native data.
