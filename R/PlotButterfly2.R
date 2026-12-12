@@ -279,7 +279,9 @@ PlotButterfly2 <- function(
     both <- if (first) !all(wing_codes) else any(wing_codes)
     if (both) c(first, !first) else first
   } else if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
-      !anyNA(wing_codes) && min(wing_codes) == 1L && max(wing_codes) == 2L) {
+      !anyNA(wing_codes) &&
+      (wing_codes[[1L]] != wing_codes[[length(wing_codes)]] ||
+       (min(wing_codes) == 1L && max(wing_codes) == 2L))) {
     c(wing_codes[1L], 3L - wing_codes[1L])
   } else if (!is.null(ordered_time)) {
     first <- wing_codes[[1L]]

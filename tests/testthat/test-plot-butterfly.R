@@ -2229,3 +2229,19 @@ test_that("Delegated area violins need no replacement geometry", {
   expect_identical(calls, 2L)
   expect_identical(width[[1L]]$layers[[1L]]$stat_params$scale, "width")
 })
+
+test_that("Opposite endpoints identify two complete native butterfly wings", {
+  n <- 1300L
+  d <- data.frame(wings = factor(rep(c("a", "b"), each = n / 2L)),
+                  features = factor(rep(letters[1:3], length.out = n)),
+                  amount = rep(c(.1, .7, .9), length.out = n))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    x <- list(...)
+    if (length(x) == 1L && is.integer(x[[1L]]) && length(x[[1L]]) == n)
+      stop("rescanned the two complete butterfly wings")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  result <- suppressMessages(f(d, stat.by = "features", value.by = "amount", group.by = "wings"))
+  expect_s3_class(result, "patchwork")
+})
