@@ -344,12 +344,13 @@ PlotScatter3 <- function(
   # ---- Auto-calculate axis_limits and axis_breaks from data ----
   if (is.null(axis_limits)) {
     first <- data[[x]]
-    second <- if (x == y) NULL else data[[y]]
+    second <- if (x != y) data[[y]]
+    if (!is.object(first) && rlang::is_reference(first, second)) second <- NULL
     data_range <- if (!is.object(first) && !is.object(second)) {
       c(min(first, second), max(first, second))
     }
     if (is.null(data_range) || any(!is.finite(data_range))) {
-      data_range <- if (x == y) suppressWarnings(range(first, finite = TRUE)) else
+      data_range <- if (is.null(second)) suppressWarnings(range(first, finite = TRUE)) else
         suppressWarnings(range(first, second, finite = TRUE))
     }
     if (any(!is.finite(data_range)))
@@ -381,7 +382,9 @@ PlotScatter3 <- function(
   integer_diffs <- length(integer_range) && integer_range <= .Machine$integer.max
   if ((!shared_integer && !integer_diffs) || test_method != "none" || cor_method != "none") {
     x_values <- as.double(data[[x]])
-    y_values <- if (x == y) x_values else as.double(data[[y]])
+    y_values <- if (x == y || (!is.object(data[[x]]) &&
+                              rlang::is_reference(data[[x]], data[[y]]))) x_values else
+      as.double(data[[y]])
   }
   diff_values <- if (shared_integer) {
     difference <- numeric(length(raw_x))

@@ -3270,3 +3270,27 @@ test_that("Reference lines on shared time axes use one native zero", {
   expect_s3_class(out, "patch")
   expect_identical(calls, 1L)
 })
+
+test_that("Paired scatter axes with shared native values reuse scale bounds and conversion", {
+  values <- rep(c(-3L, 1L, 4L, 9L), 310L)
+  d <- vctrs::new_data_frame(list(a = values, b = values, g = rep(c("no", "yes"), 620L)))
+  f <- PlotScatter3
+  casts <- 0L
+  environment(f) <- list2env(list(
+    min = function(..., na.rm = FALSE) {
+      inputs <- list(...)
+      if (length(inputs) == 2L && all(vapply(inputs, rlang::is_reference, logical(1L), y = values)))
+        stop("scanned both copies of the shared scatter scale")
+      base::min(..., na.rm = na.rm)
+    },
+    as.double = function(x, ...) {
+      if (rlang::is_reference(x, values)) casts <<- casts + 1L
+      base::as.double(x, ...)
+    }
+  ), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, "a", "b", "g", test_method = "none", cor_method = "pearson"))
+  actual <- draw(f)
+  expected <- draw(PlotScatter3)
+  expect_equal(ggplot2::ggplot_build(actual)$data, ggplot2::ggplot_build(expected)$data)
+  expect_identical(casts, 1L)
+})
