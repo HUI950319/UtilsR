@@ -1292,3 +1292,17 @@ test_that("Direct statistical mappings do not create additional enclosing enviro
   expect_identical(calls, 0L)
   expect_identical(ggplot2::layer_data(out, 2L), ggplot2::layer_data(ref, 2L))
 })
+
+test_that("Comparison annotations keep observed factor group levels without refactoring every row", {
+  skip_if_not_installed("ggpubr")
+  d <- data.frame(x = factor(rep(c("b", "a"), each = 600L), levels = c("unused", "b", "a")),
+                  y = rep(c(11, 12, 16, 17, 20), 240L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_boxplot()
+  f <- fmt_com
+  environment(f) <- list2env(list(factor = function(x, ...) {
+    if (is.factor(x) && length(x) >= 1024L) stop("reconverted every comparison factor label")
+    base::factor(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(ggplot2::ggplot_build(fn(p))$data)
+  expect_identical(run(f), run(fmt_com))
+})

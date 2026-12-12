@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Comparison layout takes observed native axis levels directly from factor codes.
+
 * Size inventories avoid repeating the traversal of aliased named lists, including names in each reported size.
 
 * Discrete palette names preserve the first observed numeric order when consecutive runs supply the distinct values.

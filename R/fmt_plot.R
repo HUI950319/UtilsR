@@ -4981,7 +4981,7 @@ fmt_com <- function(plot,
     }
     compare_group <- grouped && !identical(dots$group.by, "legend.var")
     comparisons <- get_comparisons(mapped_values, nrow(source_data), com_method, compare_group)
-    group_labels <- if (grouped) levels(droplevels(factor(mapped_values$group))) else NULL
+    group_labels <- if (grouped) levels(.cat_axis_factor(mapped_values$group)) else NULL
     if (is.numeric(ref_group)) {
       if (compare_group) {
         reference <- group_labels[ref_group]
@@ -5005,7 +5005,7 @@ fmt_com <- function(plot,
         cli::cli_abort("ref.group rank must select an observed comparison group in at least one panel.")
     }
     comparison_order <- if (compare_group) group_labels else
-      levels(droplevels(factor(mapped_values$x)))
+      levels(.cat_axis_factor(mapped_values$x))
     if (!is.null(label.y)) {
       y_scale <- p$scales$get_scales("y")
       if (!is.null(y_scale) && any(!is.finite(suppressWarnings(y_scale$transform(label.y)))))
