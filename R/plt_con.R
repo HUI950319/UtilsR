@@ -1081,6 +1081,13 @@ plt_con <- function(data,
   }
   ordinary_factor <- identical(class(only_key), "factor") ||
     identical(class(only_key), c("ordered", "factor"))
+  if (ordinary_factor && length(only_key) >= 1024L && nlevels(only_key) == 1L &&
+      !anyNA(levels(only_key)) && !anyNA(unclass(only_key))) {
+    counts <- as.data.frame(groups[1L, , drop = FALSE])
+    counts$n <- length(only_key)
+    rownames(counts) <- NULL
+    return(counts)
+  }
   if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key)) &&
       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     codes <- unclass(only_key)

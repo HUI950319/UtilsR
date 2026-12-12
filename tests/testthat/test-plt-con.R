@@ -3999,3 +3999,14 @@ test_that("Repeated dot bins expand coordinates without expanding intermediate b
   expected <- rep.int(.con_dot_bins(blocks, breaks), sizes)
   expect_identical(f(x, breaks), expected)
 })
+
+test_that("A complete constant factor needs no run dictionary to count dots", {
+  d <- data.frame(g = ordered(rep("group", 1300L)))
+  expected <- .con_dot_counts(d, "g")
+  f <- vctrs::vec_run_sizes
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (is.integer(x) && length(x) == 1300L) stop("built a run for an entirely known factor")
+    f(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, "g"), expected)
+})

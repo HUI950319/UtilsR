@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Dot counts use the row total for a fully observed single-level factor.
+
 * Unordered repeated dot-plot values expand their numeric bin centres without a row-sized index.
 
 * `fmt_strip2()` calculates text contrast once for consecutive headers with the same fill.
