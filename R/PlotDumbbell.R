@@ -888,7 +888,11 @@ PlotDumbbell <- function(
       is.null(attributes(x_values)) && is.null(attributes(xend_values)))) {
     groups <- structure(rep(1:2, each = length(ids)), levels = group_keys, class = "factor")
     values <- if (plain_integer64) {
-      suppressWarnings(c(as.double(x_values), as.double(xend_values)))
+      suppressWarnings({
+        first <- as.double(x_values)
+        if (rlang::is_reference(x_values, xend_values)) rep.int(first, 2L) else
+          c(first, as.double(xend_values))
+      })
     } else c(x_values, xend_values)
     df_long <- data.frame(.id = rep.int(ids, 2L), .group = groups, .value = values)
   } else {

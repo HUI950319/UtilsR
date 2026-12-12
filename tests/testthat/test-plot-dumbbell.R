@@ -1826,3 +1826,22 @@ test_that("A paired integer64 mean checks equal bounds from its exact range", {
     expect_identical(calculate(values, na.rm = FALSE), .mean_plot_values(values, na.rm = FALSE))
   }
 })
+
+test_that("Aliased integer64 inset endpoints share numeric plotting coordinates", {
+  skip_if_not_installed("bit64")
+  scores <- bit64::as.integer64(rep(c("9007199254740993", NA, "9007199254740997"), 400L))
+  d <- vctrs::new_data_frame(list(left = scores, right = scores))
+  f <- .build_dumbbell_inset
+  casts <- 0L
+  environment(f) <- list2env(list(as.double = function(x, ...) {
+    if (rlang::is_reference(x, scores)) {
+      casts <<- casts + 1L
+      if (casts > 1L) stop("converted the same integer64 inset endpoint twice")
+    }
+    base::as.double(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "left", "right", "Left", "Right", "grey", "blue",
+                         "boxplot", "none", FALSE, FALSE, ggplot2::theme_bw())$data
+  expect_identical(run(f), run(.build_dumbbell_inset))
+  expect_identical(casts, 1L)
+})

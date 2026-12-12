@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Dumbbell insets reuse the double representation of shared native integer64 endpoint values.
+
 * Variable previews derive observed logical labels from the already measured missing count.
 
 * Alluvial labels reuse formatted counts directly when equal values occupy consecutive strata.
