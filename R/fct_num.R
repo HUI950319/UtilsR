@@ -114,8 +114,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   plain_x <- !is.object(x)
   observed_endpoint <- plain_x && length(x) > 0L &&
     (!is.na(x[[1L]]) || !is.na(x[[length(x)]]))
-  if (!observed_endpoint && all(is.na(x))) {
-    cli::cli_abort("{.arg x} is all NA.")
+  if (!observed_endpoint) {
+    missing <- if (plain_x && length(x) >= 1024L) {
+      .count_missing_values(x) == length(x)
+    } else all(is.na(x))
+    if (missing) cli::cli_abort("{.arg x} is all NA.")
   }
 
   if (!is.null(breaks) && !is.null(nbins)) {

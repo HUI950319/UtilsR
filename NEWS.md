@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` detects large missing columns before building a row-sized coercion mask.
+
 * `fmt_strip()` keeps Markdown-capable strip text and its formatting when adding a strip to a bare plot.
 
 * `check_size()` measures shared plain list objects once while retaining separate report rows.

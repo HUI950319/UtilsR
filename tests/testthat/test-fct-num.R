@@ -847,3 +847,15 @@ test_that("One covered interval assigns complete doubles without a per-value bin
   expect_identical(.fct_num_cut(boundary, c(0, 2.5), "one"),
                    cut(boundary, c(0, 2.5), labels = "one", include.lowest = TRUE))
 })
+
+test_that("All-missing numeric factors reject large inputs without a missingness allocation", {
+  x <- rep(c(NA, NaN), 900L)
+  f <- fct_num
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (length(x) >= 1024L && all(base::is.na(x))) stop("created a missingness flag for every numeric bin input")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_error(f(x, nbins = 3), "all NA")
+  x[800L] <- 3
+  expect_identical(f(x, breaks = 5), fct_num(x, breaks = 5))
+})
