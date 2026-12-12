@@ -2338,3 +2338,14 @@ test_that("Repeated interval warning strings use only one printable label check"
   expect_identical(f(rep("no confidence limits", 1600L)), 1600L)
   expect_identical(f(rep(" ", 1600L)), 0L)
 })
+
+test_that("Scientific confidence intervals normalize Word dashes in exponents", {
+  ascii <- c("1e-3 (1e-4, 1e-2)", "2.0E-3 [1.0E-3 to 4.0E-3]")
+  word <- c("1e\u20133 (1e\u20134, 1e\u20132)", "2.0E\u20143 [1.0E\u20143 to 4.0E\u20143]")
+  expect_identical(stat_ci(word), stat_ci(ascii))
+  for (output in c("ci", "p", "ci_p", "ci_star", "p_star")) {
+    expect_identical(stat_ci_parse(word, output = output, exp = TRUE),
+                     stat_ci_parse(ascii, output = output, exp = TRUE))
+  }
+  expect_identical(stat_ci("0.4 (0.2\u20130.6)"), stat_ci("0.4 (0.2, 0.6)"))
+})

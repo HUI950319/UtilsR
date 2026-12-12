@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Confidence interval formatting accepts en or em dashes in scientific exponents while keeping range separators.
+
 * `fmt_axisTile()` preserves a later blank axis-text theme when its text palette covers only part of the axis.
 
 * Table display supports a subtitle by itself and preserves unspecified headings on existing gt tables.

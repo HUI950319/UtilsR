@@ -557,7 +557,7 @@ stat_ci_parse <- function(x,
     candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
   if (length(dash_rows)) {
     xs[dash_rows] <- gsub(paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
-                                "to", space, "+)[\u2013\u2014](?=\\.?\\d)"),
+                                "to", space, "+|(?<=[0-9.])[eE])[\u2013\u2014](?=\\.?\\d)"),
                          "\\1-", xs[dash_rows], perl = TRUE)
   }
   suffix <- "(?<![*\\h\\v])[*\\h\\v]++$"
