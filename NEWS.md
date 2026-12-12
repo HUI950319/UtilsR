@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Sparklines compute a shared native column summary once and continue to print every selected column name.
+
 * Combining three or more identical logical columns now builds their shared factor code without materializing intermediate tuple codes.
 
 * Jaccard comparisons reuse checks for contiguous integer-valued feature sets across pairs.

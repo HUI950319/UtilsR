@@ -1831,7 +1831,20 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     c("", paste0("<", ._pr_escape(class(v)[1]), ">"), na)
   }
 
-  parts <- lapply(columns, function(j) one(data[[j]]))
+  previous <- previous_parts <- NULL
+  parts <- lapply(columns, function(j) {
+    value <- data[[j]]
+    native <- !is.object(value) && is.atomic(value) && is.null(dim(value)) ||
+      identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
+    reusable <- length(value) >= 1024L && native
+    if (reusable && rlang::is_reference(value, previous)) return(previous_parts)
+    result <- one(value)
+    if (reusable) {
+      previous <<- value
+      previous_parts <<- result
+    }
+    result
+  })
   col   <- function(j) {
     x <- vapply(parts, `[`, "", j)
     cli::ansi_align(x, max(cli::ansi_nchar(x, type = "width")))

@@ -3639,3 +3639,20 @@ test_that("Uniformly strong complete probabilities use one significance style", 
     })
   }
 })
+
+test_that("Sparklines keep different names for aliased native columns", {
+  values <- rep(c(2, 3, 5, 7, 11, 17), 250L)
+  d <- vctrs::new_data_frame(list(first = values, second = values))
+  f <- pr_spark
+  scanned <- 0L
+  restore <- ._pr_restore
+  environment(f) <- list2env(list(._pr_restore = function(v) {
+    if (rlang::is_reference(v, values)) {
+      scanned <<- scanned + 1L
+      if (scanned > 1L) stop("summarized the same sparkline column twice")
+    }
+    restore(v)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+  expect_identical(scanned, 1L)
+})
