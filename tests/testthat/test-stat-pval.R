@@ -1822,3 +1822,22 @@ test_that("Ordered P-value blocks repeat the formatted strings directly", {
     expect_identical(f(values, mode = mode), expected)
   }
 })
+
+test_that("Numeric probability formatting reuses validated bounds across display branches", {
+  x <- c(seq(.0001, .3, length.out = 1550L), NA, .6)
+  reference <- stat_pval(x, mode = "pvalue")
+  f <- stat_pval
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    symbols <- as.list(substitute(list(...)))[-1L]
+    if (length(symbols) == 1L && identical(symbols[[1L]], quote(format_x)) && length(list(...)[[1L]]) > 1024L)
+      stop("rechecked an already validated P-value minimum")
+    base::min(..., na.rm = na.rm)
+  }, max = function(..., na.rm = FALSE) {
+    symbols <- as.list(substitute(list(...)))[-1L]
+    if (length(symbols) == 1L && identical(symbols[[1L]], quote(format_x)) && length(list(...)[[1L]]) > 1024L)
+      stop("rechecked an already validated P-value maximum")
+    base::max(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(x, mode = "pvalue"), reference)
+  expect_identical(f(c("<0.001", "0.20", NA), mode = "pvalue"), c("<0.001", "0.200", NA))
+})

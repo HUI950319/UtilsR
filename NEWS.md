@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` shares numeric bounds between input validation and display thresholds.
+
 * Raster panel sizing omits unused individual cell measurements when each selected panel spans several cells.
 
 * Categorical UpSet plots construct their membership list after selecting nonempty intersections.

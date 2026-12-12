@@ -416,8 +416,11 @@ stat_pval <- function(x,
   }
   fmt <- sprintf("%%.%df", d)
   step <- if (mode != "plain") 10^-d
+  numeric_bounds <- if (!is.character(x)) p_bounds
+  smallest <- function() if (is.null(numeric_bounds)) min(format_x) else numeric_bounds[[1L]]
+  largest <- function() if (is.null(numeric_bounds)) max(format_x) else numeric_bounds[[2L]]
   below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
-    isTRUE(max(format_x) < step)
+    isTRUE(largest() < step)
   bounded <- below_step
   out <- if (mode == "plain" && d == 0L && is.integer(format_x) && !is.object(format_x)) {
     as.character(format_x)
@@ -426,7 +429,7 @@ stat_pval <- function(x,
   } else {
     hidden <- if (!is.null(step) && step > 0 && !is.character(x) &&
                   !is.object(format_x) && length(format_x) >= 1024L &&
-                  isTRUE(min(format_x) < step)) which(format_x < step)
+                  isTRUE(smallest() < step)) which(format_x < step)
     if (length(hidden) >= length(format_x) / 4 && length(hidden)) {
       bounded <- TRUE
       display <- rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
@@ -440,7 +443,7 @@ stat_pval <- function(x,
     cutoff <- 0.5 * 10^-d * (1 + 4 * .Machine$double.eps)
     # P-values below the smallest step (0.001 for three digits) print as that
     # bound rather than rounding up to it, so a shown step never hides P < step.
-    if (is.object(magnitude) || !isTRUE(min(magnitude) > max(cutoff, step))) {
+    if (is.object(magnitude) || !isTRUE(smallest() > max(cutoff, step))) {
       below <- if (!is.object(format_x)) {
         if (step == 0) which(magnitude == 0) else which(magnitude < step)
       } else {
