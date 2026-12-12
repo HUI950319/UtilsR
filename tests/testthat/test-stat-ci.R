@@ -742,3 +742,15 @@ test_that("Equal confidence limits use one missingness mask even when estimates 
   expect_identical(f(estimates, limits, limits), stat_ci(estimates, limits, limits))
   expect_identical(scanned, 1L)
 })
+
+test_that("Nonnegative integer intervals skip signed zero cleanup", {
+  x <- seq.int(0L, 1400L)
+  fn <- stat_ci
+  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "-0") && length(x) > 1024L)
+      stop("scanned integer intervals for signed zero")
+    base::grep(pattern, x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x, x + 1L), sprintf("%.2f (%.2f\u2013%.2f)", x, x, x + 1L))
+  expect_identical(stat_ci(-0.0001, -0, 1), stat_ci(0, 0, 1))
+})

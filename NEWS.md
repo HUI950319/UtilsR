@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep nonnegative integer confidence intervals off the signed-zero cleanup path.
+
 * Reuse axis placement across custom strip backgrounds while keeping their individual fills.
 
 * Trim ordinary ASCII labels with missing entries without measuring ANSI widths.
