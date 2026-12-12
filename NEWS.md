@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count observations once for aliased unclassed KNN input columns.
+
 * Reuse native scalar frame coordinates across opposite edges.
 
 * Skip building control-character replacements for plain console text.

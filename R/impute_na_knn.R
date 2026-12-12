@@ -161,13 +161,21 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
 
   restore_rows <- list()
+  previous_donor <- NULL
+  previous_count <- 0L
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
     n <- length(x)
-    if (n >= 1024L && !is.object(x) && (is.logical(x) || is.numeric(x)) &&
-        is.na(x[[1L]]) && is.na(x[[n]]) &&
-        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(0L)
-    missing <- if (is.object(x)) .native_time_na(x, mask = TRUE)
+    if (!is.object(x)) {
+      if (n >= 1024L && rlang::is_reference(x, previous_donor)) return(previous_count)
+      count <- n - .count_missing_values(x)
+      if (n >= 1024L) {
+        previous_donor <<- x
+        previous_count <<- count
+      }
+      return(count)
+    }
+    missing <- .native_time_na(x, mask = TRUE)
     if (is.null(missing)) missing <- is.na(x)
     native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (labelled_cols[[var]] || integer64_cols[[var]] ||

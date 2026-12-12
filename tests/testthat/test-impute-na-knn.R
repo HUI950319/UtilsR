@@ -1498,3 +1498,20 @@ test_that("KNN donor rows obtain an ordinary date mask directly", {
   expect_error(f(d, k = 4L, verbose = FALSE), "Not enough observed donors")
   expect_identical(queries, 1L)
 })
+
+test_that("Aliased incomplete KNN columns share their donor count", {
+  x <- c(NA_real_, 1, rep.int(NA_real_, 1198L))
+  data <- data.frame(a = x, b = x, predictor = seq_along(x))
+  fn <- impute_na_knn
+  calls <- 0L
+  original <- .count_missing_values
+  environment(fn) <- list2env(list(.count_missing_values = function(value) {
+    calls <<- calls + 1L
+    original(value)
+  }), parent = environment(fn))
+  expect_error(fn(data, k = 2L, verbose = FALSE), "a \\(1\\), b \\(1\\)")
+  expect_identical(calls, 1L)
+  data$b[[3L]] <- 2
+  expect_error(fn(data, k = 3L, verbose = FALSE), "a \\(1\\), b \\(2\\)")
+  expect_identical(calls, 3L)
+})
