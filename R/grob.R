@@ -415,7 +415,7 @@ grob_insert <- function(
       ref_b <- gt$layout$b[background]
       ref_l <- gt$layout$l[background]
       ref_r <- gt$layout$r[background]
-      ggplot_layout <- inherits(plot, "ggplot") && !inherits(plot, "patchwork")
+      ggplot_layout <- inherits(plot, "ggplot") && !inherits(plot, c("patchwork", "patch"))
       if (inherits(plot, "gtable") && identical(gt$name, "layout")) {
         ggplot_layout <- all(c("title", "subtitle", "caption", "xlab-b", "ylab-l") %in% gt$layout$name)
       }

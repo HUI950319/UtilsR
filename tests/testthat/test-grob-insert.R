@@ -620,3 +620,13 @@ test_that("Split plot margins are checked without expanding layout cells", {
   expect_identical(f(two, inset, align_to = "plot")$layout,
                    grob_insert(two, inset, align_to = "plot")$layout)
 })
+
+test_that("Wrapped patchwork plots align insets like their converted tables", {
+  wrapped <- patchwork::wrap_elements(full = grid::textGrob("base"))
+  inset <- grid::textGrob("corner")
+  area <- function(g) unname(unlist(g$layout[g$layout$name == "inset", c("t", "l", "b", "r")]))
+  expect_identical(area(grob_insert(wrapped, inset, align_to = "plot")),
+                   area(grob_insert(grob_as(wrapped), inset, align_to = "plot")))
+  expect_identical(area(grob_insert(wrapped, inset, align_to = "plot")),
+                   area(grob_insert(patchwork::wrap_plots(wrapped), inset, align_to = "plot")))
+})

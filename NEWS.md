@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `grob_insert()` uses the same plot-aligned inset bounds for a standalone patchwork wrapper and its gtable.
+
 * `stat_pval()` shares numeric bounds between input validation and display thresholds.
 
 * Raster panel sizing omits unused individual cell measurements when each selected panel spans several cells.
