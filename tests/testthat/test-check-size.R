@@ -830,3 +830,17 @@ test_that("Aliased list columns reuse their recursive object size traversal", {
   expect_identical(reads, 1L)
   expect_equal(result[["_data"]][["Size"]][2:3], rep(as.double(original(shared)) / 1024^2, 2L))
 })
+
+test_that("Repeated named list inventories reuse object size including the element names", {
+  value <- stats::setNames(as.list(seq_len(1300L)), sprintf("member%06d", seq_len(1300L)))
+  local <- list2env(list(one = value, two = value), parent = emptyenv())
+  native <- utils::object.size
+  visits <- 0L
+  local_mocked_bindings(object.size = function(x) {
+    if (rlang::is_reference(x, value)) visits <<- visits + 1L
+    native(x)
+  }, .package = "utils")
+  result <- check_size(envir = local)[["_data"]]
+  expect_identical(visits, 1L)
+  expect_identical(result[["Size"]][2:3], rep(as.double(native(value)) / 1024^2, 2L))
+})

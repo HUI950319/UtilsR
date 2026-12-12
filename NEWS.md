@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Size inventories avoid repeating the traversal of aliased named lists, including names in each reported size.
+
 * Discrete palette names preserve the first observed numeric order when consecutive runs supply the distinct values.
 
 * Numeric factor binning uses the first and last values to select the single extrema scan that can establish a common bin.
