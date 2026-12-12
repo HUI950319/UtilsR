@@ -4010,3 +4010,15 @@ test_that("A complete constant factor needs no run dictionary to count dots", {
   }, .package = "vctrs")
   expect_identical(.con_dot_counts(d, "g"), expected)
 })
+
+test_that("A finite final plotted value avoids scanning an incomplete whole column", {
+  f <- .has_finite_plot_values
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (length(x) > 1000L) stop("allocated a full finite mask despite a finite endpoint")
+    base::is.finite(x)
+  }), parent = environment(f))
+  expect_true(f(c(rep(NA_real_, 1200L), .5)))
+  expect_true(f(c(1, rep(NA_real_, 1200L))))
+  expect_true(f(c(NA_real_, Inf, .5, -Inf)))
+  expect_false(f(c(NA_real_, Inf, -Inf, NaN)))
+})

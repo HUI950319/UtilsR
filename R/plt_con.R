@@ -899,7 +899,8 @@ plt_con <- function(data,
 }
 
 .has_finite_plot_values <- function(values) {
-  (!is.object(values) && length(values) && is.finite(values[[1L]])) ||
+  (!is.object(values) && length(values) &&
+     (is.finite(values[[1L]]) || is.finite(values[[length(values)]]))) ||
     any(is.finite(values))
 }
 
