@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Combining three or more identical logical columns now builds their shared factor code without materializing intermediate tuple codes.
+
 * Jaccard comparisons reuse checks for contiguous integer-valued feature sets across pairs.
 
 * Two-stage Sankey diagrams now reuse shared node codes just as diagrams with more stages do.

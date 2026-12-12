@@ -1332,3 +1332,17 @@ test_that("A combined factor keeps contiguous observed codes and genuine missing
   expect_identical(fct_to_combine(x),
                    structure(rep.int(NA_integer_, length(x)), levels = character(), class = "factor"))
 })
+
+test_that("Combining shared logical flags keeps all tuple labels and missing codes", {
+  combine <- fct_to_combine.default
+  environment(combine) <- list2env(list(tabulate = function(...)
+    stop("tabulated repeated flag tuples")), parent = environment(combine))
+  n <- 1800L
+  for (keys in list(c(FALSE, TRUE, NA), c(TRUE, NA), c(FALSE, NA), NA)) {
+    flags <- rep_len(keys, n)
+    for (fields in c(3L, 5L, 8L)) {
+      args <- c(rep(list(flags), fields), list(sep = ":"))
+      expect_identical(do.call(combine, args), do.call(fct_to_combine.default, args))
+    }
+  }
+})
