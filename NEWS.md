@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Sparse raster panel sizing avoids constructing a row sequence for the whole table.
+
 * Buffered points reuse their shape-code bounds when selecting a conversion table and validating its range.
 
 * Ranking recognizes native all-missing logical scores without building a logical mask for every entry.

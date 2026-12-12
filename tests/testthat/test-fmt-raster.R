@@ -1932,3 +1932,16 @@ test_that("Fully spanning raster panels do not copy unused single-cell sizes", {
   expected <- vapply(seq_len(8L), function(i) sum(values[i:(i + 1L)]), numeric(1))
   expect_identical(f(fixed, 1:8, "width", NULL, "in", values), expected)
 })
+
+test_that("Sparse panel size requests never build the full layout row sequence", {
+  n <- 5000L
+  gt <- list(layout = data.frame(l = rep(1L, n), r = rep(3L, n)))
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list(seq_len = function(length.out) {
+    if (length.out == n) stop("built all layout indices for a sparse raster selection")
+    base::seq_len(length.out)
+  }), parent = environment(f))
+  rows <- c(1200L, 3700L)
+  expect_identical(f(gt, rows, "width", NULL, "in", c(.5, 2, 1.5)), c(4, 4))
+  expect_identical(f(gt, rows, "width", 2, "in", NULL), c(2, 2))
+})

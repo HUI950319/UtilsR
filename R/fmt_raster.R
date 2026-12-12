@@ -656,7 +656,7 @@ fmt_raster <- function(
     # Each cell was measured in the parent layout, including aspect constraints.
     from <- layout[[if (dim == "width") "l" else "t"]]
     to <- layout[[if (dim == "width") "r" else "b"]]
-    if (!identical(panel_index, seq_len(nrow(layout)))) {
+    if (n != nrow(layout) || !identical(panel_index, seq_len(n))) {
       from <- from[panel_index]
       to <- to[panel_index]
     }
@@ -720,7 +720,7 @@ fmt_raster <- function(
     }
     first <- layout[[if (dim == "width") "l" else "t"]]
     last <- layout[[if (dim == "width") "r" else "b"]]
-    if (!identical(panel_index, seq_len(nrow(layout)))) {
+    if (n != nrow(layout) || !identical(panel_index, seq_len(n))) {
       first <- first[panel_index]
       last <- last[panel_index]
     }
