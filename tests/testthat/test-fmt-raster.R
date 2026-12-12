@@ -1980,3 +1980,14 @@ test_that("Raster leaf detection stops at the first compound unit", {
   expect_true(fn(simple))
   expect_false(fn(compound))
 })
+
+test_that("Reversed panel span starts need no grouping keys", {
+  n <- 60L
+  first <- seq.int(n, 1L)
+  cells <- seq_len(n + 2L) / 7
+  tab <- list(layout = data.frame(l = first, r = first + 2L))
+  expected <- vapply(first, function(i) sum(cells[i:(i + 2L)]), numeric(1L))
+  local_mocked_bindings(vec_group_id = function(...) stop("grouped distinct reversed spans"),
+                        .package = "vctrs")
+  expect_identical(.resolve_panel_size(tab, seq_len(n), "width", NULL, "in", cells), expected)
+})

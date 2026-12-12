@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip raster span grouping for unique starts in descending layout order.
+
 * Generate labels for observed shared flag values without building unused levels.
 
 * Short-circuit direct raster drawing checks when a grob needs compound unit evaluation.
