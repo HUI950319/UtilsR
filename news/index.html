@@ -50,7 +50,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> uses compact numeric keys to reuse default palettes for repeated stage and node counts.</p></li>
+<ul><li><p>Distribution bar charts and heatmaps reuse the same factor codes when row and fill roles share native inputs.</p></li>
+<li><p>Rank scatter plots with matching method values apply a shared requested axis transformation once.</p></li>
+<li><p>Native logical factor conversion keeps original level order and missing rows without scanning twice when both flags are evident.</p></li>
+<li><p>Point sampling retains both roles in its tuple order while computing a shared native stratum once.</p></li>
+<li><p>Block-structured Jaccard heatmaps format distinct scores once and expand their captions from consecutive cell counts.</p></li>
+<li><p>Two-stage categorical Sankey paths place next-node labels directly in their alternating rows.</p></li>
+<li><p>Factor combinations expand already ordered run codes in their final level order.</p></li>
+<li><p>Combining repeated native factor columns keeps all displayed tuple fields while sharing the input encoding.</p></li>
+<li><p>Group-scaled rank plots reuse their already measured maximum when keeping the first tied features.</p></li>
+<li><p>Windows fallback accepts repeated exact processor names and preserves the unknown result for conflicting models.</p></li>
+<li><p>Shared dot sizes avoid empty range warnings and preserve plots that have no size scale.</p></li>
+<li><p>Exact title-only scale edits avoid constructor lookup and keep the existing position scale settings.</p></li>
+<li><p>Continuous plot bounds avoid the initial unfiltered extrema scan when a native endpoint is already missing.</p></li>
+<li><p>Pairwise comparisons avoid a factor tally when both valid levels are already observed at the ends.</p></li>
+<li><p>Aliased 64-bit endpoints return exact zero differences while retaining native missing values.</p></li>
+<li><p>Plot validation can accept incomplete native columns immediately when their final coordinate is finite.</p></li>
+<li><p>P-value annotations recognise all-missing logical inputs without allocating a full logical mask.</p></li>
+<li><p>Continuous palettes retain separate run lengths when different numeric keys round to the same colour position.</p></li>
+<li><p>Rasterization reuses the panel traversal of repeated table objects while measuring each placement separately.</p></li>
+<li><p>Pearson correlation builds a single complete-pair mask when both native integer64 coordinates share storage.</p></li>
+<li><p>When both logical flags are selected, the UpSet membership calculation uses all row positions directly for complete columns.</p></li>
+<li><p>Formula notices reuse quoted spellings for repeated covariates without changing the displayed formula.</p></li>
+<li><p>Paired scatter plots reuse limits and the converted numeric vector when separate axis columns share native data.</p></li>
+<li><p>Console tables retain each header and alignment while rendering aliased values once per display type.</p></li>
+<li><p>Dumbbell insets reuse the double representation of shared native integer64 endpoint values.</p></li>
+<li><p>Variable previews derive observed logical labels from the already measured missing count.</p></li>
+<li><p>Alluvial labels reuse formatted counts directly when equal values occupy consecutive strata.</p></li>
+<li><p>Butterfly plots avoid additional extrema scans when complete two-level group codes already show both wings at the endpoints.</p></li>
+<li><p>UpSet group calculations reuse identical native membership rows while keeping separate set names.</p></li>
+<li><p>Comparison layout takes observed native axis levels directly from factor codes.</p></li>
+<li><p>Size inventories avoid repeating the traversal of aliased named lists, including names in each reported size.</p></li>
+<li><p>Discrete palette names preserve the first observed numeric order when consecutive runs supply the distinct values.</p></li>
+<li><p>Numeric factor binning uses the first and last values to select the single extrema scan that can establish a common bin.</p></li>
+<li><p>Interval parsing keeps invalid byte strings unparsed while avoiding full encoding scans on usual ASCII rows.</p></li>
+<li><p>Interval reformatting avoids a row-sized lookup vector when parsed data contain consecutive repeated strings.</p></li>
+<li><p>Categorical frequency tables use the start and length of each ordered cell instead of expanding an observation-sized ID vector.</p></li>
+<li><p>Distribution plots avoid combining the same native validity mask twice when separate roles share one column.</p></li>
+<li><p>Continuous summaries avoid the opposite extrema scan when all quantile limits request one endpoint.</p></li>
+<li><p>Alluvial plots preserve role-specific output while reusing factors for shared native data.</p></li>
+<li><p>Plot frames resolve themed tick styles once for a guide object reused across axes.</p></li>
+<li><p>Sparse raster panel sizing avoids constructing a row sequence for the whole table.</p></li>
+<li><p>Buffered points reuse their shape-code bounds when selecting a conversion table and validating its range.</p></li>
+<li><p>Ranking recognizes native all-missing logical scores without building a logical mask for every entry.</p></li>
+<li><p>Rank scatter plots preserve both extra aesthetics while grouping an aliased native column just once.</p></li>
+<li><p>Confidence interval formatting scans each distinct native vector once when deciding which rows to show.</p></li>
+<li><p>KNN reuses native missingness detection to build donor row masks directly.</p></li>
+<li><p>Missingness matrix summaries reuse totals for columns whose masks share storage.</p></li>
+<li><p>Sparklines compute a shared native column summary once and continue to print every selected column name.</p></li>
+<li><p>Combining three or more identical logical columns now builds their shared factor code without materializing intermediate tuple codes.</p></li>
+<li><p>Jaccard comparisons reuse checks for contiguous integer-valued feature sets across pairs.</p></li>
+<li><p>Two-stage Sankey diagrams now reuse shared node codes just as diagrams with more stages do.</p></li>
+<li><p>Circular top-N selection reuses the score range it already validated when every observed native score ties.</p></li>
+<li><p>Facet expression masks omit repeated layer column lists while preserving first-seen names.</p></li>
+<li><p>Point sampling uses native factor codes for large logical strata while retaining FALSE, TRUE and missing-group order.</p></li>
+<li><p>Dumbbell summaries reuse the same exact extrema to detect constant 64-bit integer input and choose a summation method.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> keeps separate output rows while sharing the counts of aliased native columns.</p></li>
+<li><p>Formula messages reuse compact integer counts to recognize three observed outcome codes.</p></li>
+<li><p>Dot counts use the row total for a fully observed single-level factor.</p></li>
+<li><p>Unordered repeated dot-plot values expand their numeric bin centres without a row-sized index.</p></li>
+<li><p><code><a href="../reference/fmt_strip2.html">fmt_strip2()</a></code> calculates text contrast once for consecutive headers with the same fill.</p></li>
+<li><p><code><a href="../reference/fmt_strip2.html">fmt_strip2()</a></code> shares its prepared theme across the horizontal and vertical header text.</p></li>
+<li><p>Formula notices classify factors with fewer than three levels without counting their observed rows.</p></li>
+<li><p>Console P-value columns with uniformly strong significance avoid per-row significance masks.</p></li>
+<li><p>Console tables recognize Unicode exponent minus signs when marking significance and keep the original text.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> identifies a packed grouping column by name before attempting to build plot panels.</p></li>
+<li><p><code><a href="../reference/PlotScatter1.html">PlotScatter1()</a></code> shares the date, time or numeric zero used by reference lines on identical axes.</p></li>
+<li><p><code><a href="../reference/fmt_axisTile.html">fmt_axisTile()</a></code> directly uses an aligned palette when the trained axis order matches its names.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> obtains zero differences directly when both axes share the same integers.</p></li>
+<li><p>Dumbbell endpoint extrema avoid a duplicate row calculation when both axes use the same ordinary vector.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> detects large missing columns before building a row-sized coercion mask.</p></li>
+<li><p><code><a href="../reference/fmt_strip.html">fmt_strip()</a></code> keeps Markdown-capable strip text and its formatting when adding a strip to a bare plot.</p></li>
+<li><p><code><a href="../reference/check_size.html">check_size()</a></code> measures shared plain list objects once while retaining separate report rows.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> skips formatting empty or unusable rows when it adds significance marks.</p></li>
+<li><p>P-value formatting accepts Unicode minus and dash signs in exponents while preserving the original inequality text.</p></li>
+<li><p>Plot-aligned insets can read named margin cells from gtables whose layout names are factors.</p></li>
+<li><p><code><a href="../reference/grob_insert.html">grob_insert()</a></code> uses the same plot-aligned inset bounds for a standalone patchwork wrapper and its gtable.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> shares numeric bounds between input validation and display thresholds.</p></li>
+<li><p>Raster panel sizing omits unused individual cell measurements when each selected panel spans several cells.</p></li>
+<li><p>Categorical UpSet plots construct their membership list after selecting nonempty intersections.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> expands the rendering of sorted repeated values without rematching every row.</p></li>
+<li><p>Numeric colour ramps expand ordered repeated positions after interpolation and preserve missing locations.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> shares the ordered subset used to check and sort tied leading scores.</p></li>
+<li><p>A native legend alias added after <code><a href="../reference/fmt_legend.html">fmt_legend()</a></code> replaces its earlier row and column arrangement.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> checks the missingness of a shared estimate and endpoint vector just once.</p></li>
+<li><p>Categorical UpSet plots directly reuse their sole membership label on every observation.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses missingness checks when plain input columns share their underlying vector.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> scans the missing values once when several factor columns share the same data.</p></li>
+<li><p>CI parsing reuses finite-range checks when several fields share identical numeric tokens.</p></li>
+<li><p>Confidence interval formatting accepts en or em dashes in scientific exponents while keeping range separators.</p></li>
+<li><p><code><a href="../reference/fmt_axisTile.html">fmt_axisTile()</a></code> preserves a later blank axis-text theme when its text palette covers only part of the axis.</p></li>
+<li><p>Table display supports a subtitle by itself and preserves unspecified headings on existing gt tables.</p></li>
+<li><p>Table highlights use the matching row indices even when the table includes a column named <code>rows</code>.</p></li>
+<li><p>Table gradients work when user columns share names with the internal row checks.</p></li>
+<li><p>Numeric table formatting and colouring accept data columns named like the internal selectors.</p></li>
+<li><p><code><a href="../reference/check_system.html">check_system()</a></code> recognizes the selected Windows memory fields without accepting similarly named lines.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> reuses strict ordering to recognize distinct labels in wide factor dictionaries.</p></li>
+<li><p><code><a href="../reference/fmt_bg.html">fmt_bg()</a></code> uses an already aligned named palette directly when drawing categorical stripes.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> reuses the shared missing-value counter for large logical columns with no observations.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> expands formatted ordered blocks directly, reducing allocation on repeated probabilities.</p></li>
+<li><p><code><a href="../reference/fmt_strip.html">fmt_strip()</a></code> reads the active border theme once for a set of newly attached strips.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> uses compact numeric keys to reuse default palettes for repeated stage and node counts.</p></li>
 <li><p>Continuous dot bins reuse boundaries for descending complete data while retaining the original row order.</p></li>
 <li><p>Continuous bar range calculation skips group partitioning when all ordinary observations have the same finite value.</p></li>
 <li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> keeps the first requested rows of a repeated maximum without fully sorting the score vector.</p></li>

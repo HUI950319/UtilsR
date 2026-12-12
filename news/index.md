@@ -2,6 +2,328 @@
 
 ## UtilsR 0.6.24
 
+- Distribution bar charts and heatmaps reuse the same factor codes when
+  row and fill roles share native inputs.
+
+- Rank scatter plots with matching method values apply a shared
+  requested axis transformation once.
+
+- Native logical factor conversion keeps original level order and
+  missing rows without scanning twice when both flags are evident.
+
+- Point sampling retains both roles in its tuple order while computing a
+  shared native stratum once.
+
+- Block-structured Jaccard heatmaps format distinct scores once and
+  expand their captions from consecutive cell counts.
+
+- Two-stage categorical Sankey paths place next-node labels directly in
+  their alternating rows.
+
+- Factor combinations expand already ordered run codes in their final
+  level order.
+
+- Combining repeated native factor columns keeps all displayed tuple
+  fields while sharing the input encoding.
+
+- Group-scaled rank plots reuse their already measured maximum when
+  keeping the first tied features.
+
+- Windows fallback accepts repeated exact processor names and preserves
+  the unknown result for conflicting models.
+
+- Shared dot sizes avoid empty range warnings and preserve plots that
+  have no size scale.
+
+- Exact title-only scale edits avoid constructor lookup and keep the
+  existing position scale settings.
+
+- Continuous plot bounds avoid the initial unfiltered extrema scan when
+  a native endpoint is already missing.
+
+- Pairwise comparisons avoid a factor tally when both valid levels are
+  already observed at the ends.
+
+- Aliased 64-bit endpoints return exact zero differences while retaining
+  native missing values.
+
+- Plot validation can accept incomplete native columns immediately when
+  their final coordinate is finite.
+
+- P-value annotations recognise all-missing logical inputs without
+  allocating a full logical mask.
+
+- Continuous palettes retain separate run lengths when different numeric
+  keys round to the same colour position.
+
+- Rasterization reuses the panel traversal of repeated table objects
+  while measuring each placement separately.
+
+- Pearson correlation builds a single complete-pair mask when both
+  native integer64 coordinates share storage.
+
+- When both logical flags are selected, the UpSet membership calculation
+  uses all row positions directly for complete columns.
+
+- Formula notices reuse quoted spellings for repeated covariates without
+  changing the displayed formula.
+
+- Paired scatter plots reuse limits and the converted numeric vector
+  when separate axis columns share native data.
+
+- Console tables retain each header and alignment while rendering
+  aliased values once per display type.
+
+- Dumbbell insets reuse the double representation of shared native
+  integer64 endpoint values.
+
+- Variable previews derive observed logical labels from the already
+  measured missing count.
+
+- Alluvial labels reuse formatted counts directly when equal values
+  occupy consecutive strata.
+
+- Butterfly plots avoid additional extrema scans when complete two-level
+  group codes already show both wings at the endpoints.
+
+- UpSet group calculations reuse identical native membership rows while
+  keeping separate set names.
+
+- Comparison layout takes observed native axis levels directly from
+  factor codes.
+
+- Size inventories avoid repeating the traversal of aliased named lists,
+  including names in each reported size.
+
+- Discrete palette names preserve the first observed numeric order when
+  consecutive runs supply the distinct values.
+
+- Numeric factor binning uses the first and last values to select the
+  single extrema scan that can establish a common bin.
+
+- Interval parsing keeps invalid byte strings unparsed while avoiding
+  full encoding scans on usual ASCII rows.
+
+- Interval reformatting avoids a row-sized lookup vector when parsed
+  data contain consecutive repeated strings.
+
+- Categorical frequency tables use the start and length of each ordered
+  cell instead of expanding an observation-sized ID vector.
+
+- Distribution plots avoid combining the same native validity mask twice
+  when separate roles share one column.
+
+- Continuous summaries avoid the opposite extrema scan when all quantile
+  limits request one endpoint.
+
+- Alluvial plots preserve role-specific output while reusing factors for
+  shared native data.
+
+- Plot frames resolve themed tick styles once for a guide object reused
+  across axes.
+
+- Sparse raster panel sizing avoids constructing a row sequence for the
+  whole table.
+
+- Buffered points reuse their shape-code bounds when selecting a
+  conversion table and validating its range.
+
+- Ranking recognizes native all-missing logical scores without building
+  a logical mask for every entry.
+
+- Rank scatter plots preserve both extra aesthetics while grouping an
+  aliased native column just once.
+
+- Confidence interval formatting scans each distinct native vector once
+  when deciding which rows to show.
+
+- KNN reuses native missingness detection to build donor row masks
+  directly.
+
+- Missingness matrix summaries reuse totals for columns whose masks
+  share storage.
+
+- Sparklines compute a shared native column summary once and continue to
+  print every selected column name.
+
+- Combining three or more identical logical columns now builds their
+  shared factor code without materializing intermediate tuple codes.
+
+- Jaccard comparisons reuse checks for contiguous integer-valued feature
+  sets across pairs.
+
+- Two-stage Sankey diagrams now reuse shared node codes just as diagrams
+  with more stages do.
+
+- Circular top-N selection reuses the score range it already validated
+  when every observed native score ties.
+
+- Facet expression masks omit repeated layer column lists while
+  preserving first-seen names.
+
+- Point sampling uses native factor codes for large logical strata while
+  retaining FALSE, TRUE and missing-group order.
+
+- Dumbbell summaries reuse the same exact extrema to detect constant
+  64-bit integer input and choose a summation method.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  keeps separate output rows while sharing the counts of aliased native
+  columns.
+
+- Formula messages reuse compact integer counts to recognize three
+  observed outcome codes.
+
+- Dot counts use the row total for a fully observed single-level factor.
+
+- Unordered repeated dot-plot values expand their numeric bin centres
+  without a row-sized index.
+
+- [`fmt_strip2()`](https://hui950319.github.io/UtilsR/reference/fmt_strip2.md)
+  calculates text contrast once for consecutive headers with the same
+  fill.
+
+- [`fmt_strip2()`](https://hui950319.github.io/UtilsR/reference/fmt_strip2.md)
+  shares its prepared theme across the horizontal and vertical header
+  text.
+
+- Formula notices classify factors with fewer than three levels without
+  counting their observed rows.
+
+- Console P-value columns with uniformly strong significance avoid
+  per-row significance masks.
+
+- Console tables recognize Unicode exponent minus signs when marking
+  significance and keep the original text.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  identifies a packed grouping column by name before attempting to build
+  plot panels.
+
+- [`PlotScatter1()`](https://hui950319.github.io/UtilsR/reference/PlotScatter1.md)
+  shares the date, time or numeric zero used by reference lines on
+  identical axes.
+
+- [`fmt_axisTile()`](https://hui950319.github.io/UtilsR/reference/fmt_axisTile.md)
+  directly uses an aligned palette when the trained axis order matches
+  its names.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  obtains zero differences directly when both axes share the same
+  integers.
+
+- Dumbbell endpoint extrema avoid a duplicate row calculation when both
+  axes use the same ordinary vector.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  detects large missing columns before building a row-sized coercion
+  mask.
+
+- [`fmt_strip()`](https://hui950319.github.io/UtilsR/reference/fmt_strip.md)
+  keeps Markdown-capable strip text and its formatting when adding a
+  strip to a bare plot.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  measures shared plain list objects once while retaining separate
+  report rows.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  skips formatting empty or unusable rows when it adds significance
+  marks.
+
+- P-value formatting accepts Unicode minus and dash signs in exponents
+  while preserving the original inequality text.
+
+- Plot-aligned insets can read named margin cells from gtables whose
+  layout names are factors.
+
+- [`grob_insert()`](https://hui950319.github.io/UtilsR/reference/grob_insert.md)
+  uses the same plot-aligned inset bounds for a standalone patchwork
+  wrapper and its gtable.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  shares numeric bounds between input validation and display thresholds.
+
+- Raster panel sizing omits unused individual cell measurements when
+  each selected panel spans several cells.
+
+- Categorical UpSet plots construct their membership list after
+  selecting nonempty intersections.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  expands the rendering of sorted repeated values without rematching
+  every row.
+
+- Numeric colour ramps expand ordered repeated positions after
+  interpolation and preserve missing locations.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  shares the ordered subset used to check and sort tied leading scores.
+
+- A native legend alias added after
+  [`fmt_legend()`](https://hui950319.github.io/UtilsR/reference/fmt_legend.md)
+  replaces its earlier row and column arrangement.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  checks the missingness of a shared estimate and endpoint vector just
+  once.
+
+- Categorical UpSet plots directly reuse their sole membership label on
+  every observation.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses missingness checks when plain input columns share their
+  underlying vector.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  scans the missing values once when several factor columns share the
+  same data.
+
+- CI parsing reuses finite-range checks when several fields share
+  identical numeric tokens.
+
+- Confidence interval formatting accepts en or em dashes in scientific
+  exponents while keeping range separators.
+
+- [`fmt_axisTile()`](https://hui950319.github.io/UtilsR/reference/fmt_axisTile.md)
+  preserves a later blank axis-text theme when its text palette covers
+  only part of the axis.
+
+- Table display supports a subtitle by itself and preserves unspecified
+  headings on existing gt tables.
+
+- Table highlights use the matching row indices even when the table
+  includes a column named `rows`.
+
+- Table gradients work when user columns share names with the internal
+  row checks.
+
+- Numeric table formatting and colouring accept data columns named like
+  the internal selectors.
+
+- [`check_system()`](https://hui950319.github.io/UtilsR/reference/check_system.md)
+  recognizes the selected Windows memory fields without accepting
+  similarly named lines.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  reuses strict ordering to recognize distinct labels in wide factor
+  dictionaries.
+
+- [`fmt_bg()`](https://hui950319.github.io/UtilsR/reference/fmt_bg.md)
+  uses an already aligned named palette directly when drawing
+  categorical stripes.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  reuses the shared missing-value counter for large logical columns with
+  no observations.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  expands formatted ordered blocks directly, reducing allocation on
+  repeated probabilities.
+
+- [`fmt_strip()`](https://hui950319.github.io/UtilsR/reference/fmt_strip.md)
+  reads the active border theme once for a set of newly attached strips.
+
 - [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
   uses compact numeric keys to reuse default palettes for repeated stage
   and node counts.
