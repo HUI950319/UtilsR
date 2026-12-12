@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scan large confidence-string inputs for non-ASCII bytes once.
+
 * Count observations once for aliased unclassed KNN input columns.
 
 * Reuse native scalar frame coordinates across opposite edges.

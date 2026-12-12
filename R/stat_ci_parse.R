@@ -564,7 +564,6 @@ stat_ci_parse <- function(x,
   candidates <- if (n >= 1024L &&
                     sum(grepl(unicode_pattern, x[seq.int(1L, n, length.out = 64L)],
                               perl = TRUE)) < 16L) {
-    rows <- grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE)
     if (length(rows)) rows[grep(unicode_pattern, x[rows], perl = TRUE)] else rows
   }
   translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else

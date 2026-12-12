@@ -2422,3 +2422,19 @@ test_that("CI parsing inspects encoding only for rows that can need validation",
   expect_identical(f(values), .ci_extract(values))
   expect_false(f(values)$valid[[1000L]])
 })
+
+test_that("Interval punctuation reuses the encoding scan", {
+  x <- sprintf("%s (0, 2000)", seq_len(1300L))
+  x[[40L]] <- "1\uff082\uff0c3\uff09"
+  x[[80L]] <- "4 (\u22122, 5)"
+  expected <- .ci_extract(x)
+  fn <- .ci_extract
+  reads <- 0L
+  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(pattern, "[\\x80-\\xff]") && length(x) > 1024L) reads <<- reads + 1L
+    base::grep(pattern, x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), expected)
+  expect_identical(reads, 1L)
+  expect_identical(expected$lower[c(40L, 80L)], c(2, -2))
+})
