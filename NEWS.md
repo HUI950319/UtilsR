@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Plot frames resolve themed tick styles once for a guide object reused across axes.
+
 * Sparse raster panel sizing avoids constructing a row sequence for the whole table.
 
 * Buffered points reuse their shape-code bounds when selecting a conversion table and validating its range.

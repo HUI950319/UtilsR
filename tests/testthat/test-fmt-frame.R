@@ -407,3 +407,21 @@ test_that("Framed plot lists reuse completed themes without sharing coordinate c
   expect_identical(lapply(out, function(x) x$theme), lapply(expected, function(x) x$theme))
   expect_identical(lapply(out, function(x) x$coordinates$clip), list("on", "off"))
 })
+
+test_that("A shared themed axis guide is framed once for both positions", {
+  guide <- ggplot2::guide_axis(theme = ggplot2::theme(axis.ticks = ggplot2::element_line(linetype = 2)))
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::guides(x = guide, y = guide)
+  f <- .frame_guide_ticks
+  calls <- 0L
+  tick_styles <- .frame_tick_styles
+  environment(f) <- list2env(list(.frame_tick_styles = function(...) {
+    calls <<- calls + 1L
+    if (calls > 1L) stop("resolved the themed axis ticks twice")
+    tick_styles(...)
+  }), parent = environment(f))
+  result <- f(p, ggplot2::theme_bw(), c("axis.ticks.x.bottom", "axis.ticks.y.left"), "red", .6)
+  expect_identical(calls, 1L)
+  expect_identical(result$guides$guides$x$params$theme, result$guides$guides$y$params$theme)
+  expect_identical(p$guides$guides$x$params$theme, guide$params$theme)
+})
