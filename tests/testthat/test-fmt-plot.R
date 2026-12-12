@@ -588,3 +588,20 @@ test_that("New facet strip fills retain explicit directional border colours", {
                    c("green4", "purple"))
   expect_s3_class(ggplot2::ggplotGrob(out), "gtable")
 })
+
+test_that("Facet masks combine shared layer schemas only once per run", {
+  source <- data.frame(x = 1:3, panel = c("a", "b", "c"))
+  extra <- data.frame(x = 1:3, layer_only = 1:3)
+  later <- data.frame(x = 1:3, later_only = 1:3)
+  p <- ggplot2::ggplot(source, ggplot2::aes(x, x)) +
+    ggplot2::geom_point(data = source) + ggplot2::geom_point(data = extra) +
+    ggplot2::geom_point(data = extra) + ggplot2::geom_point(data = later)
+  get_columns <- .facet_possible_columns
+  environment(get_columns) <- list2env(list(unlist = function(x, ...) {
+    if (sum(lengths(x)) > 4L) stop("flattened duplicate facet layer schemas")
+    base::unlist(x, ...)
+  }), parent = environment(get_columns))
+  expect_identical(get_columns(p, ggplot2::vars(factor(panel))),
+                   c("x", "panel", "layer_only", "later_only"))
+  expect_null(get_columns(p, ggplot2::vars(panel)))
+})

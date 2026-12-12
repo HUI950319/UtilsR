@@ -369,10 +369,16 @@
 # ggplot2 lets a layer omit a facet column and repeat across trained panels.
 .facet_possible_columns <- function(plot, facets) {
   if (any(vapply(facets, function(x) !is.symbol(rlang::get_expr(x)), logical(1)))) {
+    plot_names <- names(plot$data)
+    previous <- plot_names
     layer_names <- lapply(plot$layers, function(layer) {
-      if (is.data.frame(layer$data)) names(layer$data)
+      if (!is.data.frame(layer$data)) return(NULL)
+      current <- names(layer$data)
+      if (rlang::is_reference(current, previous)) return(NULL)
+      previous <<- current
+      current
     })
-    unique(c(names(plot$data), unlist(layer_names, use.names = FALSE)))
+    unique(c(plot_names, unlist(layer_names, use.names = FALSE)))
   }
 }
 

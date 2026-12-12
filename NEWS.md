@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Facet expression masks omit repeated layer column lists while preserving first-seen names.
+
 * Point sampling uses native factor codes for large logical strata while retaining FALSE, TRUE and missing-group order.
 
 * Dumbbell summaries reuse the same exact extrema to detect constant 64-bit integer input and choose a summation method.
