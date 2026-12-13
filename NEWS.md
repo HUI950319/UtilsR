@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Format repeating p-value text from run heads while preserving displayed bounds and names.
+
 * Report the usual two-method requirement without constructing group IDs for a single method run.
 
 * Skip full membership matching for a verified interior slice of a sparse UpSet set.

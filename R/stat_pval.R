@@ -274,12 +274,21 @@ stat_pval <- function(x,
   if (is.character(x) && !is.object(x) && length(x) > 1024L &&
       length(unique(x[seq.int(1L, length(x), length.out = 1024L)])) < 512L &&
       ._pr_shared_encoding(x)) {
+    n <- length(x)
     first <- x[[1L]]
-    keys <- if (!is.na(first) && Encoding(first) != "bytes" &&
-                identical(first, x[[length(x)]]) && isTRUE(all(x == first))) first else unique(x)
-    if (length(keys) < length(x) / 2) {
+    constant <- !is.na(first) && identical(first, x[[n]]) && isTRUE(all(x == first))
+    sizes <- if (!constant && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L) {
+        getExportedValue("vctrs", "vec_run_sizes")(x)
+      }
+    }
+    heads <- if (length(sizes) && length(sizes) < n / 4L) x[cumsum(sizes) - sizes + 1L]
+    keys <- if (constant) first else unique(if (length(heads)) heads else x)
+    if (length(keys) < n / 2L) {
       formatted <- stat_pval(keys, digits = d, mode = mode, map_signif = map_signif)
-      out <- if (length(keys) == 1L) rep.int(formatted, length(x)) else formatted[match(x, keys)]
+      out <- if (length(keys) == 1L) rep.int(formatted, n) else
+        if (length(heads)) rep.int(formatted[match(heads, keys)], sizes) else formatted[match(x, keys)]
       return(stats::setNames(out, input_names))
     }
   }

@@ -1876,3 +1876,15 @@ test_that("Significance threshold bounds already detect missing entries", {
   expect_error(fn(c(a = 0.05, b = Inf)), "map_signif")
   expect_error(fn(c(a = -0.01, b = 0.05)), "map_signif")
 })
+
+test_that("Repeated p-value text formats directly from consecutive run heads", {
+  heads <- c("<= 0.001", "0.05", "<= 0.001", NA_character_, "0.00004")
+  sizes <- c(1000L, 1200L, 800L, 250L, 500L)
+  x <- stats::setNames(rep.int(heads, sizes), paste0("p", seq_len(sum(sizes))))
+  fn <- stat_pval
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (is.character(x) && length(x) == sum(sizes)) stop("looked up every repeated p-value label")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), stats::setNames(rep.int(stat_pval(heads), sizes), names(x)))
+})
