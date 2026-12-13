@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the known missing count to bypass marker matching on wholly missing character columns.
+
 * Format repeating p-value text from run heads while preserving displayed bounds and names.
 
 * Report the usual two-method requirement without constructing group IDs for a single method run.

@@ -1745,3 +1745,17 @@ test_that("Missing-only reports reuse alias counts", {
   expect_identical(actual$summary, want$summary)
   expect_identical(inspected, 1L)
 })
+
+test_that("Wholly missing text columns skip special marker checks", {
+  x <- rep.int(NA_character_, 4096L)
+  d <- data.frame(missing = x, actual = rep(c("not available", "observed"), 2048L))
+  fn <- check_na
+  count <- .count_special_values
+  environment(fn) <- list2env(list(.count_special_values = function(x, ...) {
+    if (!is.object(x) && is.character(x) && all(is.na(x))) stop("checked markers in wholly missing text")
+    count(x, ...)
+  }), parent = environment(fn))
+  expected <- check_na(d)
+  actual <- fn(d)
+  expect_identical(actual[["_data"]], expected[["_data"]])
+})

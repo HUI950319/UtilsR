@@ -168,7 +168,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     previous_levels <- previous_hits <- NULL
     cache_dictionary <- ncol(data) >= 8L
     count_column <- function(x) {
-      if (!ordinary_factor(x)) return(c(.count_missing_values(x), .count_special_values(x, special)))
+      if (!ordinary_factor(x)) {
+        missing <- .count_missing_values(x)
+        markers <- if (is.character(x) && !is.object(x) && missing == length(x)) 0 else
+          .count_special_values(x, special)
+        return(c(missing, markers))
+      }
       lvls <- levels(x)
       check_dictionary <- length(x) >= 4096L && length(lvls) <= 64L &&
         all(validEnc(lvls)) && !any(Encoding(lvls) == "bytes")
