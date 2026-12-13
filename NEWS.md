@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Choose the jitter dodge path without inspecting later aesthetics once a discrete one is found.
+
 * Stop inspecting plot mappings once an expression requires computed data.
 
 * Compute exact selected calendar memberships once for aliased UpSet input columns.

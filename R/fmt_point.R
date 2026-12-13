@@ -943,8 +943,13 @@ fmt_point <- function(plot,
   use_dodge <- self$explicit_group
   if (!use_dodge) {
     candidates <- intersect(c("fill", "colour", "linetype", "shape", "size", "alpha"), names(data))
-    use_dodge <- any(vapply(data[candidates], function(x)
-      is.factor(x) || is.character(x) || is.logical(x), logical(1)))
+    for (name in candidates) {
+      value <- data[[name]]
+      if (is.factor(value) || is.character(value) || is.logical(value)) {
+        use_dodge <- TRUE
+        break
+      }
+    }
   }
   position <- if (use_dodge) self$dodge else self$plain
   list(position = position, args = position$setup_params(data))

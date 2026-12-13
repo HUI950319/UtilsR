@@ -2091,3 +2091,17 @@ test_that("Complete double filled-shape conversions need no update mask", {
   x[[17L]] <- NaN
   expect_true(is.nan(.shape_convert(x)[[17L]]))
 })
+
+test_that("Jitter dodge detection stops at the first discrete aesthetic", {
+  d <- data.frame(fill = factor(c("left", "right")), colour = c(1, 2))
+  fn <- .fmt_point_position_setup
+  environment(fn) <- list2env(list(is.factor = function(x) {
+    if (identical(x, d$colour)) stop("inspected further aesthetics after selecting dodge")
+    base::is.factor(x)
+  }), parent = environment(fn))
+  choose <- list(explicit_group = FALSE,
+                 dodge = list(setup_params = function(...) "dodge"),
+                 plain = list(setup_params = function(...) "plain"))
+  expect_identical(fn(choose, d)$args, "dodge")
+  expect_identical(fn(choose, data.frame(size = 1:2))$args, "plain")
+})
