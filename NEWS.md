@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the selected endpoints and avoid calendar subtype checks for numeric and duration plots.
+
 * Use finite bounds and whole-valued storage to validate mixed integer64 differences.
 
 * Avoid searching an incomplete logical scatter group for the level already seen at its first row.

@@ -255,7 +255,8 @@ PlotDumbbell <- function(
 
   # Match the time scale when one endpoint is a Date and the other an instant.
   endpoint_cols <- c(x_col, xend_col)
-  kind <- vapply(data[endpoint_cols], function(x) {
+  endpoints <- data[endpoint_cols]
+  kind <- vapply(endpoints, function(x) {
     if (inherits(x, "difftime")) "duration" else
       if (inherits(x, c("Date", "POSIXt"))) "instant" else "numeric"
   }, character(1L))
@@ -263,8 +264,8 @@ PlotDumbbell <- function(
     stop("Both dumbbell endpoints must use comparable units: numeric, date/datetime, or duration.",
          call. = FALSE)
   }
-  dates <- vapply(data[endpoint_cols], inherits, logical(1), "Date")
-  instants <- vapply(data[endpoint_cols], inherits, logical(1), "POSIXt")
+  dates <- if (kind[[1L]] == "instant") vapply(endpoints, inherits, logical(1), "Date")
+  instants <- if (any(dates)) vapply(endpoints, inherits, logical(1), "POSIXt")
   if (any(dates) && any(instants)) {
     date_col <- endpoint_cols[dates]
     alias <- utils::tail(make.unique(c(names(data), ".datetime")), 1L)

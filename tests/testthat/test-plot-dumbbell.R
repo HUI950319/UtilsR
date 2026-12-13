@@ -1902,3 +1902,15 @@ test_that("Mixed integer64 endpoint conversion uses finite bounds and integer eq
   other[25L] <- 0.5
   expect_identical(f(value, other), .dumbbell_integer64_difference(value, other))
 })
+
+test_that("Numeric dumbbell endpoints do not repeat calendar subtype checks", {
+  d <- data.frame(item = letters[1:4], a = c(1, 3, 5, 7), b = c(2, 4, 7, 9))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(FUN, base::inherits) && length(list(...)) && list(...)[[1L]] %in% c("Date", "POSIXt"))
+      stop("checked calendar subtypes of numeric dumbbell endpoints")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  expect_identical(suppressMessages(f(d, "a", "b", "item"))$data,
+                   suppressMessages(PlotDumbbell(d, "a", "b", "item"))$data)
+})
