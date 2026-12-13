@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use finite bounds and whole-valued storage to validate mixed integer64 differences.
+
 * Avoid searching an incomplete logical scatter group for the level already seen at its first row.
 
 * Share private-column selection among scatter plots while retaining the names already in use.

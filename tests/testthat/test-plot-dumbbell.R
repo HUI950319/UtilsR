@@ -1887,3 +1887,18 @@ test_that("Aliased native dumbbell endpoints use known zero differences", {
   expected <- PlotDumbbell(d, x_col = "first", xend_col = "second", y_col = "feature", top_n = 8L)
   expect_identical(p$data, expected$data)
 })
+
+test_that("Mixed integer64 endpoint conversion uses finite bounds and integer equality", {
+  n <- 1330L
+  value <- bit64::as.integer64(rep.int("9007199254740999", n))
+  other <- rep(c(3, NA_real_, -16), length.out = n)
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(y)) && is.double(x) && !is.object(x))
+      stop("masked all missing native endpoints before integer64 conversion")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(value, other), .dumbbell_integer64_difference(value, other))
+  other[25L] <- 0.5
+  expect_identical(f(value, other), .dumbbell_integer64_difference(value, other))
+})

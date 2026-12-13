@@ -810,8 +810,9 @@ PlotDumbbell <- function(
   }
   if (!inherits(y, "integer64")) {
     representable <- if (!is.object(y) && is.integer(y)) TRUE else if (
-      !is.object(y) && is.double(y) && length(y) && !anyNA(y)) {
-      min(y) > -2^63 && max(y) < 2^63 && all(y == trunc(y))
+      !is.object(y) && is.double(y) && length(y)) {
+      min(Inf, y, na.rm = TRUE) > -2^63 && max(-Inf, y, na.rm = TRUE) < 2^63 &&
+        all(y == trunc(y), na.rm = TRUE)
     } else all(is.na(y) | (abs(y) < 2^63 & y == trunc(y)))
     if (representable) {
       y <- bit64::as.integer64(y)
