@@ -301,7 +301,8 @@ PlotScatter3 <- function(
       first <- group_values[[1L]]
       if (is.na(first)) first <- group_values[match(FALSE, is.na(group_values))]
       if (!is.na(first)) {
-        both <- if (first) !all(group_values, na.rm = TRUE) else any(group_values, na.rm = TRUE)
+        both <- isTRUE(first != group_values[[length(group_values)]]) ||
+          if (first) !all(group_values, na.rm = TRUE) else any(group_values, na.rm = TRUE)
         group_levels <- if (both) c(first, !first) else first
       }
     } else if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L) {

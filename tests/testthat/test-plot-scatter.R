@@ -3383,3 +3383,17 @@ test_that("Aliased integer64 scatter axes convert their plotting coordinates onc
   expect_s3_class(result, "ggplot")
   expect_identical(calls, 1L)
 })
+
+test_that("Paired scatter logical endpoints retain group order without scanning flags", {
+  n <- 1320L
+  flags <- rep(c(TRUE, FALSE), n / 2L)
+  d <- data.frame(x = seq_len(n) / n, y = seq_len(n) / (n + 5L), g = flags)
+  fn <- PlotScatter3
+  environment(fn) <- list2env(list(all = function(x, ..., na.rm = FALSE) {
+    if (identical(substitute(x), quote(group_values)) && identical(x, flags))
+      stop("scanned logical paired-scatter levels already established by endpoints")
+    base::all(x, ..., na.rm = na.rm)
+  }), parent = environment(fn))
+  result <- fn(d, x = "x", y = "y", group = "g", test_method = "none", cor_method = "none")
+  expect_s3_class(result, "ggplot")
+})

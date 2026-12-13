@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Retain first-observed logical scatter group order without probing the remaining flag rows.
+
 * Reuse the prepared panel theme without resolving grid inheritance for hidden or untouched grids.
 
 * Share the default axis text geometry across plot leaves and retain local guide angles.
