@@ -2313,3 +2313,20 @@ test_that("Shared scaled rank coordinates reuse their correlation bounds", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Z scores of complete rank coordinates skip missing-value filtering", {
+  n <- 1200L
+  d <- data.frame(id = rep(sprintf("f%04d", seq_len(n)), 2L), method = rep(c("a", "b"), each = n),
+                  score = c(seq_len(n), rev(seq_len(n))))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(mean = function(x, ..., na.rm = FALSE) {
+    if (na.rm && length(x) == n && !anyNA(x)) stop("filtered complete rank scores before calculating their mean")
+    base::mean(x, ..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) {
+    capture.output(p <- fn(d, "id", "score", method.by = "method", use_rank = FALSE,
+                           scale_x = "zscore", show.label = FALSE))
+    p$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})

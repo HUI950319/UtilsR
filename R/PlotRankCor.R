@@ -698,8 +698,8 @@ PlotRankCor <- function(
       "zscore" = {
         n <- if (complete) length(x) else sum(!is.na(x))
         if (n < 2L) return(rep(NA_real_, length(x)))
-        mu <- mean(x, na.rm = TRUE)
-        sd_val <- stats::sd(x, na.rm = TRUE)
+        mu <- mean(x, na.rm = !complete)
+        sd_val <- stats::sd(x, na.rm = !complete)
         if (sd_val == 0) {
           if (complete) x[] <- 0 else x[!is.na(x)] <- 0
           return(x)
