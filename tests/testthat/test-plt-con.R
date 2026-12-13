@@ -4131,3 +4131,17 @@ test_that("Larger significance mappings reuse sorted thresholds and duplicate or
   expect_identical(fn(thresholds)(.049), "lo")
   expect_identical(fn(thresholds)(.05), "big")
 })
+
+test_that("Constant dot summary keys do not participate in ordering", {
+  d <- data.frame(x = rep(c("b", "a"), each = 1200L),
+                  y = rep(c("z", "q"), 1200L),
+                  label = "fixed")
+  expected <- .con_dot_counts(d, c("x", "label", "y"))
+  id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, rep.int("fixed", 4L))) stop("ordered a constant dot summary key")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, c("x", "label", "y")), expected)
+  expect_identical(expected$label, rep.int("fixed", 4L))
+})

@@ -1177,7 +1177,7 @@ plt_con <- function(data,
     rownames(counts) <- NULL
     return(counts)
   }
-  order_keys <- lapply(counts[by], function(x) {
+  order_keys <- lapply(counts[names(keys)], function(x) {
     if ((identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
         !anyNA(levels(x))) x <- as.integer(x)
     if (!is.object(x) && (is.numeric(x) || is.character(x) || is.logical(x))) {
