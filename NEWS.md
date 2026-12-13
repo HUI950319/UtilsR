@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check for rejected bracket pairs only when some parsed intervals are mismatched.
+
 * Skip missingness rechecks for ordinary formatting rows already filtered before significance labeling.
 
 * Deduplicate uniform numeric probabilities using their validated range and completeness.

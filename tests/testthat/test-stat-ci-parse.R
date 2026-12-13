@@ -2438,3 +2438,15 @@ test_that("Interval punctuation reuses the encoding scan", {
   expect_identical(reads, 1L)
   expect_identical(expected$lower[c(40L, 80L)], c(2, -2))
 })
+
+test_that("Intact interval brackets do not need a second acceptance scan", {
+  x <- c("1 (0, 2)", "2 [1, 3]", "2 [1, 3)")
+  f <- .ci_extract
+  environment(f) <- list2env(list(any = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(paired))) stop("rescanned acceptance of intact interval brackets")
+    base::any(...)
+  }), parent = environment(f))
+  expect_identical(f(x[1:2]), .ci_extract(x[1:2]))
+  expect_identical(.ci_extract(x)$valid, c(TRUE, TRUE, FALSE))
+  expect_false(.ci_extract(x[3L])$valid)
+})

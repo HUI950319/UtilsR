@@ -615,8 +615,8 @@ stat_ci_parse <- function(x,
     substring(text, first, first + width - 1L)
   })
   paired <- (g[[2L]] == "(") == (g[[6L]] == ")")
-  if (!any(paired)) return(empty_match())
   if (!all(paired)) {
+    if (!any(paired)) return(empty_match())
     hit <- hit[paired]
     g <- lapply(g, "[", paired)
     text <- text[paired]
