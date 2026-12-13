@@ -1652,3 +1652,19 @@ test_that("Unique calendar distribution values need no run counts", {
   }, .package = "vctrs")
   expect_identical(plt_dist(data, dis_vars = c("day", "arm"), type = "bar")$data, expected$data)
 })
+
+test_that("Compact distribution axes infer missing rows from observed counts", {
+  d <- expand.grid(x = factor(sprintf("x%02d", seq_len(64L))),
+                   fill = factor(sprintf("f%02d", seq_len(22L))))
+  d[["x"]][64L] <- NA
+  f <- plt_dist
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)))
+      stop("rescanned distribution axis factor codes for missing values")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
+  size <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar",
+    color = "Paired", label_args = list(style = "none")))
+  expect_identical(size(f), size(plt_dist))
+})

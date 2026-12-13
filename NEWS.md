@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Size compact factor axes from their observed counts and total rows.
+
 * Skip a full missing-code scan when observed point strata already differ.
 
 * Skip overflow range checks when subtracting the same integer dumbbell coordinates.

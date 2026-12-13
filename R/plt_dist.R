@@ -602,7 +602,7 @@ plt_dist <- function(data,
     native <- identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
     if (native && length(value) >= 1024L && nlevels(value) <= 256L) {
       tally <- .factor_tally(value)
-      return(length(tally$codes) + as.integer(anyNA(tally$row_codes)))
+      return(length(tally$codes) + as.integer(sum(tally$counts) < length(value)))
     }
     if (native) return(length(unique(as.integer(value))))
     length(unique(value))
