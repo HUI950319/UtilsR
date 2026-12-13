@@ -305,8 +305,8 @@
     }
     column <- if (is.symbol(expr)) as.character(expr) else if (direct_column) as.character(expr[[3L]]) else ""
     if (defer && identical(column, "PANEL")) return(NULL)
-    if (defer && is.symbol(expr) &&
-        !(is.data.frame(data) && column %in% names(data))) {
+    source_column <- nzchar(column) && is.data.frame(data) && column %in% names(data)
+    if (defer && is.symbol(expr) && !source_column) {
       binding_env <- rlang::get_env(var_quo)
       while (!identical(binding_env, emptyenv())) {
         if (exists(column, envir = binding_env, inherits = FALSE)) {
@@ -320,7 +320,7 @@
     }
     ordinary_data <- identical(class(data), "data.frame") ||
       identical(class(data), c("tbl_df", "tbl", "data.frame"))
-    d <- if (ordinary_data && nzchar(column) && column %in% names(data) &&
+    d <- if (ordinary_data && source_column &&
              (direct_column || !column %in% c(".data", ".env"))) {
       data[[column]]
     } else {

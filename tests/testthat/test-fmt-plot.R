@@ -678,3 +678,16 @@ test_that("Computed facet discovery reads each static layer payload once", {
   expect_identical(names, c("x", "y"))
   expect_identical(actual, 1L)
 })
+
+test_that("Direct scale inference reuses source column names", {
+  d <- data.frame(x = c(1, 2), y = c(3, 4))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  reads <- 0L
+  detect <- .detect_scale_type
+  environment(detect) <- list2env(list(names = function(x) {
+    if (is.data.frame(x)) reads <<- reads + 1L
+    base::names(x)
+  }), parent = environment(detect))
+  expect_identical(detect(p, "x", defer = TRUE), "scale_x_continuous")
+  expect_identical(reads, 1L)
+})

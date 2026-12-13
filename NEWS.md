@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid rechecking known column names when inferring a direct mapped scale.
+
 * Avoid a second full hexadecimal pass when checking a large mixture of hexadecimal and named colours.
 
 * Avoid rescanning converted bin label text when the integer ordering already establishes completeness.
