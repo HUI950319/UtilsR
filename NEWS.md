@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip an empty decimal-formatting pass once probability labels already meet their thresholds.
+
 * Return mapped double point shapes directly when all source values are complete and fillable.
 
 * Construct zero differences directly when both finite native dumbbell endpoints share one vector.

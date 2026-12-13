@@ -620,6 +620,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       values <- v[candidates]
       candidates <- candidates[!is.na(shown) & ((values < 0.05 & shown >= 0.05) |
                                                   (values < 0.01 & shown >= 0.01))]
+      if (!length(candidates)) break
       txt[candidates] <- formatC(v[candidates], format = "f", digits = d)
     }
     if (!is.null(repeated)) {

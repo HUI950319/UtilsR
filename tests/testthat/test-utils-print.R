@@ -3697,3 +3697,15 @@ test_that("Escape mappings are built only for text with layout controls", {
   expect_identical(._pr_escape(c("a\tb", "c\n")), c("a\\tb", "c\\n"))
   expect_identical(as.vector(._pr_escape(matrix("a\tb", 1L))), "a\\tb")
 })
+
+test_that("Probability cell precision stops cleanly when all candidates are resolved", {
+  x <- c(.049991, .009991, .037, NA_real_)
+  expected <- ._p_cells(x)
+  fn <- ._p_cells
+  environment(fn) <- list2env(list(formatC = function(x, ...) {
+    if (!length(x)) stop("formatted an empty set of probability cells")
+    base::formatC(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), expected)
+  expect_identical(fn(c(.0495, .0012)), ._p_cells(c(.0495, .0012)))
+})
