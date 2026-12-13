@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share validation of complete native factor columns that reference the same observations.
+
 * Check missing donor row positions once for shared native time columns.
 
 * Avoid allocating separate groups for singleton sets that share no member.

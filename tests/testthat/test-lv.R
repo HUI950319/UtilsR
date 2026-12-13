@@ -2754,3 +2754,19 @@ test_that("Complete packed factor tables skip building a subset of occupied cell
   d$b <- ordered(rep.int(1L, nrow(d)), levels = 1:2)
   expect_identical(.factor_cell_counts(d, names(d), "n")$n, c(2048L, 2048L))
 })
+
+test_that("Packed cells validate shared native factor observations once", {
+  x <- factor(rep(c("no", "yes"), 2500L))
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
+  count <- .factor_cell_counts
+  scans <- 0L
+  environment(count) <- list2env(list(anyNA = function(x, ...) {
+    if (length(x) == 5000L) scans <<- scans + 1L
+    base::anyNA(x, ...)
+  }), parent = environment(count))
+  expected <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(count(d, names(d), "n"), expected)
+  expect_identical(scans, 1L)
+  d$c[[5000L]] <- NA
+  expect_null(count(d, names(d), "n"))
+})
