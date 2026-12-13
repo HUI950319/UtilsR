@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Return doubles from optimized integer zoom quantiles, as stats::quantile does.
+
 * Reuse the missing-row decision for alluvial roles backed by the same native column.
 
 * Avoid inspecting the same plain paired coordinate range twice before a continuous test.

@@ -4194,3 +4194,13 @@ test_that("Aliased paired comparisons validate the source range once", {
   expect_identical(fn(values, values + 0.2, paired = FALSE)$p.value,
                    stats::t.test(values, values + 0.2)$p.value)
 })
+
+test_that("Direct integer zoom limits retain base quantile storage", {
+  values <- seq_len(10001L)
+  probs <- c(0, .25, .5, .75, 1)
+  expect_identical(.con_quantile_limits(values, c("q0", "q100")), stats::quantile(values, probs[c(1L, 5L)]))
+  expect_identical(.con_quantile_limits(values, c("q0", "q25", "q50", "q75", "q100")),
+                   stats::quantile(values, probs))
+  expect_identical(.con_quantile_limits(rev(values), c("q0", "q25", "q50", "q75", "q100")),
+                   stats::quantile(values, probs))
+})

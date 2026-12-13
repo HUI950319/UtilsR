@@ -839,7 +839,7 @@ plt_con <- function(data,
       rep.int(max(values), length(probs))
     } else c(min(values), max(values))[probs + 1L]
     if (is.integer(values) || all(limits != 0)) {
-      return(stats::setNames(limits, paste0(probs * 100, "%")))
+      return(stats::setNames(as.double(limits), paste0(probs * 100, "%")))
     }
   }
   if (remove_missing && !is.object(values) && is.numeric(values) && length(values) >= 1024L &&
@@ -874,7 +874,7 @@ plt_con <- function(data,
       }
       if (!has_signed_zero) {
         bounds <- .ordered_type_seven(n, probs, function(i) values[if (decreasing) n + 1 - i else i])
-        return(stats::setNames(bounds, paste0(probs * 100, "%")))
+        return(stats::setNames(as.double(bounds), paste0(probs * 100, "%")))
       }
     }
   }
