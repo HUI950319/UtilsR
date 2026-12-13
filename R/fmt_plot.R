@@ -5075,13 +5075,16 @@ fmt_com <- function(plot,
       add_pairs <- function(value, subset, declared = FALSE, pair_order = layout_order) {
         available <- pair_order[!is.na(pair_order) & pair_order %in% value]
         reference <- if (is.numeric(ref_group)) pair_order[ref_group] else ref_group
-        pairs <- if (ref_all) lapply(available, function(value) c(value, value)) else
-          if (!is.null(reference)) lapply(setdiff(available, reference), function(value) c(reference, value)) else
-          if (is.list(comparisons)) comparisons else
-          if (length(available) < 2L) list() else
+        pairs <- if (ref_all) {
+          lapply(available, function(value) c(value, value))
+        } else if (!is.null(reference)) {
+          if (!declared && !reference %in% available) return(invisible(NULL))
+          lapply(setdiff(available, reference), function(value) c(reference, value))
+        } else if (is.list(comparisons)) {
+          if (declared) comparisons else Filter(function(pair) all(pair %in% available), comparisons)
+        } else if (length(available) < 2L) list() else
           if (comparisons == "con") Map(c, utils::head(available, -1L), utils::tail(available, -1L)) else
           utils::combn(available, 2L, simplify = FALSE)
-        if (!declared) pairs <- Filter(function(pair) all(pair %in% available), pairs)
         keys <- vapply(pairs, function(pair) pair_key(pair[1L], pair[2L], subset), character(1))
         layout_keys <<- unique(c(layout_keys, keys))
       }

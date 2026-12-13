@@ -1347,3 +1347,18 @@ test_that("Free comparison brackets match each legend context once", {
   expect_equal(run(f), expected)
   expect_identical(lookups, 0L)
 })
+
+test_that("Observed automatic pairs need no repeated membership checks", {
+  p <- com_plot(iris)
+  f <- fmt_com
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(pair %in% available)))
+      stop("rechecked an automatically selected pair")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  for (reference in list(NULL, 2L)) {
+    label_y <- c(8, 9)
+    run <- function(fn) suppressWarnings(com_stat(fn(p, ref.group = reference, label.y = label_y)))
+    expect_equal(run(f), run(fmt_com))
+  }
+})
