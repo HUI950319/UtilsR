@@ -844,3 +844,27 @@ test_that("Repeated named list inventories reuse object size including the eleme
   expect_identical(visits, 1L)
   expect_identical(result[["Size"]][2:3], rep(as.double(native(value)) / 1024^2, 2L))
 })
+
+test_that("Equal size bars format their HTML only once", {
+  bindings <- list2env(stats::setNames(rep(list(1:5), 34L), paste0("size", seq_len(34L))))
+  html <- NULL
+  fmt <- gt::fmt
+  local_mocked_bindings(fmt = function(data, ..., fns) {
+    if (is.list(fns) && is.function(fns[["html"]]) &&
+        any(grepl("width:110px", deparse(body(fns[["html"]])), fixed = TRUE))) {
+      html <<- fns[["html"]]
+    }
+    fmt(data, ..., fns = fns)
+  }, .package = "gt")
+  invisible(check_size(envir = bindings))
+  widths <- c(34, rep.int(1, 34L))
+  expected <- html(widths)
+  expect_match(expected[[1L]], "width:100.0000%", fixed = TRUE)
+  body(html) <- body(html)
+  environment(html) <- list2env(list(sprintf = function(fmt, x) {
+    if (length(x) > 1L) stop("formatted each equal HTML size bar")
+    base::sprintf(fmt, x)
+  }), parent = environment(html))
+  expect_identical(html(widths), expected)
+  expect_length(unique(html(rep.int(0, 35L))), 1L)
+})

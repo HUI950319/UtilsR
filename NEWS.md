@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Render uniform object-size bars from one formatted HTML fragment.
+
 * Keep the original validated integer range for compact quantile binning.
 
 * Skip an empty decimal-formatting pass once probability labels already meet their thresholds.
