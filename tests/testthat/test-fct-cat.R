@@ -1896,3 +1896,14 @@ test_that("Unnamed factor positions do not allocate a vector of missing argument
   expect_identical(reorder(input, 3L, 1L), fct_cat(input, 3L, 1L))
   expect_error(reorder(input, 3L, a = 1L), "must be ALL named")
 })
+
+test_that("Small native factor index vectors reuse validated extrema", {
+  check <- .check_integer_index
+  environment(check) <- list2env(list(anyNA = function(x, ...) {
+    if (is.integer(x)) stop("checked native index missingness again")
+    base::anyNA(x, ...)
+  }), parent = environment(check))
+  expect_identical(check(c(first = 3L, second = 2L, last = 1L), "ref_idx", 3L), c(3L, 2L, 1L))
+  expect_error(.check_integer_index(c(1L, NA_integer_), "ref_idx", 3L), "finite integer")
+  expect_error(.check_integer_index(c(1L, 4L), "ref_idx", 3L), "between 1 and 3")
+})

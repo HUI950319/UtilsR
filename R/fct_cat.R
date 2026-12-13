@@ -669,7 +669,7 @@ fct_cat <- function(x, ...,
       isTRUE(x >= 1L && x <= n_levels)) {
     return(x)
   }
-  if (is.integer(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L &&
+  if (is.integer(x) && !is.object(x) && is.null(dim(x)) && length(x) > 1L &&
       isTRUE(min(x) >= 1L && max(x) <= n_levels)) return(as.integer(x))
   if (is.double(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
     limits <- c(min(x), max(x))

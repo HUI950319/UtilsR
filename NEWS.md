@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid a separate missingness scan for valid ordinary integer index vectors.
+
 * Avoid a row of false flags when every factor reordering argument is unnamed.
 
 * Validate plain numeric recode groups in one pass while reporting invalid indices by group.
