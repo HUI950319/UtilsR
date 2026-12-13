@@ -664,3 +664,17 @@ test_that("Identical facet and layer names need no missing-column mask", {
   expect_identical(mask(data, c("facet", "y")), data)
   expect_true(is.environment(.facet_layer_mask(data, c("facet", "x", "y"))))
 })
+
+test_that("Computed facet discovery reads each static layer payload once", {
+  layer <- new.env(parent = emptyenv())
+  actual <- 0L
+  layer_data <- data.frame(y = 2)
+  makeActiveBinding("data", function() {
+    actual <<- actual + 1L
+    layer_data
+  }, layer)
+  p <- list(data = data.frame(x = 1), layers = list(layer, list(data = function(x) x)))
+  names <- .facet_possible_columns(p, list(rlang::quo(floor(x))))
+  expect_identical(names, c("x", "y"))
+  expect_identical(actual, 1L)
+})

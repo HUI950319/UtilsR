@@ -379,8 +379,9 @@
     plot_names <- names(plot$data)
     previous <- plot_names
     layer_names <- lapply(plot$layers, function(layer) {
-      if (!is.data.frame(layer$data)) return(NULL)
-      current <- names(layer$data)
+      data <- layer$data
+      if (!is.data.frame(data)) return(NULL)
+      current <- names(data)
       if (rlang::is_reference(current, previous)) return(NULL)
       previous <<- current
       current
