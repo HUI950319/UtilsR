@@ -405,7 +405,7 @@
 
 # A literal mapping to an empty data column cannot supply new layer rows.
 .plot_source_columns_only <- function(mapping, columns) {
-  all(vapply(mapping, function(value) {
+  is_source <- function(value) {
     expr <- rlang::get_expr(value)
     if (is.null(expr)) return(TRUE)
     if (is.symbol(expr)) return(as.character(expr) %in% columns)
@@ -415,7 +415,9 @@
       return(as.character(expr[[3L]]) %in% columns)
     identical(expr[[1L]], quote(`[[`)) && rlang::is_string(expr[[3L]]) &&
       expr[[3L]] %in% columns
-  }, logical(1L)))
+  }
+  for (value in mapping) if (!is_source(value)) return(FALSE)
+  TRUE
 }
 
 # Names referenced by standard wrap and grid facet expressions.

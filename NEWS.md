@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Stop inspecting plot mappings once an expression requires computed data.
+
 * Compute exact selected calendar memberships once for aliased UpSet input columns.
 
 * Share the observed factor counts of aliased Sankey stages while keeping their nodes distinct.

@@ -955,3 +955,13 @@ test_that("Tiles in trained palette order reuse their fill values", {
   }
   expect_identical(unique(tiles(out)), unname(colours))
 })
+
+test_that("Source-only plot mapping checks stop at the first computed aesthetic", {
+  native <- rlang::get_expr
+  local_mocked_bindings(get_expr = function(x, ...) {
+    if (identical(x, quote(later_mapping))) stop("inspected a mapping after a computed aesthetic")
+    native(x, ...)
+  }, .package = "rlang")
+  expect_false(.plot_source_columns_only(list(x = quote(x + 1), y = quote(later_mapping)), c("x", "y")))
+  expect_true(.plot_source_columns_only(list(x = quote(.data$x), y = quote(.data[["y"]]), z = NULL), c("x", "y")))
+})
