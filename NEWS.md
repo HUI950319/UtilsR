@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the ordered quantile path for a unique double zero and retain native tie handling for repeated zeros.
+
 * Reuse the same cell codes for singleton factor levels in packed counts.
 
 * Decode compact opaque hexadecimal ramps once while retaining source alpha for translucent stops.

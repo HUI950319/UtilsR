@@ -4082,3 +4082,21 @@ test_that("Complete logical dot groups are counted without a missing scan", {
   d$g[[1L]] <- NA
   expect_identical(fn(d, "g"), data.frame(g = c(NA, FALSE, TRUE), n = c(1L, 1000L, 499L)))
 })
+
+test_that("A unique ordered zero retains direct quantile evaluation", {
+  x <- seq(-5000, 5000, by = 1)
+  x[5001L] <- -0
+  limits <- c("q15", "q50", "q82")
+  probs <- c(0.15, 0.5, 0.82)
+  quantile <- stats::quantile
+  local_mocked_bindings(quantile = function(values, ...) {
+    if (identical(1 / values, 1 / x)) stop("partially sorted values with one stored zero")
+    quantile(values, ...)
+  }, .package = "stats")
+  actual <- .con_quantile_limits(x, limits)
+  expected <- quantile(x, probs)
+  expect_identical(actual, expected)
+  expect_identical(1 / actual, 1 / expected)
+  tied <- c(x[1:5001], 0, x[5002:length(x)])
+  expect_identical(1 / .con_quantile_limits(tied, limits), 1 / quantile(tied, probs))
+})

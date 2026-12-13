@@ -866,7 +866,12 @@ plt_con <- function(data,
       low <- values[[if (decreasing) n else 1L]]
       high <- values[[if (decreasing) 1L else n]]
       # Partial sorting can select a different sign among repeated double zeros.
-      has_signed_zero <- is.double(values) && low <= 0 && high >= 0 && 0 %in% values
+      has_signed_zero <- is.double(values) && low <= 0 && high >= 0 && if (decreasing) {
+        0 %in% values
+      } else {
+        at <- findInterval(0, values)
+        at > 1L && values[[at]] == 0 && values[[at - 1L]] == 0
+      }
       if (!has_signed_zero) {
         bounds <- .ordered_type_seven(n, probs, function(i) values[if (decreasing) n + 1 - i else i])
         return(stats::setNames(bounds, paste0(probs * 100, "%")))
