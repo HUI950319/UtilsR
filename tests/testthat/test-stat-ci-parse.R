@@ -2523,3 +2523,13 @@ test_that("Complete ratio intervals skip collecting every logarithm row", {
   expect_identical(f(x, exp = TRUE, output = "ci", level = .8),
                    stat_ci_parse(x, exp = TRUE, output = "ci", level = .8))
 })
+
+test_that("Interval precision extrema already detect missing values", {
+  x <- c("1.5 (0.5, 2.5)", "2.25 (1.25, 3.25)", NA_character_)
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(d))) stop("rescanned parsed interval precision for missingness")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
+})

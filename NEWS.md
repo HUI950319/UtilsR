@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Detect missing parsed precision from its maximum before formatting intervals.
+
 * Compute complete ratio interval transformations without gathering all row positions.
 
 * Reuse one scale inference for uniform estimates, bounds, and precisions without building a sample dictionary.
