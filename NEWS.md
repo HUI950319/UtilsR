@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid copying columns when a missing-data selection pattern matches the entire native table.
+
 * Share validation of complete native factor columns that reference the same observations.
 
 * Check missing donor row positions once for shared native time columns.

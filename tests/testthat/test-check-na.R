@@ -1788,3 +1788,15 @@ test_that("All-missing integers and flags need only one finite-range sentinel", 
   values <- c(NA_real_, Inf, rep.int(NA_real_, 1438L))
   expect_identical(fn(values), 1439L)
 })
+
+test_that("Full pattern matches keep the original native data frame", {
+  d <- data.frame(x1 = c("known", NA), x2 = c(1, 2))
+  expected <- suppressMessages(check_na(d, pattern = "^x"))
+  fn <- check_na
+  environment(fn) <- list2env(list("[" = function(x, ...) {
+    if (rlang::is_reference(x, d)) stop("copied all columns after a full pattern match")
+    base::`[`(x, ...)
+  }), parent = environment(fn))
+  expect_identical(suppressMessages(fn(d, pattern = "^x")), expected)
+  expect_identical(suppressMessages(check_na(d, pattern = "^x2")), suppressMessages(check_na(d["x2"])))
+})

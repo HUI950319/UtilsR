@@ -119,11 +119,16 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       cli::cli_abort(c("{.arg pattern} must be a valid regular expression.",
                        "x" = "{conditionMessage(matched)}"))
     }
-    # Use positional column selection for data.table, without evaluating j in the data.
-    data <- if (inherits(data, "data.table")) {
-      data[, matched, with = FALSE, drop = FALSE]
-    } else {
-      data[, matched, drop = FALSE]
+    native_frame <- identical(class(data), "data.frame") ||
+      identical(class(data), c("tbl_df", "tbl", "data.frame")) ||
+      identical(class(data), c("data.table", "data.frame"))
+    if (!native_frame || length(matched) != ncol(data)) {
+      # Use positional selection for data.table without evaluating j in the data.
+      data <- if (inherits(data, "data.table")) {
+        data[, matched, with = FALSE, drop = FALSE]
+      } else {
+        data[, matched, drop = FALSE]
+      }
     }
   } else if (...length() > 0L) {
     data <- dplyr::select(dplyr::ungroup(data), ...)
