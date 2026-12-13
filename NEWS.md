@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check aliased native calendar columns once before preparing alluvial data.
+
 * Share character conversion across aliased ordinary factor stages when building Sankey paths.
 
 * Reuse the layer data while testing and dispatching position scale inference.

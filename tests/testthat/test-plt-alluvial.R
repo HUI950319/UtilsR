@@ -2147,3 +2147,18 @@ test_that("Distinct alluvial calendar levels use their existing positions", {
   }, .package = "vctrs")
   expect_identical(run()$data, expected)
 })
+
+test_that("Alluvial completeness checks reuse aliased native dates", {
+  dates <- as.Date("2024-01-01") + rep(1:2, each = 650L)
+  d <- vctrs::new_data_frame(list(category = dates, group = dates))
+  draw <- plt_alluvial
+  scans <- 0L
+  native <- .alluvial_calendar_runs
+  environment(draw) <- list2env(list(.alluvial_calendar_runs = function(x) {
+    if (inherits(x, "Date")) scans <<- scans + 1L
+    native(x)
+  }, .save_sized = function(p, ...) p), parent = environment(draw))
+  run <- function(fn) suppressMessages(fn(d, cat_var = "category", group = "group", label_args = list(style = "none")))$data
+  expect_identical(run(draw), run(plt_alluvial))
+  expect_identical(scans, 1L)
+})
