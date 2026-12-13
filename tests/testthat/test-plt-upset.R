@@ -1987,3 +1987,17 @@ test_that("Complete logical sets selected on both flags need no missingness mask
   run <- function(fn, d) fn(d, vars = c("a", "b"), levels = c(TRUE, FALSE), output = "data")
   expect_identical(run(f, d), run(plt_upset, d))
 })
+
+test_that("Interior sparse membership subsets avoid full set matching", {
+  large <- seq.int(1L, 18001L, by = 2L)
+  subset <- large[1001:3000]
+  fn <- .upset_observed_intersections
+  environment(fn) <- list2env(list("%in%" = function(x, table) {
+    if (identical(x, subset) && identical(table, large)) stop("matched a complete interior set slice")
+    base::`%in%`(x, table)
+  }), parent = environment(fn))
+  expect_identical(fn(list(subset, large)), 2L)
+  changed <- subset
+  changed[[20L]] <- changed[[20L]] + 1L
+  expect_identical(fn(list(changed, large)), 3L)
+})

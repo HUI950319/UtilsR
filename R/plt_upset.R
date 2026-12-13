@@ -702,10 +702,16 @@ plt_upset <- function(data,
       small_first <- length(left) <= length(right)
       small <- if (small_first) left else right
       large <- if (small_first) right else left
+      n_small <- length(small)
+      n_large <- length(large)
       offset <- if (small[[1L]] == large[[1L]]) 0L else
-        if (small[[length(small)]] == large[[length(large)]]) length(large) - length(small)
-      if (length(small) >= 1024L && !is.null(offset) &&
-          identical(small, large[seq.int(offset + 1L, length.out = length(small))])) {
+        if (small[[n_small]] == large[[n_large]]) n_large - n_small else
+          if (n_small >= 1024L && small[[1L]] > large[[1L]] && small[[n_small]] < large[[n_large]]) {
+            findInterval(small[[1L]], large) - 1L
+          }
+      if (n_small >= 1024L && !is.null(offset) && offset >= 0L &&
+          offset + n_small <= n_large && small[[n_small]] == large[[offset + n_small]] &&
+          identical(small, large[seq.int(offset + 1L, length.out = n_small)])) {
         length(small)
       } else if (length(large) >= 1024L && length(small) <= length(large) / 64) {
         at <- pmax.int(1L, findInterval(small, large))
