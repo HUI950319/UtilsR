@@ -1928,3 +1928,20 @@ test_that("Formatted probability rows need no further significance missingness s
   expect_identical(stat_pval(letters[1:3], add_star_p = c(.02, NA, .001)),
                    c("a*", "b", "c***"))
 })
+
+test_that("Validated exponent text need not be checked for encoding twice", {
+  x <- c("2e\u22124", "3E\u20134", "<1e\u20143", NA_character_)
+  f <- stat_pval
+  native <- .normalize_pvalue_exponent
+  checks <- 0L
+  environment(f) <- list2env(list(.normalize_pvalue_exponent = function(text, validated = FALSE) {
+    if (!validated) checks <<- checks + 1L
+    native(text)
+  }), parent = environment(f))
+  expect_identical(f(x), stat_pval(x))
+  expect_identical(checks, 0L)
+  invalid <- rawToChar(as.raw(255L))
+  Encoding(invalid) <- "UTF-8"
+  expect_error(stat_pval(invalid), "numeric strings")
+  expect_identical(native(invalid), invalid)
+})

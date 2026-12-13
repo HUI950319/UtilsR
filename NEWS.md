@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve the input notation while using the encoding checks already completed by the P-value parser.
+
 * Detect missing parsed precision from its maximum before formatting intervals.
 
 * Compute complete ratio interval transformations without gathering all row positions.
