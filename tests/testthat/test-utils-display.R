@@ -1966,3 +1966,15 @@ test_that("A chip notice does not style its timestamp twice", {
   expect_identical(run("chip"), old)
   expect_match(paste(cli::ansi_strip(regular), collapse = "\n"), "finished")
 })
+
+test_that("Plain boxes split only their multiline entries", {
+  withr::local_options(cli.num_colors = 1L, cli.width = 55L)
+  value <- c("", paste("Line", 1:149), "A\r\nB\n")
+  display <- .cat_box
+  environment(display) <- list2env(list(strsplit = function(x, ...) {
+    if (length(x) == length(value)) stop("split every plain box line")
+    base::strsplit(x, ...)
+  }), parent = environment(display))
+  show <- function(fn) capture.output(fn(value), type = "message")
+  expect_identical(show(display), show(.cat_box))
+})

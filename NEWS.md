@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse existing single lines when making a plain box with a few embedded line breaks.
+
 * Avoid computing a full-notice timestamp colour while displaying a chip notice.
 
 * Check aliased native calendar columns once before preparing alluvial data.

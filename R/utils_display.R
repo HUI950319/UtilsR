@@ -141,9 +141,15 @@ console_width <- function() {
     if (length(windows_lines)) {
       cat_text[windows_lines] <- gsub("\r\n", "\n", cat_text[windows_lines], fixed = TRUE)
     }
-    split_lines <- if (any(grepl("\033", cat_text, fixed = TRUE))) cli::ansi_strsplit else strsplit
-    cat_text <- unlist(split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE),
-                       use.names = FALSE)
+    ansi <- any(grepl("\033", cat_text, fixed = TRUE))
+    if (!ansi && length(multiline) < length(cat_text) / 2L) {
+      lines <- as.list(cat_text)
+      lines[multiline] <- strsplit(paste0(cat_text[multiline], "\n"), "\n", fixed = TRUE)
+    } else {
+      split_lines <- if (ansi) cli::ansi_strsplit else strsplit
+      lines <- split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE)
+    }
+    cat_text <- unlist(lines, use.names = FALSE)
   }
   label <- paste(cfg$symbol, cat_text, cfg$symbol)
 
