@@ -387,3 +387,19 @@ test_that("Plain text elements are built once across differing plot themes", {
   expect_identical(calls, 1L)
   expect_identical(lapply(after, function(x) x$theme), lapply(before, function(x) x$theme))
 })
+
+test_that("Equal text colours share colour validation", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg))
+  call <- function() fmt_text(p, title_color = "steelblue", subtitle_color = "steelblue",
+                              caption_color = "steelblue", axis_title_color = "steelblue")
+  expected <- call()
+  decode <- grDevices::col2rgb
+  calls <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(col, "steelblue")) calls <<- calls + 1L
+    decode(col, ...)
+  }, .package = "grDevices")
+  expect_identical(call()$theme, expected$theme)
+  expect_identical(calls, 1L)
+  expect_error(fmt_text(p, title_color = "steelblue", caption_color = "invalid-colour-example"), "caption_color")
+})

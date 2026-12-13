@@ -3506,16 +3506,22 @@ fmt_text <- function(plot,
         (is.object(value) && (arg == "title_hjust" || !inherits(value, "rel")))))
       cli::cli_abort("{.arg {arg}} must be NULL or a finite scalar in its allowed range.")
   }
+  previous_colour <- NULL
   for (arg in c("title_face", "title_color", "subtitle_face", "subtitle_color",
                 "caption_face", "caption_color", "axis_title_face", "axis_title_color")) {
     value <- get(arg)
     if (is.null(value)) next
     if (!is.atomic(value) || !length(value) || !is.null(dim(value)))
       cli::cli_abort("{.arg {arg}} must be NULL or a non-empty vector.")
-    if (endsWith(arg, "_color") && !tryCatch({ grDevices::col2rgb(value); TRUE },
-        error = function(e) FALSE, warning = function(w) FALSE))
-      cli::cli_abort("{.arg {arg}} must contain valid R colours.")
-    if (endsWith(arg, "_color") && is.factor(value)) assign(arg, as.character(value))
+    if (endsWith(arg, "_color")) {
+      if (!identical(value, previous_colour) &&
+          !tryCatch({ grDevices::col2rgb(value); TRUE },
+                    error = function(e) FALSE, warning = function(w) FALSE)) {
+        cli::cli_abort("{.arg {arg}} must contain valid R colours.")
+      }
+      previous_colour <- value
+      if (is.factor(value)) assign(arg, as.character(value))
+    }
   }
   unchanged <- list(xlab, ylab, title, subtitle, caption, legend_title,
                     title_size, title_face, title_color, title_hjust,

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse colour validation across text roles that receive the same colour.
+
 * Return the usual empty size table without starting an object traversal.
 
 * Use interval assignments for overlapping dense UpSet memberships without row-wise bitwise intermediates.
