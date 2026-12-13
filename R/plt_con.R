@@ -904,9 +904,13 @@ plt_con <- function(data,
 }
 
 .has_finite_plot_values <- function(values) {
-  (!is.object(values) && length(values) &&
-     (is.finite(values[[1L]]) || is.finite(values[[length(values)]]))) ||
-    any(is.finite(values))
+  n <- length(values)
+  native <- !is.object(values) && n > 0L
+  if (native && (is.finite(values[[1L]]) || is.finite(values[[n]]))) return(TRUE)
+  if (native && n >= 1024L && (is.integer(values) || is.logical(values))) {
+    return(min(Inf, values, na.rm = TRUE) < Inf)
+  }
+  any(is.finite(values))
 }
 
 .con_dot_breaks <- function(values) {

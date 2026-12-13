@@ -4204,3 +4204,17 @@ test_that("Direct integer zoom limits retain base quantile storage", {
   expect_identical(.con_quantile_limits(rev(values), c("q0", "q25", "q50", "q75", "q100")),
                    stats::quantile(values, probs))
 })
+
+test_that("Integer finite presence checks need no row-sized mask", {
+  values <- rep.int(NA_integer_, 1800L)
+  fn <- .has_finite_plot_values
+  environment(fn) <- list2env(list(is.finite = function(x) {
+    if (length(x) > 1024L && is.integer(x)) stop("allocated an integer finite-presence mask")
+    base::is.finite(x)
+  }), parent = environment(fn))
+  expect_false(fn(values))
+  values[[907L]] <- -.Machine$integer.max
+  expect_true(fn(values))
+  expect_false(fn(rep(NA_real_, 1500L)))
+  expect_true(fn(c(NA_integer_, 0L, NA_integer_)))
+})

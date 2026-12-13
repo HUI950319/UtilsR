@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the finite storage property of native integers and logicals when detecting observed plot values.
+
 * Validate scalar simple grid units without constructing a numeric range.
 
 * Return exact disjoint Jaccard sets when integer or logical features are grouped by the same column.
