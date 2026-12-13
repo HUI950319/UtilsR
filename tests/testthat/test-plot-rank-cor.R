@@ -2248,3 +2248,14 @@ test_that("Identical rank scatter scores share an identical raw-axis transformat
   expect_identical(run(f), run(PlotRankCor))
   expect_identical(passes, 1L)
 })
+
+test_that("One observed rank method needs no full group ID vector", {
+  d <- data.frame(stat = seq_len(1400L), value = seq_len(1400L) / 100, method = "one")
+  id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, d$method)) stop("allocated a full ID for a single rank method")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_error(PlotRankCor(d, stat.by = "stat", value.by = "value", method.by = "method"),
+               "must have exactly 2 levels, got 1")
+})

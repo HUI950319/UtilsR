@@ -297,7 +297,9 @@ PlotRankCor <- function(
       if (sum(method_values[probe] == method_values[probe + 1L]) >= 30L)
         getExportedValue("vctrs", "vec_run_sizes")(method_values)
     }
-    if (length(sizes) == 2L) {
+    if (length(sizes) == 1L) {
+      structure(1L, n = 1L)
+    } else if (length(sizes) == 2L) {
       structure(rep.int(1:2, sizes), n = 2L)
     } else vctrs::vec_group_id(method_values)
   }
@@ -307,8 +309,8 @@ PlotRankCor <- function(
     vctrs::vec_unique(method_values)
   } else {
     n_methods <- attr(method_ids, "n")
-    if (n_methods == length(method_ids)) method_values else
-      if (n_methods == 1L) method_values[1L] else method_values[!duplicated(method_ids, nmax = n_methods)]
+    if (n_methods == 1L) method_values[1L] else
+      if (n_methods == length(method_ids)) method_values else method_values[!duplicated(method_ids, nmax = n_methods)]
   }
   if (is.factor(method_keys))
     method_keys <- method_keys[order(as.integer(method_keys))]

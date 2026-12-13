@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Report the usual two-method requirement without constructing group IDs for a single method run.
+
 * Skip full membership matching for a verified interior slice of a sparse UpSet set.
 
 * Keep the ordered quantile path for a unique double zero and retain native tie handling for repeated zeros.
