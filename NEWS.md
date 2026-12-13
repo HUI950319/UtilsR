@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check whitespace boundaries before normalizing text for built-in and custom missing-value patterns.
+
 * Reuse all original row positions for constant native calendar rank groups.
 
 * Reuse sorted significance thresholds across comparisons and preserve the first label for ties.

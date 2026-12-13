@@ -1759,3 +1759,18 @@ test_that("Wholly missing text columns skip special marker checks", {
   actual <- fn(d)
   expect_identical(actual[["_data"]], expected[["_data"]])
 })
+
+test_that("Special marker detection leaves ordinary phrase spacing untouched", {
+  values <- c("not available", "Not  available", "  Unknown", "Not\tavailable",
+              "not\u00a0available", "label regular", "\n", "not applicable", NA)
+  expected <- c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, FALSE)
+  f <- .is_special_value
+  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "[\\h\\v]+") &&
+        ("not available" %in% x || "label regular" %in% x))
+      stop("normalized already ordinary phrase spacing")
+    base::gsub(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values), expected)
+  expect_identical(f(values, "^not available$"), c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
+})

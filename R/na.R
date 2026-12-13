@@ -645,7 +645,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (!length(u) || (!is.null(special) && !length(special))) return(logical(length(u)))
   # Normalize only values holding whitespace and match caselessly, so values
   # such as identifiers are not copied, lowercased or trimmed with TRE.
-  ws <- grep("[\\h\\v]", u, perl = TRUE)
+  changed_space <- "^[\\h\\v]|[\\h\\v]\\z|[\\h\\v]{2}|(?! )[\\h\\v]"
+  ws <- grep(changed_space, u, perl = TRUE)
   if (length(ws)) {
     u[ws] <- gsub("^ | $", "", gsub("[\\h\\v]+", " ", u[ws], perl = TRUE),
                   perl = TRUE)
