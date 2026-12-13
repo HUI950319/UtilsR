@@ -2485,3 +2485,17 @@ test_that("Forced additive intervals share their unset scale flags", {
   expect_false(any(out$ambiguous))
   expect_true(rlang::is_reference(out$is_exp, out$ambiguous))
 })
+
+test_that("Positive interval bounds reuse their validated row flags", {
+  e <- seq_len(1100L) + 1
+  valid <- rep.int(TRUE, length(e))
+  valid[100L] <- FALSE
+  unit <- matrix(1, length(e), 3L)
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(x, y) {
+    if (identical(substitute(y), quote(lo > 0))) stop("built row-length positivity masks for positive intervals")
+    base::`&`(x, y)
+  }), parent = environment(f))
+  expect_identical(f(e, e - 1, e + 1, unit, TRUE, valid), .ci_scale(e, e - 1, e + 1, unit, TRUE, valid))
+  expect_false(f(e, e - 1, e + 1, unit, TRUE, valid)$is_exp[[100L]])
+})

@@ -801,13 +801,14 @@ stat_ci_parse <- function(x,
     return(list(is_exp = unset, invalid = invalid,
                 ambiguous = unset, asymmetric = ok & a_lin - r_lin > 0.2))
   }
-  pos <- ok & lo > 0 & est > 0
+  pos <- if (n >= 1024L && isTRUE(min(lo) > 0 && min(est) > 0)) ok else
+    ok & lo > 0 & est > 0
   all_positive <- all(pos)
   if (isTRUE(exp)) {
     if (!all_positive) invalid <- invalid | (ok & !pos)
     ok <- pos
   }
-  if (!any(pos)) {
+  if (!all_positive && !any(pos)) {
     unset <- rep.int(FALSE, n)
     return(list(is_exp = unset, invalid = invalid, ambiguous = unset,
                 asymmetric = if (isTRUE(exp)) unset else ok & a_lin - r_lin > 0.2))
