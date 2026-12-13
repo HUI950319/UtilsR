@@ -328,3 +328,16 @@ test_that("theme spacing reads grid coefficients in the unit validator only", {
   expect_error(fn(panel.spacing = grid::unit(Inf, "pt")), "panel.spacing.*finite")
   expect_identical(fn(panel.spacing = c(1, 2))$panel.spacing, theme_my(panel.spacing = c(1, 2))$panel.spacing)
 })
+
+test_that("Validated theme margins are converted without rechecking their type", {
+  calls <- 0L
+  fn <- theme_my
+  environment(fn) <- list2env(list(is.numeric = function(x) {
+    if (identical(substitute(x), quote(plot.margin))) calls <<- calls + 1L
+    base::is.numeric(x)
+  }), parent = environment(fn))
+  expect_identical(as.numeric(fn(plot.margin = c(1, 2, 3, 4))$plot.margin), c(1, 2, 3, 4))
+  expect_identical(as.numeric(fn(plot.margin = 3)$plot.margin), rep.int(3, 4L))
+  expect_identical(calls, 2L)
+  expect_error(fn(plot.margin = c(1, 2)), "finite numeric values")
+})

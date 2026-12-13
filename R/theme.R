@@ -97,20 +97,11 @@ theme_my <- function(palette = "black_and_white", base_size = 14,
        !length(plot.margin) %in% c(1L, 4L) || any(!is.finite(plot.margin))))
     stop("'plot.margin' must contain one or four finite numeric values.", call. = FALSE)
 
-  # Process plot.margin
-  if (is.null(plot.margin)) {
-    margin_val <- rep(base_size / 2, 4)
-  } else if (is.numeric(plot.margin)) {
-    if (length(plot.margin) == 1) {
-      margin_val <- rep(plot.margin, 4)
-    } else if (length(plot.margin) == 4) {
-      margin_val <- plot.margin
-    } else {
-      stop("plot.margin \u5fc5\u987b\u4e3a\u957f\u5ea6\u4e3a1\u62164\u7684\u6570\u503c\u5411\u91cf\uff0c\u6216\u4e3aNULL")
-    }
-  } else {
-    stop("plot.margin \u5fc5\u987b\u4e3a\u6570\u503c\u6216NULL")
-  }
+  margin_val <- if (is.null(plot.margin)) {
+    rep.int(base_size / 2, 4L)
+  } else if (length(plot.margin) == 1L) {
+    rep.int(plot.margin, 4L)
+  } else plot.margin
   plot.margin <- ggplot2::margin(margin_val[1], margin_val[2],
                                   margin_val[3], margin_val[4])
 
