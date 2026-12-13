@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate large double index vectors using the integer values that will be returned.
+
 * Render uniform object-size bars from one formatted HTML fragment.
 
 * Keep the original validated integer range for compact quantile binning.

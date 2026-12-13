@@ -661,8 +661,9 @@ fct_cat <- function(x, ...,
       isTRUE(min(x) >= 1L && max(x) <= n_levels)) return(as.integer(x))
   if (is.double(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
     limits <- c(min(x), max(x))
-    if (isTRUE(limits[1L] >= 1 && limits[2L] <= n_levels) && all(x == trunc(x))) {
-      return(as.integer(x))
+    if (isTRUE(limits[1L] >= 1 && limits[2L] <= min(n_levels, .Machine$integer.max))) {
+      indices <- as.integer(x)
+      if (all(x == indices)) return(indices)
     }
   }
   .register_integer64(x)

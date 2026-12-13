@@ -1832,3 +1832,15 @@ test_that("Opposite logical endpoints suffice to declare both factor levels", {
     expect_identical(f(other), factor(other))
   }
 })
+
+test_that("Long double factor indices reuse the checked integer conversion", {
+  x <- seq_len(1700L) / 1
+  fn <- .check_integer_index
+  environment(fn) <- list2env(list(trunc = function(x, ...) {
+    if (length(x) > 1024L && all(x == base::trunc(x))) stop("truncated already convertible factor indices")
+    base::trunc(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, "indices", length(x)), seq_along(x))
+  expect_error(fn(c(1, 2.5), "indices", 3L), "finite integer values")
+  expect_error(fn(c(1, 5), "indices", 3L), "between 1 and 3")
+})
