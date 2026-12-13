@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Construct zero differences directly when both finite native dumbbell endpoints share one vector.
+
 * Reuse native category codes for aliased scatter colour and shape columns.
 
 * Return doubles from optimized integer zoom quantiles, as stats::quantile does.

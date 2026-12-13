@@ -1872,3 +1872,18 @@ test_that("Complete aliased integer64 endpoints need no missing mask", {
   expected[7L] <- bit64::NA_integer64_
   expect_identical(f(x, x), expected)
 })
+
+test_that("Aliased native dumbbell endpoints use known zero differences", {
+  n <- 1220L
+  scores <- seq_len(n)
+  d <- data.frame(feature = paste0("f", seq_len(n)), first = scores, second = scores)
+  fn <- PlotDumbbell
+  environment(fn) <- list2env(list("-" = function(e1, e2) {
+    if (!missing(e2) && identical(substitute(e1), quote(end_values)) &&
+        identical(substitute(e2), quote(start_values))) stop("subtracted the same dumbbell endpoints")
+    if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
+  }), parent = environment(fn))
+  p <- fn(d, x_col = "first", xend_col = "second", y_col = "feature", top_n = 8L)
+  expected <- PlotDumbbell(d, x_col = "first", xend_col = "second", y_col = "feature", top_n = 8L)
+  expect_identical(p$data, expected$data)
+})
