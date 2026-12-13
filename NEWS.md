@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid inspecting the same plain paired coordinate range twice before a continuous test.
+
 * Use contiguous group samples in either order while retaining their original test-side assignments.
 
 * Keep already distinct ordered calendar values off the run-length path in distribution plots.

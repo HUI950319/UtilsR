@@ -1261,12 +1261,13 @@ plt_con <- function(data,
     return(function(x, y, ...) {
       args <- list(...)
       paired <- isTRUE(args$paired)
-      complete <- if (paired && (is.object(x) || is.object(y) ||
-        length(x) != length(y) || anyNA(x) || anyNA(y))) stats::complete.cases(x, y)
+      native <- !is.object(x) && !is.object(y)
+      shared <- native && rlang::is_reference(x, y)
+      complete <- if (paired && (!native || length(x) != length(y) ||
+        anyNA(x) || (!shared && anyNA(y)))) stats::complete.cases(x, y)
       bounds <- NULL
-      if (is.null(complete) && !is.object(x) && !is.object(y) &&
-          (length(x) || length(y))) {
-        bounds <- c(min(x, y), max(x, y))
+      if (is.null(complete) && native && (length(x) || length(y))) {
+        bounds <- if (shared) c(min(x), max(x)) else c(min(x, y), max(x, y))
       }
       if (is.null(bounds) || !all(is.finite(bounds))) {
         bounds <- suppressWarnings(if (is.null(complete)) range(x, y, finite = TRUE) else

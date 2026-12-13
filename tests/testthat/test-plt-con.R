@@ -4178,3 +4178,19 @@ test_that("Descending comparison samples reuse group runs", {
   expect_identical(result[seq_along(result)], expected[seq_along(expected)])
   expect_identical(get_cache(result), get_cache(expected))
 })
+
+test_that("Aliased paired comparisons validate the source range once", {
+  values <- seq_len(1600L) / 100
+  make_test <- .con_pairwise_test
+  environment(make_test) <- list2env(list(min = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 2L && all(vapply(args, identical, logical(1L), y = values)))
+      stop("ranged the same comparison vector twice")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(make_test))
+  fn <- make_test("t.test")
+  expected <- stats::t.test(values, values, paired = TRUE)
+  expect_identical(fn(values, values, paired = TRUE)$statistic, expected$statistic)
+  expect_identical(fn(values, values + 0.2, paired = FALSE)$p.value,
+                   stats::t.test(values, values + 0.2)$p.value)
+})
