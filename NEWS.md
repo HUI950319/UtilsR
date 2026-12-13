@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse valid confidence interval rows when all the examined bounds pass.
+
 * Derive integer mantissa precision directly from exponents when no decimal points appear.
 
 * Check for rejected bracket pairs only when some parsed intervals are mismatched.

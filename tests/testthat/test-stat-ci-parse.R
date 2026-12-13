@@ -2462,3 +2462,17 @@ test_that("Integral interval mantissas have no decimal positions to gather", {
   expect_identical(f(text), .ci_extract(text))
   expect_true(all(f(text)$digits == 0))
 })
+
+test_that("Confidence interval scales reuse valid rows when none are rejected", {
+  e <- seq_len(1400L)
+  u <- matrix(1, length(e), 3L)
+  valid <- rep.int(TRUE, length(e))
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(x, y) {
+    if (identical(substitute(x), quote(valid)) && identical(substitute(y), quote(!invalid)))
+      stop("rebuilt CI row flags without rejected rows")
+    base::`&`(x, y)
+  }), parent = environment(f))
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

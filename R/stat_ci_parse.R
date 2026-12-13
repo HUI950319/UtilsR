@@ -774,7 +774,7 @@ stat_ci_parse <- function(x,
   # Rounding moves each printed number by up to half its unit, no further
   invalid <- valid & (lo >= hi | est < lo - (ue / 2 + ul / 2) |
                         est > hi + (ue / 2 + uh / 2))
-  ok <- valid & !invalid
+  ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
   if (!isTRUE(exp)) {
     # Compare the two half-widths before subtracting to preserve small differences.
     span <- hi - lo
