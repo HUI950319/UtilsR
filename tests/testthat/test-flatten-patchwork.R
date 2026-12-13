@@ -605,3 +605,17 @@ test_that("Whole numeric plot identity selections avoid reconstructing the cell 
   expect_identical(lapply(as.list(actual), function(p) p$labels$title),
                    lapply(as.list(expected), function(p) p$labels$title))
 })
+
+test_that("Valid plot index extrema already rule out missing positions", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- lapply(letters[1:4], function(x) p + ggplot2::labs(title = x))
+  flatten <- fmt_flatten
+  environment(flatten) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(select_inds))) stop("separately scanned the selected plot indices")
+    base::anyNA(x, ...)
+  }), parent = environment(flatten))
+  result <- flatten(plots, select_inds = c(4L, 2L), ncol = 2L)
+  expect_identical(result[[1L]]$labels$title, "d")
+  expect_identical(result[[2L]]$labels$title, "b")
+  expect_error(flatten(plots, select_inds = c(2L, NA_integer_)), "finite integer")
+})

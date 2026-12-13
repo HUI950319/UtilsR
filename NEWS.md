@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use plot selection bounds to validate native indices without a separate missingness pass.
+
 * Avoid rechecking known column names when inferring a direct mapped scale.
 
 * Avoid a second full hexadecimal pass when checking a large mixture of hexadecimal and named colours.
