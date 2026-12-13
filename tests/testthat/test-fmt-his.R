@@ -1238,3 +1238,22 @@ test_that("Native histogram ranges train on endpoints without changing bin count
   expect_identical(ranges(built), before)
   expect_equal(sum(built$data[[1L]]$count), nrow(d))
 })
+
+test_that("Histogram overlays transform explicit ranges once per shared y scale", {
+  transformed <- 0L
+  fixed <- c(13.125, 16.875)
+  tr <- scales::new_transform("tracked", transform = function(x) {
+    if (identical(x, fixed)) transformed <<- transformed + 1L
+    x * 2
+  }, inverse = function(x) x / 2)
+  d <- data.frame(x = rep(1:8, 3L), y = rep(4:11, 3L), g = rep(letters[1:3], each = 8L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(g)) + ggplot2::scale_y_continuous(transform = tr)
+  result <- ggplot2::ggplot_build(fmt_his(p, y_rescale = fixed, binwidth = 2L))
+  expect_identical(transformed, 1L)
+  overlays <- Filter(function(layer) all(c("count", "ymin", "ymax") %in% names(layer)), result$data)
+  expect_length(overlays, 1L)
+  hist <- overlays[[1L]]
+  expect_equal(range(hist$ymax)[[2L]], 2 * fixed[[2L]])
+  expect_equal(unique(hist$ymin), 2 * fixed[[1L]])
+})

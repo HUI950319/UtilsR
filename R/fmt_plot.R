@@ -6008,6 +6008,7 @@ fmt_his <- function(plot,
             axis <- if (flipped) "x" else "y"
             range_key <- if (flipped) "x.range" else "y.range"
             reversed <- grepl(axis, coord$reverse %||% "none", fixed = TRUE)
+            fixed_ranges <- if (!is.null(spec$y_rescale)) vector("list", length(y_scales))
             for (i in seq_along(indices)) {
               rows <- if (!single_panel) {
                 if (one_row_per_panel) i else panel_rows[[i]]
@@ -6023,7 +6024,13 @@ fmt_his <- function(plot,
               bounds <- if (is.null(spec$y_rescale)) {
                 if (reversed) range <- rev(range)
                 c(range[[1L]], interpolate(range, spec$height_ratio))
-              } else y_scales[[layout$SCALE_Y[[index]]]]$transform(spec$y_rescale)
+              } else {
+                scale_id <- layout$SCALE_Y[[index]]
+                if (is.null(fixed_ranges[[scale_id]])) {
+                  fixed_ranges[[scale_id]] <- y_scales[[scale_id]]$transform(spec$y_rescale)
+                }
+                fixed_ranges[[scale_id]]
+              }
               if (any(!is.finite(bounds))) cli::cli_abort("{.arg y_rescale} must be finite on the plot's y scale.")
               values <- if (single_panel) bins else bins[rows]
               peak <- max(values)

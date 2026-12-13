@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Transform the explicit overlay range once for each trained y scale.
+
 * Preserve missing factor storage without lookup when sparse recodes have no observed values.
 
 * Normalize shared native category and fill columns once in butterfly plots.
