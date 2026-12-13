@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check shared native date and time columns once before KNN imputation.
+
 * Distinguish wholly missing native integer and logical vectors without a second range scan.
 
 * Skip a full flag count when logical preview endpoints already show both values.

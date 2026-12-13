@@ -126,14 +126,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   previous <- NULL
   previous_missing <- FALSE
   missing_cols <- vapply(data_for_impute, function(x) {
-    if (is.object(x)) {
-      time_na <- .native_time_na(x)
-      if (!is.null(time_na)) return(time_na)
-    }
-    ordinary <- !is.object(x) && is.atomic(x) && length(x) >= 1024L
-    if (ordinary && rlang::is_reference(x, previous)) return(previous_missing)
-    missing <- anyNA(x)
-    if (ordinary) {
+    long <- length(x) >= 1024L
+    if (long && rlang::is_reference(x, previous)) return(previous_missing)
+    object <- is.object(x)
+    time_na <- if (object) .native_time_na(x)
+    missing <- time_na %||% anyNA(x)
+    if (long && (!is.null(time_na) || (!object && is.atomic(x)))) {
       previous <<- x
       previous_missing <<- missing
     }

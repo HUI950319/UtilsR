@@ -1499,6 +1499,29 @@ test_that("KNN donor rows obtain an ordinary date mask directly", {
   expect_identical(queries, 1L)
 })
 
+test_that("KNN reuses native time completeness for the same column storage", {
+  date <- as.Date("2020-01-01") + seq_len(1400L)
+  instant <- as.POSIXct(date, tz = "UTC")
+  data <- vctrs::new_data_frame(list(date = date, date_copy = date,
+                                    instant = instant, instant_copy = instant))
+  missing_date <- date
+  missing_date[[2L]] <- NA
+  incomplete <- vctrs::new_data_frame(c(as.list(data), list(missing_date = missing_date)))
+  checks <- c(Date = 0L, POSIXct = 0L)
+  native <- .native_time_na
+  impute <- impute_na_knn
+  environment(impute) <- list2env(list(.native_time_na = function(x, count = FALSE, mask = FALSE) {
+    if (!mask) {
+      type <- class(x)[[1L]]
+      checks[[type]] <<- checks[[type]] + 1L
+    }
+    native(x, count = count, mask = mask)
+  }), parent = environment(impute))
+  expect_identical(impute(data, verbose = FALSE), data)
+  expect_identical(checks, c(Date = 1L, POSIXct = 1L))
+  expect_error(impute(incomplete, k = 1400L, verbose = FALSE), "missing_date [(]1399[)]")
+})
+
 test_that("Aliased incomplete KNN columns share their donor count", {
   x <- c(NA_real_, 1, rep.int(NA_real_, 1198L))
   data <- data.frame(a = x, b = x, predictor = seq_along(x))
