@@ -1774,3 +1774,17 @@ test_that("Special marker detection leaves ordinary phrase spacing untouched", {
   expect_identical(f(values), expected)
   expect_identical(f(values, "^not available$"), c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
 })
+
+test_that("All-missing integers and flags need only one finite-range sentinel", {
+  fn <- .count_missing_values
+  environment(fn) <- list2env(list(max = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 2L && (is.integer(args[[2L]]) || is.logical(args[[2L]])) &&
+        length(args[[2L]]) >= 1024L) stop("rescanned absent integer storage for a maximum")
+    base::max(..., na.rm = na.rm)
+  }), parent = environment(fn))
+  expect_identical(fn(rep.int(NA_integer_, 1440L)), 1440L)
+  expect_identical(fn(rep.int(NA, 1440L)), 1440L)
+  values <- c(NA_real_, Inf, rep.int(NA_real_, 1438L))
+  expect_identical(fn(values), 1439L)
+})

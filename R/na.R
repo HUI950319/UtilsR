@@ -387,7 +387,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     n <- length(x)
     if (n >= 1024L && (is.logical(x) || (is.numeric(x) && !is.complex(x))) &&
         is.null(dim(x)) && is.na(x[[1L]]) && is.na(x[[n]]) &&
-        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) return(n)
+        min(Inf, x, na.rm = TRUE) == Inf &&
+        (is.integer(x) || is.logical(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) return(n)
     return(sum(is.na(x)))
   }
   if (inherits(x, "haven_labelled")) loadNamespace("labelled")
