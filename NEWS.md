@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid loading and decoding default UpSet colours for data-only output.
+
 * Skip ANSI alignment for printable ASCII key columns already at their display width.
 
 * Transform the explicit overlay range once for each trained y scale.

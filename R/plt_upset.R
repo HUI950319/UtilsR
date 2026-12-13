@@ -504,13 +504,15 @@ plt_upset <- function(data,
     cli::cli_inform("Venn diagrams support 2 to 7 sets; returning the UpSet plot without a Venn panel.")
   }
 
-  # Default colours
-  if (is.null(colors)) colors <- as.character(pal_lancet[5:7])
-  if (!is.character(colors) || !is.null(dim(colors)) || !length(colors) || anyNA(colors) ||
-      !tryCatch({ grDevices::col2rgb(colors, alpha = TRUE); TRUE }, error = function(e) FALSE)) {
-    cli::cli_abort("{.arg colors} must be a non-empty character vector of valid colours.")
+  # Explicit colours are validated even when only the grouped data are requested.
+  if (output != "data" || !is.null(colors)) {
+    if (is.null(colors)) colors <- as.character(pal_lancet[5:7])
+    if (!is.character(colors) || !is.null(dim(colors)) || !length(colors) || anyNA(colors) ||
+        !tryCatch({ grDevices::col2rgb(colors, alpha = TRUE); TRUE }, error = function(e) FALSE)) {
+      cli::cli_abort("{.arg colors} must be a non-empty character vector of valid colours.")
+    }
+    colors <- unname(colors)
   }
-  colors <- unname(colors)
 
   # Keep unique internal set keys separate from labels used for display.
   display_names <- names(set_list)

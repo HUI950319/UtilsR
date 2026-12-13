@@ -2001,3 +2001,17 @@ test_that("Interior sparse membership subsets avoid full set matching", {
   changed[[20L]] <- changed[[20L]] + 1L
   expect_identical(fn(list(changed, large)), 3L)
 })
+
+test_that("Data-only UpSet results need no default palette decoding", {
+  d <- list(A = c("a", "b"), B = c("b", "c"))
+  expected <- plt_upset(d, output = "data")
+  rgb <- grDevices::col2rgb
+  calls <- 0L
+  local_mocked_bindings(col2rgb = function(...) {
+    calls <<- calls + 1L
+    rgb(...)
+  }, .package = "grDevices")
+  expect_identical(plt_upset(d, output = "data"), expected)
+  expect_identical(calls, 0L)
+  expect_error(plt_upset(d, output = "data", colors = "invalid-colour-name"), "valid colours")
+})
