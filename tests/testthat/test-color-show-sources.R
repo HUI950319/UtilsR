@@ -4447,3 +4447,18 @@ test_that("Flat palette previews use one colour without creating interpolation p
   expect_identical(fn(cols, 0L, 3L), .pal_resize(cols, 0L, 3L))
   expect_identical(fn(cols, 1L, 3L), .pal_resize(cols, 1L, 3L))
 })
+
+test_that("Mixed large palettes reuse their initial hex scan", {
+  colors <- sprintf("#%06X", seq_len(1536L))
+  colors[[723L]] <- "red"
+  validate <- .pal_are_colors
+  scans <- 0L
+  environment(validate) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (length(x) >= 1024L && startsWith(pattern, "\\A#")) scans <<- scans + 1L
+    base::grepl(pattern, x, ...)
+  }), parent = environment(validate))
+  expect_true(validate(colors))
+  expect_identical(scans, 1L)
+  colors[[723L]] <- "21"
+  expect_false(validate(colors))
+})

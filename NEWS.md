@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid a second full hexadecimal pass when checking a large mixture of hexadecimal and named colours.
+
 * Avoid rescanning converted bin label text when the integer ordering already establishes completeness.
 
 * Reuse the data read for testing a layer and finding its possible computed facet columns.

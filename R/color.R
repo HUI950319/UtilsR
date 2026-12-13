@@ -1217,14 +1217,17 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 
 # Numeric strings refer to the mutable base palette rather than literal colours.
 .pal_are_colors <- function(x) {
+  hex <- "\\A#[[:xdigit:]]{6}(?:[[:xdigit:]]{2})?\\z"
+  checked_hex <- FALSE
   if (length(x) > 1024L) {
     n <- length(x)
     first <- x[[1L]]
-    hex <- "\\A#[[:xdigit:]]{6}(?:[[:xdigit:]]{2})?\\z"
     if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
-        all(grepl(hex, x[c(1L, n)], perl = TRUE, useBytes = TRUE)) &&
-        all(grepl(hex, x, perl = TRUE, useBytes = TRUE)) &&
-        !any(Encoding(x) == "bytes")) return(TRUE)
+        all(grepl(hex, x[c(1L, n)], perl = TRUE, useBytes = TRUE))) {
+      checked_hex <- TRUE
+      if (all(grepl(hex, x, perl = TRUE, useBytes = TRUE)) &&
+          !any(Encoding(x) == "bytes")) return(TRUE)
+    }
     if (is.character(x) && !is.object(x) && identical(first, x[[n]]) &&
         grepl("^[ -~]+$", first, useBytes = TRUE) && isTRUE(all(x == first))) {
       x <- first
@@ -1242,8 +1245,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   if (anyNA(x) || any(!validEnc(x) | Encoding(x) == "bytes") ||
       any(grepl("^[0-9]", x, useBytes = TRUE))) return(FALSE)
-  if (length(x) > 1024L && is.character(x) && !is.object(x) &&
-      all(grepl("\\A#[[:xdigit:]]{6}(?:[[:xdigit:]]{2})?\\z", x, perl = TRUE, useBytes = TRUE))) {
+  if (!checked_hex && length(x) > 1024L && is.character(x) && !is.object(x) &&
+      all(grepl(hex, x, perl = TRUE, useBytes = TRUE))) {
     return(TRUE)
   }
   tryCatch({
