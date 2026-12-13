@@ -4718,7 +4718,8 @@ fmt_com <- function(plot,
   if (!is.null(dots$method.args) && (!is.list(dots$method.args) ||
       is.object(dots$method.args) || !is.null(dim(dots$method.args)) ||
       (length(dots$method.args) && (is.null(names(dots$method.args)) ||
-       any(!nzchar(names(dots$method.args))) || anyDuplicated(names(dots$method.args))))))
+       anyNA(names(dots$method.args)) || any(!nzchar(names(dots$method.args))) ||
+       anyDuplicated(names(dots$method.args))))))
     cli::cli_abort("method.args must be a list with unique, non-empty option names.")
   if (!is.null(dots$method.args$comparisons))
     cli::cli_abort("Select comparisons with com_method, not method.args$comparisons.")

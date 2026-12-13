@@ -1306,3 +1306,10 @@ test_that("Comparison annotations keep observed factor group levels without refa
   run <- function(fn) suppressMessages(ggplot2::ggplot_build(fn(p))$data)
   expect_identical(run(f), run(fmt_com))
 })
+
+test_that("Comparison test option names cannot be missing", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg)) + ggplot2::geom_point()
+  args <- stats::setNames(list(TRUE), NA_character_)
+  expect_error(fmt_com(p, method.args = args), "method.args must be a list with unique, non-empty option names")
+  expect_s3_class(fmt_com(p, method.args = list(exact = FALSE)), "ggplot")
+})
