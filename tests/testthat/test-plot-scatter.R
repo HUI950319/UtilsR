@@ -1075,7 +1075,7 @@ test_that("PlotScatter2 preserves integer64 group identifiers in a fresh process
   source_file <- file.path(scratch, "scatter2.R")
   input_file <- file.path(scratch, "groups.rds")
   script_file <- file.path(scratch, "verify.R")
-  dump(c("PlotScatter2", ".make_scatter2_legend", ".scatter_group_factor",
+  dump(c("PlotScatter2", ".make_scatter2_legend", ".scatter_group_factor", ".plot_column_alias",
          ".scatter_margin_scale", ".scatter_margin_limits",
          ".butterfly_category_labels", ".cat_time_key", ".register_integer64"), file = source_file,
        envir = environment(PlotScatter2))
@@ -1182,7 +1182,7 @@ test_that("scatter and rank groups decode integer64 storage in cold processes", 
   source_file <- file.path(scratch, "functions.R")
   input_file <- file.path(scratch, "input.rds")
   script_file <- file.path(scratch, "verify.R")
-  dump(c("PlotScatter1", "PlotScatter3", "PlotRank", ".pr_parse", ".resolve_theme",
+  dump(c("PlotScatter1", "PlotScatter3", "PlotRank", ".pr_parse", ".resolve_theme", ".plot_column_alias",
          ".scatter_margin_scale", ".scatter_margin_limits",
          ".scatter_group_factor", ".butterfly_category_labels", ".cat_time_key",
          ".register_integer64"), source_file, envir = environment(PlotScatter1))
@@ -3396,4 +3396,16 @@ test_that("Paired scatter logical endpoints retain group order without scanning 
   }), parent = environment(fn))
   result <- fn(d, x = "x", y = "y", group = "g", test_method = "none", cor_method = "none")
   expect_s3_class(result, "ggplot")
+})
+
+test_that("Scatter private columns keep their preferred free names without rebuilding all column names", {
+  d <- data.frame(x = rep(c(5, 6), 8), y = seq_len(16L))
+  fn <- PlotScatter1
+  environment(fn) <- list2env(list(make.unique = function(names, ...) {
+    if (tail(names, 1L) == ".scatter1_group") stop("rebuilt the entire scatter column dictionary")
+    base::make.unique(names, ...)
+  }), parent = environment(fn))
+  expect_s3_class(suppressMessages(fn(d, "x", "y", "x", show_ellipse = FALSE)), "ggplot")
+  expect_identical(.plot_column_alias(c(".scatter1_group", ".scatter1_group.1"), ".scatter1_group"),
+                   ".scatter1_group.2")
 })

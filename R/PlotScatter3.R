@@ -238,7 +238,7 @@ PlotScatter3 <- function(
 
   # The .data column name is reserved by the ggplot2 data mask.
   if (".data" %in% c(x, y, group)) {
-    data_col <- make.unique(c(names(data), ".scatter3_data"))[ncol(data) + 1L]
+    data_col <- .plot_column_alias(names(data), ".scatter3_data")
     data[[data_col]] <- data[[".data"]]
     if (x == ".data") x <- data_col
     if (y == ".data") y <- data_col
@@ -246,7 +246,7 @@ PlotScatter3 <- function(
   }
   # Factor grouping separately when it shares a column with either axis.
   if (group %in% c(x, y)) {
-    group_col <- make.unique(c(names(data), ".scatter3_group"))[ncol(data) + 1L]
+    group_col <- .plot_column_alias(names(data), ".scatter3_group")
     data[[group_col]] <- data[[group]]
     group <- group_col
   }

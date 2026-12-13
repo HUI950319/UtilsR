@@ -196,6 +196,12 @@
   plot_list
 }
 
+# Keep the preferred private name when the caller does not use it.
+.plot_column_alias <- function(columns, preferred) {
+  if (!preferred %in% columns) return(preferred)
+  utils::tail(make.unique(c(columns, preferred)), 1L)
+}
+
 #' @noRd
 .broadcast_plot <- function(plot, e) {
   # `&` adds `e` to every plot of a patchwork; for a plain list it falls back

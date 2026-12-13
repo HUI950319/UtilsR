@@ -222,7 +222,7 @@ PlotScatter2 <- function(
   raw_x <- df[[x]]
   raw_y <- df[[y]]
   if (".data" %in% c(x, y, group, group2)) {
-    data_col <- make.unique(c(names(df), ".scatter2_data"))[ncol(df) + 1L]
+    data_col <- .plot_column_alias(names(df), ".scatter2_data")
     df[[data_col]] <- df[[".data"]]
     if (x == ".data") x <- data_col
     if (y == ".data") y <- data_col
@@ -230,7 +230,7 @@ PlotScatter2 <- function(
     if (!is.null(group2) && group2 == ".data") group2 <- data_col
   }
   for (col in intersect(c(x, y), c(group, group2))) {
-    axis_col <- make.unique(c(names(df), ".scatter2_axis"))[ncol(df) + 1L]
+    axis_col <- .plot_column_alias(names(df), ".scatter2_axis")
     df[[axis_col]] <- df[[col]]
     if (x == col) x <- axis_col
     if (y == col) y <- axis_col

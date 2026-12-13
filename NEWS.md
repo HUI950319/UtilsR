@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share private-column selection among scatter plots while retaining the names already in use.
+
 * Preserve the input notation while using the encoding checks already completed by the P-value parser.
 
 * Detect missing parsed precision from its maximum before formatting intervals.
