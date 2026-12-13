@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip overflow range checks when subtracting the same integer dumbbell coordinates.
+
 * Use the first and last logical values to establish both methods when they differ.
 
 * Avoid removing missing entries a second time when z-scoring complete ranks.

@@ -291,12 +291,15 @@ PlotDumbbell <- function(
   }
   mixed_integer64 <- (start_integer64 && is.numeric(end_values) && !is.object(end_values)) ||
     (end_integer64 && is.numeric(start_values) && !is.object(start_values))
-  if (!is.object(start_values) && is.numeric(start_values) && length(start_values) >= 1024L &&
-      (x_col == xend_col || rlang::is_reference(start_values, end_values)) &&
+  shared_native <- !is.object(start_values) && is.numeric(start_values) &&
+    (x_col == xend_col || rlang::is_reference(start_values, end_values))
+  if (shared_native && length(start_values) >= 1024L &&
       isTRUE(if (is.integer(start_values)) !anyNA(start_values) else
         is.finite(min(start_values)) && is.finite(max(start_values)))) {
     delta_values <- if (is.integer(start_values)) integer(length(start_values)) else numeric(length(start_values))
     names(delta_values) <- names(start_values)
+  } else if (shared_native && is.integer(start_values)) {
+    delta_values <- end_values - start_values
   } else if ((start_integer64 && end_integer64) || mixed_integer64) {
     delta_values <- .dumbbell_integer64_difference(end_values, start_values)
   } else if (is.integer(start_values) && is.integer(end_values) &&

@@ -1914,3 +1914,16 @@ test_that("Numeric dumbbell endpoints do not repeat calendar subtype checks", {
   expect_identical(suppressMessages(f(d, "a", "b", "item"))$data,
                    suppressMessages(PlotDumbbell(d, "a", "b", "item"))$data)
 })
+
+test_that("Equal integer dumbbell endpoints skip overflow ranges", {
+  v <- c(-.Machine$integer.max, -2L, 0L, 7L, .Machine$integer.max)
+  d <- vctrs::new_data_frame(list(item = paste0("x", seq_along(v)), from = v, to = v))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(Inf)) && ...length() == 3L)
+      stop("checked overflow between identical integer endpoints")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "from", "to", "item", sort_by = "none", show_delta = FALSE))$data
+  expect_identical(run(f), run(PlotDumbbell))
+})
