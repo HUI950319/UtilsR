@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Read a single canonical panel position without running a regular expression.
+
 * Validate the finite range of aliased large numeric KNN predictors once.
 
 * Keep integer flat-palette positions off the numeric range path.

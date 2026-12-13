@@ -459,3 +459,20 @@ test_that("Panel lookup screens other layout names before applying the strict ex
   layout$name <- factor(layout$name)
   expect_identical(.grob_panel_bounds(layout), expected)
 })
+
+test_that("Canonical single panel bounds need no pattern scan", {
+  layout <- data.frame(name = c("background", "panel", "axis-l"),
+                       t = c(1L, 2L, 1L), b = c(5L, 4L, 5L),
+                       l = c(1L, 3L, 2L), r = c(6L, 5L, 2L))
+  expected <- c(t = 2L, b = 4L, l = 3L, r = 5L)
+  fn <- .grob_panel_bounds
+  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(x, "panel") || identical(x, "panel-area")) stop("matched a canonical panel name by regex")
+    base::grep(pattern, x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(layout), expected)
+  layout$name[2L] <- "panel-area"
+  expect_identical(fn(layout), expected)
+  layout$name[2L] <- "panel-1-2"
+  expect_identical(fn(layout), expected)
+})

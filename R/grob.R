@@ -631,7 +631,9 @@ grob_to_gg <- function(grob, ...) {
   pattern <- "^(panel(-[0-9]+)*|panel-area)$"
   index <- if (is.character(layout_names)) {
     candidates <- which(startsWith(layout_names, "panel"))
-    candidates[grep(pattern, layout_names[candidates])]
+    names_at <- layout_names[candidates]
+    if (length(candidates) == 1L && names_at %in% c("panel", "panel-area")) candidates else
+      candidates[grep(pattern, names_at)]
   } else grep(pattern, layout_names)
   if (!length(index)) index <- grep("panel", layout_names)
   if (!length(index)) stop("Cannot find the panel area in 'plot'.", call. = FALSE)
