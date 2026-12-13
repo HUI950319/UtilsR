@@ -154,10 +154,17 @@ fct_cat <- function(x, ...,
     n_levels <- nlevels(x)
     indices <- NULL
     if (length(groups) >= 1024L && all(vapply(groups, function(i) {
-      is.integer(i) && is.null(attributes(i))
+      (is.integer(i) || is.double(i)) && is.null(attributes(i))
     }, logical(1L)))) {
       codes <- unlist(groups, use.names = FALSE)
-      if (length(codes) && isTRUE(min(codes) >= 1L && max(codes) <= n_levels)) indices <- codes
+      if (length(codes) && isTRUE(min(codes) >= 1L && max(codes) <= n_levels)) {
+        if (is.integer(codes)) {
+          indices <- codes
+        } else {
+          checked <- as.integer(codes)
+          if (all(codes == checked)) indices <- checked
+        }
+      }
     }
     if (is.null(indices)) {
       for (i in seq_along(groups)) {

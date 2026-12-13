@@ -1869,3 +1869,19 @@ test_that("Ascending recode positions establish uniqueness without a hash table"
   expect_identical(recode(x, groups, checked_indices = TRUE), expected)
   expect_identical(levels(expected), c("lo", "hi"))
 })
+
+test_that("Plain numeric factor groups share one checked index vector", {
+  n <- 1300L
+  x <- ordered(seq_len(n), levels = seq_len(n))
+  g <- stats::setNames(as.list(as.double(seq_len(n))), paste0("group", seq_len(n)))
+  expected <- fct_cat(x, groups = g)
+  recode <- fct_cat
+  environment(recode) <- list2env(list(.check_integer_index = function(x, ...) {
+    if (length(x) == 1L) stop("validated each numeric recode group")
+    .check_integer_index(x, ...)
+  }), parent = environment(recode))
+  expect_identical(recode(x, groups = g), expected)
+  expect_identical(levels(expected), names(g))
+  g[[10L]] <- 2.5
+  expect_error(fct_cat(x, groups = g), "group10.*finite integer")
+})

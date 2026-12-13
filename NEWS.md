@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate plain numeric recode groups in one pass while reporting invalid indices by group.
+
 * Reuse sorted factor recode indices to establish that their positions are unique.
 
 * Reuse the formatted zero-width bar for object inventories with no positive sizes.
