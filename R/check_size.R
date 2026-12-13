@@ -182,7 +182,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     function(obj) as.numeric(utils::object.size(obj))
   }
   previous_obj <- previous_bytes <- NULL
-  object_metrics <- pbapply::pblapply(objects, function(x) {
+  object_metrics <- if (length(objects)) pbapply::pblapply(objects, function(x) {
     tryCatch({
       obj <- get(x, envir = envir, inherits = FALSE)
       # lobstr needs the values again for a total that counts shared storage once.

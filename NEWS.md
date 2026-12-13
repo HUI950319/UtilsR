@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Return the usual empty size table without starting an object traversal.
+
 * Use interval assignments for overlapping dense UpSet memberships without row-wise bitwise intermediates.
 
 * Render flat palette previews from one colour while preserving source transparency.

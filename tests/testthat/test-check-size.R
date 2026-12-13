@@ -868,3 +868,15 @@ test_that("Equal size bars format their HTML only once", {
   expect_identical(html(widths), expected)
   expect_length(unique(html(rep.int(0, 35L))), 1L)
 })
+
+test_that("Empty object selections do not start a progress traversal", {
+  binding <- list2env(list(kept = 1:4))
+  native <- pbapply::pblapply
+  local_mocked_bindings(pblapply = function(x, ...) {
+    if (!length(x)) stop("started a progress traversal for an empty object selection")
+    native(x, ...)
+  }, .package = "pbapply")
+  result <- suppressMessages(check_size(pattern = "^absent$", envir = binding))
+  expect_s3_class(result, "gt_tbl")
+  expect_equal(nrow(result[["_data"]]), 0L)
+})
