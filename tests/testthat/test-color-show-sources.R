@@ -4392,3 +4392,17 @@ test_that("Small opaque hexadecimal ramps decode their colours only once", {
   expect_identical(.pal_ramp(cols, at, 1), opaque)
   expect_identical(.pal_ramp(translucent, at, 1), expected)
 })
+
+test_that("Aliased palette lists validate each shared colour vector once", {
+  colours <- c("steelblue", "seagreen")
+  palettes <- list(one = colours, two = colours, three = c("red", "blue"))
+  native <- grDevices::col2rgb
+  calls <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (identical(col, colours)) calls <<- calls + 1L
+    native(col, ...)
+  }, .package = "grDevices")
+  expect_identical(pal_get(palettes), palettes)
+  expect_identical(calls, 1L)
+  expect_error(pal_get(c(palettes, list(invalid = "no-such-colour"))), "invalid.*invalid colour")
+})

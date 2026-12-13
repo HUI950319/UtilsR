@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse validation for shared plain palette entries while naming any invalid palette in the diagnostic.
+
 * Check whitespace boundaries before normalizing text for built-in and custom missing-value patterns.
 
 * Reuse all original row positions for constant native calendar rank groups.

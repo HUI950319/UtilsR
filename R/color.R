@@ -580,14 +580,17 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
                     logical(1))))
       cli::cli_abort(paste("Every element of a palette list must be a",
                            "non-empty character vector of colours without dimensions."))
+    previous <- NULL
     for (i in seq_along(palette)) {
       colours <- palette[[i]]
+      if (!is.object(colours) && rlang::is_reference(colours, previous)) next
       valid <- is_colour(colours)
       if (!all(valid)) {
         bad <- show_bad(colours[!valid])
         label <- show_bad(nms[[i]])
         cli::cli_abort("Palette {.val {label}} contains invalid colour{?s}: {.val {bad}}.")
       }
+      if (!is.object(colours)) previous <- colours
     }
     if (is.numeric(x) && all(lengths(palette) == 1L)) {
       mapping <- .pal_constant_positions(x)
