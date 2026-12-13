@@ -588,7 +588,11 @@ PlotScatter1 <- function(
 .scatter_group_factor <- function(value, levels = vctrs::vec_unique(value)) {
   if (missing(levels) && is.logical(value) && !is.object(value) &&
       is.null(dim(value)) && length(value) >= 1024L) {
-    if (anyNA(value)) {
+    first <- value[[1L]]
+    if (isTRUE(first != value[[length(value)]])) {
+      labels <- c(first, !first)
+      codes <- if (first) 2L - value else 1L + value
+    } else if (anyNA(value)) {
       true_at <- match(TRUE, value, nomatch = 0L)
       false_at <- match(FALSE, value, nomatch = 0L)
       first <- true_at > 0L && (false_at == 0L || true_at < false_at)

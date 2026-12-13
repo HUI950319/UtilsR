@@ -3311,3 +3311,15 @@ test_that("Missing aliased integer64 correlation coordinates reuse their exact p
   expect_identical(f(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
   expect_identical(calls, 1L)
 })
+
+test_that("Opposite logical endpoints establish scatter group order", {
+  values <- stats::setNames(c(TRUE, rep(c(NA, TRUE, FALSE), 450L), FALSE),
+                            paste0("r", seq_len(1352L)))
+  fn <- .scatter_group_factor
+  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(x, values)) stop("scanned already observed logical scatter levels")
+    base::anyNA(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(values), factor(values, levels = c(TRUE, FALSE)))
+  expect_identical(fn(rev(values)), factor(rev(values), levels = c(FALSE, TRUE)))
+})
