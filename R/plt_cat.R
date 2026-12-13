@@ -1471,7 +1471,9 @@ plt_cat <- function(data,
   one_group <- length(group_codes) > 1024L &&
     isTRUE(group_codes[[1L]] == group_codes[[length(group_codes)]]) &&
     isTRUE(min(group_codes) == max(group_codes))
-  group_ids <- if (one_group) group_codes[1L] else sort(unique(group_codes))
+  group_ids <- if (one_group) group_codes[1L] else if (
+    length(group_codes) >= 1024L && isFALSE(is.unsorted(group_codes, strictly = TRUE))
+  ) group_codes else sort(unique(group_codes))
   backgrounds <- data[[bg.by]]
   bg_dictionary <- levels(backgrounds)
   factor_codes <- (identical(class(backgrounds), "factor") ||

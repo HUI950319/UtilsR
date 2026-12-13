@@ -3352,3 +3352,17 @@ test_that("Ordered category tables count consecutive cells without expanding row
     expect_identical(result$n, c(400L, 500L, 600L))
   }
 })
+
+test_that("Distinct ordered background groups use their existing IDs", {
+  n <- 1300L
+  groups <- sprintf("g%04d", seq_len(n))
+  data <- data.frame(g = factor(groups, levels = groups), bg = "cohort")
+  fn <- .build_bg_layer
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (is.integer(x) && length(x) == n) stop("deduplicated ordered background positions")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  native <- .build_bg_layer(data, "g", "bg", 0.3, axis_levels = groups)
+  expect_identical(fn(data, "g", "bg", 0.3, axis_levels = groups)$data, native$data)
+  expect_identical(native$data$group, groups)
+})

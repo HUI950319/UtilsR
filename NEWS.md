@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use already ordered unique axis positions directly when grouping categorical backgrounds.
+
 * Skip calendar run encoding when all ordered butterfly category values are already distinct.
 
 * Preserve the POSIXlt margin timezone without converting the entire calendar column.
