@@ -798,3 +798,18 @@ test_that("Panel grid background and border can reuse one colour validation", {
   expect_identical(draw(), want)
   expect_identical(calls, 1L)
 })
+
+test_that("Panels with no enabled gridlines reuse the prepared theme directly", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- list(first = p, second = p + ggplot2::theme(plot.title = ggplot2::element_text(size = 13)))
+  expected <- fmt_panel(plots, grid = "none", bg = "white", border = TRUE)
+  fn <- fmt_panel
+  environment(fn) <- list2env(list("$" = function(x, field) {
+    name <- as.character(substitute(field))
+    if (identical(substitute(x), quote(p)) && identical(name, "theme"))
+      stop("read the existing theme with no gridline inheritance to resolve")
+    do.call(base::`$`, list(x, name))
+  }), parent = environment(fn))
+  result <- fn(plots, grid = "none", bg = "white", border = TRUE)
+  expect_identical(lapply(result, function(p) p$theme), lapply(expected, function(p) p$theme))
+})

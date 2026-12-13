@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the prepared panel theme without resolving grid inheritance for hidden or untouched grids.
+
 * Share the default axis text geometry across plot leaves and retain local guide angles.
 
 * Allocate preview missing flags only for incomplete native inputs or classed values.

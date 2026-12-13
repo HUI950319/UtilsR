@@ -3268,6 +3268,7 @@ fmt_panel <- function(plot,
       cli::cli_abort("Input must be a ggplot, patchwork, or nested list of ggplots.")
     }
     if (grid == "keep" && !length(theme_args) && !length(extra_args)) return(p)
+    if (!length(enabled)) return(p + panel_theme)
     plot_theme <- p$theme
     if (!is.null(last_panel) && identical(plot_theme, last_theme)) {
       cache_misses <<- 0L
