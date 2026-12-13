@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Render flat palette previews from one colour while preserving source transparency.
+
 * Convert shared native Sankey source columns to factors once.
 
 * Retain first-observed logical scatter group order without probing the remaining flag rows.

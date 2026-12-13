@@ -1036,7 +1036,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_resize <- function(cols, n, total = n) {
   continuous <- isTRUE(attr(cols, "type") %in%
     c("continuous", "seq", "div", "sequential", "diverging", "divergingx"))
-  if (continuous && total > length(cols)) {
+  if (n > 1L && length(cols) == 1L && total > 1L) {
+    out <- rep.int(.pal_ramp(cols, 0, alpha = 1, size = n), n)
+  } else if (continuous && total > length(cols)) {
     at <- if (n == 1L) 0.5 else seq.int(0, 1, length.out = n)
     out <- .pal_ramp(cols, at, alpha = 1)
   } else if (n == length(cols) && total == n && !is.object(cols)) {

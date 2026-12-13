@@ -4435,3 +4435,15 @@ test_that("Aliased palettes share interpolation across a named list", {
   expect_identical(calls, 2L)
   expect_identical(fn(p, x = c("a", "b"), reverse = TRUE), pal_get(p, x = c("a", "b"), reverse = TRUE))
 })
+
+test_that("Flat palette previews use one colour without creating interpolation positions", {
+  cols <- structure("#457BA47F", type = "continuous")
+  fn <- .pal_resize
+  environment(fn) <- list2env(list(seq.int = function(..., length.out) {
+    if (identical(length.out, 1800L)) stop("generated interpolation positions for a flat preview")
+    base::seq.int(..., length.out = length.out)
+  }), parent = environment(fn))
+  expect_identical(fn(cols, 1800L), .pal_resize(cols, 1800L))
+  expect_identical(fn(cols, 0L, 3L), .pal_resize(cols, 0L, 3L))
+  expect_identical(fn(cols, 1L, 3L), .pal_resize(cols, 1L, 3L))
+})
