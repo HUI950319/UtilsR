@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep already distinct ordered calendar values off the run-length path in distribution plots.
+
 * Keep identical two-value continuous groups off the generic standard deviation path.
 
 * Construct theme margins after one validation pass.

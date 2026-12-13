@@ -454,7 +454,10 @@ plt_dist <- function(data,
         n <- length(codes)
         decreasing <- isTRUE(codes[[1L]] > codes[[n]]) &&
           isFALSE(is.unsorted(-codes[seq.int(1L, n, length.out = 32L)]))
-        if (isFALSE(is.unsorted(if (decreasing) -codes else codes))) {
+        ordered_codes <- if (decreasing) -codes else codes
+        if (isFALSE(is.unsorted(ordered_codes, strictly = TRUE))) {
+          if (!anyDuplicated(as.character(value))) next
+        } else if (isFALSE(is.unsorted(ordered_codes))) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
           if (!anyDuplicated(as.character(value[cumsum(sizes) - sizes + 1L]))) next
         }

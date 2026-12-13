@@ -1639,3 +1639,16 @@ test_that("Distribution heatmaps and bars reuse categorical encoding across alia
   expect_identical(actual$data, expected$data)
   expect_identical(visits, 1L)
 })
+
+test_that("Unique calendar distribution values need no run counts", {
+  dates <- as.Date("2024-01-01") + seq_len(1300L)
+  data <- data.frame(day = dates, arm = rep(c("a", "b"), 650L))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot, .package = "UtilsR")
+  expected <- plt_dist(data, dis_vars = c("day", "arm"), type = "bar")
+  native <- vctrs::vec_run_sizes
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (identical(x, unclass(dates))) stop("computed runs for distinct distribution dates")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(plt_dist(data, dis_vars = c("day", "arm"), type = "bar")$data, expected$data)
+})
