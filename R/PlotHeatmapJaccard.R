@@ -173,6 +173,13 @@ PlotHeatmapJaccard <- function(
     isFALSE(.native_time_na(x))
   }
   features <- data[[name_col]]
+  if (return_type == "data" && is.null(filename) && is.null(group_levels) &&
+      !is.object(group_values) && (is.integer(group_values) || is.logical(group_values)) &&
+      rlang::is_reference(group_values, features)) {
+    overlap <- diag(1, n_ct)
+    dimnames(overlap) <- list(ct_labels, ct_labels)
+    return(overlap)
+  }
   group_complete <- complete_values(group_values)
   feature_complete <- complete_values(features)
   complete <- group_complete && feature_complete

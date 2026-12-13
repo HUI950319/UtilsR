@@ -2002,3 +2002,18 @@ test_that("Logical Jaccard sets identify both values from opposite endpoints", {
                      name_col = "feature", return_type = "data"), expected)
   expect_equal(unname(expected), matrix(1, 2, 2))
 })
+
+test_that("Integer self-grouped Jaccard features are disjoint by construction", {
+  group <- rep(c(12L, 1L, NA_integer_, 5L, 1L), 300L)
+  data <- data.frame(group = group, name = group)
+  fn <- PlotHeatmapJaccard
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(keys)) && length(x) > 1000L)
+      stop("matched self-grouping Jaccard features row by row")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  result <- fn(data, group_col = "group", name_col = "name", return_type = "data")
+  expect_identical(unname(result), diag(3))
+  expect_identical(rownames(result), c("12", "1", "5"))
+  expect_identical(result, PlotHeatmapJaccard(data, group_col = "group", name_col = "name", return_type = "data"))
+})

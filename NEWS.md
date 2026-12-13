@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Return exact disjoint Jaccard sets when integer or logical features are grouped by the same column.
+
 * Inspect large aliased tuple components for missing values once before combination.
 
 * Validate and retain one integer conversion for compact double factor components.
