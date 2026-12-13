@@ -539,3 +539,18 @@ test_that("Axis text computes a rotated side's alignment once for its theme slot
   expect_identical(calls, 3L)
   expect_identical(out$theme, ref$theme)
 })
+
+test_that("Default axis justifications are shared across different plot themes", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- lapply(seq_len(12L), function(i) p + ggplot2::theme(plot.margin = ggplot2::margin(i)))
+  expected <- fmt_axisText(plots, x = 45, y = -15)
+  fn <- fmt_axisText
+  calls <- 0L
+  environment(fn) <- list2env(list(sin = function(x) {
+    calls <<- calls + 1L
+    base::sin(x)
+  }), parent = environment(fn))
+  actual <- fn(plots, x = 45, y = -15)
+  expect_identical(lapply(actual, function(p) p$theme), lapply(expected, function(p) p$theme))
+  expect_identical(calls, 6L)
+})

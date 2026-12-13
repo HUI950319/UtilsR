@@ -3854,6 +3854,17 @@ fmt_axisText <- function(plot,
     list(parent = parent, elements = intersect(elements, element_names),
          side_elements = side_elements, physical_side = physical_side)
   }), axes)
+  axis_justification <- function(axis, angle) {
+    target <- targets[[axis]]
+    sides <- unique(unname(target$physical_side[target$elements]))
+    stats::setNames(lapply(sides, function(side) {
+      auto_just(angle, if (axis == "x") x_hjust else y_hjust,
+                if (axis == "x") x_vjust else y_vjust, side)
+    }), sides)
+  }
+  default_justification <- stats::setNames(lapply(axes, function(axis) {
+    axis_justification(axis, if (axis == "x") x_args$angle else y_args$angle)
+  }), axes)
   text_theme_for <- function(theme, axes = c("x", "y"), guide_angle = NULL) {
     if (!is.null(extra)) theme <- theme + extra
     args <- list()
@@ -3864,11 +3875,8 @@ fmt_axisText <- function(plot,
       target <- targets[[axis]]
       parent <- target$parent
       side_elements <- target$side_elements
-      sides <- unique(unname(target$physical_side[target$elements]))
-      justification <- stats::setNames(lapply(sides, function(side) {
-        auto_just(fields$angle, if (axis == "x") x_hjust else y_hjust,
-                  if (axis == "x") x_vjust else y_vjust, side)
-      }), sides)
+      justification <- if (is.null(guide_angle)) default_justification[[axis]] else
+        axis_justification(axis, guide_angle)
       for (name in target$elements) {
         element <- theme[[name]]
         side <- target$physical_side[[name]]

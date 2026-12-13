@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share the default axis text geometry across plot leaves and retain local guide angles.
+
 * Allocate preview missing flags only for incomplete native inputs or classed values.
 
 * Use ordered calendar row positions as category codes when their labels stay distinct.
