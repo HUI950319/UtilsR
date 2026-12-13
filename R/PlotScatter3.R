@@ -401,7 +401,9 @@ PlotScatter3 <- function(
   }
   # A paired statistic uses the same finite differences as the inset bins.
   incomplete_diffs <- anyNA(diff_values)
-  diff_bounds <- if (length(diff_values)) suppressWarnings(c(
+  diff_bounds <- if (shared_integer && !incomplete_diffs) {
+    c(0, 0)
+  } else if (length(diff_values)) suppressWarnings(c(
     min(diff_values, na.rm = incomplete_diffs), max(diff_values, na.rm = incomplete_diffs)
   ))
   finite_bounds <- length(diff_bounds) && all(is.finite(diff_bounds))

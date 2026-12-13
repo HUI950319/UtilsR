@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip ranging complete zero differences when scatter coordinates alias the same integer vector.
+
 * Keep viewport-dependent panels intact without inspecting descendants after a reference is found.
 
 * Use adjacent runs for sorted integer rank feature pairs while keeping the displayed labels and scores.

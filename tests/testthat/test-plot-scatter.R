@@ -3337,3 +3337,18 @@ test_that("Scatter time limits require only one calendar row for the timezone", 
   expect_identical(fn(bounds, times), expected)
   expect_identical(attr(fn(bounds, times), "tzone"), "America/New_York")
 })
+
+test_that("Complete shared integer scatter differences have known zero bounds", {
+  n <- 1150L
+  value <- seq_len(n)
+  d <- data.frame(x = value, y = value, group = rep(c("no", "yes"), n / 2L))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values)) && length(x) == n)
+      stop("ranged known zero scatter differences")
+    base::min(x, ...)
+  }), parent = environment(f))
+  expected <- PlotScatter3(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
+  actual <- f(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
+  expect_identical(class(actual), class(expected))
+})
