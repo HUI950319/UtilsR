@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Convert shared native Sankey source columns to factors once.
+
 * Retain first-observed logical scatter group order without probing the remaining flag rows.
 
 * Reuse the prepared panel theme without resolving grid inheritance for hidden or untouched grids.

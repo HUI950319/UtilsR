@@ -1705,3 +1705,18 @@ test_that("Aliased factor Sankey stages share counts and retain distinct node ID
   expect_identical(calls, 1L)
   expect_length(levels(got$data$node), 6L)
 })
+
+test_that("Aliased plain Sankey columns share factor conversion", {
+  stage <- rep(c("blue", "green", NA_character_), 420L)
+  d <- data.frame(a = stage, b = stage)
+  fn <- plt_sankey
+  encode <- .as_factor
+  calls <- 0L
+  environment(fn) <- list2env(list(.as_factor = function(x) {
+    if (identical(x, stage)) calls <<- calls + 1L
+    encode(x)
+  }, .save_sized = function(p, ...) p), parent = environment(fn))
+  run <- function(f) suppressMessages(f(d, vars = names(d), show_text = "none", theme_use = ggplot2::theme_minimal()))
+  expect_identical(run(fn)$data, run(plt_sankey)$data)
+  expect_identical(calls, 1L)
+})

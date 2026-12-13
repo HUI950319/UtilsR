@@ -252,6 +252,7 @@ plt_sankey <- function(data,
   }
 
   # Ensure factors
+  previous_value <- previous_factor <- NULL
   for (v in vars) {
     if (inherits(data[[v]], "haven_labelled_spss")) {
       if (!requireNamespace("haven", quietly = TRUE)) {
@@ -261,6 +262,12 @@ plt_sankey <- function(data,
     }
     if (!is.factor(data[[v]])) {
       values <- data[[v]]
+      reusable <- !is.object(values) && length(values) >= 1024L &&
+        typeof(values) %in% c("character", "logical", "integer", "double")
+      if (reusable && rlang::is_reference(values, previous_value)) {
+        data[[v]] <- previous_factor
+        next
+      }
       if (identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))) {
         data[[v]] <- .as_factor(values)
         next
@@ -271,6 +278,10 @@ plt_sankey <- function(data,
         data[[v]] <- if (is.object(values)) factor(values) else .as_factor(values)
       } else {
         data[[v]] <- factor(labels, levels = unique(labels[order(values, na.last = NA)]))
+      }
+      if (reusable) {
+        previous_value <- values
+        previous_factor <- data[[v]]
       }
     }
   }
