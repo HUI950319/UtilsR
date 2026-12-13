@@ -1750,3 +1750,18 @@ test_that("Shared calendar stages encode native dates once", {
   expect_identical(run(fn), expected)
   expect_identical(calls, 1L)
 })
+
+test_that("Sankey stages sharing counts also share the missing-row total", {
+  value <- ordered(c(NA, rep(c("a", "b"), 650L)))
+  d <- vctrs::new_data_frame(list(past = value, current = value))
+  expected <- suppressMessages(plt_sankey(d, vars = names(d), show_text = "name", theme_use = ggplot2::theme_minimal()))$data
+  draw <- plt_sankey
+  visits <- 0L
+  environment(draw) <- list2env(list(sum = function(...) {
+    expr <- substitute(list(...))[[2L]]
+    if (identical(expr, quote(counts)) || identical(expr, quote(tally$counts))) visits <<- visits + 1L
+    base::sum(...)
+  }), parent = environment(draw))
+  expect_identical(suppressMessages(draw(d, vars = names(d), show_text = "name", theme_use = ggplot2::theme_minimal()))$data, expected)
+  expect_identical(visits, 1L)
+})

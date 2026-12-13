@@ -306,18 +306,21 @@ plt_sankey <- function(data,
   show_share <- label_style %in% c("all", "all_wrap", "pct")
   need_shares <- show_share || label_args$min_pct > 0
   offset <- 0L
-  previous_stage <- previous_tally <- NULL
+  previous_stage <- previous_tally <- previous_missing <- NULL
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
     reusable <- length(value) >= 1024L &&
       (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
     if (reusable && rlang::is_reference(value, previous_stage)) {
       tally <- previous_tally
+      missing <- previous_missing
     } else {
       tally <- .factor_tally(value)
+      missing <- total - sum(tally$counts)
       if (reusable) {
         previous_stage <- value
         previous_tally <- tally
+        previous_missing <- missing
       }
     }
     codes <- tally$row_codes
@@ -327,7 +330,6 @@ plt_sankey <- function(data,
       observed <- rev(observed)
       counts <- rev(counts)
     }
-    missing <- total - sum(counts)
     if (missing) {
       observed <- c(observed, NA_integer_)
       counts <- c(counts, missing)
