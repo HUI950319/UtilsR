@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve missing factor storage without lookup when sparse recodes have no observed values.
+
 * Normalize shared native category and fill columns once in butterfly plots.
 
 * Validate large double index vectors using the integer values that will be returned.

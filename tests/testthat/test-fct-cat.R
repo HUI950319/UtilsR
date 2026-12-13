@@ -1844,3 +1844,15 @@ test_that("Long double factor indices reuse the checked integer conversion", {
   expect_error(fn(c(1, 2.5), "indices", 3L), "finite integer values")
   expect_error(fn(c(1, 5), "indices", 3L), "between 1 and 3")
 })
+
+test_that("All-missing sparse factors do not look up empty recode targets", {
+  x <- ordered(rep.int(NA_character_, 1300L), levels = sprintf("k%04d", 1:5400))
+  fn <- .recode_factor
+  environment(fn) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)) && !length(table))
+      stop("looked up wholly missing factor codes")
+    base::match(x, table, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, list(known = "k0001")), ordered(rep.int(NA_character_, 1300L)))
+  expect_error(fn(x, list(known = "unseen")), "not found")
+})
