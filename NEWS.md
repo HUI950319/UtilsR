@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the double plotting coordinates of shared native integer64 axes.
+
 * Recognize both orders of distinct factor groups without duplicate lookup.
 
 * Use the finite storage property of native integers and logicals when detecting observed plot values.

@@ -235,9 +235,13 @@ PlotScatter2 <- function(
     if (x == col) x <- axis_col
     if (y == col) y <- axis_col
   }
-  for (col in if (x == y) x else c(x, y)) {
-    if (inherits(df[[col]], "integer64")) df[[col]] <- .scatter_axis_values(df[[col]])
+  if (inherits(df[[x]], "integer64")) {
+    shared_axis <- x != y && identical(class(df[[x]]), "integer64") &&
+      rlang::is_reference(df[[x]], df[[y]])
+    df[[x]] <- .scatter_axis_values(df[[x]])
+    if (shared_axis) df[[y]] <- df[[x]]
   }
+  if (x != y && inherits(df[[y]], "integer64")) df[[y]] <- .scatter_axis_values(df[[y]])
   same_axis_values <- x == y || rlang::is_reference(df[[x]], df[[y]])
   group_values <- df[[group]]
   df[[group]] <- .scatter_group_factor(group_values)

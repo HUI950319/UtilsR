@@ -3368,3 +3368,18 @@ test_that("Aliased scatter colour and shape columns share category codes", {
   expect_s3_class(p, "ggplot")
   expect_identical(calls, 1L)
 })
+
+test_that("Aliased integer64 scatter axes convert their plotting coordinates once", {
+  z <- bit64::as.integer64(seq_len(1240L))
+  d <- data.frame(x = z, y = z, g = rep(c("first", "second"), 620L))
+  fn <- PlotScatter2
+  calls <- 0L
+  as_axis <- .scatter_axis_values
+  environment(fn) <- list2env(list(.scatter_axis_values = function(x) {
+    if (inherits(x, "integer64")) calls <<- calls + 1L
+    as_axis(x)
+  }), parent = environment(fn))
+  result <- suppressMessages(fn(d, x = "x", y = "y", group = "g"))
+  expect_s3_class(result, "ggplot")
+  expect_identical(calls, 1L)
+})
