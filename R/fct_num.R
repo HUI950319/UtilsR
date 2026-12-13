@@ -202,11 +202,12 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   has_na <- !plain_x || anyNA(x)
   plain_range <- NULL
   integer_quantiles <- plain_x && is.integer(x) && type == "quantile"
+  integer_range <- NULL
   if (integer_quantiles) {
     endpoints <- x[c(1L, length(x))]
     if (anyNA(endpoints) || endpoints[1L] == endpoints[2L]) {
-      bounds <- range(x, na.rm = has_na)
-      if (bounds[1L] == bounds[2L]) {
+      integer_range <- range(x, na.rm = has_na)
+      if (integer_range[1L] == integer_range[2L]) {
         cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
       }
     }
@@ -248,8 +249,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
        (source[[1L]] > source[[observed_n]] && (descending <- !is.unsorted(-as.double(source)))))
     cumulative <- NULL
     if (integer_quantiles && !ordered_x && n >= 4096L) {
-      start <- min(x, na.rm = has_na)
-      span <- as.double(max(x, na.rm = has_na)) - start
+      if (is.null(integer_range)) integer_range <- range(x, na.rm = has_na)
+      start <- integer_range[[1L]]
+      span <- as.double(integer_range[[2L]]) - start
       if (span < 4096L && span < n / 8L) {
         bins <- if (start == 1L) x else x - start + 1L
         cumulative <- cumsum(tabulate(bins, nbins = span + 1L))

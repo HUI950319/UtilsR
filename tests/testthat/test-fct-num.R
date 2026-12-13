@@ -875,3 +875,15 @@ test_that("A repeated two-bin input checks only the reachable threshold bound", 
   mixed <- replace(low, 9L, 4)
   expect_identical(f(mixed, breaks, kind), .fct_num_cut(mixed, breaks, kind))
 })
+
+test_that("Integer quantile binning reuses its validated input range", {
+  x <- c(44L, rep(seq_len(100L), 60L), 44L)
+  f <- fct_num
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 6002L)
+      stop("read the validated integer bin range again")
+    base::min(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+  expect_error(f(rep.int(44L, 6002L), nbins = 4L), "Cannot split constant")
+})

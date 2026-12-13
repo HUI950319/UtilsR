@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the original validated integer range for compact quantile binning.
+
 * Skip an empty decimal-formatting pass once probability labels already meet their thresholds.
 
 * Return mapped double point shapes directly when all source values are complete and fillable.
