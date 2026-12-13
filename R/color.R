@@ -941,6 +941,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 
 .pal_discrete_levels <- function(x) {
   ordinary_text <- is.character(x) && !is.object(x)
+  if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L &&
+      isTRUE(x[[1L]] != x[[length(x)]])) {
+    return(as.character(c(x[[1L]], x[[length(x)]])))
+  }
   values <- if (is.factor(x)) levels(x) else if (ordinary_text && is.null(dim(x))) {
     n <- length(x)
     if (n > 1L && isFALSE(is.unsorted(x, strictly = TRUE))) return(unname(x))

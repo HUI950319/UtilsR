@@ -4406,3 +4406,15 @@ test_that("Aliased palette lists validate each shared colour vector once", {
   expect_identical(calls, 1L)
   expect_error(pal_get(c(palettes, list(invalid = "no-such-colour"))), "invalid.*invalid colour")
 })
+
+test_that("Logical palette endpoints establish both first-seen colour names", {
+  x <- c(TRUE, rep(c(NA, FALSE, TRUE), 800L), FALSE)
+  fn <- .pal_discrete_levels
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (is.logical(x) && length(x) >= 1024L) stop("looked up known logical palette levels")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x), c("TRUE", "FALSE"))
+  expect_identical(fn(rev(x)), c("FALSE", "TRUE"))
+  expect_identical(pal_get(c("skyblue", "darkgreen"), x = x), c("TRUE" = "skyblue", "FALSE" = "darkgreen"))
+})

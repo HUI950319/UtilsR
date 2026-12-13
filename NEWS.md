@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Recover both logical discrete colour names from opposite endpoints while ignoring missing entries.
+
 * Retain constant dot-summary columns while omitting them from order-key encoding.
 
 * Reuse validation for shared plain palette entries while naming any invalid palette in the diagnostic.
