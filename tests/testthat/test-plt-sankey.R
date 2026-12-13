@@ -1672,3 +1672,18 @@ test_that("Character successors for a two-stage path avoid constructing a second
   expect_identical(out, .sankey_path_rows(d, names(d)))
   expect_identical(out$next_node, as.vector(rbind(d$b, NA_character_)))
 })
+
+test_that("Repeated character stages generate Sankey rows directly", {
+  stages <- c("entry", "middle", "exit")
+  values <- rep(c("A", "\u00e9", NA_character_, "B"), 300L)
+  data <- data.frame(entry = values, middle = values, exit = values)
+  fn <- .sankey_path_rows
+  environment(fn) <- list2env(list(rbind = function(...) stop("bound a matrix of repeated stages")),
+                             parent = environment(fn))
+  out <- fn(data, stages)
+  expect_identical(out$node, rep(values, each = 3L))
+  successor <- rep(values, each = 3L)
+  successor[seq.int(3L, length(successor), by = 3L)] <- NA_character_
+  expect_identical(out$next_node, successor)
+  expect_identical(as.character(out$x), rep(stages, length(values)))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Construct long Sankey rows directly when character stages reuse one input vector.
+
 * Allocate a missing mask for aliased integer64 endpoints only when missing rows are present.
 
 * Use zero timestamp width directly when a console log omits its timestamp.

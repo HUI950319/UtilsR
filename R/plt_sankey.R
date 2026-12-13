@@ -494,7 +494,7 @@ plt_sankey <- function(data,
   columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
   two_stages <- length(columns) == 2L && n > 1L
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
-  shared_columns <- fill_successors &&
+  shared_columns <- n >= 1024L && (fill_successors || length(columns) > 2L) &&
     all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
   constant <- if (fill_successors) {
     stage_is_constant <- function(codes) {
@@ -525,7 +525,9 @@ plt_sankey <- function(data,
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
   } else if (same_columns) {
-    labels <- rep(node_levels[columns[[1L]]], each = length(columns))
+    labels <- if (indexed) {
+      rep(node_levels[columns[[1L]]], each = length(columns))
+    } else nodes
     labels[seq.int(length(columns), length(labels), by = length(columns))] <- NA_character_
     labels
   } else if (length(columns) == 1L) {
