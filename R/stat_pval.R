@@ -601,8 +601,12 @@ stat_pval <- function(x,
   first <- if (!is.null(positions)) min(positions)
   if (isTRUE(first > 0L) && all(names(attributes(text)) %in% "names")) {
     if (first == max(positions)) positions <- first
-    return(list(mantissa = substring(text, 1L, positions - 1L),
-                exponent = as.numeric(substring(text, positions + 1L))))
+    exponent <- substring(text, positions + 1L)
+    first_exponent <- exponent[[1L]]
+    power <- if (identical(first_exponent, exponent[[n]]) && all(exponent == first_exponent)) {
+      rep.int(as.numeric(first_exponent), n)
+    } else as.numeric(exponent)
+    return(list(mantissa = substring(text, 1L, positions - 1L), exponent = power))
   }
   mantissa <- text
   exponent <- numeric(n)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the numeric exponent across scientific strings with a shared written exponent.
+
 * Reuse a blanked guide when several axes share the same guide and hiding theme.
 
 * Skip a factor-code range scan when opposite endpoints already establish both observed comparison groups.

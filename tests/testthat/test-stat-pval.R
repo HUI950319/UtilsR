@@ -1888,3 +1888,17 @@ test_that("Repeated p-value text formats directly from consecutive run heads", {
   }), parent = environment(fn))
   expect_identical(fn(x), stats::setNames(rep.int(stat_pval(heads), sizes), names(x)))
 })
+
+test_that("Equal printed exponents are converted to numbers once", {
+  tokens <- sprintf("%04de-1001", seq_len(1420L))
+  expected <- .pvalue_decimal_parts(tokens)
+  fn <- .pvalue_decimal_parts
+  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+    if (is.character(x) && length(x) > 1024L && all(x == "-1001"))
+      stop("parsed every identical scientific exponent")
+    base::as.numeric(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(tokens), expected)
+  tokens[[31L]] <- "0031e-1031"
+  expect_identical(fn(tokens), .pvalue_decimal_parts(tokens))
+})
