@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Interpolate shared palette entries once and keep each list entry's original name.
+
 * Recover both logical discrete colour names from opposite endpoints while ignoring missing entries.
 
 * Retain constant dot-summary columns while omitting them from order-key encoding.

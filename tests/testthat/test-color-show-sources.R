@@ -4418,3 +4418,20 @@ test_that("Logical palette endpoints establish both first-seen colour names", {
   expect_identical(fn(rev(x)), c("FALSE", "TRUE"))
   expect_identical(pal_get(c("skyblue", "darkgreen"), x = x), c("TRUE" = "skyblue", "FALSE" = "darkgreen"))
 })
+
+test_that("Aliased palettes share interpolation across a named list", {
+  cols <- c("steelblue", "white", "darkgreen")
+  p <- list(first = cols, second = cols, third = c("red", "navy"))
+  x <- seq(0, 1, length.out = 2000L)
+  expected <- pal_get(p, x = x, alpha = 0.71)
+  fn <- pal_get
+  calls <- 0L
+  apply_positions <- .pal_apply_positions
+  environment(fn) <- list2env(list(.pal_apply_positions = function(cols, ...) {
+    calls <<- calls + 1L
+    apply_positions(cols, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(p, x = x, alpha = 0.71), expected)
+  expect_identical(calls, 2L)
+  expect_identical(fn(p, x = c("a", "b"), reverse = TRUE), pal_get(p, x = c("a", "b"), reverse = TRUE))
+})

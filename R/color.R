@@ -592,9 +592,22 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       }
       if (!is.object(colours)) previous <- colours
     }
+    map_palettes <- function(fun, ...) {
+      previous <- result <- NULL
+      lapply(palette, function(cols) {
+        reusable <- !is.object(cols)
+        if (reusable && rlang::is_reference(cols, previous)) return(result)
+        value <- fun(cols, ...)
+        if (reusable) {
+          previous <<- cols
+          result <<- value
+        }
+        value
+      })
+    }
     if (is.numeric(x) && all(lengths(palette) == 1L)) {
       mapping <- .pal_constant_positions(x)
-      return(lapply(palette, .pal_apply_positions, mapping = mapping, alpha = alpha))
+      return(map_palettes(.pal_apply_positions, mapping = mapping, alpha = alpha))
     }
     if (!is.object(x) && is.numeric(x)) {
       if (.pal_use_unique(x)) {
@@ -602,7 +615,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         if (length(unique_x) < length(x) / 2) {
           positions <- if (length(unique_x) > 1L) match(x, unique_x)
           mapping <- .pal_numeric_positions(unique_x, reverse)
-          return(lapply(palette, function(cols) {
+          return(map_palettes(function(cols) {
             colours <- .pal_apply_positions(cols, mapping, alpha, size = length(x))
             if (is.null(positions)) rep.int(colours, length(x)) else colours[positions]
           }))
@@ -611,11 +624,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     if (length(palette) > 1L && is.numeric(x)) {
       mapping <- .pal_numeric_positions(x, reverse)
-      return(lapply(palette, .pal_apply_positions, mapping = mapping, alpha = alpha))
+      return(map_palettes(.pal_apply_positions, mapping = mapping, alpha = alpha))
     }
     levels <- if (!is.null(x) && !is.numeric(x)) .pal_discrete_levels(x) else NULL
-    return(lapply(palette, .pal_apply,
-                  n = n, x = x, reverse = reverse, alpha = alpha, discrete_levels = levels))
+    return(map_palettes(.pal_apply,
+                        n = n, x = x, reverse = reverse, alpha = alpha, discrete_levels = levels))
   }
   if (!is.character(palette) || length(palette) == 0L)
     cli::cli_abort(paste("{.arg palette} must be a palette name, a colour",
