@@ -209,9 +209,10 @@ stat_ci_parse <- function(x,
     z95 <- qnorm(0.975)
     e_s <- est; l_s <- lo; h_s <- hi
     tight <- integer()
-    exp_rows <- which(is_exp)
-    if (length(exp_rows)) {
-      if (length(exp_rows) == length(est)) {
+    all_exp <- all(is_exp)
+    exp_rows <- if (!all_exp) which(is_exp)
+    if (all_exp || length(exp_rows)) {
+      if (all_exp) {
         e_s <- log_est <- log(est)
         l_s <- log_lo <- log(lo)
         h_s <- log_hi <- log(hi)
@@ -220,8 +221,9 @@ stat_ci_parse <- function(x,
         l_s[exp_rows] <- log_lo <- log(lo[exp_rows])
         h_s[exp_rows] <- log_hi <- log(hi[exp_rows])
       }
-      tight <- exp_rows[pmax(abs(log_lo - log_est), abs(log_hi - log_est)) <
-                          sqrt(.Machine$double.eps) * pmax(1, abs(log_est))]
+      close <- pmax(abs(log_lo - log_est), abs(log_hi - log_est)) <
+        sqrt(.Machine$double.eps) * pmax(1, abs(log_est))
+      tight <- if (all_exp) which(close) else exp_rows[close]
     }
     if (length(tight)) {
       tight_lower <- log1p((est[tight] - lo[tight]) / lo[tight])
@@ -301,12 +303,12 @@ stat_ci_parse <- function(x,
       if (length(rescale)) adjusted <- adjusted_bounds()
       l_s <- adjusted$lower
       h_s <- adjusted$upper
-      if (all_valid && !length(exp_rows)) {
-        lo <- l_s * work_scale
-        hi <- h_s * work_scale
-      } else if (all_valid && length(exp_rows) == length(est)) {
+      if (all_exp) {
         lo <- exp(l_s)
         hi <- exp(h_s)
+      } else if (all_valid && !length(exp_rows)) {
+        lo <- l_s * work_scale
+        hi <- h_s * work_scale
       } else {
         linear_rows <- which(valid & !is_exp)
         scale <- if (length(work_scale) == 1L) work_scale else work_scale[linear_rows]

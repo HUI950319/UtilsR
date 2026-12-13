@@ -2511,3 +2511,15 @@ test_that("Uniform parsed intervals skip constructing a scale sample dictionary"
   }, .package = "vctrs")
   expect_identical(.ci_scale(e, e / 2, e * 2, matrix(.01, n, 3L), TRUE, rep.int(TRUE, n)), expected)
 })
+
+test_that("Complete ratio intervals skip collecting every logarithm row", {
+  x <- c("2.0 (1.0, 4.0)", "3.0 (1.0, 9.0)", "0.50 (0.25, 1.00)")
+  f <- stat_ci_parse
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(is_exp)) && all(x)) stop("collected every ratio confidence row")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, exp = TRUE, output = "p"), stat_ci_parse(x, exp = TRUE, output = "p"))
+  expect_identical(f(x, exp = TRUE, output = "ci", level = .8),
+                   stat_ci_parse(x, exp = TRUE, output = "ci", level = .8))
+})

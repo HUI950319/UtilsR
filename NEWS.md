@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Compute complete ratio interval transformations without gathering all row positions.
+
 * Reuse one scale inference for uniform estimates, bounds, and precisions without building a sample dictionary.
 
 * Avoid row-sized positivity checks when the interval extrema already establish positivity.
