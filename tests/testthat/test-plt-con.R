@@ -4156,3 +4156,25 @@ test_that("Equal two-value groups use their known zero spread", {
   expect_identical(.con_mean_sd(c(-0, 0), bounds_only = TRUE), c(0, 0))
   expect_equal(.con_mean_sd(c(2, 4), bounds_only = TRUE), 3 + c(-1, 1) * native(c(2, 4)))
 })
+
+test_that("Descending comparison samples reuse group runs", {
+  n <- 4800L
+  groups <- factor(rep(c("right", "left"), each = n / 2L), levels = c("left", "right"))
+  values <- (seq_len(n) %% 37L) + as.integer(groups)
+  pairs <- list(c("left", "right"))
+  fn <- .con_comparisons
+  environment(fn) <- list2env(list(split = function(x, f, ...) {
+    if (identical(x, values)) stop("split every value in descending comparison groups")
+    base::split(x, f, ...)
+  }), parent = environment(fn))
+  expected <- .con_comparisons(pairs, groups, "measurement", values, "t.test")
+  result <- fn(pairs, groups, "measurement", values, "t.test")
+  get_cache <- function(x) {
+    cache <- attr(x, ".con_test_cache")
+    if (!is.null(cache)) lapply(cache, function(entry) {
+      list(x = entry$x$value, y = entry$y$value, p.value = entry$p.value)
+    })
+  }
+  expect_identical(result[seq_along(result)], expected[seq_along(expected)])
+  expect_identical(get_cache(result), get_cache(expected))
+})
