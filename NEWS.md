@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Allocate preview missing flags only for incomplete native inputs or classed values.
+
 * Use ordered calendar row positions as category codes when their labels stay distinct.
 
 * Reuse the double plotting coordinates of shared native integer64 axes.

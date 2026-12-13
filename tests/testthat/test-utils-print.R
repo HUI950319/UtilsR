@@ -3724,3 +3724,15 @@ test_that("Uniform ASCII console keys already have the requested alignment", {
   expect_identical(._kv_lines(c(a = 1L, long = 2L), width = 60L),
                    small)
 })
+
+test_that("Complete console previews need no missing-value mask", {
+  fn <- ._obj_desc
+  environment(fn) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(first)) && !is.object(x) && length(x) && !anyNA(x))
+      stop("masked a complete console preview")
+    base::is.na(x)
+  }), parent = environment(fn))
+  expect_identical(fn(c(a = 5, b = 7)), ._obj_desc(c(a = 5, b = 7)))
+  expect_identical(fn(c("a", NA, "b")), ._obj_desc(c("a", NA, "b")))
+  expect_identical(fn(factor(c("a", NA))), ._obj_desc(factor(c("a", NA))))
+})

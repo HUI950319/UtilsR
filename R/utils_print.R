@@ -1105,7 +1105,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   # ("1 [Male]"), NA red with `colour`
   text_of <- function(first, labs = attr(first, "labels", exact = TRUE)) {
     first <- ._pr_restore(first)
-    missing <- is.na(first)
+    missing <- if (is.object(first) || anyNA(first)) is.na(first)
     vals <- if (is.character(first)) {
       encodeString(first, quote = "\"")
     } else if (is.factor(first)) {
@@ -1122,7 +1122,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     vals[missing] <- "NA"
     if (length(names(labs))) {
       hit  <- names(labs)[match(unclass(first), unclass(labs))]
-      labelled <- which(!is.na(hit) & !missing)
+      labelled <- which(!is.na(hit))
+      if (length(missing)) labelled <- labelled[!missing[labelled]]
       if (length(labelled)) {
         vals[labelled] <- sprintf("%s [%s]", vals[labelled], ._pr_escape(hit[labelled]))
       }
