@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the formatted zero-width bar for object inventories with no positive sizes.
+
 * Avoid constructing a name mask when inspection columns are supplied as literal strings.
 
 * Use available cached Windows edition and processor details when fresh memory diagnostics omit them.

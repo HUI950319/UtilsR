@@ -296,11 +296,12 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   # Render simple bars directly in HTML, including an all-zero column.
   bar_html <- function(x) {
     largest <- max(x[-1L], 0, na.rm = TRUE)
-    widths <- if (largest > 0) pmin(100, 100 * x / largest) else rep(0, length(x))
-    if (anyNA(widths)) widths[is.na(widths)] <- 0
     template <- paste0('<div style="width:110px;height:18px;">',
                        '<div style="background-color:#4CAF50;width:%.4f%%;',
                        'height:18px;"></div></div>')
+    if (largest == 0) return(rep.int(sprintf(template, 0), length(x)))
+    widths <- pmin(100, 100 * x / largest)
+    if (anyNA(widths)) widths[is.na(widths)] <- 0
     if (length(widths) >= 32L && isTRUE(min(widths) == max(widths))) {
       return(rep.int(sprintf(template, widths[[1L]]), length(widths)))
     }

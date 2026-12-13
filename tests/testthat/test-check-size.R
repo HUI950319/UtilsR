@@ -845,7 +845,7 @@ test_that("Repeated named list inventories reuse object size including the eleme
   expect_identical(result[["Size"]][2:3], rep(as.double(native(value)) / 1024^2, 2L))
 })
 
-test_that("Equal size bars format their HTML only once", {
+test_that("Equal and zero size bars reuse their formatted HTML", {
   bindings <- list2env(stats::setNames(rep(list(1:5), 34L), paste0("size", seq_len(34L))))
   html <- NULL
   fmt <- gt::fmt
@@ -859,14 +859,20 @@ test_that("Equal size bars format their HTML only once", {
   invisible(check_size(envir = bindings))
   widths <- c(34, rep.int(1, 34L))
   expected <- html(widths)
+  zero_widths <- c(0, NA_real_, rep.int(0, 33L))
+  expected_zero <- html(zero_widths)
   expect_match(expected[[1L]], "width:100.0000%", fixed = TRUE)
-  body(html) <- body(html)
+  expect_match(expected_zero[[1L]], "width:0.0000%", fixed = TRUE)
   environment(html) <- list2env(list(sprintf = function(fmt, x) {
     if (length(x) > 1L) stop("formatted each equal HTML size bar")
     base::sprintf(fmt, x)
+  }, rep = function(x, ...) {
+    if (identical(x, 0)) stop("allocated an intermediate vector for zero HTML bars")
+    base::rep(x, ...)
   }), parent = environment(html))
   expect_identical(html(widths), expected)
-  expect_length(unique(html(rep.int(0, 35L))), 1L)
+  expect_identical(html(zero_widths), expected_zero)
+  expect_identical(html(numeric()), character())
 })
 
 test_that("Empty object selections do not start a progress traversal", {
