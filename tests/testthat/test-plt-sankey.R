@@ -1765,3 +1765,17 @@ test_that("Sankey stages sharing counts also share the missing-row total", {
   expect_identical(suppressMessages(draw(d, vars = names(d), show_text = "name", theme_use = ggplot2::theme_minimal()))$data, expected)
   expect_identical(visits, 1L)
 })
+
+test_that("Sankey stages reuse their level dictionary while indexing nodes", {
+  stage <- ordered(rep(c("open", "closed", NA), 430L), levels = c("open", "closed", "unused"))
+  d <- vctrs::new_data_frame(list(first = stage, second = stage))
+  f <- plt_sankey
+  environment(f) <- list2env(list(nlevels = function(x) {
+    if (identical(substitute(x), quote(value)) && identical(x, stage))
+      stop("repeated a Sankey stage dictionary lookup")
+    base::nlevels(x)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, vars = names(d), show_text = "name",
+    reverse_levels = TRUE, theme_use = ggplot2::theme_minimal()))[["data"]]
+  expect_identical(run(f), run(plt_sankey))
+})

@@ -335,9 +335,11 @@ plt_sankey <- function(data,
       counts <- c(counts, missing)
     }
     # Work with codes so an explicit NA level remains separate from missing rows.
-    names_at <- if (!reverse_levels && !missing && length(observed) == nlevels(value)) {
-      levels(value)
-    } else levels(value)[observed]
+    stage_levels <- levels(value)
+    level_count <- length(stage_levels)
+    names_at <- if (!reverse_levels && !missing && length(observed) == level_count) {
+      stage_levels
+    } else stage_levels[observed]
     missing_names <- anyNA(names_at)
     observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
     proportion <- if (need_shares) counts / total
@@ -361,24 +363,24 @@ plt_sankey <- function(data,
     node_labels[[i]] <- stats::setNames(labels, node_levels)
     if (need_shares) node_pct[[i]] <- stats::setNames(proportion, node_levels)
     if (missing == total ||
-        (!missing && length(observed) == 1L && (offset > 0L || nlevels(value) > 1L))) {
+        (!missing && length(observed) == 1L && (offset > 0L || level_count > 1L))) {
       data[[label_vars[i]]] <- rep.int(1L + offset, total)
       offset <- offset + length(node_levels)
       next
     }
-    if (!missing && length(observed) == nlevels(value)) {
+    if (!missing && length(observed) == level_count) {
       node_codes <- if (reverse_levels && length(observed) > 1L) length(observed) - codes + 1L else codes
     } else if (!missing && total >= 1024L && length(observed) == total &&
                (identical(codes, observed) ||
                 (codes[[1L]] == observed[[total]] && codes[[total]] == observed[[1L]] &&
                  identical(codes, rev(observed))))) {
       node_codes <- if (codes[[1L]] == observed[[1L]]) seq_len(total) else seq.int(total, 1L)
-    } else if (total >= 1024L && nlevels(value) > total && length(observed) - (missing > 0L) > 1L &&
+    } else if (total >= 1024L && level_count > total && length(observed) - (missing > 0L) > 1L &&
                abs(observed[[length(observed) - (missing > 0L)]] - observed[[1L]]) + 1L ==
                  length(observed) - (missing > 0L)) {
       node_codes <- if (reverse_levels) observed[[1L]] - codes + 1L else codes - observed[[1L]] + 1L
       if (missing) node_codes[is.na(node_codes)] <- length(observed)
-    } else if (!missing && total >= 1024L && nlevels(value) > total &&
+    } else if (!missing && total >= 1024L && level_count > total &&
                "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                (isFALSE(is.unsorted(codes)) ||
                 (isTRUE(codes[[1L]] > codes[[total]]) && isFALSE(is.unsorted(-codes))))) {
@@ -386,8 +388,8 @@ plt_sankey <- function(data,
       ascending <- codes[[1L]] <= codes[[total]]
       ranks <- seq_along(sizes)
       node_codes <- rep.int(if (ascending == reverse_levels) rev(ranks) else ranks, sizes)
-    } else if (nlevels(value) <= total && (!missing || length(observed) >= 1024L)) {
-      lookup <- rep.int(NA_integer_, nlevels(value))
+    } else if (level_count <= total && (!missing || length(observed) >= 1024L)) {
+      lookup <- rep.int(NA_integer_, level_count)
       positions <- seq_along(observed)
       valid <- if (missing) positions[-length(positions)] else positions
       lookup[observed[valid]] <- valid

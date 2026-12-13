@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share each stage level dictionary across node labels and code storage.
+
 * Use one child offset to preserve depth-first raster dimensions without a layout prefix vector.
 
 * Reuse the inset name family when checking collisions within the selected cells.
