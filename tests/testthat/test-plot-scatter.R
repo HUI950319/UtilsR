@@ -3352,3 +3352,19 @@ test_that("Complete shared integer scatter differences have known zero bounds", 
   actual <- f(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
   expect_identical(class(actual), class(expected))
 })
+
+test_that("Aliased scatter colour and shape columns share category codes", {
+  groups <- rep(c("arm1", "arm2"), 620L)
+  d <- data.frame(x = seq_along(groups), y = seq_along(groups) / 5,
+                  colour = groups, shape = groups)
+  fn <- PlotScatter2
+  calls <- 0L
+  encode <- .scatter_group_factor
+  environment(fn) <- list2env(list(.scatter_group_factor = function(value, ...) {
+    if (identical(value, groups)) calls <<- calls + 1L
+    encode(value, ...)
+  }), parent = environment(fn))
+  p <- suppressMessages(fn(d, x = "x", y = "y", group = "colour", group2 = "shape"))
+  expect_s3_class(p, "ggplot")
+  expect_identical(calls, 1L)
+})

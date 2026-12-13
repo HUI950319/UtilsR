@@ -239,9 +239,15 @@ PlotScatter2 <- function(
     if (inherits(df[[col]], "integer64")) df[[col]] <- .scatter_axis_values(df[[col]])
   }
   same_axis_values <- x == y || rlang::is_reference(df[[x]], df[[y]])
-  df[[group]] <- .scatter_group_factor(df[[group]])
+  group_values <- df[[group]]
+  df[[group]] <- .scatter_group_factor(group_values)
   if (!is.null(group2) && group2 != group) {
-    df[[group2]] <- .scatter_group_factor(df[[group2]])
+    secondary <- df[[group2]]
+    reusable <- !is.object(group_values) || identical(class(group_values), "factor") ||
+      identical(class(group_values), c("ordered", "factor"))
+    df[[group2]] <- if (reusable && rlang::is_reference(group_values, secondary)) {
+      df[[group]]
+    } else .scatter_group_factor(secondary)
   }
 
   # ---- Colours / shapes ----
