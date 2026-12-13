@@ -4364,3 +4364,16 @@ test_that("Simple palette names use one LaTex escaping pass", {
   expect_identical(calls, 3L)
   expect_identical(.pal_name_formats$latex(character()), character())
 })
+
+test_that("Flat palettes inspect missingness without ranging integer positions", {
+  x <- seq_len(1400L)
+  f <- .pal_constant_positions
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (is.integer(x)) stop("ranged integer values for a flat palette")
+    base::min(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), list(n = length(x), placed = NULL, at = 0, index = NULL))
+  x[c(3L, 918L)] <- NA_integer_
+  expect_identical(f(x), list(n = length(x), placed = !is.na(x), at = 0, index = NULL))
+  expect_identical(f(c(Inf, NA_real_)), list(n = 2L, placed = c(FALSE, FALSE), at = numeric(), index = NULL))
+})
