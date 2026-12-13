@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip a factor-code range scan when opposite endpoints already establish both observed comparison groups.
+
 * Report an argument error for missing names in comparison test options.
 
 * Avoid loading and decoding default UpSet colours for data-only output.

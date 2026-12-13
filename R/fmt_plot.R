@@ -4815,7 +4815,8 @@ fmt_com <- function(plot,
     observed <- if (ordinary_factor) {
       labels <- levels(x_data)
       pair <- length(keys) >= 1024L && length(labels) == 2L &&
-        isTRUE(min(keys) == 1L && max(keys) == 2L)
+        (isTRUE(keys[[1L]] != keys[[length(keys)]]) ||
+         isTRUE(min(keys) == 1L && max(keys) == 2L))
       labels[if (pair) c(keys[[1L]], 3L - keys[[1L]]) else unique(keys)]
     } else unique(as.character(keys))
     if (length(observed) < 2L)

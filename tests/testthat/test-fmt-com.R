@@ -1313,3 +1313,18 @@ test_that("Comparison test option names cannot be missing", {
   expect_error(fmt_com(p, method.args = args), "method.args must be a list with unique, non-empty option names")
   expect_s3_class(fmt_com(p, method.args = list(exact = FALSE)), "ggplot")
 })
+
+test_that("Factor comparison endpoints establish both observed groups", {
+  n <- 1300L
+  d <- data.frame(g = factor(rep(c("control", "treatment"), each = n / 2L)),
+                  y = rep(seq_len(n / 2L), 2L) + rep(c(0, .1), each = n / 2L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
+  fn <- fmt_com
+  environment(fn) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && length(x) == n)
+      stop("ranged comparison groups already established by their endpoints")
+    base::min(x, ...)
+  }), parent = environment(fn))
+  get_layer <- function(f) ggplot2::ggplot_build(f(p, method = "t.test"))$data[[2L]]
+  expect_identical(get_layer(fn), get_layer(fmt_com))
+})
