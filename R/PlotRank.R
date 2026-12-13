@@ -601,6 +601,10 @@ PlotRank <- function(
         native_time <- identical(class(grouping), "Date") ||
           identical(class(grouping), c("POSIXct", "POSIXt")) || identical(class(grouping), "difftime")
         numeric_keys <- if (native_time) unclass(grouping) else if (plain_default && is.numeric(grouping)) grouping
+        if (native_time && n >= 1024L) {
+          first <- numeric_keys[[1L]]
+          constant <- isTRUE(first == numeric_keys[[n]] && min(numeric_keys) == max(numeric_keys))
+        }
         runs <- if (!constant && length(numeric_keys) >= 1024L &&
                     .pal_use_unique(numeric_keys) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                     (isFALSE(is.unsorted(numeric_keys)) ||

@@ -1779,3 +1779,18 @@ test_that("A tied upper rank block needs no sorting or score copy", {
   expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
   expect_identical(f(scores, 40L), head(order(scores, decreasing = TRUE), 40L))
 })
+
+test_that("Constant calendar rank groups need no positional run dictionary", {
+  instant <- as.POSIXct("2024-06-01 12:00:00", tz = "America/New_York")
+  d <- data.frame(g = rep(instant, 1700L), name = sprintf("row_%04d", seq_len(1700L)), score = seq_len(1700L))
+  expected <- .pr_parse(d, "g", "name", "score", NULL)
+  native <- vctrs::vec_run_sizes
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (identical(x, unclass(d$g))) stop("grouped every constant calendar rank row")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.pr_parse(d, "g", "name", "score", NULL), expected)
+  expect_length(expected, 1L)
+  d$g[850L] <- d$g[850L] + 86400
+  expect_length(.pr_parse(d, "g", "name", "score", NULL), 2L)
+})

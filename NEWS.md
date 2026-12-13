@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse all original row positions for constant native calendar rank groups.
+
 * Reuse sorted significance thresholds across comparisons and preserve the first label for ties.
 
 * Call the original comparison test without processing the second cache key after a first-group miss.
