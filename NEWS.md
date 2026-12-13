@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse sorted factor recode indices to establish that their positions are unique.
+
 * Reuse the formatted zero-width bar for object inventories with no positive sizes.
 
 * Avoid constructing a name mask when inspection columns are supplied as literal strings.

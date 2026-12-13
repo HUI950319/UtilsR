@@ -1856,3 +1856,16 @@ test_that("All-missing sparse factors do not look up empty recode targets", {
   expect_identical(fn(x, list(known = "k0001")), ordered(rep.int(NA_character_, 1300L)))
   expect_error(fn(x, list(known = "unseen")), "not found")
 })
+
+test_that("Ascending recode positions establish uniqueness without a hash table", {
+  x <- ordered(seq_len(1536L), levels = seq_len(1536L))
+  groups <- list(lo = 1:768, hi = 769:1536)
+  expected <- .recode_factor(x, groups, checked_indices = TRUE)
+  recode <- .recode_factor
+  environment(recode) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (length(x) == 1536L) stop("hashed ascending recode positions")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(recode))
+  expect_identical(recode(x, groups, checked_indices = TRUE), expected)
+  expect_identical(levels(expected), c("lo", "hi"))
+})
