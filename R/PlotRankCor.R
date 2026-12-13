@@ -764,12 +764,13 @@ PlotRankCor <- function(
   cor_method <- if (use_rank) "spearman" else "pearson"
   x_all <- rank_wide[[method_cols[1L]]]
   y_all <- rank_wide[[method_cols[2L]]]
+  shared_coordinates <- rlang::is_reference(x_all, y_all)
   cor_values <- vapply(wide_rows[["loc"]], function(idx) {
     x <- if (length(groups) == 1L) x_all else x_all[idx]
-    y <- if (length(groups) == 1L) y_all else y_all[idx]
+    y <- if (shared_coordinates) x else if (length(groups) == 1L) y_all else y_all[idx]
     if (length(x) < 3L) return(c(NA_real_, NA_real_))
     x_limits <- c(min(x), max(x))
-    y_limits <- c(min(y), max(y))
+    y_limits <- if (shared_coordinates) x_limits else c(min(y), max(y))
     finite_x <- all(is.finite(x_limits))
     finite_y <- all(is.finite(y_limits))
     if (!finite_x || !finite_y) {
@@ -777,16 +778,16 @@ PlotRankCor <- function(
         is.finite(x) & is.finite(y)
       if (sum(ok) < 3L) return(c(NA_real_, NA_real_))
       x <- x[ok]
-      y <- y[ok]
+      y <- if (shared_coordinates) x else y[ok]
       x_limits <- range(x)
-      y_limits <- range(y)
+      y_limits <- if (shared_coordinates) x_limits else range(y)
     }
     if (x_limits[1L] == x_limits[2L] || y_limits[1L] == y_limits[2L]) {
       return(c(NA_real_, NA_real_))
     }
     if (!use_rank) {
       x <- .center_scale_vec(x, complete = TRUE, bounds = x_limits)
-      y <- .center_scale_vec(y, complete = TRUE, bounds = y_limits)
+      y <- if (shared_coordinates) x else .center_scale_vec(y, complete = TRUE, bounds = y_limits)
     }
     ct <- stats::cor.test(x, y, method = cor_method, exact = FALSE)
     c(ct$estimate, ct$p.value)

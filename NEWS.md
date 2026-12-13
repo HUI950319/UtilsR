@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share row selection, bounds, and centering when a rank plot uses the same scaled coordinates on both axes.
+
 * Reuse the selected endpoints and avoid calendar subtype checks for numeric and duration plots.
 
 * Use finite bounds and whole-valued storage to validate mixed integer64 differences.

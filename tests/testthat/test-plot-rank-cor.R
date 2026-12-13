@@ -2295,3 +2295,21 @@ test_that("Integer rank features pair by positional runs after ordering", {
   }, .package = "vctrs")
   expect_identical(run()$data, expected)
 })
+
+test_that("Shared scaled rank coordinates reuse their correlation bounds", {
+  n <- 1190L
+  d <- data.frame(id = rep(sprintf("f%04d", seq_len(n)), 2L),
+                  method = rep(c("a", "b"), each = n), value = rep(seq_len(n) / 7, 2L))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(y)) && length(list(...)[[1L]]) == n)
+      stop("remeasured the same rank correlation coordinate bounds")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) {
+    capture.output(p <- fn(d, "id", "value", method.by = "method", use_rank = FALSE,
+                           scale_x = "minmax", scale_y = "minmax", show.label = FALSE))
+    p$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
