@@ -1591,10 +1591,15 @@ plt_con <- function(data,
   upper <- if (is.numeric(mapping) && !is.object(mapping)) {
     if (is.null(names(mapping))) -Inf else max(-Inf, mapping, na.rm = TRUE)
   }
+  ordered <- if (is.numeric(mapping) && !is.object(mapping) && is.null(dim(mapping)) &&
+                 !is.null(names(mapping)) && length(mapping) >= 16L) {
+    sort(mapping, method = "radix", na.last = NA)
+  }
   function(p) {
     if (!is.finite(p)) return(NA_character_)
     if (is.numeric(mapping)) {
       if (!is.null(upper) && p >= upper) return("NS.")
+      if (!is.null(ordered)) return(names(ordered)[[which.max(ordered > p)]])
       label <- names(which.min(mapping[which(mapping > p)]))
       return(if (is.null(label)) "NS." else label)
     }

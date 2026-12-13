@@ -4118,3 +4118,16 @@ test_that("Missing first cached group avoids a second comparison lookup", {
   expect_identical(fn(x + 10, y)[["p.value"]], 0.4)
   expect_identical(calls, 1L)
 })
+
+test_that("Larger significance mappings reuse sorted thresholds and duplicate order", {
+  thresholds <- c(lo = .05, hi = .001, tie = .05, big = .1,
+                  stats::setNames(seq(.11, .29, by = .01), letters[1:19]), ignored = NA_real_)
+  points <- c(NA, -1, 0, .001, .049, .05, .105, .21, .29, .5, Inf)
+  expected <- vapply(points, .con_signif_mapping(thresholds), character(1L))
+  fn <- .con_signif_mapping
+  environment(fn) <- list2env(list(which.min = function(...) stop("searched the entire significance map")),
+                             parent = environment(fn))
+  expect_identical(vapply(points, fn(thresholds), character(1L)), expected)
+  expect_identical(fn(thresholds)(.049), "lo")
+  expect_identical(fn(thresholds)(.05), "big")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse sorted significance thresholds across comparisons and preserve the first label for ties.
+
 * Call the original comparison test without processing the second cache key after a first-group miss.
 
 * Use the known missing count to bypass marker matching on wholly missing character columns.
