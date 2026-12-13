@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Build a single logical vector for both unset ratio and ambiguity flags.
+
 * Reuse valid confidence interval rows when all the examined bounds pass.
 
 * Derive integer mantissa precision directly from exponents when no decimal points appear.

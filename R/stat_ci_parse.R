@@ -797,9 +797,9 @@ stat_ci_parse <- function(x,
     }
   }
   if (identical(exp, FALSE)) {
-    return(list(is_exp = rep(FALSE, length(est)), invalid = invalid,
-                ambiguous = rep(FALSE, length(est)),
-                asymmetric = ok & a_lin - r_lin > 0.2))
+    unset <- rep.int(FALSE, n)
+    return(list(is_exp = unset, invalid = invalid,
+                ambiguous = unset, asymmetric = ok & a_lin - r_lin > 0.2))
   }
   pos <- ok & lo > 0 & est > 0
   all_positive <- all(pos)

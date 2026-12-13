@@ -2476,3 +2476,12 @@ test_that("Confidence interval scales reuse valid rows when none are rejected", 
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Forced additive intervals share their unset scale flags", {
+  e <- seq_len(1600L)
+  u <- matrix(1, length(e), 3L)
+  out <- .ci_scale(e, e - 1, e + 1, u, FALSE, rep.int(TRUE, length(e)))
+  expect_false(any(out$is_exp))
+  expect_false(any(out$ambiguous))
+  expect_true(rlang::is_reference(out$is_exp, out$ambiguous))
+})
