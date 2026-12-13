@@ -1720,3 +1720,17 @@ test_that("Aliased plain Sankey columns share factor conversion", {
   expect_identical(run(fn)$data, run(plt_sankey)$data)
   expect_identical(calls, 1L)
 })
+
+test_that("Character Sankey path building converts shared native factor stages once", {
+  stage <- ordered(rep(c("a", "b", NA), 420L))
+  d <- vctrs::new_data_frame(list(first = stage, second = stage, last = stage))
+  expected <- .sankey_path_rows(d, names(d))
+  path <- .sankey_path_rows
+  loads <- 0L
+  environment(path) <- list2env(list(as.character = function(x, ...) {
+    if (is.factor(x) && length(x) == nrow(d)) loads <<- loads + 1L
+    base::as.character(x, ...)
+  }), parent = environment(path))
+  expect_identical(path(d, names(d)), expected)
+  expect_identical(loads, 1L)
+})

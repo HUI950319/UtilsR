@@ -513,7 +513,20 @@ plt_sankey <- function(data,
   stage_levels <- if (n) stages else character()
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
-  columns <- unname(if (indexed) data[stages] else lapply(data[stages], as.character))
+  columns <- unname(data[stages])
+  if (!indexed) {
+    previous <- previous_labels <- NULL
+    columns <- lapply(columns, function(value) {
+      if (n >= 1024L && rlang::is_reference(value, previous)) return(previous_labels)
+      labels <- as.character(value)
+      if (n >= 1024L &&
+          (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))) {
+        previous <<- value
+        previous_labels <<- labels
+      }
+      labels
+    })
+  }
   two_stages <- length(columns) == 2L && n > 1L
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
   shared_columns <- n >= 1024L && (fill_successors || length(columns) > 2L) &&
