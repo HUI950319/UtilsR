@@ -1328,3 +1328,22 @@ test_that("Factor comparison endpoints establish both observed groups", {
   get_layer <- function(f) ggplot2::ggplot_build(f(p, method = "t.test"))$data[[2L]]
   expect_identical(get_layer(fn), get_layer(fmt_com))
 })
+
+test_that("Free comparison brackets match each legend context once", {
+  d <- rbind(transform(subset(iris, Species != "setosa"), panel = "A"),
+             transform(subset(iris, Species != "versicolor"), panel = "B"))
+  d <- rbind(transform(d, g = "G1"), transform(d, g = "G2"))
+  p <- ggplot2::ggplot(d, ggplot2::aes(Species, Sepal.Length, fill = g)) +
+    ggplot2::geom_boxplot() + ggplot2::facet_wrap(~panel, scales = "free_x")
+  run <- function(f) ggplot2::ggplot_build(f(p, group.by = "legend.var", ref.group = 2,
+    label.y = c(8, 9, 10, 11)))[["data"]][[2L]]
+  expected <- run(fmt_com)
+  f <- fmt_com
+  lookups <- 0L
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(subset))) lookups <<- lookups + 1L
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_equal(run(f), expected)
+  expect_identical(lookups, 0L)
+})

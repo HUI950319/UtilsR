@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Resolve legend ranks once and reuse trained free-axis limits for comparison bracket layouts.
+
 * Share each stage level dictionary across node labels and code storage.
 
 * Use one child offset to preserve depth-first raster dimensions without a layout prefix vector.

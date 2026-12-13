@@ -5090,13 +5090,21 @@ fmt_com <- function(plot,
         panel_layout <- reference_build$layout$layout
         valid_rows <- which(!is.na(reference_data$x) & is.finite(reference_data$y))
         panel_rows <- split(valid_rows, reference_data$PANEL[valid_rows])
-        for (subset in contexts) {
+        x_scales <- reference_build$layout$panel_scales_x
+        pair_orders <- vector("list", length(x_scales))
+        group_ids <- if (grouped) match(contexts, group_labels)
+        for (j in seq_along(contexts)) {
           for (i in seq_len(nrow(panel_layout))) {
             rows <- panel_rows[[as.character(panel_layout$PANEL[i])]]
-            if (grouped) rows <- rows[reference_data$group[rows] == match(subset, group_labels)]
+            if (grouped) rows <- rows[reference_data$group[rows] == group_ids[[j]]]
             if (!length(rows)) next
-            pair_order <- as.character(reference_build$layout$panel_scales_x[[panel_layout$SCALE_X[i]]]$get_limits())
-            add_pairs(pair_order[as.integer(reference_data$x[rows])], subset, pair_order = pair_order)
+            scale_id <- panel_layout$SCALE_X[[i]]
+            pair_order <- pair_orders[[scale_id]]
+            if (is.null(pair_order)) {
+              pair_order <- as.character(x_scales[[scale_id]]$get_limits())
+              pair_orders[[scale_id]] <- pair_order
+            }
+            add_pairs(pair_order[as.integer(reference_data$x[rows])], contexts[[j]], pair_order = pair_order)
           }
         }
       } else {
