@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check missing donor row positions once for shared native time columns.
+
 * Avoid allocating separate groups for singleton sets that share no member.
 
 * Measure the width of shared console table columns once.

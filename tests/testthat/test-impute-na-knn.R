@@ -1554,3 +1554,19 @@ test_that("Repeated KNN predictors share their finite range", {
   expect_error(fn(d, k = 1L, verbose = FALSE), "reached KNN")
   expect_identical(ranges, 1L)
 })
+
+test_that("KNN donor validation reuses missing rows across shared dates", {
+  n <- 1400L
+  date <- as.Date("2000-01-01") + seq_len(n)
+  date[[2L]] <- NA
+  d <- vctrs::new_data_frame(list(one = date, two = date, x = seq_len(n)))
+  detect <- .native_time_na
+  fn <- impute_na_knn
+  scans <- 0L
+  environment(fn) <- list2env(list(.native_time_na = function(x, count = FALSE, mask = FALSE) {
+    if (mask && inherits(x, "Date")) scans <<- scans + 1L
+    detect(x, count = count, mask = mask)
+  }), parent = environment(fn))
+  expect_error(fn(d, k = n, verbose = FALSE), "one [(]1399[)], two [(]1399[)]")
+  expect_identical(scans, 1L)
+})

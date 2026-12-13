@@ -159,6 +159,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
 
   restore_rows <- list()
+  previous_time <- previous_rows <- NULL
   previous_donor <- NULL
   previous_count <- 0L
   donor_counts <- vapply(vars_with_missing, function(var) {
@@ -173,14 +174,23 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       }
       return(count)
     }
+    if (n >= 1024L && rlang::is_reference(x, previous_time)) {
+      restore_rows[[var]] <<- previous_rows
+      return(n - length(previous_rows))
+    }
     missing <- .native_time_na(x, mask = TRUE)
-    if (is.null(missing)) missing <- is.na(x)
+    native_time <- !is.null(missing)
+    if (!native_time) missing <- is.na(x)
     native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (labelled_cols[[var]] || integer64_cols[[var]] ||
         (native_factor && anyNA(levels(x))) ||
         inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
       rows <- which(missing)
       restore_rows[[var]] <<- rows
+      if (native_time && n >= 1024L) {
+        previous_time <<- x
+        previous_rows <<- rows
+      }
       return(n - length(rows))
     }
     n - sum(missing)
