@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Normalize shared native category and fill columns once in butterfly plots.
+
 * Validate large double index vectors using the integer values that will be returned.
 
 * Render uniform object-size bars from one formatted HTML fragment.

@@ -2253,3 +2253,20 @@ test_that("Distinct ordered calendar labels do not need run lengths", {
   expect_identical(.butterfly_category_labels(days), days)
   expect_identical(.butterfly_category_labels(rev(days)), rev(days))
 })
+
+test_that("Aliased butterfly categories share label normalization", {
+  value <- rep(c("type A", "type B"), 650L)
+  d <- data.frame(category = value, fill = value,
+                  group = rep(c("cohort A", "cohort B"), each = 650L),
+                  score = seq_along(value) / 500)
+  fn <- PlotButterfly2
+  calls <- 0L
+  normalize <- .butterfly_category_labels
+  environment(fn) <- list2env(list(.butterfly_category_labels = function(x) {
+    if (identical(x, value)) calls <<- calls + 1L
+    normalize(x)
+  }), parent = environment(fn))
+  run <- function(f) f(d, stat.by = "category", value.by = "score", group.by = "group", fill.by = "fill")
+  expect_identical(run(fn)$data, run(PlotButterfly2)$data)
+  expect_identical(calls, 1L)
+})

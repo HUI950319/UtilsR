@@ -250,9 +250,22 @@ PlotButterfly2 <- function(
     data[[alias]] <- data[[value.by]]
     value.by <- alias
   }
+  previous_category <- previous_label <- NULL
   for (col in unique(c(stat.by, fill.by, group.by))) {
-    labels <- .butterfly_category_labels(data[[col]])
+    value <- data[[col]]
+    reusable <- length(value) >= 1024L &&
+      ((!is.object(value) && is.atomic(value)) || identical(class(value), "Date") ||
+       identical(class(value), c("POSIXct", "POSIXt")))
+    if (reusable && rlang::is_reference(value, previous_category)) {
+      data[[col]] <- previous_label
+      next
+    }
+    labels <- .butterfly_category_labels(value)
     data[[col]] <- if (inherits(labels, "Period")) as.character(labels) else labels
+    if (reusable) {
+      previous_category <- value
+      previous_label <- data[[col]]
+    }
   }
   if (inherits(data[[value.by]], "haven_labelled")) {
     data[[value.by]] <- vctrs::vec_data(.scatter_axis_values(data[[value.by]]))
