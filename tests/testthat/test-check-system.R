@@ -329,6 +329,35 @@ test_that("failed native Windows memory queries retain fresh CIM fallback", {
   expect_identical(second$system_memory$free_gb, 2)
 })
 
+test_that("Windows diagnostics retain cached metadata during memory fallback", {
+  skip_if_not_installed("ps")
+  memory_queries <- 0L
+  cim_queries <- 0L
+  local_mocked_bindings(ps_system_memory = function() {
+    memory_queries <<- memory_queries + 1L
+    if (memory_queries > 1L) stop("Native memory unavailable")
+    list(total = 8 * 1024^3, avail = 4 * 1024^3)
+  }, .package = "ps")
+  query <- .check_system_fixture(os = "Windows", cim = "available", use_ps = TRUE)
+  environment(query)$system2 <- function(...) {
+    cim_queries <<- cim_queries + 1L
+    header <- '"TotalVisibleMemorySize","FreePhysicalMemory","Caption","Version","CpuName"'
+    if (cim_queries == 1L) return(c(header, '"8388608","4194304","Windows cached edition","10.0","Fixture CPU"'))
+    if (cim_queries == 2L) return(c(header, '"8388608","2097152","","10.1",""'))
+    structure("CIM unavailable", status = 1L)
+  }
+  utils::capture.output(first <- query(return_result = TRUE))
+  utils::capture.output(partial <- query(return_result = TRUE))
+  utils::capture.output(unavailable <- query(return_result = TRUE))
+  expect_identical(partial$system_info$os_full_name, first$system_info$os_full_name)
+  expect_identical(partial$system_info$os_version, "10.1")
+  expect_identical(partial$cpu$name, first$cpu$name)
+  expect_identical(partial$system_memory$free_gb, 2)
+  expect_identical(unavailable$system_info, first$system_info)
+  expect_identical(unavailable$cpu$name, first$cpu$name)
+  expect_true(all(is.na(unlist(unavailable$system_memory))))
+})
+
 test_that("R heap bytes use exact GC counts and display binary units", {
   query <- .check_system_fixture(meminfo = c(
     "MemTotal: 8388608 kB", "MemAvailable: 4194304 kB"

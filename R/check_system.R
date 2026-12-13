@@ -111,9 +111,10 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
 
   # Query Windows once for both memory and system details.
   windows_info <- NULL
+  cached_windows_info <- .check_system_cache[["windows_info"]]
   if (.Platform[["OS.type"]] == "windows" && !is.null(native_memory) &&
-      !is.null(.check_system_cache[["windows_info"]])) {
-    windows_info <- .check_system_cache[["windows_info"]]
+      !is.null(cached_windows_info)) {
+    windows_info <- cached_windows_info
   } else if (.Platform$OS.type == "windows" && nzchar(powershell <- Sys.which("powershell"))) {
     windows_info <- tryCatch({
       command <- paste(
@@ -276,14 +277,15 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
       machine <- host[["machine"]]
 
       if (os_type == "windows") {
-        sys_info <- if (!is.null(windows_info)) {
-          list(
-            os_full_name = trimws(windows_info[["Caption"]]),
-            os_version = trimws(windows_info[["Version"]]),
-            cpu_name = trimws(windows_info[["CpuName"]])
-          )
-        } else list(os_full_name = NA_character_, os_version = NA_character_,
-                    cpu_name = NA_character_)
+        # A fresh memory query can fail or return only part of the metadata.
+        metadata <- function(field) {
+          current <- trimws(windows_info[[field]])
+          if (.valid_text(current) || is.null(cached_windows_info)) return(current)
+          trimws(cached_windows_info[[field]])
+        }
+        sys_info <- list(os_full_name = metadata("Caption"),
+                         os_version = metadata("Version"),
+                         cpu_name = metadata("CpuName"))
         if (!.valid_text(sys_info[["os_full_name"]]) ||
             !.valid_text(sys_info[["os_version"]])) {
           ver_info <- tryCatch(read_command("wmic os get Caption,Version /format:list"),

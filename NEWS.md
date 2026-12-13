@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use available cached Windows edition and processor details when fresh memory diagnostics omit them.
+
 * Build labels for mixed empty, singleton, and paired factor groups directly from their validated indices.
 
 * Check shared native date and time columns once before KNN imputation.
