@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use opposite logical endpoints to construct complete Jaccard membership sets.
+
 * Use the natural row order of a wholly tied upper block in ordered rank selection.
 
 * Read a single canonical panel position without running a regular expression.

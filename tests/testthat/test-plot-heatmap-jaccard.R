@@ -1986,3 +1986,19 @@ test_that("Block Jaccard labels expand repeated text without a cell-sized lookup
   render <- function(fn) ggplot2::ggplot_build(fn(scores, labels, style))$data[[2L]]$label
   expect_identical(render(f), render(.build_jaccard_plot))
 })
+
+test_that("Logical Jaccard sets identify both values from opposite endpoints", {
+  n <- 1500L
+  d <- data.frame(group = rep(c("A", "B"), each = n),
+                  feature = rep(rep(c(TRUE, FALSE), n / 2L), 2L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (is.logical(x) && length(x) == n) stop("deduplicated known logical Jaccard members")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expected <- PlotHeatmapJaccard(d, group_levels = c("A", "B"), group_col = "group",
+                                 name_col = "feature", return_type = "data")
+  expect_identical(f(d, group_levels = c("A", "B"), group_col = "group",
+                     name_col = "feature", return_type = "data"), expected)
+  expect_equal(unname(expected), matrix(1, 2, 2))
+})
