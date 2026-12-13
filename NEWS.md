@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate and retain one integer conversion for compact double factor components.
+
 * Choose the jitter dodge path without inspecting later aesthetics once a discrete one is found.
 
 * Stop inspecting plot mappings once an expression requires computed data.

@@ -364,11 +364,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
         upper <- max(v, na.rm = TRUE)
         compact <- upper - lower < 4096L &&
           lower >= -.Machine$integer.max && upper <= .Machine$integer.max
-        if (compact && (is.integer(v) || all(v == trunc(v), na.rm = TRUE))) {
-          lower <- as.integer(lower)
+        if (compact) {
           codes <- if (is.integer(v)) v else as.integer(v)
-          if (lower != 1L) codes <- codes - lower + 1L
-          return(list(codes = codes, labels = as.character(seq.int(lower, upper))))
+          if (is.integer(v) || all(v == codes, na.rm = TRUE)) {
+            lower <- as.integer(lower)
+            if (lower != 1L) codes <- codes - lower + 1L
+            return(list(codes = codes, labels = as.character(seq.int(lower, upper))))
+          }
         }
       }
     }

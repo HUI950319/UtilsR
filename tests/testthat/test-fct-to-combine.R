@@ -1399,3 +1399,17 @@ test_that("Repeated flag columns format only their observed levels", {
                    factor(rep.int(paste(rep(TRUE, 8L), collapse = " & "), length(flags))))
   expect_identical(do.call(fn, rep(list(rep(NA, length(flags))), 8L)), factor(rep(NA, length(flags))))
 })
+
+test_that("Compact double factor tuples reuse integer conversion", {
+  x <- rep(c(3, 1, 2, 3, NA), 330L)
+  y <- rep(c("b", "c", "a", "d", "a"), 330L)
+  fn <- fct_to_combine.default
+  environment(fn) <- list2env(list(trunc = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) > 1024L)
+      stop("truncated and then separately converted a compact factor component")
+    base::trunc(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, y), fct_to_combine.default(x, y))
+  x[[18L]] <- 1.5
+  expect_identical(fn(x, y), fct_to_combine.default(x, y))
+})
