@@ -1991,3 +1991,17 @@ test_that("Reversed panel span starts need no grouping keys", {
                         .package = "vctrs")
   expect_identical(.resolve_panel_size(tab, seq_len(n), "width", NULL, "in", cells), expected)
 })
+
+test_that("Viewport references stop raster inspection before later grobs", {
+  named <- grid::textGrob("label", vp = grid::vpPath("outer", "inner"))
+  later <- grid::rectGrob()
+  class(later) <- c("later_grob", class(later))
+  child <- grid::grobTree(named, later)
+  g <- grid::grobTree(child)
+  fn <- .rasterize_panel_grob
+  environment(fn) <- list2env(list(inherits = function(x, ...) {
+    if (identical(class(x)[1L], "later_grob")) stop("inspected a later grob after a viewport reference")
+    base::inherits(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(g, 1, 1, 72, "in", "transparent"), g)
+})

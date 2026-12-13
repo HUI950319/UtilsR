@@ -794,18 +794,21 @@ fmt_raster <- function(
     inherits(v, "vpPath") || (inherits(v, c("vpStack", "vpList", "vpTree")) &&
       any(vapply(unclass(v), viewport_reference, logical(1L))))
   }
-  child_reference <- function(child) {
-    if (viewport_reference(child$vp)) return(TRUE)
-    if (!inherits(child, "gTree")) return(FALSE)
-    if (viewport_reference(child$childrenvp)) return(TRUE)
-    descendants <- if (inherits(child, "gtable")) child$grobs else child$children
-    any(vapply(descendants, child_reference, logical(1L)))
+  child_reference <- function(children) {
+    for (child in children) {
+      if (viewport_reference(child$vp)) return(TRUE)
+      if (!inherits(child, "gTree")) next
+      if (viewport_reference(child$childrenvp)) return(TRUE)
+      descendants <- if (inherits(child, "gtable")) child$grobs else child$children
+      if (child_reference(descendants)) return(TRUE)
+    }
+    FALSE
   }
   complex_viewport <- inherits(vp, c("vpStack", "vpList", "vpTree", "vpPath"))
   masked <- inherits(vp, "viewport") && inherits(vp$mask, "GridMask")
   if (inherited_clip || complex_viewport || masked || inherits(vp$clip, "GridClipPath") ||
       viewport_reference(g$childrenvp) ||
-      any(vapply(children, child_reference, logical(1L)))) {
+      child_reference(children)) {
     # A retained text grob can establish a viewport that a later child uses.
     if (!background) return(g)
     backdrop <- grid::rectGrob(gp = grid::gpar(fill = bg, col = NA))
