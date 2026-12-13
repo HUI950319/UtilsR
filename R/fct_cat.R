@@ -595,7 +595,8 @@ fct_cat <- function(x, ...,
     n <- length(x)
     first <- if (n >= 1024L) x[[1L]]
     if (length(first) && is.na(first) && is.na(x[[n]]) &&
-        min(Inf, x, na.rm = TRUE) == Inf && max(-Inf, x, na.rm = TRUE) == -Inf) {
+        min(Inf, x, na.rm = TRUE) == Inf &&
+        (is.integer(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) {
       return(structure(rep.int(NA_integer_, n), names = names(x), levels = character(), class = "factor"))
     }
     if (length(first) && isTRUE(first == x[[n]] && min(x) == first && max(x) == first)) {

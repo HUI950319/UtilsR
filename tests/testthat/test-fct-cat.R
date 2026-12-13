@@ -1907,3 +1907,16 @@ test_that("Small native factor index vectors reuse validated extrema", {
   expect_error(.check_integer_index(c(1L, NA_integer_), "ref_idx", 3L), "finite integer")
   expect_error(.check_integer_index(c(1L, 4L), "ref_idx", 3L), "between 1 and 3")
 })
+
+test_that("Wholly missing native integers do not need two factor range probes", {
+  x <- stats::setNames(rep.int(NA_integer_, 1500L), rep.int("missing", 1500L))
+  expected <- .as_factor(x)
+  convert <- .as_factor
+  environment(convert) <- list2env(list(max = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("read a second integer missingness sentinel")
+    base::max(...)
+  }), parent = environment(convert))
+  expect_identical(convert(x), expected)
+  nonfinite <- c(NA_real_, -Inf, rep.int(NA_real_, 1498L))
+  expect_identical(levels(.as_factor(nonfinite)), "-Inf")
+})
