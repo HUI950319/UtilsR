@@ -2259,3 +2259,22 @@ test_that("One observed rank method needs no full group ID vector", {
   expect_error(PlotRankCor(d, stat.by = "stat", value.by = "value", method.by = "method"),
                "must have exactly 2 levels, got 1")
 })
+
+test_that("Large plain method vectors are checked for missingness once", {
+  n <- 600L
+  d <- data.frame(id = rep(seq_len(n), 2L), value = rep(seq_len(n), 2L),
+                  method = rep(c("alpha", "beta"), each = n))
+  fn <- PlotRankCor
+  checks <- 0L
+  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(method_values))) checks <<- checks + 1L
+    base::anyNA(x, ...)
+  }), parent = environment(fn))
+  a <- suppressMessages(fn(d, stat.by = "id", value.by = "value", method.by = "method"))
+  b <- suppressMessages(PlotRankCor(d, stat.by = "id", value.by = "value", method.by = "method"))
+  expect_identical(a$data, b$data)
+  expect_identical(checks, 1L)
+  d$method[17L] <- NA_character_
+  expect_error(fn(d, stat.by = "id", value.by = "value", method.by = "method"),
+               "must not contain missing identifiers")
+})

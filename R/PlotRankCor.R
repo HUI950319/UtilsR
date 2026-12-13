@@ -280,8 +280,9 @@ PlotRankCor <- function(
       list(codes = 1:2, row_codes = codes)
     } else .factor_tally(method_values)
   }
+  method_missing <- if (!is.object(method_values)) anyNA(method_values)
   method_ids <- if (is.logical(method_values) && !is.object(method_values) &&
-                    length(method_values) >= 1024L && !anyNA(method_values)) {
+                    length(method_values) >= 1024L && !method_missing) {
     first <- method_values[[1L]]
     both <- if (first) !all(method_values) else any(method_values)
     ids <- if (first) 2L - method_values else 1L + method_values
@@ -289,7 +290,7 @@ PlotRankCor <- function(
   } else if (!is.object(method_values) &&
              typeof(method_values) %in% c("character", "integer", "double", "logical")) {
     n <- length(method_values)
-    sizes <- if (n >= 1024L && !anyNA(method_values) &&
+    sizes <- if (n >= 1024L && !method_missing &&
                  (!is.character(method_values) || (._pr_shared_encoding(method_values) &&
                    all(validEnc(method_values)))) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
@@ -315,7 +316,7 @@ PlotRankCor <- function(
   if (is.factor(method_keys))
     method_keys <- method_keys[order(as.integer(method_keys))]
   methods <- as.character(method_keys)
-  if (anyNA(method_values) || anyNA(methods))
+  if ((method_missing %||% anyNA(method_values)) || anyNA(methods))
     cli::cli_abort("{.arg method.by} must not contain missing identifiers.")
   if (length(methods) != 2L)
     cli::cli_abort("{.arg method.by} must have exactly 2 levels, got {length(methods)}.")
