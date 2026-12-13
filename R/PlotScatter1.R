@@ -578,7 +578,9 @@ PlotScatter1 <- function(
 .scatter_margin_limits <- function(bounds, values) {
   if (inherits(values, "Date")) return(structure(bounds, class = "Date"))
   if (inherits(values, "POSIXt")) {
-    tz <- attr(as.POSIXct(values), "tzone")
+    source <- if (identical(class(values), c("POSIXlt", "POSIXt")) &&
+                  length(values) > 1L) values[1L] else values
+    tz <- attr(as.POSIXct(source), "tzone")
     return(structure(bounds, class = c("POSIXct", "POSIXt"), tzone = tz))
   }
   if (inherits(values, "hms")) return(scales::transform_hms()$inverse(bounds))

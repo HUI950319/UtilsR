@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve the POSIXlt margin timezone without converting the entire calendar column.
+
 * Establish both logical scatter group levels from opposite endpoints while retaining missing rows.
 
 * Construct long Sankey rows directly when character stages reuse one input vector.

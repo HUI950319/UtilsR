@@ -3323,3 +3323,17 @@ test_that("Opposite logical endpoints establish scatter group order", {
   expect_identical(fn(values), factor(values, levels = c(TRUE, FALSE)))
   expect_identical(fn(rev(values)), factor(rev(values), levels = c(FALSE, TRUE)))
 })
+
+test_that("Scatter time limits require only one calendar row for the timezone", {
+  times <- as.POSIXlt(as.POSIXct("2024-01-01", tz = "America/New_York") +
+                     seq_len(1500L) * 86400, tz = "America/New_York")
+  bounds <- c(1704067200, 1750000000)
+  expected <- .scatter_margin_limits(bounds, times)
+  fn <- .scatter_margin_limits
+  environment(fn) <- list2env(list(as.POSIXct = function(x, ...) {
+    if (inherits(x, "POSIXlt") && length(x) > 1L) stop("converted the entire calendar margin")
+    base::as.POSIXct(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(bounds, times), expected)
+  expect_identical(attr(fn(bounds, times), "tzone"), "America/New_York")
+})
