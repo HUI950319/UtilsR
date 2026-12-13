@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Measure the width of shared console table columns once.
+
 * Use plot selection bounds to validate native indices without a separate missingness pass.
 
 * Avoid rechecking known column names when inferring a direct mapped scale.

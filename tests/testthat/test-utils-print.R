@@ -3736,3 +3736,18 @@ test_that("Complete console previews need no missing-value mask", {
   expect_identical(fn(c("a", NA, "b")), ._obj_desc(c("a", NA, "b")))
   expect_identical(fn(factor(c("a", NA))), ._obj_desc(factor(c("a", NA))))
 })
+
+test_that("Console tables measure the same formatted column only once", {
+  withr::local_options(list(width = 100, cli.num_colors = 1L))
+  text <- rep(c("\u6570\u636e", "wide", NA_character_), 512L)
+  d <- vctrs::new_data_frame(list(one = text, two = text, three = text, four = text))
+  expected <- capture.output(pr_table(d, n = NULL, indent = 0))
+  native <- cli::ansi_nchar
+  visits <- 0L
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (length(x) == nrow(d)) visits <<- visits + 1L
+    native(x, ...)
+  }, .package = "cli")
+  expect_identical(capture.output(pr_table(d, n = NULL, indent = 0)), expected)
+  expect_identical(visits, 1L)
+})

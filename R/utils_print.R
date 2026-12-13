@@ -1007,11 +1007,19 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
   header_w <- cli::ansi_nchar(headers, type = "width")
+  previous_column <- previous_width <- NULL
   column_width <- function(column) {
-    widths <- if (length(column) >= 128L && all(grepl("^[ -~]*$", column, useBytes = TRUE))) {
+    reusable <- length(column) >= 128L
+    if (reusable && rlang::is_reference(column, previous_column)) return(previous_width)
+    widths <- if (reusable && all(grepl("^[ -~]*$", column, useBytes = TRUE))) {
       nchar(column, type = "bytes")
     } else cli::ansi_nchar(column, type = "width")
-    max(0L, widths)
+    width <- max(0L, widths)
+    if (reusable) {
+      previous_column <<- column
+      previous_width <<- width
+    }
+    width
   }
   cells <- vector("list", ncol(data))
   cells[keep] <- lapply(keep, format_column)
