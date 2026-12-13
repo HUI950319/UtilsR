@@ -476,3 +476,15 @@ test_that("Canonical single panel bounds need no pattern scan", {
   layout$name[2L] <- "panel-1-2"
   expect_identical(fn(layout), expected)
 })
+
+test_that("A scalar native grid unit needs only one finite coefficient check", {
+  fn <- .grob_finite_unit
+  environment(fn) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(coefficients)) && length(x) == 1L)
+      stop("ranged a single simple grid unit")
+    base::min(x, ...)
+  }), parent = environment(fn))
+  expect_true(fn(grid::unit(0.8, "cm")))
+  expect_false(fn(grid::unit(Inf, "npc")))
+  expect_true(fn(grid::unit(c(1, 3), "cm")))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate scalar simple grid units without constructing a numeric range.
+
 * Return exact disjoint Jaccard sets when integer or logical features are grouped by the same column.
 
 * Inspect large aliased tuple components for missing values once before combination.

@@ -613,6 +613,7 @@ grob_to_gg <- function(grob, ...) {
 .grob_finite_unit <- function(value) {
   simple <- identical(class(value), c("simpleUnit", "unit", "unit_v2"))
   coefficients <- if (simple) unclass(value) else as.numeric(value)
+  if (simple && length(coefficients) == 1L) return(is.finite(coefficients)[[1L]])
   if (length(coefficients) && (!is.finite(min(coefficients)) ||
       !is.finite(max(coefficients)))) return(FALSE)
   if (inherits(value, "simpleUnit") || !inherits(value, "unit_v2")) return(TRUE)
