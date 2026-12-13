@@ -706,3 +706,18 @@ test_that("Position alias detection only checks active mappings", {
   mapped$layers[[1L]]$aes_params$xmin <- "a"
   expect_identical(detect(mapped, "x", defer = TRUE), "scale_x_discrete")
 })
+
+test_that("Scale discovery reuses a layer data read", {
+  layer <- new.env(parent = emptyenv())
+  reads <- 0L
+  d <- data.frame(x = c(1, 2))
+  makeActiveBinding("data", function() {
+    reads <<- reads + 1L
+    d
+  }, layer)
+  p <- list(mapping = ggplot2::aes(x), data = d, layers = list(layer),
+            scales = list(get_scales = function(axis) NULL))
+  layer$inherit.aes <- TRUE
+  expect_identical(.detect_scale_type(p, "x"), "scale_x_continuous")
+  expect_identical(reads, 1L)
+})

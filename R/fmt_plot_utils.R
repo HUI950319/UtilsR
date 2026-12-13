@@ -265,7 +265,8 @@
       if (!inherit || axis %in% layer_mapping_names) {
         var_quo <- layer_map[[axis]]
       }
-      if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
+      layer_data <- layer$data
+      if (!is.null(layer_data) && !inherits(layer_data, "waiver")) data <- layer_data
     }
     if (is.null(var_quo)) next
     if (is.function(data)) {

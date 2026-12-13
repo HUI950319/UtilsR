@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the layer data while testing and dispatching position scale inference.
+
 * Reuse layer mappings and restrict deferred scale inference to the active position aliases.
 
 * Avoid copying columns when a missing-data selection pattern matches the entire native table.
