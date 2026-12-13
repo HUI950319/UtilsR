@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use ordered calendar row positions as category codes when their labels stay distinct.
+
 * Reuse the double plotting coordinates of shared native integer64 axes.
 
 * Recognize both orders of distinct factor groups without duplicate lookup.

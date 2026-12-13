@@ -548,7 +548,13 @@ plt_alluvial <- function(
       raw <- unclass(value)
       decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
         isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
-      if (isFALSE(is.unsorted(if (decreasing) -raw else raw))) {
+      ordered <- if (decreasing) -raw else raw
+      if (isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+        keys <- as.character(value)
+        if (!anyNA(keys) && !anyDuplicated(keys)) {
+          return(structure(seq_len(n), levels = keys, class = "factor"))
+        }
+      } else if (isFALSE(is.unsorted(ordered))) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
         keys <- as.character(value[cumsum(sizes) - sizes + 1L])
         if (!anyNA(keys) && !anyDuplicated(keys)) {

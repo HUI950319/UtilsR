@@ -2133,3 +2133,17 @@ test_that("Aliased alluvial roles share missing-row validation", {
   expect_identical(actual$data, expect$data)
   expect_identical(reads, 1L)
 })
+
+test_that("Distinct alluvial calendar levels use their existing positions", {
+  date <- as.Date("2024-02-01") + seq_len(1040L)
+  d <- data.frame(day = date, g = rep(c("A", "B"), 520L))
+  local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
+  run <- function() suppressMessages(plt_alluvial(d, cat_var = "day", group = "g", label_args = list(style = "none")))
+  expected <- run()$data
+  native <- vctrs::vec_run_sizes
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    if (identical(x, unclass(date))) stop("counted runs for distinct alluvial dates")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run()$data, expected)
+})
