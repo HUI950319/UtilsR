@@ -2,6 +2,292 @@
 
 ## UtilsR 0.6.24
 
+- Distinguish wholly missing native integer and logical vectors without
+  a second range scan.
+
+- Skip a full flag count when logical preview endpoints already show
+  both values.
+
+- Reuse colour validation across text roles that receive the same
+  colour.
+
+- Return the usual empty size table without starting an object
+  traversal.
+
+- Use interval assignments for overlapping dense UpSet memberships
+  without row-wise bitwise intermediates.
+
+- Render flat palette previews from one colour while preserving source
+  transparency.
+
+- Convert shared native Sankey source columns to factors once.
+
+- Retain first-observed logical scatter group order without probing the
+  remaining flag rows.
+
+- Reuse the prepared panel theme without resolving grid inheritance for
+  hidden or untouched grids.
+
+- Share the default axis text geometry across plot leaves and retain
+  local guide angles.
+
+- Allocate preview missing flags only for incomplete native inputs or
+  classed values.
+
+- Use ordered calendar row positions as category codes when their labels
+  stay distinct.
+
+- Reuse the double plotting coordinates of shared native integer64 axes.
+
+- Recognize both orders of distinct factor groups without duplicate
+  lookup.
+
+- Use the finite storage property of native integers and logicals when
+  detecting observed plot values.
+
+- Validate scalar simple grid units without constructing a numeric
+  range.
+
+- Return exact disjoint Jaccard sets when integer or logical features
+  are grouped by the same column.
+
+- Inspect large aliased tuple components for missing values once before
+  combination.
+
+- Validate and retain one integer conversion for compact double factor
+  components.
+
+- Choose the jitter dodge path without inspecting later aesthetics once
+  a discrete one is found.
+
+- Stop inspecting plot mappings once an expression requires computed
+  data.
+
+- Compute exact selected calendar memberships once for aliased UpSet
+  input columns.
+
+- Share the observed factor counts of aliased Sankey stages while
+  keeping their nodes distinct.
+
+- Reuse the numeric exponent across scientific strings with a shared
+  written exponent.
+
+- Reuse a blanked guide when several axes share the same guide and
+  hiding theme.
+
+- Skip a factor-code range scan when opposite endpoints already
+  establish both observed comparison groups.
+
+- Report an argument error for missing names in comparison test options.
+
+- Avoid loading and decoding default UpSet colours for data-only output.
+
+- Skip ANSI alignment for printable ASCII key columns already at their
+  display width.
+
+- Transform the explicit overlay range once for each trained y scale.
+
+- Preserve missing factor storage without lookup when sparse recodes
+  have no observed values.
+
+- Normalize shared native category and fill columns once in butterfly
+  plots.
+
+- Validate large double index vectors using the integer values that will
+  be returned.
+
+- Render uniform object-size bars from one formatted HTML fragment.
+
+- Keep the original validated integer range for compact quantile
+  binning.
+
+- Skip an empty decimal-formatting pass once probability labels already
+  meet their thresholds.
+
+- Return mapped double point shapes directly when all source values are
+  complete and fillable.
+
+- Construct zero differences directly when both finite native dumbbell
+  endpoints share one vector.
+
+- Reuse native category codes for aliased scatter colour and shape
+  columns.
+
+- Return doubles from optimized integer zoom quantiles, as
+  stats::quantile does.
+
+- Reuse the missing-row decision for alluvial roles backed by the same
+  native column.
+
+- Avoid inspecting the same plain paired coordinate range twice before a
+  continuous test.
+
+- Use contiguous group samples in either order while retaining their
+  original test-side assignments.
+
+- Keep already distinct ordered calendar values off the run-length path
+  in distribution plots.
+
+- Keep identical two-value continuous groups off the generic standard
+  deviation path.
+
+- Construct theme margins after one validation pass.
+
+- Skip ranging complete zero differences when scatter coordinates alias
+  the same integer vector.
+
+- Keep viewport-dependent panels intact without inspecting descendants
+  after a reference is found.
+
+- Use adjacent runs for sorted integer rank feature pairs while keeping
+  the displayed labels and scores.
+
+- Scan native method columns for missing identifiers once during rank
+  comparison.
+
+- Interpolate shared palette entries once and keep each list entry’s
+  original name.
+
+- Recover both logical discrete colour names from opposite endpoints
+  while ignoring missing entries.
+
+- Retain constant dot-summary columns while omitting them from order-key
+  encoding.
+
+- Reuse validation for shared plain palette entries while naming any
+  invalid palette in the diagnostic.
+
+- Check whitespace boundaries before normalizing text for built-in and
+  custom missing-value patterns.
+
+- Reuse all original row positions for constant native calendar rank
+  groups.
+
+- Reuse sorted significance thresholds across comparisons and preserve
+  the first label for ties.
+
+- Call the original comparison test without processing the second cache
+  key after a first-group miss.
+
+- Use the known missing count to bypass marker matching on wholly
+  missing character columns.
+
+- Format repeating p-value text from run heads while preserving
+  displayed bounds and names.
+
+- Report the usual two-method requirement without constructing group IDs
+  for a single method run.
+
+- Skip full membership matching for a verified interior slice of a
+  sparse UpSet set.
+
+- Keep the ordered quantile path for a unique double zero and retain
+  native tie handling for repeated zeros.
+
+- Reuse the same cell codes for singleton factor levels in packed
+  counts.
+
+- Decode compact opaque hexadecimal ramps once while retaining source
+  alpha for translucent stops.
+
+- Use opposite logical endpoints to construct complete Jaccard
+  membership sets.
+
+- Use the natural row order of a wholly tied upper block in ordered rank
+  selection.
+
+- Read a single canonical panel position without running a regular
+  expression.
+
+- Validate the finite range of aliased large numeric KNN predictors
+  once.
+
+- Keep integer flat-palette positions off the numeric range path.
+
+- Reuse descending factor-sector runs for top-one circular plots while
+  preserving ties and sector order.
+
+- Use already ordered unique axis positions directly when grouping
+  categorical backgrounds.
+
+- Skip calendar run encoding when all ordered butterfly category values
+  are already distinct.
+
+- Preserve the POSIXlt margin timezone without converting the entire
+  calendar column.
+
+- Establish both logical scatter group levels from opposite endpoints
+  while retaining missing rows.
+
+- Construct long Sankey rows directly when character stages reuse one
+  input vector.
+
+- Allocate a missing mask for aliased integer64 endpoints only when
+  missing rows are present.
+
+- Use zero timestamp width directly when a console log omits its
+  timestamp.
+
+- Keep single-line and LF-only console box entries out of
+  carriage-return replacement.
+
+- Share missing-value counts across aliased columns when special markers
+  are disabled.
+
+- Reuse native calendar missingness counts and masks for aliased plot
+  columns.
+
+- Prepare integer jitter dodge groups through the package’s efficient
+  factor encoder.
+
+- Vectorize LaTeX escaping of simple palette names while retaining
+  compound break points.
+
+- Skip raster span grouping for unique starts in descending layout
+  order.
+
+- Generate labels for observed shared flag values without building
+  unused levels.
+
+- Short-circuit direct raster drawing checks when a grob needs compound
+  unit evaluation.
+
+- Use threshold bounds to detect missing and out-of-range significance
+  entries in one validation path.
+
+- Scan large confidence-string inputs for non-ASCII bytes once.
+
+- Count observations once for aliased unclassed KNN input columns.
+
+- Reuse native scalar frame coordinates across opposite edges.
+
+- Skip building control-character replacements for plain console text.
+
+- Count complete logical dot groups in a single pass, retaining
+  first-seen order.
+
+- Keep nonnegative integer confidence intervals off the signed-zero
+  cleanup path.
+
+- Reuse axis placement across custom strip backgrounds while keeping
+  their individual fills.
+
+- Trim ordinary ASCII labels with missing entries without measuring ANSI
+  widths.
+
+- Reuse the original layer data immediately when there are no facet
+  candidates.
+
+- Draw the strip fill when the frame side selection is an empty
+  character vector.
+
+- Use local transformed values when a position scale has no usable
+  derivative.
+
+- Recognize facet column keys supplied after named lookup arguments.
+
+- Let computed layer data defer position-scale inference to ggplot2.
+
 - Distribution bar charts and heatmaps reuse the same factor codes when
   row and fill roles share native inputs.
 
