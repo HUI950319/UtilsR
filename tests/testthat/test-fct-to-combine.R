@@ -1413,3 +1413,16 @@ test_that("Compact double factor tuples reuse integer conversion", {
   x[[18L]] <- 1.5
   expect_identical(fn(x, y), fct_to_combine.default(x, y))
 })
+
+test_that("Repeated factor components share their missingness scan", {
+  x <- factor(rep(c("d", NA, "e", "e"), 375L))
+  y <- rep(c(3L, 1L, 2L, NA), 375L)
+  fn <- fct_to_combine.default
+  calls <- 0L
+  environment(fn) <- list2env(list(anyNA = function(value, ...) {
+    if (identical(value, x) || identical(value, unclass(x))) calls <<- calls + 1L
+    base::anyNA(value, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(x, x, y), fct_to_combine.default(x, x, y))
+  expect_identical(calls, 1L)
+})

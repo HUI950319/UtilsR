@@ -330,7 +330,18 @@ fct_to_combine.default <- function(..., sep = " & ") {
     combined
   }
   missing_rows <- if (early_filter) {
-    incomplete <- vapply(args, anyNA, logical(1L))
+    previous <- NULL
+    previous_missing <- FALSE
+    incomplete <- vapply(args, function(value) {
+      reusable <- length(value) >= 1024L
+      if (reusable && rlang::is_reference(value, previous)) return(previous_missing)
+      missing <- anyNA(if (is.object(value)) unclass(value) else value)
+      if (reusable) {
+        previous <<- value
+        previous_missing <<- missing
+      }
+      missing
+    }, logical(1L))
     if (any(incomplete)) missing_union(args[incomplete], stop_when_complete = TRUE)
   }
   if (length(missing_rows) && all(missing_rows)) {
