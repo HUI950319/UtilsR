@@ -284,7 +284,8 @@ PlotRankCor <- function(
   method_ids <- if (is.logical(method_values) && !is.object(method_values) &&
                     length(method_values) >= 1024L && !method_missing) {
     first <- method_values[[1L]]
-    both <- if (first) !all(method_values) else any(method_values)
+    both <- first != method_values[[length(method_values)]] ||
+      if (first) !all(method_values) else any(method_values)
     ids <- if (first) 2L - method_values else 1L + method_values
     structure(ids, n = 1L + both)
   } else if (!is.object(method_values) &&

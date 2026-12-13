@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the first and last logical values to establish both methods when they differ.
+
 * Avoid removing missing entries a second time when z-scoring complete ranks.
 
 * Share row selection, bounds, and centering when a rank plot uses the same scaled coordinates on both axes.

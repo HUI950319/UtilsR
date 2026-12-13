@@ -2330,3 +2330,19 @@ test_that("Z scores of complete rank coordinates skip missing-value filtering", 
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Opposite rank method flags establish both observed methods", {
+  n <- 540L
+  d <- data.frame(id = rep(seq_len(n), 2L), score = c(seq_len(n), 2 * seq_len(n)),
+                  method = rep(c(FALSE, TRUE), each = n))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(any = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(method_values))) stop("scanned a known two-method logical vector")
+    base::any(...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    capture.output(p <- fn(d, "id", "score", method.by = "method", show.label = FALSE))
+    p$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
