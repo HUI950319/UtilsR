@@ -2450,3 +2450,15 @@ test_that("Intact interval brackets do not need a second acceptance scan", {
   expect_identical(.ci_extract(x)$valid, c(TRUE, TRUE, FALSE))
   expect_false(.ci_extract(x[3L])$valid)
 })
+
+test_that("Integral interval mantissas have no decimal positions to gather", {
+  i <- seq_len(1210L)
+  text <- paste0(i + 1L, " (", i, ", ", i + 2L, ")")
+  f <- .ci_extract
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(at > 0L))) stop("gathered decimal places for all-integer interval text")
+    base::which(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text), .ci_extract(text))
+  expect_true(all(f(text)$digits == 0))
+})

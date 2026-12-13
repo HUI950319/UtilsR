@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Derive integer mantissa precision directly from exponents when no decimal points appear.
+
 * Check for rejected bracket pairs only when some parsed intervals are mismatched.
 
 * Skip missingness rechecks for ordinary formatting rows already filtered before significance labeling.

@@ -692,6 +692,7 @@ stat_ci_parse <- function(x,
       if (length(at) >= 1024L && isTRUE(min(at) > 0L)) {
         return(nchar(s, type = "bytes") - as.integer(at) - ex + 0)
       }
+      if (max(at) < 1L) return(-ex + 0)
       dotted <- which(at > 0L)
       if (length(dotted)) {
         ex[dotted] <- ex[dotted] - (nchar(s[dotted], type = "bytes") - at[dotted])
