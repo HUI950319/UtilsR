@@ -1168,3 +1168,14 @@ test_that("Native aliased dates reuse their inspection in missingness plots", {
   f(d, output = "matrix")
   expect_identical(views, 2L)
 })
+
+test_that("Shared missing matrix masks use one sentinel for native integer storage", {
+  n <- 1400L
+  d <- data.frame(first = factor(rep.int(NA_character_, n)), second = rep.int(NA_integer_, n), third = rep.int(NA, n))
+  draw <- plt_na
+  environment(draw) <- list2env(list(max = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("read a second native missingness sentinel")
+    base::max(...)
+  }, .plt_na_plot = function(missing_data, ...) missing_data), parent = environment(draw))
+  expect_identical(unname(as.list(draw(d, output = "matrix"))), rep(list(rep.int(TRUE, n)), 3L))
+})

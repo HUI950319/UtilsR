@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the wholly missing matrix mask after one native integer or logical range check.
+
 * Check the codes of two ordinary factor endpoints directly when both levels are observed.
 
 * Reuse existing single lines when making a plain box with a few embedded line breaks.
