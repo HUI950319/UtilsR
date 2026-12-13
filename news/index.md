@@ -2,6 +2,20 @@
 
 ## UtilsR 0.6.24
 
+- Reuse the formatted zero-width bar for object inventories with no
+  positive sizes.
+
+- Avoid constructing a name mask when inspection columns are supplied as
+  literal strings.
+
+- Use available cached Windows edition and processor details when fresh
+  memory diagnostics omit them.
+
+- Build labels for mixed empty, singleton, and paired factor groups
+  directly from their validated indices.
+
+- Check shared native date and time columns once before KNN imputation.
+
 - Distinguish wholly missing native integer and logical vectors without
   a second range scan.
 
