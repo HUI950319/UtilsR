@@ -4377,3 +4377,18 @@ test_that("Flat palettes inspect missingness without ranging integer positions",
   expect_identical(f(x), list(n = length(x), placed = !is.na(x), at = 0, index = NULL))
   expect_identical(f(c(Inf, NA_real_)), list(n = 2L, placed = c(FALSE, FALSE), at = numeric(), index = NULL))
 })
+
+test_that("Small opaque hexadecimal ramps decode their colours only once", {
+  cols <- c("#202830", "#a8b2cc", "#4d658c")
+  at <- c(0, 0.32, 0.73, 1)
+  opaque <- .pal_ramp(cols, at, 1)
+  translucent <- c(cols[1L], "#a8b2cc44", cols[3L])
+  expected <- .pal_ramp(translucent, at, 1)
+  native <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, alpha = FALSE) {
+    if (identical(col, cols) && alpha) stop("decoded short opaque hexadecimal ramp before interpolation")
+    native(col, alpha = alpha)
+  }, .package = "grDevices")
+  expect_identical(.pal_ramp(cols, at, 1), opaque)
+  expect_identical(.pal_ramp(translucent, at, 1), expected)
+})
