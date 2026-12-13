@@ -598,7 +598,8 @@ PlotRankCor <- function(
   native_pair_factor <- (identical(class(pair_keys), "factor") ||
     identical(class(pair_keys), c("ordered", "factor"))) &&
     !anyNA(levels(pair_keys)) && !anyDuplicated(levels(pair_keys))
-  pair_id <- if (native_pair_factor && length(pair_keys) >= 1024L &&
+  native_pair_integer <- is.integer(pair_keys) && !is.object(pair_keys) && is.null(dim(pair_keys))
+  pair_id <- if ((native_pair_factor || native_pair_integer) && length(pair_keys) >= 1024L &&
                  "vec_identify_runs" %in% getNamespaceExports("vctrs")) {
     getExportedValue("vctrs", "vec_identify_runs")(as.integer(pair_keys))
   } else if (is.data.frame(pair_keys) && nrow(pair_keys) >= 1024L &&

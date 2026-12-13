@@ -2278,3 +2278,20 @@ test_that("Large plain method vectors are checked for missingness once", {
   expect_error(fn(d, stat.by = "id", value.by = "value", method.by = "method"),
                "must not contain missing identifiers")
 })
+
+test_that("Integer rank features pair by positional runs after ordering", {
+  n <- 620L
+  d <- data.frame(feature = rep(seq.int(-19L, length.out = n), 2L),
+                  value = seq_len(n * 2L) / 7, method = rep(c("a", "b"), each = n))
+  run <- function() suppressMessages(PlotRankCor(
+    d, stat.by = "feature", value.by = "value", method.by = "method", use_rank = FALSE
+  ))
+  expected <- run()$data
+  id <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.integer(x) && length(x) == nrow(d) && anyDuplicated(x))
+      stop("hashed integer rank feature pairs")
+    id(x, ...)
+  }, .package = "vctrs")
+  expect_identical(run()$data, expected)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use adjacent runs for sorted integer rank feature pairs while keeping the displayed labels and scores.
+
 * Scan native method columns for missing identifiers once during rank comparison.
 
 * Interpolate shared palette entries once and keep each list entry's original name.
