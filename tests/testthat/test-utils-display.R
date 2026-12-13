@@ -1952,3 +1952,17 @@ test_that("Untimestamped console messages skip measuring an empty stamp", {
   }, .package = "cli")
   expect_identical(lapply(c("full", "chip"), function(style) show(NULL, style)), expected)
 })
+
+test_that("A chip notice does not style its timestamp twice", {
+  withr::local_options(cli.num_colors = 16777216L)
+  run <- function(style) capture.output(.cat_message("finished", style = style, timestamp_format = "Log", wrap = FALSE), type = "message")
+  old <- run("chip")
+  regular <- run("full")
+  native <- cli::col_magenta
+  local_mocked_bindings(col_magenta = function(x) {
+    if (identical(x, "Log")) stop("coloured a chip timestamp as a full notice")
+    native(x)
+  }, .package = "cli")
+  expect_identical(run("chip"), old)
+  expect_match(paste(cli::ansi_strip(regular), collapse = "\n"), "finished")
+})

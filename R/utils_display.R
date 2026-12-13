@@ -283,8 +283,6 @@ console_width <- function() {
 
   bg    <- ._cli_bg(cfg$type)
   fg    <- ._cli_fg(cfg$type)
-  ts_col <- if (nzchar(ts)) paste0(cli::col_magenta(ts), " ") else ""
-
   if (style == "chip") {
     label <- c(info = "INFO", success = "DONE",
                warning = "WARN", error = "FAIL")[[cfg$type]]
@@ -296,6 +294,7 @@ console_width <- function() {
   } else {
     body <- paste0(" ", cli::style_bold(fg(lines)), " ")
     body[1L] <- paste0(" ", cli::style_bold(fg(cfg$symbol)), body[1L])
+    ts_col <- if (has_stamp) paste0(cli::col_magenta(ts), " ") else ""
     prefix <- c(ts_col, rep(strrep(" ", ts_w + 2L), length(lines) - 1L))
     out <- paste0(prefix, bg(body))
   }

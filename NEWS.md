@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid computing a full-notice timestamp colour while displaying a chip notice.
+
 * Check aliased native calendar columns once before preparing alluvial data.
 
 * Share character conversion across aliased ordinary factor stages when building Sankey paths.
