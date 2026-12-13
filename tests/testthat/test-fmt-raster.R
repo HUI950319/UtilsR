@@ -2005,3 +2005,23 @@ test_that("Viewport references stop raster inspection before later grobs", {
   }), parent = environment(fn))
   expect_identical(fn(g, 1, 1, 72, "in", "transparent"), g)
 })
+
+test_that("One nested raster table needs no prefix vector", {
+  skip_if_not_installed("ragg")
+  rect <- grid::rectGrob(gp = grid::gpar(fill = "black"))
+  inner <- gtable::gtable(grid::unit(1, "inches"), grid::unit(1, "inches"))
+  inner <- gtable::gtable_add_grob(inner, rect, t = 1L, l = 1L, name = "panel", clip = "on")
+  outer <- gtable::gtable(grid::unit(rep(1, 3L), "inches"), grid::unit(1, "inches"))
+  outer <- gtable::gtable_add_grob(outer, list(rect, inner, rect), t = 1L, l = 1:3,
+    name = c("panel-1", "nested", "panel-2"), clip = "on")
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(cumsum = function(x) {
+    if (identical(substitute(x), quote(c(0L, sizes))) || identical(substitute(x), quote(counts)))
+      stop("built raster prefixes for one nested table")
+    base::cumsum(x)
+  }), parent = environment(f))
+  result <- f(outer, 20, c(.5, .6, .7), .5, "in", "white")
+  rasters <- raster_find_grobs(patchwork::patchworkGrob(result), "rastergrob")
+  expect_identical(unname(lapply(rasters, function(g) dim(g[["raster"]]))),
+                   list(c(10L, 10L), c(10L, 12L), c(10L, 14L)))
+})

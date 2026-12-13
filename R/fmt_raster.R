@@ -304,6 +304,12 @@ fmt_raster <- function(
         positions = seq_along(indices), offsets = integer(), count = length(indices)))
     }
     # A table entry can be both a panel and a parent. Visit the panel first.
+    if (length(nested) == 1L) {
+      after <- indices > nested
+      return(list(indices = indices, nested = nested, children = children,
+        positions = seq_along(indices) + counts * after,
+        offsets = length(indices) - sum(after), count = length(indices) + counts))
+    }
     if (length(gt$grobs) > 16L * (length(indices) + length(nested))) {
       preceding <- c(0L, cumsum(counts))
       return(list(indices = indices, nested = nested, children = children,
