@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Build labels for mixed empty, singleton, and paired factor groups directly from their validated indices.
+
 * Check shared native date and time columns once before KNN imputation.
 
 * Distinguish wholly missing native integer and logical vectors without a second range scan.

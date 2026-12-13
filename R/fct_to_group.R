@@ -95,10 +95,19 @@ fct_to_group <- function(x, g_lis,
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
-  } else if (length(unnamed) && length(group_indices) && max(sizes) <= 1L) {
+  } else if (length(unnamed) && length(group_indices) && is.null(group_size) &&
+             max(sizes) <= 2L) {
+    # Read short groups directly from the validated indices and their offsets.
+    widths <- sizes[unnamed]
+    ends <- cumsum(sizes)[unnamed]
     suffix <- character(length(unnamed))
-    single <- sizes[unnamed] == 1L
-    suffix[single] <- group_indices[cumsum(sizes)[unnamed[single]]]
+    single <- widths == 1L
+    suffix[single] <- group_indices[ends[single]]
+    pair <- which(widths == 2L)
+    if (length(pair)) {
+      pair_end <- ends[pair]
+      suffix[pair] <- paste(group_indices[pair_end - 1L], group_indices[pair_end], sep = name_sep)
+    }
     cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && !is.null(group_indices) &&
              !is.null(group_size) && group_size > 1L && group_size <= 32L) {

@@ -184,3 +184,23 @@ test_that("Mixed-size anonymous factor groups name the already validated integer
   }), parent = environment(f))
   expect_identical(f(x, groups), want)
 })
+
+test_that("Mixed singleton and pair labels are formed from their group boundaries", {
+  sizes <- rep.int(c(0L, 1L, 2L), 400L)
+  ends <- cumsum(sizes)
+  groups <- Map(function(n, end) {
+    if (n) seq.int(end - n + 1L, end) else integer()
+  }, sizes, ends)
+  names(groups) <- rep.int("", length(groups))
+  names(groups)[c(3L, 5L)] <- c(NA_character_, "given")
+  x <- ordered(seq_len(max(ends)), levels = seq_len(max(ends)))
+  expected <- fct_to_group(x, groups, name_sep = "+")
+  regroup <- fct_to_group
+  environment(regroup) <- list2env(list(vapply = function(x, fun, ...) {
+    if (identical(fun, base::paste)) stop("formed each pair label separately")
+    base::vapply(x, fun, ...)
+  }), parent = environment(regroup))
+  actual <- regroup(x, groups, name_sep = "+")
+  expect_identical(actual, expected)
+  expect_identical(head(levels(actual), 4L), c("g1", "g2+3", "given", "g5+6"))
+})
