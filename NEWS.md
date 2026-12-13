@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse a layer's unchanged data mask when its names match the candidate facet names.
+
 * Reuse the complete factor cell counts when every combination occurs.
 
 * Detect all-missing native integer values during factor conversion with one range sentinel.

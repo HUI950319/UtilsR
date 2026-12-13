@@ -655,3 +655,12 @@ test_that("Facet masks skip name comparison when no candidates exist", {
   expect_error(rlang::eval_tidy(quote(absent), fn(d, "absent")),
                class = "utilsr_missing_facet_column")
 })
+
+test_that("Identical facet and layer names need no missing-column mask", {
+  data <- data.frame(facet = c("x", "y"), y = c(4, 5))
+  mask <- .facet_layer_mask
+  environment(mask) <- list2env(list(setdiff = function(...) stop("compared already identical facet names")),
+                                parent = environment(mask))
+  expect_identical(mask(data, c("facet", "y")), data)
+  expect_true(is.environment(.facet_layer_mask(data, c("facet", "x", "y"))))
+})
