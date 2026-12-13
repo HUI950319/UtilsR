@@ -887,3 +887,17 @@ test_that("Integer quantile binning reuses its validated input range", {
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
   expect_error(f(rep.int(44L, 6002L), nbins = 4L), "Cannot split constant")
 })
+
+test_that("Ordered integer bin labels reuse the established missingness check", {
+  breaks <- seq.int(0L, 160L)
+  labels <- seq.int(162L, 1L)
+  x <- c(-1, breaks, 161, NA)
+  expected <- .fct_num_cut(x, c(-Inf, breaks, Inf), labels)
+  cut <- .fct_num_cut
+  environment(cut) <- list2env(list(anyNA = function(x, ...) {
+    if (is.character(x) && length(x) > 128L) stop("rescanned complete integer label text")
+    base::anyNA(x, ...)
+  }), parent = environment(cut))
+  expect_identical(cut(x, c(-Inf, breaks, Inf), labels), expected)
+  expect_identical(levels(expected), as.character(labels))
+})

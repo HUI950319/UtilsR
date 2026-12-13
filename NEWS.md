@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid rescanning converted bin label text when the integer ordering already establishes completeness.
+
 * Reuse the data read for testing a layer and finding its possible computed facet columns.
 
 * Reuse a layer's unchanged data mask when its names match the candidate facet names.
