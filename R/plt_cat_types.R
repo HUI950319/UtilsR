@@ -34,8 +34,10 @@
     n <- length(value)
     labels <- levels(value)
     if (n >= 1024L && length(labels) == 2L &&
-        isTRUE(value[1L] != value[n]) &&
-        all(names(attributes(value)) %in% c("levels", "class", "names"))) return(value)
+        all(names(attributes(value)) %in% c("levels", "class", "names"))) {
+      raw <- unclass(value)
+      if (isTRUE(raw[[1L]] != raw[[n]])) return(value)
+    }
     tally <- .factor_tally(value)
     observed <- tally$codes
     if (length(observed) == length(labels)) {

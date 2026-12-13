@@ -3366,3 +3366,15 @@ test_that("Distinct ordered background groups use their existing IDs", {
   expect_identical(fn(data, "g", "bg", 0.3, axis_levels = groups)$data, native$data)
   expect_identical(native$data$group, groups)
 })
+
+test_that("Categorical axes read observed endpoint codes directly", {
+  x <- ordered(rep(c("first", "second"), 650L))
+  f <- .cat_axis_factor
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (is.factor(x) && length(x) == 1300L) stop("sliced full axis factors to read scalar codes")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), x)
+  y <- ordered(c(rep.int("first", 1300L), NA), levels = levels(x))
+  expect_identical(f(y), ordered(c(rep.int("first", 1300L), NA)))
+})

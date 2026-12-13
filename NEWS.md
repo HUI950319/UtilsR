@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check the codes of two ordinary factor endpoints directly when both levels are observed.
+
 * Reuse existing single lines when making a plain box with a few embedded line breaks.
 
 * Avoid computing a full-notice timestamp colour while displaying a chip notice.
