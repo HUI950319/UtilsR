@@ -482,7 +482,9 @@ plt_upset <- function(data,
     previous <- previous_rows <- NULL
     set_list <- lapply(selected, function(values) {
       native <- !is.object(values) && is.atomic(values) ||
-        identical(class(values), "factor") || identical(class(values), c("ordered", "factor"))
+        identical(class(values), "factor") || identical(class(values), c("ordered", "factor")) ||
+        identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt")) ||
+        identical(class(values), "difftime") || identical(class(values), c("hms", "difftime"))
       cacheable <- length(values) >= 1024L && native
       if (cacheable && rlang::is_reference(values, previous)) return(previous_rows)
       rows <- member_rows(values)

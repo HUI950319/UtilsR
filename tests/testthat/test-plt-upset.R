@@ -2015,3 +2015,18 @@ test_that("Data-only UpSet results need no default palette decoding", {
   expect_identical(calls, 0L)
   expect_error(plt_upset(d, output = "data", colors = "invalid-colour-name"), "valid colours")
 })
+
+test_that("Aliased calendar UpSet columns reuse exact membership rows", {
+  days <- as.Date("2024-01-01") + rep(c(0L, 1L, NA_integer_), 440L)
+  d <- data.frame(first = days, second = days)
+  fn <- plt_upset
+  calls <- 0L
+  native <- .native_time_na
+  environment(fn) <- list2env(list(.native_time_na = function(x, ...) {
+    if (identical(x, days)) calls <<- calls + 1L
+    native(x, ...)
+  }), parent = environment(fn))
+  run <- function(f) f(d, vars = names(d), levels = days[c(1L, 3L)], output = "data")
+  expect_identical(run(fn), run(plt_upset))
+  expect_identical(calls, 1L)
+})
