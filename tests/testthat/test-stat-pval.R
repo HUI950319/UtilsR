@@ -1915,3 +1915,16 @@ test_that("Repeated validated probabilities reuse known bounds for uniformity", 
   expect_identical(f(x), stat_pval(x))
   expect_true(is.na(f(x)[27L]))
 })
+
+test_that("Formatted probability rows need no further significance missingness scan", {
+  x <- c(.003, .024, NA, .3, .051, .19)
+  f <- stat_pval
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(pvals))) stop("rescanned filtered significance probabilities")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), stat_pval(x))
+  expect_identical(f(as.character(x)), stat_pval(as.character(x)))
+  expect_identical(stat_pval(letters[1:3], add_star_p = c(.02, NA, .001)),
+                   c("a*", "b", "c***"))
+})

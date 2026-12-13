@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip missingness rechecks for ordinary formatting rows already filtered before significance labeling.
+
 * Deduplicate uniform numeric probabilities using their validated range and completeness.
 
 * Keep each stage's captions while reusing the missing-row count from shared factors.

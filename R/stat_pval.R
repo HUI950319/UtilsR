@@ -133,7 +133,7 @@ stat_pval <- function(x,
   }
 
   # --- Stars helper (shared) ---
-  .add_stars <- function(pvals, map, endpoints = NULL, bounds = NULL) {
+  .add_stars <- function(pvals, map, endpoints = NULL, bounds = NULL, complete = FALSE) {
     .validate_signif_map(map)
     if (!length(map)) return(NULL)
     if (is.unsorted(map)) map <- sort(map)
@@ -146,7 +146,7 @@ stat_pval <- function(x,
         if (band[[1L]] == band[[2L]] &&
             (is.null(endpoints) || upper < map[[band[[1L]]]])) {
           marker <- names(map)[[band[[1L]]]]
-          if (!anyNA(pvals)) return(marker)
+          if (complete || !anyNA(pvals)) return(marker)
           stars <- rep.int(marker, length(pvals))
           stars[is.na(pvals)] <- ""
           return(stars)
@@ -166,7 +166,7 @@ stat_pval <- function(x,
     if (is.null(endpoints) && (!is.object(pvals) || identical(class(pvals), "AsIs"))) {
       index <- findInterval(pvals, map, left.open = TRUE) + 1L
       stars <- c(names(map), "")[index]
-      if (anyNA(pvals)) stars[is.na(pvals)] <- ""
+      if (!complete && anyNA(pvals)) stars[is.na(pvals)] <- ""
       return(stars)
     }
     if (is.null(endpoints)) {
@@ -222,7 +222,7 @@ stat_pval <- function(x,
       if (length(advance)) index[advance] <- index[advance] + 1L
     }
     stars <- c(names(map), "")[index]
-    if (anyNA(pvals)) stars[is.na(pvals)] <- ""
+    if (!complete && anyNA(pvals)) stars[is.na(pvals)] <- ""
     stars
   }
 
@@ -493,7 +493,8 @@ stat_pval <- function(x,
       if (selective) values[format_at] else values
     } else NULL
     stars <- .add_stars(format_x, map_signif, endpoints,
-                        bounds = if (!is.character(x)) p_bounds)
+                        bounds = if (!is.character(x)) p_bounds,
+                        complete = !is.object(format_x))
     if (!is.null(stars)) out <- paste0(out, stars)
   }
   if (selective) {
