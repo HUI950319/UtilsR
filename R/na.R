@@ -627,7 +627,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
     counts <- tabulate(cells, nbins = slots)
   } else counts <- nrow(data)
-  kept <- which(counts > 0L)
+  complete <- min(counts) > 0L
+  kept <- if (complete) seq_along(counts) else which(counts > 0L)
   id <- kept - 1L
   decoded <- vector("list", length(vars))
   constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
@@ -637,7 +638,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
     if (size > 1L) id <- id %/% size
   }
-  stats::setNames(c(decoded, list(counts[kept])), c(vars, count_name))
+  stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
 }
 
 # Whether each distinct value is a special marker under the rules of

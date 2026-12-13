@@ -2740,3 +2740,17 @@ test_that("Logical inspection endpoints establish both observed values", {
   expect_identical(get_summary(actual), get_summary(expected))
   expect_identical(get_summary(actual)$n_unique, 2L)
 })
+
+test_that("Complete packed factor tables skip building a subset of occupied cells", {
+  d <- data.frame(a = factor(rep(c("b", "a"), 2048L)), b = ordered(rep(c(2, 2, 1, 1), 1024L)))
+  expected <- .factor_cell_counts(d, names(d), "n")
+  count <- .factor_cell_counts
+  environment(count) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(counts > 0L))) stop("collected the occupied cells of a full table")
+    base::which(x, ...)
+  }), parent = environment(count))
+  expect_identical(count(d, names(d), "n"), expected)
+  expect_identical(expected$n, rep.int(1024L, 4L))
+  d$b <- ordered(rep.int(1L, nrow(d)), levels = 1:2)
+  expect_identical(.factor_cell_counts(d, names(d), "n")$n, c(2048L, 2048L))
+})

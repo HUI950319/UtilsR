@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the complete factor cell counts when every combination occurs.
+
 * Detect all-missing native integer values during factor conversion with one range sentinel.
 
 * Avoid a separate missingness scan for valid ordinary integer index vectors.
