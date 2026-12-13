@@ -397,9 +397,9 @@ PlotHeatmapJaccard <- function(
       if (anyDuplicated(members)) match(members, members)
     }
     if (length(member_ids)) {
-      for (block in split(occupied, member_ids)) {
-        if (length(block) > 1L) jmat[block, block] <- 1
-      }
+      counts <- tabulate(member_ids)
+      shared <- counts[member_ids] > 1L
+      for (block in split(occupied[shared], member_ids[shared])) jmat[block, block] <- 1
     }
     occupied <- integer()
   }

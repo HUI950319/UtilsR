@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid allocating separate groups for singleton sets that share no member.
+
 * Measure the width of shared console table columns once.
 
 * Use plot selection bounds to validate native indices without a separate missingness pass.

@@ -2017,3 +2017,17 @@ test_that("Integer self-grouped Jaccard features are disjoint by construction", 
   expect_identical(rownames(result), c("12", "1", "5"))
   expect_identical(result, PlotHeatmapJaccard(data, group_col = "group", name_col = "name", return_type = "data"))
 })
+
+test_that("Only shared single members are grouped across Jaccard sets", {
+  d <- data.frame(cell_type = sprintf("group%02d", 1:32), gene = c(2L, 2:32))
+  expected <- PlotHeatmapJaccard(d, return_type = "data")
+  draw <- PlotHeatmapJaccard
+  environment(draw) <- list2env(list(split = function(x, f, ...) {
+    if (length(x) == 32L && identical(substitute(f), quote(member_ids)))
+      stop("split every single-member set")
+    base::split(x, f, ...)
+  }), parent = environment(draw))
+  expect_identical(draw(d, return_type = "data"), expected)
+  expect_equal(expected[1L, 2L], 1)
+  expect_equal(expected[1L, 3L], 0)
+})
