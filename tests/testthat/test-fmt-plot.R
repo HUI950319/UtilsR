@@ -691,3 +691,18 @@ test_that("Direct scale inference reuses source column names", {
   expect_identical(detect(p, "x", defer = TRUE), "scale_x_continuous")
   expect_identical(reads, 1L)
 })
+
+test_that("Position alias detection only checks active mappings", {
+  data <- data.frame(x = factor(c("a", "b")), y = c(1, 2))
+  base <- ggplot2::ggplot(data, ggplot2::aes(x, y, xmin = x))
+  mapped <- base + ggplot2::geom_point()
+  ignored <- base + ggplot2::geom_point(ggplot2::aes(x, y), inherit.aes = FALSE)
+  mapped$plot_env <- ignored$plot_env <- emptyenv()
+  detect <- .detect_scale_type
+  environment(detect) <- list2env(list(setdiff = function(...) stop("built a vector of unrelated mappings")),
+                                   parent = environment(detect))
+  expect_null(detect(mapped, "x", defer = TRUE))
+  expect_identical(detect(ignored, "x", defer = TRUE), "scale_x_discrete")
+  mapped$layers[[1L]]$aes_params$xmin <- "a"
+  expect_identical(detect(mapped, "x", defer = TRUE), "scale_x_discrete")
+})

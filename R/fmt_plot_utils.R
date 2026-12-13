@@ -242,7 +242,9 @@
   }
 
   layers <- if (length(plot$layers)) plot$layers else list(NULL)
-  plot_mapping <- plot$mapping[[axis]]
+  plot_map <- plot$mapping
+  plot_mapping <- plot_map[[axis]]
+  plot_mapping_names <- if (defer) names(plot_map)
   plot_data <- plot$data
   aliases <- if (defer) paste0(axis, c("min", "max", "end", "intercept", "lower",
                                      "middle", "upper", "notchlower", "notchupper", "0"))
@@ -250,15 +252,18 @@
     var_quo <- plot_mapping
     data <- plot_data
     fixed <- names(layer$aes_params)
+    layer_map <- layer$mapping
+    layer_mapping_names <- names(layer_map)
+    inherit <- is.null(layer) || isTRUE(layer$inherit.aes)
     if (defer) {
-      mappings <- c(names(layer$mapping), if (is.null(layer) || isTRUE(layer$inherit.aes))
-        names(plot$mapping))
-      if (any(aliases %in% setdiff(mappings, fixed))) return(NULL)
+      active <- aliases[!aliases %in% fixed]
+      if (any(active %in% layer_mapping_names) ||
+          (inherit && any(active %in% plot_mapping_names))) return(NULL)
     }
     if (!is.null(layer)) {
       if (axis %in% fixed) next
-      if (!isTRUE(layer$inherit.aes) || axis %in% names(layer$mapping)) {
-        var_quo <- layer$mapping[[axis]]
+      if (!inherit || axis %in% layer_mapping_names) {
+        var_quo <- layer_map[[axis]]
       }
       if (!is.null(layer$data) && !inherits(layer$data, "waiver")) data <- layer$data
     }
