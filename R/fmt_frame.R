@@ -207,11 +207,13 @@ fmt_frame <- function(plot) {
     ),
     strip.clip = if (clipped) "on" else "off"
   )
+  strip_sides <- list()
   for (axis in c("x", "y")) {
     name <- paste0("strip.background.", axis)
     el <- ggplot2::calc_element(name, th)
     if (inherits(el, "ggplot2::element_rect")) {
-      new[[name]] <- strip_rect(side_of(if (axis == "x") x_pos else y_pos), el$fill)
+      strip_sides[[axis]] <- side_of(if (axis == "x") x_pos else y_pos)
+      new[[name]] <- strip_rect(strip_sides[[axis]], el$fill)
     }
   }
   sides <- c("x.bottom", "x.top", "y.left", "y.right")
@@ -238,8 +240,8 @@ fmt_frame <- function(plot) {
         strip_rect(side, el$fill)
       })
     }
-    given$background_x <- redo(given$background_x, side_of(x_pos))
-    given$background_y <- redo(given$background_y, side_of(y_pos))
+    given$background_x <- redo(given$background_x, strip_sides$x %||% side_of(x_pos))
+    given$background_y <- redo(given$background_y, strip_sides$y %||% side_of(y_pos))
   }
   params <- strip$params
   strip_clip <- new$strip.clip

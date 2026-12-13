@@ -464,3 +464,18 @@ test_that("Frame side coordinates convert each unit once", {
   expect_equal(as.numeric(sides$y0), c(0.4, 0.2, 0.2, 0.2))
   expect_identical(calls, 4L)
 })
+
+test_that("Framed themed strips share placement with their theme fallback", {
+  p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point() +
+    ggh4x::facet_wrap2(~Species, strip = ggh4x::strip_themed(background_x = list(ggplot2::element_rect(fill = "red")))) +
+    ggplot2::theme_bw() + ggplot2::theme(strip.placement = "outside")
+  native <- ggplot2::calc_element
+  visits <- 0L
+  local_mocked_bindings(calc_element = function(element, ...) {
+    if (identical(element, "strip.placement")) visits <<- visits + 1L
+    native(element, ...)
+  }, .package = "ggplot2")
+  q <- .frame_leaf(p)
+  expect_identical(visits, 2L)
+  expect_identical(q$facet$strip$given_elements$background_x[[1L]]$fill, "red")
+})
