@@ -1687,3 +1687,21 @@ test_that("Repeated character stages generate Sankey rows directly", {
   expect_identical(out$next_node, successor)
   expect_identical(as.character(out$x), rep(stages, length(values)))
 })
+
+test_that("Aliased factor Sankey stages share counts and retain distinct node IDs", {
+  stage <- ordered(rep(c("clear", "unclear", NA), 440L), levels = c("clear", "unclear", "unused"))
+  data <- data.frame(entry = stage, exit = stage)
+  fn <- plt_sankey
+  calls <- 0L
+  count <- .factor_tally
+  environment(fn) <- list2env(list(.factor_tally = function(x) {
+    if (identical(x, stage)) calls <<- calls + 1L
+    count(x)
+  }, .save_sized = function(p, ...) p), parent = environment(fn))
+  run <- function(f) suppressMessages(f(data, vars = c("entry", "exit"), show_text = "none", theme_use = ggplot2::theme_minimal()))
+  expected <- run(plt_sankey)
+  got <- run(fn)
+  expect_identical(got$data, expected$data)
+  expect_identical(calls, 1L)
+  expect_length(levels(got$data$node), 6L)
+})

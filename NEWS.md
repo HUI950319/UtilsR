@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share the observed factor counts of aliased Sankey stages while keeping their nodes distinct.
+
 * Reuse the numeric exponent across scientific strings with a shared written exponent.
 
 * Reuse a blanked guide when several axes share the same guide and hiding theme.
