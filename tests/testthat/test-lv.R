@@ -16,6 +16,25 @@ capture_lv <- function(expr) {
   list(tables = tables, output = output, value = value)
 }
 
+test_that("Literal inspection columns need no data mask while expressions keep their lookup", {
+  columns <- c("group", "non-syntactic name", paste0("other", seq_len(2000L)))
+  resolve <- .lv_resolve_vars
+  masks <- 0L
+  environment(resolve) <- list2env(list(as.list = function(x, ...) {
+    if (identical(x, columns)) masks <<- masks + 1L
+    base::as.list(x, ...)
+  }), parent = environment(resolve))
+  literal <- rlang::new_quosure(columns[1:2], emptyenv())
+  expect_identical(resolve(literal, columns, "count", multiple = TRUE), columns[1:2])
+  expect_error(resolve(rlang::quo("absent"), columns, "group"), "not found in data")
+  expect_identical(masks, 0L)
+
+  group <- "non-syntactic name"
+  expect_identical(resolve(rlang::quo(group), columns, "group"), "group")
+  expect_identical(resolve(rlang::quo(.env$group), columns, "group"), group)
+  expect_identical(masks, 2L)
+})
+
 test_that("cross-tabulation separates original columns from frequency columns", {
   data <- data.frame(n = c(10, 90, 90), category = c("a", "b", "b"))
   single <- capture_lv(lv(data, count = n))

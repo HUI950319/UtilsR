@@ -263,12 +263,16 @@ lv <- function(data, ...) {
 #' @noRd
 .lv_resolve_vars <- function(quo, data_names, arg, multiple = FALSE, ident = FALSE) {
   if (rlang::quo_is_null(quo)) return(NULL)
-  # A data mask of names keeps bare columns ahead of caller variables without
-  # evaluating a full data column merely to select it.
-  mask <- stats::setNames(as.list(data_names), data_names)
-  value <- tryCatch(rlang::eval_tidy(quo, data = mask), error = function(e) {
-    cli::cli_abort(c("Cannot resolve {.arg {arg}}.", "x" = conditionMessage(e)))
-  })
+  expr <- rlang::quo_get_expr(quo)
+  value <- if (is.character(expr) && !is.object(expr)) {
+    expr
+  } else {
+    # A mask of names keeps bare columns ahead of caller variables.
+    mask <- stats::setNames(as.list(data_names), data_names)
+    tryCatch(rlang::eval_tidy(quo, data = mask), error = function(e) {
+      cli::cli_abort(c("Cannot resolve {.arg {arg}}.", "x" = conditionMessage(e)))
+    })
+  }
   if (is.null(value)) return(NULL)
   if (ident && isTRUE(value)) return(".ident")
   valid <- is.character(value) && is.null(dim(value)) && length(value) > 0L &&

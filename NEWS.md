@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid constructing a name mask when inspection columns are supplied as literal strings.
+
 * Use available cached Windows edition and processor details when fresh memory diagnostics omit them.
 
 * Build labels for mixed empty, singleton, and paired factor groups directly from their validated indices.
