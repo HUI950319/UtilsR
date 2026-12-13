@@ -527,9 +527,10 @@ grob_insert <- function(
     }
     if (isTRUE(in_reference(first_inset)) ||
         any(in_reference(which(layout$name == inset_name)))) {
-      layout_names <- layout$name[which(layout$t == ref_t & layout$b == ref_b &
-                                       layout$l == ref_l & layout$r == ref_r)]
-      inset_name <- utils::tail(make.unique(c(layout_names, inset_name)), 1L)
+      layout_names <- as.character(layout$name)
+      candidates <- which(layout_names == inset_name | startsWith(layout_names, paste0(inset_name, ".")))
+      collisions <- layout_names[candidates[which(in_reference(candidates))]]
+      inset_name <- utils::tail(make.unique(c(collisions, inset_name)), 1L)
     }
   }
   gt <- gtable::gtable_add_grob(

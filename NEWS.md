@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the inset name family when checking collisions within the selected cells.
+
 * Size compact factor axes from their observed counts and total rows.
 
 * Skip a full missing-code scan when observed point strata already differ.

@@ -640,3 +640,18 @@ test_that("Margin-aware insets accept factor layout names", {
   g$layout$name <- factor(g$layout$name)
   expect_identical(area(grob_insert(g, label, align_to = "plot")), expected)
 })
+
+test_that("Inset name collisions hash only names from the same family", {
+  gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+  labels <- c("panel", paste0("detail", seq_len(320L)), "inset", "inset.1", "inset.1")
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::nullGrob()), length(labels)),
+                               t = 1L, l = 1L, name = labels)
+  f <- grob_insert
+  environment(f) <- list2env(list(make.unique = function(names, ...) {
+    if (length(names) > 5L) stop("hashed unrelated layout names for an inset")
+    base::make.unique(names, ...)
+  }), parent = environment(f))
+  out <- f(gt, grid::rectGrob())
+  expect_identical(out[["layout"]], grob_insert(gt, grid::rectGrob())[["layout"]])
+  expect_identical(tail(out[["layout"]][["name"]], 1L), "inset.2")
+})
