@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip a full flag count when logical preview endpoints already show both values.
+
 * Reuse colour validation across text roles that receive the same colour.
 
 * Return the usual empty size table without starting an object traversal.

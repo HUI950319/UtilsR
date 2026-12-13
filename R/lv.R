@@ -406,6 +406,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (is.factor(x)) {
       levels(x)[.factor_tally(x)$codes]
     } else if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
+      if (isTRUE(x[[1L]] != x[[length(x)]])) return(c(FALSE, TRUE))
       present <- if (complete) length(x) else length(x) - (missing_n %||% .count_missing_values(x))
       true <- sum(x, na.rm = TRUE)
       c(FALSE, TRUE)[c(present - true, true) > 0L]

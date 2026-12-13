@@ -2702,3 +2702,22 @@ test_that("Constant factor cells do not need tuple division", {
   expect_identical(as.integer(want$c), rep.int(1L, 20L))
   expect_s3_class(want$d, "ordered")
 })
+
+test_that("Logical inspection endpoints establish both observed values", {
+  flags <- c(FALSE, rep(c(NA, TRUE, FALSE), 430L), TRUE)
+  d <- data.frame(flag = flags)
+  fn <- lv.data.frame
+  environment(fn) <- list2env(list(sum = function(x, ..., na.rm = FALSE) {
+    in_preview <- any(vapply(sys.calls(), function(call) {
+      identical(call[[1L]], quote(.get_levels))
+    }, logical(1L)))
+    if (in_preview && identical(x, flags) && na.rm)
+      stop("counted flags to rediscover both observed levels")
+    base::sum(x, ..., na.rm = na.rm)
+  }), parent = environment(fn))
+  expected <- capture_lv(lv.data.frame(d))
+  actual <- capture_lv(fn(d))
+  get_summary <- function(x) Filter(function(z) "n_unique" %in% names(z), x$tables)[[1L]]
+  expect_identical(get_summary(actual), get_summary(expected))
+  expect_identical(get_summary(actual)$n_unique, 2L)
+})
