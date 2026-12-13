@@ -568,3 +568,21 @@ test_that("Both hidden axes share the same ggplot theme element tree", {
   expect_s3_class(actual$theme$axis.text.x, "element_blank")
   expect_s3_class(actual$theme$axis.text.y, "element_blank")
 })
+
+test_that("Repeated local guide themes are hidden together", {
+  guide <- ggplot2::guide_axis(theme = ggplot2::theme(axis.text = ggplot2::element_text(colour = "red")))
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::guides(x = guide, y = guide)
+  expected <- fmt_axis(p, x.axis = TRUE, y.axis = TRUE)
+  fn <- fmt_axis
+  clones <- 0L
+  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, ggplot2::ggproto) && length(args) >= 3L && inherits(args[[2L]], "Guide"))
+      clones <<- clones + 1L
+    base::do.call(what, args, ...)
+  }), parent = environment(fn))
+  actual <- fn(p, x.axis = TRUE, y.axis = TRUE)
+  expect_identical(actual$guides$guides$x$params, expected$guides$guides$x$params)
+  expect_identical(actual$guides$guides$y$params, expected$guides$guides$y$params)
+  expect_identical(clones, 1L)
+})

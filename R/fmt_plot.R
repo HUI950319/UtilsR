@@ -299,13 +299,20 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   hide_x[idx_x] <- TRUE
   hide_y[idx_y] <- TRUE
   hide_both_theme <- if (any(hide_x & hide_y)) hide_x_theme + hide_y_theme else NULL
+  previous_guide <- previous_theme <- hidden_guide <- NULL
   hide_guide_theme <- function(guide, axis_theme) {
     if (!inherits(guide, "Guide") || is.null(guide$params$theme)) return(guide)
+    if (rlang::is_reference(guide, previous_guide) &&
+        rlang::is_reference(axis_theme, previous_theme)) return(hidden_guide)
     params <- guide$params
     updated <- params$theme + axis_theme
-    if (identical(updated, params$theme)) return(guide)
-    params$theme <- updated
-    do.call(ggplot2::ggproto, list(NULL, guide, params = params), envir = baseenv())
+    previous_guide <<- guide
+    previous_theme <<- axis_theme
+    hidden_guide <<- if (identical(updated, params$theme)) guide else {
+      params$theme <- updated
+      do.call(ggplot2::ggproto, list(NULL, guide, params = params), envir = baseenv())
+    }
+    hidden_guide
   }
   for (i in which(hide_x | hide_y)) {
     axis_theme <- if (hide_x[i] && hide_y[i]) hide_both_theme else
