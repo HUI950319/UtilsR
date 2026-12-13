@@ -4218,3 +4218,17 @@ test_that("Integer finite presence checks need no row-sized mask", {
   expect_false(fn(rep(NA_real_, 1500L)))
   expect_true(fn(c(NA_integer_, 0L, NA_integer_)))
 })
+
+test_that("Descending singleton bar groups need no duplicate dictionary", {
+  n <- 1400L
+  groups <- factor(rev(seq_len(n)), levels = seq_len(n))
+  y <- as.double(seq_len(n))
+  y[[70L]] <- NA_real_
+  fn <- .con_bar_range
+  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+    if (identical(x, groups)) stop("built a dictionary for reverse singleton bar groups")
+    base::anyDuplicated(x, ...)
+  }), parent = environment(fn))
+  expect_identical(fn(y, groups), c(0, n + 0))
+  expect_identical(fn(-y, groups), c(-n + 0, 0))
+})

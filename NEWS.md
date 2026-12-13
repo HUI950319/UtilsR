@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Recognize both orders of distinct factor groups without duplicate lookup.
+
 * Use the finite storage property of native integers and logicals when detecting observed plot values.
 
 * Validate scalar simple grid units without constructing a numeric range.
