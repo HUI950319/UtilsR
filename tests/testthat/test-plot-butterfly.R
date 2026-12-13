@@ -2245,3 +2245,11 @@ test_that("Opposite endpoints identify two complete native butterfly wings", {
   result <- suppressMessages(f(d, stat.by = "features", value.by = "amount", group.by = "wings"))
   expect_s3_class(result, "patchwork")
 })
+
+test_that("Distinct ordered calendar labels do not need run lengths", {
+  days <- as.Date("2024-01-01") + seq_len(1600L)
+  local_mocked_bindings(vec_run_sizes = function(...) stop("encoded runs for unique calendar labels"),
+                        .package = "vctrs")
+  expect_identical(.butterfly_category_labels(days), days)
+  expect_identical(.butterfly_category_labels(rev(days)), rev(days))
+})

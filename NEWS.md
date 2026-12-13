@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip calendar run encoding when all ordered butterfly category values are already distinct.
+
 * Preserve the POSIXlt margin timezone without converting the entire calendar column.
 
 * Establish both logical scatter group levels from opposite endpoints while retaining missing rows.
