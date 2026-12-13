@@ -4100,3 +4100,21 @@ test_that("A unique ordered zero retains direct quantile evaluation", {
   tied <- c(x[1:5001], 0, x[5002:length(x)])
   expect_identical(1 / .con_quantile_limits(tied, limits), 1 / quantile(tied, probs))
 })
+
+test_that("Missing first cached group avoids a second comparison lookup", {
+  x <- c(1, 2, 3)
+  y <- c(4, 5, 6)
+  cache <- list(list(x = list(value = x), y = list(value = y), p.value = 0.1, warnings = character()))
+  native <- function(x, y, ...) list(p.value = 0.4)
+  fn <- .con_cached_test(native, list(), cache)
+  expect_identical(fn(x, y)[["p.value"]], 0.1)
+  env <- environment(fn)
+  find <- env[["find_group"]]
+  calls <- 0L
+  env[["find_group"]] <- function(value) {
+    calls <<- calls + 1L
+    find(value)
+  }
+  expect_identical(fn(x + 10, y)[["p.value"]], 0.4)
+  expect_identical(calls, 1L)
+})

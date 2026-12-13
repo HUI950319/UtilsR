@@ -1551,7 +1551,9 @@ plt_con <- function(data,
     if (identical(args, test.args)) {
       key_x <- if (is.object(x)) x else as.double(unname(x))
       id_x <- find_group(key_x)
-      id_y <- if (length(x) >= 1024L && length(x) == length(y) && identical(x, y)) {
+      id_y <- if (is.na(id_x)) {
+        NA_integer_
+      } else if (length(x) >= 1024L && length(x) == length(y) && identical(x, y)) {
         id_x
       } else {
         key_y <- if (is.object(y)) y else as.double(unname(y))
