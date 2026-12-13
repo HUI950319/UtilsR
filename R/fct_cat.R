@@ -223,9 +223,7 @@ fct_cat <- function(x, ...,
     cli::cli_abort("Factor dot arguments must be vectors without dimensions.")
 
   nms <- names(dots)
-  # NB: for all-unnamed dots, names() is NULL -> use a length-matched FALSE
-  # vector so all(has_names) is FALSE (reorder), not all(logical(0)) == TRUE.
-  has_names <- if (is.null(nms)) logical(length(dots)) else nzchar(nms)
+  has_names <- if (is.null(nms)) FALSE else nzchar(nms)
   if (any(has_names) && !all(has_names)) {
     cli::cli_abort("{.arg ...} must be ALL named (recode) or ALL unnamed (reorder). Mixed named/unnamed args are not allowed.")
   }

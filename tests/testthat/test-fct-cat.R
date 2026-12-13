@@ -1885,3 +1885,14 @@ test_that("Plain numeric factor groups share one checked index vector", {
   g[[10L]] <- 2.5
   expect_error(fct_cat(x, groups = g), "group10.*finite integer")
 })
+
+test_that("Unnamed factor positions do not allocate a vector of missing argument names", {
+  input <- ordered(c("a", "b", NA, "c"), levels = letters[1:3])
+  reorder <- fct_cat
+  environment(reorder) <- list2env(list(logical = function(length = 0L) {
+    if (identical(substitute(length), quote(length(dots)))) stop("allocated a mask for unnamed factor arguments")
+    base::logical(length)
+  }), parent = environment(reorder))
+  expect_identical(reorder(input, 3L, 1L), fct_cat(input, 3L, 1L))
+  expect_error(reorder(input, 3L, a = 1L), "must be ALL named")
+})

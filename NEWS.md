@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid a row of false flags when every factor reordering argument is unnamed.
+
 * Validate plain numeric recode groups in one pass while reporting invalid indices by group.
 
 * Reuse sorted factor recode indices to establish that their positions are unique.
