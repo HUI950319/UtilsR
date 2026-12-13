@@ -736,13 +736,19 @@ stat_ci_parse <- function(x,
       is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit)) &&
       !isFALSE(is.unsorted(est, strictly = TRUE))) {
     parts <- list(est = est, lo = lo, hi = hi, ue = ue, ul = ul, uh = uh, valid = valid)
-    sample <- seq.int(1L, n, length.out = 128L)
-    sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample)))
-    if (sample_count == 1L &&
-        all(vapply(parts, function(x) isTRUE(min(x) == max(x)), logical(1L)))) {
+    uniform <- TRUE
+    for (value in parts) {
+      if (!isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
+        uniform <- FALSE
+        break
+      }
+    }
+    if (uniform) {
       single <- .ci_scale(est[1L], lo[1L], hi[1L], unit[1L, , drop = FALSE], exp, valid[1L])
       return(lapply(single, rep.int, times = n))
     }
+    sample <- seq.int(1L, n, length.out = 128L)
+    sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample)))
     if (sample_count < 64L) {
       data <- vctrs::new_data_frame(parts)
       if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {

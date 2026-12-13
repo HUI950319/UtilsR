@@ -2499,3 +2499,15 @@ test_that("Positive interval bounds reuse their validated row flags", {
   expect_identical(f(e, e - 1, e + 1, unit, TRUE, valid), .ci_scale(e, e - 1, e + 1, unit, TRUE, valid))
   expect_false(f(e, e - 1, e + 1, unit, TRUE, valid)$is_exp[[100L]])
 })
+
+test_that("Uniform parsed intervals skip constructing a scale sample dictionary", {
+  n <- 1600L
+  e <- rep.int(2, n)
+  expected <- .ci_scale(e, e / 2, e * 2, matrix(.01, n, 3L), TRUE, rep.int(TRUE, n))
+  native <- vctrs::vec_unique_count
+  local_mocked_bindings(vec_unique_count = function(x, ...) {
+    if (is.data.frame(x) && ncol(x) == 7L) stop("grouped a sample from uniform interval inputs")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.ci_scale(e, e / 2, e * 2, matrix(.01, n, 3L), TRUE, rep.int(TRUE, n)), expected)
+})
