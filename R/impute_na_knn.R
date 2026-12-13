@@ -273,10 +273,17 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     }
   }
 
+  previous_numeric <- previous_bounds <- NULL
   numeric_bounds <- lapply(data_for_impute, function(x) {
-    if (is.double(x) && !is.object(x)) {
-      c(min(Inf, x, na.rm = TRUE), max(-Inf, x, na.rm = TRUE))
+    if (!is.double(x) || is.object(x)) return(NULL)
+    reusable <- length(x) >= 1024L
+    if (reusable && rlang::is_reference(x, previous_numeric)) return(previous_bounds)
+    bounds <- c(min(Inf, x, na.rm = TRUE), max(-Inf, x, na.rm = TRUE))
+    if (reusable) {
+      previous_numeric <<- x
+      previous_bounds <<- bounds
     }
+    bounds
   })
   non_finite <- vapply(seq_along(data_for_impute), function(i) {
     bounds <- numeric_bounds[[i]]

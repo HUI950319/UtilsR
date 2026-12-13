@@ -1515,3 +1515,19 @@ test_that("Aliased incomplete KNN columns share their donor count", {
   expect_error(fn(data, k = 3L, verbose = FALSE), "a \\(1\\), b \\(2\\)")
   expect_identical(calls, 3L)
 })
+
+test_that("Repeated KNN predictors share their finite range", {
+  x <- seq_len(1400L) / 100
+  d <- data.frame(a = x, b = x, target = replace(seq_along(x), 6L, NA_integer_))
+  fn <- impute_na_knn
+  ranges <- 0L
+  environment(fn) <- list2env(list(min = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 2L && identical(args[[1L]], Inf) && identical(args[[2L]], x))
+      ranges <<- ranges + 1L
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(fn))
+  local_mocked_bindings(kNN = function(...) stop("reached KNN"), .package = "VIM")
+  expect_error(fn(d, k = 1L, verbose = FALSE), "reached KNN")
+  expect_identical(ranges, 1L)
+})

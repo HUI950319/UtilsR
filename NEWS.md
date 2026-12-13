@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Validate the finite range of aliased large numeric KNN predictors once.
+
 * Keep integer flat-palette positions off the numeric range path.
 
 * Reuse descending factor-sector runs for top-one circular plots while preserving ties and sector order.
