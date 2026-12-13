@@ -2105,3 +2105,19 @@ test_that("Jitter dodge detection stops at the first discrete aesthetic", {
   expect_identical(fn(choose, d)$args, "dodge")
   expect_identical(fn(choose, data.frame(size = 1:2))$args, "plain")
 })
+
+test_that("Varying point strata skip an independent missing code scan", {
+  n <- 1300L
+  d <- data.frame(group = factor(rep(c("a", "b"), n / 2L)), value = seq_len(n))
+  d[["group"]][17L] <- NA
+  mapping <- ggplot2::aes(group = group)
+  expected <- .fmt_point_sample(d, mapping, 9L, 26L)
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("checked missing codes before testing for a constant stratum")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, mapping, 9L, 26L), expected)
+  expect_identical(nrow(expected), 19L)
+})

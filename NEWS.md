@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip a full missing-code scan when observed point strata already differ.
+
 * Skip overflow range checks when subtracting the same integer dumbbell coordinates.
 
 * Use the first and last logical values to establish both methods when they differ.
