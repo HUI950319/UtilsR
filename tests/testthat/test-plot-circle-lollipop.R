@@ -2400,3 +2400,22 @@ test_that("Tied circular top scores reuse their validated numeric bounds", {
                                     show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)))
   expect_identical(calls, 1L)
 })
+
+test_that("Reverse ordered circular sectors preserve stable top ties", {
+  d <- data.frame(group = factor(rep(c("c", "b", "a"), each = 500L), levels = c("a", "b", "c")),
+                  name = sprintf("pt%04d", seq_len(1500L)),
+                  value = rep(c(.75, .5, .75, rep(.2, 497L)), 3L))
+  draw <- function() suppressMessages(PlotCircleLollipop(
+    d, top_n = 1L, show_labels = TRUE, show_yaxis = FALSE, show_links = FALSE
+  ))
+  original <- circlize::circos.genomicLabels
+  labels <- character()
+  local_mocked_bindings(circos.genomicLabels = function(bed, ...) {
+    labels <<- as.character(bed[[4L]])
+    original(bed, ...)
+  }, .package = "circlize")
+  local_mocked_bindings(slice_max = function(...) stop("regrouped reverse ordered circular sectors"),
+                        .package = "dplyr")
+  draw()
+  expect_identical(labels, d$name[c(1001L, 501L, 1L)])
+})

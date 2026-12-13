@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse descending factor-sector runs for top-one circular plots while preserving ties and sector order.
+
 * Use already ordered unique axis positions directly when grouping categorical backgrounds.
 
 * Skip calendar run encoding when all ordered butterfly category values are already distinct.

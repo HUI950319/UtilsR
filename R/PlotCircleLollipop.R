@@ -324,14 +324,19 @@ PlotCircleLollipop <- function(
                           identical(class(group_input), c("ordered", "factor"))) &&
                          !anyNA(levels(group_input)) && !anyNA(numeric_values) &&
                          "vec_run_sizes" %in% getNamespaceExports("vctrs")) as.integer(group_input)
-    selected <- if (length(ordered_codes) && isFALSE(is.unsorted(ordered_codes))) {
+    descending <- length(ordered_codes) > 1L &&
+      isTRUE(ordered_codes[[1L]] > ordered_codes[[length(ordered_codes)]]) &&
+      isFALSE(is.unsorted(-ordered_codes[seq.int(1L, length(ordered_codes), length.out = 32L)]))
+    selected <- if (length(ordered_codes) &&
+                    isFALSE(is.unsorted(if (descending) -ordered_codes else ordered_codes))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(ordered_codes)
       ends <- cumsum(sizes)
       starts <- ends - sizes + 1L
-      vapply(seq_along(sizes), function(i) {
+      picks <- vapply(seq_along(sizes), function(i) {
         from <- starts[[i]]
         from - 1L + which.max(numeric_values[seq.int(from, ends[[i]])])
       }, integer(1L))
+      if (descending) rev(picks) else picks
     } else if (top_n == 1 && length(group_labels) == 1L && !integer64_scores) {
       which.max(numeric_values)
     } else if (top_n == 1 && length(group_labels) == 1L &&
