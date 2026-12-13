@@ -1800,8 +1800,8 @@ plt_con <- function(data,
   if (is.object(x) || anyNA(x)) x <- x[!is.na(x)]
   n <- length(x)
   plain <- !is.object(x)
-  bounds <- if (n > 32L && plain && is.finite(x[[1L]]) && x[[1L]] == x[[n]]) {
-    c(min(x), max(x))
+  bounds <- if ((n == 2L || n > 32L) && plain && is.finite(x[[1L]]) && x[[1L]] == x[[n]]) {
+    if (n == 2L) rep.int(x[[1L]], 2L) else c(min(x), max(x))
   }
   constant <- length(bounds) && bounds[1L] == bounds[2L]
   centre <- if (constant) {

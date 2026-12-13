@@ -4145,3 +4145,14 @@ test_that("Constant dot summary keys do not participate in ordering", {
   expect_identical(.con_dot_counts(d, c("x", "label", "y")), expected)
   expect_identical(expected$label, rep.int("fixed", 4L))
 })
+
+test_that("Equal two-value groups use their known zero spread", {
+  native <- stats::sd
+  local_mocked_bindings(sd = function(x, ...) {
+    if (length(x) == 2L && identical(x[[1L]], x[[2L]])) stop("computed SD on an equal pair")
+    native(x, ...)
+  }, .package = "stats")
+  expect_identical(.con_mean_sd(c(3L, 3L)), data.frame(y = 3, ymin = 3, ymax = 3))
+  expect_identical(.con_mean_sd(c(-0, 0), bounds_only = TRUE), c(0, 0))
+  expect_equal(.con_mean_sd(c(2, 4), bounds_only = TRUE), 3 + c(-1, 1) * native(c(2, 4)))
+})
