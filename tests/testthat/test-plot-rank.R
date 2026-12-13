@@ -1766,3 +1766,16 @@ test_that("Tied top ranks reuse the full range computed for group scaling", {
   expect_identical(run(f), run(PlotRank))
   expect_identical(scans, 1L)
 })
+
+test_that("A tied upper rank block needs no sorting or score copy", {
+  scores <- c(seq_len(10000L), rep.int(15000L, 90L), rep.int(20000L, 90L))
+  n <- 125L
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(scores)) && identical(substitute(i), quote(higher)))
+      stop("copied tied upper rank scores")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
+  expect_identical(f(scores, 40L), head(order(scores, decreasing = TRUE), 40L))
+})
