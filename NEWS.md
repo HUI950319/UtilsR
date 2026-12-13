@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the missing-row decision for alluvial roles backed by the same native column.
+
 * Avoid inspecting the same plain paired coordinate range twice before a continuous test.
 
 * Use contiguous group samples in either order while retaining their original test-side assignments.

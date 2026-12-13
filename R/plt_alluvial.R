@@ -413,9 +413,15 @@ plt_alluvial <- function(
   }
 
   y_type <- match.arg(y_type)
-  keep <- NULL
+  keep <- previous <- NULL
   for (column in required) {
     value <- data[[column]]
+    reusable <- length(value) >= 1024L && ((!is.object(value) && is.atomic(value)) ||
+      identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
+    if (reusable) {
+      if (rlang::is_reference(value, previous)) next
+      previous <- value
+    }
     .register_integer64(value)
     ordinary_factor <- identical(class(value), "factor") ||
       identical(class(value), c("ordered", "factor"))

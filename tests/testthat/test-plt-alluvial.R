@@ -2118,3 +2118,18 @@ test_that("Sorted repeated alluvial counts expand label text from their run size
   draw <- function(fn) fn(d, cat_var = "stage", group = "group", label_args = list(style = "count"))
   expect_identical(draw(f)$data, draw(plt_alluvial)$data)
 })
+
+test_that("Aliased alluvial roles share missing-row validation", {
+  x <- rep(c("a", "b", NA_character_), 440L)
+  d <- data.frame(role1 = x, role2 = x)
+  fn <- plt_alluvial
+  reads <- 0L
+  environment(fn) <- list2env(list(anyNA = function(v, ...) {
+    if (identical(substitute(v), quote(value)) && identical(v, x)) reads <<- reads + 1L
+    base::anyNA(v, ...)
+  }), parent = environment(fn))
+  expect <- suppressMessages(plt_alluvial(d, cat_var = "role1", group = "role2"))
+  actual <- suppressMessages(fn(d, cat_var = "role1", group = "role2"))
+  expect_identical(actual$data, expect$data)
+  expect_identical(reads, 1L)
+})
