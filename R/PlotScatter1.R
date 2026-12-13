@@ -595,8 +595,8 @@ PlotScatter1 <- function(
       labels <- c(first, !first)
       codes <- if (first) 2L - value else 1L + value
     } else if (anyNA(value)) {
-      true_at <- match(TRUE, value, nomatch = 0L)
-      false_at <- match(FALSE, value, nomatch = 0L)
+      true_at <- if (isTRUE(first)) 1L else match(TRUE, value, nomatch = 0L)
+      false_at <- if (isFALSE(first)) 1L else match(FALSE, value, nomatch = 0L)
       first <- true_at > 0L && (false_at == 0L || true_at < false_at)
       labels <- if (true_at && false_at) c(first, !first) else
         if (true_at || false_at) first else logical()

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid searching an incomplete logical scatter group for the level already seen at its first row.
+
 * Share private-column selection among scatter plots while retaining the names already in use.
 
 * Preserve the input notation while using the encoding checks already completed by the P-value parser.

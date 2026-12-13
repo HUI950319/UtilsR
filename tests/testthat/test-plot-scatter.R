@@ -3409,3 +3409,15 @@ test_that("Scatter private columns keep their preferred free names without rebui
   expect_identical(.plot_column_alias(c(".scatter1_group", ".scatter1_group.1"), ".scatter1_group"),
                    ".scatter1_group.2")
 })
+
+test_that("Incomplete logical scatter groups reuse a known first observation", {
+  x <- c(TRUE, rep(c(NA, FALSE, TRUE), 440L), NA)
+  convert <- .scatter_group_factor
+  environment(convert) <- list2env(list(match = function(x, table, ...) {
+    if (isTRUE(x) && is.logical(table)) stop("looked up the already observed first logical level")
+    base::match(x, table, ...)
+  }), parent = environment(convert))
+  expect_identical(convert(x), .scatter_group_factor(x))
+  expect_identical(levels(convert(x)), c("TRUE", "FALSE"))
+  expect_true(is.na(convert(x)[2L]))
+})
