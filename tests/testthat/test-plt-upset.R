@@ -2030,3 +2030,14 @@ test_that("Aliased calendar UpSet columns reuse exact membership rows", {
   expect_identical(run(fn), run(plt_upset))
   expect_identical(calls, 1L)
 })
+
+test_that("Overlapping contiguous UpSet ranges use direct membership assignments", {
+  n <- 9000L
+  sets <- list(A = seq_len(n), B = 1000:6200, C = 4170:7800)
+  expected <- .upset_row_codes(sets, n)
+  fn <- .upset_row_codes
+  environment(fn) <- list2env(list(bitwOr = function(...) stop("merged each overlapping dense row individually")),
+                             parent = environment(fn))
+  expect_identical(fn(sets, n), expected)
+  expect_identical(expected[c(1L, 1000L, 4170L, 6210L)], c(1L, 3L, 7L, 5L))
+})
