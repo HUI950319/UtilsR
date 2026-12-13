@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Deduplicate uniform numeric probabilities using their validated range and completeness.
+
 * Keep each stage's captions while reusing the missing-row count from shared factors.
 
 * Convert shared calendar inputs to native Sankey factors once.

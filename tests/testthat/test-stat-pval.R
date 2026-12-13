@@ -1902,3 +1902,16 @@ test_that("Equal printed exponents are converted to numbers once", {
   tokens[[31L]] <- "0031e-1031"
   expect_identical(fn(tokens), .pvalue_decimal_parts(tokens))
 })
+
+test_that("Repeated validated probabilities reuse known bounds for uniformity", {
+  x <- rep.int(.045, 1600L)
+  f <- stat_pval
+  environment(f) <- list2env(list(min = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(x_num))) stop("scanned the validated uniform probability range again")
+    base::min(...)
+  }), parent = environment(f))
+  expect_identical(f(x), stat_pval(x))
+  x[27L] <- NA_real_
+  expect_identical(f(x), stat_pval(x))
+  expect_true(is.na(f(x)[27L]))
+})

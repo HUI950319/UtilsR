@@ -370,8 +370,12 @@ stat_pval <- function(x,
     n <- length(x_num)
     first <- x_num[[1L]]
     constant <- is.finite(first) && (first != 0 || mode != "plain") &&
-      isTRUE(first == x_num[[n]] && first == x_num[[n %/% 2L]] &&
-               min(x_num) == first && max(x_num) == first)
+      isTRUE(first == x_num[[n]] && first == x_num[[n %/% 2L]]) &&
+      if (is.null(p_bounds)) {
+        isTRUE(min(x_num) == first && max(x_num) == first)
+      } else {
+        p_bounds[[1L]] == first && p_bounds[[2L]] == first && !anyNA(x_num)
+      }
     sizes <- NULL
     keys <- if (constant) {
       first
