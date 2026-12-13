@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Return mapped double point shapes directly when all source values are complete and fillable.
+
 * Construct zero differences directly when both finite native dumbbell endpoints share one vector.
 
 * Reuse native category codes for aliased scatter colour and shape columns.

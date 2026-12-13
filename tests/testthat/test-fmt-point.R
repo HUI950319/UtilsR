@@ -2078,3 +2078,16 @@ test_that("Integer jitter dodge groups use native factor encoding", {
   }), parent = environment(fn))
   expect_identical(fn(position, d), expected)
 })
+
+test_that("Complete double filled-shape conversions need no update mask", {
+  x <- rep(c(15, 16, 17, 18, 19, 20), 220L)
+  fn <- .shape_convert
+  environment(fn) <- list2env(list(is.na = function(v) {
+    if (identical(substitute(v), quote(converted)) && length(v) == length(x))
+      stop("masked completely converted double point shapes")
+    base::is.na(v)
+  }), parent = environment(fn))
+  expect_identical(fn(x), rep(c(22, 21, 24, 23, 21, 21), 220L))
+  x[[17L]] <- NaN
+  expect_true(is.nan(.shape_convert(x)[[17L]]))
+})

@@ -893,8 +893,8 @@ fmt_point <- function(plot,
     codes <- rep.int(NA_real_, 26L)
     codes[as.integer(names(dict)) + 1L] <- unname(dict)
     converted <- unname(codes[x + 1L])
-    if (is.integer(x) && smallest >= 15L && largest <= 20L &&
-        is.null(names(x))) return(converted)
+    if (smallest >= 15L && largest <= 20L && is.null(names(x)) &&
+        (is.integer(x) || !anyNA(x))) return(converted)
   } else {
     index <- if (numeric_shape) match(x, as.integer(names(dict))) else as.character(x)
     converted <- unname(dict[index])
