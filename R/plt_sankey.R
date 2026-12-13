@@ -262,22 +262,24 @@ plt_sankey <- function(data,
     }
     if (!is.factor(data[[v]])) {
       values <- data[[v]]
-      reusable <- !is.object(values) && length(values) >= 1024L &&
-        typeof(values) %in% c("character", "logical", "integer", "double")
+      calendar <- identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))
+      reusable <- length(values) >= 1024L &&
+        (calendar || (!is.object(values) &&
+          typeof(values) %in% c("character", "logical", "integer", "double")))
       if (reusable && rlang::is_reference(values, previous_value)) {
         data[[v]] <- previous_factor
         next
       }
-      if (identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))) {
+      if (calendar) {
         data[[v]] <- .as_factor(values)
-        next
-      }
-      labels <- .butterfly_category_labels(values)
-      if (inherits(labels, "Period")) labels <- as.character(labels)
-      if (identical(values, labels)) {
-        data[[v]] <- if (is.object(values)) factor(values) else .as_factor(values)
       } else {
-        data[[v]] <- factor(labels, levels = unique(labels[order(values, na.last = NA)]))
+        labels <- .butterfly_category_labels(values)
+        if (inherits(labels, "Period")) labels <- as.character(labels)
+        if (identical(values, labels)) {
+          data[[v]] <- if (is.object(values)) factor(values) else .as_factor(values)
+        } else {
+          data[[v]] <- factor(labels, levels = unique(labels[order(values, na.last = NA)]))
+        }
       }
       if (reusable) {
         previous_value <- values

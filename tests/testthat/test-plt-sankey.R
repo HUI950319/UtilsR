@@ -1734,3 +1734,19 @@ test_that("Character Sankey path building converts shared native factor stages o
   expect_identical(path(d, names(d)), expected)
   expect_identical(loads, 1L)
 })
+
+test_that("Shared calendar stages encode native dates once", {
+  stage <- as.Date("2020-01-01") + rep(c(1, 2, NA), 430L)
+  d <- vctrs::new_data_frame(list(first = stage, second = stage))
+  run <- function(fn) suppressMessages(fn(d, vars = names(d), show_text = "none", theme_use = ggplot2::theme_minimal()))$data
+  expected <- run(plt_sankey)
+  fn <- plt_sankey
+  calls <- 0L
+  native <- .as_factor
+  environment(fn) <- list2env(list(.as_factor = function(x) {
+    if (inherits(x, "Date")) calls <<- calls + 1L
+    native(x)
+  }), parent = environment(fn))
+  expect_identical(run(fn), expected)
+  expect_identical(calls, 1L)
+})

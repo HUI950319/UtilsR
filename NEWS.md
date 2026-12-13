@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Convert shared calendar inputs to native Sankey factors once.
+
 * Reuse each resolved strip placement when framing individual themed backgrounds.
 
 * Reuse the wholly missing matrix mask after one native integer or logical range check.
