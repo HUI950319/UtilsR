@@ -2686,3 +2686,19 @@ test_that("Inspection previews reuse the known missing count for logical levels"
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Constant factor cells do not need tuple division", {
+  d <- data.frame(a = factor(rep(1:4, each = 1500L)),
+                  b = ordered(rep(letters[1:5], 1200L)),
+                  c = factor(rep.int("held", 6000L)),
+                  d = ordered(rep.int("batch", 6000L)))
+  want <- .factor_cell_counts(d, names(d), "n")
+  fn <- .factor_cell_counts
+  environment(fn) <- list2env(list("%/%" = function(x, y) {
+    if (identical(y, 1L)) stop("divided cell IDs for a constant factor")
+    base::`%/%`(x, y)
+  }), parent = environment(fn))
+  expect_identical(fn(d, names(d), "n"), want)
+  expect_identical(as.integer(want$c), rep.int(1L, 20L))
+  expect_s3_class(want$d, "ordered")
+})

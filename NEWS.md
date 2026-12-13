@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the same cell codes for singleton factor levels in packed counts.
+
 * Decode compact opaque hexadecimal ramps once while retaining source alpha for translucent stops.
 
 * Use opposite logical endpoints to construct complete Jaccard membership sets.

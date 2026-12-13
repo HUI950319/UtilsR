@@ -624,10 +624,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   kept <- which(counts > 0L)
   id <- kept - 1L
   decoded <- vector("list", length(vars))
+  constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
   for (j in rev(seq_along(vars))) {
-    decoded[[j]] <- structure(id %% sizes[[j]] + 1L,
-                                levels = levels(columns[[j]]), class = class(columns[[j]]))
-    id <- id %/% sizes[[j]]
+    size <- sizes[[j]]
+    codes <- if (size == 1L) constant else id %% size + 1L
+    decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
+    if (size > 1L) id <- id %/% size
   }
   stats::setNames(c(decoded, list(counts[kept])), c(vars, count_name))
 }
