@@ -310,12 +310,13 @@
     }
     paste(v, collapse = ", ")
   }, character(1), USE.NAMES = FALSE)
-  key_widths <- if (length(keys) >= 128L && all(grepl("^[ -~]*$", keys, useBytes = TRUE))) {
-    nchar(keys, type = "bytes")
-  } else cli::ansi_nchar(keys, type = "width")
-  kw <- min(max(key_widths), max(1L, floor((width - 2L) / 2L)))
-  if (any(key_widths > kw)) keys <- ._pr_trim(keys, kw)
-  keys <- cli::col_grey(cli::ansi_align(keys, kw))
+  ascii <- length(keys) >= 128L && all(grepl("^[ -~]*$", keys, useBytes = TRUE))
+  key_widths <- if (ascii) nchar(keys, type = "bytes") else cli::ansi_nchar(keys, type = "width")
+  widest <- max(key_widths)
+  kw <- min(widest, max(1L, floor((width - 2L) / 2L)))
+  if (widest > kw) keys <- ._pr_trim(keys, kw)
+  if (!ascii || widest != kw || min(key_widths) != kw) keys <- cli::ansi_align(keys, kw)
+  keys <- cli::col_grey(keys)
   avail <- max(1L, width - kw - 2L)
   if (length(vals) >= 128L && isTRUE(max(nchar(vals, type = "bytes")) <= avail) &&
       !any(grepl("^ | $| {2}|[^ -~]", vals, useBytes = TRUE))) {

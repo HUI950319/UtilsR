@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip ANSI alignment for printable ASCII key columns already at their display width.
+
 * Transform the explicit overlay range once for each trained y scale.
 
 * Preserve missing factor storage without lookup when sparse recodes have no observed values.

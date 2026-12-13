@@ -3709,3 +3709,18 @@ test_that("Probability cell precision stops cleanly when all candidates are reso
   expect_identical(fn(x), expected)
   expect_identical(fn(c(.0495, .0012)), ._p_cells(c(.0495, .0012)))
 })
+
+test_that("Uniform ASCII console keys already have the requested alignment", {
+  names_at <- sprintf("label_%04d", seq_len(250L))
+  x <- stats::setNames(seq_along(names_at), names_at)
+  expected <- ._kv_lines(x, width = 60L)
+  small <- ._kv_lines(c(a = 1L, long = 2L), width = 60L)
+  native <- cli::ansi_align
+  local_mocked_bindings(ansi_align = function(x, ...) {
+    if (identical(x, names_at)) stop("aligned already uniform console keys")
+    native(x, ...)
+  }, .package = "cli")
+  expect_identical(._kv_lines(x, width = 60L), expected)
+  expect_identical(._kv_lines(c(a = 1L, long = 2L), width = 60L),
+                   small)
+})
