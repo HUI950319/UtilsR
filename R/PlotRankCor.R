@@ -812,14 +812,22 @@ PlotRankCor <- function(
   subtitle_lines <- character(length(sub_parts) + 1L)
   line_index <- 1L
   subtitle_line <- ""
-  for (sub_part in sub_parts) {
-    combined <- if (nzchar(subtitle_line)) paste(subtitle_line, sub_part, sep = "    ") else sub_part
-    if (nzchar(subtitle_line) && nchar(combined, type = "width") > 80L) {
-      subtitle_lines[line_index] <- subtitle_line
-      line_index <- line_index + 1L
-      subtitle_line <- sub_part
+  part_widths <- if (length(sub_parts) > 1L) nchar(sub_parts, type = "width") else 0L
+  line_width <- 0L
+  for (i in seq_along(sub_parts)) {
+    part <- sub_parts[[i]]
+    part_width <- part_widths[[i]]
+    combined_width <- line_width + 4L + part_width
+    if (!nzchar(subtitle_line) || combined_width > 80L) {
+      if (nzchar(subtitle_line)) {
+        subtitle_lines[line_index] <- subtitle_line
+        line_index <- line_index + 1L
+      }
+      subtitle_line <- part
+      line_width <- part_width
     } else {
-      subtitle_line <- combined
+      subtitle_line <- paste(subtitle_line, part, sep = "    ")
+      line_width <- combined_width
     }
   }
   subtitle_lines[line_index] <- subtitle_line

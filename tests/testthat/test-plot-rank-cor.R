@@ -2449,3 +2449,22 @@ test_that("Shared incomplete correlation coordinates have one finite mask", {
   expect_identical(run(f), run(PlotRankCor))
 
 })
+
+test_that("Unicode correlation summaries measure one width per group", {
+
+  names <- c("\u5217\u4e00", "\u5217\u4e8c", "Alpha", "Beta", "Gamma", "Delta")
+  d <- expand.grid(item = letters[1:4], group = names, method = c("M1", "M2"))
+  d$score <- rep(c(4, 1, 3, 2), 2L * length(names))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(nchar = function(x, ...) {
+    if (identical(substitute(x), quote(combined))) stop("measured a growing correlation subtitle line")
+    base::nchar(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", group.by = "group")))
+    p$labels$subtitle
+  }
+  expect_identical(draw(f), draw(PlotRankCor))
+  expect_true(all(nchar(strsplit(draw(f), "\n", fixed = TRUE)[[1L]], type = "width") <= 80L))
+
+})
