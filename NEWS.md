@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the captions and shares of identical factor columns while giving each stage its own nodes.
+
 * Avoid class checks dedicated to the unchanged-label path when formatting new plot labels.
 
 * Use the established empty-group suffix after batched integer validation.

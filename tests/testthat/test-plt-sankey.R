@@ -1779,3 +1779,20 @@ test_that("Sankey stages reuse their level dictionary while indexing nodes", {
     reverse_levels = TRUE, theme_use = ggplot2::theme_minimal()))[["data"]]
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Repeated Sankey factor stages share their formatted node captions", {
+  value <- factor(rep(c("A", "A", "B", "C", "C", "C"), 230L))
+  d <- vctrs::new_data_frame(list(first = value, second = value))
+  draw <- function() suppressMessages(plt_sankey(d, vars = names(d), show_text = "none",
+    theme_use = ggplot2::theme_minimal()))[["data"]]
+  wanted <- draw()
+  count <- 0L
+  format <- scales::percent
+  local_mocked_bindings(percent = function(x, ...) {
+    if (length(x) == 3L && isTRUE(all.equal(sum(x), 1))) count <<- count + 1L
+    format(x, ...)
+  }, .package = "scales")
+  expect_identical(draw(), wanted)
+  expect_identical(count, 1L)
+  expect_length(levels(wanted[["node"]]), 6L)
+})

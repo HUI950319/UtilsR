@@ -307,11 +307,13 @@ plt_sankey <- function(data,
   need_shares <- show_share || label_args$min_pct > 0
   offset <- 0L
   previous_stage <- previous_tally <- previous_missing <- NULL
+  previous_labels <- previous_proportion <- NULL
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
     reusable <- length(value) >= 1024L &&
       (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
-    if (reusable && rlang::is_reference(value, previous_stage)) {
+    same_stage <- reusable && rlang::is_reference(value, previous_stage)
+    if (same_stage) {
       tally <- previous_tally
       missing <- previous_missing
     } else {
@@ -342,23 +344,32 @@ plt_sankey <- function(data,
     } else stage_levels[observed]
     missing_names <- anyNA(names_at)
     observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
-    proportion <- if (need_shares) counts / total
-    pct <- if (show_share) {
-      if (length(proportion) > 1L && min(proportion) == max(proportion)) {
-        rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
-      } else {
-        shares <- if (length(proportion) >= 1024L && .pal_use_unique(proportion)) unique(proportion) else proportion
-        text <- scales::percent(shares, accuracy = label_args$pct_accuracy)
-        if (length(shares) == length(proportion)) text else text[match(proportion, shares)]
+    if (same_stage) {
+      labels <- previous_labels
+      proportion <- previous_proportion
+    } else {
+      proportion <- if (need_shares) counts / total
+      pct <- if (show_share) {
+        if (length(proportion) > 1L && min(proportion) == max(proportion)) {
+          rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
+        } else {
+          shares <- if (length(proportion) >= 1024L && .pal_use_unique(proportion)) unique(proportion) else proportion
+          text <- scales::percent(shares, accuracy = label_args$pct_accuracy)
+          if (length(shares) == length(proportion)) text else text[match(proportion, shares)]
+        }
+      }
+      labels <- switch(label_style,
+        "all"  = sprintf("%s (%s, %s)", names_at, counts, pct),
+        "all_wrap" = sprintf("%s\n(%s, %s)", names_at, counts, pct),
+        "n"    = sprintf("%s (%s)", names_at, counts),
+        "pct"  = sprintf("%s (%s)", names_at, pct),
+        "name" = if (missing_names) replace(names_at, is.na(names_at), "NA") else names_at
+      )
+      if (reusable) {
+        previous_labels <- labels
+        previous_proportion <- proportion
       }
     }
-    labels <- switch(label_style,
-      "all"  = sprintf("%s (%s, %s)", names_at, counts, pct),
-      "all_wrap" = sprintf("%s\n(%s, %s)", names_at, counts, pct),
-      "n"    = sprintf("%s (%s)", names_at, counts),
-      "pct"  = sprintf("%s (%s)", names_at, pct),
-      "name" = if (missing_names) replace(names_at, is.na(names_at), "NA") else names_at
-    )
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
     node_labels[[i]] <- stats::setNames(labels, node_levels)
     if (need_shares) node_pct[[i]] <- stats::setNames(proportion, node_levels)
