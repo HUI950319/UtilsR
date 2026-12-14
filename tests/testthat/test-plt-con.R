@@ -4304,3 +4304,17 @@ test_that("Varying native dot groups skip redundant missing scans", {
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 
 })
+
+test_that("Pairwise ANOVA endpoints can establish nonconstant samples", {
+
+  x <- seq_len(1400L)
+  y <- x + 5L
+  f <- .con_pairwise_test
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 2800L)
+      stop("scanned all ANOVA observations before distinguishing their endpoints")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f("anova")(x, y), .con_pairwise_test("anova")(x, y))
+
+})

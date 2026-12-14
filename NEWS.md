@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Pairwise ANOVA checks endpoints before scanning samples for constant observations.
+
 * Continuous dot counts detect varying factor keys without an independent full missingness scan.
 
 * Filtered Sankey captions recover their stage from cumulative node counts when few labels pass the cutoff.

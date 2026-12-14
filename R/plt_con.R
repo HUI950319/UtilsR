@@ -1375,8 +1375,9 @@ plt_con <- function(data,
     if (isTRUE(paired)) stop("Paired comparisons are not supported by this test.", call. = FALSE)
     if (test == "kruskal.test") return(stats::kruskal.test(list(x, y), ...))
     values <- c(x, y)
-    constant <- if (!is.object(values) && is.numeric(values) && length(values) && !anyNA(values)) {
-      min(values) == max(values)
+    constant <- if (!is.object(values) && is.numeric(values) && length(values)) {
+      if (isTRUE(values[[1L]] != values[[length(values)]])) FALSE else
+        if (!anyNA(values)) min(values) == max(values) else length(unique(values)) < 2L
     } else length(unique(values)) < 2L
     if (constant) stop("Data are constant.", call. = FALSE)
     dat <- data.frame(value = values, group = factor(rep(c("x", "y"), c(length(x), length(y)))))
