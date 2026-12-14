@@ -924,11 +924,17 @@ plt_cat <- function(data,
   if (!keep_empty && !is.null(group.by) &&
       !anyNA(levels(data[[stat.by]])) && !anyNA(levels(data[[group.by]])) &&
       (!NA_stat || (!anyNA(data[[stat.by]]) && !anyNA(data[[group.by]])))) {
-    stat_code <- as.integer(data[[stat.by]])
-    group_code <- as.integer(data[[group.by]])
+    stat_values <- data[[stat.by]]
+    shared <- length(stat_values) >= 1024L &&
+      (identical(class(stat_values), "factor") || identical(class(stat_values), c("ordered", "factor"))) &&
+      rlang::is_reference(stat_values, data[[group.by]])
+    stat_code <- as.integer(stat_values)
+    group_code <- if (shared) stat_code else as.integer(data[[group.by]])
     stat_missing <- anyNA(stat_code)
-    group_missing <- anyNA(group_code)
-    if (stat_missing || group_missing) {
+    group_missing <- if (shared) stat_missing else anyNA(group_code)
+    if (shared && stat_missing) {
+      stat_code <- group_code <- stat_code[!is.na(stat_code)]
+    } else if (stat_missing || group_missing) {
       keep <- if (stat_missing) !is.na(stat_code) else TRUE
       if (group_missing) keep <- keep & !is.na(group_code)
       stat_code <- stat_code[keep]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Encode aliased ordinary factor axes together and preserve frequency, percentage and factor order.
+
 * Avoid a full double conversion during order detection for descending integer bins.
 
 * Use the same finite row selection for correlation scaling and centering.

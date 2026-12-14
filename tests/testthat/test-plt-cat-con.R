@@ -3378,3 +3378,21 @@ test_that("Categorical axes read observed endpoint codes directly", {
   y <- ordered(c(rep.int("first", 1300L), NA), levels = levels(x))
   expect_identical(f(y), ordered(c(rep.int("first", 1300L), NA)))
 })
+
+test_that("Aliased category axes share missing code filtering in frequency tables", {
+  n <- 4500L
+  value <- ordered(rep(c("b", NA, "a"), n / 3L), levels = c("b", "unused", "a"))
+  d <- vctrs::new_data_frame(list(stat = value, group = value))
+  fn <- .prepare_cat_data
+  encoded <- 0L
+  environment(fn) <- list2env(list(as.integer = function(x, ...) {
+    if (rlang::is_reference(x, value)) encoded <<- encoded + 1L
+    base::as.integer(x, ...)
+  }), parent = environment(fn))
+  for (statistic in c("freq", "percent")) {
+    result <- fn(d, "stat", "group", statistic, NA_stat = FALSE)
+    expect_identical(result, .prepare_cat_data(d, "stat", "group", statistic, NA_stat = FALSE))
+    expect_identical(as.integer(result[["stat_var"]]), as.integer(result[["group_var"]]))
+  }
+  expect_identical(encoded, 2L)
+})
