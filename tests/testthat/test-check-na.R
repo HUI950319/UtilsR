@@ -1818,3 +1818,17 @@ test_that("Shared native calendar columns reuse their missing counts", {
   }
   expect_identical(visits, 2L)
 })
+
+test_that("Factors without declared levels use their known missing count", {
+  value <- factor(rep(NA_character_, 1430L))
+  f <- .count_missing_values
+  environment(f) <- list2env(list(unclass = function(x) {
+    if (is.factor(x) && !nlevels(x)) stop("read every factor code without any declared levels")
+    base::unclass(x)
+  }), parent = environment(f))
+  expect_identical(f(value), length(value))
+  explicit <- addNA(ordered(rep(c("yes", NA), 715L)))
+  explicit <- structure(replace(as.integer(explicit), 6L, NA_integer_),
+    levels = levels(explicit), class = class(explicit))
+  expect_identical(f(explicit), sum(is.na(explicit)))
+})

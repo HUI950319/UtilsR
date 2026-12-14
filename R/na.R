@@ -407,7 +407,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (is.expression(x)) x <- as.list(x)
   ordinary_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
-  if (ordinary_factor) return(.count_missing_values(unclass(x)))
+  if (ordinary_factor) {
+    if (!nlevels(x)) return(length(x))
+    return(.count_missing_values(unclass(x)))
+  }
   time_count <- .native_time_na(x, count = TRUE)
   if (!is.null(time_count)) return(time_count)
   sum(is.na(x))
