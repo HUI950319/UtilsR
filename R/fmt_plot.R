@@ -5787,8 +5787,10 @@ fmt_bg <- function(plot,
       } else sort(unique(axis_values), na.last = NA)
     } else if (is.logical(axis_values) && !is.object(axis_values) &&
                length(axis_values) >= 1024L && !anyNA(axis_values)) {
-      n_true <- sum(axis_values)
-      c("FALSE", "TRUE")[c(n_true < length(axis_values), n_true > 0L)]
+      first <- axis_values[[1L]]
+      both <- first != axis_values[[length(axis_values)]] ||
+        if (first) !all(axis_values) else any(axis_values)
+      if (both) c("FALSE", "TRUE") else as.character(first)
     } else {
       levels(factor(if (is.object(axis_values)) axis_values else unique(axis_values)))
     }

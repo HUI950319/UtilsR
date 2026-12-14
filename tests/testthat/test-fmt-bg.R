@@ -943,3 +943,15 @@ test_that("Aligned named stripe palettes bypass a second index lookup", {
   expect_identical(rect(actual), rect(expected))
   expect_length(rect(actual), 2L)
 })
+
+test_that("Logical background axes use their distinct observed endpoints", {
+  d <- data.frame(x = rep(c(FALSE, TRUE), 650L), y = seq_len(1300L))
+  plot <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_bg
+  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(axis_values)))
+      stop("summed all logical background observations to find both levels")
+    base::sum(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(bg_fills(f(plot)), bg_fills(fmt_bg(plot)))
+})
