@@ -2306,3 +2306,21 @@ test_that("Opposite native flag endpoints resolve the butterfly wing order", {
   }
   expect_identical(run(f), run(PlotButterfly))
 })
+
+test_that("Wing fill limits reuse observed counts for missing values", {
+
+  n <- 1400L
+  d <- data.frame(feature = rep(letters[1:4], length.out = n), score = seq_len(n) / 13,
+                  wing = rep(c("left", "right"), each = n / 2L),
+                  fill = factor(rep(c("v1", "v2", NA), length.out = n)))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && identical(x, d$fill))
+      stop("rescanned observed fill values to find missing codes")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, stat.by = "feature", value.by = "score", group.by = "wing", fill.by = "fill")
+  scale <- function(p) p[[1L]]$scales$get_scales("fill")$limits
+  expect_identical(scale(draw(f)), scale(draw(PlotButterfly2)))
+
+})

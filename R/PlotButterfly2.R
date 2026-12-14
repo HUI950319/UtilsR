@@ -481,10 +481,15 @@ PlotButterfly2 <- function(
 
   fill_keys <- if (has_fill) {
     value <- data[[fill.by]]
-    fill_seen <- if (identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))) {
-      levels(value)[.factor_tally(value)$codes]
-    } else levels(value)[levels(value) %in% as.character(value)]
-    if (anyNA(value) && !anyNA(fill_seen)) c(fill_seen, NA_character_) else fill_seen
+    if (identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))) {
+      tally <- .factor_tally(value)
+      fill_seen <- levels(value)[tally$codes]
+      missing_fill <- sum(tally$counts) < length(value)
+    } else {
+      fill_seen <- levels(value)[levels(value) %in% as.character(value)]
+      missing_fill <- anyNA(value)
+    }
+    if (missing_fill && !anyNA(fill_seen)) c(fill_seen, NA_character_) else fill_seen
   }
 
   shape_values <- NULL
