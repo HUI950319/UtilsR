@@ -303,7 +303,7 @@ PlotButterfly <- function(
       }
       if (length(x) >= 1024L && is.logical(x) && !is.object(x) && !anyNA(x)) {
         first <- x[[1L]]
-        mixed <- if (first) !all(x) else any(x)
+        mixed <- first != x[[length(x)]] || if (first) !all(x) else any(x)
         return(as.character(if (mixed) c(first, !first) else first))
       }
       unique(as.character(x))

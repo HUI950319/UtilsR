@@ -2288,3 +2288,21 @@ test_that("Alias butterfly logical wings use their two observed endpoints", {
   }
   expect_identical(run(f), run(PlotButterfly2))
 })
+
+test_that("Opposite native flag endpoints resolve the butterfly wing order", {
+  n <- 1280L
+  d <- data.frame(wing = rep(c(TRUE, FALSE), n / 2L),
+                  feature = rep(c("b", "a"), each = n / 2L),
+                  value = seq_len(n) / n)
+  f <- PlotButterfly
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(x)) && length(list(...)[[1L]]) == n)
+      stop("scanned butterfly wing flags after finding both endpoints")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) {
+    p <- fn(d, stat.by = "feature", value.by = "value", group.by = "wing", fill.by = "feature")
+    lapply(seq_along(p), function(i) p[[i]][["data"]])
+  }
+  expect_identical(run(f), run(PlotButterfly))
+})

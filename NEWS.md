@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip a logical wing scan when the first and last values prove both groups occur.
+
 * Keep the original logical sector using a scalar completeness check.
 
 * Check ordered endpoints before assigning overlapping contiguous set memberships.
