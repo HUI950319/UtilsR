@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_point()` keeps decoded stratum fields separate from the packed key frame so multiple discrete mappings and facets sample correctly.
+
 * Shared native integer64 KNN predictors reuse their checked numeric conversion before imputation.
 
 * Two identical indexed stages share their Sankey node expansion while retaining the two-stage successor path.

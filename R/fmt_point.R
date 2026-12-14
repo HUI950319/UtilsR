@@ -773,17 +773,17 @@ fmt_point <- function(plot,
       }
       groups <- vctrs::vec_group_loc(if (one_key) varying[[1L]] else packed %||% vctrs::new_data_frame(varying))
       rows <- groups$loc
-      if (!is.null(packed)) {
+      group_keys <- if (is.null(packed)) groups$key else {
         first <- vapply(rows, function(index) index[[1L]], integer(1L))
-        groups$key <- lapply(varying, `[`, first)
+        lapply(varying, `[`, first)
       }
       if (length(rows) > 1L) {
         # Format only distinct keys, retaining legacy lexical group order.
         columns <- if (reduce) {
           out <- lapply(codes, function(x) x[[1L]])
-          out[!constant] <- if (one_key) list(groups$key) else unname(as.list(groups$key))
+          out[!constant] <- if (one_key) list(group_keys) else unname(as.list(group_keys))
           out
-        } else groups$key
+        } else group_keys
         compact <- all(vapply(columns, function(values) {
           isTRUE(min(values) >= 1L && max(values) <= 9L)
         }, logical(1L)))

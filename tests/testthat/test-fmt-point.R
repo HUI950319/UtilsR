@@ -2166,3 +2166,15 @@ test_that("Decreasing numeric point strata share order check inputs", {
   expect_identical(nrow(draw(f)), 168L)
 
 })
+
+test_that("Packed sampling handles multiple strata with more groups than fields", {
+
+  n <- 1500L
+  d <- data.frame(group = rep(1:5, each = 300L), facet = rep(c("early", "middle", "late"), length.out = n),
+                  id = seq_len(n))
+  actual <- .fmt_point_sample(d, ggplot2::aes(group = group), 7L, 932L, facets = ggplot2::vars(facet))
+  by <- split(d$id, paste(d$group, as.integer(factor(d$facet)), sep = ":"))
+  expected <- withr::with_seed(932L, unlist(lapply(by, sample, size = 7L), use.names = FALSE))
+  expect_identical(actual$id, expected)
+
+})
