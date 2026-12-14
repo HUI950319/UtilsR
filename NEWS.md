@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Continuous dot counts detect varying factor keys without an independent full missingness scan.
+
 * Filtered Sankey captions recover their stage from cumulative node counts when few labels pass the cutoff.
 
 * Point and facet sampling share normalization when two strata reference the same native calendar vector.

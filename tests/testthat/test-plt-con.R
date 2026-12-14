@@ -4289,3 +4289,18 @@ test_that("Descending dot runs reuse their ordered native numeric vector", {
   expect_identical(f(d, "code"), .con_dot_counts(d, "code"))
   expect_identical(scans, 1L)
 })
+
+test_that("Varying native dot groups skip redundant missing scans", {
+
+  n <- 2400L
+  d <- data.frame(group = factor(rep(c("a", "b"), length.out = n)),
+                  bin = rep(1:3, length.out = n))
+  f <- .con_dot_counts
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n)
+      stop("scanned missingness before comparing dot factor endpoints")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+
+})
