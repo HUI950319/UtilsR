@@ -430,7 +430,8 @@ plt_na <- function(
         dim(value) <- NULL
       }
     }
-    axis_labels <- unname(variable_keys[missing_vars])
+    axis_labels <- if (identical(names(variable_keys), missing_vars)) variable_levels else
+      unname(variable_keys[missing_vars])
     labels <- if (identical(axis_labels, variable_levels)) {
       structure(seq_along(axis_labels), levels = variable_levels, class = "factor")
     } else factor(axis_labels, levels = variable_levels)

@@ -1240,3 +1240,19 @@ test_that("Missingness plots know empty factor dictionary masks directly", {
   expect_true(all(draw(f)$isna))
 
 })
+
+test_that("Missingness matrix labels reuse the unchanged column order", {
+
+  d <- data.frame(a = c(1, NA, 3), b = c(1, NA, 3), c = c(1, NA, 3))
+  f <- .plt_na_plot
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(x), quote(variable_keys)) && is.character(i))
+      stop("looked up matrix labels already in the source column order")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  main <- plt_na
+  environment(main) <- list2env(list(.plt_na_plot = f), parent = environment(main))
+  draw <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
+  expect_identical(draw(main), draw(plt_na))
+
+})
