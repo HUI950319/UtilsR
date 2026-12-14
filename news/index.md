@@ -2,6 +2,297 @@
 
 ## UtilsR 0.6.24
 
+- Classify multiple observed rank groups without an unnecessary
+  constant-range scan.
+
+- Keep wide-interval normalization while skipping checks already made
+  unnecessary by a nonfinite span.
+
+- Skip axis completeness scans when every distribution cell has the same
+  fill category.
+
+- Keep observed pair order and group strata when the facet and category
+  share one factor encoding.
+
+- Share the signed order vector between singleton checks and repeated
+  dot runs.
+
+- Group aliased dot data once and retain every original grouping column
+  in the result.
+
+- Keep stable top selection at tied cutoffs without negating the full
+  endpoint vector twice.
+
+- Use one native calendar label for uniform sampling groups and preserve
+  seeded row selection.
+
+- Reuse the captions and shares of identical factor columns while giving
+  each stage its own nodes.
+
+- Avoid class checks dedicated to the unchanged-label path when
+  formatting new plot labels.
+
+- Use the established empty-group suffix after batched integer
+  validation.
+
+- Check factor labels first when a table highlight pattern matches no
+  level.
+
+- Preserve reordered axis levels and background labels while encoding a
+  shared factor once.
+
+- Reuse dropped factor levels across aliased chord axes and keep
+  observed sector order.
+
+- Keep facet rescaling in layout order while skipping the single-panel
+  scan on multi-panel data.
+
+- Check background stripe position bounds before allocating per-stripe
+  finite flags.
+
+- Preserve FALSE and TRUE background order from observed endpoint
+  values.
+
+- Reuse the trained guide label vector when every tile break is already
+  in axis order.
+
+- Encode aliased ordinary factor axes together and preserve frequency,
+  percentage and factor order.
+
+- Avoid a full double conversion during order detection for descending
+  integer bins.
+
+- Use the same finite row selection for correlation scaling and
+  centering.
+
+- Reuse the known negative sign when missing cells are present in long
+  correlation axes.
+
+- Use the existing shared feature positions to limit circular link
+  sector lookups.
+
+- Avoid a duplicate row mask for aliased native predictors before
+  imputation.
+
+- Keep first-observed logical label order without repeating a scan for
+  both values.
+
+- Keep alluvial role labels and counts while encoding identical native
+  date arrays once.
+
+- Preserve stable top ranks without rescanning scores whose computed
+  range is constant.
+
+- Use one signed order vector for singleton and consecutive factor runs.
+
+- Read retained set sizes once while using the original set sizes for
+  each Jaccard denominator.
+
+- Check each large numeric set order once before its repeated interval
+  lookups.
+
+- Draw cross-sector links when a large circular plot has a single shared
+  feature name.
+
+- Skip subsequent row ordering scans when one confidence interval field
+  already proves uniqueness.
+
+- Reuse device validation across active raster layers and keep inactive
+  plots unchanged.
+
+- Keep invalid colour diagnostics while avoiding a second mask for
+  complete palette inputs.
+
+- Scan identical large palette vector references for missing entries
+  once.
+
+- Choose the inspection table layout from observed category counts
+  without rechecking row codes.
+
+- Avoid packed row arrays when the varying cross-tabulation columns
+  share one ordinary factor.
+
+- Keep radix tie ordering without matching sorted column names back to
+  the original count vector.
+
+- Allocate one retained mask when the first fully missing native column
+  is encountered.
+
+- Skip a logical wing scan when the first and last values prove both
+  groups occur.
+
+- Keep the original logical sector using a scalar completeness check.
+
+- Check ordered endpoints before assigning overlapping contiguous set
+  memberships.
+
+- Reuse the first missing-row mask for identical input references.
+
+- Preserve missing tuple codes while skipping redundant scans for both
+  logical labels.
+
+- Retain first-observed wing order while avoiding a second scan of
+  complete logical groups.
+
+- Resolve both endpoints of many plain comparison pairs in one group
+  lookup.
+
+- Reuse the observed comparison categories when laying out automatically
+  generated pairs.
+
+- Resolve legend ranks once and reuse trained free-axis limits for
+  comparison bracket layouts.
+
+- Share each stage level dictionary across node labels and code storage.
+
+- Use one child offset to preserve depth-first raster dimensions without
+  a layout prefix vector.
+
+- Reuse the inset name family when checking collisions within the
+  selected cells.
+
+- Size compact factor axes from their observed counts and total rows.
+
+- Skip a full missing-code scan when observed point strata already
+  differ.
+
+- Skip overflow range checks when subtracting the same integer dumbbell
+  coordinates.
+
+- Use the first and last logical values to establish both methods when
+  they differ.
+
+- Avoid removing missing entries a second time when z-scoring complete
+  ranks.
+
+- Share row selection, bounds, and centering when a rank plot uses the
+  same scaled coordinates on both axes.
+
+- Reuse the selected endpoints and avoid calendar subtype checks for
+  numeric and duration plots.
+
+- Use finite bounds and whole-valued storage to validate mixed integer64
+  differences.
+
+- Avoid searching an incomplete logical scatter group for the level
+  already seen at its first row.
+
+- Share private-column selection among scatter plots while retaining the
+  names already in use.
+
+- Preserve the input notation while using the encoding checks already
+  completed by the P-value parser.
+
+- Detect missing parsed precision from its maximum before formatting
+  intervals.
+
+- Compute complete ratio interval transformations without gathering all
+  row positions.
+
+- Reuse one scale inference for uniform estimates, bounds, and
+  precisions without building a sample dictionary.
+
+- Avoid row-sized positivity checks when the interval extrema already
+  establish positivity.
+
+- Build a single logical vector for both unset ratio and ambiguity
+  flags.
+
+- Reuse valid confidence interval rows when all the examined bounds
+  pass.
+
+- Derive integer mantissa precision directly from exponents when no
+  decimal points appear.
+
+- Check for rejected bracket pairs only when some parsed intervals are
+  mismatched.
+
+- Skip missingness rechecks for ordinary formatting rows already
+  filtered before significance labeling.
+
+- Deduplicate uniform numeric probabilities using their validated range
+  and completeness.
+
+- Keep each stage’s captions while reusing the missing-row count from
+  shared factors.
+
+- Convert shared calendar inputs to native Sankey factors once.
+
+- Reuse each resolved strip placement when framing individual themed
+  backgrounds.
+
+- Reuse the wholly missing matrix mask after one native integer or
+  logical range check.
+
+- Check the codes of two ordinary factor endpoints directly when both
+  levels are observed.
+
+- Reuse existing single lines when making a plain box with a few
+  embedded line breaks.
+
+- Avoid computing a full-notice timestamp colour while displaying a chip
+  notice.
+
+- Check aliased native calendar columns once before preparing alluvial
+  data.
+
+- Share character conversion across aliased ordinary factor stages when
+  building Sankey paths.
+
+- Reuse the layer data while testing and dispatching position scale
+  inference.
+
+- Reuse layer mappings and restrict deferred scale inference to the
+  active position aliases.
+
+- Avoid copying columns when a missing-data selection pattern matches
+  the entire native table.
+
+- Share validation of complete native factor columns that reference the
+  same observations.
+
+- Check missing donor row positions once for shared native time columns.
+
+- Avoid allocating separate groups for singleton sets that share no
+  member.
+
+- Measure the width of shared console table columns once.
+
+- Use plot selection bounds to validate native indices without a
+  separate missingness pass.
+
+- Avoid rechecking known column names when inferring a direct mapped
+  scale.
+
+- Avoid a second full hexadecimal pass when checking a large mixture of
+  hexadecimal and named colours.
+
+- Avoid rescanning converted bin label text when the integer ordering
+  already establishes completeness.
+
+- Reuse the data read for testing a layer and finding its possible
+  computed facet columns.
+
+- Reuse a layer’s unchanged data mask when its names match the candidate
+  facet names.
+
+- Reuse the complete factor cell counts when every combination occurs.
+
+- Detect all-missing native integer values during factor conversion with
+  one range sentinel.
+
+- Avoid a separate missingness scan for valid ordinary integer index
+  vectors.
+
+- Avoid a row of false flags when every factor reordering argument is
+  unnamed.
+
+- Validate plain numeric recode groups in one pass while reporting
+  invalid indices by group.
+
+- Reuse sorted factor recode indices to establish that their positions
+  are unique.
+
 - Reuse the formatted zero-width bar for object inventories with no
   positive sizes.
 
