@@ -970,3 +970,18 @@ test_that("Changing an existing axis title needs no scale constructor lookup", {
   expect_identical(update(scale, list(name = NULL), "x", "scale_x_continuous")$limits, scale$limits)
   expect_null(scale$name)
 })
+
+test_that("Scale inference uses a finite endpoint before flagging all coordinates", {
+
+  n <- 2100L
+  p <- ggplot2::ggplot(data.frame(x = c(-Inf, seq_len(n - 1L)), y = seq_len(n)),
+                       ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- .detect_scale_type
+  environment(f) <- list2env(list(is.infinite = function(x) {
+    if (identical(substitute(x), quote(d)) && length(x) == n)
+      stop("flagged the full scale mapping after a finite endpoint")
+    base::is.infinite(x)
+  }), parent = environment(f))
+  expect_identical(f(p, "x"), "scale_x_continuous")
+
+})

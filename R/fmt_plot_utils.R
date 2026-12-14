@@ -358,7 +358,8 @@
       "hms", "difftime", "numeric", "integer", "character", "logical"
     ))) return(NULL)
     if (defer && inherits(d, "difftime") && !inherits(d, "hms")) return(NULL)
-    if (is.atomic(d) && is.infinite(d[[1L]]) && all(is.infinite(d))) next
+    if (is.atomic(d) && is.infinite(d[[1L]]) &&
+        (is.object(d) || is.infinite(d[[length(d)]])) && all(is.infinite(d))) next
     type <- if (is.factor(d) || is.character(d) || is.logical(d)) {
       "discrete"
     } else if (inherits(d, "Date")) {
