@@ -1920,3 +1920,17 @@ test_that("Wholly missing native integers do not need two factor range probes", 
   nonfinite <- c(NA_real_, -Inf, rep.int(NA_real_, 1498L))
   expect_identical(levels(.as_factor(nonfinite)), "-Inf")
 })
+
+test_that("Binary factor splits index native codes without an integer copy", {
+
+  x <- ordered(rep(c("early", "late", NA, "mid"), 510L),
+               levels = c("early", "mid", "late"))
+  names(x) <- rep(c("p", "q"), length.out = length(x))
+  f <- .do_binary
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (is.factor(x) && length(x) > 2000L) stop("copied the factor codes before applying the binary lookup")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, c(1L, 3L)), fct_cat(x, ref_idx = c(1L, 3L)))
+
+})

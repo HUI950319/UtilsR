@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Binary `fct_cat()` recodes native factors through their integer index without allocating a stripped copy.
+
 * Numeric binning skips the outside-range scan when a constant input already has a resolved code.
 
 * `fct_num()` reuses reversed explicit break points for validation and binning.
