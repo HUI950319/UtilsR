@@ -798,11 +798,11 @@ plt_dist <- function(data,
   y_cells <- plotdata[[y_var]]
   ordinary <- function(value) identical(class(value), "factor") ||
     identical(class(value), c("ordered", "factor"))
-  compressed <- ordinary(x_cells) && ordinary(y_cells) &&
-    as.double(nlevels(x_cells)) * nlevels(y_cells) <= .Machine$integer.max &&
-    !anyNA(x_cells) && !anyNA(y_cells) && !anyNA(levels(x_cells)) && !anyNA(levels(y_cells))
   fill_cells <- plotdata[[fill_var]]
   single_fill <- ordinary(fill_cells) && nlevels(fill_cells) == 1L && !anyNA(fill_cells)
+  compressed <- !single_fill && ordinary(x_cells) && ordinary(y_cells) &&
+    as.double(nlevels(x_cells)) * nlevels(y_cells) <= .Machine$integer.max &&
+    !anyNA(x_cells) && !anyNA(y_cells) && !anyNA(levels(x_cells)) && !anyNA(levels(y_cells))
   duplicates <- if (single_fill) {
     FALSE
   } else if (compressed) {

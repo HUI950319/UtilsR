@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip axis completeness scans when every distribution cell has the same fill category.
+
 * Keep observed pair order and group strata when the facet and category share one factor encoding.
 
 * Share the signed order vector between singleton checks and repeated dot runs.

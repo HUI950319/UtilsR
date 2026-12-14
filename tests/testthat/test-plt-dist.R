@@ -1668,3 +1668,16 @@ test_that("Compact distribution axes infer missing rows from observed counts", {
     color = "Paired", label_args = list(style = "none")))
   expect_identical(size(f), size(plt_dist))
 })
+
+test_that("A single heatmap fill skips checking both axis dictionaries", {
+  d <- expand.grid(x = factor(letters[1:12]), y = factor(LETTERS[1:10]))
+  d[["fill"]] <- factor("only")
+  f <- plt_dist
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(x_cells)) || identical(substitute(x), quote(y_cells)))
+      stop("checked both axes despite having one heatmap fill")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, c("x", "y", "fill"), label_args = list(style = "none"))[["data"]]
+  expect_identical(draw(f), draw(plt_dist))
+})
