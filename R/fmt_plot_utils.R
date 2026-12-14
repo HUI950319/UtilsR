@@ -69,7 +69,7 @@
     }
     free_settings <- attr(plot, "patchwork_free_settings")
     indices <- seq_along(plot)
-    children <- if (length(indices) >= 16L && identical(class(plot)[1L], "patchwork") &&
+    children <- if (length(indices) > 1L && identical(class(plot)[1L], "patchwork") &&
                     is.null(free_settings)) .patchwork_children(plot)
     for (i in indices) {
       child <- if (is.null(children)) plot[[i]] else children[[i]]

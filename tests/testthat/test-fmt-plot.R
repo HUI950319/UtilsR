@@ -721,3 +721,23 @@ test_that("Scale discovery reuses a layer data read", {
   expect_identical(.detect_scale_type(p, "x"), "scale_x_continuous")
   expect_identical(reads, 1L)
 })
+
+test_that("Small native patchworks read their leaves together", {
+  skip_if(is.null(utils::getS3method("as.list", "patchwork", optional = TRUE)))
+  p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- (p + ggplot2::labs(title = "first")) + (p + ggplot2::labs(title = "second"))
+  f <- .map_plot_leaves
+  reads <- 0L
+  get_children <- .patchwork_children
+  environment(f) <- list2env(list(.patchwork_children = function(plot) {
+    reads <<- reads + 1L
+    get_children(plot)
+  }), parent = environment(f))
+  change <- function(plot) plot + ggplot2::labs(caption = "all panels")
+  result <- f(pw, change)
+  expected <- .map_plot_leaves(pw, change)
+  label_list <- function(plot) lapply(as.list(plot), function(p) p[["labels"]])
+  expect_identical(label_list(result), label_list(expected))
+  expect_identical(reads, 1L)
+  expect_null(pw[[1L]][["labels"]][["caption"]])
+})
