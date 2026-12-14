@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scan identical large palette vector references for missing entries once.
+
 * Choose the inspection table layout from observed category counts without rechecking row codes.
 
 * Avoid packed row arrays when the varying cross-tabulation columns share one ordinary factor.

@@ -4462,3 +4462,18 @@ test_that("Mixed large palettes reuse their initial hex scan", {
   colors[[723L]] <- "21"
   expect_false(validate(colors))
 })
+
+test_that("Repeated palette references share their nonmissing storage check", {
+  cols <- rep(c("#137D8C", "white", "black", "#336699"), 330L)
+  palettes <- list(morning = cols, evening = cols, night = cols)
+  f <- .pal_validate_palette
+  checks <- 0L
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(x, cols)) checks <<- checks + 1L
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_null(f(palettes, allow_list = TRUE))
+  expect_identical(checks, 1L)
+  broken <- c(palettes, list(bad = NA_character_))
+  expect_error(f(broken, allow_list = TRUE), "non-missing character vectors")
+})

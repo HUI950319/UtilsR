@@ -1264,9 +1264,16 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   if (allow_list && is.list(palette) && !is.object(palette) && is.null(dim(palette))) {
     nms <- names(palette)
+    previous_vector <- NULL
+    valid_vector <- function(x) {
+      if (!is.null(previous_vector) && rlang::is_reference(x, previous_vector)) return(TRUE)
+      valid <- plain_vector(x)
+      if (valid && length(x) >= 1024L) previous_vector <<- x
+      valid
+    }
     if (!length(palette) || is.null(nms) || anyNA(nms) ||
         any(!nzchar(nms)) || anyDuplicated(nms) ||
-        !all(vapply(palette, plain_vector, logical(1)))) {
+        !all(vapply(palette, valid_vector, logical(1)))) {
       cli::cli_abort("{.arg palette} lists must be non-empty, uniquely named lists of non-missing character vectors.")
     }
     previous <- NULL
