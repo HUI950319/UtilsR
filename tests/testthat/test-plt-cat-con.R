@@ -3479,3 +3479,19 @@ test_that("Singleton chord tables use the known observation count", {
   expect_identical(plotted, matrix(n, 1L, 1L, dimnames = list(from = "start", to = "end")))
 
 })
+
+test_that("Aliased category-set conditions reuse UpSet members", {
+
+  x <- rep(c(TRUE, FALSE, NA), 630L)
+  d <- vctrs::new_data_frame(list(left = x, right = x))
+  reads <- 0L
+  f <- .plt_cat_upset
+  environment(f) <- list2env(list(.cat_set_members = function(...) {
+    reads <<- reads + 1L
+    .cat_set_members(...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, names(d), "red", stat_level = TRUE)$data
+  expect_identical(draw(f), draw(.plt_cat_upset))
+  expect_identical(reads, 1L)
+
+})

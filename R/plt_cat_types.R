@@ -462,9 +462,26 @@
 
   resolved <- .resolve_stat_level(data, stat.by, stat_level)
 
-  membership <- function(s) .cat_set_members(data[[s]], resolved[[s]])
-  if (length(stat.by) <= 31L) {
-    sets <- lapply(stat.by, function(s) which(membership(s)))
+  row_index <- length(stat.by) <= 31L
+  previous <- previous_level <- previous_members <- NULL
+  membership <- function(s) {
+    value <- data[[s]]
+    level <- resolved[[s]]
+    native <- length(value) >= 1024L && (!is.object(value) ||
+      identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
+    if (native && rlang::is_reference(value, previous) && identical(level, previous_level))
+      return(previous_members)
+    members <- .cat_set_members(value, level)
+    if (row_index) members <- which(members)
+    if (native) {
+      previous <<- value
+      previous_level <<- level
+      previous_members <<- members
+    }
+    members
+  }
+  if (row_index) {
+    sets <- lapply(stat.by, membership)
     codes <- .upset_row_codes(sets, nrow(data))
     constant <- length(codes) >= 1024L && codes[[1L]] == codes[[length(codes)]] &&
       min(codes) == max(codes)
