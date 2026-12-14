@@ -381,11 +381,10 @@ plt_dist <- function(data,
       identical(class(value), c("ordered", "factor"))
     alluvial <- length(dis_vars) == 2L && type == "alluvial"
     if (ordinary_factor) {
-      codes <- as.integer(value)
       coded_na <- if (alluvial) which(is.na(levels(value))) else integer()
-      if (anyNA(codes) || length(coded_na)) {
-        valid <- !is.na(codes)
-        if (length(coded_na)) valid <- valid & !codes %in% coded_na
+      if (anyNA(value) || length(coded_na)) {
+        valid <- !is.na(value)
+        if (length(coded_na)) valid <- valid & !as.integer(value) %in% coded_na
         keep <- if (is.null(keep)) valid else keep & valid
       }
     } else {

@@ -1681,3 +1681,19 @@ test_that("A single heatmap fill skips checking both axis dictionaries", {
   draw <- function(fn) fn(d, c("x", "y", "fill"), label_args = list(style = "none"))[["data"]]
   expect_identical(draw(f), draw(plt_dist))
 })
+
+test_that("Distribution filtering skips stripping complete native factor columns", {
+
+  n <- 2100L
+  d <- data.frame(x = factor(rep(letters[1:3], length.out = n)),
+                  g = ordered(rep(c("A", "B"), length.out = n)))
+  f <- plt_dist
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && is.factor(x) && length(x) == n)
+      stop("converted a complete factor just to check for missing rows")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, c("x", "g"), type = "bar")[["data"]]
+  expect_identical(draw(f), draw(plt_dist))
+
+})

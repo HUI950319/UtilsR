@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` checks missingness on native factors directly and prepares integer codes for explicitly missing levels only when needed.
+
 * `PlotRankCor()` uses the finite-value mask already computed for incomplete min-max and z-score axes.
 
 * Plot-aligned `grob_insert()` checks coordinates only for matching side grobs in a decorated gtable.
