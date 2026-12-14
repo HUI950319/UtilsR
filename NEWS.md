@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Group aliased dot data once and retain every original grouping column in the result.
+
 * Keep stable top selection at tied cutoffs without negating the full endpoint vector twice.
 
 * Use one native calendar label for uniform sampling groups and preserve seeded row selection.

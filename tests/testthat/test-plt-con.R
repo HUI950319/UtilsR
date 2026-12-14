@@ -4261,3 +4261,17 @@ test_that("Many plain comparisons share one observed group lookup", {
   expect_length(out, length(pairs))
   expect_false(any(vapply(out, anyNA, logical(1L))))
 })
+
+test_that("More than two aliased dot grouping fields use one numeric key", {
+  x <- rep(c(7L, 4L, 8L), 470L)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
+  expected <- .con_dot_counts(d, names(d))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.data.frame(x) && nrow(x) == nrow(d) && ncol(x) == 3L)
+      stop("hashed three reference-identical dot grouping fields")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.con_dot_counts(d, names(d)), expected)
+  expect_identical(expected[["n"]], rep.int(470L, 3L))
+})

@@ -1004,8 +1004,8 @@ plt_con <- function(data,
       return(counts)
     }
     if (any(constant) && !all(constant)) keys <- groups[!constant]
-    if (length(keys) == 2L && nrow(groups) >= 1024L &&
-        rlang::is_reference(keys[[1L]], keys[[2L]]) &&
+    if (length(keys) > 1L && nrow(groups) >= 1024L &&
+        all(vapply(keys[-1L], rlang::is_reference, logical(1L), y = keys[[1L]])) &&
         (!is.object(keys[[1L]]) ||
          ((identical(class(keys[[1L]]), "factor") ||
            identical(class(keys[[1L]]), c("ordered", "factor"))) && !anyNA(levels(keys[[1L]]))))) {
