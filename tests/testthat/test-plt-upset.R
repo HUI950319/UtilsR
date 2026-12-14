@@ -2110,3 +2110,17 @@ test_that("Ordered aliased UpSet lists retain their shared factor dictionary", {
                    plt_upset(list(A = x, B = x_copy), output = "data"))
 
 })
+
+test_that("Sparse in-range UpSet members keep all lookup positions", {
+
+  a <- seq.int(2L, 160000L, by = 2L)
+  b <- c(5L, 8L, 10L, 140007L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(x), quote(at)) && is.logical(i))
+      stop("resliced the full valid UpSet lookup")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(a = a, b = b)), 3L)
+
+})

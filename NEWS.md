@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Sorted sparse UpSet matches keep their full lookup when each member is at or above the larger set's lower bound.
+
 * Category charts retain complete native single-level factors without creating an observed-code tally.
 
 * `grob_insert()` caches native factor layout names while checking added sides for plot alignment.

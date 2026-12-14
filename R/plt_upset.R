@@ -720,8 +720,12 @@ plt_upset <- function(data,
         length(small)
       } else if (length(large) >= 1024L && length(small) <= length(large) / 64) {
         at <- findInterval(small, large)
-        present <- at > 0L
-        sum(large[at[present]] == small[present])
+        if (at[[1L]] > 0L) {
+          sum(large[at] == small)
+        } else {
+          present <- which(at > 0L)
+          sum(large[at[present]] == small[present])
+        }
       } else {
         sum(left %in% right)
       }
