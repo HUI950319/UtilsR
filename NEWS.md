@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Two identical indexed stages share their Sankey node expansion while retaining the two-stage successor path.
+
 * Positive `plt_alluvial()` label cutoffs use each stratum's percentage directly to select visible labels.
 
 * `plt_alluvial()` sums its compact stratum counts when they are substantially smaller than the original rows.

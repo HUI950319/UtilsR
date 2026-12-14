@@ -1796,3 +1796,19 @@ test_that("Repeated Sankey factor stages share their formatted node captions", {
   expect_identical(count, 1L)
   expect_length(levels(wanted[["node"]]), 6L)
 })
+
+test_that("Two shared indexed Sankey stages avoid transposing node codes", {
+
+  n <- 1400L
+  codes <- rep(c(1L, 2L, 3L), length.out = n)
+  d <- vctrs::new_data_frame(list(a = codes, b = codes))
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+    if (identical(what, base::rbind)) stop("transposed two aliased Sankey stages")
+    base::do.call(what, args, ...)
+  }), parent = environment(f))
+  lev <- c("A", "B", "C")
+  expect_identical(f(d, names(d), lev), .sankey_path_rows(d, names(d), lev))
+  expect_identical(head(f(d, names(d), lev)$next_node, 4L), c("A", NA, "B", NA))
+
+})

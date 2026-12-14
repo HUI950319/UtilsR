@@ -556,7 +556,7 @@ plt_sankey <- function(data,
       vapply(columns, stage_is_constant, logical(1L))
   }
   pattern <- if (fill_successors && all(constant)) unlist(lapply(columns, `[`, 1L), use.names = FALSE)
-  same_columns <- shared_columns && !length(pattern) && !two_stages
+  same_columns <- shared_columns && !length(pattern)
   nodes <- if (length(pattern)) {
     rep.int(pattern, n)
   } else if (same_columns) {
@@ -576,7 +576,7 @@ plt_sankey <- function(data,
   next_stage <- rep.int(successors, n)
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
-  } else if (same_columns) {
+  } else if (same_columns && !two_stages) {
     labels <- if (indexed) {
       rep(node_levels[columns[[1L]]], each = length(columns))
     } else nodes
