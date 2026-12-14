@@ -2178,3 +2178,17 @@ test_that("Native calendar roles reuse their observed alluvial category encoding
   expect_identical(run(f), run(plt_alluvial))
   expect_identical(reads, 1L)
 })
+
+test_that("Opposite logical alluvial endpoints establish both observed levels", {
+  n <- 1240L
+  flags <- rep(c(TRUE, FALSE), n / 2L)
+  d <- data.frame(category = flags, group = rep(c("A", "B"), each = n / 2L))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(value)) && identical(list(...)[[1L]], flags))
+      stop("scanned alluvial flags after finding both endpoint levels")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, cat_var = "category", group = "group"))[["data"]]
+  expect_identical(run(f), run(plt_alluvial))
+})

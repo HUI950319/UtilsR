@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep first-observed logical label order without repeating a scan for both values.
+
 * Keep alluvial role labels and counts while encoding identical native date arrays once.
 
 * Preserve stable top ranks without rescanning scores whose computed range is constant.
