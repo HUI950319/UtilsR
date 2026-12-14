@@ -400,7 +400,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     TRUE
   } else {
     observed <- NULL
+    previous <- NULL
     for (column in data_for_impute) {
+      if (!is.object(column) && length(column) >= 1024L) {
+        if (rlang::is_reference(column, previous)) next
+        previous <- column
+      }
       present <- !is.na(column)
       observed <- if (is.null(observed)) present else observed | present
       if (all(observed)) {

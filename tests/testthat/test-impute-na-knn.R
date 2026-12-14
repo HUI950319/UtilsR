@@ -1570,3 +1570,24 @@ test_that("KNN donor validation reuses missing rows across shared dates", {
   expect_error(fn(d, k = n, verbose = FALSE), "one [(]1399[)], two [(]1399[)]")
   expect_identical(scans, 1L)
 })
+
+test_that("Shared incomplete predictors reuse their observed-row masks", {
+  n <- 1300L
+  x <- rep(c(1, NA_real_, 3, NA_real_), length.out = n)
+  z <- rep(c(NA_real_, 2, NA_real_, NA_real_), length.out = n)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = z))
+  f <- impute_na_knn
+  scans <- 0L
+  environment(f) <- list2env(list(is.na = function(x, ...) {
+    if (identical(substitute(x), quote(column)) && rlang::is_reference(x, d[["a"]]))
+      scans <<- scans + 1L
+    base::is.na(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    expect_identical(nrow(data), 975L)
+    expect_identical(variable, paste0(".knn_", 1:3))
+    stop("reached observed-row backend")
+  }, .package = "VIM")
+  expect_error(f(d, k = 1L, verbose = FALSE), "reached observed-row backend")
+  expect_identical(scans, 1L)
+})
