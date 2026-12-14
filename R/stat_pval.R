@@ -439,6 +439,7 @@ stat_pval <- function(x,
   below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
     isTRUE(largest() < step)
   bounded <- below_step
+  hidden <- NULL
   out <- if (mode == "plain" && d == 0L && is.integer(format_x) && !is.object(format_x)) {
     as.character(format_x)
   } else if (below_step) {
@@ -462,7 +463,8 @@ stat_pval <- function(x,
     # bound rather than rounding up to it, so a shown step never hides P < step.
     if (is.object(magnitude) || !isTRUE(smallest() > max(cutoff, step))) {
       below <- if (!is.object(format_x)) {
-        if (step == 0) which(magnitude == 0) else which(magnitude < step)
+        if (!is.null(hidden)) hidden else
+          if (step == 0) which(magnitude == 0) else which(magnitude < step)
       } else {
         maybe_zero <- which(magnitude <= cutoff)
         zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]

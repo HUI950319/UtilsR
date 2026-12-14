@@ -1945,3 +1945,15 @@ test_that("Validated exponent text need not be checked for encoding twice", {
   expect_error(stat_pval(invalid), "numeric strings")
   expect_identical(native(invalid), invalid)
 })
+
+test_that("Sparse small P values reuse the first display threshold selection", {
+  values <- c(seq(1e-6, .0008, length.out = 20L), seq(.002, .99, length.out = 1380L))
+  f <- stat_pval
+  environment(f) <- list2env(list(which = function(x, ...) {
+    if (identical(substitute(x), quote(magnitude < step))) stop("searched the same P value threshold twice")
+    base::which(x, ...)
+  }), parent = environment(f))
+  out <- f(values, mode = "pvalue")
+  expect_identical(out, stat_pval(values, mode = "pvalue"))
+  expect_identical(out[1:20], rep("<0.001", 20L))
+})

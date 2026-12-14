@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the established decimal threshold and reuse the indices already located for sparse small P-values.
+
 * Use the original selected positions to keep mask names and row order.
 
 * Reuse the known missing count of a valid factor with no declared levels.
