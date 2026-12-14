@@ -1224,3 +1224,19 @@ test_that("Selected missingness masks reuse their original column positions", {
   run <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Missingness plots know empty factor dictionary masks directly", {
+
+  n <- 1050L
+  d <- data.frame(f = factor(rep.int(NA_character_, n)), id = seq_len(n))
+  f <- plt_na
+  environment(f) <- list2env(list(unclass = function(x) {
+    if (is.factor(x) && nlevels(x) == 0L && length(x) == n)
+      stop("extracted all codes from a missing factor without levels")
+    base::unclass(x)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
+  expect_identical(draw(f), draw(plt_na))
+  expect_true(all(draw(f)$isna))
+
+})

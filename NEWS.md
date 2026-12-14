@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` produces the known missing mask or count for level-less factors without stripping their codes.
+
 * Packed factor counts check shared nonadjacent field codes only through their canonical input.
 
 * Custom special-value patterns reuse integer match positions to remove previously counted strings.

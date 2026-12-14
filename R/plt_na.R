@@ -128,8 +128,8 @@ plt_na <- function(
     }
     ordinary_factor <- identical(class(x), "factor") ||
       identical(class(x), c("ordered", "factor"))
-    codes <- if (ordinary_factor) unclass(x)
-    all_missing_factor <- ordinary_factor && (nlevels(x) == 0L ||
+    codes <- if (ordinary_factor && nlevels(x) > 0L) unclass(x)
+    all_missing_factor <- ordinary_factor && (is.null(codes) ||
       (length(x) >= 1024L && is.na(codes[[1L]]) &&
        is.na(codes[[length(x)]]) && max(0L, codes, na.rm = TRUE) == 0L))
     if (all_missing_factor) {
