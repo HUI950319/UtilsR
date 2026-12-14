@@ -1845,3 +1845,22 @@ test_that("Aliased Sankey stages reuse the observed size and captions", {
   expect_identical(calls, 1L)
 
 })
+
+test_that("A constant indexed Sankey destination repeats its successor labels directly", {
+  ids <- rep(c(1L, 2L, NA_integer_), 480L)
+  destination <- rep.int(3L, length(ids))
+  input <- data.frame(entry = ids, exit = destination)
+  levels <- c("A", "B", "Terminal")
+  f <- .sankey_path_rows
+  environment(f) <- list2env(stats::setNames(list(function(x, ...) {
+    if (identical(substitute(x), quote(node_levels)) &&
+        identical(substitute(list(...))[[2L]], quote(columns[[2L]]))) {
+      stop("looked up every constant Sankey destination")
+    }
+    base::`[`(x, ...)
+  }), "["), parent = environment(f))
+  out <- f(input, names(input), levels)
+  expect_identical(as.integer(out$node), as.vector(rbind(ids, destination)))
+  expect_identical(out$next_node, rep.int(c("Terminal", NA_character_), length(ids)))
+  expect_identical(as.character(out$next_x), rep.int(c("exit", NA_character_), length(ids)))
+})

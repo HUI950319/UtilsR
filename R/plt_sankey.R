@@ -590,6 +590,8 @@ plt_sankey <- function(data,
     rep.int(missing_node, n)
   } else if (n == 1L && length(columns)) {
     c(nodes[-1L], missing_node)
+  } else if (two_stages && fill_successors && constant[[2L]]) {
+    rep.int(c(node_levels[[columns[[2L]][[1L]]]], NA_character_), n)
   } else if (two_stages) {
     labels <- rep.int(NA_character_, length(nodes))
     labels[seq.int(1L, length(nodes), by = 2L)] <- if (indexed) {

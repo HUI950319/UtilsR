@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` repeats constant indexed destination labels without a row-sized lookup.
+
 * `plt_sankey()` shares caption preparation and observed-level counts when stages alias.
 
 * Combined factor tuples share filtering and encoding for adjacent aliased inputs while preserving all component labels.
