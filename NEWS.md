@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` reuses missing row positions and zero bounds for two aliased integer axes.
+
 * `fmt_flatten()` retains the names of each nested list while recursing through its children.
 
 * `pr_box()` accepts a large batch of short printable lines without wrapping them one at a time.

@@ -3421,3 +3421,20 @@ test_that("Incomplete logical scatter groups reuse a known first observation", {
   expect_identical(levels(convert(x)), c("TRUE", "FALSE"))
   expect_true(is.na(convert(x)[2L]))
 })
+
+test_that("Shared integer scatter differences retain their known missing rows", {
+
+  n <- 1400L
+  values <- rep(20:39, length.out = n)
+  values[c(7L, 820L)] <- NA_integer_
+  d <- data.frame(x = values, y = values, g = rep(c("A", "B"), length.out = n))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(anyNA = function(x) {
+    if (identical(substitute(x), quote(diff_values)) && length(x) == n)
+      stop("rescanned missingness in shared integer axis differences")
+    base::anyNA(x)
+  }), parent = environment(f))
+  draw <- function(fn) suppressWarnings(fn(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+  expect_identical(draw(f)[[1L]]$data, draw(PlotScatter3)[[1L]]$data)
+
+})

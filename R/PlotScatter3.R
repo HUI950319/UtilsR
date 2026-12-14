@@ -387,9 +387,10 @@ PlotScatter3 <- function(
                               rlang::is_reference(data[[x]], data[[y]]))) x_values else
       as.double(data[[y]])
   }
+  shared_missing <- if (shared_integer && anyNA(raw_x)) which(is.na(raw_x))
   diff_values <- if (shared_integer) {
     difference <- numeric(length(raw_x))
-    if (anyNA(raw_x)) difference[is.na(raw_x)] <- NA_real_
+    if (length(shared_missing)) difference[shared_missing] <- NA_real_
     difference
   } else if (integer_diffs) {
     as.double(raw_y - raw_x)
@@ -401,8 +402,8 @@ PlotScatter3 <- function(
     y_values - x_values
   }
   # A paired statistic uses the same finite differences as the inset bins.
-  incomplete_diffs <- anyNA(diff_values)
-  diff_bounds <- if (shared_integer && !incomplete_diffs) {
+  incomplete_diffs <- if (shared_integer) length(shared_missing) > 0L else anyNA(diff_values)
+  diff_bounds <- if (shared_integer && length(shared_missing) < length(diff_values)) {
     c(0, 0)
   } else if (length(diff_values)) suppressWarnings(c(
     min(diff_values, na.rm = incomplete_diffs), max(diff_values, na.rm = incomplete_diffs)
