@@ -2207,3 +2207,19 @@ test_that("Alluvial facet and category aliases use their observed factor codes d
     label_args = list(style = "none")))[["data"]]
   expect_identical(run(f), run(plt_alluvial))
 })
+
+test_that("Dense alluvial tables reuse counted strata for pair totals", {
+
+  n <- 6000L
+  d <- data.frame(x = factor(rep(letters[1:6], length.out = n)),
+                  g = factor(rep(c("a", "b", "c"), each = n / 3L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+    if (identical(substitute(bin), quote(pair_id)) && length(bin) == n)
+      stop("retallied each alluvial row for its pair total")
+    base::tabulate(bin, nbins)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "x", "g")$data
+  expect_identical(draw(f), draw(plt_alluvial))
+
+})
