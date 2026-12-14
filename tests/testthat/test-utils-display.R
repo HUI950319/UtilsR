@@ -2004,3 +2004,17 @@ test_that("Repeated multiline box notices expand shared split rows", {
                    capture.output(.cat_box(lines), type = "message"))
 
 })
+
+test_that("Colour diagnostics reuse the existing distinct input dictionary", {
+
+  x <- rep(c("red", "#12345688", "not-a-colour", "2"), 440L)
+  fn <- show_color
+  environment(fn) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(x[!bad_encoding])) && length(x) > 1000L)
+      stop("rehashed colour labels after their batched validation failed")
+    base::unique(x, ...)
+  }), parent = environment(fn))
+  error <- function(f) tryCatch(f(x), error = conditionMessage)
+  expect_identical(error(fn), error(show_color))
+
+})

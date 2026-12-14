@@ -941,11 +941,7 @@ show_color <- function(x, rev = FALSE) {
     }, error = function(e) NULL)
   }
   if (is.null(hex)) {
-    if (!is.null(lookup)) {
-      bad_encoding <- bad_encoding[lookup]
-      if (length(numeric_index) > 1L) numeric_index <- numeric_index[lookup]
-    }
-    to_check <- unique(x[!bad_encoding])
+    to_check <- if (is.null(lookup)) unique(x[!bad_encoding]) else colours[!bad_encoding]
     if (length(to_check) <= 256L) {
       valid <- vapply(to_check, function(col) {
         tryCatch({
@@ -965,7 +961,15 @@ show_color <- function(x, rev = FALSE) {
         }
       }
     }
-    valid <- valid[match(x, to_check)]
+    if (is.null(lookup)) {
+      valid <- valid[match(x, to_check)]
+    } else {
+      checks <- logical(length(colours))
+      checks[!bad_encoding] <- valid
+      valid <- checks[lookup]
+      bad_encoding <- bad_encoding[lookup]
+      if (length(numeric_index) > 1L) numeric_index <- numeric_index[lookup]
+    }
     names(valid) <- if (is.null(names(x))) x else names(x)
     invalid <- which(numeric_index | bad_encoding | !valid)
     invalid_colors <- x[invalid]
