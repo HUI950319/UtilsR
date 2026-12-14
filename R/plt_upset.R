@@ -808,11 +808,16 @@ plt_upset <- function(data,
   if (length(partial) == 2L && sum(sizes[partial]) >= 4096L) {
     left <- sets[[partial[[1L]]]]
     right <- sets[[partial[[2L]]]]
-    lo <- max(left[[1L]], right[[1L]])
-    hi <- min(left[[length(left)]], right[[length(right)]])
-    if (lo <= hi &&
-        identical(left, seq.int(left[[1L]], left[[length(left)]])) &&
-        identical(right, seq.int(right[[1L]], right[[length(right)]]))) {
+    left_start <- left[[1L]]
+    right_start <- right[[1L]]
+    left_end <- left[[length(left)]]
+    right_end <- right[[length(right)]]
+    lo <- max(left_start, right_start)
+    hi <- min(left_end, right_end)
+    if (lo <= hi && left_end - left_start + 1 == length(left) &&
+        right_end - right_start + 1 == length(right) &&
+        isFALSE(is.unsorted(left, strictly = TRUE)) &&
+        isFALSE(is.unsorted(right, strictly = TRUE))) {
       codes[left] <- full_code + bits[[partial[[1L]]]]
       codes[right] <- full_code + bits[[partial[[2L]]]]
       codes[seq.int(lo, hi)] <- full_code + sum(bits[partial])

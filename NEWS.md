@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check ordered endpoints before assigning overlapping contiguous set memberships.
+
 * Reuse the first missing-row mask for identical input references.
 
 * Preserve missing tuple codes while skipping redundant scans for both logical labels.

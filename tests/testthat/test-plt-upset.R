@@ -2041,3 +2041,20 @@ test_that("Overlapping contiguous UpSet ranges use direct membership assignments
   expect_identical(fn(sets, n), expected)
   expect_identical(expected[c(1L, 1000L, 4170L, 6210L)], c(1L, 3L, 7L, 5L))
 })
+
+test_that("Overlapping contiguous membership codes need no synthetic index ranges", {
+  n <- 5200L
+  left <- seq_len(3500L)
+  right <- seq.int(1800L, 4200L)
+  sets <- list(left, right, seq_len(n))
+  f <- .upset_row_codes
+  environment(f) <- list2env(list(seq.int = function(from, ...) {
+    if (identical(substitute(from), quote(left[[1L]])) ||
+        identical(substitute(from), quote(right[[1L]])))
+      stop("compared a contiguous membership vector with a duplicate range")
+    base::seq.int(from, ...)
+  }), parent = environment(f))
+  expect_identical(f(sets, n), .upset_row_codes(sets, n))
+  sets[[1L]] <- rev(left)
+  expect_identical(f(sets, n), .upset_row_codes(sets, n))
+})
