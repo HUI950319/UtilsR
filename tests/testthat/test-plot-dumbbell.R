@@ -1927,3 +1927,21 @@ test_that("Equal integer dumbbell endpoints skip overflow ranges", {
   run <- function(fn) suppressMessages(fn(d, "from", "to", "item", sort_by = "none", show_delta = FALSE))$data
   expect_identical(run(f), run(PlotDumbbell))
 })
+
+test_that("Repeated descending dumbbell ranks share the reverse-order coordinates", {
+  n <- 1700L
+  score <- rep(seq.int(850L, 1L), each = 2L)
+  d <- data.frame(item = sprintf("g%04d", seq_len(n)), from = score - 1L, to = score)
+  f <- PlotDumbbell
+  passes <- 0L
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && (identical(substitute(e1), quote(ordered_values)) ||
+                        identical(substitute(e1), quote(as.double(ordered_values)))))
+      passes <<- passes + 1L
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "from", "to", "item", sort_by = "end",
+    sort_descending = FALSE, top_n = 9L))[["data"]]
+  expect_identical(run(f), run(PlotDumbbell))
+  expect_identical(passes, 1L)
+})

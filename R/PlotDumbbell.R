@@ -399,16 +399,16 @@ PlotDumbbell <- function(
     if (is.null(ord) && !already_ordered && !is.null(cap) &&
         (ordinary_order || calendar_order) && n >= 1024L) {
       ordered_values <- if (calendar_order) unclass(sort_vals) else sort_vals
+      reverse_values <- if (!sort_descending && isTRUE(ordered_values[[1L]] > ordered_values[[n]])) -ordered_values
       reverse_order <- if (sort_descending) {
         isFALSE(is.unsorted(ordered_values, strictly = TRUE))
       } else {
-        isTRUE(ordered_values[[1L]] > ordered_values[[n]]) &&
-          isFALSE(is.unsorted(-as.double(ordered_values), strictly = TRUE))
+        length(reverse_values) > 0L && isFALSE(is.unsorted(reverse_values, strictly = TRUE))
       }
       if (reverse_order) {
         ord <- seq.int(cap, 1L)
       } else if (cap <= n / 16) {
-        reversed_scores <- if (sort_descending) ordered_values else -ordered_values
+        reversed_scores <- if (sort_descending) ordered_values else reverse_values %||% -ordered_values
         if (isFALSE(is.unsorted(reversed_scores))) {
           boundary <- reversed_scores[[cap]]
           first <- findInterval(boundary, reversed_scores, left.open = TRUE)
