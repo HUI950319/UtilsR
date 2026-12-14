@@ -2352,3 +2352,21 @@ test_that("Distinct decreasing numeric butterfly categories skip hashing", {
   expect_identical(f(x), x)
 
 })
+
+test_that("Complete wing categories do not require stripped codes for filtering", {
+
+  n <- 1320L
+  d <- data.frame(feature = factor(rep(c("a", "b", "c"), length.out = n)),
+                  score = rep(c(-1, 2, 3), length.out = n),
+                  wing = rep(c("left", "right"), length.out = n))
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(category)) && length(x) == n &&
+        !exists("keep", envir = parent.frame(), inherits = FALSE))
+      stop("converted every wing category before checking its missing labels")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  p <- f(d, stat.by = "feature", value.by = "score", group.by = "wing")
+  expect_identical(p[[1L]]$data, PlotButterfly2(d, stat.by = "feature", value.by = "score", group.by = "wing")[[1L]]$data)
+
+})

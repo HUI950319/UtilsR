@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` checks its native factor categories directly and strips integer codes only to exclude rejected levels.
+
 * Two-set UpSet intersections compare only lookup positions within the sorted larger set.
 
 * The UpSet bit code helper produces an empty vector when it receives zero sets and no row count.

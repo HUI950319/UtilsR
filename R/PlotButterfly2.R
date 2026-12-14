@@ -224,9 +224,8 @@ PlotButterfly2 <- function(
       identical(class(category), c("ordered", "factor"))) {
     labels <- levels(category)
     rejected <- which(is.na(labels) | labels == "Mixed")
-    codes <- as.integer(category)
-    keep <- if (anyNA(codes)) !is.na(codes) else TRUE
-    if (length(rejected)) keep <- keep & !codes %in% rejected
+    keep <- if (anyNA(category)) !is.na(category) else TRUE
+    if (length(rejected)) keep <- keep & !as.integer(category) %in% rejected
   } else if (is.character(category) && !is.object(category) && is.null(dim(category))) {
     clean <- !anyNA(category) && match("Mixed", category, nomatch = 0L) == 0L
     keep <- if (clean) TRUE else !is.na(category) & category != "Mixed"
