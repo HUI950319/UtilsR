@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Raster size resolution skips uniformity scans when the first and last panel span differ.
+
 * Framed axis guides reuse their original parameters and compare the updated theme directly.
 
 * Point sampling uses a single reversed order vector to detect both unique and tied decreasing numeric strata.

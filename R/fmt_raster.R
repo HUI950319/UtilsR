@@ -675,7 +675,8 @@ fmt_raster <- function(
       from <- from[panel_index]
       to <- to[panel_index]
     }
-    uniform <- n >= 8L && isTRUE(min(from) == max(from) && min(to) == max(to))
+    uniform <- n >= 8L && isTRUE(from[[1L]] == from[[n]] && to[[1L]] == to[[n]] &&
+      min(from) == max(from) && min(to) == max(to))
     if (uniform) {
       size <- if (from[1L] == to[1L]) cell_sizes[from[1L]] else sum(cell_sizes[from[1L]:to[1L]])
       sizes <- rep(size, n)
@@ -742,7 +743,8 @@ fmt_raster <- function(
       first <- first[panel_index]
       last <- last[panel_index]
     }
-    uniform <- n >= 8L && isTRUE(min(first) == max(first) && min(last) == max(last))
+    uniform <- n >= 8L && isTRUE(first[[1L]] == first[[n]] && last[[1L]] == last[[n]] &&
+      min(first) == max(first) && min(last) == max(last))
     if (uniform) {
       sizes <- stats::setNames(rep.int(measure(panel_index[[1L]]), n), names(panel_index))
     } else {

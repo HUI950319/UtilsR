@@ -2042,3 +2042,19 @@ test_that("Active raster leaves validate their shared device once", {
                lapply(plots, function(g) ggplot2::ggplot_build(g)[["data"]]))
   expect_identical(checked, 1L)
 })
+
+test_that("Different raster span endpoints skip uniform span scans", {
+
+  n <- 1200L
+  gt <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
+  cells <- seq_len(n + 1L) / 100
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(from)) && length(x) == n)
+      stop("scanned all already distinct raster span starts")
+    base::min(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(gt, seq_len(n), "width", NULL, "in", cells),
+                   .resolve_panel_size(gt, seq_len(n), "width", NULL, "in", cells))
+
+})
