@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Retain first-observed wing order while avoiding a second scan of complete logical groups.
+
 * Resolve both endpoints of many plain comparison pairs in one group lookup.
 
 * Reuse the observed comparison categories when laying out automatically generated pairs.

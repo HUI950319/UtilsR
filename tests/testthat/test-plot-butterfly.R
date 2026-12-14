@@ -2270,3 +2270,21 @@ test_that("Aliased butterfly categories share label normalization", {
   expect_identical(run(fn)$data, run(PlotButterfly2)$data)
   expect_identical(calls, 1L)
 })
+
+test_that("Alias butterfly logical wings use their two observed endpoints", {
+  n <- 1240L
+  d <- data.frame(wing = rep(c(TRUE, FALSE), n / 2L),
+                  feature = factor(rep(c("A", "B"), each = n / 2L)),
+                  value = seq_len(n) / n)
+  f <- PlotButterfly2
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(wing_codes)))
+      stop("scanned complete alias butterfly wings to rediscover the end group")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) {
+    p <- fn(d, stat.by = "feature", value.by = "value", group.by = "wing")
+    lapply(seq_along(p), function(i) p[[i]][["data"]])
+  }
+  expect_identical(run(f), run(PlotButterfly2))
+})

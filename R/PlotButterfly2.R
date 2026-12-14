@@ -289,7 +289,7 @@ PlotButterfly2 <- function(
   }
   observed <- if (logical_group) {
     first <- wing_codes[[1L]]
-    both <- if (first) !all(wing_codes) else any(wing_codes)
+    both <- first != wing_codes[[length(wing_codes)]] || if (first) !all(wing_codes) else any(wing_codes)
     if (both) c(first, !first) else first
   } else if (factor_group && nlevels(group) == 2L && length(wing_codes) &&
       !anyNA(wing_codes) &&
