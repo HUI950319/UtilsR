@@ -304,7 +304,8 @@ PlotRank <- function(
       probe <- scores[seq.int(1L, length(scores), length.out = 1024L)]
       if (is.unsorted(probe) && is.unsorted(rev(probe))) {
         cut <- max(2L, ceiling(4 * length(probe) / length(scores) * n))
-        threshold <- sort(probe, decreasing = TRUE, method = "radix")[cut]
+        at <- length(probe) - cut + 1L
+        threshold <- sort.int(probe, partial = at)[at]
         rows <- which(scores >= threshold)
         # Sorting the candidates is exact only when they cover all shown ranks.
         if (length(rows) >= n && length(rows) <= length(scores) / 8) candidates <- rows

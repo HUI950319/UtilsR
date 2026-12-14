@@ -1820,3 +1820,18 @@ test_that("Constant rank scores reuse their established scaled range", {
   run <- function(fn) fn(scores, max_show = 8L, value_scale = "group", return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
+
+test_that("Large rank candidates use a partial threshold sample", {
+
+  n <- 16000L
+  scores <- withr::with_seed(701L, stats::setNames(sample(seq_len(n)) / n, sprintf("row%05d", seq_len(n))))
+  f <- PlotRank
+  environment(f) <- list2env(list(sort = function(x, ...) {
+    if (identical(substitute(x), quote(probe)) && length(x) == 1024L)
+      stop("fully sorted the rank threshold sample")
+    base::sort(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(scores, max_show = 18L)$data
+  expect_identical(draw(f), draw(PlotRank))
+
+})
