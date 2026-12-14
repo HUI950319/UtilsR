@@ -542,14 +542,20 @@ stat_pval <- function(x,
   if (!length(rows)) return(out)
   places <- digits + power[rows] + 1L
   coefficient <- coefficients[rows]
-  head <- substring(coefficient, 1L, places)
-  discarded <- substring(coefficient, places + 1L)
-  next_digit <- substr(discarded, 1L, 1L)
-  increment <- which(next_digit > "5")
-  ties <- which(next_digit == "5")
-  if (length(ties)) {
-    odd <- substring(head[ties], places[ties], places[ties]) %in% c("1", "3", "5", "7", "9")
-    increment <- c(increment, ties[odd | grepl("[1-9]", substring(discarded[ties], 2L))])
+  head <- coefficient
+  cut <- which(nchar(coefficient) > places)
+  increment <- integer()
+  if (length(cut)) {
+    head[cut] <- substring(coefficient[cut], 1L, places[cut])
+    discarded <- substring(coefficient[cut], places[cut] + 1L)
+    next_digit <- substr(discarded, 1L, 1L)
+    increment <- cut[which(next_digit > "5")]
+    ties <- which(next_digit == "5")
+    if (length(ties)) {
+      tied <- cut[ties]
+      odd <- substring(head[tied], places[tied], places[tied]) %in% c("1", "3", "5", "7", "9")
+      increment <- c(increment, tied[odd | grepl("[1-9]", substring(discarded[ties], 2L))])
+    }
   }
   if (length(increment)) {
     prefix <- sub("9+$", "", head[increment])

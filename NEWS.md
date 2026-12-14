@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Subnormal p-value display applies its usual rounding to tokens that actually exceed the requested precision.
+
 * Scientific decimal parsing keeps distinct exponent positions without repeating a range scan when the endpoint positions differ.
 
 * Time category keys skip the constant-range scan when their first and last values differ.

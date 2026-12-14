@@ -1972,3 +1972,17 @@ test_that("Unequal scientific token ends avoid a constant position scan", {
                                 exponent = rep(c(-9, -8), n / 2L)))
 
 })
+
+test_that("Exactly represented tiny decimals skip discarded suffix processing", {
+
+  text <- sprintf("%de-319", seq_len(1250L))
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list(substring = function(text, first, last = 1000000L) {
+    if (identical(substitute(first), quote(places + 1L))) stop("read discarded digits from all exact subnormal tokens")
+    base::substring(text, first, last)
+  }), parent = environment(f))
+  expect_identical(f(text, 325L), .format_tiny_pvalues(text, 325L))
+  half <- c("125e-325", "135e-325", "12345675e-329", "99999e-328", "5e-328")
+  expect_identical(f(half, 323L), .format_tiny_pvalues(half, 323L))
+
+})
