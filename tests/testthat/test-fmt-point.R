@@ -2150,3 +2150,19 @@ test_that("Interleaved named point shapes skip counting full runs", {
   expect_identical(head(f(x), 3L), c(22, 24, 21))
 
 })
+
+test_that("Decreasing numeric point strata share order check inputs", {
+
+  n <- 2400L
+  d <- data.frame(g = rep(seq.int(24, 1), each = n / 24L), value = seq_len(n))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(-x)) && length(x) == n)
+      stop("negated the whole sampling stratum during an order check")
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, ggplot2::aes(group = g), 7L, 297L)
+  expect_identical(draw(f), draw(.fmt_point_sample))
+  expect_identical(nrow(draw(f)), 168L)
+
+})

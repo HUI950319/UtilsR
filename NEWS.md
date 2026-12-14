@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Point sampling uses a single reversed order vector to detect both unique and tied decreasing numeric strata.
+
 * Point shape conversion probes adjacent labels before scanning for runs in a large character vector.
 
 * Named palettes for a single-level native fill factor skip a repeated tally of its nonmissing rows.

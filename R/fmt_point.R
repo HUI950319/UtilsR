@@ -645,18 +645,18 @@ fmt_point <- function(plot,
             isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
           return(structure(rep.int(1L, n), levels = "1", class = "factor"))
         }
-        if (!is.object(x) && isFALSE(is.unsorted(x, strictly = TRUE))) {
-          x <- seq_along(x)
-        } else if (!is.object(x) && length(x) >= 1024L &&
-                   isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-x, strictly = TRUE))) {
-          x <- seq.int(length(x), 1L)
-        } else if (!is.object(x) && n >= 1024L &&
+        native <- !is.object(x)
+        decreasing <- native && n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
+          isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
+        ordered_values <- if (decreasing) -x else x
+        if (native && isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
+          x <- if (decreasing) seq.int(n, 1L) else seq_along(x)
+        } else if (native && n >= 1024L &&
                    "vec_identify_runs" %in% getNamespaceExports("vctrs") &&
-                   (isFALSE(is.unsorted(x)) ||
-                    (isTRUE(x[[1L]] > x[[n]]) && isFALSE(is.unsorted(-x))))) {
+                   isFALSE(is.unsorted(ordered_values))) {
           ids <- getExportedValue("vctrs", "vec_identify_runs")(x)
           groups <- attr(ids, "n")
-          codes <- if (x[[1L]] > x[[n]]) groups + 1L - as.integer(ids) else as.integer(ids)
+          codes <- if (decreasing) groups + 1L - as.integer(ids) else as.integer(ids)
           return(structure(codes, levels = as.character(seq_len(groups)), class = "factor"))
         } else {
           # Keep exact values in legacy factor order, including NaN and NA.
