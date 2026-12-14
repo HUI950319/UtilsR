@@ -861,8 +861,7 @@ PlotScatter1 <- function(
       !is.finite(min(0, value)) || !is.finite(max(0, value))
     }
     if (shared_integer64) {
-      observed <- !is.na(x)
-      if (!all(observed)) x <- y <- x[observed]
+      if (length(x) && is.na(min(x))) x <- y <- x[!is.na(x)]
     } else {
       gap_x <- has_gap(x, x64)
       gap_y <- has_gap(y, y64)

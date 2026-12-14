@@ -3438,3 +3438,16 @@ test_that("Shared integer scatter differences retain their known missing rows", 
   expect_identical(draw(f)[[1L]]$data, draw(PlotScatter3)[[1L]]$data)
 
 })
+
+test_that("Complete shared integer64 correlation avoids a row mask", {
+
+  x <- bit64::as.integer64("9007199254740993") + bit64::as.integer64(seq_len(1400L))
+  f <- .scatter_cor_test
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (inherits(x, "integer64") && length(x) > 1000L)
+      stop("allocated a missing row mask for complete shared integer64 coordinates")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
+
+})
