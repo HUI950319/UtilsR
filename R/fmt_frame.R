@@ -270,13 +270,18 @@ fmt_frame <- function(plot) {
 
 .frame_guide_ticks <- function(p, theme, fields, colour, width) {
   previous <- framed <- NULL
+  previous_theme <- framed_theme <- NULL
   format_guide <- function(guide) {
     if (!inherits(guide, "Guide") || is.null(guide$params$theme)) return(guide)
     if (rlang::is_reference(guide, previous)) return(framed)
     params <- guide$params
-    styles <- .frame_tick_styles(theme + params$theme, fields, colour, width, keep_blank = TRUE)
-    style <- do.call(ggplot2::theme, styles)
-    params$theme <- ggplot2::`%+replace%`(params$theme, style)
+    if (!identical(params$theme, previous_theme)) {
+      styles <- .frame_tick_styles(theme + params$theme, fields, colour, width, keep_blank = TRUE)
+      style <- do.call(ggplot2::theme, styles)
+      previous_theme <<- params$theme
+      framed_theme <<- ggplot2::`%+replace%`(params$theme, style)
+    }
+    params$theme <- framed_theme
     previous <<- guide
     framed <<- if (identical(params, guide$params)) guide else .fmt_strip_child(guide, params = params)
     framed

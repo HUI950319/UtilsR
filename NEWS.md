@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Calculate the framed tick theme once while preserving each guide's own settings.
+
 * Construct one measurement expression for adjacent references to the same margin grob.
 
 * Classify multiple observed rank groups without an unnecessary constant-range scan.

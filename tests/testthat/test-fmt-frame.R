@@ -479,3 +479,24 @@ test_that("Framed themed strips share placement with their theme fallback", {
   expect_identical(visits, 2L)
   expect_identical(q$facet$strip$given_elements$background_x[[1L]]$fill, "red")
 })
+
+test_that("Distinct axis guides share calculated ticks from the same theme", {
+  guide_theme <- ggplot2::theme(axis.ticks = ggplot2::element_line(linetype = 2))
+  bottom <- ggplot2::guide_axis(theme = guide_theme)
+  left <- ggplot2::guide_axis(theme = guide_theme, angle = 10)
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() +
+    ggplot2::guides(x = bottom, y = left)
+  f <- .frame_guide_ticks
+  calls <- 0L
+  original <- .frame_tick_styles
+  environment(f) <- list2env(list(.frame_tick_styles = function(...) {
+    calls <<- calls + 1L
+    original(...)
+  }), parent = environment(f))
+  out <- f(p, ggplot2::theme_bw(), c("axis.ticks.x.bottom", "axis.ticks.y.left"), "red", .6)
+  expect_identical(out[["guides"]][["guides"]][["x"]][["params"]][["theme"]],
+                   out[["guides"]][["guides"]][["y"]][["params"]][["theme"]])
+  expect_identical(out[["guides"]][["guides"]][["y"]][["params"]][["angle"]], 10)
+  expect_identical(p[["guides"]][["guides"]][["x"]][["params"]][["theme"]], guide_theme)
+  expect_identical(calls, 1L)
+})
