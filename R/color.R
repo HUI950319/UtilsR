@@ -540,6 +540,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     rejected <- grepl("^[0-9]", v, useBytes = TRUE)
     if (is.object(v) || anyNA(v)) rejected <- rejected | is.na(v)
     any_rejected <- any(rejected)
+    if (any_rejected && all(rejected)) return(rep.int(FALSE, length(input)))
     draw <- if (any_rejected) replace(v, rejected, NA_character_) else v
     drawable <- if (can_draw(draw)) {
       if (!any_rejected) return(TRUE)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` reports fully rejected colour inputs before allocating a colour conversion matrix.
+
 * Binary `fct_cat()` recodes native factors through their integer index without allocating a stripped copy.
 
 * Numeric binning skips the outside-range scan when a constant input already has a resolved code.

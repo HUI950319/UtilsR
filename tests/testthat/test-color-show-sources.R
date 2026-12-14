@@ -4490,3 +4490,16 @@ test_that("Complete inline palette colours skip building a missing entry mask", 
   expect_error(f(list(custom = c(cols, NA_character_))), "invalid colour")
   expect_error(f(list(custom = c(cols, "2"))), "invalid colour")
 })
+
+test_that("Palette diagnostics short circuit fully rejected colour vectors", {
+
+  colours <- as.character(seq_len(1300L))
+  f <- pal_get
+  environment(f) <- list2env(list(replace = function(x, list, values) {
+    if (length(x) == length(colours)) stop("built a colour conversion input for fully rejected entries")
+    base::replace(x, list, values)
+  }), parent = environment(f))
+  failure <- function(fn) conditionMessage(tryCatch(fn(colours), error = identity))
+  expect_identical(failure(f), failure(pal_get))
+
+})
