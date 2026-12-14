@@ -476,7 +476,7 @@ test_that("Framed themed strips share placement with their theme fallback", {
     native(element, ...)
   }, .package = "ggplot2")
   q <- .frame_leaf(p)
-  expect_identical(visits, 2L)
+  expect_identical(visits, 1L)
   expect_identical(q$facet$strip$given_elements$background_x[[1L]]$fill, "red")
 })
 
@@ -543,5 +543,22 @@ test_that("Transparent frame colors reuse the existing missing flags", {
   }), parent = environment(f))
   expect_identical(f(p), p)
   expect_identical(scans, 1L)
+
+})
+
+test_that("Wrapped ggh4x strip sides share one placement lookup", {
+
+  p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point() +
+    ggh4x::facet_wrap2(~Species, strip = ggh4x::strip_themed(background_x = list(ggplot2::element_rect(fill = "red")))) +
+    ggplot2::theme_bw() + ggplot2::theme(strip.placement = "outside")
+  native <- ggplot2::calc_element
+  reads <- 0L
+  local_mocked_bindings(calc_element = function(element, ...) {
+    if (identical(element, "strip.placement")) reads <<- reads + 1L
+    native(element, ...)
+  }, .package = "ggplot2")
+  out <- .frame_leaf(p)
+  expect_identical(reads, 1L)
+  expect_identical(out$facet$strip$given_elements$background_x[[1L]]$fill, "red")
 
 })

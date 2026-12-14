@@ -186,10 +186,18 @@ fmt_frame <- function(plot) {
   y_pos <- if (identical(params$strip.position, "left") ||
                isTRUE(params$switch %in% c("y", "both"))) "l" else "r"
   grid_strips <- inherits(p$facet, "FacetGrid")
+  wrap_outside <- NULL
   side_of <- function(pos) {
-    axis <- if (pos %in% c("t", "b")) "x" else "y"
-    placement <- if (grid_strips) paste0("strip.placement.", axis) else "strip.placement"
-    if (identical(ggplot2::calc_element(placement, th), "outside")) "tlbr" else
+    outside <- if (grid_strips) {
+      axis <- if (pos %in% c("t", "b")) "x" else "y"
+      identical(ggplot2::calc_element(paste0("strip.placement.", axis), th), "outside")
+    } else {
+      if (is.null(wrap_outside)) {
+        wrap_outside <<- identical(ggplot2::calc_element("strip.placement", th), "outside")
+      }
+      wrap_outside
+    }
+    if (outside) "tlbr" else
       c(t = "tlr", b = "blr", l = "tlb", r = "trb")[[pos]]
   }
   strip_rect <- function(side, fill) {

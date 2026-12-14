@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_frame()` resolves the shared placement of wrap strips once while retaining axis-specific grid placement.
+
 * `plt_dist()` skips a constant-label range scan when the first and last display values differ.
 
 * ANSI wrapping accumulates styled fragments before combining the final wrapped lines.
