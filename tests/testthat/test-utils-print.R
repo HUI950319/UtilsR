@@ -3838,3 +3838,16 @@ test_that("Repeated tree labels reuse whether a displayed child can expand", {
   expect_identical(visits, 1L)
 
 })
+
+test_that("Long styled console wraps append pieces without repeated concatenation", {
+
+  x <- paste0("\033[31m", strrep("\u03b1", 1500L), "\033[39m")
+  f <- ._pr_wrap
+  environment(f) <- list2env(list(c = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(out))) stop("concatenated all wrapped pieces again")
+    base::c(...)
+  }), parent = environment(f))
+  expect_identical(f(x, 12L), ._pr_wrap(x, 12L))
+  expect_identical(paste0(cli::ansi_strip(f(x, 12L)), collapse = ""), cli::ansi_strip(x))
+
+})

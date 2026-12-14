@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* ANSI wrapping accumulates styled fragments before combining the final wrapped lines.
+
 * `pr_tree()` reuses its child classification when styling a name, attributes, and the depth indicator.
 
 * `pr_spark()` retains a complete integer64 vector when centering histogram values at its observed minimum.
