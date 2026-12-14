@@ -552,6 +552,7 @@ PlotHeatmapJaccard <- function(
     lapply(top_sets, function(values) if (length(values) >= 1024L) range(values))
   }
   dense <- rep.int(NA, n_ct)
+  sorted_large <- rep.int(NA, n_ct)
   dense_set <- function(i, values, limits) {
     if (is.na(dense[[i]])) {
       dense[[i]] <<- length(values) == as.double(limits[2L]) - limits[1L] + 1 &&
@@ -577,7 +578,9 @@ PlotHeatmapJaccard <- function(
         shorter <- length(gi) < length(gj)
         small <- if (shorter) gi else gj
         large <- if (shorter) gj else gi
-        if (isFALSE(is.unsorted(large))) {
+        large_id <- if (shorter) j else i
+        if (is.na(sorted_large[[large_id]])) sorted_large[[large_id]] <- isFALSE(is.unsorted(large))
+        if (sorted_large[[large_id]]) {
           at <- pmax.int(1L, findInterval(small, large))
           sum(large[at] == small)
         } else sum(small %in% large)

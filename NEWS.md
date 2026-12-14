@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check each large numeric set order once before its repeated interval lookups.
+
 * Draw cross-sector links when a large circular plot has a single shared feature name.
 
 * Skip subsequent row ordering scans when one confidence interval field already proves uniqueness.

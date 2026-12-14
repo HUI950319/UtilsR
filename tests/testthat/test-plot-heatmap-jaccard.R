@@ -2031,3 +2031,21 @@ test_that("Only shared single members are grouped across Jaccard sets", {
   expect_equal(expected[1L, 2L], 1)
   expect_equal(expected[1L, 3L], 0)
 })
+
+test_that("Repeated unbalanced Jaccard lookups share the large set order check", {
+  large <- seq_len(66000L)
+  a <- seq.int(10L, 1000L, by = 3L)
+  b <- seq.int(100L, 1000L, by = 7L)
+  d <- data.frame(cell_type = rep(c("large", "a", "b"), c(length(large), length(a), length(b))),
+                  gene = c(large, a, b))
+  f <- PlotHeatmapJaccard
+  checks <- 0L
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(large))) checks <<- checks + 1L
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  out <- f(d, return_type = "data")
+  expect_identical(out, PlotHeatmapJaccard(d, return_type = "data"))
+  expect_identical(checks, 1L)
+  expect_equal(unname(out["large", "a"]), length(a) / length(large))
+})
