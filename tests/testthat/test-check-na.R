@@ -1800,3 +1800,21 @@ test_that("Full pattern matches keep the original native data frame", {
   expect_identical(suppressMessages(fn(d, pattern = "^x")), expected)
   expect_identical(suppressMessages(check_na(d, pattern = "^x2")), suppressMessages(check_na(d["x2"])))
 })
+
+test_that("Shared native calendar columns reuse their missing counts", {
+  days <- as.Date("2025-01-01") + seq_len(1330L)
+  days[c(4L, 6L)] <- NA
+  d <- vctrs::new_data_frame(list(a = days, b = days))
+  f <- check_na
+  visits <- 0L
+  original <- .count_missing_values
+  environment(f) <- list2env(list(.count_missing_values = function(x) {
+    if (inherits(x, "Date")) visits <<- visits + 1L
+    original(x)
+  }), parent = environment(f))
+  for (pattern in list(NULL, character())) {
+    run <- function(fn) suppressMessages(fn(d, special = pattern))[["_data"]]
+    expect_identical(run(f), run(check_na))
+  }
+  expect_identical(visits, 2L)
+})

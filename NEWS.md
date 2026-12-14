@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count missing calendar values once per shared column in both data quality modes.
+
 * Preserve size ranking and alphabetical ties without an unnecessary equality scan.
 
 * Use the established frame-side selection directly for native segment coordinates.

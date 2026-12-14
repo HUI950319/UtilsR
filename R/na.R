@@ -155,11 +155,16 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     is.factor(x) &&
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
   }
+  cacheable_column <- function(x) {
+    length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x) ||
+      identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")) ||
+      identical(class(x), "difftime") || identical(class(x), c("hms", "difftime")))
+  }
   if (!is.null(special) && !length(special)) {
     previous <- NULL
     previous_count <- 0L
     missing_count <- vapply(data, function(x) {
-      cacheable <- length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x))
+      cacheable <- cacheable_column(x)
       if (cacheable && rlang::is_reference(x, previous)) return(previous_count)
       count <- .count_missing_values(x)
       if (cacheable) {
@@ -196,7 +201,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     previous <- previous_counts <- NULL
     counts <- vapply(data, function(x) {
-      cacheable <- length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x))
+      cacheable <- cacheable_column(x)
       if (cacheable && rlang::is_reference(x, previous)) return(previous_counts)
       result <- count_column(x)
       if (cacheable) {
