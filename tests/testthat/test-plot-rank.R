@@ -1794,3 +1794,17 @@ test_that("Constant calendar rank groups need no positional run dictionary", {
   d$g[850L] <- d$g[850L] + 86400
   expect_length(.pr_parse(d, "g", "name", "score", NULL), 2L)
 })
+
+test_that("Descending rank factor groups reuse their signed order keys", {
+  n <- 1500L
+  d <- data.frame(group = ordered(rep(c("C", "B", "A"), each = n / 3L), levels = LETTERS[1:4]),
+                  name = sprintf("x%04d", seq_len(n)), value = seq_len(n))
+  f <- .pr_parse
+  passes <- 0L
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(raw_codes))) passes <<- passes + 1L
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  expect_identical(f(d, "group", "name", "value", NULL), .pr_parse(d, "group", "name", "value", NULL))
+  expect_identical(passes, 1L)
+})

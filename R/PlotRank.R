@@ -676,18 +676,15 @@ PlotRank <- function(
             rows[[first]] <- seq_along(grouping)
             rows
           } else {
-            if (length(raw_codes) >= 1024L && isFALSE(is.unsorted(
-              if (isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]])) -raw_codes else raw_codes,
-              strictly = TRUE
-            ))) {
+            ordered_codes <- if (length(raw_codes) >= 1024L &&
+                isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]])) -raw_codes else raw_codes
+            if (length(raw_codes) >= 1024L && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))) {
               rows <- vector("list", length(grps))
               rows[raw_codes] <- as.list(seq_along(raw_codes))
               rows
             } else if (length(raw_codes) >= 1024L && nlevels(grouping) <= length(raw_codes) / 4L &&
                        "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-                       (isFALSE(is.unsorted(raw_codes)) ||
-                        (isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]]) &&
-                         isFALSE(is.unsorted(-raw_codes))))) {
+                       isFALSE(is.unsorted(ordered_codes))) {
               sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw_codes)
               end <- cumsum(sizes)
               rows <- vector("list", length(grps))
