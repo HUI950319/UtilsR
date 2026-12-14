@@ -3396,3 +3396,25 @@ test_that("Aliased category axes share missing code filtering in frequency table
   }
   expect_identical(encoded, 2L)
 })
+
+test_that("Chord axes sharing sparse factors drop unused levels once", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  keys <- ordered(rep(c("b", "a"), 650L), levels = c("b", "unused", "a"))
+  d <- vctrs::new_data_frame(list(a = keys, b = keys))
+  colours <- c(b = "blue", a = "red")
+  f <- .plt_cat_chord
+  converted <- 0L
+  environment(f) <- list2env(list(.cat_axis_factor = function(value) {
+    converted <<- converted + 1L
+    .cat_axis_factor(value)
+  }), parent = environment(f))
+  plotted <- NULL
+  local_mocked_bindings(chordDiagram = function(x, ...) plotted <<- x, .package = "circlize")
+  f(d, names(d), colours)
+  actual <- plotted
+  .plt_cat_chord(d, names(d), colours)
+  expect_identical(actual, plotted)
+  expect_identical(converted, 1L)
+  expect_identical(unname(actual), diag(650L, nrow = 2L))
+})

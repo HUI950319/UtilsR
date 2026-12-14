@@ -364,9 +364,11 @@
     (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
       !anyNA(levels(x)) && !anyNA(x)
   }
-  direct <- ordinary(from) && ordinary(to)
+  direct <- ordinary(from)
+  shared <- direct && length(from) >= 1024L && rlang::is_reference(from, to)
+  direct <- direct && (shared || ordinary(to))
   from <- if (direct) .cat_axis_factor(from) else droplevels(from)
-  to <- if (direct) .cat_axis_factor(to) else droplevels(to)
+  to <- if (shared) from else if (direct) .cat_axis_factor(to) else droplevels(to)
   n_from <- nlevels(from)
   n_to <- nlevels(to)
   n_cells <- as.double(n_from) * n_to

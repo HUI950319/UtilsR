@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse dropped factor levels across aliased chord axes and keep observed sector order.
+
 * Keep facet rescaling in layout order while skipping the single-panel scan on multi-panel data.
 
 * Check background stripe position bounds before allocating per-stripe finite flags.
