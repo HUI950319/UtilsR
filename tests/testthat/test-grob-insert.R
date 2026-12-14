@@ -682,3 +682,20 @@ test_that("An inset checks edge bounds only for named side grobs", {
   expect_identical(draw(f), draw(grob_insert))
 
 })
+
+test_that("Margin-aware insets normalize native factor layout names once", {
+
+  p <- ggplot2::ggplot()
+  for (side in c("top", "bottom", "left", "right")) p <- grob_add(p, grid::rectGrob(), side)
+  p$layout$name <- factor(p$layout$name)
+  f <- grob_insert
+  calls <- 0L
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (is.factor(x) && identical(x, p$layout$name)) calls <<- calls + 1L
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) tail(fn(p, grid::rectGrob(), align_to = "plot")$layout, 1L)
+  expect_identical(draw(f), draw(grob_insert))
+  expect_identical(calls, 1L)
+
+})

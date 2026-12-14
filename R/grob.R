@@ -419,10 +419,15 @@ grob_insert <- function(
       if (inherits(plot, "gtable") && identical(gt$name, "layout")) {
         ggplot_layout <- all(c("title", "subtitle", "caption", "xlab-b", "ylab-l") %in% gt$layout$name)
       }
+      layout_names <- gt$layout$name
+      factor_names <- NULL
       added_edge <- function(side, first, last, start, end) {
         if (first > last) return(TRUE)
-        keys <- gt$layout$name
-        if (!is.character(keys)) keys <- as.character(keys)
+        keys <- layout_names
+        if (identical(class(keys), "factor") || identical(class(keys), c("ordered", "factor"))) {
+          if (is.null(factor_names)) factor_names <<- as.character(keys)
+          keys <- factor_names
+        } else if (!is.character(keys)) keys <- as.character(keys)
         at <- which(startsWith(keys, paste0("grob_add_", side)))
         if (!length(at)) return(FALSE)
         starts <- start[at]
