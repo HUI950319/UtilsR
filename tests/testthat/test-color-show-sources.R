@@ -4477,3 +4477,16 @@ test_that("Repeated palette references share their nonmissing storage check", {
   broken <- c(palettes, list(bad = NA_character_))
   expect_error(f(broken, allow_list = TRUE), "non-missing character vectors")
 })
+
+test_that("Complete inline palette colours skip building a missing entry mask", {
+  cols <- c("dodgerblue3", "gray75", "#AB4120", "transparent")
+  f <- pal_get
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(v)) && identical(x, cols))
+      stop("built a missing-entry mask for a complete inline palette")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(list(custom = cols)), pal_get(list(custom = cols)))
+  expect_error(f(list(custom = c(cols, NA_character_))), "invalid colour")
+  expect_error(f(list(custom = c(cols, "2"))), "invalid colour")
+})

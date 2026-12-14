@@ -537,7 +537,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       v <- unique(v)
     }
     # Exclude numeric indices before col2rgb() can parse them as integers.
-    rejected <- is.na(v) | grepl("^[0-9]", v, useBytes = TRUE)
+    rejected <- grepl("^[0-9]", v, useBytes = TRUE)
+    if (is.object(v) || anyNA(v)) rejected <- rejected | is.na(v)
     any_rejected <- any(rejected)
     draw <- if (any_rejected) replace(v, rejected, NA_character_) else v
     drawable <- if (can_draw(draw)) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep invalid colour diagnostics while avoiding a second mask for complete palette inputs.
+
 * Scan identical large palette vector references for missing entries once.
 
 * Choose the inspection table layout from observed category counts without rechecking row codes.
