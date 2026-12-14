@@ -500,8 +500,10 @@ plt_sankey <- function(data,
       labels <- labels[keep]
     }
     if (nrow(label_data)) {
-      stage_codes <- rep.int(seq_along(node_counts), node_counts)
-      label_data$x <- structure(stage_codes[positions], levels = levels(plot_data[["x"]]),
+      stage_codes <- if (length(positions) < length(node_labels) / 8L) {
+        findInterval(positions - 1L, cumsum(node_counts)) + 1L
+      } else rep.int(seq_along(node_counts), node_counts)[positions]
+      label_data$x <- structure(stage_codes, levels = levels(plot_data[["x"]]),
                                 class = "factor")
       label_data$label <- labels
       label_data$y <- (label_data$ymin + label_data$ymax) / 2

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Filtered Sankey captions recover their stage from cumulative node counts when few labels pass the cutoff.
+
 * Point and facet sampling share normalization when two strata reference the same native calendar vector.
 
 * `fmt_point()` keeps decoded stratum fields separate from the packed key frame so multiple discrete mappings and facets sample correctly.

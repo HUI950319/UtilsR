@@ -1812,3 +1812,19 @@ test_that("Two shared indexed Sankey stages avoid transposing node codes", {
   expect_identical(head(f(d, names(d), lev)$next_node, 4L), c("A", NA, "B", NA))
 
 })
+
+test_that("Sparse Sankey captions find their stage without expanding all nodes", {
+
+  d <- data.frame(a = c(rep("A major", 140L), paste("A", seq_len(64L))),
+                  b = c(rep("B major", 140L), paste("B", seq_len(64L))))
+  f <- plt_sankey
+  environment(f) <- list2env(list(rep.int = function(x, times) {
+    if (identical(substitute(x), quote(seq_along(node_counts)))) stop("expanded one stage code for every hidden Sankey caption")
+    base::rep.int(x, times)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, names(d), show_text = "name", palette = "red",
+    label_args = list(min_pct = .5), theme_use = ggplot2::theme_void())$layers[[3L]]$data
+  expect_identical(draw(f), draw(plt_sankey))
+  expect_identical(as.character(draw(f)$x), c("a_label", "b_label"))
+
+})
