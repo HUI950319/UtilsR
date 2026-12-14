@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` shares per-object lobstr measurements for large character aliases while preserving the shared-storage total.
+
 * Dumbbell coordinates use the native shared integer64 vector when both endpoints alias.
 
 * Integer64 dumbbell differences detect fractional endpoints by sampling before checking the full vector.

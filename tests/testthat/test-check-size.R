@@ -898,3 +898,20 @@ test_that("Object sizes with distinct endpoints need no equality range scan", {
   }), parent = environment(f))
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
+
+test_that("Aliased plain character objects share lobstr row measurements", {
+
+  x <- rep(c("one", "two", "another"), 420L)
+  bindings <- list2env(list(a = x, b = x), parent = emptyenv())
+  visits <- 0L
+  native <- lobstr::obj_size
+  expected <- check_size(envir = bindings, method = "lobstr")[["_data"]]
+  local_mocked_bindings(obj_size = function(..., env = parent.frame()) {
+    args <- list(...)
+    if (length(args) == 1L && rlang::is_reference(args[[1L]], x)) visits <<- visits + 1L
+    native(..., env = env)
+  }, .package = "lobstr")
+  expect_identical(check_size(envir = bindings, method = "lobstr")[["_data"]], expected)
+  expect_identical(visits, 1L)
+
+})
