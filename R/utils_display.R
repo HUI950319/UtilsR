@@ -648,8 +648,8 @@ console_width <- function() {
         (!is.object(values) || identical(class(values), "factor") ||
          identical(class(values), c("ordered", "factor")))
       rows <- if (shared) previous_rows else if (is.factor(values)) {
-        codes <- as.integer(values)
         if (nlevels(values) > length(values)) {
+          codes <- as.integer(values)
           n <- length(codes)
           ordered <- n >= 1024L && isFALSE(is.unsorted(
             if (isTRUE(codes[[1L]] > codes[[n]])) -codes else codes, strictly = TRUE
@@ -662,9 +662,12 @@ console_width <- function() {
           } else if (ordered) which(hit) else which(hit[match(codes, observed)])
         } else {
           hit <- grepl(pattern, levels(values), ignore.case = TRUE)
-          if (!any(hit)) integer() else if (all(hit)) {
-            if (anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
-          } else which(hit[codes])
+          if (!any(hit)) integer() else {
+            codes <- as.integer(values)
+            if (all(hit)) {
+              if (anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
+            } else which(hit[codes])
+          }
         }
       } else {
         n <- length(values)

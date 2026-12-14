@@ -1978,3 +1978,15 @@ test_that("Plain boxes split only their multiline entries", {
   show <- function(fn) capture.output(fn(value), type = "message")
   expect_identical(show(display), show(.cat_box))
 })
+
+test_that("Unmatched dense factor highlights skip converting their row codes", {
+  d <- data.frame(a = factor(rep(c("blue", "red", NA), 430L)))
+  f <- .cat_tb
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && rlang::is_reference(x, d[["a"]]))
+      stop("converted all table factor codes for a pattern with no matching label")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, highlight_pattern = "^unmatched$", theme = "none")[["_styles"]]
+  expect_identical(draw(f), draw(.cat_tb))
+})

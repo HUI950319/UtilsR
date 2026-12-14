@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Check factor labels first when a table highlight pattern matches no level.
+
 * Preserve reordered axis levels and background labels while encoding a shared factor once.
 
 * Reuse dropped factor levels across aliased chord axes and keep observed sector order.
