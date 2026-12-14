@@ -224,13 +224,15 @@ plt_na <- function(
     mapped
   }
 
-  missing_vars <- names(missing_counts)[missing_counts > 0]
+  missing_at <- which(missing_counts > 0L)
+  missing_vars <- names(missing_counts)[missing_at]
   if (length(missing_vars) == 0L) {
     warning("No missing values found in the dataset.", call. = FALSE)
     return(NULL)
   }
 
-  counts <- missing_counts[if (length(missing_vars) == 1L) missing_vars else sort(missing_vars, method = "radix")]
+  counts <- missing_counts[if (length(missing_at) == 1L) missing_at else
+    missing_at[order(missing_vars, method = "radix")]]
   count_bounds <- c(min(counts), max(counts))
   descending <- identical(sort, "desc")
   ordered <- count_bounds[1L] == count_bounds[2L] ||

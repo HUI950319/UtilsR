@@ -1195,3 +1195,20 @@ test_that("The first all missing native column initializes one retained mask", {
   expect_identical(as.list(observed), lapply(d, is.na))
   expect_true(rlang::is_reference(observed[["a"]], observed[["b"]]))
 })
+
+test_that("Missingness display sorts the count positions without matching names again", {
+  n <- 125L
+  labels <- c(paste0("col", rev(seq_len(n - 2L))), "\u00e9", "A")
+  values <- lapply(seq_len(n), function(i) c(NA_integer_, if (i %% 2L) i else NA_integer_, i))
+  d <- vctrs::new_data_frame(stats::setNames(values, labels))
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(missing_counts)) && is.character(i))
+      stop("matched sorted missingness names against the original count dictionary")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  for (direction in c("asc", "desc")) {
+    expect_identical(f(d, output = "percentage", sort = direction)[["data"]],
+                     plt_na(d, output = "percentage", sort = direction)[["data"]])
+  }
+})
