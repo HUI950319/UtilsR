@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid a full double conversion during order detection for descending integer bins.
+
 * Use the same finite row selection for correlation scaling and centering.
 
 * Reuse the known negative sign when missing cells are present in long correlation axes.

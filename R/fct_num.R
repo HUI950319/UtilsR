@@ -246,7 +246,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     descending <- FALSE
     ordered_x <- plain_x && (!has_na || observed_n < n) && observed_n >= 1024L &&
       (!is.unsorted(source) ||
-       (source[[1L]] > source[[observed_n]] && (descending <- !is.unsorted(-as.double(source)))))
+       (source[[1L]] > source[[observed_n]] && (descending <- !is.unsorted(-source))))
     cumulative <- NULL
     if (integer_quantiles && !ordered_x && n >= 4096L) {
       if (is.null(integer_range)) integer_range <- range(x, na.rm = has_na)

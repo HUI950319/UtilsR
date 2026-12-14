@@ -901,3 +901,16 @@ test_that("Ordered integer bin labels reuse the established missingness check", 
   expect_identical(cut(x, c(-Inf, breaks, Inf), labels), expected)
   expect_identical(levels(expected), as.character(labels))
 })
+
+test_that("Descending integer quantiles retain integer storage for their order check", {
+  x <- seq.int(6000L, -2000L)
+  f <- fct_num
+  environment(f) <- list2env(list(as.double = function(x, ...) {
+    if (identical(substitute(x), quote(source)) && is.integer(x))
+      stop("allocated double storage to check sorted integer quantile input")
+    base::as.double(x, ...)
+  }), parent = environment(f))
+  out <- f(x, nbins = 6L, type = "quantile")
+  expect_identical(out, fct_num(x, nbins = 6L, type = "quantile"))
+  expect_identical(is.na(out), rep.int(FALSE, length(x)))
+})
