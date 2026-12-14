@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Category set membership handles gaps directly in the comparison for a single observed text category.
+
 * `PlotRank()` selects the exact sampled threshold by partial ordering before ranking the qualifying rows.
 
 * `lv()` formats fully populated count-table cells directly after checking their minimum count.

@@ -3433,3 +3433,17 @@ test_that("Categorical backgrounds reuse native group codes for an aliased fill"
   expect_identical(run(f), run(.build_bg_layer))
   expect_identical(reads, 1L)
 })
+
+test_that("Single character set targets normalize comparison gaps directly", {
+
+  labels <- stats::setNames(rep(c("keep", NA, "", "other"), 770L), rep(letters[1:4], 770L))
+  f <- .cat_set_members
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == length(labels))
+      stop("rescanned character values already compared with the set target")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(labels, "keep"), stats::setNames(!is.na(labels) & labels == "keep", names(labels)))
+  expect_identical(f(labels, "keep"), .cat_set_members(labels, "keep"))
+
+})

@@ -1405,7 +1405,13 @@ plt_cat <- function(data,
     names(found) <- names(values)
     return(found)
   }
-  members <- if (plain && is.character(values) && is.null(dim(values))) values else as.character(values)
+  native_text <- plain && is.character(values) && is.null(dim(values))
+  if (native_text && length(selected) == 1L && !anyNA(selected)) {
+    found <- values == selected
+    if (anyNA(found)) found[is.na(found)] <- FALSE
+    return(found)
+  }
+  members <- if (native_text) values else as.character(values)
   found <- if (plain && is.character(members) && length(selected) == 1L && !anyNA(selected)) {
     members == selected
   } else members %in% selected
