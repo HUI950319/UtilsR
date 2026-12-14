@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` formats fully populated count-table cells directly after checking their minimum count.
+
 * Facet column inspection skips omitted arguments in expressions such as matrix subscripts so tag layers keep the assigned panels.
 
 * Legend title formatting resolves shared calculated aesthetic defaults once across matching layers.

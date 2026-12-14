@@ -2812,3 +2812,17 @@ test_that("Partial factor aliases count only independent cell keys", {
   expect_identical(out, as.list(expected))
   expect_identical(sum(out[["n"]]), n)
 })
+
+test_that("Positive cross-tabulation cells bypass the zero formatting mask", {
+
+  d <- data.frame(a = rep(letters[1:3], 24L), b = rep(c("x", "y"), each = 36L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(n)) && length(e1) >= 3L && min(e1) > 0L &&
+        identical(e2, 0L)) stop("allocated a zero mask for fully populated table cells")
+    base::`==`(e1, e2)
+  }), parent = environment(f))
+  draw <- function(fn) cli::ansi_strip(capture.output(suppressMessages(fn(d, count = c("a", "b")))))
+  expect_identical(draw(f), draw(lv.data.frame))
+
+})
