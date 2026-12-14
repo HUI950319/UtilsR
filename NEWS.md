@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Point shape conversion probes adjacent labels before scanning for runs in a large character vector.
+
 * Named palettes for a single-level native fill factor skip a repeated tally of its nonmissing rows.
 
 * Identical interval token columns contribute to maximum display precision once, while each bound retains its own unit.

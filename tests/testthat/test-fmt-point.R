@@ -2136,3 +2136,17 @@ test_that("A constant native calendar stratum keeps its seeded sample without ru
   expect_identical(.fmt_point_sample(d, mapping, 12L, 29L), wanted)
   expect_identical(nrow(wanted), 12L)
 })
+
+test_that("Interleaved named point shapes skip counting full runs", {
+
+  x <- rep(c("square", "triangle", "circle"), 1450L)
+  f <- .shape_convert
+  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+    if (identical(ns, "vctrs") && identical(name, "vec_run_sizes"))
+      stop("counted all runs of interleaved point shapes")
+    base::getExportedValue(ns, name)
+  }), parent = environment(f))
+  expect_identical(f(x), .shape_convert(x))
+  expect_identical(head(f(x), 3L), c(22, 24, 21))
+
+})

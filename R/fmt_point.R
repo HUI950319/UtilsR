@@ -847,7 +847,9 @@ fmt_point <- function(plot,
       sizes <- NULL
       keys <- if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
                   length(unique(x[seq.int(1L, n, length.out = 64L)])) < 32L) {
-        if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        adjacent <- seq.int(1L, n - 1L, length.out = 32L)
+        if (sum(x[adjacent] == x[adjacent + 1L], na.rm = TRUE) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           runs <- getExportedValue("vctrs", "vec_run_sizes")(x)
           if (length(runs) <= 64L) sizes <- runs
         }
