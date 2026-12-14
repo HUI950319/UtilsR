@@ -705,14 +705,13 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       n_patterns <- length(special)
       for (i in seq.int(2L, n_patterns)) {
         if (!length(remaining)) break
-        matched <- grepl(paste0("(*UCP)", special[[i]]), remaining_values,
-                         ignore.case = TRUE, perl = TRUE)
-        if (any(matched)) {
+        matched <- grep(paste0("(*UCP)", special[[i]]), remaining_values,
+                        ignore.case = TRUE, perl = TRUE)
+        if (length(matched)) {
           hit[remaining[matched]] <- TRUE
           if (i == n_patterns) break
-          keep <- !matched
-          remaining <- remaining[keep]
-          remaining_values <- remaining_values[keep]
+          remaining <- remaining[-matched]
+          remaining_values <- remaining_values[-matched]
         }
       }
     }

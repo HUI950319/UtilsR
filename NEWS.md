@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Custom special-value patterns reuse integer match positions to remove previously counted strings.
+
 * `PlotCircleLollipop()` keeps the unique-feature color path for descending distinct labels without hashing.
 
 * Mixed dense and sparse Jaccard sets share the reverse-ordered lookup vector after a small order probe.

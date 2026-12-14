@@ -700,6 +700,10 @@ test_that("quality marker patterns skip matched values", {
     if (startsWith(pattern, "(*UCP)")) scanned <<- c(scanned, length(x))
     base::grepl(pattern, x, ...)
   }
+  env$grep <- function(pattern, x, ...) {
+    if (startsWith(pattern, "(*UCP)")) scanned <<- c(scanned, length(x))
+    base::grep(pattern, x, ...)
+  }
   environment(fn) <- env
   x <- c(paste0("missing", seq_len(40L)), "not available", "normal", NA_character_)
   hits <- fn(x, c("^missing[0-9]+$", "^not available$", "^normal$", "anything"))
@@ -1849,4 +1853,21 @@ test_that("Unordered sparse factors skip the full descending code allocation", {
   expect_identical(out[["codes"]], which(expected > 0L))
   expect_identical(out[["counts"]], expected[expected > 0L])
   expect_identical(out[["row_codes"]], codes)
+})
+
+test_that("Special patterns reuse sparse matched row positions", {
+
+  x <- sprintf("safe%05d", seq_len(2200L))
+  x[113L] <- "onehit"
+  x[116L] <- "twohit"
+  x[119L] <- "threehit"
+  f <- .is_special_value
+  environment(f) <- list2env(list("!" = function(x) {
+    if (identical(substitute(x), quote(matched)) && length(x) > 1000L)
+      stop("allocated a full complement mask for a sparse marker pattern")
+    base::`!`(x)
+  }), parent = environment(f))
+  patterns <- c("^absent$", "^onehit$", "^twohit$", "^threehit$")
+  expect_identical(which(f(x, patterns)), c(113L, 116L, 119L))
+
 })
