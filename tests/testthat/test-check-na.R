@@ -1832,3 +1832,21 @@ test_that("Factors without declared levels use their known missing count", {
     levels = levels(explicit), class = class(explicit))
   expect_identical(f(explicit), sum(is.na(explicit)))
 })
+
+test_that("Unordered sparse factors skip the full descending code allocation", {
+  codes <- rep(c(4999L, 2L, 403L, 1003L), 540L)
+  codes[[13L]] <- NA_integer_
+  categories <- c(sprintf("k%05d", seq_len(4998L)), NA_character_, "other")
+  x <- structure(codes, levels = categories, class = "factor")
+  f <- .factor_tally
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(row_codes)))
+      stop("negated a whole unordered sparse factor")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  out <- f(x)
+  expected <- tabulate(codes, nbins = length(categories))
+  expect_identical(out[["codes"]], which(expected > 0L))
+  expect_identical(out[["counts"]], expected[expected > 0L])
+  expect_identical(out[["row_codes"]], codes)
+})

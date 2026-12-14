@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip an entire code allocation on unordered sparse factors while keeping observed keys and missing rows.
+
 * Check the requested panel placement before evaluating an inset's data.
 
 * Report missing panel geometry without evaluating the side plot's data callback.
