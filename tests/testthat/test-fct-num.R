@@ -914,3 +914,18 @@ test_that("Descending integer quantiles retain integer storage for their order c
   expect_identical(out, fct_num(x, nbins = 6L, type = "quantile"))
   expect_identical(is.na(out), rep.int(FALSE, length(x)))
 })
+
+test_that("Descending explicit cuts reuse their reversed break sequence", {
+
+  n <- 1550L
+  breaks <- seq.int(n, 1L)
+  x <- c(-Inf, 0, 1, 1.5, 55, n, n + 1, Inf, NA_real_)
+  f <- fct_num
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(-breaks)) && length(x) == n)
+      stop("negated a break vector that also needs reversal")
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, breaks), fct_num(x, rev(breaks)))
+
+})

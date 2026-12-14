@@ -164,10 +164,10 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       cli::cli_abort("{.arg breaks} must contain only finite, non-missing values.")
     }
     if (is.object(breaks) || is.unsorted(breaks, strictly = TRUE)) {
-      descending <- !is.object(breaks) && length(breaks) >= 1024L &&
-        breaks[[1L]] > breaks[[length(breaks)]] && isFALSE(is.unsorted(-breaks, strictly = TRUE))
-      if (descending) {
-        breaks <- rev(breaks)
+      reversed <- if (!is.object(breaks) && length(breaks) >= 1024L &&
+                      breaks[[1L]] > breaks[[length(breaks)]]) rev(breaks)
+      if (length(reversed) && isFALSE(is.unsorted(reversed, strictly = TRUE))) {
+        breaks <- reversed
       } else {
         if (anyDuplicated(breaks)) {
           cli::cli_abort("{.arg breaks} must contain distinct values.")

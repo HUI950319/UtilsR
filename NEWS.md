@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` reuses reversed explicit break points for validation and binning.
+
 * `PlotScatter3()` reuses missing row positions and zero bounds for two aliased integer axes.
 
 * `fmt_flatten()` retains the names of each nested list while recursing through its children.
