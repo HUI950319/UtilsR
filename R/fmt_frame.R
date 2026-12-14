@@ -68,8 +68,10 @@
   if (is.null(col) || all(is.na(col)) || !length(element$sides)) {
     return(grid::grobTree(bg, name = "frame_sides"))
   }
-  sides <- intersect(c("t", "l", "b", "r"), strsplit(element$sides, "", fixed = TRUE)[[1]])
-  if (!length(sides)) return(grid::grobTree(bg, name = "frame_sides"))
+  sides <- c("t", "l", "b", "r")
+  selected <- sides %in% strsplit(element$sides, "", fixed = TRUE)[[1L]]
+  if (!any(selected)) return(grid::grobTree(bg, name = "frame_sides"))
+  sides <- sides[selected]
   coordinates <- list(x, y, width, height)
   scalar_npc <- all(vapply(coordinates, function(value) {
     inherits(value, "simpleUnit") && length(value) == 1L &&
@@ -84,9 +86,8 @@
     r <- cx + half_width
     b <- cy - half_height
     t <- cy + half_height
-    at <- match(sides, c("t", "l", "b", "r"))
     ends <- list(c(l, l, l, r), c(t, b, b, b), c(r, l, r, r), c(t, t, b, t))
-    end <- function(k) grid::unit(ends[[k]][at], "npc")
+    end <- function(k) grid::unit(ends[[k]][selected], "npc")
   } else {
     l <- x - width * 0.5
     r <- x + width * 0.5

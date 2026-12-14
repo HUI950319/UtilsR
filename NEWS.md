@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the established frame-side selection directly for native segment coordinates.
+
 * Calculate the framed tick theme once while preserving each guide's own settings.
 
 * Construct one measurement expression for adjacent references to the same margin grob.
