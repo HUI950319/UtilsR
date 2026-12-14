@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Construct one measurement expression for adjacent references to the same margin grob.
+
 * Classify multiple observed rank groups without an unnecessary constant-range scan.
 
 * Keep wide-interval normalization while skipping checks already made unnecessary by a nonfinite span.

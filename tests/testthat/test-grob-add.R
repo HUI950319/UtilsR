@@ -488,3 +488,22 @@ test_that("A scalar native grid unit needs only one finite coefficient check", {
   expect_false(fn(grid::unit(Inf, "npc")))
   expect_true(fn(grid::unit(c(1, 3), "cm")))
 })
+
+test_that("Repeated side grobs reuse their automatic width expressions", {
+  base <- gtable::gtable(grid::unit(1, "cm"), grid::unit(1, "cm"))
+  base <- gtable::gtable_add_grob(base, grid::rectGrob(), 1, 1, name = "panel")
+  rect <- grid::rectGrob(width = grid::unit(3, "cm"), name = "reused")
+  other <- grid::circleGrob(r = grid::unit(.6, "cm"), name = "additional")
+  margin <- c(rep(list(rect), 20L), list(other))
+  expected <- grob_add(base, margin, position = "left")
+  original <- grid::grobWidth
+  visits <- 0L
+  local_mocked_bindings(grobWidth = function(x) {
+    if (rlang::is_reference(x, rect)) visits <<- visits + 1L
+    original(x)
+  }, .package = "grid")
+  actual <- grob_add(base, margin, position = "left")
+  expect_identical(actual[["layout"]], expected[["layout"]])
+  expect_identical(actual[["widths"]], expected[["widths"]])
+  expect_identical(visits, 1L)
+})

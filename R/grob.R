@@ -207,7 +207,13 @@ grob_add <- function(
       space <- if (!is.object(grob) && length(grob) == 1L) {
         measure(grob[[1L]])
       } else {
-        sizes <- lapply(grob, measure)
+        previous <- previous_size <- NULL
+        sizes <- lapply(grob, function(child) {
+          if (rlang::is_reference(child, previous)) return(previous_size)
+          previous <<- child
+          previous_size <<- measure(child)
+          previous_size
+        })
         if (length(sizes) == 1L) sizes[[1L]] else do.call(grid::unit.pmax, sizes)
       }
     }
