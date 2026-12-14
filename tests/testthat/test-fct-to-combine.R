@@ -1440,3 +1440,17 @@ test_that("Shared flags retain both tuple labels when their endpoints differ", {
   expect_identical(levels(expected), c("FALSE & FALSE", "TRUE & TRUE"))
   expect_identical(is.na(expected), is.na(flags))
 })
+
+test_that("Repeated incomplete tuple fields reuse their original missing mask", {
+  x <- factor(rep(c("a", "b", NA), 420L))
+  f <- fct_to_combine.default
+  checks <- 0L
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(combined))) checks <<- checks + 1L
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  result <- f(x, x, x, x)
+  expect_identical(result, fct_to_combine.default(x, x, x, x))
+  expect_identical(is.na(result), is.na(x))
+  expect_identical(checks, 0L)
+})

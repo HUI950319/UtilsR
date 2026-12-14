@@ -323,8 +323,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     combined <- is.na(columns[[1L]])
     if (length(columns) > 1L) {
       for (j in seq.int(2L, length(columns))) {
-        if (stop_when_complete && all(combined)) break
         if (stop_when_complete && rlang::is_reference(columns[[1L]], columns[[j]])) next
+        if (stop_when_complete && all(combined)) break
         combined <- combined | is.na(columns[[j]])
       }
     }
