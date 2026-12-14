@@ -2427,3 +2427,25 @@ test_that("Rank correlation scaling reuses incomplete axis availability", {
   expect_equal(sum(is.na(run(f)[["A"]])), 2L)
 
 })
+
+test_that("Shared incomplete correlation coordinates have one finite mask", {
+
+  n <- 1260L
+  score <- seq_len(n) / 10
+  score[c(15L, 101L)] <- NA_real_
+  d <- data.frame(item = rep(sprintf("k%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(score, score))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(y)) && length(x) == n)
+      stop("rebuilt shared finite correlation coordinates")
+    base::is.finite(x)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", use_rank = FALSE,
+                                    scale_x = "minmax", scale_y = "minmax", show.label = FALSE)))
+    attr(p, "cor_results")
+  }
+  expect_identical(run(f), run(PlotRankCor))
+
+})

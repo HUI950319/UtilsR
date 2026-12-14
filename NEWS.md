@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` filters one axis when incomplete scaled coordinates are shared by both methods.
+
 * `fmt_bg()` reads discrete limits directly when one trained scale defines the background stripes.
 
 * `fmt_com()` converts observed factor keys instead of every original row when resolving the available groups.
