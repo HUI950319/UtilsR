@@ -619,3 +619,20 @@ test_that("Valid plot index extrema already rule out missing positions", {
   expect_identical(result[[2L]]$labels$title, "b")
   expect_error(flatten(plots, select_inds = c(2L, NA_integer_)), "finite integer")
 })
+
+test_that("Flattened native patchworks batch their immediate children", {
+
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  plots <- patchwork::wrap_plots(lapply(letters[1:5], function(label) p + ggplot2::ggtitle(label)))
+  reads <- 0L
+  f <- fmt_flatten
+  environment(f) <- list2env(list(.patchwork_children = function(p) {
+    reads <<- reads + 1L
+    .patchwork_children(p)
+  }), parent = environment(f))
+  flatten <- function(fn) lapply(.patchwork_children(fn(plots, ncol = 2L, select_inds = c(4, 2, 1))),
+                                 function(p) p[["labels"]][["title"]])
+  expect_identical(flatten(f), flatten(fmt_flatten))
+  expect_identical(reads, 1L)
+
+})

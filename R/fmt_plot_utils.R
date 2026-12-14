@@ -717,7 +717,7 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
       }
       children <- flatten_lists(plot_obj)
     } else {
-      children <- if (length(plot_obj) >= 16L && identical(class(plot_obj)[1L], "patchwork") &&
+      children <- if (length(plot_obj) >= 2L && identical(class(plot_obj)[1L], "patchwork") &&
                       is.null(attr(plot_obj, "patchwork_free_settings", exact = TRUE))) {
         tryCatch(.patchwork_children(plot_obj), error = function(e) NULL)
       }
