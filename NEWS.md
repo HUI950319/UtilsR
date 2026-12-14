@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Butterfly category formatting resolves ordered calendar label collisions without rebuilding labels for the original vector.
+
 * `PlotButterfly2()` retains observed fill keys and missing rows from the same native factor tally.
 
 * Paired Pearson calculations skip materializing a finite-row selection for complete aliased integer64 coordinates.

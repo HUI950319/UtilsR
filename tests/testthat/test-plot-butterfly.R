@@ -2324,3 +2324,18 @@ test_that("Wing fill limits reuse observed counts for missing values", {
   expect_identical(scale(draw(f)), scale(draw(PlotButterfly2)))
 
 })
+
+test_that("Sorted colliding dates reuse their measured display keys", {
+
+  n <- 1300L
+  x <- as.Date("2026-01-01") + seq_len(n) / 24
+  f <- .butterfly_category_labels
+  largest <- 0L
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (inherits(x, "Date")) largest <<- largest + length(x)
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .butterfly_category_labels(x))
+  expect_equal(largest, n)
+
+})

@@ -712,13 +712,18 @@ PlotButterfly <- function(
     decreasing <- isTRUE(raw_time[[1L]] > raw_time[[length(raw_time)]]) &&
       isFALSE(is.unsorted(-raw_time[seq.int(1L, length(raw_time), length.out = 32L)]))
     ordered_time <- if (decreasing) -raw_time else raw_time
-    if (isFALSE(is.unsorted(ordered_time, strictly = TRUE))) {
-      if (!anyDuplicated(as.character(value))) return(value)
-    } else if (isFALSE(is.unsorted(ordered_time)) &&
-               "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-      sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw_time)
-      labels <- as.character(value[cumsum(sizes) - sizes + 1L])
+    unique_time <- isFALSE(is.unsorted(ordered_time, strictly = TRUE))
+    sizes <- if (!unique_time && isFALSE(is.unsorted(ordered_time)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      getExportedValue("vctrs", "vec_run_sizes")(raw_time)
+    }
+    if (unique_time || length(sizes)) {
+      times <- if (unique_time) value else value[cumsum(sizes) - sizes + 1L]
+      labels <- as.character(times)
       if (!anyDuplicated(labels)) return(value)
+      collision <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
+      labels[collision] <- paste0(labels[collision], " [", .cat_time_key(times[collision]), "]")
+      return(if (unique_time) labels else rep.int(labels, sizes))
     }
   }
   .register_integer64(value)
