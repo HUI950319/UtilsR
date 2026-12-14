@@ -5379,17 +5379,21 @@ fmt_com <- function(plot,
             individual_pairs <- function() {
               pair_args <- test_args
               pair_args$id <- pair_args$comparisons <- NULL
+              values <- as.character(d[[variable]])
               parts <- lapply(pairs, function(pair) {
-                part <- d[as.character(d[[variable]]) %in% as.character(pair), , drop = FALSE]
+                pair <- as.character(pair)
+                rows <- which(values %in% pair)
+                part <- d[rows, , drop = FALSE]
                 if (paired) {
-                  ids <- lapply(as.character(pair), function(group) part$.fmt_com_id[as.character(part[[variable]]) == group])
+                  labels <- values[rows]
+                  ids <- lapply(pair, function(group) part$.fmt_com_id[labels == group])
                   common <- intersect(ids[[1L]], ids[[2L]])
                   minimum_pairs <- if (identical(method_name, "t_test")) 2L else 1L
                   if (length(common) < minimum_pairs) return(NULL)
                   part <- part[part$.fmt_com_id %in% common, , drop = FALSE]
                   part <- part[order(part[[variable]], part$.fmt_com_id), , drop = FALSE]
                 }
-                part[[variable]] <- if (directional) factor(as.character(part[[variable]]), levels = as.character(pair)) else
+                part[[variable]] <- if (directional) factor(as.character(part[[variable]]), levels = pair) else
                   droplevels(part[[variable]])
                 if (identical(method_name, "t_test")) {
                   tryCatch(call_method(part, pair_args), error = function(e) {

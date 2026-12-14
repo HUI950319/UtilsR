@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_com()` translates panel labels once for paired comparisons and shares the selected row labels during ID matching.
+
 * `PlotButterfly2()` checks its native factor categories directly and strips integer codes only to exclude rejected levels.
 
 * Two-set UpSet intersections compare only lookup positions within the sorted larger set.

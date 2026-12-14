@@ -1362,3 +1362,24 @@ test_that("Observed automatic pairs need no repeated membership checks", {
     expect_equal(run(f), run(fmt_com))
   }
 })
+
+test_that("Paired comparison families translate source labels once", {
+
+  n <- 300L
+  d <- data.frame(x = rep(c("A", "B", "C"), each = n),
+                  y = c(seq_len(n), seq_len(n) * 1.2, seq_len(n) * 1.4))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  reads <- 0L
+  f <- fmt_com
+  e <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(d[[variable]])) && length(x) == nrow(d))
+      reads <<- reads + 1L
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  environment(f) <- e
+  e$fmt_com <- f
+  draw <- function(fn) com_stat(fn(p, com_method = "all", method.args = list(paired = TRUE)))
+  expect_equal(draw(f), draw(fmt_com))
+  expect_identical(reads, 1L)
+
+})
