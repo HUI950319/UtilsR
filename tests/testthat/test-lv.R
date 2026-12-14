@@ -2787,3 +2787,17 @@ test_that("Aliased varying factors count their common cells as one factor", {
   expect_identical(result, expected)
   expect_identical(result[["n"]], c(1500L, 3000L, 1500L))
 })
+
+test_that("Large inspection dictionaries use observed counts to choose table layout", {
+  d <- data.frame(a = ordered(rep(c("L1", "L8", NA), 500L),
+                                levels = paste0("L", seq_len(160L))),
+                  b = factor(rep(c("Y", "X"), 750L)))
+  f <- lv.data.frame
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)))
+      stop("rescanned inspection category codes after tallying the table")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture_lv(fn(d, count = c(a, b)))[["tables"]]
+  expect_identical(run(f), run(lv.data.frame))
+})

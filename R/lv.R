@@ -1193,7 +1193,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
             (nlevels(values) == 100L && !anyNA(unclass(values))))) return(nlevels(values))
         if (ordinary && !anyNA(levels(values))) {
           tally <- .factor_tally(values)
-          return(length(tally$codes) + as.integer(anyNA(tally$row_codes)))
+          return(length(tally$codes) + as.integer(sum(tally$counts) < length(values)))
         }
         if (!is.object(values) && (is.character(values) || is.integer(values)) &&
             length(values) > 101L && !anyDuplicated(values[seq_len(101L)])) return(101L)
