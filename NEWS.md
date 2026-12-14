@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the same finite row selection for correlation scaling and centering.
+
 * Reuse the known negative sign when missing cells are present in long correlation axes.
 
 * Use the existing shared feature positions to limit circular link sector lookups.

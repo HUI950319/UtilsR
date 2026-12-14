@@ -2364,3 +2364,23 @@ test_that("Negative incomplete correlation axes need no sign vector", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Correlation centering reuses the finite rows found by scaling", {
+  n <- 1220L
+  d <- data.frame(item = rep(sprintf("x%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(seq_len(n), sqrt(seq_len(n))))
+  d[["score"]][c(7L, 19L, n + 4L)] <- NA_real_
+  f <- PlotRankCor
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(x)) && length(x) == n &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.center_scale_vec)), logical(1L))))
+      stop("recomputed finite rows while centering correlation axes")
+    base::is.finite(x)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+      use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE)))
+    p[["data"]]
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})

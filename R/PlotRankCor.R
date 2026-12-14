@@ -648,9 +648,9 @@ PlotRankCor <- function(
   rownames(rank_wide) <- NULL
 
   # ---- Scale x/y values (only when use_rank = FALSE) ----
-  .center_scale_vec <- function(x, complete, bounds = NULL) {
+  .center_scale_vec <- function(x, complete, bounds = NULL, finite = NULL) {
     if (!length(x)) return(x)
-    observed <- if (!complete) which(is.finite(x))
+    observed <- if (!complete) which(finite)
     if (!complete && !length(observed)) return(x)
     origin <- x[if (complete) 1L else observed[1L]]
     if (is.null(bounds)) bounds <- range(if (complete) x else x[observed])
@@ -670,6 +670,7 @@ PlotRankCor <- function(
   .scale_vec <- function(x, method) {
     bounds <- if (length(x) && !is.object(x)) c(min(x), max(x))
     complete <- !is.null(bounds) && all(is.finite(bounds))
+    finite <- NULL
     if (!complete) {
       bounds <- NULL
       finite <- is.finite(x)
@@ -681,7 +682,7 @@ PlotRankCor <- function(
           (method == "minmax" || length(x) > 1L)) return(rep.int(0, length(x)))
       from_minimum <- method == "minmax" && complete && length(bounds) && x[[1L]] == bounds[1L]
       from_maximum <- method == "minmax" && complete && length(bounds) && x[[1L]] == bounds[2L]
-      x <- .center_scale_vec(x, complete, bounds)
+      x <- .center_scale_vec(x, complete, bounds, finite)
       if (from_minimum) return(x)
       if (from_maximum) return(x + 1)
     }
