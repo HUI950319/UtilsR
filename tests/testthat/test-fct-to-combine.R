@@ -1454,3 +1454,20 @@ test_that("Repeated incomplete tuple fields reuse their original missing mask", 
   expect_identical(is.na(result), is.na(x))
   expect_identical(checks, 0L)
 })
+
+test_that("Partial factor tuple aliases share filtered input encoding", {
+
+  n <- 4200L
+  x <- factor(rep(c("high", "low", NA), length.out = n))
+  g <- factor(rep(c("one", "two"), each = n / 2L))
+  f <- fct_to_combine.default
+  count <- 0L
+  environment(f) <- list2env(list(as.integer = function(arg, ...) {
+    if (identical(substitute(arg), quote(v)) && is.factor(arg) && identical(levels(arg), levels(x)))
+      count <<- count + 1L
+    base::as.integer(arg, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x, g), fct_to_combine(x, x, g))
+  expect_identical(count, 1L)
+
+})

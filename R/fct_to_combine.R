@@ -485,8 +485,17 @@ fct_to_combine.default <- function(..., sep = " & ") {
       value <- if (is.null(complete_rows)) args[[1L]] else args[[1L]][complete_rows]
       inputs <- rep(list(encode_input(value)), length(args))
     } else {
-      if (!is.null(complete_rows)) args <- lapply(args, function(v) v[complete_rows])
-      inputs <- unname(lapply(args, encode_input))
+      previous <- encoded <- NULL
+      inputs <- unname(lapply(args, function(value) {
+        if (n >= 1024L && rlang::is_reference(value, previous)) return(encoded)
+        subset <- if (is.null(complete_rows)) value else value[complete_rows]
+        result <- encode_input(subset)
+        if (n >= 1024L) {
+          previous <<- value
+          encoded <<- result
+        }
+        result
+      }))
     }
   }
   # Group integer codes before building labels; repeated rows need no strings.
