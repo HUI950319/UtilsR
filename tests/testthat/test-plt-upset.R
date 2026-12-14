@@ -2081,3 +2081,16 @@ test_that("Empty UpSet bit coding returns the zero-length result", {
   expect_identical(.upset_row_codes(list(), n = 4L), rep.int(0L, 4L))
 
 })
+
+test_that("Sparse two-set UpSet intersections avoid the sorted lookup clamp", {
+
+  left <- seq.int(2L, 200000L, by = 2L)
+  right <- c(5L, 8L, 10L, 220001L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(pmax.int = function(..., na.rm = FALSE) {
+    stop("clamped all sparse UpSet lookup indices")
+  }), parent = environment(f))
+  expect_identical(f(list(a = left, b = right)), 3L)
+  expect_identical(f(list(a = left, b = c(5L, 220001L))), 2L)
+
+})

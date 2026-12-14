@@ -718,8 +718,9 @@ plt_upset <- function(data,
           identical(small, large[seq.int(offset + 1L, length.out = n_small)])) {
         length(small)
       } else if (length(large) >= 1024L && length(small) <= length(large) / 64) {
-        at <- pmax.int(1L, findInterval(small, large))
-        sum(large[at] == small)
+        at <- findInterval(small, large)
+        present <- at > 0L
+        sum(large[at[present]] == small[present])
       } else {
         sum(left %in% right)
       }
