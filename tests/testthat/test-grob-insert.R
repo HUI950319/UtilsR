@@ -655,3 +655,12 @@ test_that("Inset name collisions hash only names from the same family", {
   expect_identical(out[["layout"]], grob_insert(gt, grid::rectGrob())[["layout"]])
   expect_identical(tail(out[["layout"]][["name"]], 1L), "inset.2")
 })
+
+test_that("Inserting into a missing panel stops before building the inset", {
+  base <- gtable::gtable(grid::unit(1, "cm"), grid::unit(1, "cm"))
+  inset <- ggplot2::ggplot() + ggplot2::geom_point(
+    data = function(x) stop("inset data evaluated"), mapping = ggplot2::aes(x, y))
+  expect_error(grob_insert(base, inset), "Cannot find the panel area")
+  out <- grob_insert(base, grid::rectGrob(), align_to = "full")
+  expect_identical(out[["layout"]][["name"]], "inset")
+})

@@ -400,12 +400,6 @@ grob_insert <- function(
     stop("Failed to convert 'plot' to a gtable.", call. = FALSE)
   }
 
-  # Convert inset to grob
-  inset_grob <- grob_as(inset)
-  if (is.null(inset_grob)) {
-    stop("Failed to convert 'inset' to a grob.", call. = FALSE)
-  }
-
   # Find the reference area in the gtable layout
   if (align_to == "panel") {
     bounds <- .grob_panel_bounds(gt$layout)
@@ -465,6 +459,11 @@ grob_insert <- function(
     ref_b <- nrow(gt)
     ref_l <- 1
     ref_r <- ncol(gt)
+  }
+
+  inset_grob <- grob_as(inset)
+  if (is.null(inset_grob)) {
+    stop("Failed to convert 'inset' to a grob.", call. = FALSE)
   }
 
   # Build the inset viewport as a grob placed in the reference area
