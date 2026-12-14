@@ -3766,3 +3766,17 @@ test_that("Hidden console columns skip alignment type inference", {
     expect_identical(run(f), run(pr_table))
   }
 })
+
+test_that("Long styled console words count their remaining graphemes once", {
+  text <- paste0("\033[31m", paste(rep("A\u4e2de\u0301", 26L), collapse = ""), "\033[39m")
+  original <- cli::ansi_nchar
+  expected <- lapply(c(1L, 3L), function(w) ._pr_wrap(text, w))
+  reads <- 0L
+  local_mocked_bindings(ansi_nchar = function(x, type = "chars") {
+    if (identical(type, "chars") && identical(substitute(x), quote(s))) reads <<- reads + 1L
+    original(x, type = type)
+  }, .package = "cli")
+  actual <- lapply(c(1L, 3L), function(w) ._pr_wrap(text, w))
+  expect_identical(actual, expected)
+  expect_identical(reads, 2L)
+})

@@ -191,6 +191,7 @@
       return(substring(s, first, first + (stride - 1L)))
     }
     out <- character()
+    remaining <- cli::ansi_nchar(s, type = "chars")
     while (cli::ansi_nchar(s, type = "width") > width) {
       part <- cli::ansi_strtrim(s, width, ellipsis = "")
       n <- cli::ansi_nchar(part, type = "chars")
@@ -199,7 +200,8 @@
         part <- cli::ansi_strtrim(cli::ansi_substr(s, 1L, 1L), width)
       }
       out <- c(out, part)
-      s <- cli::ansi_substr(s, n + 1L, cli::ansi_nchar(s, type = "chars"))
+      s <- cli::ansi_substr(s, n + 1L, remaining)
+      remaining <- remaining - n
     }
     if (nzchar(cli::ansi_strip(s)) || !length(out)) c(out, s) else out
   })
