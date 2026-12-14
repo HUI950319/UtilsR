@@ -2062,3 +2062,20 @@ test_that("Pairwise Jaccard intersections reuse pruned set sizes", {
   }), parent = environment(f))
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
+
+test_that("Decreasing Jaccard range counts reuse reversed sparse values", {
+
+  a <- 1:3000
+  b <- seq.int(5998L, 2L, by = -2L)
+  d <- data.frame(group = rep(c("a", "b"), c(length(a), length(b))), feature = c(a, b))
+  negations <- 0L
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (!missing(e2)) return(base::`-`(e1, e2))
+    if (identical(substitute(e1), quote(sparse))) negations <<- negations + 1L
+    base::`-`(e1)
+  }), parent = environment(f))
+  expect_identical(unname(f(d, "group", "feature", return_type = "data")[1L, 2L]), 1500 / 4499)
+  expect_identical(negations, 1L)
+
+})

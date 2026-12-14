@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Mixed dense and sparse Jaccard sets share the reverse-ordered lookup vector after a small order probe.
+
 * Discrete axis tiles clip already ordered bounds without constructing pairwise minimum and maximum vectors.
 
 * Category UpSet charts reuse a membership calculation for aliased fields with the same target level.

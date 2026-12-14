@@ -601,12 +601,14 @@ PlotHeatmapJaccard <- function(
             as.double(upper) - lower + 1
           } else if (is.integer(gi) && is.integer(gj) && (dense_i || dense_j)) {
             sparse <- if (dense_i) gj else gi
-            if (isFALSE(is.unsorted(sparse))) {
-              at <- findInterval(c(as.double(lower) - 1, upper), sparse)
-              at[2L] - at[1L]
-            } else if (isTRUE(sparse[[1L]] > sparse[[length(sparse)]]) &&
-                       isFALSE(is.unsorted(-sparse))) {
-              at <- findInterval(c(-as.double(upper) - 1, -as.double(lower)), -sparse)
+            n_sparse <- length(sparse)
+            decreasing <- isTRUE(sparse[[1L]] > sparse[[n_sparse]]) &&
+              isFALSE(is.unsorted(-sparse[seq.int(1L, n_sparse, length.out = 32L)]))
+            ordered <- if (decreasing) -sparse else sparse
+            if (isFALSE(is.unsorted(ordered))) {
+              limits <- if (decreasing) c(-as.double(upper) - 1, -as.double(lower)) else
+                c(as.double(lower) - 1, upper)
+              at <- findInterval(limits, ordered)
               at[2L] - at[1L]
             } else sum(sparse >= lower & sparse <= upper)
           } else sum(gi %in% gj)
