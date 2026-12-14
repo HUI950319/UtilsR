@@ -1608,3 +1608,18 @@ test_that("Shared integer64 KNN predictors validate and convert once", {
   expect_identical(scans, 1L)
 
 })
+
+test_that("Aliased ordinary factor donor counts use native factor missingness", {
+
+  n <- 1500L
+  one <- factor(rep(NA_character_, n), levels = c("a", "b"))
+  one[c(7L, 12L)] <- "a"
+  d <- vctrs::new_data_frame(list(a = one, b = one, x = seq_len(n)))
+  f <- impute_na_knn
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(x)) && is.factor(x) && length(x) == n) stop("allocated a complete donor mask for an ordinary factor")
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_error(f(d, k = 3L, verbose = FALSE), "a [(]2[)], b [(]2[)]")
+
+})

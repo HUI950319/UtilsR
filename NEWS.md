@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* KNN donor validation uses the native count helper for ordinary factors without an explicit missing level.
+
 * Pairwise ANOVA checks endpoints before scanning samples for constant observations.
 
 * Continuous dot counts detect varying factor keys without an independent full missingness scan.

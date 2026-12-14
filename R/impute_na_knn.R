@@ -165,7 +165,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
     n <- length(x)
-    if (!is.object(x)) {
+    native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
+    if (!is.object(x) || (native_factor && !anyNA(levels(x)))) {
       if (n >= 1024L && rlang::is_reference(x, previous_donor)) return(previous_count)
       count <- n - .count_missing_values(x)
       if (n >= 1024L) {
@@ -181,7 +182,6 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     missing <- .native_time_na(x, mask = TRUE)
     native_time <- !is.null(missing)
     if (!native_time) missing <- is.na(x)
-    native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (labelled_cols[[var]] || integer64_cols[[var]] ||
         (native_factor && anyNA(levels(x))) ||
         inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
