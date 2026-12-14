@@ -2058,3 +2058,20 @@ test_that("Different raster span endpoints skip uniform span scans", {
                    .resolve_panel_size(gt, seq_len(n), "width", NULL, "in", cells))
 
 })
+
+test_that("Integral raster cells share layout dimension bounds", {
+
+  n <- 120L
+  gt <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
+  cells <- rep(c(2L, 1L, 3L, 4L), length.out = n + 1L)
+  lower_reads <- 0L
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(cell_sizes))) lower_reads <<- lower_reads + 1L
+    base::min(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(gt, seq_len(n), "width", NULL, "in", cells),
+                   as.double(cells[seq_len(n)] + cells[seq_len(n) + 1L]))
+  expect_identical(lower_reads, 1L)
+
+})

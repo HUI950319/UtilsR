@@ -703,11 +703,11 @@ fmt_raster <- function(
       same_spans <- !is.null(span_ids) && attr(span_ids, "n") < length(spanning)
       distinct <- if (!same_spans) spanning else if (attr(span_ids, "n") == 1L) spanning[1L] else
         spanning[!duplicated(span_ids, nmax = attr(span_ids, "n"))]
-      uniform_cells <- length(distinct) >= 32L &&
-        isTRUE(is.finite(cell_sizes[[1L]]) && min(cell_sizes) == max(cell_sizes))
-      integral_cells <- !uniform_cells && length(distinct) >= 32L &&
-        min(cell_sizes) >= 0 && is.finite(max(cell_sizes)) &&
-        max(cell_sizes) * length(cell_sizes) <= 2^53 && all(cell_sizes == trunc(cell_sizes))
+      bounds <- if (length(distinct) >= 32L) c(min(cell_sizes), max(cell_sizes))
+      uniform_cells <- length(bounds) && isTRUE(is.finite(bounds[[1L]]) && bounds[[1L]] == bounds[[2L]])
+      integral_cells <- !uniform_cells && length(bounds) &&
+        bounds[[1L]] >= 0 && is.finite(bounds[[2L]]) &&
+        bounds[[2L]] * length(cell_sizes) <= 2^53 && all(cell_sizes == trunc(cell_sizes))
       totals <- if (uniform_cells) {
         as.double(cell_sizes[[1L]]) * (to[distinct] - from[distinct] + 1L)
       } else if (integral_cells) {
