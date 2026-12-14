@@ -147,12 +147,13 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   }
   check_axis <- function(x, arg) {
     if (is.null(x) || isTRUE(x) || isFALSE(x)) return(invisible(NULL))
-    if (!(typeof(x) %in% c("integer", "double")) || is.object(x) || !is.null(dim(x)) ||
-        anyNA(x) || (length(x) && (min(x) < 1 ||
-          (!is.integer(x) && (!is.finite(max(x)) || any(x != floor(x))))))) {
+    native <- typeof(x) %in% c("integer", "double") && !is.object(x) && is.null(dim(x))
+    upper <- if (native && length(x)) max(x)
+    if (!native || (length(upper) &&
+        (!is.finite(upper) || min(x) < 1 || (!is.integer(x) && any(x != floor(x)))))) {
       cli::cli_abort("{.arg {arg}} must be TRUE, FALSE, NULL or finite positive integer plot indices.")
     }
-    if (length(x) && max(x) > n) {
+    if (length(upper) && upper > n) {
       cli::cli_abort("{.arg {arg}} indices exceed the number of editable plots ({n}).")
     }
   }

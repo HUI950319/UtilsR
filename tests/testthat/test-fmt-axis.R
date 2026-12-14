@@ -586,3 +586,20 @@ test_that("Repeated local guide themes are hidden together", {
   expect_identical(actual$guides$guides$y$params, expected$guides$guides$y$params)
   expect_identical(clones, 1L)
 })
+
+test_that("Axis index validation shares the selector's upper bound", {
+
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  index <- rep(c(1, 3), 2300L)
+  reads <- 0L
+  f <- fmt_axis
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (rlang::is_reference(x, index)) reads <<- reads + 1L
+    base::max(x, ...)
+  }), parent = environment(f))
+  converted <- f(rep(list(p), 4L), x.axis = index)
+  expected <- fmt_axis(rep(list(p), 4L), x.axis = index)
+  expect_identical(lapply(converted, function(x) x$theme), lapply(expected, function(x) x$theme))
+  expect_identical(reads, 1L)
+
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_axis()` uses the same upper bound for finite value and plot index validation.
+
 * KNN donor validation uses the native count helper for ordinary factors without an explicit missing level.
 
 * Pairwise ANOVA checks endpoints before scanning samples for constant observations.
