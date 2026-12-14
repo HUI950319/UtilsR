@@ -2552,3 +2552,22 @@ test_that("Nonfinite interval spans skip subsequent width scans before recovery"
   expect_identical(f(est, lo, hi, units, FALSE, valid),
                    .ci_scale(est, lo, hi, units, FALSE, valid))
 })
+
+test_that("Sparse matched CI brackets reuse positions across fields", {
+
+  n <- 2600L
+  x <- sprintf("%d (%d, %d]", seq_len(n), seq_len(n) - 1L, seq_len(n) + 1L)
+  at <- c(12L, 200L, 2055L)
+  x[at] <- sub("]", ")", x[at], fixed = TRUE)
+  f <- .ci_extract
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(g)) && length(list(...)) &&
+        is.logical(list(...)[[1L]]) && length(list(...)[[1L]]) == n)
+      stop("selected each captured CI field with the full bracket mask")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  actual <- f(x)
+  expect_identical(actual, .ci_extract(x))
+  expect_identical(which(actual[["valid"]]), at)
+
+})

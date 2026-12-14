@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* The CI parser slices each captured field with one set of positions after rejecting unmatched brackets.
+
 * `stat_ci()` probes large interval fields before allocating negated values for the descending-order check.
 
 * `pal_get()` reports fully rejected colour inputs before allocating a colour conversion matrix.

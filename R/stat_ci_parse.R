@@ -618,10 +618,11 @@ stat_ci_parse <- function(x,
   })
   paired <- (g[[2L]] == "(") == (g[[6L]] == ")")
   if (!all(paired)) {
-    if (!any(paired)) return(empty_match())
-    hit <- hit[paired]
-    g <- lapply(g, "[", paired)
-    text <- text[paired]
+    keep <- which(paired)
+    if (!length(keep)) return(empty_match())
+    hit <- hit[keep]
+    g <- lapply(g, "[", keep)
+    text <- text[keep]
   }
   match_widths <- attr(matched, "match.length")
   end <- 1L + if (length(hit) == n) match_widths else match_widths[hit]
