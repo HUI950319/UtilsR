@@ -50,7 +50,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p>Classify multiple observed rank groups without an unnecessary constant-range scan.</p></li>
+<ul><li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> shares caption preparation and observed-level counts when stages alias.</p></li>
+<li><p>Combined factor tuples share filtering and encoding for adjacent aliased inputs while preserving all component labels.</p></li>
+<li><p>Sorted sparse UpSet matches keep their full lookup when each member is at or above the larger set’s lower bound.</p></li>
+<li><p>Category charts retain complete native single-level factors without creating an observed-code tally.</p></li>
+<li><p><code><a href="../reference/grob_insert.html">grob_insert()</a></code> caches native factor layout names while checking added sides for plot alignment.</p></li>
+<li><p><code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> resolves the shared placement of wrap strips once while retaining axis-specific grid placement.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> skips a constant-label range scan when the first and last display values differ.</p></li>
+<li><p>ANSI wrapping accumulates styled fragments before combining the final wrapped lines.</p></li>
+<li><p><code><a href="../reference/pr_tree.html">pr_tree()</a></code> reuses its child classification when styling a name, attributes, and the depth indicator.</p></li>
+<li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> retains a complete integer64 vector when centering histogram values at its observed minimum.</p></li>
+<li><p>Console sparklines use known numeric bounds to recover the standard deviation of extreme complete values.</p></li>
+<li><p><code><a href="../reference/PlotScatter2.html">PlotScatter2()</a></code> converts a shared marginal range once when two aliased axes have the same trained bounds.</p></li>
+<li><p>Aliased ordered UpSet members reuse their shared category dictionary and retain the established output factor class.</p></li>
+<li><p><code><a href="../reference/fmt_axis.html">fmt_axis()</a></code> builds a merged hiding theme only when both axes have requested selections.</p></li>
+<li><p>Scale inference skips a full infinite-value mask when a plain position vector has a finite endpoint.</p></li>
+<li><p><code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> checks missing and transparent border entries using one missingness mask.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> wraps correlation summaries using the measured width of each group entry without remeasuring joined text.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> filters one axis when incomplete scaled coordinates are shared by both methods.</p></li>
+<li><p><code><a href="../reference/fmt_bg.html">fmt_bg()</a></code> reads discrete limits directly when one trained scale defines the background stripes.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> converts observed factor keys instead of every original row when resolving the available groups.</p></li>
+<li><p><code><a href="../reference/fmt_com.html">fmt_com()</a></code> translates panel labels once for paired comparisons and shares the selected row labels during ID matching.</p></li>
+<li><p><code><a href="../reference/PlotButterfly2.html">PlotButterfly2()</a></code> checks its native factor categories directly and strips integer codes only to exclude rejected levels.</p></li>
+<li><p>Two-set UpSet intersections compare only lookup positions within the sorted larger set.</p></li>
+<li><p>The UpSet bit code helper produces an empty vector when it receives zero sets and no row count.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses the existing variable levels directly when the matrix columns already follow their displayed order.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> produces the known missing mask or count for level-less factors without stripping their codes.</p></li>
+<li><p>Packed factor counts check shared nonadjacent field codes only through their canonical input.</p></li>
+<li><p>Custom special-value patterns reuse integer match positions to remove previously counted strings.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> keeps the unique-feature color path for descending distinct labels without hashing.</p></li>
+<li><p>Mixed dense and sparse Jaccard sets share the reverse-ordered lookup vector after a small order probe.</p></li>
+<li><p>Discrete axis tiles clip already ordered bounds without constructing pairwise minimum and maximum vectors.</p></li>
+<li><p>Category UpSet charts reuse a membership calculation for aliased fields with the same target level.</p></li>
+<li><p>Chord tables with one observed category on each axis use the available row count without materializing factor codes.</p></li>
+<li><p>Ordered decreasing numeric category values bypass a distinct-value hash during butterfly formatting.</p></li>
+<li><p>Butterfly category formatting resolves ordered calendar label collisions without rebuilding labels for the original vector.</p></li>
+<li><p><code><a href="../reference/PlotButterfly2.html">PlotButterfly2()</a></code> retains observed fill keys and missing rows from the same native factor tally.</p></li>
+<li><p>Paired Pearson calculations skip materializing a finite-row selection for complete aliased integer64 coordinates.</p></li>
+<li><p>Subnormal p-value display applies its usual rounding to tokens that actually exceed the requested precision.</p></li>
+<li><p>Scientific decimal parsing keeps distinct exponent positions without repeating a range scan when the endpoint positions differ.</p></li>
+<li><p>Time category keys skip the constant-range scan when their first and last values differ.</p></li>
+<li><p>Category set membership handles gaps directly in the comparison for a single observed text category.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> selects the exact sampled threshold by partial ordering before ranking the qualifying rows.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> formats fully populated count-table cells directly after checking their minimum count.</p></li>
+<li><p>Facet column inspection skips omitted arguments in expressions such as matrix subscripts so tag layers keep the assigned panels.</p></li>
+<li><p>Legend title formatting resolves shared calculated aesthetic defaults once across matching layers.</p></li>
+<li><p><code><a href="../reference/fmt_tag.html">fmt_tag()</a></code> matches and restores tags directly for flat collections of ordinary plots.</p></li>
+<li><p><code><a href="../reference/show_color.html">show_color()</a></code> reports invalid entries from its existing lookup when repeated colour inputs fail validation.</p></li>
+<li><p>Console boxes reuse split text for repeated multiline entries with a shared text encoding.</p></li>
+<li><p><code><a href="../reference/fmt_axis.html">fmt_axis()</a></code> uses the same upper bound for finite value and plot index validation.</p></li>
+<li><p>KNN donor validation uses the native count helper for ordinary factors without an explicit missing level.</p></li>
+<li><p>Pairwise ANOVA checks endpoints before scanning samples for constant observations.</p></li>
+<li><p>Continuous dot counts detect varying factor keys without an independent full missingness scan.</p></li>
+<li><p>Filtered Sankey captions recover their stage from cumulative node counts when few labels pass the cutoff.</p></li>
+<li><p>Point and facet sampling share normalization when two strata reference the same native calendar vector.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> keeps decoded stratum fields separate from the packed key frame so multiple discrete mappings and facets sample correctly.</p></li>
+<li><p>Shared native integer64 KNN predictors reuse their checked numeric conversion before imputation.</p></li>
+<li><p>Two identical indexed stages share their Sankey node expansion while retaining the two-stage successor path.</p></li>
+<li><p>Positive <code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> label cutoffs use each stratum’s percentage directly to select visible labels.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> sums its compact stratum counts when they are substantially smaller than the original rows.</p></li>
+<li><p><code><a href="../reference/check_size.html">check_size()</a></code> shares per-object lobstr measurements for large character aliases while preserving the shared-storage total.</p></li>
+<li><p>Dumbbell coordinates use the native shared integer64 vector when both endpoints alias.</p></li>
+<li><p>Integer64 dumbbell differences detect fractional endpoints by sampling before checking the full vector.</p></li>
+<li><p>Raster span sums share cell-size extrema when choosing between uniform sizes and exact prefix sums.</p></li>
+<li><p>Raster size resolution skips uniformity scans when the first and last panel span differ.</p></li>
+<li><p>Framed axis guides reuse their original parameters and compare the updated theme directly.</p></li>
+<li><p>Point sampling uses a single reversed order vector to detect both unique and tied decreasing numeric strata.</p></li>
+<li><p>Point shape conversion probes adjacent labels before scanning for runs in a large character vector.</p></li>
+<li><p>Named palettes for a single-level native fill factor skip a repeated tally of its nonmissing rows.</p></li>
+<li><p>Identical interval token columns contribute to maximum display precision once, while each bound retains its own unit.</p></li>
+<li><p>The CI parser slices each captured field with one set of positions after rejecting unmatched brackets.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> probes large interval fields before allocating negated values for the descending-order check.</p></li>
+<li><p><code><a href="../reference/pal_get.html">pal_get()</a></code> reports fully rejected colour inputs before allocating a colour conversion matrix.</p></li>
+<li><p>Binary <code><a href="../reference/fct_cat.html">fct_cat()</a></code> recodes native factors through their integer index without allocating a stripped copy.</p></li>
+<li><p>Numeric binning skips the outside-range scan when a constant input already has a resolved code.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> reuses reversed explicit break points for validation and binning.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> reuses missing row positions and zero bounds for two aliased integer axes.</p></li>
+<li><p><code><a href="../reference/fmt_flatten.html">fmt_flatten()</a></code> retains the names of each nested list while recursing through its children.</p></li>
+<li><p><code><a href="../reference/pr_box.html">pr_box()</a></code> accepts a large batch of short printable lines without wrapping them one at a time.</p></li>
+<li><p>Category-filled Venn plots format one factor key per set while retaining outline vertices and palette order.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> checks missingness on native factors directly and prepares integer codes for explicitly missing levels only when needed.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> uses the finite-value mask already computed for incomplete min-max and z-score axes.</p></li>
+<li><p>Plot-aligned <code><a href="../reference/grob_insert.html">grob_insert()</a></code> checks coordinates only for matching side grobs in a decorated gtable.</p></li>
+<li><p><code><a href="../reference/fmt_flatten.html">fmt_flatten()</a></code> fetches children of small native patchworks together before applying selection and layout.</p></li>
+<li><p>Count observed combinations within the bounded cell space and reconstruct each original factor column.</p></li>
+<li><p>Keep the original collected ggplot children when the patchwork has no non-plot cells.</p></li>
+<li><p>Update only changed list elements while preserving saved names and NULL entries.</p></li>
+<li><p>Reuse the patchwork child list while retaining original layouts and separate leaf updates.</p></li>
+<li><p>Reuse the initial grapheme count while preserving ANSI state and displayed chunks.</p></li>
+<li><p>Reuse display positions and skip typing the hidden columns of wide tables.</p></li>
+<li><p>Skip an entire code allocation on unordered sparse factors while keeping observed keys and missing rows.</p></li>
+<li><p>Check the requested panel placement before evaluating an inset’s data.</p></li>
+<li><p>Report missing panel geometry without evaluating the side plot’s data callback.</p></li>
+<li><p>Keep the established decimal threshold and reuse the indices already located for sparse small P-values.</p></li>
+<li><p>Use the original selected positions to keep mask names and row order.</p></li>
+<li><p>Reuse the known missing count of a valid factor with no declared levels.</p></li>
+<li><p>Count missing calendar values once per shared column in both data quality modes.</p></li>
+<li><p>Preserve size ranking and alphabetical ties without an unnecessary equality scan.</p></li>
+<li><p>Use the established frame-side selection directly for native segment coordinates.</p></li>
+<li><p>Calculate the framed tick theme once while preserving each guide’s own settings.</p></li>
+<li><p>Construct one measurement expression for adjacent references to the same margin grob.</p></li>
+<li><p>Classify multiple observed rank groups without an unnecessary constant-range scan.</p></li>
 <li><p>Keep wide-interval normalization while skipping checks already made unnecessary by a nonfinite span.</p></li>
 <li><p>Skip axis completeness scans when every distribution cell has the same fill category.</p></li>
 <li><p>Keep observed pair order and group strata when the facet and category share one factor encoding.</p></li>
