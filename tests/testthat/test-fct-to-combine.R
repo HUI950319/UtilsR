@@ -1426,3 +1426,17 @@ test_that("Repeated factor components share their missingness scan", {
   expect_identical(fn(x, x, y), fct_to_combine.default(x, x, y))
   expect_identical(calls, 1L)
 })
+
+test_that("Shared flags retain both tuple labels when their endpoints differ", {
+  flags <- rep(c(TRUE, FALSE, NA, TRUE, FALSE), 280L)
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(flags)))
+      stop("scanned shared tuple flags after observing both endpoint values")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expected <- fct_to_combine.default(flags, flags)
+  expect_identical(f(flags, flags), expected)
+  expect_identical(levels(expected), c("FALSE & FALSE", "TRUE & TRUE"))
+  expect_identical(is.na(expected), is.na(flags))
+})

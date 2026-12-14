@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve missing tuple codes while skipping redundant scans for both logical labels.
+
 * Retain first-observed wing order while avoiding a second scan of complete logical groups.
 
 * Resolve both endpoints of many plain comparison pairs in one group lookup.
