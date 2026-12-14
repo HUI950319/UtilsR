@@ -694,7 +694,7 @@ plt_dist <- function(data,
         complete <- complete || length(visible) == nrow(plotdata)
         format_values <- function(values, formatter, accuracy) {
           n <- length(values)
-          if (n > 1L && min(values) == max(values)) {
+          if (n > 1L && values[[1L]] == values[[n]] && min(values) == max(values)) {
             return(rep.int(formatter(values[[1L]], accuracy = accuracy), n))
           }
           if (n >= 1024L && .pal_use_unique(values)) {

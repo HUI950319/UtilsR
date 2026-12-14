@@ -1713,3 +1713,19 @@ test_that("Named fills reuse the sole observed native factor level", {
                    draw(plt_dist)[["scales"]]$get_scales("fill")$palette(1L))
 
 })
+
+test_that("Different distribution label endpoints bypass duplicate range scans", {
+
+  sizes <- rep(seq_len(50L), each = 2L)
+  d <- data.frame(x = factor(rep(sprintf("g%03d", seq_along(sizes)), sizes)),
+                  g = "shown")
+  f <- plt_dist
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == length(sizes))
+      stop("ranged distinct distribution label counts for a repeated label")
+    base::min(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, c("x", "g"), type = "bar", label_args = list(style = "count"))$data
+  expect_identical(draw(f), draw(plt_dist))
+
+})

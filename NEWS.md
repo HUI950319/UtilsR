@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` skips a constant-label range scan when the first and last display values differ.
+
 * ANSI wrapping accumulates styled fragments before combining the final wrapped lines.
 
 * `pr_tree()` reuses its child classification when styling a name, attributes, and the depth indicator.
