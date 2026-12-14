@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Chord tables with one observed category on each axis use the available row count without materializing factor codes.
+
 * Ordered decreasing numeric category values bypass a distinct-value hash during butterfly formatting.
 
 * Butterfly category formatting resolves ordered calendar label collisions without rebuilding labels for the original vector.

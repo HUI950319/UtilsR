@@ -3460,3 +3460,22 @@ test_that("Distinct calendar endpoints skip the constant time-key scan", {
   expect_identical(f(x), .cat_time_key(x))
 
 })
+
+test_that("Singleton chord tables use the known observation count", {
+
+  n <- 1450L
+  d <- data.frame(from = factor(rep.int("start", n)), to = factor(rep.int("end", n)))
+  f <- .plt_cat_chord
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(to)) && length(x) == n)
+      stop("materialized all codes for a one-cell chord table")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  plotted <- NULL
+  local_mocked_bindings(chordDiagram = function(x, ...) plotted <<- x, .package = "circlize")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  f(d, names(d), c(start = "red", end = "blue"))
+  expect_identical(plotted, matrix(n, 1L, 1L, dimnames = list(from = "start", to = "end")))
+
+})
