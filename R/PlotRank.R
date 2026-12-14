@@ -276,7 +276,8 @@ PlotRank <- function(
     maximum <- if (value_scale == "group") orig_ranges[[i]][2L]
     leading_ties <- n > 1L && !is.object(scores) &&
       length(scores) >= 8192L && scores[1L] == scores[n] &&
-      ((scores[1L] == scores[length(scores)] && !is.unsorted(scores)) ||
+      ((scores[1L] == scores[length(scores)] &&
+        ((!is.null(maximum) && orig_ranges[[i]][1L] == maximum) || !is.unsorted(scores))) ||
        (n <= length(scores) / 64 && all(scores[seq_len(n)] == scores[1L]) &&
         scores[1L] == (maximum %||% max(scores))))
     descending <- FALSE

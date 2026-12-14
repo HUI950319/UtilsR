@@ -1808,3 +1808,15 @@ test_that("Descending rank factor groups reuse their signed order keys", {
   expect_identical(f(d, "group", "name", "value", NULL), .pr_parse(d, "group", "name", "value", NULL))
   expect_identical(passes, 1L)
 })
+
+test_that("Constant rank scores reuse their established scaled range", {
+  scores <- stats::setNames(rep(2.5, 8195L), paste0("g", seq_len(8195L)))
+  f <- PlotRank
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(scores)) && length(x) == 8195L)
+      stop("rescanned tied scores after obtaining their constant range")
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(scores, max_show = 8L, value_scale = "group", return_type = "data")
+  expect_identical(run(f), run(PlotRank))
+})

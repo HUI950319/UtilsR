@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve stable top ranks without rescanning scores whose computed range is constant.
+
 * Use one signed order vector for singleton and consecutive factor runs.
 
 * Read retained set sizes once while using the original set sizes for each Jaccard denominator.
