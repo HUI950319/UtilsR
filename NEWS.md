@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid packed row arrays when the varying cross-tabulation columns share one ordinary factor.
+
 * Keep radix tie ordering without matching sorted column names back to the original count vector.
 
 * Allocate one retained mask when the first fully missing native column is encountered.

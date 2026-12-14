@@ -2770,3 +2770,20 @@ test_that("Packed cells validate shared native factor observations once", {
   d$c[[5000L]] <- NA
   expect_null(count(d, names(d), "n"))
 })
+
+test_that("Aliased varying factors count their common cells as one factor", {
+  n <- 6000L
+  value <- ordered(rep(c("B", "A", "C", "B"), length.out = n),
+                   levels = c("C", "unused", "B", "A"))
+  constant <- factor(rep("site", n))
+  d <- vctrs::new_data_frame(list(a = value, site = constant, b = value, c = value))
+  fn <- .factor_cell_counts
+  environment(fn) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+    if (nbins > nlevels(value)) stop("allocated a factor cell space for the same varying column")
+    base::tabulate(bin, nbins)
+  }), parent = environment(fn))
+  expected <- .factor_cell_counts(d, names(d), "n")
+  result <- fn(d, names(d), "n")
+  expect_identical(result, expected)
+  expect_identical(result[["n"]], c(1500L, 3000L, 1500L))
+})

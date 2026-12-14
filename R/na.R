@@ -630,10 +630,16 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     previous <- x
   }
   varying <- which(sizes > 1L)
+  shared <- length(varying) > 1L &&
+    all(vapply(columns[varying[-1L]], rlang::is_reference, logical(1L), y = columns[[varying[[1L]]]]))
   if (length(varying)) {
     cells <- as.integer(columns[[varying[[1L]]]])
-    for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
-    counts <- tabulate(cells, nbins = slots)
+    if (shared) {
+      counts <- tabulate(cells, nbins = sizes[[varying[[1L]]]])
+    } else {
+      for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+      counts <- tabulate(cells, nbins = slots)
+    }
   } else counts <- nrow(data)
   complete <- min(counts) > 0L
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
@@ -642,9 +648,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
   for (j in rev(seq_along(vars))) {
     size <- sizes[[j]]
-    codes <- if (size == 1L) constant else id %% size + 1L
+    codes <- if (size == 1L) constant else if (shared) kept else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
-    if (size > 1L) id <- id %/% size
+    if (size > 1L && !shared) id <- id %/% size
   }
   stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
 }
