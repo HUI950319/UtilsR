@@ -1990,3 +1990,17 @@ test_that("Unmatched dense factor highlights skip converting their row codes", {
   draw <- function(fn) fn(d, highlight_pattern = "^unmatched$", theme = "none")[["_styles"]]
   expect_identical(draw(f), draw(.cat_tb))
 })
+
+test_that("Repeated multiline box notices expand shared split rows", {
+
+  lines <- rep(c("one line\nnext", "second\npart"), 150L)
+  f <- .cat_box
+  environment(f) <- list2env(list(strsplit = function(x, ...) {
+    if (length(x) > 10L) stop("split every repeated multiline box message")
+    base::strsplit(x, ...)
+  }), parent = environment(f))
+  withr::local_options(list(width = 50L, cli.num_colors = 1L))
+  expect_identical(capture.output(f(lines), type = "message"),
+                   capture.output(.cat_box(lines), type = "message"))
+
+})

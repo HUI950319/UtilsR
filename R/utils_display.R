@@ -147,7 +147,13 @@ console_width <- function() {
       lines[multiline] <- strsplit(paste0(cat_text[multiline], "\n"), "\n", fixed = TRUE)
     } else {
       split_lines <- if (ansi) cli::ansi_strsplit else strsplit
-      lines <- split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE)
+      n <- length(cat_text)
+      distinct <- if (n >= 128L && ._pr_shared_encoding(cat_text) &&
+                      length(unique(cat_text[seq.int(1L, n, length.out = 64L)])) < 32L) unique(cat_text)
+      if (length(distinct) && length(distinct) < n / 2L) {
+        pieces <- split_lines(paste0(distinct, "\n"), "\n", fixed = TRUE)
+        lines <- if (length(distinct) == 1L) rep.int(pieces, n) else pieces[match(cat_text, distinct)]
+      } else lines <- split_lines(paste0(cat_text, "\n"), "\n", fixed = TRUE)
     }
     cat_text <- unlist(lines, use.names = FALSE)
   }

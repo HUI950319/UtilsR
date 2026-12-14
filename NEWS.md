@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console boxes reuse split text for repeated multiline entries with a shared text encoding.
+
 * `fmt_axis()` uses the same upper bound for finite value and plot index validation.
 
 * KNN donor validation uses the native count helper for ordinary factors without an explicit missing level.
