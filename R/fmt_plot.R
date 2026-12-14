@@ -4288,8 +4288,8 @@ fmt_axisTile <- function(plot,
           identical(values, as.vector(key$.value)) &&
           (isFALSE(is.unsorted(values, strictly = TRUE)) || !anyDuplicated(values))
         index <- if (aligned) seq_along(values) else match(values, key$.value)
-        full$.label <- key$.label[index]
-        full$.fmt_label <- !is.na(index)
+        full$.label <- if (aligned) key$.label else key$.label[index]
+        full$.fmt_label <- if (aligned) TRUE else !is.na(index)
         full$.fmt_break_at <- index
       }
       full

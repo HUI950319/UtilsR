@@ -965,3 +965,21 @@ test_that("Source-only plot mapping checks stop at the first computed aesthetic"
   expect_false(.plot_source_columns_only(list(x = quote(x + 1), y = quote(later_mapping)), c("x", "y")))
   expect_true(.plot_source_columns_only(list(x = quote(.data$x), y = quote(.data[["y"]]), z = NULL), c("x", "y")))
 })
+
+test_that("Aligned tile breaks retain the parent guide label column", {
+  keys <- sprintf("g%04d", seq_len(1100L))
+  scale <- ggplot2::scale_x_discrete(labels = function(x) paste("group", x))
+  scale$train(keys)
+  parent <- ggplot2::guide_axis()
+  settings <- list(mode = "tile", check_names = FALSE)
+  f <- .axis_tile_guide
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(x), quote(key$.label)))
+      stop("copied an already aligned axis tile label vector")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  result <- f(parent, settings)$extract_key(scale, "x")
+  expected <- .axis_tile_guide(parent, settings)$extract_key(scale, "x")
+  expect_identical(result, expected)
+  expect_identical(result[[".label"]], paste("group", keys))
+})

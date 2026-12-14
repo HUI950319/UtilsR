@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the trained guide label vector when every tile break is already in axis order.
+
 * Encode aliased ordinary factor axes together and preserve frequency, percentage and factor order.
 
 * Avoid a full double conversion during order detection for descending integer bins.
