@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Point and facet sampling share normalization when two strata reference the same native calendar vector.
+
 * `fmt_point()` keeps decoded stratum fields separate from the packed key frame so multiple discrete mappings and facets sample correctly.
 
 * Shared native integer64 KNN predictors reuse their checked numeric conversion before imputation.

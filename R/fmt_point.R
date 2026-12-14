@@ -512,7 +512,13 @@ fmt_point <- function(plot,
     if (external_vector(expr, rlang::get_env(aesthetic, default = baseenv())))
       cli::cli_abort("Sampling cannot align external row vectors; put them in {.arg data} and map its columns.")
   }
+  previous_time <- previous_time_values <- NULL
   stratum_values <- function(values) {
+    native_time <- length(values) >= 1024L &&
+      (identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt")) ||
+       identical(class(values), "difftime") || identical(class(values), c("hms", "difftime")))
+    if (native_time && rlang::is_reference(values, previous_time)) return(previous_time_values)
+    original <- if (native_time) values
     timespan <- inherits(values, c("Duration", "Period", "Interval"))
     if (timespan && !requireNamespace("lubridate", quietly = TRUE))
       cli::cli_abort("Interpreting time-span sampling strata requires package {.pkg lubridate}.")
@@ -523,7 +529,12 @@ fmt_point <- function(plot,
     recycle <- length(values) == 1L || !is.null(dim(values)) ||
       (is.object(values) && !identical(class(values), "factor") &&
          !identical(class(values), c("ordered", "factor")))
-    if (recycle) rep_len(values, nrow(data)) else values
+    if (recycle) values <- rep_len(values, nrow(data))
+    if (native_time) {
+      previous_time <<- original
+      previous_time_values <<- values
+    }
+    values
   }
   # A fixed group represents one stratum, independent of mapped colour or fill.
   grouping <- if (is.null(fixed[["group"]])) c("group", "colour", "fill")

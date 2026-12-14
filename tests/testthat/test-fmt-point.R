@@ -2178,3 +2178,20 @@ test_that("Packed sampling handles multiple strata with more groups than fields"
   expect_identical(actual$id, expected)
 
 })
+
+test_that("Shared calendar point and facet strata normalize once", {
+
+  n <- 1500L
+  days <- as.Date("2025-10-15") + rep(0:2, each = n / 3L)
+  d <- data.frame(when = days, facet = days, value = seq_len(n))
+  calls <- 0L
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(.butterfly_category_labels = function(values, ...) {
+    if (inherits(values, "Date") && length(values) == n) calls <<- calls + 1L
+    .butterfly_category_labels(values, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, ggplot2::aes(group = when), 9L, 27L, facets = ggplot2::vars(facet))
+  expect_identical(draw(f), draw(.fmt_point_sample))
+  expect_identical(calls, 1L)
+
+})
