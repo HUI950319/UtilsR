@@ -1957,3 +1957,18 @@ test_that("Sparse small P values reuse the first display threshold selection", {
   expect_identical(out, stat_pval(values, mode = "pvalue"))
   expect_identical(out[1:20], rep("<0.001", 20L))
 })
+
+test_that("Unequal scientific token ends avoid a constant position scan", {
+
+  n <- 2500L
+  text <- rep(c("1e-9", "1.234e-8"), length.out = n)
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (identical(substitute(x), quote(positions)) && length(x) == n)
+      stop("scanned every exponent marker after its endpoints differed")
+    base::max(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text), list(mantissa = rep(c("1", "1.234"), n / 2L),
+                                exponent = rep(c(-9, -8), n / 2L)))
+
+})

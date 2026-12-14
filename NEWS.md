@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Scientific decimal parsing keeps distinct exponent positions without repeating a range scan when the endpoint positions differ.
+
 * Time category keys skip the constant-range scan when their first and last values differ.
 
 * Category set membership handles gaps directly in the comparison for a single observed text category.

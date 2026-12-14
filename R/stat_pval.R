@@ -609,7 +609,7 @@ stat_pval <- function(x,
   }
   first <- if (!is.null(positions)) min(positions)
   if (isTRUE(first > 0L) && all(names(attributes(text)) %in% "names")) {
-    if (first == max(positions)) positions <- first
+    if (positions[[1L]] == positions[[n]] && first == max(positions)) positions <- first
     exponent <- substring(text, positions + 1L)
     first_exponent <- exponent[[1L]]
     power <- if (identical(first_exponent, exponent[[n]]) && all(exponent == first_exponent)) {
