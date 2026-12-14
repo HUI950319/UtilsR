@@ -513,3 +513,20 @@ test_that("Native frame segments keep the established side positions directly", 
   expect_identical(native[["name"]], "sides_tbr")
   expect_identical(native[c("x0", "y0", "x1", "y1")], expected[c("x0", "y0", "x1", "y1")])
 })
+
+test_that("Framed guides read their original parameters once", {
+
+  guide <- ggplot2::guide_axis(theme = ggplot2::theme(axis.ticks = ggplot2::element_line(linetype = 2)),
+                               angle = 8)
+  parameters <- guide$params
+  reads <- 0L
+  observed <- ggplot2::ggproto(NULL, guide)
+  makeActiveBinding("params", function() { reads <<- reads + 1L; parameters }, observed)
+  p <- ggplot2::ggplot() + ggplot2::guides(x = observed)
+  reads <- 0L
+  out <- .frame_guide_ticks(p, ggplot2::theme_bw(), "axis.ticks.x.bottom", "darkred", .5)
+  expect_identical(reads, 1L)
+  expect_identical(out$guides$guides$x$params$angle, parameters$angle)
+  expect_identical(out$guides$guides$x$params$theme$axis.ticks.x.bottom$colour, "darkred")
+
+})

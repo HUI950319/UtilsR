@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Framed axis guides reuse their original parameters and compare the updated theme directly.
+
 * Point sampling uses a single reversed order vector to detect both unique and tied decreasing numeric strata.
 
 * Point shape conversion probes adjacent labels before scanning for runs in a large character vector.
