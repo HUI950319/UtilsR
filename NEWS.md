@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Update only changed list elements while preserving saved names and NULL entries.
+
 * Reuse the patchwork child list while retaining original layouts and separate leaf updates.
 
 * Reuse the initial grapheme count while preserving ANSI state and displayed chunks.

@@ -96,6 +96,14 @@
       for (child in plot) .map_plot_leaves(child, fun, wrapped, read_only = TRUE)
       return(plot)
     }
+    if (all(names(attributes(plot)) %in% "names")) {
+      for (i in seq_along(plot)) {
+        child <- plot[[i]]
+        updated <- .map_plot_leaves(child, fun, wrapped)
+        if (!identical(updated, child)) plot[i] <- list(updated)
+      }
+      return(plot)
+    }
     return(lapply(plot, .map_plot_leaves, fun = fun, wrapped = wrapped))
   }
   fun(plot)

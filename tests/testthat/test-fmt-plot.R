@@ -741,3 +741,13 @@ test_that("Small native patchworks read their leaves together", {
   expect_identical(reads, 1L)
   expect_null(pw[[1L]][["labels"]][["caption"]])
 })
+
+test_that("A no-op traversal reuses a plain named plot list", {
+  a <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x))
+  b <- a + ggplot2::geom_point()
+  plots <- list(keep = a, drop = b)
+  expect_true(rlang::is_reference(.map_plot_leaves(plots, identity), plots))
+  out <- .map_plot_leaves(plots, function(x) if (length(x[["layers"]])) NULL else x)
+  expect_identical(out, list(keep = a, drop = NULL))
+  expect_identical(plots[["drop"]], b)
+})
