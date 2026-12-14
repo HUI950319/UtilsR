@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the original selected positions to keep mask names and row order.
+
 * Reuse the known missing count of a valid factor with no declared levels.
 
 * Count missing calendar values once per shared column in both data quality modes.

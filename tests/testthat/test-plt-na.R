@@ -1212,3 +1212,15 @@ test_that("Missingness display sorts the count positions without matching names 
                      plt_na(d, output = "percentage", sort = direction)[["data"]])
   }
 })
+
+test_that("Selected missingness masks reuse their original column positions", {
+  d <- data.frame(none = 1:3, z = c(1, NA, 2), done = 1:3, a = c(NA, NA, 1))
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!missing(i) && identical(substitute(x), quote(missing_data)) && is.character(i))
+      stop("matched missingness mask names after selecting columns")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
+  expect_identical(run(f), run(plt_na))
+})
