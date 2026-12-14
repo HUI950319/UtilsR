@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Time category keys skip the constant-range scan when their first and last values differ.
+
 * Category set membership handles gaps directly in the comparison for a single observed text category.
 
 * `PlotRank()` selects the exact sampled threshold by partial ordering before ranking the qualifying rows.

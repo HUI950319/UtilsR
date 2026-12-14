@@ -3447,3 +3447,16 @@ test_that("Single character set targets normalize comparison gaps directly", {
   expect_identical(f(labels, "keep"), .cat_set_members(labels, "keep"))
 
 })
+
+test_that("Distinct calendar endpoints skip the constant time-key scan", {
+
+  x <- as.Date("2025-02-03") + seq_len(3600L)
+  f <- .cat_time_key
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && length(x) == 3600L)
+      stop("scanned calendar extrema before checking different endpoints")
+    base::min(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .cat_time_key(x))
+
+})

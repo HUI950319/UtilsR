@@ -1191,7 +1191,7 @@ plt_cat <- function(data,
   if (length(parts) == 1L) {
     value <- parts[[1L]]
     if (length(value) > 1024L) {
-      if (isTRUE(min(value) == max(value))) {
+      if (isTRUE(value[[1L]] == value[[length(value)]] && min(value) == max(value))) {
         return(rep.int(sprintf("%.17g", value[[1L]] + 0), length(value)))
       }
       at <- seq.int(1L, length(value) - 1L, length.out = 32L)
