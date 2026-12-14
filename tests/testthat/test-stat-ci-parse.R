@@ -2533,3 +2533,22 @@ test_that("Interval precision extrema already detect missing values", {
   }), parent = environment(f))
   expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
 })
+
+test_that("Nonfinite interval spans skip subsequent width scans before recovery", {
+  n <- 1300L
+  est <- as.double(seq_len(n))
+  lo <- rep(-1.2e308, n)
+  hi <- -lo
+  units <- matrix(.01, n, 3L)
+  valid <- rep.int(TRUE, n)
+  f <- .ci_scale
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    x <- list(...)[[1L]]
+    if (identical(substitute(list(...))[[2L]], quote(x)) && length(x) == n &&
+        isTRUE(x[[1L]] == 0 && x[[n]] == 0))
+      stop("scanned a secondary interval width after detecting overflow")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(est, lo, hi, units, FALSE, valid),
+                   .ci_scale(est, lo, hi, units, FALSE, valid))
+})
