@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the original collected ggplot children when the patchwork has no non-plot cells.
+
 * Update only changed list elements while preserving saved names and NULL entries.
 
 * Reuse the patchwork child list while retaining original layouts and separate leaf updates.

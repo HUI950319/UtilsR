@@ -751,3 +751,15 @@ test_that("A no-op traversal reuses a plain named plot list", {
   expect_identical(out, list(keep = a, drop = NULL))
   expect_identical(plots[["drop"]], b)
 })
+
+test_that("Flat all-plot patchworks keep the extracted child list", {
+  p <- ggplot2::ggplot(data.frame(x = 1:5), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  pw <- p + (p + ggplot2::labs(title = "second"))
+  expected <- .to_plot_list(pw)
+  raw <- .patchwork_children(pw)
+  f <- .to_plot_list
+  environment(f) <- list2env(list(.patchwork_children = function(plot) raw), parent = environment(f))
+  out <- f(pw)
+  expect_identical(out, expected)
+  expect_true(rlang::is_reference(out[["plots"]], raw))
+})

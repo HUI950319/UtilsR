@@ -141,7 +141,8 @@
   if (is_patchwork) {
     raw <- .patchwork_children(plot)
     # Keep only actual ggplot objects (skip layout/spacer elements)
-    plots <- Filter(function(x) inherits(x, "gg"), raw)
+    is_plot <- vapply(raw, inherits, logical(1L), "gg")
+    plots <- if (all(is_plot)) raw else raw[is_plot]
     if (length(plots) == 0) {
       cli::cli_abort("Patchwork contains no ggplot objects.")
     }
