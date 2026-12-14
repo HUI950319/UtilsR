@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Ordered decreasing numeric category values bypass a distinct-value hash during butterfly formatting.
+
 * Butterfly category formatting resolves ordered calendar label collisions without rebuilding labels for the original vector.
 
 * `PlotButterfly2()` retains observed fill keys and missing rows from the same native factor tally.

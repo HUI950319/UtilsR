@@ -2339,3 +2339,16 @@ test_that("Sorted colliding dates reuse their measured display keys", {
   expect_equal(largest, n)
 
 })
+
+test_that("Distinct decreasing numeric butterfly categories skip hashing", {
+
+  x <- seq.int(1600, 1) + .125
+  f <- .butterfly_category_labels
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(substitute(x), quote(raw)) && length(x) == 1600L)
+      stop("hashed already distinct decreasing numeric butterfly values")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), x)
+
+})

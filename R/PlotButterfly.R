@@ -760,7 +760,10 @@ PlotButterfly <- function(
   n <- length(raw)
   if (plain_real && n >= 1024L &&
       isTRUE(raw[[1L]] == raw[[n]] && min(raw) == max(raw))) return(value)
-  values <- if (plain_real && isFALSE(is.unsorted(raw, strictly = TRUE))) raw else unique(raw)
+  descending <- plain_real && n >= 1024L && isTRUE(raw[[1L]] > raw[[n]]) &&
+    isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)], strictly = TRUE))
+  ordered <- plain_real && isFALSE(is.unsorted(if (descending) -raw else raw, strictly = TRUE))
+  values <- if (ordered) raw else unique(raw)
   labels <- as.character(values)
   if (!anyDuplicated(labels)) return(value)
   labels <- if (is.complex(values)) {
