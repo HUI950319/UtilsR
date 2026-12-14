@@ -4275,3 +4275,17 @@ test_that("More than two aliased dot grouping fields use one numeric key", {
   expect_identical(.con_dot_counts(d, names(d)), expected)
   expect_identical(expected[["n"]], rep.int(470L, 3L))
 })
+
+test_that("Descending dot runs reuse their ordered native numeric vector", {
+  d <- data.frame(code = rep(seq.int(500L, 1L), each = 3L))
+  f <- .con_dot_counts
+  scans <- 0L
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && (identical(substitute(e1), quote(only_key)) ||
+                        identical(substitute(e1), quote(as.double(only_key)))))
+      scans <<- scans + 1L
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  expect_identical(f(d, "code"), .con_dot_counts(d, "code"))
+  expect_identical(scans, 1L)
+})

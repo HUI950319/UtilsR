@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Share the signed order vector between singleton checks and repeated dot runs.
+
 * Group aliased dot data once and retain every original grouping column in the result.
 
 * Keep stable top selection at tied cutoffs without negating the full endpoint vector twice.

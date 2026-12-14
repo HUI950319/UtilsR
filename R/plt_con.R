@@ -1051,18 +1051,16 @@ plt_con <- function(data,
     }
   }
   if (large_key && is.numeric(only_key)) {
-    if (isFALSE(is.unsorted(only_key, strictly = TRUE)) ||
-        (isTRUE(only_key[[1L]] > only_key[[length(only_key)]]) &&
-         isFALSE(is.unsorted(-as.double(only_key), strictly = TRUE)))) {
+    decreasing <- isTRUE(first > only_key[[length(only_key)]]) &&
+      isFALSE(is.unsorted(-only_key[seq.int(1L, length(only_key), length.out = 32L)]))
+    ordered_key <- if (decreasing) -only_key else only_key
+    if (isFALSE(is.unsorted(ordered_key, strictly = TRUE))) {
       counts <- as.data.frame(groups)
       counts$n <- rep.int(1L, nrow(counts))
       rownames(counts) <- NULL
       return(counts)
     }
-    decreasing <- isTRUE(first > only_key[[length(only_key)]]) &&
-      isFALSE(is.unsorted(-only_key[seq.int(1L, length(only_key), length.out = 32L)]))
-    if ((isFALSE(is.unsorted(only_key)) ||
-         (decreasing && isFALSE(is.unsorted(-only_key)))) &&
+    if (isFALSE(is.unsorted(ordered_key)) &&
         "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(only_key)
       first <- cumsum(sizes) - sizes + 1L
