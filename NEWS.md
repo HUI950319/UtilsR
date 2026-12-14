@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Plot-aligned `grob_insert()` checks coordinates only for matching side grobs in a decorated gtable.
+
 * `fmt_flatten()` fetches children of small native patchworks together before applying selection and layout.
 
 * Count observed combinations within the bounded cell space and reconstruct each original factor column.

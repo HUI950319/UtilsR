@@ -423,12 +423,15 @@ grob_insert <- function(
         if (first > last) return(TRUE)
         keys <- gt$layout$name
         if (!is.character(keys)) keys <- as.character(keys)
-        at <- which(startsWith(keys, paste0("grob_add_", side)) &
-                    start >= first & end <= last)
+        at <- which(startsWith(keys, paste0("grob_add_", side)))
         if (!length(at)) return(FALSE)
-        if (any(start[at] == first & end[at] == last)) return(TRUE)
         starts <- start[at]
         ends <- end[at]
+        bounded <- which(starts >= first & ends <= last)
+        if (!length(bounded)) return(FALSE)
+        if (any(starts[bounded] == first & ends[bounded] == last)) return(TRUE)
+        starts <- starts[bounded]
+        ends <- ends[bounded]
         if (all(starts == floor(starts)) && all(ends == floor(ends))) {
           at <- order(starts)
           covered <- cummax(ends[at])

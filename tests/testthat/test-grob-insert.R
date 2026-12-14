@@ -664,3 +664,21 @@ test_that("Inserting into a missing panel stops before building the inset", {
   out <- grob_insert(base, grid::rectGrob(), align_to = "full")
   expect_identical(out[["layout"]][["name"]], "inset")
 })
+
+test_that("An inset checks edge bounds only for named side grobs", {
+
+  p <- ggplot2::ggplot() + ggplot2::theme(plot.margin = ggplot2::margin(7, 11, 13, 17))
+  side <- grob_add(p, grid::rectGrob(), "top")
+  side <- gtable::gtable_add_grob(side, rep(list(grid::nullGrob()), 900L),
+                                  t = 2L, l = 2L, name = "decoration")
+  f <- grob_insert
+  environment(f) <- list2env(list(which = function(x, ...) {
+    expr <- paste(deparse(substitute(x)), collapse = " ")
+    if (grepl("startsWith", expr, fixed = TRUE) && grepl("start >= first", expr, fixed = TRUE))
+      stop("compared coordinates for all grobs before selecting the added edge")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) tail(fn(side, grid::rectGrob(), align_to = "plot")[["layout"]], 1L)
+  expect_identical(draw(f), draw(grob_insert))
+
+})
