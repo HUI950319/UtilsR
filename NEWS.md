@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Skip subsequent row ordering scans when one confidence interval field already proves uniqueness.
+
 * Reuse device validation across active raster layers and keep inactive plots unchanged.
 
 * Keep invalid colour diagnostics while avoiding a second mask for complete palette inputs.

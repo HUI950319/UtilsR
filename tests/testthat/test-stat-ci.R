@@ -754,3 +754,17 @@ test_that("Nonnegative integer intervals skip signed zero cleanup", {
   expect_identical(fn(x, x, x + 1L), sprintf("%.2f (%.2f\u2013%.2f)", x, x, x + 1L))
   expect_identical(stat_ci(-0.0001, -0, 1), stat_ci(0, 0, 1))
 })
+
+test_that("A distinct interval field ends the row uniqueness scan", {
+  n <- 1460L
+  estimate <- seq_len(n)
+  lower <- rep(c(-2, -1), length.out = n)
+  upper <- rep(c(1500, 1501), length.out = n)
+  f <- stat_ci
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(x, lower) || identical(x, upper))
+      stop("checked another interval field after finding unique rows")
+    base::is.unsorted(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(estimate, lower, upper), stat_ci(estimate, lower, upper))
+})

@@ -151,10 +151,14 @@ stat_ci <- function(x, y = NULL, z = NULL,
         text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
         return(rep.int(text, n))
       }
-      distinct_rows <- any(vapply(args[varying[!constant]], function(x) {
-        is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
-          (isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-as.double(x), strictly = TRUE))))
-      }, logical(1L)))
+      distinct_rows <- FALSE
+      for (x in args[varying[!constant]]) {
+        if (is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
+            (isTRUE(x[[1L]] > x[[length(x)]]) && isFALSE(is.unsorted(-as.double(x), strictly = TRUE))))) {
+          distinct_rows <- TRUE
+          break
+        }
+      }
       if (!distinct_rows) {
         key_args <- args[varying[!constant]]
         keep <- rep.int(TRUE, length(key_args))
