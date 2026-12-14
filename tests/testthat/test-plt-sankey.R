@@ -1828,3 +1828,20 @@ test_that("Sparse Sankey captions find their stage without expanding all nodes",
   expect_identical(as.character(draw(f)$x), c("a_label", "b_label"))
 
 })
+
+test_that("Aliased Sankey stages reuse the observed size and captions", {
+
+  v <- factor(rep(c("main", "other", NA), 460L))
+  d <- vctrs::new_data_frame(list(a = v, b = v, c = v))
+  calls <- 0L
+  f <- plt_sankey
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(names_at))) calls <<- calls + 1L
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", palette = "blue",
+                                            theme_use = ggplot2::theme_void()))$data
+  expect_identical(draw(f), draw(plt_sankey))
+  expect_identical(calls, 1L)
+
+})

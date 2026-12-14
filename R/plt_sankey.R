@@ -307,7 +307,7 @@ plt_sankey <- function(data,
   need_shares <- show_share || label_args$min_pct > 0
   offset <- 0L
   previous_stage <- previous_tally <- previous_missing <- NULL
-  previous_labels <- previous_proportion <- NULL
+  previous_labels <- previous_proportion <- previous_observed <- NULL
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
     reusable <- length(value) >= 1024L &&
@@ -339,15 +339,16 @@ plt_sankey <- function(data,
     # Work with codes so an explicit NA level remains separate from missing rows.
     stage_levels <- levels(value)
     level_count <- length(stage_levels)
-    names_at <- if (!reverse_levels && !missing && length(observed) == level_count) {
-      stage_levels
-    } else stage_levels[observed]
-    missing_names <- anyNA(names_at)
-    observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
     if (same_stage) {
       labels <- previous_labels
       proportion <- previous_proportion
+      observed_levels[i] <- previous_observed
     } else {
+      names_at <- if (!reverse_levels && !missing && length(observed) == level_count) {
+        stage_levels
+      } else stage_levels[observed]
+      missing_names <- anyNA(names_at)
+      observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
       proportion <- if (need_shares) counts / total
       pct <- if (show_share) {
         if (length(proportion) > 1L && min(proportion) == max(proportion)) {
@@ -368,6 +369,7 @@ plt_sankey <- function(data,
       if (reusable) {
         previous_labels <- labels
         previous_proportion <- proportion
+        previous_observed <- observed_levels[i]
       }
     }
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
