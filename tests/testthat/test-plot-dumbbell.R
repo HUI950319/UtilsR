@@ -1945,3 +1945,18 @@ test_that("Repeated descending dumbbell ranks share the reverse-order coordinate
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(passes, 1L)
 })
+
+test_that("Fractional paired endpoints reject an integer scan at sample size", {
+
+  n <- 1600L
+  x <- bit64::as.integer64(rep.int("9007199254740999", n))
+  y <- rep(c(2.5, NA, 0.25, 16.5), length.out = n)
+  f <- .dumbbell_integer64_difference
+  environment(f) <- list2env(list(trunc = function(x, ...) {
+    if (identical(substitute(x), quote(y)) && length(x) == n)
+      stop("tested integer representability on the full fractional endpoint")
+    base::trunc(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, y), .dumbbell_integer64_difference(x, y))
+
+})

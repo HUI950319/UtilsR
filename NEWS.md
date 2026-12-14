@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Integer64 dumbbell differences detect fractional endpoints by sampling before checking the full vector.
+
 * Raster span sums share cell-size extrema when choosing between uniform sizes and exact prefix sums.
 
 * Raster size resolution skips uniformity scans when the first and last panel span differ.
