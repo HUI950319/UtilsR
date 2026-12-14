@@ -886,3 +886,15 @@ test_that("Empty object selections do not start a progress traversal", {
   expect_s3_class(result, "gt_tbl")
   expect_equal(nrow(result[["_data"]]), 0L)
 })
+
+test_that("Object sizes with distinct endpoints need no equality range scan", {
+  values <- lapply(seq_len(38L), rep.int, x = 0)
+  env <- list2env(stats::setNames(values, sprintf("slot%03d", seq_along(values))), parent = emptyenv())
+  f <- check_size
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(sizes)))
+      stop("scanned all object sizes after identifying different endpoints")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})
