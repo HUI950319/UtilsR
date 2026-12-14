@@ -2162,3 +2162,19 @@ test_that("Alluvial completeness checks reuse aliased native dates", {
   expect_identical(run(draw), run(plt_alluvial))
   expect_identical(scans, 1L)
 })
+
+test_that("Native calendar roles reuse their observed alluvial category encoding", {
+  days <- as.Date("2025-02-01") + rep(c(2, 4, 7), each = 460L)
+  d <- vctrs::new_data_frame(list(cat = days, visit = days))
+  f <- plt_alluvial
+  reads <- 0L
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(value[cumsum(sizes) - sizes + 1L])) && inherits(x, "Date"))
+      reads <<- reads + 1L
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, cat_var = "cat", group = "visit",
+    label_args = list(style = "none")))[["data"]]
+  expect_identical(run(f), run(plt_alluvial))
+  expect_identical(reads, 1L)
+})

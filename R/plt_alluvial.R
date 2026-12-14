@@ -582,7 +582,8 @@ plt_alluvial <- function(
   role_factor <- function(name) {
     value <- data[[name]]
     native <- (!is.object(value) && is.atomic(value)) ||
-      identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
+      identical(class(value), "factor") || identical(class(value), c("ordered", "factor")) ||
+      identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
     reusable <- length(value) >= 1024L && native
     if (reusable && rlang::is_reference(value, previous)) return(previous_factor)
     result <- observed_factor(value)

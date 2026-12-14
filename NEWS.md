@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep alluvial role labels and counts while encoding identical native date arrays once.
+
 * Preserve stable top ranks without rescanning scores whose computed range is constant.
 
 * Use one signed order vector for singleton and consecutive factor runs.
