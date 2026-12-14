@@ -225,9 +225,9 @@ fmt_raster <- function(
       cli::cli_warn("Plots with clipping disabled are kept as vectors to preserve geometry outside the panel.")
       return(p)
     }
-    if (!is.character(dev) || !is.null(dim(dev)) || length(dev) != 1L || is.na(dev))
-      cli::cli_abort("{.arg dev} must be a single graphics device name.")
     if (!rasterizer_ready) {
+      if (!is.character(dev) || !is.null(dim(dev)) || length(dev) != 1L || is.na(dev))
+        cli::cli_abort("{.arg dev} must be a single graphics device name.")
       if (!requireNamespace("ggrastr", quietly = TRUE)) {
         cli::cli_abort("Package {.pkg ggrastr} is required for {.code method = \"ggrastr\"}.")
       }

@@ -2025,3 +2025,20 @@ test_that("One nested raster table needs no prefix vector", {
   expect_identical(unname(lapply(rasters, function(g) dim(g[["raster"]]))),
                    list(c(10L, 10L), c(10L, 12L), c(10L, 14L)))
 })
+
+test_that("Active raster leaves validate their shared device once", {
+  skip_if_not_installed("ggrastr")
+  p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
+  plots <- list(first = p, second = p + ggplot2::labs(title = "other"))
+  f <- .fmt_raster_ggrastr
+  checked <- 0L
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(dev))) checked <<- checked + 1L
+    base::is.na(x)
+  }), parent = environment(f))
+  out <- f(plots, 72, "ragg")
+  expect_identical(names(out), names(plots))
+  expect_equal(lapply(out, function(g) ggplot2::ggplot_build(g)[["data"]]),
+               lapply(plots, function(g) ggplot2::ggplot_build(g)[["data"]]))
+  expect_identical(checked, 1L)
+})
