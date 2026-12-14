@@ -689,21 +689,21 @@ PlotRankCor <- function(
     switch(method,
       "none"   = x,
       "minmax" = {
-        if (!complete && all(is.na(x))) return(x)
+        if (!complete && !any(finite)) return(x)
         rng <- if (complete) c(min(x), max(x)) else range(x, na.rm = TRUE)
         if (rng[2] == rng[1]) {
-          if (complete) x[] <- 0 else x[!is.na(x)] <- 0
+          if (complete) x[] <- 0 else x[finite] <- 0
           return(x)
         }
         (x - rng[1]) / (rng[2] - rng[1])
       },
       "zscore" = {
-        n <- if (complete) length(x) else sum(!is.na(x))
+        n <- if (complete) length(x) else sum(finite)
         if (n < 2L) return(rep(NA_real_, length(x)))
         mu <- mean(x, na.rm = !complete)
         sd_val <- stats::sd(x, na.rm = !complete)
         if (sd_val == 0) {
-          if (complete) x[] <- 0 else x[!is.na(x)] <- 0
+          if (complete) x[] <- 0 else x[finite] <- 0
           return(x)
         }
         (x - mu) / sd_val

@@ -2404,3 +2404,26 @@ test_that("Distinct rank correlation group endpoints skip constant range checks"
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Rank correlation scaling reuses incomplete axis availability", {
+
+  n <- 1240L
+  d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(seq_len(n), sqrt(seq_len(n))))
+  d[["score"]][c(6L, 9L, n + 3L)] <- NA_real_
+  f <- PlotRankCor
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(x)) && length(x) == n &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.scale_vec)), logical(1L))))
+      stop("rebuilt a missing-value mask while scaling correlation axes")
+    base::is.na(x)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+      use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE)))
+    p[["data"]]
+  }
+  expect_identical(run(f), run(PlotRankCor))
+  expect_equal(sum(is.na(run(f)[["A"]])), 2L)
+
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` uses the finite-value mask already computed for incomplete min-max and z-score axes.
+
 * Plot-aligned `grob_insert()` checks coordinates only for matching side grobs in a decorated gtable.
 
 * `fmt_flatten()` fetches children of small native patchworks together before applying selection and layout.
