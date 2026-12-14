@@ -896,7 +896,10 @@ plt_upset <- function(data,
     p <- p + ggplot2::scale_fill_gradient(low = colors[1], high = "grey90")
   } else if (fill == "category") {
     outline <- p$layers[[2]]$data
-    set_ids <- unique(as.character(outline$id))
+    ids <- outline$id
+    set_ids <- if (is.factor(ids) && identical(class(ids), "factor")) {
+      unique(as.character(unique(ids)))
+    } else unique(as.character(ids))
     p$layers[[1]] <- ggplot2::geom_polygon(
       data = outline,
       ggplot2::aes(x = .data[["X"]], y = .data[["Y"]],

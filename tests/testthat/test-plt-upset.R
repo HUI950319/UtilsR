@@ -2058,3 +2058,19 @@ test_that("Overlapping contiguous membership codes need no synthetic index range
   sets[[1L]] <- rev(left)
   expect_identical(f(sets, n), .upset_row_codes(sets, n))
 })
+
+test_that("Venn treatment formats each outline set identifier once", {
+
+  outline <- data.frame(X = seq_len(4800L), Y = 0, id = factor(rep(c("b", "a", "c"), each = 1600L)))
+  base <- ggplot2::ggplot() + ggplot2::geom_polygon(data = outline) + ggplot2::geom_polygon(data = outline)
+  f <- .plt_upset_venn_fill
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (is.factor(x) && length(x) == nrow(outline)) stop("converted every Venn outline vertex to text")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(base, "category", c("red", "blue", "green"), 0.6, "black")
+  expect_identical(draw(f)[["scales"]]$get_scales("fill")$palette(3L),
+                   draw(.plt_upset_venn_fill)[["scales"]]$get_scales("fill")$palette(3L))
+  expect_identical(draw(f)[["layers"]][[1L]][["data"]], outline)
+
+})
