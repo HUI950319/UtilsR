@@ -983,3 +983,27 @@ test_that("Aligned tile breaks retain the parent guide label column", {
   expect_identical(result, expected)
   expect_identical(result[[".label"]], paste("group", keys))
 })
+
+test_that("Ordered axis tiles avoid pairwise boundary comparisons", {
+
+  n <- 1300L
+  key <- data.frame(.value = sprintf("g%04d", seq_len(n)), .fmt_lower = (seq_len(n) - 1L) / n,
+                    .fmt_upper = seq_len(n) / n)
+  colors <- stats::setNames(rep(c("red", "blue"), length.out = n), key$.value)
+  info <- list(mode = "tile", check_names = FALSE, colors = colors, tile_border = NA,
+               tile_border_width = .3, tile_height = .15)
+  f <- .axis_tile_guide
+  environment(f) <- list2env(list(pmin = function(..., na.rm = FALSE) {
+    expr <- paste(deparse(substitute(list(...))), collapse = " ")
+    if (grepl("key$.fmt_lower, key$.fmt_upper", expr, fixed = TRUE))
+      stop("computed pairwise bounds for already ordered axis tiles")
+    base::pmin(..., na.rm = na.rm)
+  }), parent = environment(f))
+  draw <- function(fn, key) fn(ggplot2::guide_axis(), info)$build_ticks(key, list(), list(vertical = FALSE))
+  wanted <- draw(.axis_tile_guide, key)
+  actual <- draw(f, key)
+  expect_identical(actual[c("x", "width", "gp")], wanted[c("x", "width", "gp")])
+  swapped <- data.frame(.value = key$.value, .fmt_lower = key$.fmt_upper, .fmt_upper = key$.fmt_lower)
+  expect_identical(draw(f, swapped)[c("x", "width", "gp")], wanted[c("x", "width", "gp")])
+
+})

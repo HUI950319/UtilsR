@@ -4417,8 +4417,11 @@ fmt_axisTile <- function(plot,
     build_ticks = function(key, elements, params, ...) {
       if (settings$mode != "tile") return(parent$build_ticks(key, elements, params, ...))
       if (isTRUE(elements$fmt_hide_tiles)) return(grid::nullGrob())
-      low <- pmax(0, pmin(key$.fmt_lower, key$.fmt_upper))
-      high <- pmin(1, pmax(key$.fmt_lower, key$.fmt_upper))
+      lower <- key$.fmt_lower
+      upper <- key$.fmt_upper
+      ordered <- length(lower) >= 128L && isTRUE(all(lower <= upper))
+      low <- pmax(0, if (ordered) lower else pmin(lower, upper))
+      high <- pmin(1, if (ordered) upper else pmax(lower, upper))
       keep <- is.finite(low) & is.finite(high) & high > low
       if (!any(keep)) return(grid::nullGrob())
       values <- key$.value

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Discrete axis tiles clip already ordered bounds without constructing pairwise minimum and maximum vectors.
+
 * Category UpSet charts reuse a membership calculation for aliased fields with the same target level.
 
 * Chord tables with one observed category on each axis use the available row count without materializing factor codes.
