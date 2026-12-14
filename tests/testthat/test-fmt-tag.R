@@ -798,3 +798,18 @@ test_that("Generated tags retain their letters without rescanning for blank labe
                    LETTERS[1:4])
   expect_error(fmt_tag(p, labels = " "), "blank labels")
 })
+
+test_that("Direct plot lists keep their original tag traversal order", {
+
+  p <- ggplot2::ggplot()
+  plots <- list(first = p, second = p, third = p)
+  f <- fmt_tag
+  environment(f) <- list2env(list(.map_plot_leaves = function(...) stop("traversed an already flat list for tags")),
+                             parent = environment(f))
+  result <- f(plots, family = "mono")
+  wanted <- fmt_tag(plots, family = "mono")
+  labels <- function(x) lapply(seq_along(x), function(i) x[[i]]$layers[[1L]]$data$label)
+  expect_identical(labels(result), labels(wanted))
+  expect_identical(labels(result), as.list(LETTERS[1:3]))
+
+})

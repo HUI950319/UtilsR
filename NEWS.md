@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_tag()` matches and restores tags directly for flat collections of ordinary plots.
+
 * `show_color()` reports invalid entries from its existing lookup when repeated colour inputs fail validation.
 
 * Console boxes reuse split text for repeated multiline entries with a shared text encoding.

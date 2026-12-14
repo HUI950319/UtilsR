@@ -575,12 +575,17 @@ fmt_tag <- function(plot,
   if (wrapped) cli::cli_warn("Wrapped plots are skipped; only editable data plots receive tags.")
   info <- .to_plot_list(plot)
   map_leaves <- .map_plot_leaves
-  plots <- list()
-  for (p in info$plots) {
-    invisible(map_leaves(p, function(leaf) {
-      plots[[length(plots) + 1L]] <<- leaf
-      leaf
-    }, read_only = TRUE))
+  special <- c("patchwork", "spacer", "guide_area", "inset_patch", "wrapped_patch", "free_plot")
+  direct <- !any(vapply(info$plots, inherits, logical(1L), special))
+  plots <- if (direct) info$plots else {
+    leaves <- list()
+    for (p in info$plots) {
+      invisible(map_leaves(p, function(leaf) {
+        leaves[[length(leaves) + 1L]] <<- leaf
+        leaf
+      }, read_only = TRUE))
+    }
+    leaves
   }
   n <- length(plots)
   if (n == 0L) return(plot)
@@ -782,7 +787,7 @@ fmt_tag <- function(plot,
   }
 
   i <- 0L
-  restored <- lapply(info$plots, map_leaves, fun = function(p) {
+  restored <- if (direct) plots else lapply(info$plots, map_leaves, fun = function(p) {
     i <<- i + 1L
     plots[[i]]
   })
