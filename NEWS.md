@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` measures ordered, distinct spans from a common start without grouping them first.
+
 * `PlotHeatmapJaccard()` matches small integer sets directly against contiguous larger sets.
 
 * `PlotScatter3()` reuses paired missing positions to count a histogram bin for identical integer axes.

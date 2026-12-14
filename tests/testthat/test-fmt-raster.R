@@ -2075,3 +2075,20 @@ test_that("Integral raster cells share layout dimension bounds", {
   expect_identical(lower_reads, 1L)
 
 })
+
+test_that("Increasing raster span ends with a fixed start need no groups", {
+  ends <- seq.int(2L, 161L)
+  indices <- seq_along(ends)
+  tab <- list(layout = data.frame(l = 1L, r = ends))
+  cells <- seq_len(max(ends))
+  reference <- vapply(ends, function(last) sum(cells[seq_len(last)]), numeric(1L))
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(x, ends)) stop("grouped ordered distinct raster span ends")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.resolve_panel_size(tab, indices, "width", NULL, "in", cells), reference)
+  tab$layout$r[length(ends)] <- ends[[length(ends) - 1L]]
+  reference[length(ends)] <- reference[[length(ends) - 1L]]
+  expect_identical(.resolve_panel_size(tab, indices, "width", NULL, "in", cells), reference)
+})

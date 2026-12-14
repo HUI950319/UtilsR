@@ -694,7 +694,7 @@ fmt_raster <- function(
         if (!distinct_starts) {
           last_cells <- to[spanning]
           if (min(first_cells) == max(first_cells)) {
-            vctrs::vec_group_id(last_cells)
+            if (!isFALSE(is.unsorted(last_cells, strictly = TRUE))) vctrs::vec_group_id(last_cells)
           } else if (min(last_cells) == max(last_cells)) {
             vctrs::vec_group_id(first_cells)
           } else vctrs::vec_group_id(vctrs::new_data_frame(list(from = first_cells, to = last_cells)))
