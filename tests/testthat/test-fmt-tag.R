@@ -813,3 +813,15 @@ test_that("Direct plot lists keep their original tag traversal order", {
   expect_identical(labels(result), as.list(LETTERS[1:3]))
 
 })
+
+test_that("Static tag facets ignore omitted subscripts", {
+
+  d <- data.frame(x = seq_len(4), y = seq_len(4))
+  d$mat <- matrix(c("a", "a", "b", "b"), ncol = 1L)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(ggplot2::vars(slice = factor(mat[, 1L])))
+  expect_setequal(.plot_facet_columns(p), c("slice", "mat"))
+  out <- fmt_tag(p)
+  expect_equal(nrow(ggplot2::ggplot_build(out)$layout$layout), 2L)
+
+})

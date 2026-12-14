@@ -462,6 +462,7 @@
     if (is.character(value) && !is.object(value) && is.null(dim(value))) value else character()
   }
   symbols <- function(expr, env) {
+    if (rlang::is_missing(expr)) return(character())
     if (is.symbol(expr)) return(as.character(expr))
     if (!is.call(expr)) return(character())
     name <- rlang::call_name(expr)

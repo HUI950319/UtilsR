@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Facet column inspection skips omitted arguments in expressions such as matrix subscripts so tag layers keep the assigned panels.
+
 * Legend title formatting resolves shared calculated aesthetic defaults once across matching layers.
 
 * `fmt_tag()` matches and restores tags directly for flat collections of ordinary plots.
