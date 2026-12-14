@@ -3451,3 +3451,22 @@ test_that("Complete shared integer64 correlation avoids a row mask", {
   expect_identical(f(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
 
 })
+
+test_that("Shared scatter axes reuse their converted marginal range", {
+
+  n <- 1300L
+  values <- as.Date("2025-03-12") + seq_len(n)
+  d <- data.frame(x = values, y = values, g = rep(c("a", "b"), length.out = n))
+  f <- PlotScatter2
+  calls <- 0L
+  environment(f) <- list2env(list(.scatter_margin_limits = function(bounds, values) {
+    if (inherits(values, "Date")) calls <<- calls + 1L
+    .scatter_margin_limits(bounds, values)
+  }), parent = environment(f))
+  got <- f(d, "x", "y", "g")
+  want <- PlotScatter2(d, "x", "y", "g")
+  limits <- function(p) lapply(c(p[[2L]]$scales$scales, p[[3L]]$scales$scales), function(s) s$limits)
+  expect_identical(limits(got), limits(want))
+  expect_identical(calls, 1L)
+
+})

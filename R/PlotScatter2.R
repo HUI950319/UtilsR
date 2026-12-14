@@ -471,7 +471,9 @@ PlotScatter2 <- function(
   }
 
   x_margin <- .scatter_margin_limits(main_ranges$x.range, df[[x]])
-  y_margin <- if (x == y) x_margin else .scatter_margin_limits(main_ranges$y.range, df[[y]])
+  y_margin <- if (x == y || (same_axis_values && identical(main_ranges$x.range, main_ranges$y.range))) {
+    x_margin
+  } else .scatter_margin_limits(main_ranges$y.range, df[[y]])
 
   # ---- Helper: add marginal geom ----
   .add_mg <- function(p, mtype, w) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter2()` converts a shared marginal range once when two aliased axes have the same trained bounds.
+
 * Aliased ordered UpSet members reuse their shared category dictionary and retain the established output factor class.
 
 * `fmt_axis()` builds a merged hiding theme only when both axes have requested selections.
