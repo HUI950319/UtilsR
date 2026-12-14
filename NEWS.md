@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Resolve both endpoints of many plain comparison pairs in one group lookup.
+
 * Reuse the observed comparison categories when laying out automatically generated pairs.
 
 * Resolve legend ranks once and reuse trained free-axis limits for comparison bracket layouts.

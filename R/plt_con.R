@@ -1407,7 +1407,13 @@ plt_con <- function(data,
     unique(if (is.character(groups) && is.null(dim(groups))) groups else as.character(groups))
   } else unique(as.character(groups[!is.na(groups)]))
   pairs <- lapply(comparisons, function(pair) if (is.numeric(pair)) group_levels[pair] else pair)
-  keep <- vapply(pairs, function(pair) {
+  plain_pairs <- length(pairs) >= 16L && all(lengths(pairs) == 2L) &&
+    all(vapply(pairs, is.vector, logical(1L), mode = "character"))
+  pair_values <- if (plain_pairs) unlist(pairs, use.names = FALSE)
+  keep <- if (plain_pairs) {
+    found <- matrix(match(pair_values, available, nomatch = 0L, incomparables = NA_character_), nrow = 2L)
+    found[1L, ] != 0L & found[2L, ] != 0L
+  } else vapply(pairs, function(pair) {
     length(pair) == 2L && !anyNA(pair) && all(pair %in% available)
   }, logical(1))
   all_available <- all(keep)
@@ -1423,10 +1429,10 @@ plt_con <- function(data,
       method = method)$stat_params
     test <- .con_pairwise_test(test_params[["test"]])
     available_pairs <- if (all_available) pairs else pairs[available_indices]
-    pair_values <- unlist(available_pairs, use.names = FALSE)
+    if (!plain_pairs || !all_available) pair_values <- unlist(available_pairs, use.names = FALSE)
     used_groups <- unique(pair_values)
     pair_ids <- if (length(available_pairs) >= 16L &&
-        all(vapply(available_pairs, is.vector, logical(1L), mode = "character"))) {
+        (plain_pairs || all(vapply(available_pairs, is.vector, logical(1L), mode = "character")))) {
       matrix(match(pair_values, used_groups), nrow = 2L)
     }
     group_ids <- if (!ordinary_factor) {

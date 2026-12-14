@@ -4232,3 +4232,32 @@ test_that("Descending singleton bar groups need no duplicate dictionary", {
   expect_identical(fn(y, groups), c(0, n + 0))
   expect_identical(fn(-y, groups), c(-n + 0, 0))
 })
+
+test_that("Many plain comparisons share one observed group lookup", {
+  groups <- factor(rep(LETTERS[1:8], each = 6L), levels = LETTERS[1:9])
+  values <- rep(c(1, 2, 4, 6, 9, 12), 8L) + as.integer(groups)
+  pairs <- utils::combn(LETTERS[1:8], 2L, simplify = FALSE)
+  f <- .con_comparisons
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(pair))) stop("looked up an observed group separately for every pair")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  run <- function(fn) {
+    out <- fn(pairs, groups, "value", values, "t.test")
+    list(pairs = as.list(out), p_values = vapply(attr(out, ".con_test_cache"),
+      function(entry) entry[["p.value"]], numeric(1L)))
+  }
+  expected <- run(.con_comparisons)
+  result <- run(f)
+  expect_identical(unname(as.vector(result[["pairs"]])), unname(as.vector(expected[["pairs"]])))
+  expect_identical(result[["p_values"]], expected[["p_values"]])
+
+  groups_with_na <- factor(c(as.character(groups), rep.int(NA_character_, 6L)),
+    levels = c(levels(groups), NA_character_), exclude = NULL)
+  extended_scores <- c(values, c(10, 11, 13, 15, 18, 21))
+  requested <- c(pairs, list(c("A", NA_character_)))
+  expect_warning(out <- f(requested, groups_with_na, "value", extended_scores, "t.test"),
+    "Skipping 1 comparison with unavailable groups")
+  expect_length(out, length(pairs))
+  expect_false(any(vapply(out, anyNA, logical(1L))))
+})
