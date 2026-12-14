@@ -603,3 +603,18 @@ test_that("Axis index validation shares the selector's upper bound", {
   expect_identical(reads, 1L)
 
 })
+
+test_that("Single-axis edits skip intersecting hide masks", {
+
+  p <- ggplot2::ggplot()
+  plots <- rep(list(p), 24L)
+  f <- fmt_axis
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(hide_x)) && identical(substitute(e2), quote(hide_y)))
+      stop("intersected hidden axis masks for a one-axis edit")
+    base::`&`(e1, e2)
+  }), parent = environment(f))
+  draw <- function(fn) lapply(fn(plots, x.axis = TRUE), function(plot) plot$theme)
+  expect_identical(draw(f), draw(fmt_axis))
+
+})

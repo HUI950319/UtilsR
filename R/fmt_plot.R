@@ -299,7 +299,9 @@ fmt_axis <- function(plot, x.axis = FALSE, y.axis = FALSE, plot_dims = NULL) {
   hide_x <- hide_y <- logical(n)
   hide_x[idx_x] <- TRUE
   hide_y[idx_y] <- TRUE
-  hide_both_theme <- if (any(hide_x & hide_y)) hide_x_theme + hide_y_theme else NULL
+  hide_both_theme <- if (length(idx_x) && length(idx_y) && any(hide_x & hide_y)) {
+    hide_x_theme + hide_y_theme
+  }
   previous_guide <- previous_theme <- hidden_guide <- NULL
   hide_guide_theme <- function(guide, axis_theme) {
     if (!inherits(guide, "Guide") || is.null(guide$params$theme)) return(guide)
