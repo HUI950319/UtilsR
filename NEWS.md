@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep observed pair order and group strata when the facet and category share one factor encoding.
+
 * Share the signed order vector between singleton checks and repeated dot runs.
 
 * Group aliased dot data once and retain every original grouping column in the result.

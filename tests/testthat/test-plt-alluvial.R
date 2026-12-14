@@ -2192,3 +2192,18 @@ test_that("Opposite logical alluvial endpoints establish both observed levels", 
   run <- function(fn) suppressMessages(fn(d, cat_var = "category", group = "group"))[["data"]]
   expect_identical(run(f), run(plt_alluvial))
 })
+
+test_that("Alluvial facet and category aliases use their observed factor codes directly", {
+  category <- factor(rep(c("C", "A", "B", "A"), 350L), levels = c("C", "A", "B", "unused"))
+  d <- vctrs::new_data_frame(list(cat = category, facet = category,
+    group = rep(c("case", "control"), 700L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(plot_input$.facet)))
+      stop("packed redundant facet and category codes in alluvial pairs")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "cat", "group", facet = "facet",
+    label_args = list(style = "none")))[["data"]]
+  expect_identical(run(f), run(plt_alluvial))
+})

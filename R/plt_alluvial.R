@@ -615,9 +615,11 @@ plt_alluvial <- function(
   pair_columns <- c(".facet", ".cat_var")
   multiple_facets <- length(facet_levels) > 1L
   one_category <- multiple_facets && length(cat_levels) == 1L
+  shared_pairs <- multiple_facets && nrow(plot_input) >= 1024L &&
+    rlang::is_reference(plot_input$.facet, plot_input$.cat_var)
   pair_id <- if (one_category) {
     as.integer(plot_input$.facet)
-  } else if (!multiple_facets) {
+  } else if (!multiple_facets || shared_pairs) {
     as.integer(plot_input$.cat_var)
   } else if (as.double(length(cat_levels)) * length(facet_levels) <= .Machine$integer.max) {
     codes <- as.integer(plot_input$.cat_var) + (as.integer(plot_input$.facet) - 1L) * length(cat_levels)
@@ -637,7 +639,7 @@ plt_alluvial <- function(
     vctrs::vec_group_id(plot_input[pair_columns])
   }
   n_pairs <- if (one_category) length(facet_levels) else
-    if (multiple_facets) attr(pair_id, "n") else length(cat_levels)
+    if (multiple_facets && !shared_pairs) attr(pair_id, "n") else length(cat_levels)
   n_strata <- as.double(n_pairs) * n_groups
   n_gaps <- if (stratum_args$gap > 0) max(0L, n_groups - 1L) else 0L
   if (n_strata + as.double(n_pairs) * n_gaps >= 2^31) {
@@ -647,6 +649,8 @@ plt_alluvial <- function(
   if (one_category) {
     facet_codes <- seq_len(n_pairs)
     category_codes <- rep.int(1L, n_pairs)
+  } else if (shared_pairs) {
+    facet_codes <- category_codes <- seq_len(n_pairs)
   } else if (multiple_facets) {
     pairs <- if (unique_pairs) plot_input[pair_columns] else
       plot_input[!duplicated(pair_id, nmax = n_pairs), pair_columns]
