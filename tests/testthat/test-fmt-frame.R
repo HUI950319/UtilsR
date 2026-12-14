@@ -530,3 +530,18 @@ test_that("Framed guides read their original parameters once", {
   expect_identical(out$guides$guides$x$params$theme$axis.ticks.x.bottom$colour, "darkred")
 
 })
+
+test_that("Transparent frame colors reuse the existing missing flags", {
+
+  colors <- rep(c("transparent", NA_character_, "#AABBCC00"), 400L)
+  p <- ggplot2::ggplot() + ggplot2::theme(panel.border = ggplot2::element_rect(colour = colors))
+  f <- .frame_leaf
+  scans <- 0L
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (length(x) == length(colors)) scans <<- scans + 1L
+    base::is.na(x)
+  }), parent = environment(f))
+  expect_identical(f(p), p)
+  expect_identical(scans, 1L)
+
+})

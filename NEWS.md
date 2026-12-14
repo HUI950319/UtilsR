@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_frame()` checks missing and transparent border entries using one missingness mask.
+
 * `PlotRankCor()` wraps correlation summaries using the measured width of each group entry without remeasuring joined text.
 
 * `PlotRankCor()` filters one axis when incomplete scaled coordinates are shared by both methods.

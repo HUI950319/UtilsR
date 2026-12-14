@@ -169,11 +169,13 @@ fmt_frame <- function(plot) {
 .frame_leaf <- function(p, th = ggplot2::complete_theme(p$theme)) {
   if (!inherits(p, "ggplot")) return(p)
   border <- ggplot2::calc_element("panel.border", th)
-  if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth) ||
-      is.null(border$colour) || all(is.na(border$colour))) return(p)
+  if (!inherits(border, "ggplot2::element_rect") || is.null(border$linewidth)) return(p)
   colour <- border$colour
+  if (is.null(colour)) return(p)
+  missing <- is.na(colour)
+  if (all(missing)) return(p)
   transparent <- is.character(colour) &&
-    all(is.na(colour) | grepl("^(transparent|#[[:xdigit:]]{6}00)$", colour, ignore.case = TRUE))
+    all(missing | grepl("^(transparent|#[[:xdigit:]]{6}00)$", colour, ignore.case = TRUE))
   if (transparent || isTRUE(border$linetype %in% c(0, "blank"))) return(p)
   clipped <- !identical(p$coordinates$clip, "off")
   shown <- if (clipped) border$linewidth / 2 else border$linewidth
