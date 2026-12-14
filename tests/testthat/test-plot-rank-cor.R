@@ -2346,3 +2346,21 @@ test_that("Opposite rank method flags establish both observed methods", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Negative incomplete correlation axes need no sign vector", {
+  n <- 1150L
+  d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(-seq_len(n), sqrt(seq_len(n))))
+  d[["score"]][17L] <- NA_real_
+  f <- PlotRankCor
+  environment(f) <- list2env(list(sign = function(x) {
+    if (length(x) == n) stop("built a sign mask for negative correlation scores")
+    base::sign(x)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+      use_rank = FALSE, scale_x = "log1p", show.label = FALSE)))
+    p[["data"]]
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse the known negative sign when missing cells are present in long correlation axes.
+
 * Use the existing shared feature positions to limit circular link sector lookups.
 
 * Avoid a duplicate row mask for aliased native predictors before imputation.

@@ -715,6 +715,9 @@ PlotRankCor <- function(
         } else if (!complete && !is.object(x) && length(x) >= 1024L &&
                    min(Inf, x, na.rm = TRUE) > 0) {
           log1p(x)
+        } else if (!complete && !is.object(x) && length(x) >= 1024L &&
+                   max(-Inf, x, na.rm = TRUE) < 0) {
+          -log1p(abs(x))
         } else log1p(abs(x)) * sign(x)
       },
       "rank"   = {
