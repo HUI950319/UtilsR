@@ -773,12 +773,14 @@ PlotCircleLollipop <- function(
 
     # ---- Inner arcs for shared features ----
     if (show_links && length(shared_rows)) {
-      feature_rows <- split(shared_rows, as.integer(feature_ids[shared_rows]))
-      row_sectors <- sector_keys[as.integer(df$group)]
+      feature_rows <- split(seq_along(shared_rows), feature_ids[shared_rows])
+      link_groups <- if (length(shared_rows) == nrow(df)) df$group else df$group[shared_rows]
+      row_sectors <- sector_keys[as.integer(link_groups)]
       x_pos <- df$x_pos
-      for (rows in feature_rows) {
-        if (length(rows) < 2L) next
-        sectors <- row_sectors[rows]
+      for (positions in feature_rows) {
+        if (length(positions) < 2L) next
+        rows <- shared_rows[positions]
+        sectors <- row_sectors[positions]
         for (i in seq_len(length(rows) - 1L)) {
           later <- seq.int(i + 1L, length(rows))
           for (j in later[sectors[later] != sectors[i]]) {

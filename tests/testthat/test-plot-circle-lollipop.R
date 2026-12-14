@@ -2456,3 +2456,30 @@ test_that("Large constant feature circles retain their cross-sector links", {
   PlotCircleLollipop(d, show_links = TRUE, show_labels = FALSE, show_yaxis = FALSE)
   expect_identical(links, n - 1L)
 })
+
+test_that("Sparse circular links index the sectors of participating rows", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 1300L
+  d <- data.frame(group = rep(c("A", "B"), each = n / 2L),
+                  name = paste0("gene", seq_len(n)), value = seq_len(n) / n)
+  d[["name"]][c(2L, n - 1L)] <- "shared"
+  f <- PlotCircleLollipop
+  scans <- 0L
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(df$group))) scans <<- scans + 1L
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  links <- list()
+  local_mocked_bindings(circos.link = function(sector.index1, point1, sector.index2, point2, ...) {
+    links[[length(links) + 1L]] <<- c(sector.index1, sector.index2)
+    invisible(NULL)
+  }, .package = "circlize")
+  run <- function(fn) fn(d, show_links = TRUE, show_labels = FALSE, show_yaxis = FALSE)
+  run(f)
+  expect_identical(scans, 2L)
+  expect_identical(links, list(c("A", "B")))
+  links <- list()
+  run(PlotCircleLollipop)
+  expect_identical(links, list(c("A", "B")))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the existing shared feature positions to limit circular link sector lookups.
+
 * Avoid a duplicate row mask for aliased native predictors before imputation.
 
 * Keep first-observed logical label order without repeating a scan for both values.
