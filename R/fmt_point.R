@@ -626,6 +626,9 @@ fmt_point <- function(plot,
       calendar <- identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))
       if (calendar && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         raw <- unclass(x)
+        if (isTRUE(raw[[1L]] == raw[[n]] && min(raw) == max(raw))) {
+          return(structure(rep.int(1L, n), levels = as.character(x[1L]), class = "factor"))
+        }
         at <- seq.int(1L, n - 1L, length.out = 32L)
         if (sum(raw[at] == raw[at + 1L], na.rm = TRUE) >= 24L) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)

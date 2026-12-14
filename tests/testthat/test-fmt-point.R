@@ -2121,3 +2121,18 @@ test_that("Varying point strata skip an independent missing code scan", {
   expect_identical(f(d, mapping, 9L, 26L), expected)
   expect_identical(nrow(expected), 19L)
 })
+
+test_that("A constant native calendar stratum keeps its seeded sample without runs", {
+  n <- 1600L
+  d <- data.frame(when = rep(as.Date("2025-03-01"), n), value = seq_len(n))
+  mapping <- ggplot2::aes(group = when)
+  wanted <- .fmt_point_sample(d, mapping, 12L, 29L)
+  native <- vctrs::vec_run_sizes
+  local_mocked_bindings(vec_run_sizes = function(x, ...) {
+    from_stratum <- any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(encode_stratum)), logical(1L)))
+    if (from_stratum && length(x) == n) stop("encoded all rows of a constant calendar stratum")
+    native(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.fmt_point_sample(d, mapping, 12L, 29L), wanted)
+  expect_identical(nrow(wanted), 12L)
+})

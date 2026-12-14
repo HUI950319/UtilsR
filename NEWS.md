@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use one native calendar label for uniform sampling groups and preserve seeded row selection.
+
 * Reuse the captions and shares of identical factor columns while giving each stage its own nodes.
 
 * Avoid class checks dedicated to the unchanged-label path when formatting new plot labels.
