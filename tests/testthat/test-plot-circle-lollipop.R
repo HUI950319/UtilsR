@@ -2440,3 +2440,19 @@ test_that("A constant logical sector avoids allocating an equality vector", {
   f(d, top_n = 1L, show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)
   expect_identical(picked, 1)
 })
+
+test_that("Large constant feature circles retain their cross-sector links", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  n <- 1024L
+  d <- data.frame(group = c(rep("A", n - 1L), "B"),
+                  name = rep("shared", n), value = seq_len(n) / n)
+  links <- 0L
+  local_mocked_bindings(circos.link = function(sector.index1, point1, sector.index2, point2, ...) {
+    if (sector.index1 != "A" || sector.index2 != "B") stop("unexpected sector link")
+    links <<- links + 1L
+    invisible(NULL)
+  }, .package = "circlize")
+  PlotCircleLollipop(d, show_links = TRUE, show_labels = FALSE, show_yaxis = FALSE)
+  expect_identical(links, n - 1L)
+})

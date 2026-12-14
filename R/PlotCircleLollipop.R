@@ -585,6 +585,7 @@ PlotCircleLollipop <- function(
                grepl("^[ -~]*$", df$name[[1L]], useBytes = TRUE) &&
                isTRUE(all(df$name == df$name[[1L]]))) {
       shared <- rep.int(TRUE, nrow(df))
+      if (show_links) feature_ids <- rep.int(1L, nrow(df))
     } else if (nrow(df) >= 1024L && isFALSE(is.unsorted(df$name, strictly = TRUE))) {
       shared <- rep.int(FALSE, nrow(df))
     } else {
