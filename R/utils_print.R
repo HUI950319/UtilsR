@@ -1522,7 +1522,11 @@ pr_box <- function(x, header = NULL, footer = NULL, col = "cyan") {
   padding <- min(2L, max(0L, floor((width - 4L) / 2L)))
   avail <- max(1L, width - 2L - 2L * padding)
   lines <- if (is.character(x) && is.null(names(x))) {
-    unlist(lapply(x, function(s) {
+    if (length(x) >= 128L && is.null(attributes(x)) && !anyNA(x) &&
+        !any(grepl("^$|^ | $| {2}|[^ -~]", x, useBytes = TRUE)) &&
+        max(nchar(x, type = "bytes")) <= avail) {
+      x
+    } else unlist(lapply(x, function(s) {
       if (is.na(s) || !grepl("\n", s, fixed = TRUE)) return(._pr_wrap(s, width = avail))
       s <- gsub("\r\n", "\n", s, fixed = TRUE)
       segs <- cli::ansi_strsplit(paste0(s, "\n"), "\n", fixed = TRUE)[[1]]

@@ -3780,3 +3780,14 @@ test_that("Long styled console words count their remaining graphemes once", {
   expect_identical(actual, expected)
   expect_identical(reads, 2L)
 })
+
+test_that("Console boxes pass short ordinary lines directly to the layout", {
+
+  lines <- rep(c("single", "two words", "one more entry"), length.out = 600L)
+  withr::local_options(list(width = 55L, cli.num_colors = 1L))
+  f <- pr_box
+  environment(f) <- list2env(list(._pr_wrap = function(...) stop("wrapped a short printable box line individually")),
+                             parent = environment(f))
+  expect_identical(capture.output(f(lines, header = "Test")), capture.output(pr_box(lines, header = "Test")))
+
+})

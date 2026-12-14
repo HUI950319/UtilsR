@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_box()` accepts a large batch of short printable lines without wrapping them one at a time.
+
 * Category-filled Venn plots format one factor key per set while retaining outline vertices and palette order.
 
 * `plt_dist()` checks missingness on native factors directly and prepares integer codes for explicitly missing levels only when needed.
