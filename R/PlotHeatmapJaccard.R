@@ -584,8 +584,15 @@ PlotHeatmapJaccard <- function(
         large_id <- if (shorter) j else i
         if (is.na(sorted_large[[large_id]])) sorted_large[[large_id]] <- isFALSE(is.unsorted(large))
         if (sorted_large[[large_id]]) {
-          at <- pmax.int(1L, findInterval(small, large))
-          sum(large[at] == small)
+          first <- large[[1L]]
+          last <- large[[length(large)]]
+          if (is.integer(large) && is.integer(small) && !is.object(large) && !is.object(small) &&
+              length(large) == as.double(last) - first + 1) {
+            sum(small >= first & small <= last)
+          } else {
+            at <- pmax.int(1L, findInterval(small, large))
+            sum(large[at] == small)
+          }
         } else sum(small %in% large)
       } else if (min(size_i, size_j) >= 1024L && is.numeric(gi) && is.numeric(gj)) {
         a <- if (is.null(bounds)) range(gi) else bounds[[i]]

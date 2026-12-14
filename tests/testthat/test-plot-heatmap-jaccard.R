@@ -2079,3 +2079,28 @@ test_that("Decreasing Jaccard range counts reuse reversed sparse values", {
   expect_identical(negations, 1L)
 
 })
+
+test_that("Unbalanced dense integer Jaccard sets compare small members to the bounds", {
+  dense <- seq.int(-32500L, 33500L)
+  a <- c(33501L, -32500L, 17L, -32501L, 33500L)
+  b <- c(-32500L, -32400L, 123L, 52000L)
+  f <- PlotHeatmapJaccard
+  lookups <- 0L
+  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+    if (identical(substitute(vec), quote(large))) lookups <<- lookups + 1L
+    base::findInterval(x, vec, ...)
+  }), parent = environment(f))
+  run <- function(large) {
+    sets <- list(large = large, a = a, b = b)
+    d <- data.frame(group = rep(names(sets), lengths(sets)), feature = unlist(sets, use.names = FALSE))
+    out <- f(d, "group", "feature", return_type = "data")
+    expected <- outer(names(sets), names(sets), Vectorize(function(i, j) {
+      length(intersect(sets[[i]], sets[[j]])) / length(union(sets[[i]], sets[[j]]))
+    }))
+    expect_identical(unname(out[names(sets), names(sets)]), expected)
+  }
+  run(dense)
+  expect_identical(lookups, 0L)
+  run(dense[dense != 17L])
+  expect_identical(lookups, 2L)
+})
