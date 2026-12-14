@@ -2074,3 +2074,10 @@ test_that("Venn treatment formats each outline set identifier once", {
   expect_identical(draw(f)[["layers"]][[1L]][["data"]], outline)
 
 })
+
+test_that("Empty UpSet bit coding returns the zero-length result", {
+
+  expect_identical(.upset_row_codes(list()), integer())
+  expect_identical(.upset_row_codes(list(), n = 4L), rep.int(0L, 4L))
+
+})

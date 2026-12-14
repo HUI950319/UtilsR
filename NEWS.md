@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* The UpSet bit code helper produces an empty vector when it receives zero sets and no row count.
+
 * `plt_na()` uses the existing variable levels directly when the matrix columns already follow their displayed order.
 
 * `plt_na()` produces the known missing mask or count for level-less factors without stripping their codes.
