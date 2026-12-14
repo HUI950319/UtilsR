@@ -929,3 +929,19 @@ test_that("Descending explicit cuts reuse their reversed break sequence", {
   expect_identical(f(x, breaks), fct_num(x, rev(breaks)))
 
 })
+
+test_that("Constant cut buckets retain the already computed outside code", {
+
+  x <- rep.int(2, 4600L)
+  limits <- c(4, 7, 8, 11)
+  lookups <- 0L
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (rlang::is_reference(x, values)) lookups <<- lookups + 1L
+    base::max(x, ...)
+  }), parent = environment(f))
+  values <- x
+  expect_identical(f(x, limits, letters[1:3]), cut(x, limits, labels = letters[1:3], include.lowest = TRUE))
+  expect_identical(lookups, 1L)
+
+})
