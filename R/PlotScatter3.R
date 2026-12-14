@@ -553,9 +553,11 @@ PlotScatter3 <- function(
     if (outside) {
       median_line_yend <- 1
     } else if (single_bin) {
-      peak <- if (inside && !incomplete_diffs) length(diff_values) else if (inside) {
-        sum(!is.na(diff_values))
-      } else sum(diff_values >= lower & diff_values <= upper, na.rm = TRUE)
+      peak <- if (!inside) {
+        sum(diff_values >= lower & diff_values <= upper, na.rm = TRUE)
+      } else if (shared_integer || !incomplete_diffs) {
+        length(diff_values) - length(shared_missing)
+      } else sum(!is.na(diff_values))
       median_line_yend <- max(peak * 0.8, 1)
     } else {
       visible <- if (inside && !incomplete_diffs) {

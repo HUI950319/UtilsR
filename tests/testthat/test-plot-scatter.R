@@ -3470,3 +3470,30 @@ test_that("Shared scatter axes reuse their converted marginal range", {
   expect_identical(calls, 1L)
 
 })
+
+test_that("The shared scatter histogram counts only complete paired integers", {
+  n <- 1400L
+  value <- seq_len(n)
+  value[c(14L, 1101L)] <- NA_integer_
+  d <- vctrs::new_data_frame(list(x = value, y = value, g = rep(c("A", "B"), n / 2L)))
+  f <- PlotScatter3
+  environment(f) <- list2env(list(is.na = function(x) {
+    if (identical(substitute(x), quote(diff_values)) && length(x) == n) {
+      stop("rescanned the missing pairs for the scatter histogram")
+    }
+    base::is.na(x)
+  }), parent = environment(f))
+  inset <- NULL
+  local_mocked_bindings(ggplotGrob = function(x, ...) {
+    inset <<- x
+    grid::nullGrob()
+  }, .package = "ggplot2")
+  run <- function(limits) {
+    f(d, "x", "y", "g", test_method = "none", cor_method = "none",
+      hist_x_limits = limits, theme_use = ggplot2::theme_classic)
+    marker <- inset$layers[[2L]]
+    rlang::eval_tidy(marker$mapping$yend, marker$data)
+  }
+  expect_identical(run(c(-1, 1)), (n - 2L) * 0.8)
+  expect_identical(run(c(1, 2)), 1)
+})

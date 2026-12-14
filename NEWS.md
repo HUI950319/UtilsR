@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` reuses paired missing positions to count a histogram bin for identical integer axes.
+
 * `plt_sankey()` repeats constant indexed destination labels without a row-sized lookup.
 
 * `plt_sankey()` shares caption preparation and observed-level counts when stages alias.
