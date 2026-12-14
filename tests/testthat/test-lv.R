@@ -2801,3 +2801,14 @@ test_that("Large inspection dictionaries use observed counts to choose table lay
   run <- function(fn) capture_lv(fn(d, count = c(a, b)))[["tables"]]
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Partial factor aliases count only independent cell keys", {
+  n <- 4800L
+  item <- ordered(rep(sprintf("v%02d", seq_len(40L)), length.out = n))
+  cohort <- factor(rep(c("A", "B", "A"), length.out = n))
+  d <- vctrs::new_data_frame(list(a = item, group = cohort, b = item))
+  out <- .factor_cell_counts(d, names(d), "n")
+  expected <- dplyr::count(d, a, group, b)
+  expect_identical(out, as.list(expected))
+  expect_identical(sum(out[["n"]]), n)
+})

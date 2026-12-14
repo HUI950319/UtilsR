@@ -625,11 +625,25 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 
 # Pack observed combinations of complete ordinary factor columns.
 .factor_cell_counts <- function(data, vars, count_name) {
-  if (nrow(data) < 4096L) return(NULL)
+  n <- nrow(data)
+  if (n < 4096L) return(NULL)
   columns <- data[vars]
   sizes <- vapply(columns, nlevels, integer(1L))
-  slots <- prod(as.double(sizes))
-  if (slots <= 0 || slots > 4096L || slots > nrow(data) / 4L) return(NULL)
+  if (any(sizes == 0L)) return(NULL)
+  key <- seq_along(columns)
+  varying <- integer()
+  slots <- 1
+  for (j in which(sizes > 1L)) {
+    same <- match(TRUE, vapply(columns[varying], rlang::is_reference, logical(1L), y = columns[[j]]),
+                  nomatch = 0L)
+    if (same) {
+      key[[j]] <- varying[[same]]
+    } else {
+      slots <- slots * sizes[[j]]
+      if (slots > 4096L || slots > n / 4L) return(NULL)
+      varying <- c(varying, j)
+    }
+  }
   previous <- NULL
   for (x in columns) {
     if (rlang::is_reference(x, previous)) next
@@ -638,29 +652,24 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         anyNA(levels(x)) || anyNA(unclass(x))) return(NULL)
     previous <- x
   }
-  varying <- which(sizes > 1L)
-  shared <- length(varying) > 1L &&
-    all(vapply(columns[varying[-1L]], rlang::is_reference, logical(1L), y = columns[[varying[[1L]]]]))
   if (length(varying)) {
     cells <- as.integer(columns[[varying[[1L]]]])
-    if (shared) {
-      counts <- tabulate(cells, nbins = sizes[[varying[[1L]]]])
-    } else {
-      for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
-      counts <- tabulate(cells, nbins = slots)
-    }
-  } else counts <- nrow(data)
+    for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+    counts <- tabulate(cells, nbins = slots)
+  } else counts <- n
   complete <- min(counts) > 0L
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
   id <- kept - 1L
   decoded <- vector("list", length(vars))
   constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
   for (j in rev(seq_along(vars))) {
+    if (key[[j]] != j) next
     size <- sizes[[j]]
-    codes <- if (size == 1L) constant else if (shared) kept else id %% size + 1L
+    codes <- if (size == 1L) constant else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
-    if (size > 1L && !shared) id <- id %/% size
+    if (size > 1L) id <- id %/% size
   }
+  for (j in which(key != seq_along(key))) decoded[[j]] <- decoded[[key[[j]]]]
   stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
 }
 

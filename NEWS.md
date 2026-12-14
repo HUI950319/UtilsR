@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Count observed combinations within the bounded cell space and reconstruct each original factor column.
+
 * Keep the original collected ggplot children when the patchwork has no non-plot cells.
 
 * Update only changed list elements while preserving saved names and NULL entries.
