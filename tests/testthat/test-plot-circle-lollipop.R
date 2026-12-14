@@ -2483,3 +2483,24 @@ test_that("Sparse circular links index the sectors of participating rows", {
   run(PlotCircleLollipop)
   expect_identical(links, list(c("A", "B")))
 })
+
+test_that("Decreasing distinct circular names skip feature grouping", {
+
+  withr::local_pdf(NULL)
+  n <- 1100L
+  d <- data.frame(group = rep(c("A", "B"), each = n / 2L),
+                  name = sprintf("feature%05d", seq.int(n, 1L)), value = seq_len(n) / n)
+  ids <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (identical(substitute(x), quote(df$name))) stop("grouped decreasing distinct circular feature names")
+    ids(x, ...)
+  }, .package = "vctrs")
+  colors <- character()
+  local_mocked_bindings(circos.points = function(x, y, col, ...) {
+    colors <<- c(colors, col)
+  }, circos.lines = function(...) NULL, .package = "circlize")
+  PlotCircleLollipop(d, show_labels = FALSE, show_links = FALSE,
+                     show_yaxis = FALSE, unique_color = "blue")
+  expect_identical(colors, rep.int("blue", n))
+
+})

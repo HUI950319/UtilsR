@@ -586,7 +586,12 @@ PlotCircleLollipop <- function(
                isTRUE(all(df$name == df$name[[1L]]))) {
       shared <- rep.int(TRUE, nrow(df))
       if (show_links) feature_ids <- rep.int(1L, nrow(df))
-    } else if (nrow(df) >= 1024L && isFALSE(is.unsorted(df$name, strictly = TRUE))) {
+    } else if (nrow(df) >= 1024L &&
+               (isFALSE(is.unsorted(df$name, strictly = TRUE)) ||
+                (isTRUE(df$name[[1L]] > df$name[[nrow(df)]]) &&
+                 isFALSE(is.unsorted(rev(df$name[seq.int(1L, nrow(df), length.out = 32L)]),
+                                       strictly = TRUE)) &&
+                 isFALSE(is.unsorted(rev(df$name), strictly = TRUE))))) {
       shared <- rep.int(FALSE, nrow(df))
     } else {
       ids <- vctrs::vec_group_id(df$name)
