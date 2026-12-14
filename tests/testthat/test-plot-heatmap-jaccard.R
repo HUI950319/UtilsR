@@ -2049,3 +2049,16 @@ test_that("Repeated unbalanced Jaccard lookups share the large set order check",
   expect_identical(checks, 1L)
   expect_equal(unname(out["large", "a"]), length(a) / length(large))
 })
+
+test_that("Pairwise Jaccard intersections reuse pruned set sizes", {
+  sets <- list(lead = c(1L, 4L, 8L), lone = 4L, end = c(8L, 9L))
+  d <- data.frame(cell_type = rep(names(sets), lengths(sets)),
+                  gene = unlist(sets, use.names = FALSE))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(length = function(x) {
+    if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
+      stop("measured each Jaccard set again in the pair loop")
+    base::length(x)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Read retained set sizes once while using the original set sizes for each Jaccard denominator.
+
 * Check each large numeric set order once before its repeated interval lookups.
 
 * Draw cross-sector links when a large circular plot has a single shared feature name.

@@ -560,22 +560,25 @@ PlotHeatmapJaccard <- function(
     }
     dense[[i]]
   }
+  comparison_sizes <- if (!typed_features && length(occupied)) lengths(top_sets)
   for (pos in seq_along(occupied)) {
     i <- occupied[pos]
+    gi <- top_sets[[i]]
+    size_i <- comparison_sizes[i]
     for (j in occupied[seq_len(pos - 1L)]) {
-      gi <- top_sets[[i]]
       gj <- top_sets[[j]]
+      size_j <- comparison_sizes[j]
       n_intersect <- if (identical(gi, gj)) {
-        if (typed_features) vctrs::vec_size(gi) else length(gi)
+        if (typed_features) vctrs::vec_size(gi) else size_i
       } else if (typed_features) {
         sum(vctrs::vec_in(gi, gj))
-      } else if (length(gj) == 1L) {
+      } else if (size_j == 1L) {
         as.integer(gj %in% gi)
-      } else if (length(gi) == 1L) {
+      } else if (size_i == 1L) {
         as.integer(gi %in% gj)
-      } else if (is.numeric(gi) && is.numeric(gj) && max(length(gi), length(gj)) >= 65536L &&
-                 min(length(gi), length(gj)) <= max(length(gi), length(gj)) / 64) {
-        shorter <- length(gi) < length(gj)
+      } else if (is.numeric(gi) && is.numeric(gj) && max(size_i, size_j) >= 65536L &&
+                 min(size_i, size_j) <= max(size_i, size_j) / 64) {
+        shorter <- size_i < size_j
         small <- if (shorter) gi else gj
         large <- if (shorter) gj else gi
         large_id <- if (shorter) j else i
@@ -584,7 +587,7 @@ PlotHeatmapJaccard <- function(
           at <- pmax.int(1L, findInterval(small, large))
           sum(large[at] == small)
         } else sum(small %in% large)
-      } else if (min(length(gi), length(gj)) >= 1024L && is.numeric(gi) && is.numeric(gj)) {
+      } else if (min(size_i, size_j) >= 1024L && is.numeric(gi) && is.numeric(gj)) {
         a <- if (is.null(bounds)) range(gi) else bounds[[i]]
         b <- if (is.null(bounds)) range(gj) else bounds[[j]]
         lower <- max(a[1L], b[1L])
