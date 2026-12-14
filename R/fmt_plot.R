@@ -882,7 +882,7 @@ fmt_tag <- function(plot,
 # guides, keeping guide types and their other settings. Only mapped legend
 # aesthetics are labelled, so ggplot2 reports no unknown labels.
 # Stat defaults contribute scales only through calculated or staged mappings.
-.stat_calculated_aes <- function(stat) {
+.stat_calculated_aes <- function(stat, defaults = stat$default_aes) {
   calculated <- function(value) {
     expr <- rlang::get_expr(value)
     if (rlang::is_missing(expr)) return(FALSE)
@@ -894,19 +894,17 @@ fmt_tag <- function(plot,
     }
     FALSE
   }
-  defaults <- stat$default_aes
   if (!length(defaults)) return(defaults[logical()])
   defaults[vapply(defaults, calculated, logical(1))]
 }
 
 # Resolve inherited, local and calculated mappings before testing legend use.
-.legend_layer_mapping <- function(layer, plot_mapping) {
+.legend_layer_mapping <- function(layer, plot_mapping, defaults = .stat_calculated_aes(layer$stat)) {
   mapping <- layer$mapping
   if (isTRUE(layer$inherit.aes) && length(plot_mapping)) {
     mapping <- if (!length(mapping)) plot_mapping else
       c(plot_mapping[setdiff(names(plot_mapping), names(mapping))], mapping)
   }
-  defaults <- .stat_calculated_aes(layer$stat)
   mapping <- if (length(defaults)) c(mapping, defaults[setdiff(names(defaults), names(mapping))]) else c(mapping)
   fixed <- names(layer$aes_params)
   if (length(fixed) || length(mapping) != length(names(mapping)) || anyDuplicated(names(mapping))) {
@@ -925,8 +923,15 @@ fmt_tag <- function(plot,
     params["title"] <- list(label)
     do.call(ggplot2::ggproto, list(NULL, guide, params = params), envir = baseenv())
   }
+  previous_defaults <- calculated <- NULL
   mapped <- unique(c(if (!length(p$layers)) names(p$mapping), unlist(lapply(p$layers, function(layer) {
-    names(.legend_layer_mapping(layer, p$mapping))
+    stat <- layer$stat
+    defaults <- stat$default_aes
+    if (!rlang::is_reference(defaults, previous_defaults)) {
+      calculated <<- .stat_calculated_aes(stat, defaults)
+      previous_defaults <<- defaults
+    }
+    names(.legend_layer_mapping(layer, p$mapping, defaults = calculated))
   }), use.names = FALSE), unlist(lapply(p$scales$scales, function(sc) {
     sc$aesthetics
   }), use.names = FALSE)))

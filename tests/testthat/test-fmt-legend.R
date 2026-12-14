@@ -1576,3 +1576,20 @@ test_that("A late standard legend alias replaces previously applied rows", {
   expect_identical(rows(fmt_legend(p + manual, nrow = 1)), 1)
   expect_identical(rows(fmt_legend(fmt_legend(p, nrow = 1) + manual, nrow = 2)), 2)
 })
+
+test_that("Repeated layer defaults share legend aesthetic discovery", {
+
+  d <- data.frame(x = c(1, 1, 2), y = c(1, 1, 2))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y))
+  for (i in seq_len(12L)) p <- p + ggplot2::geom_count()
+  visits <- 0L
+  native <- .stat_calculated_aes
+  local_mocked_bindings(.stat_calculated_aes = function(...) {
+    visits <<- visits + 1L
+    native(...)
+  })
+  out <- .set_legend_title(p, "Counts")
+  expect_identical(out$labels$size, "Counts")
+  expect_identical(visits, 1L)
+
+})

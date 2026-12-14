@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Legend title formatting resolves shared calculated aesthetic defaults once across matching layers.
+
 * `fmt_tag()` matches and restores tags directly for flat collections of ordinary plots.
 
 * `show_color()` reports invalid entries from its existing lookup when repeated colour inputs fail validation.
