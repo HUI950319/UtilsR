@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` probes large interval fields before allocating negated values for the descending-order check.
+
 * `pal_get()` reports fully rejected colour inputs before allocating a colour conversion matrix.
 
 * Binary `fct_cat()` recodes native factors through their integer index without allocating a stripped copy.

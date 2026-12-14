@@ -768,3 +768,18 @@ test_that("A distinct interval field ends the row uniqueness scan", {
   }), parent = environment(f))
   expect_identical(f(estimate, lower, upper), stat_ci(estimate, lower, upper))
 })
+
+test_that("Distinct interval values probe descending order before negation", {
+
+  n <- 1500L
+  x <- c(n, seq_len(n - 2L), 0L)
+  f <- stat_ci
+  environment(f) <- list2env(list(as.double = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == n &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.format_values)), logical(1L))))
+      stop("negated all interval values before probing their order")
+    base::as.double(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x - 1L, x + 1L, digits = 2L), stat_ci(x, x - 1L, x + 1L, digits = 2L))
+
+})
