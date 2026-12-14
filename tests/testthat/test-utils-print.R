@@ -3791,3 +3791,17 @@ test_that("Console boxes pass short ordinary lines directly to the layout", {
   expect_identical(capture.output(f(lines, header = "Test")), capture.output(pr_box(lines, header = "Test")))
 
 })
+
+test_that("Complete extreme sparkline statistics scale from known interval endpoints", {
+
+  d <- data.frame(value = rep(c(-1e308, 1e308), 650L))
+  f <- pr_spark
+  environment(f) <- list2env(list(abs = function(x) {
+    if (identical(substitute(x), quote(shifted)) && length(x) == nrow(d))
+      stop("allocated an absolute copy of complete sparkline coordinates")
+    base::abs(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(fn(d))
+  expect_identical(draw(f), draw(pr_spark))
+
+})

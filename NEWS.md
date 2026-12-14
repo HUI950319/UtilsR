@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console sparklines use known numeric bounds to recover the standard deviation of extreme complete values.
+
 * `PlotScatter2()` converts a shared marginal range once when two aliased axes have the same trained bounds.
 
 * Aliased ordered UpSet members reuse their shared category dictionary and retain the established output factor class.

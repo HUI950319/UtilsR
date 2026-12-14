@@ -1770,7 +1770,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         shape_bounds <- if (complete) bounds else range(shape)
         center <- shape_bounds[1L] / 2 + shape_bounds[2L] / 2
         shifted <- shape - center
-        scale <- max(abs(shifted))
+        scale <- if (complete) max(abs(bounds - center)) else max(abs(shifted))
         if (scale > 0) spread <- stats::sd(shifted / scale) * scale
       }
       average <- if (inherits(v, "integer64")) {
