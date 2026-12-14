@@ -1697,3 +1697,19 @@ test_that("Distribution filtering skips stripping complete native factor columns
   expect_identical(draw(f), draw(plt_dist))
 
 })
+
+test_that("Named fills reuse the sole observed native factor level", {
+
+  n <- 2200L
+  d <- data.frame(x = rep(c("x", "y"), length.out = n), g = factor(rep.int("present", n)))
+  f <- plt_dist
+  environment(f) <- list2env(list(.factor_tally = function(x) {
+    if (length(x) == n && nlevels(x) == 1L) stop("tallied the only possible named fill category")
+    .factor_tally(x)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, c("x", "g"), type = "bar", color = c(present = "blue"))
+  expect_identical(draw(f)[["data"]], draw(plt_dist)[["data"]])
+  expect_identical(draw(f)[["scales"]]$get_scales("fill")$palette(1L),
+                   draw(plt_dist)[["scales"]]$get_scales("fill")$palette(1L))
+
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Named palettes for a single-level native fill factor skip a repeated tally of its nonmissing rows.
+
 * Identical interval token columns contribute to maximum display precision once, while each bound retains its own unit.
 
 * The CI parser slices each captured field with one set of positions after rejecting unmatched brackets.
