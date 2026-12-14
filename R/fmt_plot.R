@@ -5661,7 +5661,8 @@ fmt_bg <- function(plot,
         if (!any(discrete)) {
           cli::cli_warn("The {bg_axis}-axis must be categorical; skipping background.")
         }
-        trained_limits <- unlist(lapply(trained, as.character), use.names = FALSE)
+        trained_limits <- if (length(trained) == 1L) as.character(trained[[1L]]) else
+          unlist(lapply(trained, as.character), use.names = FALSE)
         shown <- unique(if (anyNA(trained_limits)) trained_limits[!is.na(trained_limits)] else trained_limits)
         colors <- if (identical(shown, names(palcolor))) {
           palcolor

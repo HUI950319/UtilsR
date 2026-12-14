@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_bg()` reads discrete limits directly when one trained scale defines the background stripes.
+
 * `fmt_com()` converts observed factor keys instead of every original row when resolving the available groups.
 
 * `fmt_com()` translates panel labels once for paired comparisons and shares the selected row labels during ID matching.

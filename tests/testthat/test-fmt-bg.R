@@ -970,3 +970,22 @@ test_that("Complete wide background stripes skip their finite-position mask", {
   environment(f)[["fmt_bg"]] <- f
   expect_identical(bg_rects(ggplot2::ggplotGrob(f(p))), bg_rects(ggplot2::ggplotGrob(fmt_bg(p))))
 })
+
+test_that("One trained stripe scale uses its limits directly", {
+
+  d <- data.frame(x = factor(sprintf("g%03d", seq_len(160L))), y = seq_len(160L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  output <- fmt_bg(p)
+  expected <- ggplot2::ggplotGrob(output)
+  geom <- output$layers[[1L]]$geom
+  draw <- environment(geom$draw_layer)$f
+  environment(draw) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(trained))) stop("rebuilt the list for one trained stripe scale")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(draw))
+  output$layers[[1L]]$geom <- ggplot2::ggproto(NULL, geom, draw_layer = draw)
+  rect <- function(g) g$grobs[[match("panel", g$layout$name)]]$children[["fmt-bg-stripes"]]$gp$fill
+  expect_identical(rect(ggplot2::ggplotGrob(output)), rect(expected))
+  expect_length(rect(expected), nrow(d))
+
+})
