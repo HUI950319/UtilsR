@@ -326,7 +326,8 @@ plt_upset <- function(data,
     }
     # Use row indices as shared member identities for both input formats.
     first_set <- data[[1L]]
-    native_factor <- identical(class(first_set), "factor") &&
+    native_factor <- (identical(class(first_set), "factor") ||
+      identical(class(first_set), c("ordered", "factor"))) &&
       all(names(attributes(first_set)) %in% c("levels", "class"))
     same_set <- length(first_set) >= 1024L && (is.null(attributes(first_set)) || native_factor) &&
       all(vapply(data[-1L], rlang::is_reference, logical(1L), y = first_set))

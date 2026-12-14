@@ -2094,3 +2094,19 @@ test_that("Sparse two-set UpSet intersections avoid the sorted lookup clamp", {
   expect_identical(f(list(a = left, b = c(5L, 220001L))), 2L)
 
 })
+
+test_that("Ordered aliased UpSet lists retain their shared factor dictionary", {
+
+  n <- 1400L
+  x <- ordered(rep(c("early", "late", NA), length.out = n), levels = c("late", "early", "unused"))
+  x_copy <- x[seq_len(n)]
+  f <- plt_upset
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(data)) && all(vapply(x, is.ordered, logical(1L))))
+      stop("merged the same ordered UpSet dictionary for each set")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(A = x, B = x), output = "data"),
+                   plt_upset(list(A = x, B = x_copy), output = "data"))
+
+})

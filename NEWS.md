@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Aliased ordered UpSet members reuse their shared category dictionary and retain the established output factor class.
+
 * `fmt_axis()` builds a merged hiding theme only when both axes have requested selections.
 
 * Scale inference skips a full infinite-value mask when a plain position vector has a finite endpoint.
