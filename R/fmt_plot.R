@@ -5292,6 +5292,10 @@ fmt_com <- function(plot,
           if (is.numeric(ref_group)) as.integer(ref_group) else match(ref_group, ref_lookup)
         if (!is.null(ref_id)) args$ref.group <- ref_id
         available_groups <- function(values, lookup) {
+          if (length(values) >= 1024L &&
+              (identical(class(values), "factor") || identical(class(values), c("ordered", "factor")))) {
+            values <- unique(values)
+          }
           codes <- sort(unique(as.numeric(as.character(values))))
           codes[codes %in% which(!is.na(lookup))]
         }

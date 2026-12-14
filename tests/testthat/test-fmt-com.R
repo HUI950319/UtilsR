@@ -1383,3 +1383,22 @@ test_that("Paired comparison families translate source labels once", {
   expect_identical(reads, 1L)
 
 })
+
+test_that("Factor comparison availability converts only observed groups", {
+
+  n <- 1200L
+  d <- data.frame(x = rep(c("A", "B", "C"), each = n / 3L),
+                  y = seq_len(n) + rep(c(5, -1, 3), length.out = n))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_com
+  e <- list2env(list(as.character = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && is.factor(x) && length(x) == n)
+      stop("converted every comparison factor row when finding available groups")
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  environment(f) <- e
+  e$fmt_com <- f
+  draw <- function(fn) com_stat(fn(p, com_method = list(c("A", "B"), c("A", "C"))))
+  expect_equal(draw(f), draw(fmt_com))
+
+})
