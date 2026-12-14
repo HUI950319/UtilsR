@@ -3495,3 +3495,15 @@ test_that("Aliased category-set conditions reuse UpSet members", {
   expect_identical(reads, 1L)
 
 })
+
+test_that("Single populated axis levels need no factor tally", {
+
+  label <- ordered(rep.int("one", 1810L), levels = "one")
+  names(label) <- rep.int("row", length(label))
+  f <- .cat_axis_factor
+  environment(f) <- list2env(list(.factor_tally = function(...) stop("tallied an already complete single-level axis")),
+                             parent = environment(f))
+  expect_identical(f(label), label)
+  expect_identical(f(label), .cat_axis_factor(label))
+
+})

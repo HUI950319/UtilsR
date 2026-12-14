@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Category charts retain complete native single-level factors without creating an observed-code tally.
+
 * `grob_insert()` caches native factor layout names while checking added sides for plot alignment.
 
 * `fmt_frame()` resolves the shared placement of wrap strips once while retaining axis-specific grid placement.
