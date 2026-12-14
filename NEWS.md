@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Positive `plt_alluvial()` label cutoffs use each stratum's percentage directly to select visible labels.
+
 * `plt_alluvial()` sums its compact stratum counts when they are substantially smaller than the original rows.
 
 * `check_size()` shares per-object lobstr measurements for large character aliases while preserving the shared-storage total.

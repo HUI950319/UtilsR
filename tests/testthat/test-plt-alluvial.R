@@ -2223,3 +2223,19 @@ test_that("Dense alluvial tables reuse counted strata for pair totals", {
   expect_identical(draw(f), draw(plt_alluvial))
 
 })
+
+test_that("Positive alluvial label cutoffs use percentages directly", {
+
+  d <- data.frame(x = rep(letters[1:5], each = 40L),
+                  g = rep(c("a", "b"), times = c(160L, 40L)))
+  f <- plt_alluvial
+  environment(f) <- list2env(list(which = function(x, ...) {
+    expr <- paste(deparse(substitute(x)), collapse = " ")
+    if (grepl("stat$count > 0 &", expr, fixed = TRUE)) stop("tested a second positive count for the label cutoff")
+    base::which(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "x", "g", label_args = list(style = "count_percent", min_pct = .7))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_identical(sum(!is.na(draw(f)$.label)), 5L)
+
+})
