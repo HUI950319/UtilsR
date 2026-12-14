@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep the original logical sector using a scalar completeness check.
+
 * Check ordered endpoints before assigning overlapping contiguous set memberships.
 
 * Reuse the first missing-row mask for identical input references.

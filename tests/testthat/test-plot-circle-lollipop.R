@@ -2419,3 +2419,24 @@ test_that("Reverse ordered circular sectors preserve stable top ties", {
   draw()
   expect_identical(labels, d$name[c(1001L, 501L, 1L)])
 })
+
+test_that("A constant logical sector avoids allocating an equality vector", {
+  skip_if_not_installed("circlize")
+  withr::local_pdf(NULL)
+  d <- data.frame(group = rep(FALSE, 1300L), name = paste0("x", seq_len(1300L)),
+                  value = seq_len(1300L) / 1300L)
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(group_input)) && length(e1) == nrow(d))
+      stop("constructed equality flags for a constant logical sector")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  original <- circlize::circos.points
+  picked <- numeric()
+  local_mocked_bindings(circos.points = function(x, y, ...) {
+    picked <<- c(picked, y)
+    original(x, y, ...)
+  }, .package = "circlize")
+  f(d, top_n = 1L, show_labels = FALSE, show_yaxis = FALSE, show_links = FALSE)
+  expect_identical(picked, 1)
+})
