@@ -5654,11 +5654,13 @@ fmt_bg <- function(plot,
         geometry[discrete] <- Map(function(scale, values) {
           if (!length(shown) || !length(values)) return(NULL)
           positions <- as.numeric(scale$map(values))
-          keep <- is.finite(positions)
-          if (!any(keep)) return(NULL)
-          if (!all(keep)) {
-            positions <- positions[keep]
-            values <- values[keep]
+          if (length(positions) < 1024L || !is.finite(min(positions)) || !is.finite(max(positions))) {
+            keep <- is.finite(positions)
+            if (!any(keep)) return(NULL)
+            if (!all(keep)) {
+              positions <- positions[keep]
+              values <- values[keep]
+            }
           }
           if (is.unsorted(positions)) {
             index <- order(positions)

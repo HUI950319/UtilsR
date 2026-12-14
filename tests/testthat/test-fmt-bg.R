@@ -955,3 +955,18 @@ test_that("Logical background axes use their distinct observed endpoints", {
   }), parent = environment(f))
   expect_identical(bg_fills(f(plot)), bg_fills(fmt_bg(plot)))
 })
+
+test_that("Complete wide background stripes skip their finite-position mask", {
+  n <- 1100L
+  d <- data.frame(x = sprintf("X%04d", seq_len(n)), y = seq_len(n))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::theme(axis.text.x = ggplot2::element_blank())
+  f <- fmt_bg
+  environment(f) <- list2env(list(is.finite = function(x) {
+    if (identical(substitute(x), quote(positions)) && length(x) == n)
+      stop("allocated finite-position flags for complete background stripes")
+    base::is.finite(x)
+  }), parent = environment(f))
+  environment(f)[["fmt_bg"]] <- f
+  expect_identical(bg_rects(ggplot2::ggplotGrob(f(p))), bg_rects(ggplot2::ggplotGrob(fmt_bg(p))))
+})
