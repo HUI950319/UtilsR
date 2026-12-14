@@ -1960,3 +1960,14 @@ test_that("Fractional paired endpoints reject an integer scan at sample size", {
   expect_identical(f(x, y), .dumbbell_integer64_difference(x, y))
 
 })
+
+test_that("Aliased integer64 endpoints retain their exact maxima directly", {
+
+  x <- bit64::as.integer64(rep(c("9007199254740999", NA, "-9007199254740998"), 410L))
+  f <- .dumbbell_endpoint_max
+  environment(f) <- list2env(list(pmax = function(...) stop("compared two identical integer64 endpoints")),
+                             parent = environment(f))
+  expect_identical(f(x, x, na.rm = TRUE), pmax(x, x, na.rm = TRUE))
+  expect_identical(f(x, x), pmax(x, x))
+
+})

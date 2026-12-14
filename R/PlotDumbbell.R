@@ -750,7 +750,9 @@ PlotDumbbell <- function(
 .dumbbell_endpoint_max <- function(x, y, na.rm = FALSE) {
   if (inherits(x, "haven_labelled")) x <- vctrs::vec_data(x)
   if (inherits(y, "haven_labelled")) y <- vctrs::vec_data(y)
-  if (!is.object(x) && is.numeric(x) && !is.complex(x) && rlang::is_reference(x, y)) return(x)
+  native <- (!is.object(x) && is.numeric(x) && !is.complex(x)) ||
+    identical(class(x), "integer64")
+  if (native && rlang::is_reference(x, y)) return(x)
   pmax(x, y, na.rm = na.rm)
 }
 

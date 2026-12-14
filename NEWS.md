@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Dumbbell coordinates use the native shared integer64 vector when both endpoints alias.
+
 * Integer64 dumbbell differences detect fractional endpoints by sampling before checking the full vector.
 
 * Raster span sums share cell-size extrema when choosing between uniform sizes and exact prefix sums.
