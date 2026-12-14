@@ -403,3 +403,17 @@ test_that("Equal text colours share colour validation", {
   expect_identical(calls, 1L)
   expect_error(fmt_text(p, title_color = "steelblue", caption_color = "invalid-colour-example"), "caption_color")
 })
+
+test_that("Changed plot labels skip the identical-label class check", {
+  p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) +
+    ggplot2::geom_point() + ggplot2::labs(title = "old")
+  f <- fmt_text
+  environment(f) <- list2env(list(class = function(x) {
+    if (identical(substitute(x), quote(p)) && inherits(x, "ggplot"))
+      stop("classified a changed plot for the identical-label shortcut")
+    base::class(x)
+  }), parent = environment(f))
+  result <- f(rep(list(p), 15L), title = "new")
+  expect_identical(lapply(result, function(x) x[["labels"]]),
+                   lapply(fmt_text(rep(list(p), 15L), title = "new"), function(x) x[["labels"]]))
+})

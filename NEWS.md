@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Avoid class checks dedicated to the unchanged-label path when formatting new plot labels.
+
 * Use the established empty-group suffix after batched integer validation.
 
 * Check factor labels first when a table highlight pattern matches no level.

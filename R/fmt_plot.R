@@ -3635,8 +3635,8 @@ fmt_text <- function(plot,
       current <- p$labels
       matching <- all(names(labs_i) %in% names(current)) &&
         all(vapply(names(labs_i), function(key) identical(labs_i[[key]], current[[key]]), logical(1L)))
-      ordinary <- all(class(p) %in% c("gg", "ggplot", "ggplot2::gg", "ggplot2::ggplot", "S7_object"))
-      if (!matching || !ordinary) {
+      if (!matching ||
+          !all(class(p) %in% c("gg", "ggplot", "ggplot2::gg", "ggplot2::ggplot", "S7_object"))) {
         if (!identical(labs_i, last_labels)) {
           last_labels <- labs_i
           last_label_layer <- do.call(ggplot2::labs, labs_i, quote = TRUE)
