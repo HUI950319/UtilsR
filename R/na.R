@@ -645,7 +645,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
   }
   previous <- NULL
-  for (x in columns) {
+  for (x in columns[key == seq_along(key)]) {
     if (rlang::is_reference(x, previous)) next
     if (!(identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) ||
         !all(names(attributes(x)) %in% c("levels", "class")) ||

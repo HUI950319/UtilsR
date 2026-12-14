@@ -1871,3 +1871,19 @@ test_that("Special patterns reuse sparse matched row positions", {
   expect_identical(which(f(x, patterns)), c(113L, 116L, 119L))
 
 })
+
+test_that("Aliased packed factor columns validate their shared codes once", {
+
+  n <- 6000L
+  v <- factor(rep(letters[1:8], length.out = n))
+  d <- vctrs::new_data_frame(list(a = v, middle = factor(rep(c("m", "n"), each = n / 2L)), z = v))
+  scans <- 0L
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list(unclass = function(x) {
+    if (rlang::is_reference(x, v)) scans <<- scans + 1L
+    base::unclass(x)
+  }), parent = environment(f))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+  expect_identical(scans, 1L)
+
+})

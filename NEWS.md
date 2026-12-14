@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Packed factor counts check shared nonadjacent field codes only through their canonical input.
+
 * Custom special-value patterns reuse integer match positions to remove previously counted strings.
 
 * `PlotCircleLollipop()` keeps the unique-feature color path for descending distinct labels without hashing.
