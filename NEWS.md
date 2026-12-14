@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Keep facet rescaling in layout order while skipping the single-panel scan on multi-panel data.
+
 * Check background stripe position bounds before allocating per-stripe finite flags.
 
 * Preserve FALSE and TRUE background order from observed endpoint values.

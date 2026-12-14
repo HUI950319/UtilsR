@@ -1257,3 +1257,19 @@ test_that("Histogram overlays transform explicit ranges once per shared y scale"
   expect_equal(range(hist$ymax)[[2L]], 2 * fixed[[2L]])
   expect_equal(unique(hist$ymin), 2 * fixed[[1L]])
 })
+
+test_that("Histogram facet endpoints rule out a single panel without scanning all bins", {
+  d <- data.frame(x = rep(seq_len(100L), 2L), y = seq_len(200L),
+                  facet = rep(c("A", "B"), each = 100L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~facet)
+  f <- fmt_his
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(panel)) && length(list(...)[[1L]]) > 32L)
+      stop("scanned histogram bins to check a single panel despite differing endpoints")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  environment(f)[["fmt_his"]] <- f
+  run <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 2))[["data"]]
+  expect_equal(run(f), run(fmt_his))
+})
