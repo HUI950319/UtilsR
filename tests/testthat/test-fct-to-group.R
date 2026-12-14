@@ -204,3 +204,15 @@ test_that("Mixed singleton and pair labels are formed from their group boundarie
   expect_identical(actual, expected)
   expect_identical(head(levels(actual), 4L), c("g1", "g2+3", "given", "g5+6"))
 })
+
+test_that("Large empty recoding groups receive their usual names directly", {
+  groups <- rep(list(integer()), 1250L)
+  names(groups) <- c("explicit", rep("", 1248L), NA_character_)
+  f <- fct_to_group
+  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+    if (identical(substitute(X), quote(unnamed))) stop("rebuilt an empty recoding vector for each group")
+    base::lapply(X, FUN, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), levels = c("b", "a", "unused"))
+  expect_identical(f(x, groups, name_prefix = "empty"), fct_to_group(x, groups, name_prefix = "empty"))
+})

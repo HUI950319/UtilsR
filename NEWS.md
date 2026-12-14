@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Use the established empty-group suffix after batched integer validation.
+
 * Check factor labels first when a table highlight pattern matches no level.
 
 * Preserve reordered axis levels and background labels while encoding a shared factor once.
