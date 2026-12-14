@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Allocate one retained mask when the first fully missing native column is encountered.
+
 * Skip a logical wing scan when the first and last values prove both groups occur.
 
 * Keep the original logical sector using a scalar completeness check.

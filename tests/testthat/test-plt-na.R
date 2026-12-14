@@ -1179,3 +1179,19 @@ test_that("Shared missing matrix masks use one sentinel for native integer stora
   }, .plt_na_plot = function(missing_data, ...) missing_data), parent = environment(draw))
   expect_identical(unname(as.list(draw(d, output = "matrix"))), rep(list(rep.int(TRUE, n)), 3L))
 })
+
+test_that("The first all missing native column initializes one retained mask", {
+  n <- 1400L
+  d <- data.frame(a = rep(NA_integer_, n), b = rep(NaN, n),
+    c = rep(c(NA_real_, Inf, -Inf, 1), length.out = n))
+  f <- plt_na
+  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data,
+    is.na = function(x) {
+      if (is.numeric(x) && length(x) == n && all(base::is.na(x)))
+        stop("built the first wholly missing native column mask row by row")
+      base::is.na(x)
+    }), parent = environment(f))
+  observed <- f(d, output = "matrix")
+  expect_identical(as.list(observed), lapply(d, is.na))
+  expect_true(rlang::is_reference(observed[["a"]], observed[["b"]]))
+})
