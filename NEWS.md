@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Preserve reordered axis levels and background labels while encoding a shared factor once.
+
 * Reuse dropped factor levels across aliased chord axes and keep observed sector order.
 
 * Keep facet rescaling in layout order while skipping the single-panel scan on multi-panel data.

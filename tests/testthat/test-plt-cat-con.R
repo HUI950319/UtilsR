@@ -3418,3 +3418,18 @@ test_that("Chord axes sharing sparse factors drop unused levels once", {
   expect_identical(converted, 1L)
   expect_identical(unname(actual), diag(650L, nrow = 2L))
 })
+
+test_that("Categorical backgrounds reuse native group codes for an aliased fill", {
+  value <- ordered(rep(c("g2", "g1", "g3"), 450L), levels = c("g1", "g2", "g3", "unused"))
+  d <- vctrs::new_data_frame(list(group = value, fill = value))
+  axes <- c("g3", "g1", "g2")
+  f <- .build_bg_layer
+  reads <- 0L
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (rlang::is_reference(x, value)) reads <<- reads + 1L
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "group", "fill", .2, axis_levels = axes)[["data"]]
+  expect_identical(run(f), run(.build_bg_layer))
+  expect_identical(reads, 1L)
+})

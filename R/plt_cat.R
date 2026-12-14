@@ -1459,6 +1459,7 @@ plt_cat <- function(data,
 .build_bg_layer <- function(data, group.by, bg.by, bg_alpha,
                             bg_palette = NULL, axis_levels = NULL, continuous = FALSE) {
   groups <- data[[group.by]]
+  codes <- NULL
   plain_factor <- identical(class(groups), "factor") || identical(class(groups), c("ordered", "factor"))
   if (!is.null(axis_levels) && plain_factor) {
     codes <- as.integer(groups)
@@ -1484,7 +1485,9 @@ plt_cat <- function(data,
   bg_dictionary <- levels(backgrounds)
   factor_codes <- (identical(class(backgrounds), "factor") ||
     identical(class(backgrounds), c("ordered", "factor"))) && !anyNA(bg_dictionary)
-  values <- if (factor_codes) as.integer(backgrounds) else as.character(backgrounds)
+  values <- if (factor_codes) {
+    if (!is.null(codes) && rlang::is_reference(groups, backgrounds)) codes else as.integer(backgrounds)
+  } else as.character(backgrounds)
   n_values <- length(values)
   uniform <- (factor_codes && n_values && isTRUE(min(values) == max(values))) ||
     (is.character(backgrounds) && !is.object(backgrounds) && n_values >= 1024L &&
