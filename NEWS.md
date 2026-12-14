@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Report missing panel geometry without evaluating the side plot's data callback.
+
 * Keep the established decimal threshold and reuse the indices already located for sparse small P-values.
 
 * Use the original selected positions to keep mask names and row order.

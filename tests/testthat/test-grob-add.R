@@ -507,3 +507,11 @@ test_that("Repeated side grobs reuse their automatic width expressions", {
   expect_identical(actual[["widths"]], expected[["widths"]])
   expect_identical(visits, 1L)
 })
+
+test_that("An invalid main panel stops before building its side plot", {
+  base <- gtable::gtable(grid::unit(1, "cm"), grid::unit(1, "cm"))
+  side <- ggplot2::ggplot() + ggplot2::geom_point(
+    data = function(x) stop("side plot evaluated"), mapping = ggplot2::aes(x, y))
+  expect_error(grob_add(base, side), "Cannot find the panel area")
+  expect_identical(grob_add(base, side, position = "none"), base)
+})

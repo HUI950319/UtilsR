@@ -183,6 +183,7 @@ grob_add <- function(
     return(gt)
   }
 
+  bounds <- .grob_panel_bounds(gt$layout)
   if (inherits(grob, c("ggplot", "patchwork"))) {
     grob <- grob_as(grob)
   }
@@ -226,7 +227,6 @@ grob_add <- function(
     label <- c(label, paste0(label, ".", seq_len(length(grob) - 1L)))
   }
 
-  bounds <- .grob_panel_bounds(gt$layout)
   panel_rows <- if (!horizontal) unname(bounds[c("t", "b")])
   panel_cols <- if (horizontal) unname(bounds[c("l", "r")])
 
