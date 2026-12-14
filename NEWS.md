@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` retains a complete integer64 vector when centering histogram values at its observed minimum.
+
 * Console sparklines use known numeric bounds to recover the standard deviation of extreme complete values.
 
 * `PlotScatter2()` converts a shared marginal range once when two aliased axes have the same trained bounds.

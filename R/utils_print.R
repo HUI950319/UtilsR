@@ -1757,7 +1757,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
       if (!length(fin)) return(c("", "no finite values", na))
       shape <- fin
       if (inherits(v, "integer64") && diff(range(fin)) <= 2^53) {
-        observed <- v[!missing]
+        observed <- if (present == total) v else v[!missing]
         shape <- suppressWarnings(as.numeric(observed - min(observed)))
       }
       whole <- is.integer(v) && !is.object(v)

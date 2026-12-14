@@ -3805,3 +3805,19 @@ test_that("Complete extreme sparkline statistics scale from known interval endpo
   expect_identical(draw(f), draw(pr_spark))
 
 })
+
+test_that("Complete integer64 sparkline storage is reused when centering", {
+
+  n <- 1350L
+  values <- bit64::as.integer64("9007199254740993") + bit64::as.integer64(seq_len(n))
+  d <- vctrs::new_data_frame(list(value = values))
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(!missing)) &&
+        identical(class(x), "integer64") && length(x) == n)
+      stop("copied the complete integer64 sparkline input")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+
+})
