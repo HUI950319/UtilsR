@@ -1591,3 +1591,20 @@ test_that("Shared incomplete predictors reuse their observed-row masks", {
   expect_error(f(d, k = 1L, verbose = FALSE), "reached observed-row backend")
   expect_identical(scans, 1L)
 })
+
+test_that("Shared integer64 KNN predictors validate and convert once", {
+
+  n <- 1400L
+  x <- bit64::as.integer64(seq_len(n))
+  d <- vctrs::new_data_frame(list(a = x, b = x, target = replace(seq_len(n), 4L, NA_integer_)))
+  scans <- 0L
+  f <- impute_na_knn
+  environment(f) <- list2env(list(range = function(x, ...) {
+    if (identical(class(x), "integer64") && length(x) == n) scans <<- scans + 1L
+    base::range(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(kNN = function(...) stop("reached KNN"), .package = "VIM")
+  expect_error(f(d, k = 1L, verbose = FALSE), "reached KNN")
+  expect_identical(scans, 1L)
+
+})

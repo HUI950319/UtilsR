@@ -225,13 +225,24 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     limit <- bit64::as.integer64("9007199254740992")
     lower_limit <- -limit
   }
+  previous_integer64 <- previous_double <- NULL
   for (var_name in names(integer64_original)) {
     x <- integer64_original[[var_name]]
+    reusable <- length(x) >= 1024L && identical(class(x), "integer64")
+    if (reusable && rlang::is_reference(x, previous_integer64)) {
+      data_for_impute[[var_name]] <- previous_double
+      next
+    }
     bounds <- range(x, na.rm = TRUE)
     if (bounds[1L] < lower_limit || bounds[2L] > limit) {
       cli::cli_abort("Column {.val {var_name}} contains integer64 values beyond exact double precision; convert it explicitly before KNN imputation.")
     }
-    data_for_impute[[var_name]] <- suppressWarnings(as.double(x))
+    converted <- suppressWarnings(as.double(x))
+    data_for_impute[[var_name]] <- converted
+    if (reusable) {
+      previous_integer64 <- x
+      previous_double <- converted
+    }
   }
   time_cols <- classed
   if (any(classed)) {
