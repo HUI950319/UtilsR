@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Classify multiple observed rank groups without an unnecessary constant-range scan.
+
 * Keep wide-interval normalization while skipping checks already made unnecessary by a nonfinite span.
 
 * Skip axis completeness scans when every distribution cell has the same fill category.

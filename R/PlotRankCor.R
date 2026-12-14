@@ -741,8 +741,9 @@ PlotRankCor <- function(
   } else {
     wide_key <- rank_wide[[group.by_internal]]
     ordinary <- identical(class(wide_key), "factor") || identical(class(wide_key), c("ordered", "factor"))
-    one_group <- ordinary && length(wide_key) >= 1024L && !anyNA(levels(wide_key)) &&
-      isTRUE(min(unclass(wide_key)) == max(unclass(wide_key)))
+    one_group <- ordinary && length(wide_key) >= 1024L &&
+      isTRUE(unclass(wide_key)[[1L]] == unclass(wide_key)[[length(wide_key)]] &&
+        !anyNA(levels(wide_key)) && min(unclass(wide_key)) == max(unclass(wide_key)))
     wide_rows <- if (one_group) list(key = wide_key[1L], loc = list(seq_along(wide_key))) else
       vctrs::vec_group_loc(wide_key)
     wide_groups <- as.character(wide_rows[["key"]])

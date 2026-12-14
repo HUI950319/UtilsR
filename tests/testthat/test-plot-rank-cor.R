@@ -2384,3 +2384,23 @@ test_that("Correlation centering reuses the finite rows found by scaling", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Distinct rank correlation group endpoints skip constant range checks", {
+  n <- 1200L
+  d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
+                  method = rep(c("a", "b"), each = n),
+                  group = factor(rep(c(rep("A", n / 2L), rep("B", n / 2L)), 2L)),
+                  score = c(seq_len(n), sqrt(seq_len(n))))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(unclass(wide_key))))
+      stop("scanned all rank group codes despite distinct endpoints")
+    base::min(..., na.rm = na.rm)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
+      group.by = "group", use_rank = FALSE, show.label = FALSE)))
+    p[["data"]]
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
