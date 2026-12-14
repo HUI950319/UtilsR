@@ -1386,7 +1386,8 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
         }
         child_label <- ""
         if (h == "show") {
-          closed <- !(descend(child) && depth + 1 < max_depth)
+          expandable <- descend(child)
+          closed <- !(expandable && depth + 1 < max_depth)
           # a closed node's attributes, which no attr line below it lists
           more <- if (closed && isTRUE(attrs)) extra(child) else character()
           tag  <- if (length(more)) {
@@ -1394,12 +1395,12 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
           } else ""
           room <- width - 2L * (depth + 1L) - max(wid[k], pad) - 1L -
             (if (nzchar(tag)) cli::ansi_nchar(tag, type = "width") + 1L else 0L)
-          name <- if (descend(child) && length(child)) cli::style_bold(nm[k]) else nm[k]
+          name <- if (expandable && length(child)) cli::style_bold(nm[k]) else nm[k]
           name <- paste0(name, strrep(" ", max(pad - wid[k], 0L)))
           child_label <- paste(name, ._obj_desc(child, room, colour = TRUE, inside = closed))
           if (nzchar(tag)) child_label <- paste(child_label, tag)
           # a list left unopened at max_depth; a named one previews its names
-          if (depth + 1 >= max_depth && descend(child) && length(child) &&
+          if (depth + 1 >= max_depth && expandable && length(child) &&
               is.null(names(child))) {
             child_label <- paste(child_label, cli::col_grey(cli::symbol$ellipsis))
           }

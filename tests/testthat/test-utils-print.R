@@ -3821,3 +3821,20 @@ test_that("Complete integer64 sparkline storage is reused when centering", {
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 
 })
+
+test_that("Repeated tree labels reuse whether a displayed child can expand", {
+
+  child <- list(1L, 2L)
+  x <- list(example = child)
+  visits <- 0L
+  f <- pr_tree
+  environment(f) <- list2env(list(is.list = function(x) {
+    if (identical(substitute(x), quote(v)) && rlang::is_reference(x, child) &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(descend)), logical(1L))))
+      visits <<- visits + 1L
+    base::is.list(x)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(x, max_depth = 1L)), capture.output(pr_tree(x, max_depth = 1L)))
+  expect_identical(visits, 1L)
+
+})
