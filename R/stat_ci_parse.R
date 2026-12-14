@@ -701,11 +701,12 @@ stat_ci_parse <- function(x,
         ex[dotted] <- ex[dotted] - (nchar(s[dotted], type = "bytes") - at[dotted])
       }
       -ex + 0
-    })[token_index]
+    })
   }
-  d <- if (need_digits) restore(pmax(dec[[1L]], dec[[2L]], dec[[3L]], 0L), 2L)
+  d <- if (need_digits) restore(do.call(pmax, c(dec, list(0L))), 2L)
   # Display-only callers use the printed precision but never infer a scale.
   unit <- if (need_unit) {
+    dec <- dec[token_index]
     if (length(hit) >= 1024L) {
       common <- vapply(dec, function(values) {
         first <- values[[1L]]

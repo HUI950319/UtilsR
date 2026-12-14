@@ -2571,3 +2571,21 @@ test_that("Sparse matched CI brackets reuse positions across fields", {
   expect_identical(which(actual[["valid"]]), at)
 
 })
+
+test_that("Identical CI tokens contribute to displayed precision once", {
+
+  n <- 1300L
+  val <- sprintf("%d.125", seq_len(n))
+  x <- paste0(val, " (", val, ", ", seq_len(n) + 1L, ")")
+  f <- .ci_extract
+  environment(f) <- list2env(list(pmax = function(..., na.rm = FALSE) {
+    args <- list(...)
+    if (length(args) == 4L && length(args[[1L]]) == n && identical(args[[1L]], args[[2L]]))
+      stop("compared identical token precision columns")
+    base::pmax(..., na.rm = na.rm)
+  }), parent = environment(f))
+  actual <- f(x)
+  expect_identical(actual, .ci_extract(x))
+  expect_equal(actual[["digits"]], rep.int(3, n))
+
+})

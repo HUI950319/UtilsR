@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Identical interval token columns contribute to maximum display precision once, while each bound retains its own unit.
+
 * The CI parser slices each captured field with one set of positions after rejecting unmatched brackets.
 
 * `stat_ci()` probes large interval fields before allocating negated values for the descending-order check.
