@@ -636,3 +636,20 @@ test_that("Flattened native patchworks batch their immediate children", {
   expect_identical(reads, 1L)
 
 })
+
+test_that("Nested plot lists reuse their resolved names", {
+
+  p <- ggplot2::ggplot()
+  plots <- stats::setNames(rep(list(list(p)), 80L), sprintf("p%02d", seq_len(80L)))
+  measured <- 0L
+  f <- fmt_flatten
+  environment(f) <- list2env(list(names = function(x) {
+    if (rlang::is_reference(x, plots)) measured <<- measured + 1L
+    base::names(x)
+  }), parent = environment(f))
+  a <- f(plots, ncol = 4L, select_inds = c(80L, 4L, 7L))
+  b <- fmt_flatten(plots, ncol = 4L, select_inds = c(80L, 4L, 7L))
+  expect_identical(a$patches[["layout"]], b$patches[["layout"]])
+  expect_identical(measured, 1L)
+
+})

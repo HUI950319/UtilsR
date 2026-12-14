@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_flatten()` retains the names of each nested list while recursing through its children.
+
 * `pr_box()` accepts a large batch of short printable lines without wrapping them one at a time.
 
 * Category-filled Venn plots format one factor key per set while retaining outline vertices and palette order.

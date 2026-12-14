@@ -694,11 +694,12 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
     nested <- function(x) is.list(x) && !is.object(x)
     # A flat list already carries the cell names needed by character designs.
     if (!any(vapply(plot_obj, nested, logical(1)))) return(plot_obj)
+    plot_names <- names(plot_obj)
     unlist(lapply(seq_along(plot_obj), function(i) {
       children <- flatten_lists(plot_obj[[i]])
       if (length(children) == 1L && is.null(names(children)) &&
-          !is.null(names(plot_obj)) && nzchar(names(plot_obj)[i])) {
-        names(children) <- names(plot_obj)[i]
+          !is.null(plot_names) && nzchar(plot_names[i])) {
+        names(children) <- plot_names[i]
       }
       children
     }), recursive = FALSE)
@@ -758,8 +759,8 @@ fmt_flatten <- function(plots, ..., select_inds = NULL, nrow_inds_order = NULL) 
         list(list(plot = child, insets = insets))
       } else flatten_recursive(child)
       if (length(child_cells) == 1L && is.null(names(child_cells)) &&
-          !is.null(names(children)) && nzchar(names(children)[i])) {
-        names(child_cells) <- names(children)[i]
+          !is.null(child_names) && nzchar(child_names[i])) {
+        names(child_cells) <- child_names[i]
       }
       cells[[i]] <- child_cells
       i <- next_i
