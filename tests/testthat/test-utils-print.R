@@ -3751,3 +3751,18 @@ test_that("Console tables measure the same formatted column only once", {
   expect_identical(capture.output(pr_table(d, n = NULL, indent = 0)), expected)
   expect_identical(visits, 1L)
 })
+
+test_that("Hidden console columns skip alignment type inference", {
+  d <- vctrs::new_data_frame(c(list(label = "Alpha", value = 12L),
+    stats::setNames(rep(list("very long field"), 320L), paste0("wide_heading_", seq_len(320L)))))
+  f <- pr_table
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(FUN, is.numeric) && is.data.frame(X) && ncol(X) > 300L)
+      stop("inferred alignment for all hidden console columns")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  for (align in list(NULL, c("center", "left"))) {
+    run <- function(fn) capture.output(fn(d, width = 18L, align = align, indent = 0L))
+    expect_identical(run(f), run(pr_table))
+  }
+})

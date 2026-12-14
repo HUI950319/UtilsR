@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Reuse display positions and skip typing the hidden columns of wide tables.
+
 * Skip an entire code allocation on unordered sparse factors while keeping observed keys and missing rows.
 
 * Check the requested panel placement before evaluating an inset's data.

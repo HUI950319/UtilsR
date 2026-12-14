@@ -877,7 +877,6 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   if (avail < length(keep)) {
     cli::cli_abort("The line width must leave at least one character per required column.")
   }
-  is_num <- vapply(data, is.numeric, logical(1)) | is_p
   render_column <- function(j) {
     v <- ._pr_restore(data[[j]])
     if (inherits(v, "POSIXlt")) v <- as.POSIXct(v)
@@ -1002,7 +1001,6 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     result
   }
 
-  align <- if (is.null(align)) ifelse(is_num, "right", "left") else rep_len(align, ncol(data))
   headers <- names(data)
   headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
@@ -1060,7 +1058,10 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   aligned_cells <- lapply(keep, function(j) {
     text <- c(headers[j], cells[[j]])
     if (col_w[j] < measured_w[j]) text <- ._pr_trim(text, col_w[j])
-    cli::ansi_align(text, col_w[j], align[j])
+    side <- if (is.null(align)) {
+      if (is_p[j] || is.numeric(data[[j]])) "right" else "left"
+    } else align[[(j - 1L) %% length(align) + 1L]]
+    cli::ansi_align(text, col_w[j], side)
   })
   aligned_rows <- if (length(aligned_cells) == 1L) aligned_cells[[1L]] else
     do.call(paste, c(aligned_cells, sep = strrep(" ", gap)))
