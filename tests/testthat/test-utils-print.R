@@ -3851,3 +3851,21 @@ test_that("Long styled console wraps append pieces without repeated concatenatio
   expect_identical(paste0(cli::ansi_strip(f(x, 12L)), collapse = ""), cli::ansi_strip(x))
 
 })
+
+test_that("Sparkline factor identifiers use the occupied level count", {
+  n <- 1600L
+  x <- factor(c(seq_len(n), NA_integer_), levels = seq_len(n + 10L))
+  f <- pr_spark
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (identical(substitute(x), quote(counts)) && length(x) == n)
+      stop("scanned unique factor sparkline counts")
+    base::max(x, ...)
+  }), parent = environment(f))
+  out <- capture.output(f(data.frame(id = x)))
+  expect_match(out, "1600 unique values", fixed = TRUE)
+  expect_match(out, "NA 0.1%", fixed = TRUE)
+  x[2L] <- x[1L]
+  out <- capture.output(f(data.frame(id = x)))
+  expect_match(out, "1610 levels", fixed = TRUE)
+  expect_match(out, "top 1", fixed = TRUE)
+})

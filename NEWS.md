@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` recognizes factor identifiers directly from the number of occupied levels.
+
 * `fmt_raster()` measures ordered, distinct spans from a common start without grouping them first.
 
 * `PlotHeatmapJaccard()` matches small integer sets directly against contiguous larger sets.
