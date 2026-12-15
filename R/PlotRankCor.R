@@ -428,7 +428,7 @@ PlotRankCor <- function(
       } else if (ordinary && n >= 1024L && isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         rank_runs(values, decreasing)
-      } else rank(-values, ties.method = "average", na.last = "keep")
+      } else rank(if (decreasing) ordered else -values, ties.method = "average", na.last = "keep")
     }
     rank_long[[plot_value]] <- ranks
   } else {

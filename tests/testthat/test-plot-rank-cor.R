@@ -2485,3 +2485,21 @@ test_that("Distinct score endpoints bypass constant rank value scans", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Long shuffled descending-end rank groups reuse their signed keys", {
+  n <- 1200L
+  scores <- c(n, seq.int(1L, n - 2L), 1L)
+  d <- data.frame(item = rep(sprintf("q%04d", seq_len(n)), 2L),
+                  method = rep(c("A", "B"), each = n), score = c(scores, seq_len(n)))
+  f <- PlotRankCor
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (missing(b) && identical(substitute(a), quote(values)) &&
+        length(a) == n && a[[1L]] == n && a[[n]] == 1L) stop("performed redundant work")
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
+    out$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})

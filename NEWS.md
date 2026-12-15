@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` passes already negated values to the rank fallback.
+
 * `PlotCircleLollipop()` resolves group score extrema during the range calculation.
 
 * `PlotCircleLollipop()` checks uniform numeric group keys without allocating a per-row comparison.
