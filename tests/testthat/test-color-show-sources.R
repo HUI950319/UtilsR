@@ -4518,3 +4518,19 @@ test_that("Palette hexadecimal output measures maximum opacity once", {
   expect_identical(f(rgb), .pal_hex(rgb))
   expect_identical(scans, 1L)
 })
+
+test_that("Mixed scalar and ramp palettes only encode the scalar at one position", {
+  x <- rep(c(-3, -2, NA_real_, NaN, Inf, 7, 11), 200L)
+  d <- list(one = "#55667788", two = c("#334455", "#abcdef"))
+  f <- .pal_apply_positions
+  ramp <- .pal_ramp
+  environment(f) <- list2env(list(.pal_ramp = function(cols, at, ...) {
+    if (length(cols) == 1L && length(at) > 1L) stop("performed redundant work")
+    ramp(cols, at, ...)
+  }), parent = environment(f))
+  mapping <- .pal_numeric_positions(x, reverse = TRUE)
+  for (alpha in c(1, .999, .65)) {
+    expect_identical(f(d$one, mapping, alpha), .pal_apply_positions(d$one, mapping, alpha))
+    expect_identical(f(d$two, mapping, alpha), .pal_apply_positions(d$two, mapping, alpha))
+  }
+})

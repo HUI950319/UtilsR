@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` fills eligible positions for single-colour palettes without expanding interpolation indices.
+
 * Palette previews reuse their maximum alpha byte when selecting RGB and RGBA spelling.
 
 * `lv()` converts grouping labels once before resolving display collisions.

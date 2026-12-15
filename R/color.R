@@ -839,9 +839,13 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_apply_positions <- function(cols, mapping, alpha, size = mapping$n) {
   n <- mapping$n
   if (!length(mapping$at)) return(rep(NA_character_, n))
-  colours <- .pal_ramp(cols, mapping$at, alpha, size)
-  if (!is.null(mapping$index)) colours <- colours[mapping$index]
-  if (!is.null(mapping$repeats)) colours <- rep.int(colours, mapping$repeats)
+  if (length(cols) == 1L) {
+    colours <- .pal_ramp(cols, mapping$at[1L], alpha, size)
+  } else {
+    colours <- .pal_ramp(cols, mapping$at, alpha, size)
+    if (!is.null(mapping$index)) colours <- colours[mapping$index]
+    if (!is.null(mapping$repeats)) colours <- rep.int(colours, mapping$repeats)
+  }
   if (is.null(mapping$placed)) return(if (length(colours) == n) colours else rep_len(colours, n))
   out <- rep(NA_character_, n)
   out[mapping$placed] <- colours
