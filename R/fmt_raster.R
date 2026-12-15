@@ -464,7 +464,7 @@ fmt_raster <- function(
         from <- layout[[if (dim == "width") "l" else "t"]][indices]
         to <- layout[[if (dim == "width") "r" else "b"]][indices]
         uniform_request <- length(requested) == 1L ||
-          isTRUE(min(requested) == max(requested))
+          isTRUE(requested[[1L]] == requested[[length(requested)]] && min(requested) == max(requested))
         if (identical(from, to)) {
           if (uniform_request) {
             cells <- unique(from)

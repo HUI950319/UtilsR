@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` skips equal-size scans for explicit dimensions with different endpoints.
+
 * `stat_ci()` slices shared incomplete numeric inputs once.
 
 * `stat_ci()` validates formatting width once for adjacent shared numeric inputs.

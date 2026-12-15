@@ -2092,3 +2092,17 @@ test_that("Increasing raster span ends with a fixed start need no groups", {
   reference[length(ends)] <- reference[[length(ends) - 1L]]
   expect_identical(.resolve_panel_size(tab, indices, "width", NULL, "in", cells), reference)
 })
+
+test_that("Different raster width endpoints bypass the uniform request scan", {
+  skip_if_not_installed("ragg")
+  gt <- gtable::gtable(grid::unit(c(1, 1), "cm"), grid::unit(1, "cm"))
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 2L),
+                                t = 1L, l = 1:2, name = c("panel-1", "panel-2"), clip = "on")
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(requested))) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(gt, dpi = 32, width = c(1.1, 1.3), height = NULL, units = "cm", bg = "transparent")
+  expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
+})
