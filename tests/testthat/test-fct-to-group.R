@@ -216,3 +216,18 @@ test_that("Large empty recoding groups receive their usual names directly", {
   x <- factor(c("a", "b", NA), levels = c("b", "a", "unused"))
   expect_identical(f(x, groups, name_prefix = "empty"), fct_to_group(x, groups, name_prefix = "empty"))
 })
+
+test_that("Long unnamed factor groups reuse their validated sizes", {
+  x <- factor(c(1L, 2L, 30L), levels = seq_len(3300L))
+  groups <- split(seq_len(3300L), rep(seq_len(1100L), each = 3L))
+  groups[[1100L]] <- c(groups[[1100L]], 3301L)
+  levels(x) <- c(levels(x))
+  x <- factor(as.character(x), levels = as.character(seq_len(3301L)))
+  groups <- unname(groups)
+  f <- fct_to_group
+  environment(f) <- list2env(list(lengths = function(x, ...) {
+    if (identical(substitute(x), quote(selected))) stop("performed redundant work")
+    base::lengths(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})

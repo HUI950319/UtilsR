@@ -125,7 +125,8 @@ fct_to_group <- function(x, g_lis,
         if (!sizes[[i]]) integer() else group_indices[seq.int(ends[[i]] - sizes[[i]] + 1L, ends[[i]])]
       })
     } else selected <- g_lis[unnamed]
-    sizes <- lengths(selected)
+    sizes <- if (is.null(group_indices)) lengths(selected) else
+      if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     suffixes <- character(length(selected))
     single <- sizes == 1L
     if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)

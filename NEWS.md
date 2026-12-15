@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` reuses validated widths when labelling variable-size groups.
+
 * `PlotRankCor()` avoids uniformity scans for rank groups with different endpoints.
 
 * `check_na()` reuses the known zero marker totals when marker reporting is disabled.
