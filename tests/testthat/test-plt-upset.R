@@ -2124,3 +2124,18 @@ test_that("Sparse in-range UpSet members keep all lookup positions", {
   expect_identical(f(list(a = a, b = b)), 3L)
 
 })
+
+test_that("A completely contained UpSet membership uses its known size", {
+  full <- seq_len(22000L)
+  contained <- seq.int(2L, 20000L, by = 2L)
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+    if (identical(substitute(vec), quote(sparse)) && identical(x, c(1, 20000))) {
+      stop("searched the boundaries of a fully contained UpSet membership")
+    }
+    base::findInterval(x, vec, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(a = full, b = contained)), 2L)
+  expect_identical(f(list(a = contained, b = full)), 2L)
+  expect_identical(f(list(a = seq.int(3L, 15000L), b = contained)), 3L)
+})

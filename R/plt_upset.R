@@ -700,7 +700,8 @@ plt_upset <- function(data,
       hi - lo + 1L
     } else if (contiguous_left || contiguous_right) {
       sparse <- if (contiguous_left) right else left
-      diff(findInterval(c(as.double(lo) - 1, hi), sparse))
+      if (lo == sparse[[1L]] && hi == sparse[[length(sparse)]]) length(sparse) else
+        diff(findInterval(c(as.double(lo) - 1, hi), sparse))
     } else if (identical(left, right)) {
       length(left)
     } else {
