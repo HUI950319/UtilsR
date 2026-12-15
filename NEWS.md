@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` reuses local node positions for repeated factor inputs before applying stage offsets.
+
 * `pr_spark()` recognizes factor identifiers directly from the number of occupied levels.
 
 * `fmt_raster()` measures ordered, distinct spans from a common start without grouping them first.

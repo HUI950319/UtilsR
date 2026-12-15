@@ -307,7 +307,7 @@ plt_sankey <- function(data,
   need_shares <- show_share || label_args$min_pct > 0
   offset <- 0L
   previous_stage <- previous_tally <- previous_missing <- NULL
-  previous_labels <- previous_proportion <- previous_observed <- NULL
+  previous_labels <- previous_proportion <- previous_observed <- previous_node_codes <- NULL
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
     reusable <- length(value) >= 1024L &&
@@ -381,7 +381,9 @@ plt_sankey <- function(data,
       offset <- offset + length(node_levels)
       next
     }
-    if (!missing && length(observed) == level_count) {
+    if (same_stage) {
+      node_codes <- previous_node_codes
+    } else if (!missing && length(observed) == level_count) {
       node_codes <- if (reverse_levels && length(observed) > 1L) length(observed) - codes + 1L else codes
     } else if (!missing && total >= 1024L && length(observed) == total &&
                (identical(codes, observed) ||
@@ -411,6 +413,7 @@ plt_sankey <- function(data,
     } else {
       node_codes <- match(codes, observed)
     }
+    if (reusable) previous_node_codes <- node_codes
     data[[label_vars[i]]] <- if (offset) node_codes + offset else node_codes
     offset <- offset + length(node_levels)
   }

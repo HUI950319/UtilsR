@@ -1864,3 +1864,24 @@ test_that("A constant indexed Sankey destination repeats its successor labels di
   expect_identical(out$next_node, rep.int(c("Terminal", NA_character_), length(ids)))
   expect_identical(as.character(out$next_x), rep.int(c("exit", NA_character_), length(ids)))
 })
+
+test_that("Shared Sankey factor stages reuse their local node positions", {
+  skip_if_not_installed("ggsankey")
+  stage <- ordered(rep(c("visit", "home", "review"), 460L), levels = c("home", "visit", "review"))
+  d <- vctrs::new_data_frame(list(before = stage, after = stage))
+  f <- plt_sankey
+  encodes <- 0L
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (!missing(b) && identical(substitute(b), quote(codes))) {
+      encodes <<- encodes + 1L
+      if (encodes > 1L) stop("reencoded the same Sankey stage rows")
+    }
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  out <- suppressMessages(f(d, names(d), reverse_levels = TRUE, show_text = "name",
+                            palette = "steelblue", theme_use = ggplot2::theme_void()))$data
+  local_codes <- nlevels(stage) - as.integer(stage) + 1L
+  expect_identical(as.integer(out$node), as.vector(rbind(local_codes, local_codes + nlevels(stage))))
+  expect_identical(encodes, 1L)
+  expect_identical(as.character(out$label), rep(as.character(stage), each = 2L))
+})
