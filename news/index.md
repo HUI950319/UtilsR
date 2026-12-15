@@ -2,6 +2,25 @@
 
 ## UtilsR 0.6.24
 
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  recognizes factor identifiers directly from the number of occupied
+  levels.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  measures ordered, distinct spans from a common start without grouping
+  them first.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  matches small integer sets directly against contiguous larger sets.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  reuses paired missing positions to count a histogram bin for identical
+  integer axes.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  repeats constant indexed destination labels without a row-sized
+  lookup.
+
 - [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
   shares caption preparation and observed-level counts when stages
   alias.
