@@ -623,7 +623,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     x <- .label_na_level(x)
     time_codes <- if (is.null(dim(x)) && length(x) >= 1024L &&
                       !isTRUE(getOption("dplyr.legacy_locale")) &&
-                      (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))) &&
+                      (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")) ||
+                       identical(class(x), "difftime")) &&
                       "vec_run_sizes" %in% getNamespaceExports("vctrs")) unclass(x)
     decreasing_time <- length(time_codes) > 0L && isTRUE(time_codes[[1L]] > time_codes[[length(x)]]) &&
       isFALSE(is.unsorted(-time_codes[seq.int(1L, length(x), length.out = 32L)]))

@@ -2854,3 +2854,15 @@ test_that("Coded missing labels with no collision avoid rebuilding a factor dict
   draw <- function(fn, v) capture.output(suppressMessages(fn(data.frame(value = v))))
   expect_identical(draw(f, x), draw(lv.data.frame, x))
 })
+
+test_that("Ordered native time spans use consecutive inspection frequencies", {
+  d <- data.frame(value = as.difftime(rep(c(-2, 0, 5.5), c(500L, 400L, 420L)), units = "hours"))
+  run <- function() capture.output(suppressMessages(lv(d)))
+  expected <- run()
+  original <- dplyr::count
+  local_mocked_bindings(count = function(x, ...) {
+    if ("value" %in% names(x) && identical(x$value, d$value)) stop("performed redundant work")
+    original(x, ...)
+  }, .package = "dplyr")
+  expect_identical(run(), expected)
+})

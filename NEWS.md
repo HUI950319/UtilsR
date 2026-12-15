@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` reuses consecutive frequencies for ordered native time-span values.
+
 * `lv()` uses the available explicit missing label without reproducing the full factor dictionary.
 
 * `lv()` passes the existing character-column missing count into the frequency table.
