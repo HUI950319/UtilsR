@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` passes the existing character-column missing count into the frequency table.
+
 * `fmt_raster()` skips span uniformity scans when explicit panel bounds differ at the endpoints.
 
 * `fmt_point()` avoids searching constant double shapes when the endpoint shapes differ.

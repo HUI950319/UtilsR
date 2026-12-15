@@ -2826,3 +2826,19 @@ test_that("Positive cross-tabulation cells bypass the zero formatting mask", {
   expect_identical(draw(f), draw(lv.data.frame))
 
 })
+
+test_that("Character frequency preparation uses the established missing count", {
+  v <- rep(c("present", "", "Unknown"), 430L)
+  v[17L] <- NA_character_
+  d <- data.frame(value = v)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(x, v) &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.lv_frequencies)), logical(1L)))) {
+      stop("performed redundant work")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
