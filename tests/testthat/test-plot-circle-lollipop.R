@@ -2517,3 +2517,17 @@ test_that("Native circle groups detect repeated numeric keys without a row mask"
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, top_n = 2, show_labels = FALSE), "drawing reached")
 })
+
+test_that("Group score ranges handle missingness during the extrema pass", {
+  n <- 1200L
+  d <- data.frame(group = rep(c("a", "z"), each = n), name = sprintf("t%04d", seq_len(2L * n)),
+                  value = as.double(seq_len(2L * n)))
+  d$value[1L] <- NA_real_
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == n) stop("performed redundant work")
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
+  expect_error(f(d, value_scale = "group", show_labels = FALSE), "drawing reached")
+})

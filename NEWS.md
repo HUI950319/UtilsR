@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` resolves group score extrema during the range calculation.
+
 * `PlotCircleLollipop()` checks uniform numeric group keys without allocating a per-row comparison.
 
 * `fmt_raster()` skips equal-size scans for explicit dimensions with different endpoints.

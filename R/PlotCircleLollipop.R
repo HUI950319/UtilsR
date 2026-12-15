@@ -475,9 +475,8 @@ PlotCircleLollipop <- function(
     (x - mn) / span
   }
   score_range <- function(x) {
-    if (length(x) && !anyNA(x)) return(c(min(x), max(x)))
-    bounds <- suppressWarnings(range(x, na.rm = TRUE))
-    if (bounds[1L] == Inf) c(NA_real_, NA_real_) else bounds
+    lower <- min(Inf, x, na.rm = TRUE)
+    if (lower == Inf) c(NA_real_, NA_real_) else c(lower, max(-Inf, x, na.rm = TRUE))
   }
   maximum_integer64 <- NULL
   scale_integer64 <- function(x, reference = x) {
