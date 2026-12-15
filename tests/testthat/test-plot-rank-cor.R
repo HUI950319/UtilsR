@@ -2503,3 +2503,20 @@ test_that("Long shuffled descending-end rank groups reuse their signed keys", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Undersized correlation groups need no coordinate slices", {
+  d <- expand.grid(item = letters[1:2], group = c("east", "west"), method = c("a", "b"))
+  d$score <- seq_len(nrow(d))
+  f <- PlotRankCor
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(x_all))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method",
+                                      group.by = "group", use_rank = FALSE, show.label = FALSE)))
+    attr(out, "cor_results")
+  }
+  expect_identical(run(f), run(PlotRankCor))
+  expect_true(all(is.na(run(f)$rho)))
+})

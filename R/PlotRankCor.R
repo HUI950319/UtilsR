@@ -772,9 +772,9 @@ PlotRankCor <- function(
   y_all <- rank_wide[[method_cols[2L]]]
   shared_coordinates <- rlang::is_reference(x_all, y_all)
   cor_values <- vapply(wide_rows[["loc"]], function(idx) {
+    if (length(idx) < 3L) return(c(NA_real_, NA_real_))
     x <- if (length(groups) == 1L) x_all else x_all[idx]
     y <- if (shared_coordinates) x else if (length(groups) == 1L) y_all else y_all[idx]
-    if (length(x) < 3L) return(c(NA_real_, NA_real_))
     x_limits <- c(min(x), max(x))
     y_limits <- if (shared_coordinates) x_limits else c(min(y), max(y))
     finite_x <- all(is.finite(x_limits))

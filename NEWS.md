@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` skips coordinate extraction for groups with fewer than three paired rows.
+
 * `PlotRankCor()` passes already negated values to the rank fallback.
 
 * `PlotCircleLollipop()` resolves group score extrema during the range calculation.
