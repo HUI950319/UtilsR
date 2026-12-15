@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` measures long printable ASCII headers without running the ANSI width parser.
+
 * `pal_get()` fills eligible positions for single-colour palettes without expanding interpolation indices.
 
 * Palette previews reuse their maximum alpha byte when selecting RGB and RGBA spelling.

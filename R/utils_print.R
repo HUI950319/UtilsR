@@ -1007,7 +1007,9 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   headers <- names(data)
   headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
-  header_w <- cli::ansi_nchar(headers, type = "width")
+  header_w <- if (length(headers) >= 128L && isTRUE(all(grepl("^[ -~]*$", headers, useBytes = TRUE)))) {
+    nchar(headers, type = "bytes")
+  } else cli::ansi_nchar(headers, type = "width")
   previous_column <- previous_width <- NULL
   column_width <- function(column) {
     reusable <- length(column) >= 128L

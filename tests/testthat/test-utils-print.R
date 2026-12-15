@@ -3869,3 +3869,15 @@ test_that("Sparkline factor identifiers use the occupied level count", {
   expect_match(out, "1610 levels", fixed = TRUE)
   expect_match(out, "top 1", fixed = TRUE)
 })
+
+test_that("Wide printable table headings use their native byte widths", {
+  d <- stats::setNames(as.data.frame(as.list(seq_len(200L))), sprintf("heading%03d", seq_len(200L)))
+  draw <- function() capture.output(pr_table(d, width = 56L))
+  expected <- draw()
+  original <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(substitute(x), quote(headers)) && length(x) >= 128L) stop("performed redundant work")
+    original(x, ...)
+  }, .package = "cli")
+  expect_identical(draw(), expected)
+})
