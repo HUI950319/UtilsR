@@ -160,7 +160,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")) ||
       identical(class(x), "difftime") || identical(class(x), c("hms", "difftime")))
   }
-  if (!is.null(special) && !length(special)) {
+  skip_special <- !is.null(special) && !length(special)
+  if (skip_special) {
     previous <- NULL
     previous_count <- 0L
     missing_count <- vapply(data, function(x) {
@@ -213,7 +214,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     missing_count <- counts[1L, ]
     special_count <- counts[2L, ]
   }
-  same_special <- min(special_count) == max(special_count)
+  same_special <- skip_special || min(special_count) == max(special_count)
   rows <- if (show_all) {
     same <- same_special && min(missing_count) == max(missing_count)
     descending <- length(missing_count) >= 32L &&

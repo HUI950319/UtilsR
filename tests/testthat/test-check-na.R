@@ -1887,3 +1887,17 @@ test_that("Aliased packed factor columns validate their shared codes once", {
   expect_identical(scans, 1L)
 
 })
+
+test_that("Disabled marker reporting starts with known zero marker counts", {
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  f <- check_na
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(special_count))) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character(), show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
