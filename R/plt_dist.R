@@ -684,7 +684,7 @@ plt_dist <- function(data,
     label_text <- NULL
     if (label_args$style != "none") {
       proportions <- plotdata[[prop_name]]
-      complete <- label_args$min_pct == 0 ||
+      complete <- label_args$min_pct == 0 || singleton_stacks ||
         (length(proportions) >= 32L && isTRUE(min(proportions) >= label_args$min_pct))
       visible <- if (!complete &&
                      (length(proportions) < 32L || max(proportions) >= label_args$min_pct)) {

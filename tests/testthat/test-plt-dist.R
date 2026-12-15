@@ -1729,3 +1729,16 @@ test_that("Different distribution label endpoints bypass duplicate range scans",
   expect_identical(draw(f), draw(plt_dist))
 
 })
+
+test_that("Singleton distribution segments use their established full share", {
+  x <- sprintf("x%03d", seq_len(44L))
+  d <- data.frame(x = factor(x, levels = x), label = factor("yes"))
+  f <- plt_dist
+  environment(f) <- list2env(list(min = function(value, ...) {
+    if (identical(substitute(value), quote(proportions))) stop("performed redundant work")
+    base::min(value, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, c("x", "label"), type = "bar",
+    label_args = list(style = "percent", min_pct = .5)))$data
+  expect_identical(run(f), run(plt_dist))
+})

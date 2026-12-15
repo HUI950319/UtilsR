@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` uses the known complete share of every singleton stack when selecting labels.
+
 * `pr_table()` checks very small numeric P values using the upper bound already measured for rounding.
 
 * `pr_table()` measures long printable ASCII headers without running the ANSI width parser.
