@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` skips a covered-bin scan when an endpoint lies beyond the requested interval.
+
 * `plt_dist()` uses the known complete share of every singleton stack when selecting labels.
 
 * `pr_table()` checks very small numeric P values using the upper bound already measured for rounding.

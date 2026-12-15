@@ -924,7 +924,9 @@ plt_con <- function(data,
   one_bin <- length(breaks) == 2L && !is.object(breaks) && is.numeric(breaks) &&
     !is.complex(breaks) && is.numeric(values) && !is.complex(values) &&
     !is.object(values) && length(values) >= 1024L &&
-    isTRUE(min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
+    isTRUE(values[[1L]] >= breaks[[1L]] && values[[1L]] <= breaks[[2L]] &&
+      values[[length(values)]] >= breaks[[1L]] && values[[length(values)]] <= breaks[[2L]] &&
+      min(values) >= breaks[[1L]] && max(values) <= breaks[[2L]])
   n <- length(values)
   ordered_candidate <- !one_bin && n >= 8192L && !is.object(values) && is.numeric(values) &&
     !is.complex(values) && !is.object(breaks) && is.numeric(breaks) &&

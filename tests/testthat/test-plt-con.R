@@ -4329,3 +4329,13 @@ test_that("Known logical bar groups need no second completeness scan", {
   }), parent = environment(f))
   expect_identical(f(values, group), .con_bar_range(values, group))
 })
+
+test_that("Outlying endpoints bypass the covered dot interval scan", {
+  x <- c(-2, rep(c(0, 1), 610L))
+  f <- .con_dot_bins
+  environment(f) <- list2env(list("min" = function(z, ...) {
+    if (identical(substitute(z), quote(values)) && length(z) == length(x)) stop("performed redundant work")
+    base::"min"(z, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, c(-1, 2)), .con_dot_bins(x, c(-1, 2)))
+})
