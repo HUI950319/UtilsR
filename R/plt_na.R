@@ -203,6 +203,9 @@ plt_na <- function(
     missing_counts <- vapply(missing_data, function(mask) {
       if (is.null(mask)) return(0L)
       if (length(mask) < 1024L) return(sum(mask))
+      if (!is.null(all_missing_mask) && rlang::is_reference(mask, all_missing_mask)) {
+        return(length(mask))
+      }
       if (rlang::is_reference(mask, previous_mask)) return(previous_total)
       previous_mask <<- mask
       previous_total <<- sum(mask)

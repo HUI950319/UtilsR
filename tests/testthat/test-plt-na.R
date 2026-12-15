@@ -1256,3 +1256,24 @@ test_that("Missingness matrix labels reuse the unchanged column order", {
   expect_identical(draw(main), draw(plt_na))
 
 })
+
+test_that("Retained wholly missing masks provide their row count directly", {
+  n <- 1560L
+  d <- data.frame(left = rep.int(NA_integer_, n),
+                  partial = rep(c(NA_real_, 1), n / 2L),
+                  right = rep.int(NA_real_, n))
+  reference <- plt_na
+  environment(reference) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+    list(mask = missing_data, counts = missing_summary)
+  }), parent = environment(reference))
+  f <- reference
+  environment(f) <- list2env(list(sum = function(x, ...) {
+    if (identical(substitute(x), quote(mask)) && length(x) == n && all(x))
+      stop("counted every row of a wholly missing mask")
+    base::sum(x, ...)
+  }), parent = environment(reference))
+  out <- f(d, output = "both")
+  expect_identical(out, reference(d, output = "both"))
+  expect_identical(out$counts$num[out$counts$isna], c(n, n %/% 2L, n))
+  expect_true(rlang::is_reference(out$mask$left, out$mask$right))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` uses the retained wholly missing mask length directly when preparing matrix and percentage data.
+
 * `plt_upset()` uses the known size of a sparse membership contained within a contiguous set.
 
 * `plt_sankey()` reuses local node positions for repeated factor inputs before applying stage offsets.
