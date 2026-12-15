@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` skips uniform-background scans when the first and last factor codes differ.
+
 * `plt_cat()` uses existing background values for complete one-row groups in axis order.
 
 * `PlotRank()` reuses descending order verified while computing the full group range when selecting displayed ranks.

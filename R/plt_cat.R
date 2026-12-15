@@ -1496,7 +1496,8 @@ plt_cat <- function(data,
     if (!is.null(codes) && rlang::is_reference(groups, backgrounds)) codes else as.integer(backgrounds)
   } else as.character(backgrounds)
   n_values <- length(values)
-  uniform <- (factor_codes && n_values && isTRUE(min(values) == max(values))) ||
+  uniform <- (factor_codes && n_values &&
+    isTRUE(values[[1L]] == values[[n_values]] && min(values) == max(values))) ||
     (is.character(backgrounds) && !is.object(backgrounds) && n_values >= 1024L &&
       !is.na(values[[1L]]) && identical(values[[1L]], values[[n_values]]) &&
       Encoding(values[[1L]]) != "bytes" && isTRUE(all(values == values[[1L]])))

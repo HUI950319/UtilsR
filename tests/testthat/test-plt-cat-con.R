@@ -3520,3 +3520,16 @@ test_that("Singleton background groups use their attached values directly", {
   run <- function(fn) fn(d, "g", "bg", .2, axis_levels = labs)$data
   expect_identical(run(f), run(.build_bg_layer))
 })
+
+test_that("Different background code endpoints bypass uniform range scans", {
+  n <- 1280L
+  d <- data.frame(g = factor(rep(c("a", "b"), each = n / 2L)),
+                  bg = factor(rep(c("L", "R"), each = n / 2L)))
+  f <- .build_bg_layer
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "g", "bg", .2, axis_levels = c("a", "b"))$data
+  expect_identical(run(f), run(.build_bg_layer))
+})
