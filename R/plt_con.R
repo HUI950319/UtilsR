@@ -1895,7 +1895,9 @@ plt_con <- function(data,
   } else if (is.logical(groups) && !is.object(groups) && is.null(dim(groups)) && length(groups) >= 1024L) {
     if (anyNA(groups)) {
       split(values, match(groups, c(FALSE, TRUE, NA)))
-    } else if (all(groups) || !any(groups)) list(values) else list(values[groups], values[!groups])
+    } else if (groups[[1L]] == groups[[length(groups)]] && (all(groups) || !any(groups))) {
+      list(values)
+    } else list(values[groups], values[!groups])
   } else if (!is.object(groups) && is.numeric(groups) && length(groups) >= 1024L &&
              isTRUE(groups[[1L]] == groups[[length(groups)]] && min(groups) == max(groups))) {
     list(values)

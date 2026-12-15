@@ -4318,3 +4318,14 @@ test_that("Pairwise ANOVA endpoints can establish nonconstant samples", {
   expect_identical(f("anova")(x, y), .con_pairwise_test("anova")(x, y))
 
 })
+
+test_that("Known logical bar groups need no second completeness scan", {
+  group <- rep(c(FALSE, TRUE), 650L)
+  values <- seq_along(group) / 7
+  f <- .con_bar_range
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(groups))) stop("performed redundant work")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  expect_identical(f(values, group), .con_bar_range(values, group))
+})

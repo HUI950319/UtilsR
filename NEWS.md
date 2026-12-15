@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` recognizes two logical bar groups from their opposite endpoints.
+
 * `PlotScatter3()` avoids negating the full difference vector when a sample rules out descending order.
 
 * `PlotRankCor()` skips coordinate extraction for groups with fewer than three paired rows.
