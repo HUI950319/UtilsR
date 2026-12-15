@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Palette previews reuse their maximum alpha byte when selecting RGB and RGBA spelling.
+
 * `lv()` converts grouping labels once before resolving display collisions.
 
 * `lv()` reuses consecutive frequencies for ordered native time-span values.

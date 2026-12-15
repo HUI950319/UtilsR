@@ -4503,3 +4503,18 @@ test_that("Palette diagnostics short circuit fully rejected colour vectors", {
   expect_identical(failure(f), failure(pal_get))
 
 })
+
+test_that("Palette hexadecimal output measures maximum opacity once", {
+  rgb <- c(rep("#55221180", 1230L), rep("#112233", 12L))
+  f <- .pal_hex
+  scans <- 0L
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (identical(substitute(x), quote(alpha))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("performed redundant work")
+    }
+    base::max(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(rgb), .pal_hex(rgb))
+  expect_identical(scans, 1L)
+})

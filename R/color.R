@@ -2174,7 +2174,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   if (!length(alpha) || min(alpha) == 255L) {
     return(grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], maxColorValue = 255))
   }
-  if (max(alpha) == 255L && length(alpha) >= 1024L) {
+  has_opaque <- max(alpha) == 255L
+  if (has_opaque && length(alpha) >= 1024L) {
     translucent <- which(alpha != 255L)
     if (length(translucent) < length(alpha) / 4L) {
       out <- grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], maxColorValue = 255)
@@ -2185,7 +2186,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     }
   }
   out <- grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], alpha, maxColorValue = 255)
-  if (max(alpha) == 255L) {
+  if (has_opaque) {
     opaque <- alpha == 255L
     out[opaque] <- substr(out[opaque], 1L, 7L)
   }
