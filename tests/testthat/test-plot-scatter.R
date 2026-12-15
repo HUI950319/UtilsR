@@ -3497,3 +3497,16 @@ test_that("The shared scatter histogram counts only complete paired integers", {
   expect_identical(run(c(-1, 1)), (n - 2L) * 0.8)
   expect_identical(run(c(1, 2)), 1)
 })
+
+test_that("Unordered scatter differences probe descending order before allocating keys", {
+  n <- 1300L
+  y <- c(n, seq.int(1L, n - 2L), 0L)
+  d <- data.frame(a = 0L, b = y, g = rep(c("a", "b"), n / 2L))
+  f <- PlotScatter3
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (missing(b) && identical(substitute(a), quote(diff_values))) stop("performed redundant work")
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  draw <- function(fn) fn(d, "a", "b", "g", test_method = "none", cor_method = "none")[[1L]]$data
+  expect_identical(draw(f), draw(PlotScatter3))
+})

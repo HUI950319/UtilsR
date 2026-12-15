@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` avoids negating the full difference vector when a sample rules out descending order.
+
 * `PlotRankCor()` skips coordinate extraction for groups with fewer than three paired rows.
 
 * `PlotRankCor()` passes already negated values to the rank fallback.

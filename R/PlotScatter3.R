@@ -421,6 +421,7 @@ PlotScatter3 <- function(
              !incomplete_diffs &&
              (!is.unsorted(diff_values) ||
               (diff_values[[1L]] > diff_values[[length(diff_values)]] &&
+               !is.unsorted(-diff_values[seq.int(1L, length(diff_values), length.out = 32L)]) &&
                !is.unsorted(-diff_values)))) {
     n <- length(diff_values)
     middle <- (n + 1) %/% 2
