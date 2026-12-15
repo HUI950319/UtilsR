@@ -2195,3 +2195,16 @@ test_that("Shared calendar point and facet strata normalize once", {
   expect_identical(calls, 1L)
 
 })
+
+test_that("Different native shape endpoints skip a constant foreground check", {
+  d <- data.frame(x = seq_len(1300L), y = seq_len(1300L), shape = rep(c(21, 22), 650L),
+    colour = "black", fill = "red", size = 1, alpha = 1, stroke = .5)
+  f <- .fmt_point_draw_panel
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(shapes))) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  p <- ggplot2::ggplot_build(ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point())
+  run <- function(fn) fn(d, p$layout$panel_params[[1L]], p$layout$coord)
+  expect_identical(run(f)$pch, run(.fmt_point_draw_panel)$pch)
+})

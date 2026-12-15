@@ -927,7 +927,8 @@ fmt_point <- function(plot,
   if (is.integer(shapes) && !is.object(shapes) && length(shapes) &&
       isTRUE(min(shapes) >= 21L && max(shapes) <= 25L)) return(base)
   if (is.double(shapes) && !is.object(shapes) && length(shapes) >= 1024L &&
-      shapes[[1L]] %in% 21:25 && isTRUE(min(shapes) == max(shapes))) return(base)
+      shapes[[1L]] %in% 21:25 && isTRUE(shapes[[1L]] == shapes[[length(shapes)]] &&
+        min(shapes) == max(shapes))) return(base)
   draw_foreground <- !shapes %in% 21:25
   if (!any(draw_foreground)) return(base)
   foreground <- if (all(draw_foreground)) data else data[draw_foreground, , drop = FALSE]
