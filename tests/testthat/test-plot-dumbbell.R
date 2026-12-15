@@ -1971,3 +1971,26 @@ test_that("Aliased integer64 endpoints retain their exact maxima directly", {
   expect_identical(f(x, x), pmax(x, x))
 
 })
+
+test_that("Known zero dumbbell deltas keep the stable tail without checking order", {
+  n <- 1860L
+  score <- as.double(seq_len(n)) / 2
+  d <- vctrs::new_data_frame(list(item = paste0("row", seq_len(n)), pre = score, post = score))
+  f <- PlotDumbbell
+  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+    if (identical(substitute(x), quote(sort_vals)) && length(x) == n)
+      stop("checked ordering for known zero dumbbell deltas")
+    base::is.unsorted(x, ...)
+  }, min = function(x, ...) {
+    if (identical(substitute(x), quote(sort_vals)) && length(x) == n)
+      stop("checked ordering for known zero dumbbell deltas")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, direction) suppressMessages(fn(d, "pre", "post", "item",
+      sort_by = "delta", sort_descending = direction, top_n = 7L))$data
+  for (direction in c(FALSE, TRUE)) {
+    out <- run(f, direction)
+    expect_identical(out, run(PlotDumbbell, direction))
+    expect_identical(as.character(out$item), tail(d$item, 7L))
+  }
+})

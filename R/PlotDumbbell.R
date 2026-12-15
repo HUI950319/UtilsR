@@ -293,9 +293,10 @@ PlotDumbbell <- function(
     (end_integer64 && is.numeric(start_values) && !is.object(start_values))
   shared_native <- !is.object(start_values) && is.numeric(start_values) &&
     (x_col == xend_col || rlang::is_reference(start_values, end_values))
-  if (shared_native && length(start_values) >= 1024L &&
-      isTRUE(if (is.integer(start_values)) !anyNA(start_values) else
-        is.finite(min(start_values)) && is.finite(max(start_values)))) {
+  zero_delta <- shared_native && length(start_values) >= 1024L &&
+    isTRUE(if (is.integer(start_values)) !anyNA(start_values) else
+      is.finite(min(start_values)) && is.finite(max(start_values)))
+  if (zero_delta) {
     delta_values <- if (is.integer(start_values)) integer(length(start_values)) else numeric(length(start_values))
     names(delta_values) <- names(start_values)
   } else if (shared_native && is.integer(start_values)) {
@@ -325,7 +326,7 @@ PlotDumbbell <- function(
   n <- nrow(data)
   cap <- if (!is.null(top_n) && top_n > 0 && top_n < n) as.integer(top_n)
   ord <- NULL
-  if (sort_by != "none") {
+  if (sort_by != "none" && !(sort_by == "delta" && zero_delta)) {
     sort_vals <- switch(sort_by,
       "end"   = data[[xend_col]],
       "start" = data[[x_col]],

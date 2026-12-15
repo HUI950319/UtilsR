@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotDumbbell()` uses input order when complete aliased endpoints have known zero deltas.
+
 * `plt_na()` uses the retained wholly missing mask length directly when preparing matrix and percentage data.
 
 * `plt_upset()` uses the known size of a sparse membership contained within a contiguous set.
