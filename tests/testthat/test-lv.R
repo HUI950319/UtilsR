@@ -2842,3 +2842,15 @@ test_that("Character frequency preparation uses the established missing count", 
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Coded missing labels with no collision avoid rebuilding a factor dictionary", {
+  x <- factor(c("a", "b", NA, "b"), exclude = NULL)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(make.unique = function(names, ...) {
+    if (identical(substitute(names), quote(c(old[!is.na(old)], "<NA>"))))
+      stop("performed redundant work")
+    base::make.unique(names, ...)
+  }), parent = environment(f))
+  draw <- function(fn, v) capture.output(suppressMessages(fn(data.frame(value = v))))
+  expect_identical(draw(f, x), draw(lv.data.frame, x))
+})

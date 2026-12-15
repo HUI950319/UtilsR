@@ -955,7 +955,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
   .label_na_level <- function(x, missing_as_level = FALSE) {
     if (!is.factor(x) || !anyNA(levels(x))) return(x)
     old <- levels(x)
-    label <- tail(make.unique(c(old[!is.na(old)], "<NA>"), sep = "_"), 1L)
+    label <- if (!"<NA>" %in% old) "<NA>" else
+      tail(make.unique(c(old[!is.na(old)], "<NA>"), sep = "_"), 1L)
     old[is.na(old)] <- label
     attr(x, "levels") <- old
     if (missing_as_level && anyNA(x)) {
