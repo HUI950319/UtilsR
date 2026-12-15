@@ -4339,3 +4339,16 @@ test_that("Outlying endpoints bypass the covered dot interval scan", {
   }), parent = environment(f))
   expect_identical(f(x, c(-1, 2)), .con_dot_bins(x, c(-1, 2)))
 })
+
+test_that("Ordered distinct factor dot keys keep unit counts without hashing", {
+  labels <- sprintf("k%04d", seq_len(1300L))
+  d <- data.frame(g = factor(labels, levels = labels))
+  expected <- .con_dot_counts(d, "g")
+  f <- .con_dot_counts
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (is.factor(x) && identical(x, d$g)) stop("performed redundant work")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(f(d, "g"), expected)
+})

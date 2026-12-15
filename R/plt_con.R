@@ -1101,9 +1101,17 @@ plt_con <- function(data,
     rownames(counts) <- NULL
     return(counts)
   }
+  if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key))) {
+    codes <- unclass(only_key)
+    if (isFALSE(is.unsorted(codes, strictly = TRUE))) {
+      counts <- as.data.frame(groups)
+      counts$n <- rep.int(1L, nrow(counts))
+      rownames(counts) <- NULL
+      return(counts)
+    }
+  }
   if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key)) &&
       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-    codes <- unclass(only_key)
     at <- seq.int(1L, length(codes) - 1L, length.out = 32L)
     if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)

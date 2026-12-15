@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` keeps unit counts for complete factor dot keys in strict input order.
+
 * `plt_con()` skips a covered-bin scan when an endpoint lies beyond the requested interval.
 
 * `plt_dist()` uses the known complete share of every singleton stack when selecting labels.
