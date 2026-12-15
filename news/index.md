@@ -2,6 +2,26 @@
 
 ## UtilsR 0.6.24
 
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  reuses descending order verified while computing the full group range
+  when selecting displayed ranks.
+
+- [`PlotDumbbell()`](https://hui950319.github.io/UtilsR/reference/PlotDumbbell.md)
+  uses input order when complete aliased endpoints have known zero
+  deltas.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses the retained wholly missing mask length directly when preparing
+  matrix and percentage data.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses the known size of a sparse membership contained within a
+  contiguous set.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  reuses local node positions for repeated factor inputs before applying
+  stage offsets.
+
 - [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
   recognizes factor identifiers directly from the number of occupied
   levels.
