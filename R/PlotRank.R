@@ -214,18 +214,24 @@ PlotRank <- function(
   if (!length(score_list)) stop("No valid scores remain after group selection.", call. = FALSE)
 
   # ---- Keep original full ranges for "group" scaling ----
+  descending_ranges <- logical(length(score_list))
   if (value_scale == "group") {
-    orig_ranges <- lapply(score_list, function(v) {
+    orig_ranges <- lapply(seq_along(score_list), function(i) {
+      v <- score_list[[i]]
       if (is.object(v)) return(range(v, na.rm = TRUE))
       if (length(v) >= 1024L) {
         last <- length(v)
         if (isFALSE(is.unsorted(v))) return(unname(v[c(1L, last)]))
         if (isTRUE(v[[1L]] > v[[last]]) &&
             isFALSE(is.unsorted(-v[seq.int(1L, last, length.out = 32L)])) &&
-            isFALSE(is.unsorted(-v))) return(unname(v[c(last, 1L)]))
+            isFALSE(is.unsorted(-v))) {
+          descending_ranges[[i]] <<- TRUE
+          return(unname(v[c(last, 1L)]))
+        }
       }
       c(min(v), max(v))
     })
+    names(orig_ranges) <- names(score_list)
   }
 
   # Clean the labels of displayed scores only.
@@ -280,8 +286,8 @@ PlotRank <- function(
         ((!is.null(maximum) && orig_ranges[[i]][1L] == maximum) || !is.unsorted(scores))) ||
        (n <= length(scores) / 64 && all(scores[seq_len(n)] == scores[1L]) &&
         scores[1L] == (maximum %||% max(scores))))
-    descending <- FALSE
-    if (!leading_ties && n > 1L && !is.object(scores) && length(scores) >= 8192L &&
+    descending <- descending_ranges[[i]]
+    if (!descending && !leading_ties && n > 1L && !is.object(scores) && length(scores) >= 8192L &&
         scores[1L] > scores[length(scores)]) {
       probe <- scores[seq.int(1L, length(scores), length.out = 128L)]
       descending <- !is.unsorted(-probe) && !is.unsorted(-scores)

@@ -1835,3 +1835,28 @@ test_that("Large rank candidates use a partial threshold sample", {
   expect_identical(draw(f), draw(PlotRank))
 
 })
+
+test_that("A descending group range also establishes the order of its top ranks", {
+  n <- 8400L
+  down <- stats::setNames(rep(seq.int(n / 2L, 1L), each = 2L), sprintf("d%05d", seq_len(n)))
+  up <- stats::setNames(seq_len(n), sprintf("u%05d", seq_len(n)))
+  d <- data.frame(group = rep(c("descending", "ascending"), each = n),
+                  feature = c(names(down), names(up)), score = c(unname(down), unname(up)))
+  f <- PlotRank
+  scans <- 0L
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    expr <- substitute(e1)
+    if (missing(e2) && (identical(expr, quote(v)) || identical(expr, quote(scores))) &&
+        length(e1) == n) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("rechecked descending rank order after obtaining the group range")
+    }
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, group_col = "group", name_col = "feature", value_col = "score",
+                         max_show = 11L, value_scale = "group", return_type = "data")
+  out <- run(f)
+  expect_identical(out, run(PlotRank))
+  expect_identical(scans, 1L)
+  expect_identical(out$Label[out$Group == "descending"], head(names(down), 11L))
+})

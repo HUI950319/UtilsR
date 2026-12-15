@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` reuses descending order verified while computing the full group range when selecting displayed ranks.
+
 * `PlotDumbbell()` uses input order when complete aliased endpoints have known zero deltas.
 
 * `plt_na()` uses the retained wholly missing mask length directly when preparing matrix and percentage data.
