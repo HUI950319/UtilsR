@@ -1484,9 +1484,10 @@ plt_cat <- function(data,
   one_group <- length(group_codes) > 1024L &&
     isTRUE(group_codes[[1L]] == group_codes[[length(group_codes)]]) &&
     isTRUE(min(group_codes) == max(group_codes))
-  group_ids <- if (one_group) group_codes[1L] else if (
-    length(group_codes) >= 1024L && isFALSE(is.unsorted(group_codes, strictly = TRUE))
-  ) group_codes else sort(unique(group_codes))
+  separate_groups <- !one_group && length(group_codes) >= 1024L &&
+    isFALSE(is.unsorted(group_codes, strictly = TRUE))
+  group_ids <- if (one_group) group_codes[1L] else if (separate_groups) group_codes else
+    sort(unique(group_codes))
   backgrounds <- data[[bg.by]]
   bg_dictionary <- levels(backgrounds)
   factor_codes <- (identical(class(backgrounds), "factor") ||
@@ -1499,7 +1500,10 @@ plt_cat <- function(data,
     (is.character(backgrounds) && !is.object(backgrounds) && n_values >= 1024L &&
       !is.na(values[[1L]]) && identical(values[[1L]], values[[n_values]]) &&
       Encoding(values[[1L]]) != "bytes" && isTRUE(all(values == values[[1L]])))
-  if (uniform) {
+  if (separate_groups && !anyNA(values)) {
+    bg_map <- values
+    consistent <- TRUE
+  } else if (uniform) {
     bg_map <- rep.int(values[1L], length(group_ids))
     consistent <- TRUE
   } else {

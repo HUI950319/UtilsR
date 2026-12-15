@@ -3507,3 +3507,16 @@ test_that("Single populated axis levels need no factor tally", {
   expect_identical(f(label), .cat_axis_factor(label))
 
 })
+
+test_that("Singleton background groups use their attached values directly", {
+  n <- 1200L
+  labs <- sprintf("g%04d", seq_len(n))
+  d <- data.frame(g = factor(labs, levels = labs), bg = factor(rep(c("L", "R"), n / 2L)))
+  f <- .build_bg_layer
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(table), quote(group_codes))) stop("performed redundant work")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "g", "bg", .2, axis_levels = labs)$data
+  expect_identical(run(f), run(.build_bg_layer))
+})
