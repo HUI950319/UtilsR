@@ -600,8 +600,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (length(tiny)) txt[tiny] <- "<0.001"
     # a value just under 0.05 or 0.01 rounds up to it (0.0499 -> "0.050"):
     # more decimals, so the text agrees with its colour and stars
-    below_edges <- !is.null(smallest) && length(v) >= 1024L &&
-      (is.na(v[[1L]]) || v[[1L]] < 0.0095) && max(-Inf, v, na.rm = TRUE) < 0.0095
+    largest <- if (!is.null(smallest) && length(v) >= 1024L &&
+      (is.na(v[[1L]]) || v[[1L]] < 0.0095)) max(-Inf, v, na.rm = TRUE)
+    below_edges <- !is.null(largest) && largest < 0.0095
     candidates <- if (!below_edges && (is.null(smallest) || !isTRUE(smallest >= 0.05)))
       which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
     repeated <- NULL
@@ -636,7 +637,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       txt <- as.character(._pr_escape(txt))
       return(if (._pr_colour()) as.character(cli::col_grey(txt)) else txt)
     }
-    if (!is.null(smallest) && length(v) >= 1024L && !anyNA(v) && max(v) < 0.001) {
+    if (!is.null(largest) && largest < 0.001 && !anyNA(v)) {
       return(if (._pr_colour()) as.character(cli::style_bold(cli::col_red(txt))) else paste0(txt, "***"))
     }
     valid <- !is.na(num)

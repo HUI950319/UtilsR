@@ -3881,3 +3881,15 @@ test_that("Wide printable table headings use their native byte widths", {
   }, .package = "cli")
   expect_identical(draw(), expected)
 })
+
+test_that("Numeric small probability cells reuse the computed upper bound", {
+  v <- rep(c(0.00001, 0.0005), 600L)
+  f <- ._p_cells
+  environment(f) <- list2env(list(max = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(v))) stop("performed redundant work")
+    base::max(...)
+  }), parent = environment(f))
+  expect_identical(f(v), ._p_cells(v))
+  v[10L] <- NA_real_
+  expect_identical(f(v), ._p_cells(v))
+})

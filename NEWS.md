@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` checks very small numeric P values using the upper bound already measured for rounding.
+
 * `pr_table()` measures long printable ASCII headers without running the ANSI width parser.
 
 * `pal_get()` fills eligible positions for single-colour palettes without expanding interpolation indices.
