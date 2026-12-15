@@ -2106,3 +2106,17 @@ test_that("Different raster width endpoints bypass the uniform request scan", {
   run <- function(fn) fn(gt, dpi = 32, width = c(1.1, 1.3), height = NULL, units = "cm", bg = "transparent")
   expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
 })
+
+test_that("Nonuniform spanning raster panels avoid a uniform span scan", {
+  skip_if_not_installed("ragg")
+  gt <- gtable::gtable(grid::unit(rep(1, 4L), "cm"), grid::unit(rep(1, 8L), "cm"))
+  gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 8L), t = seq_len(8L),
+    l = rep(c(1L, 3L), 4L), r = rep(c(2L, 4L), 4L), name = paste0("panel-", seq_len(8L)), clip = "on")
+  f <- .fmt_raster_ragg
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(from)) && length(x) == 8L) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(gt, dpi = 32, width = 1.4, height = 1, units = "cm", bg = "transparent")
+  expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` skips span uniformity scans when explicit panel bounds differ at the endpoints.
+
 * `fmt_point()` avoids searching constant double shapes when the endpoint shapes differ.
 
 * `plt_con()` recognizes two logical bar groups from their opposite endpoints.

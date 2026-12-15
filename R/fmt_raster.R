@@ -488,7 +488,8 @@ fmt_raster <- function(
           next
         }
         if (uniform_request && length(from) >= 8L &&
-            isTRUE(min(from) == max(from) && min(to) == max(to))) {
+            isTRUE(from[[1L]] == from[[length(from)]] && to[[1L]] == to[[length(to)]] &&
+                   min(from) == max(from) && min(to) == max(to))) {
           cells <- seq.int(from[[1L]], to[[1L]])
           gtable[[key]][cells] <- grid::unit(rep.int(requested[[1L]] / length(cells), length(cells)), units)
           next
