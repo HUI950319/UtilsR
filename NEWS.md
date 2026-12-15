@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` avoids uniformity scans for rank groups with different endpoints.
+
 * `check_na()` reuses the known zero marker totals when marker reporting is disabled.
 
 * `plt_cat()` skips uniform-background scans when the first and last factor codes differ.

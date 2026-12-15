@@ -421,7 +421,7 @@ PlotRankCor <- function(
       ordinary <- !is.object(values) && n >= 128L
       decreasing <- ordinary && isTRUE(values[[1L]] > values[[n]])
       ordered <- if (decreasing) -as.double(values) else values
-      ranks[idx] <- if (ordinary && isTRUE(min(values) == max(values))) {
+      ranks[idx] <- if (ordinary && isTRUE(values[[1L]] == values[[n]] && min(values) == max(values))) {
         (n + 1) / 2
       } else if (ordinary && isFALSE(is.unsorted(ordered, strictly = TRUE))) {
         if (decreasing) seq_len(n) else seq.int(n, 1L)

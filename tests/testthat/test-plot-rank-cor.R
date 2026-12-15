@@ -2468,3 +2468,20 @@ test_that("Unicode correlation summaries measure one width per group", {
   expect_true(all(nchar(strsplit(draw(f), "\n", fixed = TRUE)[[1L]], type = "width") <= 80L))
 
 })
+
+test_that("Distinct score endpoints bypass constant rank value scans", {
+  n <- 420L
+  d <- data.frame(item = rep(sprintf("k%03d", seq_len(n)), 2L),
+                  method = rep(c("up", "down"), each = n),
+                  score = c(seq_len(n), rev(seq_len(n))))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (length(x) == n && identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
+    out$data
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
