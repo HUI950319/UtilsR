@@ -87,7 +87,10 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
     if (largest > 7881L) {
       wide <- if (length(d) > 1L) which(d > 7881L)
+      previous <- NULL
       for (values in list(...)) {
+        if (!is.object(values) && rlang::is_reference(values, previous)) next
+        if (!is.object(values)) previous <- values
         at <- if (is.null(wide)) which(is.finite(values)) else wide[is.finite(values[wide])]
         if (!length(at)) next
         widths <- nchar(sprintf("%.0f", trunc(values[at])))

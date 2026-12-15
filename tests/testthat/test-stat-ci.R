@@ -783,3 +783,18 @@ test_that("Distinct interval values probe descending order before negation", {
   expect_identical(f(x, x - 1L, x + 1L, digits = 2L), stat_ci(x, x - 1L, x + 1L, digits = 2L))
 
 })
+
+test_that("Wide interval precision validates shared numeric inputs once", {
+  v <- c(1, 8, 10)
+  f <- stat_ci
+  scans <- 0L
+  environment(f) <- list2env(list(trunc = function(x, ...) {
+    if (identical(substitute(x), quote(values[at]))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("performed redundant work")
+    }
+    base::trunc(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(v, v, v, digits = 7882L), stat_ci(v, v, v, digits = 7882L))
+  expect_identical(scans, 1L)
+})

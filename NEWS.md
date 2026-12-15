@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` validates formatting width once for adjacent shared numeric inputs.
+
 * `fct_to_group()` reuses validated widths when labelling variable-size groups.
 
 * `PlotRankCor()` avoids uniformity scans for rank groups with different endpoints.
