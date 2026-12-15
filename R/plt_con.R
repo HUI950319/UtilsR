@@ -844,10 +844,13 @@ plt_con <- function(data,
   }
   if (remove_missing && !is.object(values) && is.numeric(values) && length(values) >= 1024L &&
       length(probs) && all(probs %in% c(0, 1))) {
-    lower <- min(Inf, values, na.rm = TRUE)
-    upper <- max(-Inf, values, na.rm = TRUE)
-    if (is.finite(lower) && is.finite(upper) && (is.integer(values) || (lower != 0 && upper != 0))) {
-      return(c("0%" = lower, "100%" = upper)[probs + 1L])
+    lower <- if (any(probs == 0)) min(Inf, values, na.rm = TRUE)
+    upper <- if (any(probs == 1)) max(-Inf, values, na.rm = TRUE)
+    limits <- if (is.null(lower)) rep.int(upper, length(probs)) else if (is.null(upper)) {
+      rep.int(lower, length(probs))
+    } else c(lower, upper)[probs + 1L]
+    if (all(is.finite(limits)) && (is.integer(values) || all(limits != 0))) {
+      return(stats::setNames(limits, paste0(probs * 100, "%")))
     }
   }
   if (!remove_missing && is.numeric(values) && !is.complex(values) && length(values) >= 1024L &&

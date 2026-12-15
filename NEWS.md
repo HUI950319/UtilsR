@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_con()` calculates only requested extrema for missing-aware endpoint quantiles.
+
 * `plt_con()` keeps unit counts for complete factor dot keys in strict input order.
 
 * `plt_con()` skips a covered-bin scan when an endpoint lies beyond the requested interval.

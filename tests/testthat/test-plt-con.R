@@ -4352,3 +4352,13 @@ test_that("Ordered distinct factor dot keys keep unit counts without hashing", {
   }, .package = "vctrs")
   expect_identical(f(d, "g"), expected)
 })
+
+test_that("Single missing-aware endpoint quantiles scan only the requested bound", {
+  x <- c(seq_len(1350L), NA_integer_, NA_integer_)
+  f <- .con_quantile_limits
+  environment(f) <- list2env(list(max = function(...) {
+    if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("performed redundant work")
+    base::max(...)
+  }), parent = environment(f))
+  expect_identical(f(x, "q0"), .con_quantile_limits(x, "q0"))
+})
