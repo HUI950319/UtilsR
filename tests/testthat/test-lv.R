@@ -2866,3 +2866,19 @@ test_that("Ordered native time spans use consecutive inspection frequencies", {
   }, .package = "dplyr")
   expect_identical(run(), expected)
 })
+
+test_that("Group inspection renders the source group labels once", {
+  d <- data.frame(g = factor(rep(c("a", "b"), 20L)), x = seq_len(40L))
+  f <- lv.data.frame
+  calls <- 0L
+  environment(f) <- list2env(list(as.character = function(x, ...) {
+    if (identical(x, d$g) && identical(substitute(x), quote(by)) ||
+        identical(x, d$g) && identical(substitute(x), quote(x))) {
+      calls <<- calls + 1L
+      if (calls > 1L) stop("performed redundant work")
+    }
+    base::as.character(x, ...)
+  }), parent = environment(f))
+  expect_identical(suppressMessages(f(d, group = g)$table_body),
+                   suppressMessages(lv(d, group = g)$table_body))
+})

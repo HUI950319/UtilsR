@@ -1381,8 +1381,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     # count above and the overall column covers every row; tbl_summary()
     # would otherwise drop those rows.
     by <- by_values
-    labels <- .distinct_labels(by)
-    if (!identical(labels, as.character(by)) ||
+    original_labels <- as.character(by)
+    labels <- .distinct_labels(by, labels = original_labels)
+    if (!identical(labels, original_labels) ||
         inherits(by, c("Date", "POSIXt", "difftime", "Duration", "Period", "Interval"))) {
       by <- factor(labels, levels = .distinct_labels(.get_levels(by)))
     }
