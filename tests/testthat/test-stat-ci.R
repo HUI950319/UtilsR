@@ -798,3 +798,21 @@ test_that("Wide interval precision validates shared numeric inputs once", {
   expect_identical(f(v, v, v, digits = 7882L), stat_ci(v, v, v, digits = 7882L))
   expect_identical(scans, 1L)
 })
+
+test_that("Aliased incomplete interval columns reuse the selected numeric values", {
+  x <- rep(seq_len(650L) / 5, 2L)
+  x[35L] <- NA_real_
+  mixed <- FALSE
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(v, i, ...) {
+    if (identical(substitute(i), quote(observed)) && is.numeric(v) &&
+        length(v) == length(x) &&
+        (identical(substitute(v), quote(z)) ||
+         identical(substitute(v), quote(y)) && rlang::is_reference(v, x) && !mixed)) stop("performed redundant work")
+    base::"["(v, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, x), stat_ci(x, x))
+  expect_identical(f(x, x, x), stat_ci(x, x, x))
+  mixed <- TRUE
+  expect_identical(f(x + 1, x, x), stat_ci(x + 1, x, x))
+})

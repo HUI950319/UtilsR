@@ -298,8 +298,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
       out <- .format_values(fmt, x, y, z)
     } else {
       estimate <- x[observed]
-      lower <- y[observed]
-      upper <- z[observed]
+      lower <- if (!is.object(y) && rlang::is_reference(y, x)) estimate else y[observed]
+      upper <- if (!is.object(z) && rlang::is_reference(z, x)) estimate else
+        if (!is.object(z) && rlang::is_reference(z, y)) lower else z[observed]
       .check_precision(d, estimate, lower, upper)
       out <- rep(NA_character_, n)
       out[observed] <- .format_values(fmt, estimate, lower, upper)
@@ -327,7 +328,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     out <- .format_values(fmt, x, y)
   } else {
     centre <- x[observed]
-    spread <- y[observed]
+    spread <- if (!is.object(y) && rlang::is_reference(y, x)) centre else y[observed]
     .check_precision(d, centre, spread)
     out <- rep(NA_character_, length(x))
     out[observed] <- .format_values(fmt, centre, spread)
