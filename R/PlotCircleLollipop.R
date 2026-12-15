@@ -276,6 +276,8 @@ PlotCircleLollipop <- function(
       isTRUE(first_group == group_input[[length(group_input)]]) &&
       isTRUE(if (is.logical(group_input)) {
         if (first_group) all(group_input) else !any(group_input)
+      } else if (is.numeric(group_input)) {
+        min(group_input) == max(group_input)
       } else all(group_input == first_group))
     ordered_groups <- !one_group && is.numeric(group_input) && length(group_input) >= 1024L &&
       "vec_run_sizes" %in% getNamespaceExports("vctrs") &&

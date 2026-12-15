@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` checks uniform numeric group keys without allocating a per-row comparison.
+
 * `fmt_raster()` skips equal-size scans for explicit dimensions with different endpoints.
 
 * `stat_ci()` slices shared incomplete numeric inputs once.

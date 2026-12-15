@@ -2504,3 +2504,16 @@ test_that("Decreasing distinct circular names skip feature grouping", {
   expect_identical(colors, rep.int("blue", n))
 
 })
+
+test_that("Native circle groups detect repeated numeric keys without a row mask", {
+  n <- 1260L
+  d <- data.frame(group = rep(2.5, n), name = sprintf("p%04d", seq_len(n)), value = seq_len(n))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+    if (identical(substitute(list(...))[[2L]], quote(group_input == first_group)))
+      stop("performed redundant work")
+    base::all(..., na.rm = na.rm)
+  }), parent = environment(f))
+  local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
+  expect_error(f(d, top_n = 2, show_labels = FALSE), "drawing reached")
+})
