@@ -816,3 +816,18 @@ test_that("Aliased incomplete interval columns reuse the selected numeric values
   mixed <- TRUE
   expect_identical(f(x + 1, x, x), stat_ci(x + 1, x, x))
 })
+
+test_that("Fixed high precision checks only native interval extrema", {
+  f <- stat_ci
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(values[at])) && length(x) >= 128L) stop("performed redundant work")
+    base::"trunc"(x, ...)
+  }), parent = environment(f))
+  x <- seq(-512, 500, length.out = 128L)
+  run <- function(fn) fn(x, x - 1, x + 1, digits = 7882L)
+  expect_identical(run(f), run(stat_ci))
+  expect_error(f(x, x - 1, x + 1, digits = 8190L), "8192-byte")
+  zeros <- rep.int(0, 128L)
+  zeros[[64L]] <- -0
+  expect_error(stat_ci(zeros, zeros, zeros, digits = 8190L), "8192-byte")
+})

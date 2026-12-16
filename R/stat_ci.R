@@ -91,10 +91,19 @@ stat_ci <- function(x, y = NULL, z = NULL,
       for (values in list(...)) {
         if (!is.object(values) && rlang::is_reference(values, previous)) next
         if (!is.object(values)) previous <- values
-        at <- if (is.null(wide)) which(is.finite(values)) else wide[is.finite(values[wide])]
-        if (!length(at)) next
-        widths <- nchar(sprintf("%.0f", trunc(values[at])))
-        precision <- if (length(d) == 1L) d else d[at]
+        bounds <- if (length(d) == 1L && length(values) >= 128L &&
+                      !is.object(values) && is.numeric(values) && !is.complex(values)) {
+          c(min(Inf, values, na.rm = TRUE), max(-Inf, values, na.rm = TRUE))
+        }
+        if (length(bounds) && all(is.finite(bounds)) && (d < 8190L || bounds[[1L]] != 0)) {
+          widths <- nchar(sprintf("%.0f", trunc(bounds)))
+          precision <- d
+        } else {
+          at <- if (is.null(wide)) which(is.finite(values)) else wide[is.finite(values[wide])]
+          if (!length(at)) next
+          widths <- nchar(sprintf("%.0f", trunc(values[at])))
+          precision <- if (length(d) == 1L) d else d[at]
+        }
         if (any(widths + 1L + precision > 8192L)) {
           cli::cli_abort("{.arg digits} exceeds the 8192-byte limit for a formatted number.")
         }
