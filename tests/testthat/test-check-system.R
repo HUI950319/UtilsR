@@ -833,3 +833,16 @@ test_that("Distribution fallback reads only the first release line", {
                      if (path == "/etc/debian_version") "Debian 99" else "99")
   }
 })
+
+test_that("An empty Linux topology reports unknown physical cores", {
+  skip_if_not_installed("ps")
+  cores <- 0L
+  local_mocked_bindings(ps_cpu_count = function(...) cores, .package = "ps")
+  f <- .check_system_fixture(meminfo = c("MemTotal: 8388608 kB", "MemAvailable: 4194304 kB"),
+                             use_ps = TRUE)
+  invisible(capture.output(result <- f(return_result = TRUE)))
+  expect_identical(result$cpu$physical_cores, NA_integer_)
+  cores <- 8L
+  invisible(capture.output(result <- f(return_result = TRUE)))
+  expect_identical(result$cpu$physical_cores, 8L)
+})

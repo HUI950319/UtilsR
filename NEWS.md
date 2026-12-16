@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_system()` reports unknown physical cores when a Linux processor topology has no entries.
+
 * `check_system()` reads the relevant first line from legacy Linux distribution release files.
 
 * `stat_pval()` reuses the range already established for interior numeric strings.
