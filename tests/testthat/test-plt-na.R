@@ -1289,3 +1289,16 @@ test_that("A present last entry excludes a wholly missing plot column", {
   out <- f(data.frame(x = x), output = "matrix")
   expect_identical(out[["x"]], is.na(x))
 })
+
+test_that("Opposing summary count endpoints avoid a signed order allocation", {
+  counts <- rep(seq_len(20L), each = 2L)
+  d <- as.data.frame(stats::setNames(lapply(counts, function(k) c(rep(NA_integer_, k), seq_len(22L - k))),
+                                    sprintf("v%03d", seq_along(counts))))
+  f <- plt_na
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(counts)) && length(x) == ncol(d)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, output = "percentage", sort = "desc")$data
+  expect_identical(run(f), run(plt_na))
+})

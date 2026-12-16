@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` check summary endpoints before constructing descending missingness counts.
+
 * `PlotHeatmapJaccard()` reuse numeric Jaccard intervals already ordered by their starts.
 
 * `PlotDumbbell()` reuse a sampled descending category key in dumbbell plot ordering.

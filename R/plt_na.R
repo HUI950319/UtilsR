@@ -241,6 +241,8 @@ plt_na <- function(
   descending <- identical(sort, "desc")
   ordered <- count_bounds[1L] == count_bounds[2L] ||
     (length(counts) >= 32L &&
+       (if (descending) counts[[1L]] >= counts[[length(counts)]] else
+         counts[[1L]] <= counts[[length(counts)]]) &&
        !is.unsorted(if (descending) -counts else counts))
   ordering <- if (ordered) seq_along(counts) else order(counts, decreasing = descending)
   ordered_names <- if (ordered) names(counts) else names(counts)[ordering]
