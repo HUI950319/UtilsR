@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids a uniformity scan when nearly significant values have different endpoints.
+
 * `check_na()` skips the full count range check when endpoint counts already differ.
 
 * `check_na()` and `lv()` tally observed rows of a one-level factor without general category grouping.

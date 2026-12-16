@@ -613,7 +613,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       first <- candidates[seq.int(1L, length(candidates), length.out = 64L)]
       if (length(unique(v[first])) < 32L) {
         values <- v[candidates]
-        keys <- if (min(values) == max(values)) values[1L] else unique(values)
+        keys <- if (values[[1L]] == values[[length(values)]] && min(values) == max(values)) {
+          values[[1L]]
+        } else unique(values)
         if (length(keys) < length(values) / 2L) {
           at <- if (length(keys) == 1L) candidates[1L] else candidates[match(keys, values)]
           repeated <- list(rows = candidates, at = at,

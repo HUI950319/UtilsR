@@ -3939,3 +3939,13 @@ test_that("Many wrapped ASCII lines use their byte lengths", {
   }, .package = "cli")
   expect_identical(._pr_wrap(text, width = 18L), expected)
 })
+
+test_that("Distinct P-value edge endpoints exclude a uniform display key", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) >= 1024L) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  values <- c(rep.int(0.00999, 600L), rep.int(0.04999, 600L))
+  expect_identical(f(values), ._p_cells(values))
+})
