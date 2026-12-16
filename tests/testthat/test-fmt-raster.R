@@ -2174,3 +2174,16 @@ test_that("Opposite raster spans with unique starts need no viewport grouping", 
   }, .package = "vctrs")
   expect_identical(.resolve_panel_size(gt, seq_len(n), "width", NULL, "cm"), smaller)
 })
+
+test_that("Unequal sample endpoints bypass tests for constant raster spans", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(first_cells)) || identical(substitute(x), quote(last_cells))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  starts <- rep(c(2L, 3L, 4L, 5L), 10L)
+  table <- list(layout = data.frame(l = starts, r = starts + 4L))
+  cells <- c(1, 2.5, 3, 4, 5, 6, 7.5, 8, 9)
+  expect_identical(f(table, seq_along(starts), "width", NULL, "in", cells),
+                   .resolve_panel_size(table, seq_along(starts), "width", NULL, "in", cells))
+})

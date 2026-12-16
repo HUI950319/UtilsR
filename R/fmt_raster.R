@@ -694,9 +694,10 @@ fmt_raster <- function(
            isFALSE(is.unsorted(-first_cells, strictly = TRUE)))
         if (!distinct_starts) {
           last_cells <- if (all_spanning) to else to[spanning]
-          if (min(first_cells) == max(first_cells)) {
+          edge <- length(first_cells)
+          if (first_cells[[1L]] == first_cells[[edge]] && min(first_cells) == max(first_cells)) {
             if (!isFALSE(is.unsorted(last_cells, strictly = TRUE))) vctrs::vec_group_id(last_cells)
-          } else if (min(last_cells) == max(last_cells)) {
+          } else if (last_cells[[1L]] == last_cells[[edge]] && min(last_cells) == max(last_cells)) {
             vctrs::vec_group_id(first_cells)
           } else vctrs::vec_group_id(vctrs::new_data_frame(list(from = first_cells, to = last_cells)))
         }

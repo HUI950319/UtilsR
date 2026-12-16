@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` looks at the first and last span coordinates before testing for a shared boundary.
+
 * `fmt_raster()` measures distinct descending panel spans without building viewport group keys.
 
 * `fmt_raster()` uses existing integer cell sizes without truncating them when summing panel spans.
