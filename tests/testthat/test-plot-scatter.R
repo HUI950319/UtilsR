@@ -3522,3 +3522,14 @@ test_that("All-missing logical scatter groups use final codes directly", {
   expect_identical(result, .scatter_group_factor(groups))
   expect_identical(levels(result), character())
 })
+
+test_that("Ordered integer scatter categories use consecutive runs", {
+
+  skip_if(!"vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(seq.int(8L, 1L), each = 180L)
+  expected <- .scatter_group_factor(x)
+  local_mocked_bindings(vec_group_id = function(...) stop("performed redundant work"),
+                        .package = "vctrs")
+  expect_identical(.scatter_group_factor(x), expected)
+  expect_identical(levels(expected), as.character(8:1))
+})

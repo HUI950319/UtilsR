@@ -687,15 +687,17 @@ PlotScatter1 <- function(
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))
     }
-    if (is.integer(value) && n >= 1024L && isTRUE(first > value[[n]]) &&
-        isFALSE(is.unsorted(-value[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
-        isFALSE(is.unsorted(-value, strictly = TRUE))) {
+    decreasing <- is.integer(value) && n >= 1024L && isTRUE(first > value[[n]]) &&
+      isFALSE(is.unsorted(-value[seq.int(1L, n, length.out = 32L)]))
+    ordered_value <- if (decreasing) -value else value
+    if (decreasing && isFALSE(is.unsorted(ordered_value, strictly = TRUE))) {
       return(structure(seq_along(value), names = names(value),
                        levels = as.character(value), class = "factor"))
     }
-    sizes <- if (is.character(value) && n >= 1024L &&
-                 "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-                 length(unique(value[seq.int(1L, n, length.out = 32L)])) <= 16L) {
+    sizes <- if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                 ((is.integer(value) && isFALSE(is.unsorted(ordered_value))) ||
+                  (is.character(value) &&
+                   length(unique(value[seq.int(1L, n, length.out = 32L)])) <= 16L))) {
       getExportedValue("vctrs", "vec_run_sizes")(value)
     }
     keys <- if (length(sizes) && length(sizes) <= n / 4) value[cumsum(sizes) - sizes + 1L]

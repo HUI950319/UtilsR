@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter1()` reuses consecutive runs to encode repeated integer categories in ascending or descending order.
+
 * `fct_num()` checks sampled cut points before attempting to reverse a large breakpoint vector.
 
 * `PlotCircleLollipop()` fills a one-sector plot directly when given one ordinary unique-feature color.
