@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` keep native integer storage while ranking descending scores.
+
 * `PlotRankCor()` sample descending method blocks before negating rank codes.
 
 * `fmt_point()` build distinct numeric point strata directly in their factor order.

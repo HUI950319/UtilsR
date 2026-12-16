@@ -2537,3 +2537,19 @@ test_that("Interleaved descending-ended ranking methods skip a full signed probe
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Descending integer rank scores need no intermediate double vector", {
+  n <- 650L
+  d <- data.frame(item = rep(seq_len(n), 2L), method = rep(c("A", "B"), each = n),
+                  score = c(seq.int(n, 1L), seq_len(n)))
+  f <- PlotRankCor
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && is.integer(x) && length(x) == n) stop("performed redundant work")
+    base::"as.double"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, ...) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
+    list(data = out$data, correlation = attr(out, "cor_results"))
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
