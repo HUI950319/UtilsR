@@ -374,7 +374,9 @@ PlotRankCor <- function(
     n <- length(rank_groups)
     ordered_methods <- is.integer(rank_groups) && n >= 1024L &&
       (isFALSE(is.unsorted(rank_groups)) ||
-       (rank_groups[[1L]] > rank_groups[[n]] && isFALSE(is.unsorted(-rank_groups))))
+       (rank_groups[[1L]] > rank_groups[[n]] &&
+        isFALSE(is.unsorted(-rank_groups[seq.int(1L, n, length.out = 32L)])) &&
+        isFALSE(is.unsorted(-rank_groups))))
     rank_rows <- if (ordered_methods) {
       total <- sum(rank_groups)
       first <- if (rank_groups[[1L]] == 1L) 2 * n - total else total - n

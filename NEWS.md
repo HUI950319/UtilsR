@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` sample descending method blocks before negating rank codes.
+
 * `fmt_point()` build distinct numeric point strata directly in their factor order.
 
 * `plt_dist()` count strictly ordered distribution factor axes from their codes.

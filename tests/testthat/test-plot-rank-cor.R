@@ -2520,3 +2520,20 @@ test_that("Undersized correlation groups need no coordinate slices", {
   expect_identical(run(f), run(PlotRankCor))
   expect_true(all(is.na(run(f)$rho)))
 })
+
+test_that("Interleaved descending-ended ranking methods skip a full signed probe", {
+  n <- 650L
+  d <- data.frame(item = rep(seq_len(n), each = 2L),
+                  method = factor(rep(c("B", "A"), n), levels = c("A", "B")),
+                  score = seq_len(2L * n))
+  f <- PlotRankCor
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(rank_groups)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn, ...) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
+    list(data = out$data, correlation = attr(out, "cor_results"))
+  }
+  expect_identical(run(f), run(PlotRankCor))
+})
