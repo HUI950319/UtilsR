@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> reuses descending order verified while computing the full group range when selecting displayed ranks.</p></li>
+<ul><li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> formats uniform counts and percentages once and recycles the resulting label.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> uses the first and last reported precisions to avoid a uniformity scan when they differ.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> converts only the varying column for one-dimensional tables of factor subclasses.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> reuses normalized frequency order and missing-node counts across shared factor stages.</p></li>
+<li><p><code><a href="../reference/PlotButterfly2.html">PlotButterfly2()</a></code> checks the first and last label colors before testing whether all colors match.</p></li>
+<li><p><code><a href="../reference/PlotButterfly.html">PlotButterfly()</a></code> reuses group strata during min-max scaling when the fill column has one complete level.</p></li>
+<li><p><code><a href="../reference/PlotButterfly.html">PlotButterfly()</a></code> uses one native factor view and its extrema to recognize complete two-wing data.</p></li>
+<li><p><code><a href="../reference/grob_insert.html">grob_insert()</a></code> uses the observed foreground depth to avoid a second missing-value scan.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> formats sorted, repeated label values by their consecutive runs.</p></li>
+<li><p><code><a href="../reference/PlotScatter1.html">PlotScatter1()</a></code> reuses consecutive runs to encode repeated integer categories in ascending or descending order.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> checks sampled cut points before attempting to reverse a large breakpoint vector.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> fills a one-sector plot directly when given one ordinary unique-feature color.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> tabulates existing ordinary factor codes when one dense table dimension has a single level.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> reuses category codes when computing faceted stack totals.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> uses the existing factor storage when packed counting has a single variable coordinate.</p></li>
+<li><p><code><a href="../reference/fmt_raster.html">fmt_raster()</a></code> determines whether a panel contains only retained vector grobs once.</p></li>
+<li><p><code><a href="../reference/fmt_raster.html">fmt_raster()</a></code> reuses the full ending coordinate vector when all selected panels span multiple cells.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine()</a></code> reuses one signed vector for ordered and repeated descending numeric input.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> checks the end entries before testing whether a long column is wholly missing.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> and <code><a href="../reference/lv.html">lv()</a></code> skip the level count table for long factors with wholly missing rows.</p></li>
+<li><p><code><a href="../reference/PlotScatter1.html">PlotScatter1()</a></code> builds the final factor immediately for long logical grouping columns that are entirely missing.</p></li>
+<li><p><code><a href="../reference/check_packages.html">check_packages()</a></code> reads the package metadata directly when an installed-package cache is corrupt.</p></li>
+<li><p><code><a href="../reference/check_system.html">check_system()</a></code> reads the free memory command in KiB so BusyBox and procps report the same units.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> reuses validated bounds during formatting when every observed string is a numeric value.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> computes rounding units on distinct token columns before restoring the three interval components.</p></li>
+<li><p><code><a href="../reference/check_system.html">check_system()</a></code> tries PowerShell 7 when the Windows PowerShell executable is unavailable.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> tabulates the existing group factor when only one category and facet pair is present.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> reuses the two possible percentage strings when each group has one categorical level.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> creates only the final missing codes when every row is missing and all levels are selected.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> checks neighbors before locating tied scores around a short ascending cutoff.</p></li>
+<li><p><code><a href="../reference/PlotDumbbell.html">PlotDumbbell()</a></code> checks neighboring scores before searching for ties at a capped boundary.</p></li>
+<li><p><code><a href="../reference/fmt_his.html">fmt_his()</a></code> looks up coordinate bounds only for relative overlays; explicit bounds use their y-scale transform.</p></li>
+<li><p><code><a href="../reference/grob_insert.html">grob_insert()</a></code> uses the native integer coordinates of split layout margins without rounding them.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> checks the first and last decimal spellings before scanning for uniform threshold endpoints.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses the existing band check before assigning a single significance marker.</p></li>
+<li><p><code><a href="../reference/check_packages.html">check_packages()</a></code> formats its inventory counts together and reuses the same total in the heading.</p></li>
+<li><p><code><a href="../reference/check_system.html">check_system()</a></code> reports unknown physical cores when a Linux processor topology has no entries.</p></li>
+<li><p><code><a href="../reference/check_system.html">check_system()</a></code> reads the relevant first line from legacy Linux distribution release files.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> reuses the range already established for interior numeric strings.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> uses the existing relative-distance threshold when calculating log differences for mixed ratio intervals.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> groups repeated intervals using a single field for equal rounding-unit columns.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> uses the known precision limit to skip repeated width checks at ordinary precision.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> formats repeated descending estimates as runs and preserves their displayed precision.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> reuses the validity summary of parsed intervals and the original text when no row parses.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> reuses the interval search vector for repeated lookups in the same large integer set.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> reuses its signed numeric order key for repeated descending feature values.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> flattens factor member positions once before deduplication and matching.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> counts the single shared boundary row of two touching sparse memberships directly.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> maps shared named member vectors once while keeping element identifiers in their original order.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> checks share endpoints before searching for a common percentage label.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> identifies constant encoded stages from the node counts already calculated.</p></li>
+<li><p><code><a href="../reference/fmt_frame.html">fmt_frame()</a></code> shares themed strip borders across identical side and fill settings.</p></li>
+<li><p>Legend discovery adds calculated defaults only when their aesthetics are missing.</p></li>
+<li><p>Legend discovery retains plain mappings when no calculated defaults need combining.</p></li>
+<li><p><code><a href="../reference/fmt_ref.html">fmt_ref()</a></code> reuses literal hexadecimal validation for long reference colour vectors.</p></li>
+<li><p><code><a href="../reference/fmt_ref.html">fmt_ref()</a></code> assembles reference positions and style columns together for native unnamed inputs.</p></li>
+<li><p>Grob panel lookup skips regular-expression matching for repeated plain panel names.</p></li>
+<li><p>Plot formatters keep the names of an already aligned plot list without copying it.</p></li>
+<li><p>Facet formatting skips repeated layer schemas even when the name vectors have separate storage.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> avoids uniform label scans when the displayed endpoint counts differ.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> shares compact factor counts between the summary and the frequency listing.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> reuses the known all-missing count to skip deduplication of an empty text dictionary.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> discovers distinct consecutive text blocks before sorting the compact dictionary.</p></li>
+<li><p>Console wrapping uses byte widths for batches of printable ASCII lines.</p></li>
+<li><p><code><a href="../reference/pr_tree.html">pr_tree()</a></code> uses the measured sibling widths directly when all names are already present.</p></li>
+<li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> identifies uniform factor counts using the known peak and observed total.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> aligns long printable ASCII columns with the same padding in all three alignment modes.</p></li>
+<li><p>Palette GT previews reuse formatted swatches of the same colour and transparency.</p></li>
+<li><p><code><a href="../reference/pal_get.html">pal_get()</a></code> validates long literal hexadecimal lists without allocating a channel matrix.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses the existing marker total to omit empty shading work.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> keeps the original missing row positions when reordering unused factor levels.</p></li>
+<li><p>Factor cell counting decodes the final packed field from its remaining positions.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> avoids a full coverage check for one bin when an endpoint is outside it.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> reuses a complete membership mask when all factor levels are selected.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> checks displayed percentage endpoints before searching for a shared label.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> reuses the signed packed cell positions for repeated descending combinations.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> uses observed values directly for one-observation groups in mixed bar ranges.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> calculates only requested extrema for missing-aware endpoint quantiles.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> keeps unit counts for complete factor dot keys in strict input order.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> skips a covered-bin scan when an endpoint lies beyond the requested interval.</p></li>
+<li><p><code><a href="../reference/plt_dist.html">plt_dist()</a></code> uses the known complete share of every singleton stack when selecting labels.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> checks very small numeric P values using the upper bound already measured for rounding.</p></li>
+<li><p><code><a href="../reference/pr_table.html">pr_table()</a></code> measures long printable ASCII headers without running the ANSI width parser.</p></li>
+<li><p><code><a href="../reference/pal_get.html">pal_get()</a></code> fills eligible positions for single-colour palettes without expanding interpolation indices.</p></li>
+<li><p>Palette previews reuse their maximum alpha byte when selecting RGB and RGBA spelling.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> converts grouping labels once before resolving display collisions.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> reuses consecutive frequencies for ordered native time-span values.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> uses the available explicit missing label without reproducing the full factor dictionary.</p></li>
+<li><p><code><a href="../reference/lv.html">lv()</a></code> passes the existing character-column missing count into the frequency table.</p></li>
+<li><p><code><a href="../reference/fmt_raster.html">fmt_raster()</a></code> skips span uniformity scans when explicit panel bounds differ at the endpoints.</p></li>
+<li><p><code><a href="../reference/fmt_point.html">fmt_point()</a></code> avoids searching constant double shapes when the endpoint shapes differ.</p></li>
+<li><p><code><a href="../reference/plt_con.html">plt_con()</a></code> recognizes two logical bar groups from their opposite endpoints.</p></li>
+<li><p><code><a href="../reference/PlotScatter3.html">PlotScatter3()</a></code> avoids negating the full difference vector when a sample rules out descending order.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> skips coordinate extraction for groups with fewer than three paired rows.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> passes already negated values to the rank fallback.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> resolves group score extrema during the range calculation.</p></li>
+<li><p><code><a href="../reference/PlotCircleLollipop.html">PlotCircleLollipop()</a></code> checks uniform numeric group keys without allocating a per-row comparison.</p></li>
+<li><p><code><a href="../reference/fmt_raster.html">fmt_raster()</a></code> skips equal-size scans for explicit dimensions with different endpoints.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> slices shared incomplete numeric inputs once.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> validates formatting width once for adjacent shared numeric inputs.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> reuses validated widths when labelling variable-size groups.</p></li>
+<li><p><code><a href="../reference/PlotRankCor.html">PlotRankCor()</a></code> avoids uniformity scans for rank groups with different endpoints.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> reuses the known zero marker totals when marker reporting is disabled.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> skips uniform-background scans when the first and last factor codes differ.</p></li>
+<li><p><code><a href="../reference/plt_cat.html">plt_cat()</a></code> uses existing background values for complete one-row groups in axis order.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> reuses descending order verified while computing the full group range when selecting displayed ranks.</p></li>
 <li><p><code><a href="../reference/PlotDumbbell.html">PlotDumbbell()</a></code> uses input order when complete aliased endpoints have known zero deltas.</p></li>
 <li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses the retained wholly missing mask length directly when preparing matrix and percentage data.</p></li>
 <li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses the known size of a sparse membership contained within a contiguous set.</p></li>
