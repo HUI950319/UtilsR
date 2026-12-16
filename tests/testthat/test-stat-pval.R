@@ -2045,3 +2045,15 @@ test_that("Zero probabilities with underflowed display steps format directly", {
   expect_identical(f(c("1e-337", "0"), digits = 340),
                    stat_pval(c("1e-337", "0"), digits = 340))
 })
+
+test_that("Already clean repeated probability text need not be reassembled", {
+  f <- .trim_pvalue_space
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (length(x) == 1200L) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.14", "0.02", "1"), 400L)
+  expect_identical(f(x), x)
+  y <- rep(c(" 0.14", "0.02", "1\t"), 400L)
+  expect_identical(.trim_pvalue_space(y), x)
+})

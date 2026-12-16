@@ -597,6 +597,7 @@ stat_pval <- function(x,
       keys <- if (!is.na(first) && identical(first, text[[length(text)]]) &&
                   isTRUE(all(text == first))) first else unique(text)
       if (length(keys) < length(text) / 2L) {
+        if (!any(grepl(edge, keys, perl = TRUE))) return(text)
         trimmed <- gsub(trim, "", keys, perl = TRUE)
         return(if (length(keys) == 1L) rep.int(trimmed, length(text)) else
           trimmed[match(text, keys)])
