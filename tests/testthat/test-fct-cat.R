@@ -1945,3 +1945,17 @@ test_that("Releveling a wholly missing sparse factor keeps its missing positions
   want <- rev(levels(x))
   expect_identical(f(x, want, rev(seq_along(want))), .relevel_factor(x, want, rev(seq_along(want))))
 })
+
+test_that("All-missing binary factors allocate only final missing codes", {
+  f <- .do_binary
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(NA_character_, 1600L), levels = c("control", "treatment"))
+  names(x) <- paste0("row", seq_along(x))
+  out <- f(x, 1:2)
+  expect_identical(out, .do_binary(x, 1:2))
+  expect_identical(levels(out), character())
+  expect_true(all(is.na(out)))
+})

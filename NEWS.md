@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` creates only the final missing codes when every row is missing and all levels are selected.
+
 * `PlotRank()` checks neighbors before locating tied scores around a short ascending cutoff.
 
 * `PlotDumbbell()` checks neighboring scores before searching for ties at a capped boundary.

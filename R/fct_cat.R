@@ -424,12 +424,16 @@ fct_cat <- function(x, ...,
     }
     if (n_lvl > 1L && length(ref_idx) == n_lvl && length(x) >= 1024L) {
       codes <- unclass(x)
-      out <- rep.int(1L, length(codes))
-      labels <- ref_name
-      if (anyNA(codes)) {
-        missing <- is.na(codes)
-        if (all(missing)) labels <- character()
-        out[missing] <- NA_integer_
+      n <- length(codes)
+      all_missing <- is.na(codes[[1L]]) && is.na(codes[[n]]) &&
+        max(0L, codes, na.rm = TRUE) == 0L
+      if (all_missing) {
+        out <- rep.int(NA_integer_, n)
+        labels <- character()
+      } else {
+        out <- rep.int(1L, n)
+        labels <- ref_name
+        if (anyNA(codes)) out[is.na(codes)] <- NA_integer_
       }
       attributes(out) <- .factor_attributes(x, labels, drop_scores = TRUE)
       return(out)
