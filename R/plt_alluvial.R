@@ -473,12 +473,14 @@ plt_alluvial <- function(
       }
       if (length(value_levels) > length(codes)) {
         ordered <- length(codes) >= 128L && isFALSE(is.unsorted(codes, strictly = TRUE))
-        decreasing <- !ordered && length(codes) >= 1024L &&
-          codes[[1L]] > codes[[length(codes)]] && isFALSE(is.unsorted(-codes, strictly = TRUE))
+        reverse_order <- !ordered && length(codes) >= 1024L &&
+          codes[[1L]] > codes[[length(codes)]] &&
+          isFALSE(is.unsorted(-codes[seq.int(1L, length(codes), length.out = 32L)]))
+        order_key <- if (reverse_order) -codes else codes
+        decreasing <- reverse_order && isFALSE(is.unsorted(order_key, strictly = TRUE))
         sizes <- if (!ordered && !decreasing && length(codes) >= 1024L &&
                      "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-                     (isFALSE(is.unsorted(codes)) ||
-                      (codes[[1L]] > codes[[length(codes)]] && isFALSE(is.unsorted(-codes))))) {
+                     isFALSE(is.unsorted(order_key))) {
           getExportedValue("vctrs", "vec_run_sizes")(codes)
         }
         if (length(sizes)) {

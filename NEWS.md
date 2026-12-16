@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` reuses signed factor codes for distinct and repeated descending runs.
+
 * `PlotHeatmapJaccard()` filters zero positions directly instead of rebuilding the interval index.
 
 * `PlotHeatmapJaccard()` reuses the original sizes for intact sets and measures the pruned sizes once.

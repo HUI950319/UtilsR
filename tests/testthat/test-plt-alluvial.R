@@ -2282,3 +2282,21 @@ test_that("Ordered alluvial counts format their consecutive runs", {
                          fmt_text = NULL, save = NULL)$data
   expect_identical(run(f), run(plt_alluvial))
 })
+
+test_that("Sparse factor alluvial groups reuse a descending ordering key", {
+
+  f <- plt_alluvial
+  passes <- 0L
+  environment(f) <- list2env(list("-" = function(x, y) {
+    if (missing(y) && identical(substitute(x), quote(codes)) && length(x) == 1400L)
+      passes <<- passes + 1L
+    if (missing(y)) base::"-"(x) else base::"-"(x, y)
+  }), parent = environment(f))
+  levels <- sprintf("a%04d", 1:1900)
+  d <- data.frame(cat = factor(rep(levels[7:1], each = 200L), levels = levels),
+                  group = rep(c("one", "two"), 700L))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) fn(d, "cat", "group", fmt_text = NULL, save = NULL)$data
+  expect_identical(draw(f), draw(plt_alluvial))
+  expect_identical(passes, 1L)
+})
