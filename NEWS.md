@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` use differing opacity endpoints to reject uniform palette contrast.
+
 * `color()` check one contrast bound for single-regime preview channels.
 
 * `color()` avoid a redundant offset when rescaling zero-based colours.

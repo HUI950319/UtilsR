@@ -4587,3 +4587,16 @@ test_that("Light preview channels need only their minimum to select the contrast
   mixed <- c(0.25, 0, 0.19)
   expect_identical(f(mixed), .pal_linear_channel(mixed))
 })
+
+test_that("Mixed palette opacity endpoints avoid a redundant uniformity scan", {
+  colors <- sprintf("#%06X", seq_len(1200L) * 9577L)
+  colors[[1L]] <- paste0(colors[[1L]], "70")
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(alpha_bytes)) && length(x) == length(colors)) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  got <- f(colors, max_colors = length(colors), ncol = 50)
+  expected <- .pal_show_colors(colors, max_colors = length(colors), ncol = 50)
+  expect_identical(got$data, expected$data)
+})
