@@ -697,7 +697,9 @@ plt_upset <- function(data,
     if (hi < lo) return(nonempty)
     contiguous_left <- length(left) == left[[length(left)]] - left[[1L]] + 1L
     contiguous_right <- length(right) == right[[length(right)]] - right[[1L]] + 1L
-    n_common <- if (contiguous_left && contiguous_right) {
+    n_common <- if (lo == hi && length(left) > 1L && length(right) > 1L) {
+      1L
+    } else if (contiguous_left && contiguous_right) {
       hi - lo + 1L
     } else if (contiguous_left || contiguous_right) {
       sparse <- if (contiguous_left) right else left

@@ -2150,3 +2150,14 @@ test_that("Aliased named native UpSet vectors share their member dictionary", {
   }), parent = environment(f))
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
+
+test_that("Two sparse memberships touching at one endpoint share that row", {
+  sets <- list(a = seq.int(1L, 4001L, 2L), b = seq.int(4001L, 8001L, 2L))
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(left))) stop("performed redundant work")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  expect_identical(f(sets), 3L)
+  expect_identical(f(rev(sets)), 3L)
+})

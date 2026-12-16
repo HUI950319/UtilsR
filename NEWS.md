@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` counts the single shared boundary row of two touching sparse memberships directly.
+
 * `plt_upset()` maps shared named member vectors once while keeping element identifiers in their original order.
 
 * `plt_sankey()` checks share endpoints before searching for a common percentage label.
