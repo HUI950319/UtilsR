@@ -2029,3 +2029,17 @@ test_that("All multiline box entries reuse the original text for carriage-return
   expect_identical(cli::ansi_strip(cli::cli_fmt(f(values))),
                    cli::ansi_strip(cli::cli_fmt(.cat_box(values))))
 })
+
+test_that("Unwrapped one-line notices skip measuring an existing timestamp", {
+  f <- .cat_message
+  environment(f) <- list2env(list(Sys.time = function() as.POSIXct("2026-01-02 03:04:05", tz = "UTC")),
+                           parent = environment(f))
+  show <- function() cli::ansi_strip(cli::cli_fmt(f("done", timestamp_format = "%H:%M", wrap = FALSE)))
+  expected <- show()
+  width <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(x, "03:04")) stop("performed redundant work")
+    width(x, ...)
+  }, .package = "cli")
+  expect_identical(show(), expected)
+})

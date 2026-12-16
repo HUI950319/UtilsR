@@ -261,7 +261,7 @@ console_width <- function() {
     format(Sys.time(), timestamp_format)
   # columns the timestamp takes with the space after it
   has_stamp <- nzchar(ts)
-  ts_width <- if (has_stamp) cli::ansi_nchar(ts, type = "width") else 0L
+  ts_width <- if (has_stamp && (wrap || length(lines) > 1L)) cli::ansi_nchar(ts, type = "width") else 0L
   ts_w <- if (has_stamp) ts_width + 1L else 0L
   # wrap at the console width, less the timestamp and the label or symbol
   if (wrap) {
