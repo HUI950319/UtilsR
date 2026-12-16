@@ -353,7 +353,7 @@ plt_sankey <- function(data,
       pct <- if (show_share) {
         if (length(proportion) > 1L && proportion[[1L]] == proportion[[length(proportion)]] &&
             min(proportion) == max(proportion)) {
-          rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
+          scales::percent(proportion[1L], accuracy = label_args$pct_accuracy)
         } else {
           shares <- if (length(proportion) >= 1024L && .pal_use_unique(proportion)) unique(proportion) else proportion
           text <- scales::percent(shares, accuracy = label_args$pct_accuracy)

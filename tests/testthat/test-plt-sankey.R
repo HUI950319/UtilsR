@@ -1932,3 +1932,17 @@ test_that("Shared Sankey stages reverse their frequency tables once", {
   expect_identical(run(f), run(plt_sankey))
   expect_identical(flips, 1L)
 })
+
+test_that("Uniform Sankey percentages recycle a single formatted share", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (grepl("scales::percent", paste(deparse(substitute(x)), collapse = " "), fixed = TRUE)) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = rep(letters[1:3], 8L), b = rep(letters[2:4], each = 8L))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  run <- function(fn) fn(d, c("a", "b"), show_text = "none",
+                         theme_use = ggplot2::theme_void(), save = NULL)$data
+  expect_identical(run(f), run(plt_sankey))
+})
