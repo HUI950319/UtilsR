@@ -135,3 +135,18 @@ test_that("Directory summaries distinguish unreadable and empty contents", {
   msg <- cli::ansi_strip(cli::cli_fmt(f(path)))
   expect_match(gsub("[[:space:]]+", " ", paste(msg, collapse = "\n")), "contents unavailable", fixed = TRUE)
 })
+
+test_that("Unreadable file sizes retain the directory entry count", {
+
+  target <- withr::local_tempdir()
+  withr::local_dir(getwd())
+  f <- set_wd
+  environment(f) <- list2env(list(list.files = function(...) "disappeared",
+                                 file.size = function(...) NA_real_), parent = environment(f))
+  msg <- cli::ansi_strip(cli::cli_fmt(f(target)))
+  expect_match(gsub("[[:space:]]+", " ", paste(msg, collapse = "\n")),
+               "1 file, size unavailable", fixed = TRUE)
+  file.create(file.path(target, "empty"))
+  ordinary <- cli::ansi_strip(cli::cli_fmt(set_wd(target)))
+  expect_match(gsub("[[:space:]]+", " ", paste(ordinary, collapse = "\n")), "1 file, 0 B", fixed = TRUE)
+})

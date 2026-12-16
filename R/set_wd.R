@@ -96,11 +96,13 @@ set_wd <- function(path, create = TRUE, verbose = TRUE) {
     }
     files <- list.files(path, all.files = TRUE, recursive = TRUE, full.names = TRUE)
     if (length(files) > 0L) {
+      sizes <- file.size(files)
+      total <- if (all(is.na(sizes))) "size unavailable" else fmt_bytes(sum(sizes, na.rm = TRUE))
       contents <- sprintf(
         "%d file%s, %s",
         length(files),
         if (length(files) == 1L) "" else "s",
-        fmt_bytes(sum(file.size(files), na.rm = TRUE))
+        total
       )
     } else if (file.access(path, 4L) != 0L) {
       contents <- "contents unavailable"

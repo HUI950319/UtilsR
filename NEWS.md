@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `set_wd()` retains the file count and identifies an unavailable size when none of the listed files can be measured.
+
 * `set_wd()` reports unavailable contents when an existing directory cannot be read.
 
 * `impute_na_knn()` recognizes the scalar for complete coverage without scanning the partial row mask.
