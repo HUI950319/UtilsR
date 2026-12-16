@@ -784,7 +784,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       }
     } else if (is.integer(values) && long && ends[[2L]] - ends[[1L]] <= 255L) {
       slots <- as.integer(diff(ends)) + 1L
-      bins <- values - as.integer(ends[[1L]]) + 1L
+      bins <- if (ends[[1L]] == 1) values else values - as.integer(ends[[1L]]) + 1L
       first <- !duplicated(bins, nmax = slots + 1L)
       keys <- bins[first]
       positions <- integer(slots)

@@ -4654,3 +4654,14 @@ test_that("Unclassed double colour inputs retain plain numeric storage", {
   expect_identical(.pal_apply_positions(cols, f(x, FALSE), 1), pal_get(cols, x = x))
   expect_identical(f(structure(x, class = "AsIs"), TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("One-based compact integer colour positions reuse their bins", {
+  x <- rep(c(5L, 1L, 7L, 1L, 3L, 5L), 500L)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && is.integer(x) && length(x) == 3000L && min(x) == 1L) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+  expect_identical(f(x + 5L, TRUE), .pal_numeric_positions(x + 5L, TRUE))
+})

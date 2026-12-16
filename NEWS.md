@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` use one-based integer colour values directly as palette bins.
+
 * `color()` use native double storage for unclassed numeric colour positions.
 
 * `utils_print()` tabulate one-based compact sparkline samples directly.
