@@ -1937,8 +1937,12 @@ plt_con <- function(data,
   } else {
     split(values, match(groups, unique(groups)))
   }
-  intervals <- vapply(partitions, .con_mean_sd, numeric(2), bounds_only = TRUE,
-                      USE.NAMES = FALSE)
+  if (!is.object(values)) {
+    multiple <- lengths(partitions) > 1L
+    if (!all(multiple)) partitions <- partitions[multiple]
+  }
+  intervals <- vapply(partitions, .con_mean_sd, numeric(2),
+                      bounds_only = TRUE, USE.NAMES = FALSE)
   observed_range <- if (!is.object(values)) suppressWarnings(.con_finite_bounds(values)) else values
   range(c(0, observed_range, intervals), finite = TRUE)
 }

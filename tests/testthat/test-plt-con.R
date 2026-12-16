@@ -4362,3 +4362,15 @@ test_that("Single missing-aware endpoint quantiles scan only the requested bound
   }), parent = environment(f))
   expect_identical(f(x, "q0"), .con_quantile_limits(x, "q0"))
 })
+
+test_that("Singleton bar partitions use their observed value without SD work", {
+  groups <- factor(rep(seq_len(1100L), c(2L, rep.int(1L, 1099L))))
+  values <- seq_along(groups) / 9
+  f <- .con_bar_range
+  original <- .con_mean_sd
+  environment(f) <- list2env(list(.con_mean_sd = function(x, ...) {
+    if (length(x) == 1L) stop("performed redundant work")
+    original(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(values, groups), .con_bar_range(values, groups))
+})
