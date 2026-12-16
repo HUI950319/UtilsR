@@ -440,7 +440,7 @@ stat_pval <- function(x,
   }
   fmt <- sprintf("%%.%df", d)
   step <- if (mode != "plain") 10^-d
-  numeric_bounds <- if (!is.character(x)) p_bounds
+  numeric_bounds <- if (!length(bound_at)) p_bounds
   smallest <- function() if (is.null(numeric_bounds)) min(format_x) else numeric_bounds[[1L]]
   largest <- function() if (is.null(numeric_bounds)) max(format_x) else numeric_bounds[[2L]]
   below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
@@ -502,7 +502,7 @@ stat_pval <- function(x,
       if (selective) values[format_at] else values
     } else NULL
     stars <- .add_stars(format_x, map_signif, endpoints,
-                        bounds = if (!is.character(x)) p_bounds,
+                        bounds = numeric_bounds,
                         complete = !is.object(format_x))
     if (!is.null(stars)) out <- paste0(out, stars)
   }

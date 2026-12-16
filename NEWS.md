@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses validated bounds during formatting when every observed string is a numeric value.
+
 * `stat_ci_parse()` computes rounding units on distinct token columns before restoring the three interval components.
 
 * `check_system()` tries PowerShell 7 when the Windows PowerShell executable is unavailable.

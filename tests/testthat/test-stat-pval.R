@@ -2020,3 +2020,15 @@ test_that("Distinct decimal spellings at a threshold avoid a uniformity scan", {
   expect_identical(f(x, mode = "stars", map_signif = stars),
                    stat_pval(x, mode = "stars", map_signif = stars))
 })
+
+test_that("Numeric P-value strings use their existing range during display", {
+  f <- stat_pval
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(format_x))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.000031", "0.034", NA_character_, "0.22")
+  expect_identical(f(x, mode = "stars"), stat_pval(x, mode = "stars"))
+  y <- c("<0.000001", "0.008", NA_character_, "0.22")
+  expect_identical(stat_pval(y, mode = "stars")[[1L]], y[[1L]])
+})
