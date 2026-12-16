@@ -1901,3 +1901,15 @@ test_that("Sankey paths use the precomputed number of nodes per stage", {
   local_mocked_bindings(.sankey_path_rows = original)
   expect_identical(run(), expected)
 })
+
+test_that("Varied Sankey share endpoints avoid a uniform percentage scan", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(c("x","y"), c(850L, 480L))), b = factor("end"))
+  f <- plt_sankey
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(proportion))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d,names(d),show_text="none"))$data
+  expect_identical(run(f), run(plt_sankey))
+})

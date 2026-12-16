@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` checks share endpoints before searching for a common percentage label.
+
 * `plt_sankey()` identifies constant encoded stages from the node counts already calculated.
 
 * `fmt_frame()` shares themed strip borders across identical side and fill settings.

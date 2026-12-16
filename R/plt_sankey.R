@@ -351,7 +351,8 @@ plt_sankey <- function(data,
       observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
       proportion <- if (need_shares) counts / total
       pct <- if (show_share) {
-        if (length(proportion) > 1L && min(proportion) == max(proportion)) {
+        if (length(proportion) > 1L && proportion[[1L]] == proportion[[length(proportion)]] &&
+            min(proportion) == max(proportion)) {
           rep.int(scales::percent(proportion[1L], accuracy = label_args$pct_accuracy), length(proportion))
         } else {
           shares <- if (length(proportion) >= 1024L && .pal_use_unique(proportion)) unique(proportion) else proportion
