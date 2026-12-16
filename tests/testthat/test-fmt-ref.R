@@ -783,3 +783,18 @@ test_that("Native reference layers assemble their style fields together", {
   run <- function(fn) fn(p, x = seq_len(20L), color = rep(c("red", "blue"), 10L))$layers[[2L]]$data
   expect_identical(run(f), run(fmt_ref))
 })
+
+test_that("A long hexadecimal reference palette needs no colour matrix", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x))
+  colors <- sprintf("#%06x", seq_len(1150L))
+  run <- function() fmt_ref(p, x = seq_along(colors), color = colors)$layers[[1L]]$data
+  expected <- run()
+  original <- grDevices::col2rgb
+  scans <- 0L
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) == length(colors)) scans <<- scans + 1L
+    original(col, ...)
+  }, .package = "grDevices")
+  expect_identical(run(), expected)
+  expect_identical(scans, 0L)
+})

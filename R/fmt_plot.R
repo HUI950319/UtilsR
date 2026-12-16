@@ -1714,7 +1714,11 @@ fmt_ref <- function(plot,
           isTRUE(all(color == first))) first else unique(color)
     } else if (is.integer(color) && !is.object(color) && length(color) > 1024L &&
                .pal_use_unique(color)) unique(color) else color
-    if (!tryCatch({ grDevices::col2rgb(colors_to_check, alpha = TRUE); TRUE },
+    checked_hex <- is.character(colors_to_check) && !is.object(colors_to_check) &&
+      length(colors_to_check) > 1024L &&
+      all(grepl("^#[0-9A-Fa-f]", colors_to_check[c(1L, length(colors_to_check))], useBytes = TRUE)) &&
+      .pal_are_colors(colors_to_check)
+    if (!checked_hex && !tryCatch({ grDevices::col2rgb(colors_to_check, alpha = TRUE); TRUE },
                   error = function(e) FALSE, warning = function(w) FALSE))
       cli::cli_abort("{.arg color} must contain valid R colours.")
   }
