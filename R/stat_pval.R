@@ -547,7 +547,8 @@ stat_pval <- function(x,
   parts <- .pvalue_decimal_parts(text)
   decimals <- nchar(sub("^[^.]*[.]?", "", parts$mantissa))
   coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
-  power <- parts$exponent - decimals + nchar(coefficients) - 1L
+  widths <- nchar(coefficients)
+  power <- parts$exponent - decimals + widths - 1L
   bound <- paste0("<0.", strrep("0", digits - 1L), "1")
   out <- rep.int(bound, length(text))
   rows <- which(nzchar(coefficients) & power >= -digits)
@@ -555,7 +556,7 @@ stat_pval <- function(x,
   places <- digits + power[rows] + 1L
   coefficient <- coefficients[rows]
   head <- coefficient
-  cut <- which(nchar(coefficient) > places)
+  cut <- which(widths[rows] > places)
   increment <- integer()
   if (length(cut)) {
     head[cut] <- substring(coefficient[cut], 1L, places[cut])

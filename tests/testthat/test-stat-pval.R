@@ -2068,3 +2068,13 @@ test_that("Wholly missing validated probabilities need no fixed decimal format",
   expect_identical(f(x, mode = "stars"), c(a = NA_character_, b = NA_character_))
   expect_error(f(x, mode = "stars", map_signif = c(mark = Inf)), "map_signif")
 })
+
+test_that("Subnormal probability display reuses coefficient widths", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("nchar" = function(x, ...) {
+    if (identical(substitute(x), quote(coefficient))) stop("performed redundant work")
+    base::"nchar"(x, ...)
+  }), parent = environment(f))
+  values <- c("0", "1e-323", "9.997e-325", "4.94e-324", "0.001e-317")
+  expect_identical(f(values, 324L), .format_tiny_pvalues(values, 324L))
+})
