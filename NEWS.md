@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_packages()` formats its inventory counts together and reuses the same total in the heading.
+
 * `check_system()` reports unknown physical cores when a Linux processor topology has no entries.
 
 * `check_system()` reads the relevant first line from legacy Linux distribution release files.

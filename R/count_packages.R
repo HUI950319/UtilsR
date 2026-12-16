@@ -58,16 +58,17 @@ check_packages <- function(refresh = FALSE) {
     stringsAsFactors = FALSE
   )
 
-  total <- result[["Package_Count"]][nrow(result)]
+  total_row <- nrow(result)
+  total <- result[["Package_Count"]][[total_row]]
+  packages <- format(result[["Package_Count"]], big.mark = ",",
+                     decimal.mark = ".", scientific = FALSE, trim = TRUE)
   pr_head("check_packages", sprintf("%d libraries", length(lib_paths)),
           if (is.na(total)) "incomplete counts" else
-            sprintf("%s installed copies", format(total, big.mark = ",", decimal.mark = ".", trim = TRUE)),
+            sprintf("%s installed copies", packages[[total_row]]),
           if (refresh) "refreshed",
           bg = if (is.na(total)) "yellow" else "blue",
           fg = if (is.na(total)) "black" else "br_white")
 
-  packages <- format(result[["Package_Count"]], big.mark = ",",
-                     decimal.mark = ".", scientific = FALSE, trim = TRUE)
   display <- data.frame(Packages = packages, Library = result[["Library_Path"]],
                         stringsAsFactors = FALSE)
   count_width <- max(nchar("Packages", type = "width"), nchar(packages, type = "width"))

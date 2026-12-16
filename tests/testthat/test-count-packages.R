@@ -197,3 +197,17 @@ test_that("package library counts do not conflict with a comma decimal mark", {
   expect_identical(actual, expected)
   expect_true(any(grepl("1,250", actual, fixed = TRUE)))
 })
+
+test_that("Package inventory reuses display counts in the heading", {
+  f <- check_packages
+  environment(f) <- list2env(list("format" = function(x, ...) {
+    if (identical(substitute(x), quote(total))) stop("performed redundant work")
+    base::"format"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(installed.packages = function(...) matrix("", 1250L, 1L),
+                        .package = "utils")
+  lines <- capture.output(result <- f())
+  expected <- format(tail(result[["Package_Count"]], 1), big.mark = ",", trim = TRUE,
+                     scientific = FALSE)
+  expect_true(any(grepl(paste(expected, "installed copies"), lines, fixed = TRUE)))
+})
