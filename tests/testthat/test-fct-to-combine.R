@@ -1471,3 +1471,17 @@ test_that("Partial factor tuple aliases share filtered input encoding", {
   expect_identical(count, 1L)
 
 })
+
+test_that("Descending numeric runs use one ordering vector", {
+
+  f <- fct_to_combine.default
+  passes <- 0L
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(x)) && length(e1) == 1600L)
+      passes <<- passes + 1L
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(seq(20.5, 1.5), each = 80L)
+  expect_identical(f(x), fct_to_combine(x))
+  expect_identical(passes, 1L)
+})

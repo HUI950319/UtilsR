@@ -260,16 +260,16 @@ fct_to_combine.default <- function(..., sep = " & ") {
         all(names(attributes(x)) %in% "names")) return(.as_factor(unname(x)))
     if (is.numeric(x) && !is.object(x) && n > 1L) {
       ascending <- isFALSE(is.unsorted(x, strictly = TRUE))
-      descending <- !ascending && n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
-        isFALSE(is.unsorted(-x, strictly = TRUE))
+      decreasing <- !ascending && n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
+        isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
+      ordered <- if (decreasing) -x else x
+      descending <- decreasing && isFALSE(is.unsorted(ordered, strictly = TRUE))
       if (ascending || descending) {
         labels <- as.character(if (descending) rev(x) else x)
         codes <- if (descending) seq.int(n, 1L) else seq_along(x)
         if (!anyDuplicated(labels)) return(structure(codes, levels = labels, class = "factor"))
       } else if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-        decreasing <- isTRUE(x[[1L]] > x[[n]]) &&
-          isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
-        if (isFALSE(is.unsorted(if (decreasing) -x else x))) {
+        if (isFALSE(is.unsorted(ordered))) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
           keys <- x[cumsum(sizes) - sizes + 1L]
           labels <- as.character(if (decreasing) rev(keys) else keys)

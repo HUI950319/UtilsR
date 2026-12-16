@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` reuses one signed vector for ordered and repeated descending numeric input.
+
 * `plt_na()` checks the end entries before testing whether a long column is wholly missing.
 
 * `check_na()` and `lv()` skip the level count table for long factors with wholly missing rows.
