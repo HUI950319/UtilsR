@@ -3570,3 +3570,15 @@ test_that("Scatter annotations reuse finite native range with missing coordinate
   two <- output(PlotScatter2)
   expect_identical(one[[2L]]$data, two[[2L]]$data)
 })
+
+test_that("Full scatter legend mappings keep their existing values", {
+  f <- PlotScatter2
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(list(...))[[2L]], quote(seq_along(lvls)))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = 1:8, y = 8:1, g = rep(c("a", "b"), 4L))
+  draw <- function(fn) fn(d, "x", "y", "g", colors = c("red", "blue"),
+                          show_cor = FALSE)[[1L]]$scales$get_scales("colour")$palette(2L)
+  expect_identical(draw(f), draw(PlotScatter2))
+})

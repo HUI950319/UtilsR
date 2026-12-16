@@ -271,7 +271,10 @@ PlotScatter2 <- function(
           arg, length(lvls)
         ), call. = FALSE)
       }
-      return(stats::setNames(values[seq_along(lvls)], lvls))
+      if (length(values) != length(lvls) || !is.null(attributes(values))) {
+        values <- values[seq_along(lvls)]
+      }
+      return(stats::setNames(values, lvls))
     }
     if (identical(names(values), lvls)) return(values)
     index <- match(lvls, names(values))
