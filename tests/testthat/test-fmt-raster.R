@@ -2134,3 +2134,16 @@ test_that("An entirely spanning raster layout reuses both endpoint vectors", {
   expected <- rep(c(5, 13), n/2L)
   expect_identical(unname(f(gt, seq_len(n), "width", NULL, "in", cell_sizes = cells)), expected)
 })
+
+test_that("A text-only raster panel determines its output path from one scan", {
+
+  f <- .rasterize_panel_grob
+  passes <- 0L
+  environment(f) <- list2env(list(all = function(x, ...) {
+    if (identical(substitute(x), quote(vector_children))) passes <<- passes + 1L
+    base::all(x, ...)
+  }), parent = environment(f))
+  g <- grid::grobTree(grid::textGrob("one"), grid::textGrob("two"))
+  expect_identical(f(g, 2, 2, 100, "in", "transparent"), g)
+  expect_identical(passes, 1L)
+})
