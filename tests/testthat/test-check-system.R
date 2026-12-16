@@ -814,3 +814,22 @@ test_that("Windows fallback recognizes the same processor name reported by multi
   invisible(capture.output(result <- query(return_result = TRUE)))
   expect_identical(result$cpu$name, "Unknown")
 })
+
+test_that("Distribution fallback reads only the first release line", {
+  for (path in c("/etc/redhat-release", "/etc/debian_version")) {
+    f <- .check_system_fixture(meminfo = c("MemTotal: 8388608 kB", "MemAvailable: 4194304 kB"))
+    env <- environment(f)
+    exists_fixture <- env$file.exists
+    read_fixture <- env$readLines
+    env$file.exists <- function(file) identical(path, file) ||
+      (file != "/etc/os-release" && exists_fixture(file))
+    env$readLines <- function(con, n = -1L, ...) {
+      if (!identical(con, path)) return(read_fixture(con, ...))
+      expect_identical(n, 1L)
+      c("99", "ignored")[seq_len(if (n == 1L) 1L else 2L)]
+    }
+    invisible(capture.output(result <- f(return_result = TRUE)))
+    expect_identical(result$system_info$os_full_name,
+                     if (path == "/etc/debian_version") "Debian 99" else "99")
+  }
+})

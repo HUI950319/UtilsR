@@ -336,12 +336,12 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
               if (.valid_text(distro)) break
             }
             if (!.valid_text(distro) && file.exists("/etc/redhat-release")) {
-              value <- tryCatch(suppressWarnings(readLines("/etc/redhat-release"))[1L],
+              value <- tryCatch(suppressWarnings(readLines("/etc/redhat-release", n = 1L))[1L],
                                 error = function(e) NA_character_)
               if (.valid_text(value)) distro <- value
             }
             if (!.valid_text(distro) && file.exists("/etc/debian_version")) {
-              value <- tryCatch(suppressWarnings(readLines("/etc/debian_version"))[1L],
+              value <- tryCatch(suppressWarnings(readLines("/etc/debian_version", n = 1L))[1L],
                                 error = function(e) NA_character_)
               if (.valid_text(value)) distro <- paste("Debian", value)
             }
