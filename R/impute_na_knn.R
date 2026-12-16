@@ -444,9 +444,18 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     names(backend_data) <- backend_names
     backend_scales <- rep(1, ncol(backend_data))
     backend_centers <- rep(0, ncol(backend_data))
+    previous_values <- NULL
+    previous_j <- 0L
     for (j in seq_along(backend_data)) {
       values <- backend_data[[j]]
       if (!is.numeric(values) || (is.integer(values) && !is.object(values))) next
+      reusable <- length(values) >= 1024L && is.double(values) && !is.object(values)
+      if (reusable && rlang::is_reference(values, previous_values)) {
+        backend_data[[j]] <- backend_data[[previous_j]]
+        backend_scales[j] <- backend_scales[previous_j]
+        backend_centers[j] <- backend_centers[previous_j]
+        next
+      }
       bounds <- numeric_bounds[[j]]
       finite <- !is.null(bounds) && all(is.finite(bounds))
       if (!finite) {
@@ -465,6 +474,10 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
         # Center before the backend divides by range and subtracts distances.
         backend_centers[j] <- bounds[1L]
         backend_data[[j]] <- values - backend_centers[j]
+      }
+      if (reusable && (backend_scales[j] != 1 || backend_centers[j] != 0)) {
+        previous_values <- values
+        previous_j <- j
       }
     }
     backend_args <- list(

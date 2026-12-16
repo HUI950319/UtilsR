@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses centering and scaling results for identical native predictor references.
+
 * `impute_na_knn()` builds the single observed factor code directly and restores the recorded missing rows.
 
 * `check_size()` measures the shared total again if active aliases report different sizes during inspection.

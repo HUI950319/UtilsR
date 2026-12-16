@@ -1644,3 +1644,29 @@ test_that("Sparse single-code KNN factors restore coded and actual missing entri
   expect_identical(as.integer(out$g), rep.int(42L, length(codes)))
   expect_identical(levels(out$g), levels)
 })
+
+test_that("Aliased KNN predictors share centered or scaled coordinates", {
+
+  skip_if_not_installed("VIM")
+  f <- impute_na_knn
+  calls <- 0L
+  observe <- function(operator) function(x, y) {
+    if (!missing(y) && identical(substitute(x), quote(values)) && length(x) == 1200L)
+      calls <<- calls + 1L
+    if (missing(y)) operator(x) else operator(x, y)
+  }
+  environment(f) <- list2env(list("-" = observe(base::"-"), "/" = observe(base::"/")),
+                           parent = environment(f))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    expect_identical(data[[".knn_2"]], data[[".knn_3"]])
+    data[[variable]][1200L] <- 1L
+    data
+  }, .package = "VIM")
+  for (value in list(1e12 + seq_len(1200L) / 1200, rep(c(-1e308, 1e308), 600L))) {
+    d <- vctrs::new_data_frame(list(target = c(seq_len(1199L), NA_integer_), a = value, b = value))
+    calls <- 0L
+    expect_identical(f(d, k = 2L, verbose = FALSE),
+                     impute_na_knn(d, k = 2L, verbose = FALSE))
+    expect_identical(calls, 1L)
+  }
+})
