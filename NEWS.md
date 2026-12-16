@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Legend discovery adds calculated defaults only when their aesthetics are missing.
+
 * Legend discovery retains plain mappings when no calculated defaults need combining.
 
 * `fmt_ref()` reuses literal hexadecimal validation for long reference colour vectors.

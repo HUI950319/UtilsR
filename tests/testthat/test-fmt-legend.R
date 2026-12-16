@@ -1605,3 +1605,16 @@ test_that("Plain legend mapping lists keep their existing entries", {
   }), parent = environment(f))
   expect_identical(f(layer, NULL, defaults = list()), .legend_layer_mapping(layer, NULL, defaults = list()))
 })
+
+test_that("Layer mappings that already override a calculated default avoid combining it", {
+  layer <- list(mapping = list(colour = rlang::quo(x)), inherit.aes = FALSE, aes_params = list())
+  defaults <- list(colour = rlang::quo(ggplot2::after_stat(count)))
+  f <- .legend_layer_mapping
+  environment(f) <- list2env(list(c = function(...) {
+    args <- as.list(substitute(list(...)))[-1L]
+    if (length(args) >= 2L && identical(args[[2L]], quote(defaults[setdiff(names(defaults), names(mapping))])))
+      stop("performed redundant work")
+    base::c(...)
+  }), parent = environment(f))
+  expect_identical(f(layer, NULL, defaults), .legend_layer_mapping(layer, NULL, defaults))
+})
