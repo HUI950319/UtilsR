@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` reuses well-encoded colour inputs directly while finding invalid values.
+
 * `.cat_message()` skips timestamp measurement for a single unwrapped line.
 
 * `.cat_box()` inspects the original text when every entry contains a newline.

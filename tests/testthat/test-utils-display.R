@@ -2043,3 +2043,13 @@ test_that("Unwrapped one-line notices skip measuring an existing timestamp", {
   }, .package = "cli")
   expect_identical(show(), expected)
 })
+
+test_that("Well-encoded colour diagnostics reuse the original vector", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(list(...))[[2L]], quote(!bad_encoding))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  values <- c("red", "not-a-colour", "3")
+  expect_error(f(values), "positions.*2.*3")
+})
