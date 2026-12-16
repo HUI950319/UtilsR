@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` measures the shared total again if active aliases report different sizes during inspection.
+
 * `stat_pval()` reuses coefficient lengths during subnormal decimal rounding.
 
 * `pr_table()` uses existing extrema to rule out signed zeros before formatting repeated numeric values.

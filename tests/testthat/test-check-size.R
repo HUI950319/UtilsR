@@ -957,3 +957,19 @@ test_that("Full-width size bars reuse a single formatted result", {
                               parent = environment(bar))
   expect_identical(bar(sizes), expected)
 })
+
+test_that("Aliased active bindings report the final shared object size", {
+
+  skip_if_not_installed("lobstr")
+  payload <- new.env(parent = emptyenv())
+  payload$data <- numeric(20000L)
+  env <- new.env(parent = emptyenv())
+  for (i in seq_len(31L)) makeActiveBinding(sprintf("many%02d", i), function() payload, env)
+  makeActiveBinding("mutating", function() {
+    payload$data <- numeric()
+    payload
+  }, env)
+  info <- check_size(envir = env, method = "lobstr")[["_data"]]
+  expect_identical(info$Size[[1L]], as.numeric(lobstr::obj_size(payload, env = env)) / 1024^2)
+  expect_gt(info$Size[[2L]], info$Size[[1L]])
+})
