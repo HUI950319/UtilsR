@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` formats a full-width bar once when all displayed sizes reach the scale limit.
+
 * `check_size()` rejects descending order using the endpoints when they already increase.
 
 * `check_size()` uses the measured shared size for small alias sets and checks the end references first.

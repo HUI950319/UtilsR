@@ -303,6 +303,9 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
                        '<div style="background-color:#4CAF50;width:%.4f%%;',
                        'height:18px;"></div></div>')
     if (largest == 0) return(rep.int(sprintf(template, 0), length(x)))
+    if (length(x) >= 32L && is.finite(largest) && isTRUE(min(x) >= largest)) {
+      return(rep.int(sprintf(template, 100), length(x)))
+    }
     widths <- pmin(100, 100 * x / largest)
     if (anyNA(widths)) widths[is.na(widths)] <- 0
     if (length(widths) >= 32L && isTRUE(min(widths) == max(widths))) {

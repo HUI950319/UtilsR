@@ -940,3 +940,20 @@ test_that("Increasing object sizes bypass a descending sort probe", {
   env <- list2env(setNames(sizes, sprintf("t%02d", seq_along(sizes))), parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
+
+test_that("Full-width size bars reuse a single formatted result", {
+  env <- list2env(stats::setNames(rep(list(1:5), 36L), sprintf("obj%02d", 1:36)))
+  bar <- NULL
+  format <- gt::fmt
+  local_mocked_bindings(fmt = function(data, ..., fns) {
+    if (is.list(fns) && is.function(fns[["html"]]) &&
+        any(grepl("width:110px", deparse(body(fns[["html"]])), fixed = TRUE))) bar <<- fns[["html"]]
+    format(data, ..., fns = fns)
+  }, .package = "gt")
+  invisible(check_size(envir = env))
+  sizes <- c(36, rep.int(1, 36L))
+  expected <- bar(sizes)
+  environment(bar) <- list2env(list(pmin = function(...) stop("performed redundant work")),
+                              parent = environment(bar))
+  expect_identical(bar(sizes), expected)
+})
