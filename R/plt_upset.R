@@ -333,7 +333,7 @@ plt_upset <- function(data,
     same_set <- length(first_set) >= 1024L && native_members &&
       all(vapply(data[-1L], rlang::is_reference, logical(1L), y = first_set))
     prototype <- if (same_set) unname(first_set) else unlist(data, use.names = FALSE)
-    codes <- NULL
+    flattened_codes <- NULL
     if (same_set && native_factor) {
       all_elements <- structure(unique(as.integer(first_set)),
                                 levels = base::levels(first_set), class = "factor")
@@ -344,7 +344,8 @@ plt_upset <- function(data,
         rows <- as.integer(x)
         if (identical(current, prototype_levels)) rows else match(current, prototype_levels)[rows]
       })
-      all_elements <- structure(unique(unlist(codes, use.names = FALSE)), levels = base::levels(prototype),
+      flattened_codes <- unlist(codes, use.names = FALSE)
+      all_elements <- structure(unique(flattened_codes), levels = base::levels(prototype),
                                 class = class(prototype))
     } else if (!is.null(prototype) && !is.object(prototype) &&
         ((is.numeric(prototype) && !is.complex(prototype) &&
@@ -364,8 +365,7 @@ plt_upset <- function(data,
     } else if (homogeneous || ordinary_factors) {
       indices <- if (length(all_elements) != length(prototype)) {
         if (ordinary_factors) {
-          flattened <- if (is.null(codes)) as.integer(prototype) else unlist(codes, use.names = FALSE)
-          match(flattened, as.integer(all_elements))
+          match(flattened_codes %||% as.integer(prototype), as.integer(all_elements))
         } else match(prototype, all_elements)
       }
       end <- cumsum(lengths(data))

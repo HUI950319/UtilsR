@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` flattens factor member positions once before deduplication and matching.
+
 * `plt_upset()` counts the single shared boundary row of two touching sparse memberships directly.
 
 * `plt_upset()` maps shared named member vectors once while keeping element identifiers in their original order.

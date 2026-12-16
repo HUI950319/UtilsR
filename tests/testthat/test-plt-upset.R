@@ -2161,3 +2161,15 @@ test_that("Two sparse memberships touching at one endpoint share that row", {
   expect_identical(f(sets), 3L)
   expect_identical(f(rev(sets)), 3L)
 })
+
+test_that("Explicit factor missing levels reuse the flattened member positions", {
+  a <- factor(c("x","y",NA,"x"), exclude = NULL)
+  b <- factor(c("q","y",NA,"q"), exclude = NULL)
+  d <- list(A = a, B = b)
+  f <- plt_upset
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && exists("all_elements", envir = parent.frame(), inherits = FALSE)) stop("performed redundant work")
+    base::"unlist"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
+})
