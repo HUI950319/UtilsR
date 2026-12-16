@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` uses singleton background values directly without testing whether the fills are uniform.
+
 * `plt_cat()` remaps missing background group codes only when the axis has a missing level.
 
 * `plt_alluvial()` reuses signed factor codes for distinct and repeated descending runs.

@@ -3628,3 +3628,14 @@ test_that("Categorical backgrounds with no missing axis level leave missing code
   run <- function(fn) suppressWarnings(fn(d, "g", "bg", 0.2, axis_levels = c("a", "b")))
   expect_identical(run(f)$data, run(.build_bg_layer)$data)
 })
+
+test_that("Singleton background groups need no uniform fill range check", {
+  f <- .build_bg_layer
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 1300L) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(seq_len(1300L), levels = seq_len(1300L)), bg = factor("only"))
+  out <- f(d, "g", "bg", .2, axis_levels = levels(d$g))
+  expect_identical(out$data, .build_bg_layer(d, "g", "bg", .2, axis_levels = levels(d$g))$data)
+})
