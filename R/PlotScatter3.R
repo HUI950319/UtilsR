@@ -436,7 +436,8 @@ PlotScatter3 <- function(
               ((diff_bounds[[1L]] > 0 || diff_bounds[[2L]] < 0) &&
                all(diff_values == trunc(diff_values))))) {
     lower <- diff_bounds[[1L]]
-    counts <- cumsum(tabulate(as.integer(diff_values - lower + 1), nbins = diff(diff_bounds) + 1))
+    bins <- if (lower == 1) as.integer(diff_values) else as.integer(diff_values - lower + 1)
+    counts <- cumsum(tabulate(bins, nbins = diff(diff_bounds) + 1))
     positions <- floor((length(diff_values) + c(1, 2)) / 2)
     mean(lower + findInterval(positions - 1, counts))
   } else stats::median(diff_values, na.rm = incomplete_diffs)

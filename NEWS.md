@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` uses integer differences starting at one as median frequencies without offsetting them.
+
 * `PlotScatter3()` uses a small sample to rule out decreasing group runs before creating a full signed vector.
 
 * `PlotScatter3()` confirms two observed factor levels from differing endpoints before scanning the codes.

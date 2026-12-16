@@ -3622,3 +3622,17 @@ test_that("Alternating scatter group values bypass a descending numeric copy", {
   draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
   expect_identical(draw(f), draw(PlotScatter3))
 })
+
+test_that("Unit-based scatter differences directly index integer median bins", {
+  f <- PlotScatter3
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(diff_values - lower + 1))) stop("performed redundant work")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  delta <- rep(c(4L, 1L, 3L, 2L), 1050L)
+  d <- data.frame(x = seq_along(delta), y = seq_along(delta) + delta,
+                  g = factor(rep(c("a", "b"), 2100L)))
+  draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")
+  expect_identical(ggplot2::ggplot_build(draw(f)[[1L]])$data,
+                   ggplot2::ggplot_build(draw(PlotScatter3)[[1L]])$data)
+})
