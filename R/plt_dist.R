@@ -695,7 +695,7 @@ plt_dist <- function(data,
         format_values <- function(values, formatter, accuracy) {
           n <- length(values)
           if (n > 1L && values[[1L]] == values[[n]] && min(values) == max(values)) {
-            return(rep.int(formatter(values[[1L]], accuracy = accuracy), n))
+            return(formatter(values[[1L]], accuracy = accuracy))
           }
           if (n >= 1024L && .pal_use_unique(values)) {
             keys <- unique(values)

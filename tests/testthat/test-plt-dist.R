@@ -1770,3 +1770,15 @@ test_that("Faceted distribution stacks reuse category codes", {
   expect_identical(plot(f), plot(plt_dist))
   expect_identical(calls, 1L)
 })
+
+test_that("Equal stack annotations produce a single formatted label", {
+  f <- plt_dist
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(x, "%s (%s)") && length(list(...)[[1L]]) > 1L && length(list(...)[[2L]]) > 1L) stop("performed redundant work")
+    base::"sprintf"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  d <- data.frame(x = factor(rep(1:48, each = 2L)), g = factor("only"))
+  draw <- function(fn) fn(d, c("x", "g"), type = "bar", fmt_text = NULL, save = NULL)$data
+  expect_identical(draw(f), draw(plt_dist))
+})
