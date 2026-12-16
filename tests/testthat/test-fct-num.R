@@ -955,3 +955,14 @@ test_that("Out-of-range direct cut endpoints prevent coverage scans", {
   }), parent = environment(f))
   expect_identical(f(x, c(0L, 7L), "seen"), .fct_num_cut(x, c(0L, 7L), "seen"))
 })
+
+test_that("Unordered numeric cut points bypass full reversal", {
+  f <- fct_num
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks)) && length(x) == 1600L) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  breaks <- c(1600L, seq_len(1598L) + 1L, 1L)
+  x <- c(0, 1, 17, 128.5, 1600, 1700, NA_real_)
+  expect_identical(f(x, breaks = breaks), fct_num(x, breaks = sort(breaks)))
+})

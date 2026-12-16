@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` checks sampled cut points before attempting to reverse a large breakpoint vector.
+
 * `PlotCircleLollipop()` fills a one-sector plot directly when given one ordinary unique-feature color.
 
 * `plt_cat()` tabulates existing ordinary factor codes when one dense table dimension has a single level.
