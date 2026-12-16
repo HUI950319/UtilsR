@@ -423,7 +423,7 @@ plt_sankey <- function(data,
 
   # Reshape globally indexed node codes directly into the shared factor.
   all_levels <- names(node_labels) %||% character()
-  plot_data <- .sankey_path_rows(data, label_vars, node_levels = all_levels)
+  plot_data <- .sankey_path_rows(data, label_vars, node_levels = all_levels, node_counts = node_counts)
   caption_codes <- as.integer(plot_data$node)
   missing_captions <- anyNA(node_labels)
   if (!missing_captions &&
@@ -530,7 +530,7 @@ plt_sankey <- function(data,
               filename = "Figure X. Sankey diagram.pdf")
 }
 
-.sankey_path_rows <- function(data, stages, node_levels = NULL) {
+.sankey_path_rows <- function(data, stages, node_levels = NULL, node_counts = NULL) {
   stage_ids <- seq_along(stages)
   n <- nrow(data)
   stage <- rep.int(stage_ids, n)
@@ -555,7 +555,9 @@ plt_sankey <- function(data,
   fill_successors <- indexed && length(columns) >= 2L && n >= 1024L
   shared_columns <- n >= 1024L && (fill_successors || length(columns) > 2L) &&
     all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
-  constant <- if (fill_successors) {
+  constant <- if (fill_successors && !is.null(node_counts)) {
+    node_counts == 1L
+  } else if (fill_successors) {
     stage_is_constant <- function(codes) {
       isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
     }

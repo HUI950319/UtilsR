@@ -1228,10 +1228,10 @@ test_that("Sankey plot paths use shared integer node codes before drawing", {
   expected <- suppressMessages(plt_sankey(d, c("A", "B"), reverse_levels = TRUE))
   fn <- plt_sankey
   baseline <- .sankey_path_rows
-  environment(fn) <- list2env(list(.sankey_path_rows = function(data, stages, node_levels = NULL) {
+  environment(fn) <- list2env(list(.sankey_path_rows = function(data, stages, node_levels = NULL, ...) {
     expect_true(all(vapply(data[stages], is.integer, logical(1))))
     expect_type(node_levels, "character")
-    baseline(data, stages, node_levels)
+    baseline(data, stages, node_levels, ...)
   }), parent = environment(fn))
   result <- suppressMessages(fn(d, c("A", "B"), reverse_levels = TRUE))
   expect_identical(result$data$node, expected$data$node)
@@ -1884,4 +1884,20 @@ test_that("Shared Sankey factor stages reuse their local node positions", {
   expect_identical(as.integer(out$node), as.vector(rbind(local_codes, local_codes + nlevels(stage))))
   expect_identical(encodes, 1L)
   expect_identical(as.character(out$label), rep(as.character(stage), each = 2L))
+})
+
+test_that("Sankey paths use the precomputed number of nodes per stage", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(c("m", "n", "m"), 450L)),
+                  b = factor("last"))
+  run <- function() suppressMessages(plt_sankey(d, names(d), show_text = "none"))$data
+  expected <- run()
+  original <- .sankey_path_rows
+  environment(original) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
+      stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(original))
+  local_mocked_bindings(.sankey_path_rows = original)
+  expect_identical(run(), expected)
 })
