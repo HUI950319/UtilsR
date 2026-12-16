@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` check one contrast bound for single-regime preview channels.
+
 * `color()` avoid a redundant offset when rescaling zero-based colours.
 
 * `lv()` count large factor group summaries from the observed codes.

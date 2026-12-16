@@ -4575,3 +4575,15 @@ test_that("Zero-origin palette rescaling keeps bytes without subtracting zero", 
   y <- c(-0, x[-1L], 0)
   expect_true(identical(f(y, TRUE)$at, .pal_numeric_positions(y, TRUE)$at, num.eq = FALSE))
 })
+
+test_that("Light preview channels need only their minimum to select the contrast transform", {
+  x <- seq(0.25, 1, length.out = 2000L)
+  f <- .pal_linear_channel
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (length(x) == 2000L) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .pal_linear_channel(x))
+  mixed <- c(0.25, 0, 0.19)
+  expect_identical(f(mixed), .pal_linear_channel(mixed))
+})
