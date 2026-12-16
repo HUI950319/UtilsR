@@ -760,3 +760,17 @@ test_that("All-panel layout names reuse their full candidate vector", {
                        t = seq_len(260L), b = seq_len(260L), l = 1L, r = 2L)
   expect_identical(f(layout), .grob_panel_bounds(layout))
 })
+
+test_that("Already ordered side spans reuse their layout row order", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  gt <- gtable::gtable_add_rows(ggplot2::ggplotGrob(p), grid::unit(c(1, 1), "mm"), pos = 0)
+  gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::rectGrob()),
+    t = c(1L, 2L), l = 1L, name = c("grob_add_top_a", "grob_add_top_b"))
+  f <- grob_insert
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(starts)) && length(x) == 2L) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  add <- function(fn) fn(gt, grid::rectGrob(), align_to = "plot")$layout
+  expect_identical(add(f), add(grob_insert))
+})

@@ -441,10 +441,15 @@ grob_insert <- function(
         whole_ends <- is.integer(ends) && !is.object(ends)
         if ((whole_starts || all(starts == floor(starts))) &&
             (whole_ends || all(ends == floor(ends)))) {
-          at <- order(starts)
-          covered <- cummax(ends[at])
-          return(starts[at[1L]] == first && covered[length(at)] == last &&
-            all(starts[at[-1L]] <= covered[-length(at)] + 1L))
+          if (is.unsorted(starts)) {
+            at <- order(starts)
+            starts <- starts[at]
+            ends <- ends[at]
+          }
+          covered <- cummax(ends)
+          n_spans <- length(starts)
+          return(starts[[1L]] == first && covered[[n_spans]] == last &&
+            all(starts[-1L] <= covered[-n_spans] + 1L))
         }
         all(seq.int(first, last) %in% unlist(Map(seq.int, starts, ends), use.names = FALSE))
       }
