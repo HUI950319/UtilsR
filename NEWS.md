@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` center integer64 inspection spreads without copying observed inputs.
+
 * The shared factor tally uses native one-based sparse bin codes.
 
 * `check_na()` counts uniform text markers from one value.

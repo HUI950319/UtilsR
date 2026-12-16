@@ -2959,3 +2959,16 @@ test_that("Ordered numeric level listings reverse distinct codes without sorting
   }), parent = environment(f))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Integer64 inspection spreads find their center without slicing the source", {
+  skip_if_not_installed("bit64")
+  x <- bit64::as.integer64("9007199254740992") + bit64::as.integer64(c(seq_len(31L), NA))
+  d <- data.frame(x = x)
+  f <- lv.data.frame
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && inherits(x, "integer64")) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(run(f), run(lv.data.frame))
+})
