@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` aligns long printable ASCII columns with the same padding in all three alignment modes.
+
 * Palette GT previews reuse formatted swatches of the same colour and transparency.
 
 * `pal_get()` validates long literal hexadecimal lists without allocating a channel matrix.

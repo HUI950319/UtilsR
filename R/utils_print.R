@@ -1067,6 +1067,13 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     side <- if (is.null(align)) {
       if (is_p[j] || is.numeric(data[[j]])) "right" else "left"
     } else align[[(j - 1L) %% length(align) + 1L]]
+    if (length(text) >= 129L && col_w[j] >= measured_w[j] &&
+        isTRUE(all(grepl("^[ -~]*$", text, useBytes = TRUE)))) {
+      gap <- col_w[j] - nchar(text, type = "bytes")
+      return(switch(side, left = paste0(text, strrep(" ", gap)),
+        right = paste0(strrep(" ", gap), text),
+        center = paste0(strrep(" ", ceiling(gap / 2)), text, strrep(" ", floor(gap / 2)))))
+    }
     cli::ansi_align(text, col_w[j], side)
   })
   aligned_rows <- if (length(aligned_cells) == 1L) aligned_cells[[1L]] else

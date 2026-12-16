@@ -3893,3 +3893,16 @@ test_that("Numeric small probability cells reuse the computed upper bound", {
   v[10L] <- NA_real_
   expect_identical(f(v), ._p_cells(v))
 })
+
+test_that("Unclipped long ASCII console columns avoid ANSI alignment", {
+  d <- data.frame(key = rep(c("odd", "even", "wide"), length.out = 135L))
+  draw <- function(align) capture.output(pr_table(d, n = NULL, width = 40L, align = align))
+  sides <- c("left", "right", "center")
+  expected <- lapply(sides, draw)
+  original <- cli::ansi_align
+  local_mocked_bindings(ansi_align = function(text, ...) {
+    if (length(text) == 136L) stop("performed redundant work")
+    original(text, ...)
+  }, .package = "cli")
+  expect_identical(lapply(sides, draw), expected)
+})
