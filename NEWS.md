@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` reuse validated plain integer recode indices.
+
 * `fct_cat()` fill entirely missing factor recodes directly.
 
 * `plt_cat()` uses singleton background values directly without testing whether the fills are uniform.

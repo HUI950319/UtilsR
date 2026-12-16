@@ -1972,3 +1972,15 @@ test_that("Single-target factor recodes handle fully missing codes without a mas
   expect_identical(f(x, list(any = c("a", "b"))), expected)
   expect_identical(levels(expected), character())
 })
+
+test_that("Native integer index vectors use validated plain storage", {
+  plain <- rep.int(c(1L, 3L, 2L), 420L)
+  f <- .check_integer_index
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(x, plain)) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(plain, "recode index", 3L), plain)
+  expect_identical(f(setNames(plain, seq_along(plain)), "recode index", 3L), plain)
+  expect_error(f(c(plain, NA_integer_), "recode index", 3L), "finite integer")
+})
