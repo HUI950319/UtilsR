@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` counts a singleton at an observed sparse-range endpoint directly.
+
 * `plt_upset()` forms the observed endpoint and size vectors once when counting interval-style intersections.
 
 * `plt_sankey()` uses known node counts to build constant paths before testing whether stage columns share storage.

@@ -2186,3 +2186,16 @@ test_that("UpSet intersection counting reuses observed endpoints", {
   expect_identical(f(sets), .upset_observed_intersections(sets))
   expect_identical(copies, 1L)
 })
+
+test_that("A sparse UpSet edge singleton needs no interval search", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+    if (TRUE) stop("performed redundant work")
+    base::"findInterval"(x, ...)
+  }), parent = environment(f))
+  sets <- list(a = 12L, b = seq.int(12L, 4400L, by = 2L))
+  expect_identical(f(sets), .upset_observed_intersections(sets))
+  expect_identical(f(sets), 2L)
+  sets$a <- 13L
+  expect_identical(.upset_observed_intersections(sets), 2L)
+})
