@@ -1712,14 +1712,12 @@ fmt_ref <- function(plot,
       }
     }
     if (is.factor(color)) color <- as.character(color)
-    colors_to_check <- if (is.character(color) && length(color) > 1024L &&
-                             .pal_use_unique(color)) {
-      first <- color[[1L]]
-      if (!is.object(color) && !is.na(first) && Encoding(first) != "bytes" &&
-          identical(first, color[[length(color)]]) &&
-          isTRUE(all(color == first))) first else unique(color)
-    } else if (is.integer(color) && !is.object(color) && length(color) > 1024L &&
-               .pal_use_unique(color)) unique(color) else color
+    first <- if (is.character(color) && !is.object(color) && length(color) > 1024L) color[[1L]]
+    uniform <- !is.null(first) && !is.na(first) && Encoding(first) != "bytes" &&
+      identical(first, color[[length(color)]]) && isTRUE(all(color == first))
+    colors_to_check <- if (uniform) first else
+      if ((is.character(color) || (is.integer(color) && !is.object(color))) &&
+          length(color) > 1024L && .pal_use_unique(color)) unique(color) else color
     checked_hex <- is.character(colors_to_check) && !is.object(colors_to_check) &&
       length(colors_to_check) > 1024L &&
       all(grepl("^#[0-9A-Fa-f]", colors_to_check[c(1L, length(colors_to_check))], useBytes = TRUE)) &&

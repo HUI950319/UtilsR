@@ -798,3 +798,15 @@ test_that("A long hexadecimal reference palette needs no colour matrix", {
   expect_identical(run(), expected)
   expect_identical(scans, 0L)
 })
+
+test_that("Uniform reference line colours skip repeated palette sampling", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
+  paint <- rep.int("#A8003F78", 1500L)
+  f <- fmt_ref
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    if (identical(x, paint)) stop("performed redundant work")
+    .pal_use_unique(x)
+  }), parent = environment(f))
+  run <- function(fn) fn(p, x = seq_len(1500L), color = paint)$layers[[2L]]$data
+  expect_identical(run(f), run(fmt_ref))
+})

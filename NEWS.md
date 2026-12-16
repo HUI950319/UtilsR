@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_ref()` validates a constant reference-line colour directly.
+
 * `plt_na()` check summary endpoints before constructing descending missingness counts.
 
 * `PlotHeatmapJaccard()` reuse numeric Jaccard intervals already ordered by their starts.
