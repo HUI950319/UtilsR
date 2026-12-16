@@ -224,7 +224,7 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
         }
 
         # The parser below expects the English header and "Mem:" row label.
-        mem_info <- read_command("LC_ALL=C free -b")
+        mem_info <- read_command("LC_ALL=C free -k")
         row <- grep("^\\s*Mem:", mem_info)
         if (length(row) != 1L || row <= 1L) {
           stop("\u65e0\u6cd5\u83b7\u53d6\u5185\u5b58\u4fe1\u606f")
@@ -234,11 +234,11 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
         if (length(fields) != length(values) || anyDuplicated(fields)) {
           stop("Unrecognized free output.")
         }
-        bytes <- stats::setNames(as.numeric(values), fields)
-        available <- if ("available" %in% fields) bytes["available"] else
-          sum(bytes[c("free", intersect(c("buff/cache", "buffers", "cached"), fields))])
-        total_gb <- unname(bytes["total"]) / 1024^3
-        available_gb <- unname(available) / 1024^3
+        kib <- stats::setNames(as.numeric(values), fields)
+        available <- if ("available" %in% fields) kib["available"] else
+          sum(kib[c("free", intersect(c("buff/cache", "buffers", "cached"), fields))])
+        total_gb <- unname(kib["total"]) / 1024^2
+        available_gb <- unname(available) / 1024^2
         list(
           total_gb = total_gb,
           free_gb = available_gb,

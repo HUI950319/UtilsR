@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_system()` reads the free memory command in KiB so BusyBox and procps report the same units.
+
 * `stat_pval()` reuses validated bounds during formatting when every observed string is a numeric value.
 
 * `stat_ci_parse()` computes rounding units on distinct token columns before restoring the three interval components.

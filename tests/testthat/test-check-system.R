@@ -410,7 +410,7 @@ test_that("failed system commands honor the diagnostic warning switch", {
 })
 
 test_that("Linux free fallback recognizes available and cached memory columns", {
-  b <- 1024^3
+  b <- 1024^2
   modern <- c("total used free shared buff/cache available",
     sprintf("Mem: %.0f %.0f %.0f 0 %.0f %.0f", 8*b, 3*b, b, 4*b, 5*b),
     "Swap: 0 0 0")
@@ -418,8 +418,7 @@ test_that("Linux free fallback recognizes available and cached memory columns", 
     sprintf("Mem: %.0f %.0f %.0f 0 %.0f %.0f", 8*b, 7*b, b, b, 3*b),
     "-/+ buffers/cache: 0 0")
   for (table in list(modern, legacy)) {
-    query <- .check_system_fixture(legacy = list("LC_ALL=C free -b" = table,
-      "free -b | grep Mem" = table[2L]))
+    query <- .check_system_fixture(legacy = list("LC_ALL=C free -k" = table))
     env <- environment(query)
     file_exists <- env$file.exists
     env$file.exists <- function(path) path != "/proc/meminfo" && file_exists(path)
@@ -482,10 +481,10 @@ test_that("system diagnostics reuse a single host metadata lookup", {
 
 test_that("Linux memory falls back after unreadable or invalid proc data", {
   free <- c("total used free shared buff/cache available",
-            "Mem: 8589934592 3221225472 1073741824 0 4294967296 5368709120")
+            "Mem: 8388608 3145728 1048576 0 4194304 5242880")
   for (unreadable in c(FALSE, TRUE)) {
     query <- .check_system_fixture(meminfo = c("MemTotal: 0 kB", "MemAvailable: 0 kB"),
-                                  legacy = list("LC_ALL=C free -b" = free))
+                                  legacy = list("LC_ALL=C free -k" = free))
     if (unreadable) {
       env <- environment(query)
       read <- env$readLines
@@ -580,8 +579,8 @@ test_that("Linux CPU detection extracts only the first nonblank model", {
 })
 
 test_that("Linux memory diagnostics reject incompatible proc memory units", {
-  b <- 1024^3
-  legacy <- list("LC_ALL=C free -b" = c("total used free shared buff/cache available",
+  b <- 1024^2
+  legacy <- list("LC_ALL=C free -k" = c("total used free shared buff/cache available",
     sprintf("Mem: %.0f %.0f %.0f 0 %.0f %.0f", 4*b, 3*b, b, 0, b)))
   q <- .check_system_fixture(meminfo = c("MemTotal: 8388608 bytes", "MemAvailable: 4194304 kB"),
                              legacy = legacy)
@@ -616,8 +615,8 @@ test_that("macOS metadata fallbacks handle empty and failed command output", {
 
 test_that("failed native commands cannot report plausible diagnostics", {
   linux <- .check_system_fixture(legacy = list(
-    "LC_ALL=C free -b" = structure(c("total used free shared buff/cache available",
-                            "Mem: 8589934592 4294967296 2147483648 0 2147483648 4294967296"),
+    "LC_ALL=C free -k" = structure(c("total used free shared buff/cache available",
+                            "Mem: 8388608 4194304 2097152 0 2097152 4194304"),
                           status = 1L)))
   windows <- .check_system_fixture(os = "Windows", legacy = list(
     "wmic OS get TotalVisibleMemorySize /Value" = structure("TotalVisibleMemorySize=8388608", status = 1L),
@@ -677,12 +676,12 @@ test_that("Windows CIM metadata survives unusable memory fields", {
 
 test_that("Linux memory fallback rejects duplicate heading fields", {
   broken <- c("total total free shared buff/cache available",
-    "Mem: 8589934592 4294967296 1073741824 0 2147483648 3221225472")
-  f <- .check_system_fixture(meminfo = character(), legacy = list("LC_ALL=C free -b" = broken))
+    "Mem: 8388608 4194304 1048576 0 2097152 3145728")
+  f <- .check_system_fixture(meminfo = character(), legacy = list("LC_ALL=C free -k" = broken))
   invisible(capture.output(result <- f(return_result = TRUE)))
   expect_true(is.na(result$system_memory$total_gb))
   broken[1L] <- "total used free shared buff/cache available"
-  f <- .check_system_fixture(meminfo = character(), legacy = list("LC_ALL=C free -b" = broken))
+  f <- .check_system_fixture(meminfo = character(), legacy = list("LC_ALL=C free -k" = broken))
   invisible(capture.output(result <- f(return_result = TRUE)))
   expect_identical(result$system_memory$total_gb, 8)
 })
@@ -707,14 +706,14 @@ test_that("Linux memory fallback forces stable free output on localized systems"
   commands <- character()
   environment(query)$system <- function(command, ...) {
     commands <<- c(commands, command)
-    if (identical(command, "LC_ALL=C free -b")) {
+    if (identical(command, "LC_ALL=C free -k")) {
       c("total used free shared buff/cache available",
-        "Mem: 8589934592 4294967296 1073741824 0 3221225472 4294967296")
+        "Mem: 8388608 4194304 1048576 0 3145728 4194304")
     } else c("gesamt benutzt frei gemeinsam Puffer/Cache verfügbar",
              "Speicher: 8589934592 4294967296 1073741824 0 3221225472 4294967296")
   }
   invisible(capture.output(result <- query(return_result = TRUE, show_warnings = TRUE)))
-  expect_identical(commands, "LC_ALL=C free -b")
+  expect_identical(commands, "LC_ALL=C free -k")
   expect_equal(result$system_memory$free_gb, 4)
   expect_equal(result$system_memory$total_gb, 8)
 })
@@ -866,4 +865,17 @@ test_that("Windows diagnostics prefer the available PowerShell executable", {
     expect_identical(result$system_memory$total_gb, 8)
     expect_identical(result$cpu$name, "CIM CPU")
   }
+})
+
+test_that("The Linux free fallback converts KiB values to GiB", {
+
+  f <- .check_system_fixture(legacy = list(
+    "LC_ALL=C free -k" = c("total used free shared buffers",
+      "Mem: 8388608 4194304 3145728 0 1048576"),
+    "LC_ALL=C free -b" = c("total used free shared buffers",
+      "Mem: 8388608 4194304 3145728 0 1048576")
+  ))
+  invisible(capture.output(result <- f(return_result = TRUE)))
+  expect_identical(result$system_memory,
+    list(total_gb = 8, used_gb = 4, free_gb = 4, usage_percent = 50))
 })
