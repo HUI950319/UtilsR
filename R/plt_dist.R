@@ -660,7 +660,7 @@ plt_dist <- function(data,
         vctrs::vec_group_id(x_group)
       } else if (length(x_group) >= 128L && native_factor(x_group) && native_factor(facet_group) &&
                  as.double(nlevels(x_group)) * nlevels(facet_group) <= .Machine$integer.max) {
-        code <- as.integer(x_group) + (as.integer(facet_group) - 1L) * nlevels(x_group)
+        code <- stack_codes + (as.integer(facet_group) - 1L) * nlevels(x_group)
         vctrs::vec_group_id(code)
       } else vctrs::vec_group_id(plotdata[c(x_var, facet)])
     }

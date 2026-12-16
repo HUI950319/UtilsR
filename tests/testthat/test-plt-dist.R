@@ -1754,3 +1754,19 @@ test_that("Packed factor cells count a single varying coordinate directly", {
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
   expect_identical(f(d, names(d), "n")[["n"]], c(1600L, 3200L))
 })
+
+test_that("Faceted distribution stacks reuse category codes", {
+
+  f <- plt_dist
+  calls <- 0L
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (identical(substitute(x), quote(x_group))) calls <<- calls + 1L
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  d <- expand.grid(x = factor(seq_len(50L)), g = factor(letters[1:3]), f = factor(c("u", "v")))
+  plot <- function(fn) fn(d, c("x", "g"), type = "bar", facet = "f",
+                          fmt_text = NULL, save = NULL)$data
+  expect_identical(plot(f), plot(plt_dist))
+  expect_identical(calls, 1L)
+})
