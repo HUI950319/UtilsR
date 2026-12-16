@@ -747,9 +747,7 @@ stat_ci_parse <- function(x,
   if (n > 1024L && is.null(names(est)) && is.null(names(lo)) &&
       is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit)) &&
       !isFALSE(is.unsorted(est, strictly = TRUE))) {
-    parts <- list(est = est, lo = lo, hi = hi, ue = ue, valid = valid)
-    if (!identical(ul, ue)) parts[["ul"]] <- ul
-    if (!identical(uh, ue) && !identical(uh, ul)) parts[["uh"]] <- uh
+    parts <- list(est = est, lo = lo, hi = hi, ue = ue, ul = ul, uh = uh, valid = valid)
     uniform <- TRUE
     for (value in parts) {
       if (!isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
@@ -762,9 +760,14 @@ stat_ci_parse <- function(x,
       return(lapply(single, rep.int, times = n))
     }
     sample <- seq.int(1L, n, length.out = 128L)
-    sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(lapply(parts, "[", sample)))
+    sampled <- lapply(parts, "[", sample)
+    lower_alias <- identical(sampled$ul, sampled$ue)
+    upper_alias <- identical(sampled$uh, sampled$ue)
+    upper_lower_alias <- identical(sampled$uh, sampled$ul)
+    if (lower_alias) sampled$ul <- NULL
+    if (upper_alias || upper_lower_alias) sampled$uh <- NULL
+    sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(sampled))
     if (sample_count < 64L) {
-      data <- vctrs::new_data_frame(parts)
       if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         probe <- seq.int(1L, n - 1L, length.out = 32L)
         equal <- Reduce(`&`, lapply(parts, function(x) {
@@ -773,7 +776,7 @@ stat_ci_parse <- function(x,
           a == b | (is.na(a) & is.na(b))
         }))
         if (sum(equal, na.rm = TRUE) >= 24L) {
-          sizes <- getExportedValue("vctrs", "vec_run_sizes")(data)
+          sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
           if (length(sizes) < n / 4L) {
             at <- cumsum(sizes) - sizes + 1L
             result <- .ci_scale(est[at], lo[at], hi[at], unit[at, , drop = FALSE], exp, valid[at])
@@ -781,7 +784,10 @@ stat_ci_parse <- function(x,
           }
         }
       }
-      groups <- vctrs::vec_group_id(data)
+      if (lower_alias && identical(ul, ue)) parts$ul <- NULL
+      if ((upper_alias && identical(uh, ue)) ||
+          (upper_lower_alias && identical(uh, ul))) parts$uh <- NULL
+      groups <- vctrs::vec_group_id(vctrs::new_data_frame(parts))
       count <- attr(groups, "n")
       if (count < n / 2L) {
         at <- if (count == 1L) 1L else which(!duplicated(groups, nmax = count))

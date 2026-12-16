@@ -2681,3 +2681,16 @@ test_that("Unequal displayed precisions avoid checking every interval", {
   x <- c("0.5 (0.1, 0.9)", "0.500 (0.100, 0.900)", "0.50 (0.10, 0.90)")
   expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
 })
+
+test_that("Ordered interval runs avoid comparing full rounding columns", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("identical" = function(x, ...) {
+    if (identical(substitute(x), quote(ul)) && length(x) == 1600L) stop("performed redundant work")
+    base::"identical"(x, ...)
+  }), parent = environment(f))
+  est <- rep(c(4, 6), each = 800L)
+  units <- matrix(0.01, length(est), 3L)
+  valid <- rep(TRUE, length(est))
+  expect_identical(f(est, est - 1, est + 1, units, FALSE, valid),
+                   .ci_scale(est, est - 1, est + 1, units, FALSE, valid))
+})
