@@ -789,3 +789,15 @@ test_that("Flat plot restoration keeps names already present on the list", {
   }, .package = "stats")
   expect_identical(f(incoming, FALSE, FALSE, pw_orig = incoming, recurse = TRUE), incoming)
 })
+
+test_that("Shared facet schemas reuse already distinct source names", {
+  f <- .facet_possible_columns
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (length(x) == 145L) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  data <- vctrs::new_data_frame(setNames(rep(list(1:5), 145L), paste0("k", 1:145)))
+  p <- ggplot2::ggplot(data, ggplot2::aes(k1, k2)) + ggplot2::geom_point(data = data)
+  vars <- ggplot2::vars(as.character(k3))
+  expect_identical(f(p, vars), names(data))
+})

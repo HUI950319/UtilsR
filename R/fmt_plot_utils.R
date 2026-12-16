@@ -410,7 +410,8 @@
       previous <<- current
       current
     })
-    unique(c(plot_names, unlist(layer_names, use.names = FALSE)))
+    additions <- unlist(layer_names, use.names = FALSE)
+    if (!length(additions) && !anyDuplicated(plot_names)) plot_names else unique(c(plot_names, additions))
   }
 }
 
