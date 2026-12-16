@@ -2146,3 +2146,18 @@ test_that("Touching numeric Jaccard ranges share exactly their boundary", {
   out <- f(d, "group", "feature", return_type = "data")
   expect_identical(unname(out["a", "b"]), 1 / 2600)
 })
+
+test_that("Jaccard pair counts reuse lengths when the sets stayed intact", {
+
+  f <- PlotHeatmapJaccard
+  calls <- 0L
+  environment(f) <- list2env(list(lengths = function(x, ...) {
+    if (identical(substitute(x), quote(top_sets))) calls <<- calls + 1L
+    base::lengths(x, ...)
+  }), parent = environment(f))
+  sets <- list(one = 1:8, two = c(3L, 6L), three = c(2L, 4L))
+  d <- data.frame(group = rep(names(sets), lengths(sets)), feature = unlist(sets, use.names = FALSE))
+  expect_identical(f(d, "group", "feature", return_type = "data"),
+                   PlotHeatmapJaccard(d, "group", "feature", return_type = "data"))
+  expect_identical(calls, 1L)
+})

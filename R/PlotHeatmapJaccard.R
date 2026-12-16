@@ -382,6 +382,7 @@ PlotHeatmapJaccard <- function(
     as.double(lengths(top_sets))
   }
 
+  comparison_sizes <- set_sizes
   # ---- 3. Compute pairwise Jaccard similarity ----
   jmat <- matrix(0, nrow = n_ct, ncol = n_ct,
                  dimnames = list(ct_labels, ct_labels))
@@ -531,11 +532,12 @@ PlotHeatmapJaccard <- function(
           if (typed_features) vctrs::vec_slice(top_sets[[i]], which(included)) else
             top_sets[[i]][included]
       }
-      occupied <- if (typed_features) which(vapply(top_sets, vctrs::vec_size, integer(1)) > 0L) else
-        which(lengths(top_sets) > 0L)
+      comparison_sizes <- if (typed_features) vapply(top_sets, vctrs::vec_size, integer(1L)) else
+        lengths(top_sets)
+      occupied <- which(comparison_sizes > 0L)
     }
   }
-  if (!is.null(first_at) && length(occupied) > 16L && all(lengths(top_sets)[occupied] == 1L)) {
+  if (!is.null(first_at) && length(occupied) > 16L && all(comparison_sizes[occupied] == 1L)) {
     # Reuse one member ID per group and fill each column without a second matrix.
     member <- vapply(occupied, function(i) top_sets[[i]][[1L]], numeric(1L))
     for (block in split(occupied, member)) {
@@ -561,7 +563,6 @@ PlotHeatmapJaccard <- function(
     }
     dense[[i]]
   }
-  comparison_sizes <- if (!typed_features && length(occupied)) lengths(top_sets)
   for (pos in seq_along(occupied)) {
     i <- occupied[pos]
     gi <- top_sets[[i]]
