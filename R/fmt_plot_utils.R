@@ -174,7 +174,9 @@
         length(pw_orig) == length(plot_list) && all(vapply(pw_orig, function(p) {
           inherits(p, "gg") && !inherits(p, special)
         }, logical(1)))) {
-      return(stats::setNames(plot_list, names(pw_orig)))
+      original_names <- names(pw_orig)
+      return(if (identical(names(plot_list), original_names)) plot_list else
+        stats::setNames(plot_list, original_names))
     }
     i <- 0L
     return(.map_plot_leaves(pw_orig, function(p) {

@@ -777,3 +777,15 @@ test_that("Independent layer names with the same facet schema reuse the column u
   }), parent = environment(f))
   expect_identical(f(p, ggplot2::vars(factor(p))), c("x", "p", "extra"))
 })
+
+test_that("Flat plot restoration keeps names already present on the list", {
+  p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x))
+  incoming <- list(a = p, b = p)
+  f <- .from_plot_list
+  original <- stats::setNames
+  local_mocked_bindings(setNames = function(object, nm) {
+    if (identical(object, incoming) && identical(nm, names(incoming))) stop("performed redundant work")
+    original(object, nm)
+  }, .package = "stats")
+  expect_identical(f(incoming, FALSE, FALSE, pw_orig = incoming, recurse = TRUE), incoming)
+})

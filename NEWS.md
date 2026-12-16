@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Plot formatters keep the names of an already aligned plot list without copying it.
+
 * Facet formatting skips repeated layer schemas even when the name vectors have separate storage.
 
 * `plt_alluvial()` avoids uniform label scans when the displayed endpoint counts differ.
