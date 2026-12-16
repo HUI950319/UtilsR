@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` reuse endpoint opacity when encoding palette preview hex values.
+
 * `color()` use differing opacity endpoints to reject uniform palette contrast.
 
 * `color()` check one contrast bound for single-regime preview channels.

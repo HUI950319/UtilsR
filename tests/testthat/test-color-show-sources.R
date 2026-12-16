@@ -4505,7 +4505,7 @@ test_that("Palette diagnostics short circuit fully rejected colour vectors", {
 })
 
 test_that("Palette hexadecimal output measures maximum opacity once", {
-  rgb <- c(rep("#55221180", 1230L), rep("#112233", 12L))
+  rgb <- c(rep("#55221180", 1229L), rep("#112233", 12L), "#55221180")
   f <- .pal_hex
   scans <- 0L
   environment(f) <- list2env(list(max = function(x, ...) {
@@ -4599,4 +4599,21 @@ test_that("Mixed palette opacity endpoints avoid a redundant uniformity scan", {
   got <- f(colors, max_colors = length(colors), ncol = 50)
   expected <- .pal_show_colors(colors, max_colors = length(colors), ncol = 50)
   expect_identical(got$data, expected$data)
+})
+
+test_that("Preview hex formatting reuses opacity already shown at the endpoints", {
+  colors <- c("#12345670", rep(c("grey70", "white"), 630L))
+  f <- .pal_hex
+  environment(f) <- list2env(list(
+    min = function(x, ...) {
+      if (identical(substitute(x), quote(alpha))) stop("performed redundant work")
+      base::min(x, ...)
+    },
+    max = function(x, ...) {
+      if (identical(substitute(x), quote(alpha))) stop("performed redundant work")
+      base::max(x, ...)
+    }
+  ), parent = environment(f))
+  expect_identical(f(colors), .pal_hex(colors))
+  expect_identical(f(character()), character())
 })
