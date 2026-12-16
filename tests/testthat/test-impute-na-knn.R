@@ -1670,3 +1670,29 @@ test_that("Aliased KNN predictors share centered or scaled coordinates", {
     expect_identical(calls, 1L)
   }
 })
+
+test_that("Complete native KNN dates carry their observation proof through conversion", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(data_for_impute[[complete_columns[[1L]]]]))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(day = as.Date("2024-01-01") + 0:5, score = c(1L, 2L, NA_integer_, 4L, 5L, 6L))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+  bad <- structure(c("19725", "19726", "unknown", "19728", "19729", "19730"), class = "Date")
+  d <- data.frame(day = bad, score = c(1L, 2L, NA_integer_, 4L, NA_integer_, 6L))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    expect_identical(nrow(data), 5L)
+    for (key in variable) data[[key]][is.na(data[[key]])] <- 4L
+    data
+  }, .package = "VIM")
+  warnings <- character()
+  out <- withCallingHandlers(impute_na_knn(d, k = 1L, verbose = FALSE), warning = function(w) {
+    warnings <<- c(warnings, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  expect_true(any(grepl("NAs introduced by coercion", warnings, fixed = TRUE)))
+  expect_true(any(grepl("KNN left 1 missing", warnings, fixed = TRUE)))
+  expect_equal(out$score, c(1L, 2L, NA_integer_, 4L, 4L, 6L))
+})

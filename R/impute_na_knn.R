@@ -250,8 +250,13 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
                                 what = c("Date", "POSIXt", "difftime", "Duration"))
   }
   time_original <- data_for_impute[time_cols]
+  native_complete_time <- FALSE
   for (var_name in names(time_original)) {
     x <- time_original[[var_name]]
+    native_complete_time <- native_complete_time ||
+      (!missing_cols[[var_name]] && (is.integer(x) || is.double(x)) &&
+       (identical(class(x), "Date") || identical(class(x), "difftime") ||
+        identical(class(x), c("POSIXct", "POSIXt"))))
     data_for_impute[[var_name]] <- if (inherits(x, "POSIXlt")) as.double(as.POSIXct(x)) else as.double(x)
   }
 
@@ -409,7 +414,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   backend_names <- paste0(".knn_", seq_along(data_for_impute))
   complete_columns <- which(!missing_cols)
   converted_columns <- labelled_cols | time_cols
-  observed_rows <- if (any(!converted_columns[complete_columns]) ||
+  observed_rows <- if (native_complete_time || any(!converted_columns[complete_columns]) ||
                        (length(complete_columns) && !anyNA(data_for_impute[[complete_columns[[1L]]]]))) {
     TRUE
   } else {
