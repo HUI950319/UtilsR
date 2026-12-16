@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` tabulates existing ordinary factor codes when one dense table dimension has a single level.
+
 * `plt_dist()` reuses category codes when computing faceted stack totals.
 
 * `plt_dist()` uses the existing factor storage when packed counting has a single variable coordinate.

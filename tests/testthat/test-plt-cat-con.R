@@ -3588,3 +3588,18 @@ test_that("Single-category percentages reuse the two fixed labels", {
   expect_identical(out$label_text, c("100.0%", "0.0%", "100.0%"))
   expect_identical(out$n, c(6L, 0L, 6L))
 })
+
+test_that("Dense one-dimensional category counts read factor codes directly", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(a)) || identical(substitute(x), quote(b))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("b", "a"), each = 800L), levels = c("a", "b", "unused"))
+  fixed <- factor(rep("all", length(x)))
+  d <- data.frame(x = x, fixed = fixed)
+  for (roles in list(c("x", "fixed"), c("fixed", "x"))) {
+    expect_identical(f(d, roles[[1L]], roles[[2L]], "count", keep_empty = TRUE),
+                     .prepare_cat_data(d, roles[[1L]], roles[[2L]], "count", keep_empty = TRUE))
+  }
+})
