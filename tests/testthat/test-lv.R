@@ -2972,3 +2972,15 @@ test_that("Integer64 inspection spreads find their center without slicing the so
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Compact survey intervals reuse their one-based distribution bins", {
+  x <- rep(c(2L, 1L, 5L, 12L, 18L, 26L, 14L, 101L, 41L, 22L, 25L, 89L), 800L)
+  d <- data.frame(x = x)
+  f <- lv.data.frame
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(observed)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  view <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(view(f), view(lv.data.frame))
+})

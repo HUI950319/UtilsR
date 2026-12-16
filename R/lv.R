@@ -813,7 +813,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         .ordered_type_seven(n, probs, function(i) x[if (decreasing) n + 1 - i else i])
       } else if (ordered && span <= 255L) {
         low <- as.integer(bounds[[1L]])
-        totals <- cumsum(tabulate(observed - low + 1L, nbins = span + 1L))
+        codes <- if (low == 1L) observed else observed - low + 1L
+        totals <- cumsum(tabulate(codes, nbins = span + 1L))
         .ordered_type_seven(length(x), probs, function(i) low + findInterval(i - 1, totals))
       } else stats::quantile(x, probs, names = FALSE)
       q <- num(quantiles)
