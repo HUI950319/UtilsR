@@ -511,14 +511,19 @@ stat_ci_parse <- function(x,
 
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
   n <- length(x)
-  rows <- if (n >= 1024L) grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE) else seq_len(n)
+  first <- if (n > 1024L && is.null(attributes(x))) x[[1L]]
+  uniform_ascii <- !is.null(first) && !is.na(first) && identical(first, x[[n]]) &&
+    grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
+  rows <- if (uniform_ascii) integer() else if (n >= 1024L) {
+    grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE)
+  } else seq_len(n)
   if (length(rows)) {
     text <- if (length(rows) == n) x else x[rows]
     bad <- !validEnc(text) | Encoding(text) == "bytes"
     if (any(bad)) x[rows[bad]] <- NA_character_
   }
   if (n > 1024L) {
-    probe <- unique(x[seq.int(1L, n, length.out = 1024L)])
+    probe <- if (uniform_ascii) first else unique(x[seq.int(1L, n, length.out = 1024L)])
     sizes <- if (length(probe) > 1L && length(probe) <= 32L &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(x)
@@ -526,8 +531,8 @@ stat_ci_parse <- function(x,
     heads <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
     keys <- if (length(heads)) unique(heads)
     if (!length(keys)) {
-      constant <- length(probe) == 1L &&
-        (if (is.na(probe)) all(is.na(x)) else isTRUE(all(x == probe)))
+      constant <- uniform_ascii || (length(probe) == 1L &&
+        (if (is.na(probe)) all(is.na(x)) else isTRUE(all(x == probe))))
       keys <- if (constant) {
         probe
       } else if (length(probe) < 512L) unique(x)

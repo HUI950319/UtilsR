@@ -2730,3 +2730,16 @@ test_that("Probability precision checks do not build a digit mask", {
   run <- function(fn) fn(x, exp = FALSE, output = "p", level = 0.9)
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Uniform ASCII intervals skip repeated encoding and sample probes", {
+  x <- rep.int("3.20 (2.10, 4.30)", 1250L)
+  f <- .ci_extract
+  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 1250L && identical(x, text))
+      stop("performed redundant work")
+    base::grep(pattern, x, ...)
+  }), parent = environment(f))
+  text <- x
+  expect_identical(f(x), .ci_extract(x))
+  expect_identical(f(c(x[1:8], "4.10 (3.00, 5.20)")), .ci_extract(c(x[1:8], "4.10 (3.00, 5.20)")))
+})

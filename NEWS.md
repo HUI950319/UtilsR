@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` parse repeated plain ASCII interval strings without scanning their encoding.
+
 * `stat_pval()` normalizes a full vector of Unicode exponent signs in one pass.
 
 * `lv()` center integer64 inspection spreads without copying observed inputs.
