@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` fills a one-sector plot directly when given one ordinary unique-feature color.
+
 * `plt_cat()` tabulates existing ordinary factor codes when one dense table dimension has a single level.
 
 * `plt_dist()` reuses category codes when computing faceted stack totals.

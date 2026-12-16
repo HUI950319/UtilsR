@@ -2531,3 +2531,18 @@ test_that("Group score ranges handle missingness during the extrema pass", {
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, value_scale = "group", show_labels = FALSE), "drawing reached")
 })
+
+test_that("A single circle sector uses its unique color directly", {
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(shared))) stop("performed redundant work")
+    base::"ifelse"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(group = "a", name = paste0("p", 1:16), value = seq_len(16L))
+  seen <- character()
+  local_mocked_bindings(circos.points = function(x, y, col, ...) {
+    seen <<- c(seen, col)
+  }, .package = "circlize")
+  f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE, unique_color = "tomato")
+  expect_identical(seen, rep.int("tomato", nrow(d)))
+})

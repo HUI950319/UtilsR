@@ -624,6 +624,9 @@ PlotCircleLollipop <- function(
 
   if (custom_colors) {
     df$color <- as.character(data[[color_col]])
+  } else if (length(sector_keys) == 1L && is.character(unique_color) &&
+             length(unique_color) == 1L && is.null(attributes(unique_color))) {
+    df$color <- rep.int(unique_color, nrow(df))
   } else {
     df$color <- ifelse(shared,
       if (is.factor(common_color)) as.character(common_color) else common_color,
