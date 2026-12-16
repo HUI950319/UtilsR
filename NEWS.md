@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter2()` reuses finite extrema for annotation placement when a native axis has missing values.
+
 * `PlotScatter1()` checks sampled factor codes before allocating a reversed ordering key.
 
 * `PlotScatter1()` can retain a single factor level from an observed endpoint without scanning its codes.

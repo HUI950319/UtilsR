@@ -3556,3 +3556,17 @@ test_that("Unordered factor scatter groups need no descending copy", {
   values <- ordered(rep(c("z", "a"), 800L), levels = c("a", "z", "unused"))
   expect_identical(f(values), .scatter_group_factor(values))
 })
+
+test_that("Scatter annotations reuse finite native range with missing coordinates", {
+  f <- PlotScatter2
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(z)) && identical(substitute(list(...))[[2L]], quote(is.finite(z)))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(1, NA_real_, 3:8), y = seq_len(8L), g = rep(c("a", "b"), 4L))
+  output <- function(fn) fn(d, "x", "y", "g", show_cor = FALSE,
+                              annot_text = "observed")[[1L]]$layers
+  one <- output(f)
+  two <- output(PlotScatter2)
+  expect_identical(one[[2L]]$data, two[[2L]]$data)
+})

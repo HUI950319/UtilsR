@@ -392,7 +392,7 @@ PlotScatter2 <- function(
     if (is.null(annot_pos)) {
       finite_range <- function(z) {
         if (length(z) && !is.object(z)) {
-          bounds <- c(min(z), max(z))
+          bounds <- c(min(Inf, z, na.rm = TRUE), max(-Inf, z, na.rm = TRUE))
           if (all(is.finite(bounds))) return(bounds)
         }
         z <- z[is.finite(z)]
