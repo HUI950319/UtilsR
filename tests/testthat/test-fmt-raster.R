@@ -2160,3 +2160,17 @@ test_that("Integral native raster cells need no truncation scan", {
   expect_identical(f(table, seq_len(n), "width", NULL, "in", cells),
                    .resolve_panel_size(table, seq_len(n), "width", NULL, "in", cells))
 })
+
+test_that("Opposite raster spans with unique starts need no viewport grouping", {
+
+  n <- 32L
+  gt <- gtable::gtable(grid::unit(rep(1, n), "cm"), grid::unit(1, "cm"))
+  gt$layout <- data.frame(l = n:1, r = n:1, t = 1L, b = 1L)
+  smaller <- .resolve_panel_size(gt, seq_len(n), "width", NULL, "cm")
+  original <- vctrs::vec_group_id
+  local_mocked_bindings(vec_group_id = function(x, ...) {
+    if (length(x) == n) stop("performed redundant work")
+    original(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.resolve_panel_size(gt, seq_len(n), "width", NULL, "cm"), smaller)
+})

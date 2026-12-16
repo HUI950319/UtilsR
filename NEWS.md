@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` measures distinct descending panel spans without building viewport group keys.
+
 * `fmt_raster()` uses existing integer cell sizes without truncating them when summing panel spans.
 
 * `grob_insert()` and `grob_add()` reuse the layout name vector when all rows are panel candidates.
