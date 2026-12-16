@@ -430,15 +430,16 @@ fct_to_combine.default <- function(..., sep = " & ") {
         isFALSE(is.unsorted(v, strictly = TRUE))) {
       return(list(codes = seq_along(v), labels = as.character(v)))
     }
-    if (!is.object(v) && (is.integer(v) || is.double(v)) && length(v) >= 1024L &&
-        isTRUE(v[[1L]] > v[[length(v)]]) && isFALSE(is.unsorted(-v, strictly = TRUE))) {
-      return(list(codes = seq.int(length(v), 1L), labels = as.character(rev(v))))
+    descending <- !is.object(v) && is.numeric(v) && n >= 1024L &&
+      isTRUE(v[[1L]] > v[[n]]) &&
+      isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)]))
+    ordered <- if (descending) -v else v
+    if (descending && (is.integer(v) || is.double(v)) &&
+        isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+      return(list(codes = seq.int(n, 1L), labels = as.character(rev(v))))
     }
-    descending <- !is.object(v) && is.numeric(v) && length(v) >= 1024L &&
-      isTRUE(v[[1L]] > v[[length(v)]])
-    if (!is.object(v) && is.numeric(v) && length(v) >= 1024L &&
-        "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-        isFALSE(is.unsorted(if (descending) -v else v))) {
+    if (!is.object(v) && is.numeric(v) && n >= 1024L &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(ordered))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
       values <- v[cumsum(sizes) - sizes + 1L]
       if (descending) values <- rev(values)

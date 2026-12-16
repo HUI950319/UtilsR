@@ -1497,3 +1497,14 @@ test_that("Uniform logical combination inputs use a single observed key", {
   expect_identical(f(x, y), fct_to_combine(x, y))
   expect_identical(f(!x, y), fct_to_combine(!x, y))
 })
+
+test_that("Shuffled numeric combinations reject descending order before allocating a key", {
+  x <- c(2001.25, seq_len(1410L) / 3, -5.5)
+  y <- factor(rep(c("t1", "t2"), length.out = length(x)))
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == length(y)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})
