@@ -3582,3 +3582,17 @@ test_that("Full scatter legend mappings keep their existing values", {
                           show_cor = FALSE)[[1L]]$scales$get_scales("colour")$palette(2L)
   expect_identical(draw(f), draw(PlotScatter2))
 })
+
+test_that("Dual scatter margin guides use one theme-function lookup", {
+
+  f <- .make_scatter2_legend
+  lookups <- 0L
+  environment(f) <- list2env(list(get0 = function(x, ...) {
+    if (identical(x, "plot_theme")) lookups <<- lookups + 1L
+    base::get0(x, ...)
+  }), parent = environment(f))
+  guides <- list(list(fill = c(a = "blue", b = "red"), label = "Group"),
+                 list(fill = c(foo = "orange", bar = "purple"), label = "Stage"))
+  expect_s3_class(f(guides, 12), "ggplot")
+  expect_identical(lookups, 1L)
+})

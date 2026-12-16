@@ -677,6 +677,7 @@ PlotScatter2 <- function(
     legend.background = ggplot2::element_blank()
   )
 
+  plot_theme <- get0("plot_theme", envir = asNamespace("ggplot2"), inherits = FALSE)
   for (mv in margin_vars) {
     fill_vals <- mv$fill
     grp_name  <- mv$label
@@ -705,7 +706,6 @@ PlotScatter2 <- function(
 
     built <- ggplot2::ggplot_build(p_dummy)
     guides <- built$plot$guides
-    plot_theme <- get0("plot_theme", envir = asNamespace("ggplot2"), inherits = FALSE)
     guide <- if (is.function(plot_theme) && is.function(guides$assemble)) {
       guides$assemble(plot_theme(built$plot))$right
     }
