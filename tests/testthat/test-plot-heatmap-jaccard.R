@@ -2161,3 +2161,17 @@ test_that("Jaccard pair counts reuse lengths when the sets stayed intact", {
                    PlotHeatmapJaccard(d, "group", "feature", return_type = "data"))
   expect_identical(calls, 1L)
 })
+
+test_that("Out-of-range Jaccard queries use original interval positions", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("pmax.int" = function(x, ...) {
+    if (identical(x, 1L) && grepl("findInterval", paste(deparse(substitute(list(...))), collapse = " "), fixed = TRUE)) stop("performed redundant work")
+    base::"pmax.int"(x, ...)
+  }), parent = environment(f))
+  large <- seq.int(2L, 134000L, by = 2L)
+  small <- c(-7L, 2L, 5L, 9L, 134000L, 134006L)
+  d <- data.frame(group = rep(c("large", "small"), c(length(large), length(small))),
+                  feature = c(large, small))
+  out <- f(d, "group", "feature", return_type = "data")
+  expect_identical(unname(out["large", "small"]), 2 / (length(large) + length(small) - 2))
+})

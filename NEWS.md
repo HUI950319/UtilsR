@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` filters zero positions directly instead of rebuilding the interval index.
+
 * `PlotHeatmapJaccard()` reuses the original sizes for intact sets and measures the pruned sizes once.
 
 * `PlotHeatmapJaccard()` uses the one shared endpoint when two nonempty numeric feature ranges only touch.

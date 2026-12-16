@@ -597,8 +597,13 @@ PlotHeatmapJaccard <- function(
               previous_large_id <- large_id
             }
             large <- interval_vector
-            at <- pmax.int(1L, findInterval(small, large))
-            sum(large[at] == small)
+            at <- findInterval(small, large)
+            if (min(at) > 0L) {
+              sum(large[at] == small)
+            } else {
+              present <- which(at > 0L)
+              sum(large[at[present]] == small[present])
+            }
           }
         } else sum(small %in% large)
       } else if (min(size_i, size_j) >= 1024L && is.numeric(gi) && is.numeric(gj)) {
