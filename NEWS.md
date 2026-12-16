@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses coefficient lengths after subnormal probability rounding.
+
 * `lv()` use native one-based survey bins for inspection quantiles.
 
 * `stat_ci_parse()` parse repeated plain ASCII interval strings without scanning their encoding.

@@ -558,10 +558,12 @@ stat_pval <- function(x,
   places <- digits + power[rows] + 1L
   coefficient <- coefficients[rows]
   head <- coefficient
-  cut <- which(widths[rows] > places)
+  width <- widths[rows]
+  cut <- which(width > places)
   increment <- integer()
   if (length(cut)) {
     head[cut] <- substring(coefficient[cut], 1L, places[cut])
+    width[cut] <- places[cut]
     discarded <- substring(coefficient[cut], places[cut] + 1L)
     next_digit <- substr(discarded, 1L, 1L)
     increment <- cut[which(next_digit > "5")]
@@ -577,6 +579,7 @@ stat_pval <- function(x,
     last <- nchar(prefix)
     carry <- last == 0L
     head[increment[carry]] <- paste0("1", strrep("0", places[increment[carry]]))
+    width[increment[carry]] <- places[increment[carry]] + 1L
     at <- which(!carry)
     if (length(at)) {
       final <- last[at]
@@ -587,7 +590,6 @@ stat_pval <- function(x,
       )
     }
   }
-  width <- nchar(head)
   out[rows] <- paste0("0.", strrep("0", digits - pmax(places, width)),
                      head, strrep("0", pmax(0L, places - width)))
   out

@@ -2101,3 +2101,14 @@ test_that("Complete Unicode exponent normalization uses the source vector direct
   mixed <- c(text[1:6], "7e-4", NA_character_)
   expect_identical(f(mixed), .normalize_pvalue_exponent(mixed))
 })
+
+test_that("Subnormal display reuses coefficient widths through rounding and carry", {
+  x <- c("5e-324", "1.2455e-322", "9.999e-322", "8e-330", "5.99e-324")
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("nchar" = function(x, ...) {
+    if (identical(substitute(x), quote(head))) stop("performed redundant work")
+    base::"nchar"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+  expect_identical(f(rep(x, 30L), 325L), .format_tiny_pvalues(rep(x, 30L), 325L))
+})
