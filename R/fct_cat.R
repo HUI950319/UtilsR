@@ -468,7 +468,9 @@ fct_cat <- function(x, ...,
     positions <- if (!is.null(permutation) && !anyDuplicated(old_levels)) {
       match(observed, permutation)
     } else match(old_levels[observed], new_levels)
-    out <- if (length(observed) == 1L) {
+    out <- if (!length(observed)) {
+      tally$row_codes
+    } else if (length(observed) == 1L) {
       codes <- rep.int(positions, length(x))
       if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_
       codes

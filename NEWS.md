@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` keeps the original missing row positions when reordering unused factor levels.
+
 * Factor cell counting decodes the final packed field from its remaining positions.
 
 * `fct_num()` avoids a full coverage check for one bin when an endpoint is outside it.

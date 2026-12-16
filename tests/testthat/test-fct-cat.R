@@ -1934,3 +1934,14 @@ test_that("Binary factor splits index native codes without an integer copy", {
   expect_identical(f(x, c(1L, 3L)), fct_cat(x, ref_idx = c(1L, 3L)))
 
 })
+
+test_that("Releveling a wholly missing sparse factor keeps its missing positions directly", {
+  x <- ordered(rep.int(NA_integer_, 1200L), levels = seq_len(1600L))
+  f <- .relevel_factor
+  environment(f) <- list2env(list("match" = function(v, ...) {
+    if (identical(substitute(v), quote(tally$row_codes))) stop("performed redundant work")
+    base::"match"(v, ...)
+  }), parent = environment(f))
+  want <- rev(levels(x))
+  expect_identical(f(x, want, rev(seq_along(want))), .relevel_factor(x, want, rev(seq_along(want))))
+})
