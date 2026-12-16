@@ -708,7 +708,8 @@ fmt_raster <- function(
       uniform_cells <- length(bounds) && isTRUE(is.finite(bounds[[1L]]) && bounds[[1L]] == bounds[[2L]])
       integral_cells <- !uniform_cells && length(bounds) &&
         bounds[[1L]] >= 0 && is.finite(bounds[[2L]]) &&
-        bounds[[2L]] * length(cell_sizes) <= 2^53 && all(cell_sizes == trunc(cell_sizes))
+        bounds[[2L]] * length(cell_sizes) <= 2^53 &&
+        ((is.integer(cell_sizes) && !is.object(cell_sizes)) || all(cell_sizes == trunc(cell_sizes)))
       totals <- if (uniform_cells) {
         as.double(cell_sizes[[1L]]) * (to[distinct] - from[distinct] + 1L)
       } else if (integral_cells) {

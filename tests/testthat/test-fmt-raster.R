@@ -2147,3 +2147,16 @@ test_that("A text-only raster panel determines its output path from one scan", {
   expect_identical(f(g, 2, 2, 100, "in", "transparent"), g)
   expect_identical(passes, 1L)
 })
+
+test_that("Integral native raster cells need no truncation scan", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(cell_sizes))) stop("performed redundant work")
+    base::"trunc"(x, ...)
+  }), parent = environment(f))
+  n <- 44L
+  table <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
+  cells <- rep(c(1L, 2L, 4L), length.out = n + 1L)
+  expect_identical(f(table, seq_len(n), "width", NULL, "in", cells),
+                   .resolve_panel_size(table, seq_len(n), "width", NULL, "in", cells))
+})
