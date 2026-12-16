@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` reject unordered circle scores with a small descending sample.
+
 * `PlotCircleLollipop()` sample descending numeric circle groups before allocating the order key.
 
 * `fmt_raster()` sample descending raster span starts before allocating their full ordering key.

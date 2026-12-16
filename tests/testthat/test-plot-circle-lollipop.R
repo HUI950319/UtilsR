@@ -2571,3 +2571,16 @@ test_that("Interleaved circular groups reject descending order before allocating
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, top_n = 2L, show_labels = FALSE), "drawing reached")
 })
+
+test_that("Shuffled circular scores skip a full descending top-score probe", {
+  n <- 8500L
+  d <- data.frame(group = "sector", name = sprintf("pt%05d", seq_len(n)),
+                  value = c(n, seq_len(n - 2L) + 1L, 1L))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(numeric_values)) && length(x) == n) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
+  expect_error(f(d, top_n = 4L, show_labels = FALSE), "drawing reached")
+})
