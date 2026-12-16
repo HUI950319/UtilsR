@@ -2589,3 +2589,15 @@ test_that("Identical CI tokens contribute to displayed precision once", {
   expect_equal(actual[["digits"]], rep.int(3, n))
 
 })
+
+test_that("Wholly unparseable intervals keep their original text", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(list(...))[[2L]], quote(!valid)) && length(x) == 1200L) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  x <- setNames(paste("unparsed interval", seq_len(1200L)), paste0("row", seq_len(1200L)))
+  out <- suppressWarnings(f(x))
+  expect_identical(out, x)
+  expect_identical(suppressWarnings(f(x, output = "p")), setNames(rep(NA_real_, length(x)), names(x)))
+})

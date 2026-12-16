@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses the validity summary of parsed intervals and the original text when no row parses.
+
 * `PlotHeatmapJaccard()` reuses the interval search vector for repeated lookups in the same large integer set.
 
 * `PlotHeatmapJaccard()` reuses its signed numeric order key for repeated descending feature values.

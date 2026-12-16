@@ -162,9 +162,10 @@ stat_ci_parse <- function(x,
   valid <- parsed$valid
 
   all_valid <- all(valid)
+  any_valid <- all_valid || any(valid)
   # Warn about unparseable elements (NA and "" pass through silently)
   if (!all_valid) {
-    n_fail <- .ci_unparsed_count(x[!valid])
+    n_fail <- .ci_unparsed_count(if (any_valid) x[!valid] else x)
     if (n_fail > 0L) {
       cli::cli_warn("{n_fail} element{?s} could not be parsed as CI string{?s} and {?was/were} returned as-is.")
     }
@@ -174,7 +175,7 @@ stat_ci_parse <- function(x,
     cli::cli_warn("{n_tail} element{?s} had trailing text after the closing bracket, which was dropped.")
   }
 
-  if (any(valid)) {
+  if (any_valid) {
     # --- Scale of each interval (ratio -> log scale, null = 0 there) ---
     scale <- .ci_scale(est, lo, hi, parsed$unit, exp, valid)
     is_exp <- scale$is_exp
@@ -183,6 +184,7 @@ stat_ci_parse <- function(x,
     if (n_bad > 0L) {
       all_valid <- FALSE
       valid <- valid & !scale$invalid
+      any_valid <- any(valid)
       cli::cli_warn("{n_bad} interval{?s} {?is/are} invalid (estimate outside the bounds, zero width, or a bound <= 0 under {.code exp = TRUE}) and {?was/were} returned as-is.")
     }
     n_amb <- sum(scale$ambiguous)
@@ -195,7 +197,7 @@ stat_ci_parse <- function(x,
     }
   }
 
-  if (!any(valid)) {
+  if (!any_valid) {
     out <- switch(output, p = rep(NA_real_, length(x)),
                   p_star = rep(NA_character_, length(x)), x)
     names(out) <- names(x)
