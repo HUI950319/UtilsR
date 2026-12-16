@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` read distinct decreasing numeric inspection levels in ascending order.
+
 * `color()` use one-based integer colour values directly as palette bins.
 
 * `color()` use native double storage for unclassed numeric colour positions.

@@ -418,8 +418,13 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       c(FALSE, TRUE)[c(present - true, true) > 0L]
     } else {
       # sorted as the count listing sorts them (C locale), not as they occur
-      if (complete && !is.object(x) && is.numeric(x) && is.null(dim(x)) &&
-          !is.unsorted(x, strictly = TRUE)) return(unname(x))
+      if (complete && !is.object(x) && is.numeric(x) && is.null(dim(x))) {
+        if (isFALSE(is.unsorted(x, strictly = TRUE))) return(unname(x))
+        n <- length(x)
+        if (n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
+            isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
+            isFALSE(is.unsorted(-x, strictly = TRUE))) return(unname(rev(x)))
+      }
       uniform_text <- complete && is.character(x) && !is.object(x) && is.null(dim(x)) &&
         length(x) >= 1024L && !identical(Encoding(x[[1L]]), "bytes") &&
         identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))

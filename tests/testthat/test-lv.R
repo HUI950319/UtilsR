@@ -2947,3 +2947,15 @@ test_that("Factor group headers reuse observed code counts including missing row
   }), parent = environment(f))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Ordered numeric level listings reverse distinct codes without sorting again", {
+  withr::local_options(list(dplyr.legacy_locale = TRUE, lifecycle_verbosity = "quiet"))
+  d <- data.frame(value = seq(1501.5, 1.5, by = -1))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  f <- lv.data.frame
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == nrow(d) && any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.get_levels)), logical(1L)))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
