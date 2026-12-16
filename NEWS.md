@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` computes rounding units on distinct token columns before restoring the three interval components.
+
 * `check_system()` tries PowerShell 7 when the Windows PowerShell executable is unavailable.
 
 * `plt_alluvial()` tabulates the existing group factor when only one category and facet pair is present.

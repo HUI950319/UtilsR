@@ -2655,3 +2655,19 @@ test_that("Mixed log interval ratios handle overflow without extra masks", {
   ok <- rep(TRUE, length(e))
   expect_identical(f(e, l, h, u, TRUE, ok), .ci_scale(e, l, h, u, TRUE, ok))
 })
+
+test_that("Aliased interval tokens reuse varying unit precision", {
+  x <- sprintf("%d (%d, %.1f)", seq_len(600L), seq_len(600L), seq_len(600L) + 0.5)
+  x <- c(x, sprintf("%.2f (%.2f, %.3f)", seq_len(600L), seq_len(600L), seq_len(600L) + 0.125))
+  f <- .ci_extract
+  reference <- f(x)
+  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(X), quote(dec)) && length(X) == 3L)
+      stop("performed redundant work")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  result <- f(x)
+  expect_identical(result, reference)
+  expect_identical(result$unit[, 1L], result$unit[, 2L])
+  expect_true(all(result$unit[, 1L] != result$unit[, 3L]))
+})
