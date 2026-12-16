@@ -2197,3 +2197,17 @@ test_that("Integer cell widths cannot overflow the raster prefix safety bound", 
   expected <- vapply(start, function(i) as.double(sum(cells[i:end[i]])), numeric(1L))
   expect_identical(.resolve_panel_size(table, start, "width", NULL, "in", cells), expected)
 })
+
+test_that("Unordered spanning raster starts need only a short descending probe", {
+  n <- 1320L
+  starts <- c(n, seq_len(n - 2L) + 1L, 1L)
+  cells <- rep(c(1L, 2L, 4L), length.out = n + 2L)
+  table <- list(layout = data.frame(l = starts, r = starts + 2L))
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(first_cells)) && length(x) == n) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(table, seq_len(n), "width", NULL, "in", cells),
+                   .resolve_panel_size(table, seq_len(n), "width", NULL, "in", cells))
+})

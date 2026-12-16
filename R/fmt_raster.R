@@ -689,8 +689,11 @@ fmt_raster <- function(
     if (!uniform && length(spanning)) {
       span_ids <- if (length(spanning) >= 8L) {
         first_cells <- if (length(spanning) == length(from)) from else from[spanning]
+        n_starts <- length(first_cells)
         distinct_starts <- isFALSE(is.unsorted(first_cells, strictly = TRUE)) ||
-          (isTRUE(first_cells[[1L]] > first_cells[[length(first_cells)]]) &&
+          (isTRUE(first_cells[[1L]] > first_cells[[n_starts]]) &&
+           (n_starts < 1024L ||
+            isFALSE(is.unsorted(-first_cells[seq.int(1L, n_starts, length.out = 32L)], strictly = TRUE))) &&
            isFALSE(is.unsorted(-first_cells, strictly = TRUE)))
         if (!distinct_starts) {
           last_cells <- if (all_spanning) to else to[spanning]

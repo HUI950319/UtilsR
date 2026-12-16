@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` sample descending raster span starts before allocating their full ordering key.
+
 * `fmt_raster()` prevent integer overflow when validating cumulative raster widths.
 
 * `stat_pval()` reuses coefficient lengths after subnormal probability rounding.
