@@ -2053,3 +2053,14 @@ test_that("Well-encoded colour diagnostics reuse the original vector", {
   values <- c("red", "not-a-colour", "3")
   expect_error(f(values), "positions.*2.*3")
 })
+
+test_that("Hex swatches find numeric candidates without a missingness mask", {
+  f <- show_color
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(colours))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  values <- c("#FF0000", "#AAAA0010", "#00007F", NA_character_)
+  output <- function(fn) capture.output(out <- fn(values))
+  expect_identical(output(f), output(show_color))
+})

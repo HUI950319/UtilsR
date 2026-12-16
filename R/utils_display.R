@@ -929,8 +929,8 @@ show_color <- function(x, rev = FALSE) {
   }
   bad_encoding <- !validEnc(colours) | Encoding(colours) == "bytes"
   numeric_index <- FALSE
-  non_hex <- !bad_encoding & !is.na(colours) & !startsWith(colours, "#")
-  if (any(non_hex)) {
+  non_hex <- which(!bad_encoding & !startsWith(colours, "#"))
+  if (length(non_hex)) {
     numeric_index <- logical(length(colours))
     numeric_index[non_hex] <- !is.na(suppressWarnings(as.numeric(colours[non_hex])))
   }
