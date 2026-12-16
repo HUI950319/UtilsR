@@ -102,6 +102,8 @@ set_wd <- function(path, create = TRUE, verbose = TRUE) {
         if (length(files) == 1L) "" else "s",
         fmt_bytes(sum(file.size(files), na.rm = TRUE))
       )
+    } else if (file.access(path, 4L) != 0L) {
+      contents <- "contents unavailable"
     }
   }
 

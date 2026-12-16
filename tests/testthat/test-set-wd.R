@@ -124,3 +124,14 @@ test_that("directory scans return paths ready for size lookup", {
   expect_identical(previous, normalizePath(root, winslash = "/"))
   expect_match(output, "[1 file, 64 B, existing directory]", fixed = TRUE)
 })
+
+test_that("Directory summaries distinguish unreadable and empty contents", {
+
+  path <- withr::local_tempdir()
+  withr::local_dir(getwd())
+  f <- set_wd
+  environment(f) <- list2env(list(list.files = function(...) character(),
+                                 file.access = function(...) -1L), parent = environment(f))
+  msg <- cli::ansi_strip(cli::cli_fmt(f(path)))
+  expect_match(gsub("[[:space:]]+", " ", paste(msg, collapse = "\n")), "contents unavailable", fixed = TRUE)
+})

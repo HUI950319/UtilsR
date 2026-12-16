@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `set_wd()` reports unavailable contents when an existing directory cannot be read.
+
 * `impute_na_knn()` recognizes the scalar for complete coverage without scanning the partial row mask.
 
 * `impute_na_knn()` compares existing donor counts with the retained row count for native target columns.
