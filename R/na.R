@@ -271,7 +271,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   total_special_vars <- sum(res_na$special_count > 0)
   count_label <- function(count, pct, nonzero) {
     if (!nonzero) return(sprintf("%.0f (%s)", 0, format_pct(0, 1L)))
-    if (length(count) >= 32L && min(count) == max(count)) {
+    if (length(count) >= 32L && count[[1L]] == count[[length(count)]] &&
+        min(count) == max(count)) {
       count <- count[[1L]]
       pct <- pct[[1L]]
     }

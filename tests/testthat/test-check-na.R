@@ -1950,3 +1950,14 @@ test_that("One-level factors with missing rows do not scan category bounds", {
   expect_identical(f(x)$counts, 1399L)
   expect_identical(f(x[700L])$counts, integer())
 })
+
+test_that("Unequal endpoint counts avoid a full report uniformity check", {
+  f <- check_na
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(count)) && length(x) >= 32L) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  cols <- lapply(seq_len(36L), function(n) replace(seq_len(40L), seq_len(n), NA_integer_))
+  d <- vctrs::new_data_frame(setNames(cols, sprintf("col%02d", seq_along(cols))))
+  expect_identical(f(d)[["_data"]], check_na(d)[["_data"]])
+})
