@@ -3510,3 +3510,15 @@ test_that("Unordered scatter differences probe descending order before allocatin
   draw <- function(fn) fn(d, "a", "b", "g", test_method = "none", cor_method = "none")[[1L]]$data
   expect_identical(draw(f), draw(PlotScatter3))
 })
+
+test_that("All-missing logical scatter groups use final codes directly", {
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (is.logical(x) && length(x) == 1L && length(list(...)[[1L]]) == 1400L) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  groups <- setNames(rep(NA, 1400L), paste0("r", seq_len(1400L)))
+  result <- f(groups)
+  expect_identical(result, .scatter_group_factor(groups))
+  expect_identical(levels(result), character())
+})

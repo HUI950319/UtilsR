@@ -594,6 +594,10 @@ PlotScatter1 <- function(
     if (isTRUE(first != value[[length(value)]])) {
       labels <- c(first, !first)
       codes <- if (first) 2L - value else 1L + value
+    } else if (is.na(first) && is.na(value[[length(value)]]) &&
+               min(Inf, value, na.rm = TRUE) == Inf) {
+      labels <- logical()
+      codes <- rep.int(NA_integer_, length(value))
     } else if (anyNA(value)) {
       true_at <- if (isTRUE(first)) 1L else match(TRUE, value, nomatch = 0L)
       false_at <- if (isFALSE(first)) 1L else match(FALSE, value, nomatch = 0L)
