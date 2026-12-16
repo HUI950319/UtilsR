@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the existing extrema proof and a single index for mixed log-ratio rows.
+
 * `stat_ci_parse()` shares the constant decimal-field summary between display precision and rounding units.
 
 * `stat_ci_parse()` defers full rounding-unit comparisons until repeated rows need hash grouping.

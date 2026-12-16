@@ -2705,3 +2705,17 @@ test_that("Fixed decimal fields reuse the detected display precision", {
   expect_identical(f(x), .ci_extract(x))
   expect_identical(f(x)$digits, rep(3, length(x)))
 })
+
+test_that("Log intervals reuse extrema and one exceptional row index", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(close))) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  e <- c(1.1, 1.7, 1.1)
+  l <- c(1, 1, 1)
+  h <- c(1.4, 3, 1e300)
+  u <- matrix(0.01, length(e), 3L)
+  expect_identical(f(e, l, h, u, TRUE, rep(TRUE, length(e))),
+                   .ci_scale(e, l, h, u, TRUE, rep(TRUE, length(e))))
+})
