@@ -945,3 +945,13 @@ test_that("Constant cut buckets retain the already computed outside code", {
   expect_identical(lookups, 1L)
 
 })
+
+test_that("Out-of-range direct cut endpoints prevent coverage scans", {
+  x <- c(-12L, rep(c(2L, 3L), 650L))
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("min" = function(v, ...) {
+    if (identical(substitute(v), quote(x)) && length(v) >= 1024L) stop("performed redundant work")
+    base::"min"(v, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, c(0L, 7L), "seen"), .fct_num_cut(x, c(0L, 7L), "seen"))
+})

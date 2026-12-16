@@ -377,7 +377,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
               isTRUE(min(x) > breaks[[last - 1L]])) last - 1L
       }
       if (is.null(code) && !is.object(x) && is.numeric(x) && n >= 1024L && last == 2L &&
-          isTRUE(min(x) >= breaks[[1L]] && max(x) <= breaks[[2L]])) code <- 1L
+          isTRUE(x[[1L]] >= breaks[[1L]] && x[[1L]] <= breaks[[2L]] &&
+                 x[[n]] >= breaks[[1L]] && x[[n]] <= breaks[[2L]] &&
+                 min(x) >= breaks[[1L]] && max(x) <= breaks[[2L]])) code <- 1L
       if (is.null(code) && !is.object(x) && n >= 1024L &&
           isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
         code <- .bincode(x[[1L]], breaks, right = TRUE, include.lowest = TRUE)

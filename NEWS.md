@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` avoids a full coverage check for one bin when an endpoint is outside it.
+
 * `plt_cat()` reuses a complete membership mask when all factor levels are selected.
 
 * `plt_cat()` checks displayed percentage endpoints before searching for a shared label.
