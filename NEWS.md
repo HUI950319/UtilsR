@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` returns the named missing result directly after validating the significance map.
+
 * `stat_pval()` avoids rebuilding a repeated input when its spellings already have no surrounding whitespace.
 
 * `stat_pval()` writes the bound directly for zero probabilities at precisions below the double display step.

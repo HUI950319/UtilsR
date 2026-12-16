@@ -2057,3 +2057,14 @@ test_that("Already clean repeated probability text need not be reassembled", {
   y <- rep(c(" 0.14", "0.02", "1\t"), 400L)
   expect_identical(.trim_pvalue_space(y), x)
 })
+
+test_that("Wholly missing validated probabilities need no fixed decimal format", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+    if (identical(fmt, "%%.%df")) stop("performed redundant work")
+    base::"sprintf"(fmt, ...)
+  }), parent = environment(f))
+  x <- c(a = NA_real_, b = NaN)
+  expect_identical(f(x, mode = "stars"), c(a = NA_character_, b = NA_character_))
+  expect_error(f(x, mode = "stars", map_signif = c(mark = Inf)), "map_signif")
+})

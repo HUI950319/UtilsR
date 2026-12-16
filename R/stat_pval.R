@@ -370,6 +370,10 @@ stat_pval <- function(x,
     if (mode == "stars") .add_stars(numeric(), map_signif)
     return(stats::setNames(text, input_names))
   }
+  if (!is.null(p_bounds) && p_bounds[[1L]] == Inf) {
+    if (mode == "stars") .validate_signif_map(map_signif)
+    return(stats::setNames(rep.int(NA_character_, length(x_num)), input_names))
+  }
   # Reuse formatting work only for repeated ordinary numeric P-values.
   expand <- repeats <- NULL
   repeat_one <- FALSE
