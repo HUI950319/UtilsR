@@ -1742,3 +1742,15 @@ test_that("Singleton distribution segments use their established full share", {
     label_args = list(style = "percent", min_pct = .5)))$data
   expect_identical(run(f), run(plt_dist))
 })
+
+test_that("Packed factor cells count a single varying coordinate directly", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(columns[[varying[[1L]]]]))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(c("a", "b", "a"), 1600L), levels = c("b", "a", "unused"))
+  d <- vctrs::new_data_frame(list(x = x, y = x, z = factor(rep("only", length(x)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+  expect_identical(f(d, names(d), "n")[["n"]], c(1600L, 3200L))
+})

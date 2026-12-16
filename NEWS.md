@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` uses the existing factor storage when packed counting has a single variable coordinate.
+
 * `fmt_raster()` determines whether a panel contains only retained vector grobs once.
 
 * `fmt_raster()` reuses the full ending coordinate vector when all selected panels span multiple cells.
