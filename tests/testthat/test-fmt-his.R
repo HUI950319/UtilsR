@@ -1273,3 +1273,16 @@ test_that("Histogram facet endpoints rule out a single panel without scanning al
   run <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 2))[["data"]]
   expect_equal(run(f), run(fmt_his))
 })
+
+test_that("Explicit histogram ranges skip reading coordinate bounds", {
+
+  ref <- ggplot2::ggplot_build(fmt_his(his_test_plot(), y_rescale = c(2, 6), binwidth = 1))
+  f <- fmt_his
+  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+    if (identical(substitute(pattern), quote(axis))) stop("performed redundant work")
+    base::grepl(pattern, x, ...)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  built <- ggplot2::ggplot_build(f(his_test_plot(), y_rescale = c(2, 6), binwidth = 1))
+  expect_identical(built$data, ref$data)
+})

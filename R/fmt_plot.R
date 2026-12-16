@@ -6083,24 +6083,27 @@ fmt_his <- function(plot,
             indices <- if (identical(panels, layout_ids)) seq_along(panels) else match(panels, layout_ids)
             bins <- data[[if (spec$type == "histogram") "count" else "density"]]
             coord <- self$his_coord
-            flipped <- inherits(coord, "CoordFlip")
-            axis <- if (flipped) "x" else "y"
-            range_key <- if (flipped) "x.range" else "y.range"
-            reversed <- grepl(axis, coord$reverse %||% "none", fixed = TRUE)
-            fixed_ranges <- if (!is.null(spec$y_rescale)) vector("list", length(y_scales))
+            relative_range <- is.null(spec$y_rescale)
+            if (relative_range) {
+              axis <- if (inherits(coord, "CoordFlip")) "x" else "y"
+              range_key <- paste0(axis, ".range")
+              reversed <- grepl(axis, coord$reverse %||% "none", fixed = TRUE)
+            } else {
+              fixed_ranges <- vector("list", length(y_scales))
+            }
             for (i in seq_along(indices)) {
               rows <- if (!single_panel) {
                 if (one_row_per_panel) i else panel_rows[[i]]
               }
               index <- indices[i]
-              range <- self$his_y_ranges[[index]]
-              if (is.null(range)) {
-                pp <- coord$setup_panel_params(x_scales[[layout$SCALE_X[[index]]]],
-                                               y_scales[[layout$SCALE_Y[[index]]]],
-                                               coord$setup_params(list()))
-                range <- pp[[range_key]]
-              }
-              bounds <- if (is.null(spec$y_rescale)) {
+              bounds <- if (relative_range) {
+                range <- self$his_y_ranges[[index]]
+                if (is.null(range)) {
+                  pp <- coord$setup_panel_params(x_scales[[layout$SCALE_X[[index]]]],
+                                                 y_scales[[layout$SCALE_Y[[index]]]],
+                                                 coord$setup_params(list()))
+                  range <- pp[[range_key]]
+                }
                 if (reversed) range <- rev(range)
                 c(range[[1L]], interpolate(range, spec$height_ratio))
               } else {

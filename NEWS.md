@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_his()` looks up coordinate bounds only for relative overlays; explicit bounds use their y-scale transform.
+
 * `grob_insert()` uses the native integer coordinates of split layout margins without rounding them.
 
 * `stat_pval()` checks the first and last decimal spellings before scanning for uniform threshold endpoints.
