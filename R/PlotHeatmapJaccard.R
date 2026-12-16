@@ -553,6 +553,7 @@ PlotHeatmapJaccard <- function(
   }
   dense <- rep.int(NA, n_ct)
   sorted_large <- rep.int(NA, n_ct)
+  previous_large_id <- interval_vector <- NULL
   dense_set <- function(i, values, limits) {
     if (is.na(dense[[i]])) {
       dense[[i]] <<- length(values) == as.double(limits[2L]) - limits[1L] + 1 &&
@@ -590,6 +591,11 @@ PlotHeatmapJaccard <- function(
               length(large) == as.double(last) - first + 1) {
             sum(small >= first & small <= last)
           } else {
+            if (!identical(large_id, previous_large_id)) {
+              interval_vector <- if (is.integer(large) && !is.object(large)) as.double(large) else large
+              previous_large_id <- large_id
+            }
+            large <- interval_vector
             at <- pmax.int(1L, findInterval(small, large))
             sum(large[at] == small)
           }

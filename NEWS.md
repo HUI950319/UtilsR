@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` reuses the interval search vector for repeated lookups in the same large integer set.
+
 * `PlotHeatmapJaccard()` reuses its signed numeric order key for repeated descending feature values.
 
 * `plt_upset()` flattens factor member positions once before deduplication and matching.

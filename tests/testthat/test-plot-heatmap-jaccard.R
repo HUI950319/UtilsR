@@ -2120,3 +2120,17 @@ test_that("Repeated descending Jaccard features share their signed order key", {
   }), parent = environment(f))
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
+
+test_that("Repeated sparse Jaccard searches share the wide interval vector", {
+  large <- seq.int(1L, 132001L, by = 2L)
+  a <- seq_len(52L)
+  b <- seq.int(13L, 96L)
+  d <- data.frame(cell_type = rep(c("large", "a", "b"), c(length(large), length(a), length(b))),
+    gene = c(large, a, b))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+    if (length(vec) == length(large) && is.integer(vec)) stop("performed redundant work")
+    base::findInterval(x, vec, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
+})
