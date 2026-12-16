@@ -737,3 +737,15 @@ test_that("An observed foreground depth needs no further missingness scan", {
   draw <- function(fn) fn(gt, grid::rectGrob(), align_to = "full", on_top = FALSE)$layout
   expect_identical(draw(f), draw(grob_insert))
 })
+
+test_that("Factor layout names match panels on their observed codes", {
+  f <- .grob_panel_bounds
+  environment(f) <- list2env(list("grep" = function(pattern, ...) {
+    if (length(list(...)[[1L]]) >= 128L) stop("performed redundant work")
+    base::"grep"(pattern, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(c("panel-2-1", "axis", "panel-area", NA_character_), 65L),
+               levels = c("panel-area", "axis", "panel-2-1", "panel-theme"))
+  layout <- data.frame(name = x, t = seq_along(x), b = seq_along(x) + 1L, l = 1L, r = 2L)
+  expect_identical(f(layout), .grob_panel_bounds(layout))
+})

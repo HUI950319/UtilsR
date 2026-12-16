@@ -654,6 +654,11 @@ grob_to_gg <- function(grob, ...) {
     plain <- length(names_at) && names_at[[1L]] %in% c("panel", "panel-area") &&
       identical(names_at[[1L]], names_at[[length(names_at)]]) && isTRUE(all(names_at == names_at[[1L]]))
     if (plain) candidates else candidates[grep(pattern, names_at)]
+  } else if (length(layout_names) >= 128L &&
+             (identical(class(layout_names), "factor") ||
+              identical(class(layout_names), c("ordered", "factor")))) {
+    panels <- grepl(pattern, levels(layout_names))
+    which(panels[unclass(layout_names)])
   } else grep(pattern, layout_names)
   if (!length(index)) index <- grep("panel", layout_names)
   if (!length(index)) stop("Cannot find the panel area in 'plot'.", call. = FALSE)
