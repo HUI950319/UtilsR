@@ -2018,3 +2018,14 @@ test_that("Colour diagnostics reuse the existing distinct input dictionary", {
   expect_identical(error(fn), error(show_color))
 
 })
+
+test_that("All multiline box entries reuse the original text for carriage-return checks", {
+  f <- .cat_box
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(cat_text)) && identical(substitute(list(...))[[2L]], quote(multiline))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  values <- c("a\nb", "c\r\nd", "e\nf\ng")
+  expect_identical(cli::ansi_strip(cli::cli_fmt(f(values))),
+                   cli::ansi_strip(cli::cli_fmt(.cat_box(values))))
+})

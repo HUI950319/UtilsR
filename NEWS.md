@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_box()` inspects the original text when every entry contains a newline.
+
 * `stat_pval()` returns the named missing result directly after validating the significance map.
 
 * `stat_pval()` avoids rebuilding a repeated input when its spellings already have no surrounding whitespace.

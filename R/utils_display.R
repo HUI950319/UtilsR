@@ -137,7 +137,9 @@ console_width <- function() {
   if (anyNA(cat_text)) cat_text[is.na(cat_text)] <- "NA"
   multiline <- grep("\n", cat_text, fixed = TRUE)
   if (length(multiline)) {
-    windows_lines <- multiline[grep("\r\n", cat_text[multiline], fixed = TRUE)]
+    windows_lines <- if (length(multiline) == length(cat_text)) {
+      grep("\r\n", cat_text, fixed = TRUE)
+    } else multiline[grep("\r\n", cat_text[multiline], fixed = TRUE)]
     if (length(windows_lines)) {
       cat_text[windows_lines] <- gsub("\r\n", "\n", cat_text[windows_lines], fixed = TRUE)
     }
