@@ -825,3 +825,18 @@ test_that("Static tag facets ignore omitted subscripts", {
   expect_equal(nrow(ggplot2::ggplot_build(out)$layout$layout), 2L)
 
 })
+
+test_that("Fully specified plot-tag sizes and colors retain their vectors", {
+  f <- fmt_tag
+  environment(f) <- list2env(list("rep_len" = function(x, ...) {
+    if (identical(substitute(x), quote(size)) || identical(substitute(x), quote(color))) stop("performed redundant work")
+    base::"rep_len"(x, ...)
+  }), parent = environment(f))
+  p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  draw <- function(fn) fn(list(p, p), labels = c("a", "b"), size = c(3, 5),
+                         color = c("red", "blue"), label_position = "tl")
+  one <- draw(f)
+  two <- draw(fmt_tag)
+  for (i in 1:2) expect_identical(ggplot2::ggplot_build(one[[i]])$data,
+                                 ggplot2::ggplot_build(two[[i]])$data)
+})

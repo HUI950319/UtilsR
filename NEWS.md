@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_tag()` reuses positions, sizes and colors that already have one plain value per plot.
+
 * `PlotCircleLollipop()` confirms labels are available directly from an observed first or last feature name.
 
 * `PlotButterfly()` computes finite-input scaling bounds without first scanning varying strata for missingness.

@@ -681,10 +681,11 @@ fmt_tag <- function(plot,
 
   pos <- .resolve_tag_position(label_position)
   outside <- pos$outside
-  npcx <- rep_len(pos$x, n)
-  npcy <- rep_len(pos$y, n)
-  size <- rep_len(size, n)
-  color <- rep_len(color, n)
+  recycle <- function(x) if (length(x) == n && is.null(attributes(x))) x else rep_len(x, n)
+  npcx <- recycle(pos$x)
+  npcy <- recycle(pos$y)
+  size <- recycle(size)
+  color <- recycle(color)
   # ggpp labels and plain grobs need the inherited plot theme family.
   base_theme <- ggplot2::theme_get()
   last_tag_theme <- last_tag_family <- NULL
