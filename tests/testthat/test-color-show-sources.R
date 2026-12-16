@@ -4559,3 +4559,19 @@ test_that("Repeated GT palette swatches format each distinct preview once", {
   run <- function(fn) fn(colors, output = "gt", max_colors = length(colors))[["_data"]]
   expect_identical(run(f), run(.pal_show_colors))
 })
+
+test_that("Zero-origin palette rescaling keeps bytes without subtracting zero", {
+  x <- c(0, 0.5, 1.5, 2, 3.75)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && identical(x, c(0, 0.5, 1.5, 2, 3.75))) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  out <- f(x, FALSE)
+  expected <- .pal_numeric_positions(x, FALSE)
+  expect_true(identical(out$at, expected$at, num.eq = FALSE))
+  expect_identical(.pal_apply_positions(c("red", "blue"), out, 0.65),
+                   .pal_apply_positions(c("red", "blue"), expected, 0.65))
+  y <- c(-0, x[-1L], 0)
+  expect_true(identical(f(y, TRUE)$at, .pal_numeric_positions(y, TRUE)$at, num.eq = FALSE))
+})

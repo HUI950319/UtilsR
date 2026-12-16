@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` avoid a redundant offset when rescaling zero-based colours.
+
 * `lv()` count large factor group summaries from the observed codes.
 
 * `lv()` reuse the complete ordered numeric group count when checking table width.
