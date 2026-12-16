@@ -749,3 +749,14 @@ test_that("Factor layout names match panels on their observed codes", {
   layout <- data.frame(name = x, t = seq_along(x), b = seq_along(x) + 1L, l = 1L, r = 2L)
   expect_identical(f(layout), .grob_panel_bounds(layout))
 })
+
+test_that("All-panel layout names reuse their full candidate vector", {
+  f <- .grob_panel_bounds
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(layout_names)) && identical(substitute(list(...))[[2L]], quote(candidates))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  layout <- data.frame(name = sprintf("panel-%d-1", 1:260),
+                       t = seq_len(260L), b = seq_len(260L), l = 1L, r = 2L)
+  expect_identical(f(layout), .grob_panel_bounds(layout))
+})

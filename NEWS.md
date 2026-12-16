@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `grob_insert()` and `grob_add()` reuse the layout name vector when all rows are panel candidates.
+
 * `grob_insert()` and `grob_add()` use the level dictionary to find panels in a long factor layout.
 
 * `impute_na_knn()` directly extracts a small set of classed columns from a wide ordinary data.table.

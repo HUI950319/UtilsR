@@ -650,7 +650,8 @@ grob_to_gg <- function(grob, ...) {
   pattern <- "^(panel(-[0-9]+)*|panel-area)$"
   index <- if (is.character(layout_names)) {
     candidates <- which(startsWith(layout_names, "panel"))
-    names_at <- layout_names[candidates]
+    names_at <- if (length(candidates) == length(layout_names)) layout_names else
+      layout_names[candidates]
     plain <- length(names_at) && names_at[[1L]] %in% c("panel", "panel-area") &&
       identical(names_at[[1L]], names_at[[length(names_at)]]) && isTRUE(all(names_at == names_at[[1L]]))
     if (plain) candidates else candidates[grep(pattern, names_at)]
