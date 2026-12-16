@@ -1140,7 +1140,10 @@ plt_cat <- function(data,
 
   if (stat == "percent") {
     if (dense && n_stat == 1L) {
-      df$value <- ifelse(df$n > 0L, 100, 0)
+      occupied <- df$n > 0L
+      df$value <- if (length(occupied)) 100 * occupied else logical()
+      df$label_text <- c("0.0%", "100.0%")[1L + occupied]
+      return(dplyr::as_tibble(df))
     } else {
       total <- if (dense) rep(.colSums(as.double(df$n), n_stat, n_group), each = n_stat) else
         ave(df$n, df$group_var, FUN = sum)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` reuses the two possible percentage strings when each group has one categorical level.
+
 * `fct_cat()` creates only the final missing codes when every row is missing and all levels are selected.
 
 * `PlotRank()` checks neighbors before locating tied scores around a short ascending cutoff.

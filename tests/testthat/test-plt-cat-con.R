@@ -3574,3 +3574,17 @@ test_that("Complete factor membership results reuse their known missing mask", {
   }), parent = environment(f))
   expect_identical(f(g, c("a", "b")), .cat_set_members(g, c("a", "b")))
 })
+
+test_that("Single-category percentages reuse the two fixed labels", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(df$n > 0L))) stop("performed redundant work")
+    base::"ifelse"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep("chosen", 12L)),
+                  g = factor(rep(c("a", "c"), 6L), letters[1:3]))
+  out <- f(d, "x", "g", "percent", keep_empty = TRUE, NA_stat = FALSE)
+  expect_identical(out$value, c(100, 0, 100))
+  expect_identical(out$label_text, c("100.0%", "0.0%", "100.0%"))
+  expect_identical(out$n, c(6L, 0L, 6L))
+})
