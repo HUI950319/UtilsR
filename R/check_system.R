@@ -112,10 +112,16 @@ check_system <- function(return_result = FALSE, show_warnings = FALSE) {
   # Query Windows once for both memory and system details.
   windows_info <- NULL
   cached_windows_info <- .check_system_cache[["windows_info"]]
+  powershell <- ""
+  if (.Platform[["OS.type"]] == "windows" &&
+      (is.null(native_memory) || is.null(cached_windows_info))) {
+    powershell <- Sys.which("powershell")
+    if (!nzchar(powershell)) powershell <- Sys.which("pwsh")
+  }
   if (.Platform[["OS.type"]] == "windows" && !is.null(native_memory) &&
       !is.null(cached_windows_info)) {
     windows_info <- cached_windows_info
-  } else if (.Platform$OS.type == "windows" && nzchar(powershell <- Sys.which("powershell"))) {
+  } else if (nzchar(powershell)) {
     windows_info <- tryCatch({
       command <- paste(
         "$ErrorActionPreference = 'Stop';",

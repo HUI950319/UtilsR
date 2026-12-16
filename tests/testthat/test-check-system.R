@@ -846,3 +846,24 @@ test_that("An empty Linux topology reports unknown physical cores", {
   invisible(capture.output(result <- f(return_result = TRUE)))
   expect_identical(result$cpu$physical_cores, 8L)
 })
+
+test_that("Windows diagnostics prefer the available PowerShell executable", {
+
+  cim <- c("TotalVisibleMemorySize,FreePhysicalMemory,Caption,Version,CpuName",
+           "8388608,4194304,Windows Fixture,10.1,CIM CPU")
+  for (both in c(FALSE, TRUE)) {
+    f <- .check_system_fixture(os = "Windows", cim = cim)
+    seen <- character()
+    environment(f)$Sys.which <- function(name) {
+      if (name == "pwsh" || both) name else ""
+    }
+    environment(f)$system2 <- function(command, ...) {
+      seen <<- c(seen, command)
+      cim
+    }
+    invisible(capture.output(result <- f(return_result = TRUE)))
+    expect_identical(seen, if (both) "powershell" else "pwsh")
+    expect_identical(result$system_memory$total_gb, 8)
+    expect_identical(result$cpu$name, "CIM CPU")
+  }
+})

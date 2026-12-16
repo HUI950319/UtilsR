@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_system()` tries PowerShell 7 when the Windows PowerShell executable is unavailable.
+
 * `plt_alluvial()` tabulates the existing group factor when only one category and facet pair is present.
 
 * `plt_cat()` reuses the two possible percentage strings when each group has one categorical level.
