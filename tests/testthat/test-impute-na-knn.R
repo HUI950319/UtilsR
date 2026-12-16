@@ -1623,3 +1623,24 @@ test_that("Aliased ordinary factor donor counts use native factor missingness", 
   expect_error(f(d, k = 3L, verbose = FALSE), "a [(]2[)], b [(]2[)]")
 
 })
+
+test_that("Sparse single-code KNN factors restore coded and actual missing entries", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  codes <- c(rep.int(42L, 1039L), NA_integer_)
+  levels <- sprintf("f%04d", seq_len(1500L))
+  levels[42L] <- NA_character_
+  d <- data.frame(g = structure(codes, levels = levels, class = "factor"),
+                  index = seq_along(codes))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    data[[variable]][is.na(data[[variable]])] <- data[[variable]][1L]
+    data
+  }, .package = "VIM")
+  out <- f(d, k = 2L, verbose = FALSE)
+  expect_identical(as.integer(out$g), rep.int(42L, length(codes)))
+  expect_identical(levels(out$g), levels)
+})

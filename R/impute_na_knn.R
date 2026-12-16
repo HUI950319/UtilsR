@@ -390,8 +390,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       factor_na_codes[[var_name]] <- tally$codes
       observed <- tally$codes
       n_observed <- length(observed)
-      codes <- if (n_observed == 1L && tally$counts[[1L]] == length(x)) {
-        rep.int(1L, length(x))
+      codes <- if (n_observed == 1L) {
+        single <- rep.int(1L, length(x))
+        missing <- restore_rows[[var_name]]
+        if (length(missing)) single[missing] <- NA_integer_
+        single
       } else if (length(x) >= 1024L && n_observed > 1L &&
                  observed[[n_observed]] - observed[[1L]] + 1L == n_observed) {
         if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - observed[[1L]] + 1L
