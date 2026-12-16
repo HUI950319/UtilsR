@@ -2927,10 +2927,18 @@ fmt_strip2 <- function(plot,
   }
 
   # ---- recycle labels / fills ----
-  if (!is.null(top_label))   top_label   <- rep_len(top_label,   ncol)
-  if (!is.null(right_label)) right_label <- rep_len(right_label, nrow)
-  if (!is.null(top_fill))    top_fill    <- rep_len(top_fill,    ncol)
-  if (!is.null(right_fill))  right_fill  <- rep_len(right_fill,  nrow)
+  if (!is.null(top_label) && (length(top_label) != ncol || !is.null(attributes(top_label)))) {
+    top_label <- rep_len(top_label, ncol)
+  }
+  if (!is.null(right_label) && (length(right_label) != nrow || !is.null(attributes(right_label)))) {
+    right_label <- rep_len(right_label, nrow)
+  }
+  if (!is.null(top_fill) && (length(top_fill) != ncol || !is.null(attributes(top_fill)))) {
+    top_fill <- rep_len(top_fill, ncol)
+  }
+  if (!is.null(right_fill) && (length(right_fill) != nrow || !is.null(attributes(right_fill)))) {
+    right_fill <- rep_len(right_fill, nrow)
+  }
 
   base_theme <- ggplot2::theme_get()
   base_strip_theme <- base_theme[grepl("^strip\\.", names(base_theme))]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_strip2()` reuses complete strip label and fill vectors.
+
 * `fct_to_combine()` use one observed dictionary level for constant logical combination columns.
 
 * `PlotRankCor()` fill constant rank-correlation axes with their average rank.

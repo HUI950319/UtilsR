@@ -1550,3 +1550,22 @@ test_that("Consecutive same-colour headers reuse the contrast result", {
   expect_identical(lapply(result, style), lapply(reference, style))
   expect_identical(renders, 1L)
 })
+
+test_that("Fully supplied strip captions and fills reuse their vectors", {
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
+  grid <- patchwork::wrap_plots(p, p, p, p, ncol = 2L)
+  f <- fmt_strip2
+  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+    if (length(x) == length.out && is.null(attributes(x)) &&
+        deparse(substitute(x)) %in% c("top_label", "right_label", "top_fill", "right_fill")) {
+      stop("performed redundant work")
+    }
+    base::rep_len(x, length.out)
+  }), parent = environment(f))
+  draw <- function(fn) {
+    out <- fn(grid, top_label = c("Left", "Right"), right_label = c("Upper", "Lower"),
+              top_fill = c("red", "blue"), right_fill = c("ivory", "wheat"), top_right_fill = NULL)
+    vapply(.fmt_strip_text(out), function(label) label$label, character(1L))
+  }
+  expect_identical(draw(f), draw(fmt_strip2))
+})
