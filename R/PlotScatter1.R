@@ -621,7 +621,8 @@ PlotScatter1 <- function(
     if (missing(levels) && ordinary && length(current_levels) == 1L &&
         !is.na(current_levels) && length(value) >= 1024L) {
       codes <- as.integer(value)
-      if (max(0L, codes, na.rm = TRUE) == 0L) current_levels <- character()
+      if (is.na(codes[[1L]]) && is.na(codes[[length(codes)]]) &&
+          max(0L, codes, na.rm = TRUE) == 0L) current_levels <- character()
       names(codes) <- names(value)
       return(structure(codes, levels = current_levels, class = class(value)))
     }

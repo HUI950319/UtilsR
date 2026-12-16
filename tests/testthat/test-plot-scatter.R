@@ -3533,3 +3533,15 @@ test_that("Ordered integer scatter categories use consecutive runs", {
   expect_identical(.scatter_group_factor(x), expected)
   expect_identical(levels(expected), as.character(8:1))
 })
+
+test_that("Observed single-level scatter factors can use their endpoint code", {
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(x, 0L) && identical(substitute(list(...))[[2L]], quote(codes))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep("used", 1200L), levels = "used")
+  x[200L] <- NA
+  expect_identical(f(x), .scatter_group_factor(x))
+  expect_identical(levels(f(x)), "used")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter1()` can retain a single factor level from an observed endpoint without scanning its codes.
+
 * `fmt_scale()` reuses the declared facet variables when each name directly matches its source column.
 
 * `fmt_scale()` and other facet-aware formatters reuse the existing column names when layers have the same schema.
