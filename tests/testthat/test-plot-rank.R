@@ -1860,3 +1860,14 @@ test_that("A descending group range also establishes the order of its top ranks"
   expect_identical(scans, 1L)
   expect_identical(out$Label[out$Group == "descending"], head(names(down), 11L))
 })
+
+test_that("An isolated ascending rank cutoff uses its current index", {
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+    if (identical(substitute(x), quote(cutoff))) stop("performed redundant work")
+    base::"findInterval"(x, ...)
+  }), parent = environment(f))
+  scores <- c(rep(-1L, 20L), seq_len(100L), rep(101L, 5L))
+  n <- 8L
+  expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
+})

@@ -486,8 +486,12 @@ PlotRank <- function(
       }
     }
   } else {
-    first <- findInterval(cutoff, scores, left.open = TRUE) + 1L
-    last <- findInterval(cutoff, scores)
+    first <- if (pivot > 1L && scores[[pivot - 1L]] == cutoff) {
+      findInterval(cutoff, scores, left.open = TRUE) + 1L
+    } else pivot
+    last <- if (pivot < total && scores[[pivot + 1L]] == cutoff) {
+      findInterval(cutoff, scores)
+    } else pivot
   }
   higher <- if (last < length(scores)) seq.int(last + 1L, length(scores)) else integer()
   if (length(higher) > 1L && scores[[higher[[1L]]]] != scores[[total]]) {

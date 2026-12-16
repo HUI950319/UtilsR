@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` checks neighbors before locating tied scores around a short ascending cutoff.
+
 * `PlotDumbbell()` checks neighboring scores before searching for ties at a capped boundary.
 
 * `fmt_his()` looks up coordinate bounds only for relative overlays; explicit bounds use their y-scale transform.
