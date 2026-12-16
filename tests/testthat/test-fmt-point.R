@@ -2208,3 +2208,16 @@ test_that("Different native shape endpoints skip a constant foreground check", {
   run <- function(fn) fn(d, p$layout$panel_params[[1L]], p$layout$coord)
   expect_identical(run(f)$pch, run(.fmt_point_draw_panel)$pch)
 })
+
+test_that("Distinct numeric point strata build factor codes without recoding them", {
+  d <- data.frame(group = seq(200.5, 1600.5, by = 1), id = seq_len(1401L))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list("as.factor" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"as.factor"(x, ...)
+  }), parent = environment(f))
+  map <- ggplot2::aes(group = group)
+  expect_identical(f(d, map, 2L, 31L), .fmt_point_sample(d, map, 2L, 31L))
+  expect_identical(f(d[nrow(d):1L, ], map, 2L, 31L),
+                   .fmt_point_sample(d[nrow(d):1L, ], map, 2L, 31L))
+})

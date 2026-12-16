@@ -661,7 +661,8 @@ fmt_point <- function(plot,
           isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
         ordered_values <- if (decreasing) -x else x
         if (native && isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
-          x <- if (decreasing) seq.int(n, 1L) else seq_along(x)
+          codes <- if (decreasing) seq.int(n, 1L) else seq_along(x)
+          return(structure(codes, levels = as.character(seq_len(n)), class = "factor"))
         } else if (native && n >= 1024L &&
                    "vec_identify_runs" %in% getNamespaceExports("vctrs") &&
                    isFALSE(is.unsorted(ordered_values))) {
