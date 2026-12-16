@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` counts uniform text markers from one value.
+
 * `fmt_his()` skips the full bin minimum when endpoint counts rule out equal heights.
 
 * `fct_to_group()` carry validated factor subgroup lengths into the recode.

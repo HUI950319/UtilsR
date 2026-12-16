@@ -447,6 +447,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     u <- distinct
     if (is.null(u)) {
       n <- length(x)
+      first <- if (n >= 1024L && !is.object(x)) x[[1L]]
+      if (length(first) && !is.na(first) && Encoding(first) != "bytes" &&
+          identical(first, x[[n]]) && isTRUE(all(x == first))) {
+        return(if (.is_special_value(first, special)) n + 0 else 0)
+      }
       if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         at <- seq.int(1L, n - 1L, length.out = 32L)
@@ -458,9 +463,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           }
         }
       }
-      first <- if (n > 1024L && !is.object(x)) x[[1L]]
-      u <- if (length(first) && !is.na(first) && Encoding(first) != "bytes" &&
-               identical(first, x[[n]]) && isTRUE(all(x == first))) first else unique(x)
+      u <- unique(x)
     }
     hit <- .is_special_value(u, special)
     n_markers <- sum(hit)

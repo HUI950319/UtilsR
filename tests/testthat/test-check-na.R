@@ -1961,3 +1961,15 @@ test_that("Unequal endpoint counts avoid a full report uniformity check", {
   d <- vctrs::new_data_frame(setNames(cols, sprintf("col%02d", seq_along(cols))))
   expect_identical(f(d)[["_data"]], check_na(d)[["_data"]])
 })
+
+test_that("Constant text markers avoid computing consecutive run lengths", {
+  values <- rep.int("Unknown", 1600L)
+  f <- .count_special_values
+  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+    if (identical(ns, "vctrs")) stop("performed redundant work")
+    base::getNamespaceExports(ns)
+  }), parent = environment(f))
+  expect_identical(f(values), .count_special_values(values))
+  expect_identical(f(values, special = "never matches"), 0)
+  expect_identical(f(rep.int("", 1024L)), 1024)
+})
