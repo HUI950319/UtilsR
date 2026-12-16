@@ -2935,3 +2935,15 @@ test_that("Ordered numeric group limits reuse the proven distinct count", {
   }), parent = environment(f))
   expect_error(f(d, group = id), "1300 distinct values")
 })
+
+test_that("Factor group headers reuse observed code counts including missing rows", {
+  values <- ordered(rep(c("high", NA, "low"), 410L), levels = c("low", "unused", "high"))
+  d <- data.frame(group = values, value = rep(c(1, 5, 8), 410L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d, group = "group")))
+  f <- lv.data.frame
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(by_values)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

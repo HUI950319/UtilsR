@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` count large factor group summaries from the observed codes.
+
 * `lv()` reuse the complete ordered numeric group count when checking table width.
 
 * `fct_num()` sample decreasing integer bin labels before building their full ordering key.

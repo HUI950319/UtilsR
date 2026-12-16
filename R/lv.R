@@ -1376,7 +1376,12 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       return(invisible(data))
     }
 
-    n_groups <- length(distinct %||% unique(by_values))
+    ordinary_group <- identical(class(by_values), "factor") ||
+      identical(class(by_values), c("ordered", "factor"))
+    n_groups <- if (ordinary_group && length(by_values) >= 1024L) {
+      tally <- .factor_tally(by_values)
+      length(tally$codes) + as.integer(sum(tally$counts) < length(by_values))
+    } else length(distinct %||% unique(by_values))
     if (knitting) {
       cli::cli_h1(cli::col_magenta(glue::glue("Variable Summary by {group_var}")))
       cli::cli_alert_info("Groups: {.val {n_groups}}")
