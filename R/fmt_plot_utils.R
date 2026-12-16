@@ -404,7 +404,7 @@
       data <- layer$data
       if (!is.data.frame(data)) return(NULL)
       current <- names(data)
-      if (rlang::is_reference(current, previous)) return(NULL)
+      if (identical(current, previous)) return(NULL)
       previous <<- current
       current
     })

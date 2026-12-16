@@ -763,3 +763,17 @@ test_that("Flat all-plot patchworks keep the extracted child list", {
   expect_identical(out, expected)
   expect_true(rlang::is_reference(out[["plots"]], raw))
 })
+
+test_that("Independent layer names with the same facet schema reuse the column union", {
+  d <- data.frame(x = 1:4, p = rep(c("a", "b"), 2L))
+  extra <- data.frame(x = 1:4, extra = 1:4)
+  duplicate <- stats::setNames(data.frame(x = 2:5, z = 2:5), paste0(c("x", "extra")))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, x)) +
+    ggplot2::geom_point(data = extra) + ggplot2::geom_point(data = duplicate)
+  f <- .facet_possible_columns
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(layer_names)) && sum(lengths(x)) > 2L) stop("performed redundant work")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(p, ggplot2::vars(factor(p))), c("x", "p", "extra"))
+})

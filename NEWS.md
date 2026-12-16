@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Facet formatting skips repeated layer schemas even when the name vectors have separate storage.
+
 * `plt_alluvial()` avoids uniform label scans when the displayed endpoint counts differ.
 
 * `lv()` shares compact factor counts between the summary and the frequency listing.
