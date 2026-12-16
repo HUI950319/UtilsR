@@ -1593,3 +1593,15 @@ test_that("Repeated layer defaults share legend aesthetic discovery", {
   expect_identical(visits, 1L)
 
 })
+
+test_that("Plain legend mapping lists keep their existing entries", {
+  layer <- list(mapping = list(color = rlang::quo(x)), inherit.aes = FALSE,
+                aes_params = list())
+  f <- .legend_layer_mapping
+  environment(f) <- list2env(list(c = function(...) {
+    if (length(list(...)) == 1L && identical(substitute(list(...))[[2L]], quote(mapping)))
+      stop("performed redundant work")
+    base::c(...)
+  }), parent = environment(f))
+  expect_identical(f(layer, NULL, defaults = list()), .legend_layer_mapping(layer, NULL, defaults = list()))
+})

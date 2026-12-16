@@ -907,7 +907,11 @@ fmt_tag <- function(plot,
     mapping <- if (!length(mapping)) plot_mapping else
       c(plot_mapping[setdiff(names(plot_mapping), names(mapping))], mapping)
   }
-  mapping <- if (length(defaults)) c(mapping, defaults[setdiff(names(defaults), names(mapping))]) else c(mapping)
+  mapping <- if (length(defaults)) {
+    c(mapping, defaults[setdiff(names(defaults), names(mapping))])
+  } else if (length(mapping) && is.list(mapping) && all(names(attributes(mapping)) %in% "names")) {
+    mapping
+  } else c(mapping)
   fixed <- names(layer$aes_params)
   if (length(fixed) || length(mapping) != length(names(mapping)) || anyDuplicated(names(mapping))) {
     mapping <- mapping[setdiff(names(mapping), fixed)]

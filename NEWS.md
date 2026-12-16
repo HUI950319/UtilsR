@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Legend discovery retains plain mappings when no calculated defaults need combining.
+
 * `fmt_ref()` reuses literal hexadecimal validation for long reference colour vectors.
 
 * `fmt_ref()` assembles reference positions and style columns together for native unnamed inputs.
