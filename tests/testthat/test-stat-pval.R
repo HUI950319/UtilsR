@@ -1986,3 +1986,13 @@ test_that("Exactly represented tiny decimals skip discarded suffix processing", 
   expect_identical(f(half, 323L), .format_tiny_pvalues(half, 323L))
 
 })
+
+test_that("Interior P-value strings share validated bounds", {
+  f <- stat_pval
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(x, Inf) && length(list(...)) && identical(substitute(list(...))[[2L]], quote(p))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  values <- c(a = "0.017", b = "0.015", c = "0.099")
+  expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
+})

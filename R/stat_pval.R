@@ -294,6 +294,7 @@ stat_pval <- function(x,
   }
 
   bound_at <- NULL
+  validated_bounds <- NULL
   x_num <- if (is.character(x)) {
     if (any(!validEnc(x) | Encoding(x) == "bytes")) {
       cli::cli_abort("{.arg x} must contain numeric strings or numeric bounds.")
@@ -326,8 +327,16 @@ stat_pval <- function(x,
   }
 
   if (is.character(x) && mode != "plain") {
-    interior <- length(x_num) && isTRUE(min(x_num) > 0 && max(x_num) < 1)
-    edge <- if (!interior) which(!is.na(values) & (is.na(x_num) | x_num %in% c(0, 1)))
+    if (length(x_num)) {
+      lower <- min(x_num)
+      if (isTRUE(lower > 0)) {
+        upper <- max(x_num)
+        if (isTRUE(upper < 1)) validated_bounds <- c(lower, upper)
+      }
+    }
+    edge <- if (is.null(validated_bounds)) {
+      which(!is.na(values) & (is.na(x_num) | x_num %in% c(0, 1)))
+    }
     if (length(edge)) {
       # Inspect decimal text where rounding or parser overflow can hide values.
       endpoint <- values[edge]
@@ -354,7 +363,7 @@ stat_pval <- function(x,
       x_num[edge[one & !negative]] <- 1
     }
   }
-  p_bounds <- if (mode != "plain") .validate_p(x_num, "x")
+  p_bounds <- if (mode != "plain") validated_bounds %||% .validate_p(x_num, "x")
   if (!length(x_num)) {
     if (mode == "stars") .add_stars(x_num, map_signif)
     return(stats::setNames(character(), input_names))
