@@ -3533,3 +3533,21 @@ test_that("Different background code endpoints bypass uniform range scans", {
   run <- function(fn) fn(d, "g", "bg", .2, axis_levels = c("a", "b"))$data
   expect_identical(run(f), run(.build_bg_layer))
 })
+
+test_that("Descending categorical cell runs reuse their signed positions", {
+  n <- 1300L
+  d <- data.frame(a = factor(rep(seq.int(n %/% 2L, 1L), each = 2L), levels = seq_len(2500L)),
+                  b = factor(rep(c("r", "l"), each = n / 2L), levels = c("l", "r", "unused")))
+  f <- .prepare_cat_data
+  negations <- 0L
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (missing(b) && identical(substitute(a), quote(cells))) {
+      negations <<- negations + 1L
+      if (negations > 1L) stop("performed redundant work")
+    }
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "a", "b", "count", keep_empty = FALSE, NA_stat = FALSE)
+  expect_identical(run(f), run(.prepare_cat_data))
+  expect_identical(negations, 1L)
+})
