@@ -4548,3 +4548,14 @@ test_that("Long valid hexadecimal palette lists need no validation channel matri
   expect_identical(pal_get(palettes), expected)
   expect_identical(matrix_calls, 0L)
 })
+
+test_that("Repeated GT palette swatches format each distinct preview once", {
+  colors <- stats::setNames(rep(c("#334a75", "#99665588"), 530L), paste0("swatch", seq_len(1060L)))
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+    if (startsWith(fmt, "<span style=") && length(list(...)[[1L]]) > 2L) stop("performed redundant work")
+    base::sprintf(fmt, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(colors, output = "gt", max_colors = length(colors))[["_data"]]
+  expect_identical(run(f), run(.pal_show_colors))
+})

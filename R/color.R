@@ -2259,7 +2259,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     }
   }
   rgba <- unname(grDevices::col2rgb(keys, alpha = TRUE))
-  hex <- .pal_hex(keys, rgba)
+  key_hex <- .pal_hex(keys, rgba)
+  hex <- key_hex
   if (length(keys) == 1L && n > 1L) hex <- rep.int(hex, n)
   if (!is.null(color_index)) hex <- hex[color_index]
 
@@ -2305,7 +2306,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     .pal_linear_channel(v)
   }
   luminance <- 0.2126 * channel(1L) + 0.7152 * channel(2L) + 0.0722 * channel(3L)
-  fg_colors <- c("#FFFFFF", "#000000")[1L + (luminance > 0.179)]
+  key_fg <- c("#FFFFFF", "#000000")[1L + (luminance > 0.179)]
+  fg_colors <- key_fg
   if (length(keys) == 1L && n > 1L) fg_colors <- rep.int(fg_colors, n)
   if (!is.null(color_index)) fg_colors <- fg_colors[color_index]
 
@@ -2370,12 +2372,15 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
 
   # --- gt table output ---
+  preview <- sprintf('<span style="background:%s;color:%s;padding:2px 10px;border-radius:3px;font-weight:bold;">%s</span>',
+                     key_hex, key_fg, key_hex)
+  if (length(keys) == 1L && n > 1L) preview <- rep.int(preview, n)
+  if (!is.null(color_index)) preview <- preview[color_index]
   tbl_data <- data.frame(
     index = seq_len(n),
     name = labels,
     hex = hex,
-    preview = sprintf('<span style="background:%s;color:%s;padding:2px 10px;border-radius:3px;font-weight:bold;">%s</span>',
-                      hex, fg_colors, hex),
+    preview = preview,
     stringsAsFactors = FALSE
   )
 

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Palette GT previews reuse formatted swatches of the same colour and transparency.
+
 * `pal_get()` validates long literal hexadecimal lists without allocating a channel matrix.
 
 * `check_na()` uses the existing marker total to omit empty shading work.
