@@ -2078,3 +2078,14 @@ test_that("Subnormal probability display reuses coefficient widths", {
   values <- c("0", "1e-323", "9.997e-325", "4.94e-324", "0.001e-317")
   expect_identical(f(values, 324L), .format_tiny_pvalues(values, 324L))
 })
+
+test_that("Science-only mantissas are assembled without replacing every input field", {
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list("[<-" = function(x, ...) {
+    if (is.character(x) && identical(names(x), c("a", "b", "c"))) stop("performed redundant work")
+    base::"[<-"(x, ...)
+  }), parent = environment(f))
+  x <- c(a = "1.4e-03", b = "4.E-1", c = "0.4e+0")
+  expect_identical(f(x), .pvalue_decimal_parts(x))
+  expect_identical(names(f(x)$mantissa), names(x))
+})

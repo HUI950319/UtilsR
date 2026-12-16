@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` builds both components directly when every token has a scientific exponent.
+
 * `impute_na_knn()` skips rebuilding raw value keys when a complete labelled predictor already has distinct category codes.
 
 * `impute_na_knn()` carries completeness through native Date, POSIXct and difftime conversion.

@@ -645,6 +645,10 @@ stat_pval <- function(x,
     tokens <- if (all_scientific) text else text[scientific]
     at <- if (is.null(positions)) regexpr("[eE]", tokens, useBytes = TRUE) else
       if (all_scientific) positions else positions[scientific]
+    if (all_scientific && all(names(attributes(text)) %in% "names")) {
+      return(list(mantissa = substring(tokens, 1L, at - 1L),
+                  exponent = as.numeric(substring(tokens, at + 1L))))
+    }
     mantissa[scientific] <- substring(tokens, 1L, at - 1L)
     exponent[scientific] <- as.numeric(substring(tokens, at + 1L))
   }
