@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses the existing marker total to omit empty shading work.
+
 * `fct_cat()` keeps the original missing row positions when reordering unused factor levels.
 
 * Factor cell counting decodes the final packed field from its remaining positions.

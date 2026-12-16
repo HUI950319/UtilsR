@@ -1911,3 +1911,17 @@ test_that("Packed factor cell decoding does not divide its last remaining field"
   }), parent = environment(f))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Quality reports with zero special markers skip their shading pass", {
+  d <- data.frame(x = c(1, NA, 2), y = c(NA, 3, 5))
+  f <- check_na
+  environment(f) <- list2env(list(max = function(x, ...) {
+    if (identical(substitute(x), quote(percent)) && length(x) == 2L && all(x == 0)) stop("performed redundant work")
+    base::max(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})

@@ -339,7 +339,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     gt_table <- fill_cells(gt_table, rows, c("variable", "data_type"), missing_fills[i])
     gt_table <- fill_cells(gt_table, rows, "missing_combined", count_fills[i])
   }
-  special_rows <- shading_rows(res_na$special_percentage, c(10, 30))
+  special_rows <- if (total_special_vars) shading_rows(res_na$special_percentage, c(10, 30)) else list()
   special_fills <- c("#90caf9", "#bbdefb", "#e3f2fd")
   for (i in which(lengths(special_rows) > 0L)) {
     gt_table <- fill_cells(gt_table, special_rows[[i]], "special_combined", special_fills[i])
