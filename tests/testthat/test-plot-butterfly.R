@@ -2370,3 +2370,15 @@ test_that("Complete wing categories do not require stripped codes for filtering"
   expect_identical(p[[1L]]$data, PlotButterfly2(d, stat.by = "feature", value.by = "score", group.by = "wing")[[1L]]$data)
 
 })
+
+test_that("Binary butterfly presence checks reuse native extrema", {
+  f <- PlotButterfly
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(unclass(x))) && length(x) == 1200L) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cat = rep(c("a", "b", "c"), 400L),
+                  wing = factor(rep(c("right", "left"), each = 600L)), value = seq_len(1200L))
+  plot <- function(fn) fn(d, stat.by = "cat", fill.by = "wing", value.by = "value", group.by = "wing")[[1L]]$data
+  expect_identical(plot(f), plot(PlotButterfly))
+})
