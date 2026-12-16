@@ -1277,3 +1277,15 @@ test_that("Retained wholly missing masks provide their row count directly", {
   expect_identical(out$counts$num[out$counts$isna], c(n, n %/% 2L, n))
   expect_true(rlang::is_reference(out$mask$left, out$mask$right))
 })
+
+test_that("A present last entry excludes a wholly missing plot column", {
+  f <- plt_na
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(mask)) && length(x) == 1400L) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.plt_na_plot = function(missing_data, ...) missing_data)
+  x <- c(rep(NA_character_, 1399L), "present")
+  out <- f(data.frame(x = x), output = "matrix")
+  expect_identical(out[["x"]], is.na(x))
+})

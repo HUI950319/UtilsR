@@ -174,7 +174,8 @@ plt_na <- function(
       is.na(unclass(x))
     } else is.na(if (is.expression(x)) as.list(x) else x)
     if (keep_masks) {
-      if (isTRUE(known_missing) && is.null(attributes(mask)) && all(mask)) {
+      if (isTRUE(known_missing) && is.null(attributes(mask)) && length(mask) &&
+          isTRUE(mask[[1L]] && mask[[length(mask)]]) && all(mask)) {
         if (is.null(all_missing_mask)) all_missing_mask <<- mask
         return(all_missing_mask)
       }

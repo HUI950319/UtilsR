@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` checks the end entries before testing whether a long column is wholly missing.
+
 * `check_na()` and `lv()` skip the level count table for long factors with wholly missing rows.
 
 * `PlotScatter1()` builds the final factor immediately for long logical grouping columns that are entirely missing.
