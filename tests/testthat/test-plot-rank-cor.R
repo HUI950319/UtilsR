@@ -2553,3 +2553,22 @@ test_that("Descending integer rank scores need no intermediate double vector", {
   }
   expect_identical(run(f), run(PlotRankCor))
 })
+
+test_that("Constant scaled rank axes use the established average rank", {
+  n <- 1500L
+  d <- data.frame(item = rep(seq_len(n), 2L), method = rep(c("A", "B"), each = n),
+                  score = c(rep.int(4, n), seq_len(n)))
+  f <- PlotRankCor
+  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+    if (identical(ns, "vctrs") &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.scale_vec)), logical(1L)))) {
+      stop("performed redundant work")
+    }
+    base::getNamespaceExports(ns)
+  }), parent = environment(f))
+  run <- function(fn, ...) {
+    invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
+    list(data = out$data, correlation = attr(out, "cor_results"))
+  }
+  expect_identical(run(f, use_rank = FALSE, scale_x = "rank"), run(PlotRankCor, use_rank = FALSE, scale_x = "rank"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRankCor()` fill constant rank-correlation axes with their average rank.
+
 * `PlotRankCor()` keep native integer storage while ranking descending scores.
 
 * `PlotRankCor()` sample descending method blocks before negating rank codes.

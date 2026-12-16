@@ -724,6 +724,9 @@ PlotRankCor <- function(
         } else log1p(abs(x)) * sign(x)
       },
       "rank"   = {
+        if (complete && length(bounds) && bounds[[1L]] == bounds[[2L]]) {
+          return(rep.int((length(x) + 1) / 2, length(x)))
+        }
         decreasing <- complete && length(x) > 1L && x[[1L]] > x[[length(x)]]
         ordered <- if (decreasing) -x else x
         if (complete && isFALSE(is.unsorted(ordered, strictly = TRUE))) {
