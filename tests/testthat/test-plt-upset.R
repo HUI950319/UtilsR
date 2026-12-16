@@ -2139,3 +2139,14 @@ test_that("A completely contained UpSet membership uses its known size", {
   expect_identical(f(list(a = contained, b = full)), 2L)
   expect_identical(f(list(a = seq.int(3L, 15000L), b = contained)), 3L)
 })
+
+test_that("Aliased named native UpSet vectors share their member dictionary", {
+  x <- stats::setNames(rep(seq_len(600L), 3L), sprintf("m%04d", seq_len(1800L)))
+  d <- list(a = x, b = x)
+  f <- plt_upset
+  environment(f) <- list2env(list(unlist = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("performed redundant work")
+    base::unlist(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
+})

@@ -328,10 +328,11 @@ plt_upset <- function(data,
     first_set <- data[[1L]]
     native_factor <- (identical(class(first_set), "factor") ||
       identical(class(first_set), c("ordered", "factor"))) &&
-      all(names(attributes(first_set)) %in% c("levels", "class"))
-    same_set <- length(first_set) >= 1024L && (is.null(attributes(first_set)) || native_factor) &&
+      all(names(attributes(first_set)) %in% c("names", "levels", "class"))
+    native_members <- all(names(attributes(first_set)) %in% "names") || native_factor
+    same_set <- length(first_set) >= 1024L && native_members &&
       all(vapply(data[-1L], rlang::is_reference, logical(1L), y = first_set))
-    prototype <- if (same_set) first_set else unlist(data, use.names = FALSE)
+    prototype <- if (same_set) unname(first_set) else unlist(data, use.names = FALSE)
     codes <- NULL
     if (same_set && native_factor) {
       all_elements <- structure(unique(as.integer(first_set)),
