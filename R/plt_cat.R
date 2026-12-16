@@ -1116,11 +1116,14 @@ plt_cat <- function(data,
     cell_counts <- if (n_stat == 1L && n_group == 1L && !anyNA(a) && !anyNA(b)) {
       nrow(data)
     } else {
-      cells <- if (n_stat == 1L && !anyNA(a) &&
-                   (identical(class(b), "factor") || identical(class(b), c("ordered", "factor")))) b else
-        if (n_group == 1L && !anyNA(b) &&
-            (identical(class(a), "factor") || identical(class(a), c("ordered", "factor")))) a else
-          as.integer(a) + (as.integer(b) - 1L) * n_stat
+      varying_factor <- if (n_stat == 1L && !anyNA(a)) b else
+        if (n_group == 1L && !anyNA(b)) a
+      cells <- if (is.null(varying_factor)) {
+        as.integer(a) + (as.integer(b) - 1L) * n_stat
+      } else if (identical(class(varying_factor), "factor") ||
+                 identical(class(varying_factor), c("ordered", "factor"))) {
+        varying_factor
+      } else as.integer(varying_factor)
       tabulate(cells, n_stat * n_group)
     }
     df <- data.frame(

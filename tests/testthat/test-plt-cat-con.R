@@ -3603,3 +3603,17 @@ test_that("Dense one-dimensional category counts read factor codes directly", {
                      .prepare_cat_data(d, roles[[1L]], roles[[2L]], "count", keep_empty = TRUE))
   }
 })
+
+test_that("Dense category counts convert only the varying specialized factor", {
+
+  f <- .prepare_cat_data
+  d <- data.frame(x = factor(rep("seen", 6L)), g = factor(rep(c("left", "right"), 3L)))
+  class(d$x) <- c("fixed_category", "factor")
+  class(d$g) <- c("chosen_category", "factor")
+  environment(f) <- list2env(list(as.integer = function(x, ...) {
+    if (inherits(x, "fixed_category")) stop("performed redundant work")
+    base::as.integer(x, ...)
+  }), parent = environment(f))
+  out <- f(d, "x", "g", "count", keep_empty = TRUE)
+  expect_identical(out$n, c(3L, 3L))
+})

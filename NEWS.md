@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` converts only the varying column for one-dimensional tables of factor subclasses.
+
 * `plt_sankey()` reuses normalized frequency order and missing-node counts across shared factor stages.
 
 * `PlotButterfly2()` checks the first and last label colors before testing whether all colors match.
