@@ -346,17 +346,17 @@ PlotHeatmapJaccard <- function(
           isTRUE(values[[1L]] != values[[length(values)]])) {
         return(c(values[[1L]], values[[length(values)]]))
       }
+      n <- length(values)
+      order_key <- values
       if (is.numeric(values)) {
-        n <- length(values)
         if (n >= 1024L && isTRUE(values[[1L]] == values[[n]] && min(values) == max(values)))
           return(values[1L])
-        if (isFALSE(is.unsorted(values, strictly = TRUE)) ||
-            (n >= 1024L && isTRUE(values[[1L]] > values[[n]]) &&
-             isFALSE(is.unsorted(-values, strictly = TRUE)))) return(values)
+        descending <- n >= 1024L && isTRUE(values[[1L]] > values[[n]]) &&
+          isFALSE(is.unsorted(-values[seq.int(1L, n, length.out = 32L)]))
+        if (descending) order_key <- -values
+        if (isFALSE(is.unsorted(order_key, strictly = TRUE))) return(values)
       }
-      if (is.numeric(values) && length(values) >= 1024L &&
-          (isFALSE(is.unsorted(values)) ||
-           (isTRUE(values[[1L]] > values[[length(values)]]) && isFALSE(is.unsorted(-values))))) {
+      if (is.numeric(values) && n >= 1024L && isFALSE(is.unsorted(order_key))) {
         n <- length(values)
         starts <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)

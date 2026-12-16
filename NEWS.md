@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` reuses its signed numeric order key for repeated descending feature values.
+
 * `plt_upset()` flattens factor member positions once before deduplication and matching.
 
 * `plt_upset()` counts the single shared boundary row of two touching sparse memberships directly.

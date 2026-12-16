@@ -2104,3 +2104,19 @@ test_that("Unbalanced dense integer Jaccard sets compare small members to the bo
   run(dense[dense != 17L])
   expect_identical(lookups, 2L)
 })
+
+test_that("Repeated descending Jaccard features share their signed order key", {
+  x <- rep(seq.int(650L, 1L), each = 2L)
+  d <- data.frame(cell_type = c(rep("large", length(x)), rep("small", 19L)),
+    gene = c(x, seq_len(19L)))
+  f <- PlotHeatmapJaccard
+  negations <- 0L
+  environment(f) <- list2env(list("-" = function(a, b) {
+    if (missing(b) && identical(substitute(a), quote(values)) && length(a) == length(x)) {
+      negations <<- negations + 1L
+      if (negations > 1L) stop("performed redundant work")
+    }
+    if (missing(b)) base::"-"(a) else base::"-"(a, b)
+  }), parent = environment(f))
+  expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
+})
