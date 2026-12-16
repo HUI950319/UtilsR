@@ -1996,3 +1996,15 @@ test_that("Interior P-value strings share validated bounds", {
   values <- c(a = "0.017", b = "0.015", c = "0.099")
   expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
 })
+
+test_that("Multiple bands at one P-value threshold need one range check", {
+  f <- stat_pval
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(pvals)) && !length(list(...))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- c(seq(0.001, 0.1, length.out = 1301L), NA_real_, 0.05)
+  stars <- c("*" = 0.05)
+  expect_identical(f(x, mode = "stars", map_signif = stars),
+                   stat_pval(x, mode = "stars", map_signif = stars))
+})

@@ -156,9 +156,6 @@ stat_pval <- function(x,
     if (is.null(endpoints) && !is.object(pvals) && length(map) == 1L) {
       cutoff <- map[[1L]]
       marker <- names(map)[[1L]]
-      if (length(pvals) > 1024L && isTRUE(max(pvals) <= cutoff)) {
-        return(rep.int(marker, length(pvals)))
-      }
       stars <- rep.int("", length(pvals))
       stars[which(pvals <= cutoff)] <- marker
       return(stars)
