@@ -175,7 +175,10 @@
   }
   lines <- as.character(cli::ansi_strwrap(text, width = width, exdent = exdent))
   if (!length(lines)) return(NULL)
-  over <- which(cli::ansi_nchar(lines, type = "width") > width)
+  widths <- if (length(lines) >= 128L && isTRUE(all(grepl("^[ -~]*$", lines, useBytes = TRUE)))) {
+    nchar(lines, type = "bytes")
+  } else cli::ansi_nchar(lines, type = "width")
+  over <- which(widths > width)
   if (!length(over)) return(lines)
   pieces <- as.list(lines)
   pieces[over] <- lapply(lines[over], function(s) {

@@ -3928,3 +3928,14 @@ test_that("Wide console tree names keep their measured sibling widths", {
   run <- function(fn) capture.output(fn(values, max_items = 150L, max_lines = 8L))
   expect_identical(run(f), run(pr_tree))
 })
+
+test_that("Many wrapped ASCII lines use their byte lengths", {
+  text <- paste(rep("first second third fourth", 260L), collapse = " ")
+  expected <- ._pr_wrap(text, width = 18L)
+  measure <- cli::ansi_nchar
+  local_mocked_bindings(ansi_nchar = function(x, ...) {
+    if (identical(substitute(x), quote(lines)) && length(x) >= 128L) stop("performed redundant work")
+    measure(x, ...)
+  }, .package = "cli")
+  expect_identical(._pr_wrap(text, width = 18L), expected)
+})

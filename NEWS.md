@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Console wrapping uses byte widths for batches of printable ASCII lines.
+
 * `pr_tree()` uses the measured sibling widths directly when all names are already present.
 
 * `pr_spark()` identifies uniform factor counts using the known peak and observed total.
