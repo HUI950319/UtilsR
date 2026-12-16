@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotDumbbell()` reuse a sampled descending category key in dumbbell plot ordering.
+
 * `PlotCircleLollipop()` reject unordered circle scores with a small descending sample.
 
 * `PlotCircleLollipop()` sample descending numeric circle groups before allocating the order key.

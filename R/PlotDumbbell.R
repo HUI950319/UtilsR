@@ -485,21 +485,20 @@ PlotDumbbell <- function(
       isTRUE(codes[1L] == 1L && codes[length(codes)] == length(display_levels)) &&
       isFALSE(is.unsorted(codes, strictly = TRUE))
     updated <- codes
-    if (!sequential && length(codes) >= 1024L && length(display_levels) > 1L &&
+    n_codes <- length(codes)
+    large <- !sequential && n_codes >= 1024L
+    decreasing <- large && isTRUE(codes[[1L]] > codes[[n_codes]]) &&
+      isFALSE(is.unsorted(-codes[seq.int(1L, n_codes, length.out = 32L)]))
+    order_key <- if (decreasing) -codes else codes
+    if (large && length(display_levels) > 1L &&
         isTRUE(codes[[1L]] == codes[[length(codes)]] && min(codes) == max(codes))) {
       updated <- rep.int(1L, length(codes))
       display_levels <- display_levels[codes[[1L]]]
-    } else if (!sequential && length(codes) >= 1024L &&
-               isFALSE(is.unsorted(
-                 if (isTRUE(codes[[1L]] > codes[[length(codes)]])) -codes else codes,
-                 strictly = TRUE
-               ))) {
+    } else if (large && isFALSE(is.unsorted(order_key, strictly = TRUE))) {
       updated <- seq_along(codes)
       display_levels <- display_levels[codes]
-    } else if (!sequential && length(codes) >= 1024L &&
-               "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-               (isFALSE(is.unsorted(codes)) ||
-                (isTRUE(codes[[1L]] > codes[[length(codes)]]) && isFALSE(is.unsorted(-codes))))) {
+    } else if (large && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+               isFALSE(is.unsorted(order_key))) {
       runs <- getExportedValue("vctrs", "vec_run_sizes")(codes)
       updated <- rep.int(seq_along(runs), runs)
       display_levels <- display_levels[codes[cumsum(runs)]]

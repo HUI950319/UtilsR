@@ -2012,3 +2012,17 @@ test_that("An isolated opposite dumbbell cutoff needs no interval search", {
     expect_identical(as.character(result$data$item), d$item[at])
   }
 })
+
+test_that("Unordered dumbbell categories avoid creating a full descending key", {
+  n <- 1500L
+  ids <- c(n, seq_len(n - 2L) + 1L, 1L)
+  category <- structure(ids, levels = sprintf("key-%05d", seq_len(n)), class = "factor")
+  d <- data.frame(category = category, start = seq_len(n), end = seq_len(n) + 3)
+  f <- PlotDumbbell
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && length(x) == n) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  data_of <- function(fn) fn(d, sort_by = "none", theme_use = ggplot2::theme_void())$data
+  expect_identical(data_of(f), data_of(PlotDumbbell))
+})
