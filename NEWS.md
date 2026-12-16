@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` find logical colour categories without copying observed values.
+
 * `color()` decode a constant preview palette without building a colour dictionary.
 
 * `color()` reuse endpoint opacity when encoding palette preview hex values.

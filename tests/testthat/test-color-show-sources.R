@@ -4628,3 +4628,17 @@ test_that("Constant named swatch previews skip the repetition dictionary", {
   args <- list(colors = colors, max_colors = 1500L, ncol = 30L)
   expect_identical(do.call(f, args)$data, do.call(.pal_show_colors, args)$data)
 })
+
+test_that("Logical palette categories preserve first appearance with missing endpoints", {
+  v <- rep(c(TRUE, NA, TRUE, FALSE), 360L)
+  v[[length(v)]] <- NA
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (is.logical(x) && length(x) > 1024L) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(v), c("TRUE", "FALSE"))
+  expect_identical(f(!v), c("FALSE", "TRUE"))
+  w <- rep(c(FALSE, NA), 720L)
+  expect_identical(f(w), "FALSE")
+})
