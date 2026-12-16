@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly2()` checks the first and last label colors before testing whether all colors match.
+
 * `PlotButterfly()` reuses group strata during min-max scaling when the fill column has one complete level.
 
 * `PlotButterfly()` uses one native factor view and its extrema to recognize complete two-wing data.

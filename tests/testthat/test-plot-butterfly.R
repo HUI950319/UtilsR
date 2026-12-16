@@ -2396,3 +2396,16 @@ test_that("A complete single butterfly fill keeps the original scaling strata", 
     group.by = "wing", minmax = TRUE)[[1L]]$data
   expect_identical(plot(f), plot(PlotButterfly))
 })
+
+test_that("Distinct end colors exclude a uniform butterfly palette", {
+  f <- PlotButterfly2
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(text.colors == text.colors[[1L]]))) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(category = rep(letters[1:8], each = 8L), side = rep(c("L", "R"), 32L),
+                  value = seq_len(64L))
+  run <- function(fn) suppressWarnings(fn(d, "category", "value", "side", fill.by = "category", type = "box",
+                         text.colors = c("red", "blue")))[[1L]]$theme$axis.text.y
+  expect_identical(run(f), run(PlotButterfly2))
+})
