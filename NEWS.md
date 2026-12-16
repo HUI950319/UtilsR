@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter1()` checks sampled factor codes before allocating a reversed ordering key.
+
 * `PlotScatter1()` can retain a single factor level from an observed endpoint without scanning its codes.
 
 * `fmt_scale()` reuses the declared facet variables when each name directly matches its source column.

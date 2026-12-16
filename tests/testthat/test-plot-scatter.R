@@ -3545,3 +3545,14 @@ test_that("Observed single-level scatter factors can use their endpoint code", {
   expect_identical(f(x), .scatter_group_factor(x))
   expect_identical(levels(f(x)), "used")
 })
+
+test_that("Unordered factor scatter groups need no descending copy", {
+  f <- .scatter_group_factor
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(raw_codes)))
+      stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  values <- ordered(rep(c("z", "a"), 800L), levels = c("a", "z", "unused"))
+  expect_identical(f(values), .scatter_group_factor(values))
+})

@@ -631,7 +631,9 @@ PlotScatter1 <- function(
       raw_codes <- as.integer(value)
       n <- length(raw_codes)
       if (n >= 1024L) {
-        sorted_codes <- if (isTRUE(raw_codes[[1L]] > raw_codes[[n]])) -raw_codes else raw_codes
+        decreasing <- isTRUE(raw_codes[[1L]] > raw_codes[[n]]) &&
+          isFALSE(is.unsorted(-raw_codes[seq.int(1L, n, length.out = 32L)]))
+        sorted_codes <- if (decreasing) -raw_codes else raw_codes
         distinct <- isFALSE(is.unsorted(sorted_codes, strictly = TRUE))
         sizes <- if (!distinct && isFALSE(is.unsorted(sorted_codes)) &&
                      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
