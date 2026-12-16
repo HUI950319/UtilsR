@@ -3916,3 +3916,15 @@ test_that("Balanced factor sparklines reuse the highest count and observed total
   }), parent = environment(f))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Wide console tree names keep their measured sibling widths", {
+  values <- stats::setNames(as.list(seq_len(150L)), sprintf("col%03d", seq_len(150L)))
+  f <- pr_tree
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(wid)) &&
+        identical(substitute(list(...))[[2L]], quote(seq_len(sibling_count)))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) capture.output(fn(values, max_items = 150L, max_lines = 8L))
+  expect_identical(run(f), run(pr_tree))
+})

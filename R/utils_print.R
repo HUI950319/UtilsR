@@ -1367,7 +1367,8 @@ pr_tree <- function(x, max_depth = 3, max_items = 20, max_lines = 200,
           wid <- if (length(nm) >= 128L && all(grepl("^[ -~]*$", nm, useBytes = TRUE))) {
             nchar(nm, type = "bytes")
           } else cli::ansi_nchar(nm, type = "width")
-          pad <- min(max(c(0L, wid[seq_len(sibling_count)])), 18L)
+          sibling_widths <- if (length(wid) == sibling_count) wid else wid[seq_len(sibling_count)]
+          pad <- min(max(0L, sibling_widths), 18L)
         }
       }
       had_stub <- FALSE
