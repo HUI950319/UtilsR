@@ -1959,3 +1959,16 @@ test_that("All-missing binary factors allocate only final missing codes", {
   expect_identical(levels(out), character())
   expect_true(all(is.na(out)))
 })
+
+test_that("Single-target factor recodes handle fully missing codes without a mask", {
+  x <- ordered(rep(NA_character_, 1500L), levels = c("a", "b"))
+  names(x) <- paste0("row", seq_along(x))
+  expected <- fct_cat(x, any = c("a", "b"))
+  f <- .recode_factor
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (is.integer(x) && length(x) == 1500L) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, list(any = c("a", "b"))), expected)
+  expect_identical(levels(expected), character())
+})

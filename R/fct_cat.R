@@ -374,10 +374,15 @@ fct_cat <- function(x, ...,
   }
   if (length(x) >= 1024L && length(pos) == length(lvls) && length(new_levels) == 1L &&
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {
-    missing <- if (anyNA(unclass(x))) is.na(unclass(x))
-    if (length(missing) && all(missing)) new_levels <- character()
-    out <- rep.int(1L, length(x))
-    if (length(missing)) out[missing] <- NA_integer_
+    codes <- unclass(x)
+    n <- length(codes)
+    if (is.na(codes[[1L]]) && is.na(codes[[n]]) && max(-Inf, codes, na.rm = TRUE) == -Inf) {
+      new_levels <- character()
+      out <- rep.int(NA_integer_, n)
+    } else {
+      out <- rep.int(1L, n)
+      if (anyNA(codes)) out[is.na(codes)] <- NA_integer_
+    }
     attributes(out) <- .factor_attributes(x, new_levels, drop_scores = !identical(target, lvls))
     return(out)
   }
