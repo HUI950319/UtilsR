@@ -741,7 +741,9 @@ stat_ci_parse <- function(x,
   if (n > 1024L && is.null(names(est)) && is.null(names(lo)) &&
       is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit)) &&
       !isFALSE(is.unsorted(est, strictly = TRUE))) {
-    parts <- list(est = est, lo = lo, hi = hi, ue = ue, ul = ul, uh = uh, valid = valid)
+    parts <- list(est = est, lo = lo, hi = hi, ue = ue, valid = valid)
+    if (!identical(ul, ue)) parts[["ul"]] <- ul
+    if (!identical(uh, ue) && !identical(uh, ul)) parts[["uh"]] <- uh
     uniform <- TRUE
     for (value in parts) {
       if (!isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {

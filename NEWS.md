@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` groups repeated intervals using a single field for equal rounding-unit columns.
+
 * `stat_ci_parse()` uses the known precision limit to skip repeated width checks at ordinary precision.
 
 * `stat_ci_parse()` formats repeated descending estimates as runs and preserves their displayed precision.

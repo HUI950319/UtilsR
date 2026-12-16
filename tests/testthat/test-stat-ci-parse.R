@@ -2627,3 +2627,17 @@ test_that("Ordinary interval precision bypasses repeated width threshold checks"
   expect_identical(f(large, exp = FALSE, digits = 8000),
                    stat_ci_parse(large, exp = FALSE, digits = 8000))
 })
+
+test_that("Identical interval precision columns share a grouping field", {
+  n <- 1200L
+  e <- rep(c(3, 4), each = n / 2)
+  units <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expected <- .ci_scale(e, e - 1, e + 1, units, FALSE, valid)
+  unique_count <- vctrs::vec_unique_count
+  local_mocked_bindings(vec_unique_count = function(x, ...) {
+    if (all(c("ue", "ul", "uh") %in% names(x))) stop("performed redundant work")
+    unique_count(x, ...)
+  }, .package = "vctrs")
+  expect_identical(.ci_scale(e, e - 1, e + 1, units, FALSE, valid), expected)
+})
