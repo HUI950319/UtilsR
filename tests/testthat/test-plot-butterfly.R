@@ -2382,3 +2382,17 @@ test_that("Binary butterfly presence checks reuse native extrema", {
   plot <- function(fn) fn(d, stat.by = "cat", fill.by = "wing", value.by = "value", group.by = "wing")[[1L]]$data
   expect_identical(plot(f), plot(PlotButterfly))
 })
+
+test_that("A complete single butterfly fill keeps the original scaling strata", {
+  f <- PlotButterfly
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(fill_factor))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cat = rep(c("a", "b", "c"), 400L),
+    wing = factor(rep(c("up", "down"), each = 600L)), fill = factor("fixed"),
+    value = seq_len(1200L))
+  plot <- function(fn) fn(d, stat.by = "cat", fill.by = "fill", value.by = "value",
+    group.by = "wing", minmax = TRUE)[[1L]]$data
+  expect_identical(plot(f), plot(PlotButterfly))
+})

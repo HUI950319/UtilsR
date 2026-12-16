@@ -321,10 +321,12 @@ PlotButterfly <- function(
       strata <- group_factor
       if (!identical(group.by, fill.by)) {
         fill_factor <- as.factor(data[[fill.by]])
-        if (as.double(nlevels(group_factor)) * nlevels(fill_factor) <= .Machine$integer.max) {
-          strata <- as.integer(group_factor) + (as.integer(fill_factor) - 1L) * nlevels(group_factor)
-        } else {
-          strata <- interaction(as.integer(group_factor), as.integer(fill_factor), drop = TRUE)
+        if (nlevels(fill_factor) != 1L || anyNA(fill_factor)) {
+          if (as.double(nlevels(group_factor)) * nlevels(fill_factor) <= .Machine$integer.max) {
+            strata <- as.integer(group_factor) + (as.integer(fill_factor) - 1L) * nlevels(group_factor)
+          } else {
+            strata <- interaction(as.integer(group_factor), as.integer(fill_factor), drop = TRUE)
+          }
         }
       }
       codes <- if (is.factor(strata)) as.integer(strata) else strata

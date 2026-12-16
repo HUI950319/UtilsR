@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly()` reuses group strata during min-max scaling when the fill column has one complete level.
+
 * `PlotButterfly()` uses one native factor view and its extrema to recognize complete two-wing data.
 
 * `grob_insert()` uses the observed foreground depth to avoid a second missing-value scan.
