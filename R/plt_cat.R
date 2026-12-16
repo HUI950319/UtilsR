@@ -1484,7 +1484,9 @@ plt_cat <- function(data,
     codes <- as.integer(groups)
     group_codes <- if (identical(levels(groups), axis_levels)) codes else
       match(levels(groups), axis_levels)[codes]
-    if (anyNA(codes)) group_codes[is.na(codes)] <- match(NA_character_, axis_levels)
+    if (anyNA(axis_levels) && anyNA(codes)) {
+      group_codes[is.na(codes)] <- match(NA_character_, axis_levels)
+    }
   } else {
     group_values <- as.character(groups)
     if (is.null(axis_levels)) {

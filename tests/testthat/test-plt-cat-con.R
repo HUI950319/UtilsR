@@ -3617,3 +3617,14 @@ test_that("Dense category counts convert only the varying specialized factor", {
   out <- f(d, "x", "g", "count", keep_empty = TRUE)
   expect_identical(out$n, c(3L, 3L))
 })
+
+test_that("Categorical backgrounds with no missing axis level leave missing codes alone", {
+  f <- .build_bg_layer
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(c("a", "b", NA_character_, "a")), bg = factor(c("left", "right", "right", "left")))
+  run <- function(fn) suppressWarnings(fn(d, "g", "bg", 0.2, axis_levels = c("a", "b")))
+  expect_identical(run(f)$data, run(.build_bg_layer)$data)
+})
