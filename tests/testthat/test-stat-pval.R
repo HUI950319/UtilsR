@@ -2089,3 +2089,15 @@ test_that("Science-only mantissas are assembled without replacing every input fi
   expect_identical(f(x), .pvalue_decimal_parts(x))
   expect_identical(names(f(x)$mantissa), names(x))
 })
+
+test_that("Complete Unicode exponent normalization uses the source vector directly", {
+  text <- rep(c("1e−4", "3E–6", "5e—8"), 460L)
+  f <- .normalize_pvalue_exponent
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(text)) && length(x) == 1380L) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(text), rep(c("1e-4", "3E-6", "5e-8"), 460L))
+  mixed <- c(text[1:6], "7e-4", NA_character_)
+  expect_identical(f(mixed), .normalize_pvalue_exponent(mixed))
+})

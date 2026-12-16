@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` normalizes a full vector of Unicode exponent signs in one pass.
+
 * `lv()` center integer64 inspection spreads without copying observed inputs.
 
 * The shared factor tally uses native one-based sparse bin codes.

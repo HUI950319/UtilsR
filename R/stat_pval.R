@@ -528,7 +528,8 @@ stat_pval <- function(x,
 .normalize_pvalue_exponent <- function(text, validated = FALSE) {
   rows <- grep("[\\x80-\\xff]", text, perl = TRUE, useBytes = TRUE)
   if (!length(rows)) return(text)
-  unicode <- text[rows]
+  full <- length(rows) == length(text) && is.null(attributes(text))
+  unicode <- if (full) text else text[rows]
   if (!validated) {
     valid <- validEnc(unicode) & Encoding(unicode) != "bytes"
     if (!all(valid)) {
@@ -538,6 +539,7 @@ stat_pval <- function(x,
   }
   pattern <- "([eE])[\u2212\u2013\u2014](?=[0-9])"
   hit <- grep(pattern, unicode, perl = TRUE)
+  if (full && length(hit) == length(text)) return(gsub(pattern, "\\1-", unicode, perl = TRUE))
   if (length(hit)) text[rows[hit]] <- gsub(pattern, "\\1-", unicode[hit], perl = TRUE)
   text
 }
