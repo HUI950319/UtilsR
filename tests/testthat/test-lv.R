@@ -2882,3 +2882,15 @@ test_that("Group inspection renders the source group labels once", {
   expect_identical(suppressMessages(f(d, group = g)$table_body),
                    suppressMessages(lv(d, group = g)$table_body))
 })
+
+test_that("Unordered consecutive text blocks keep their sorted inspection levels", {
+  values <- rep(c("zebra", "apricot", "beta"), each = 480L)
+  d <- data.frame(v = values)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(x, values)) stop("performed redundant work")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
