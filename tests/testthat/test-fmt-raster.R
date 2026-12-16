@@ -2120,3 +2120,17 @@ test_that("Nonuniform spanning raster panels avoid a uniform span scan", {
   run <- function(fn) fn(gt, dpi = 32, width = 1.4, height = 1, units = "cm", bg = "transparent")
   expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
 })
+
+test_that("An entirely spanning raster layout reuses both endpoint vectors", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(to)) && identical(substitute(list(...))[[2L]], quote(spanning))) stop("performed redundant work")
+    base::"["(x, ...)
+  }), parent = environment(f))
+  n <- 40L
+  gt <- gtable::gtable(widths = grid::unit(rep(1, 8L), "in"), heights = grid::unit(1, "in"))
+  gt$layout <- data.frame(l = rep(c(1L, 2L), n/2L), r = rep(c(3L, 6L), n/2L))
+  cells <- c(1, 3, 1, 4, 2, 3, 1, 3)
+  expected <- rep(c(5, 13), n/2L)
+  expect_identical(unname(f(gt, seq_len(n), "width", NULL, "in", cell_sizes = cells)), expected)
+})

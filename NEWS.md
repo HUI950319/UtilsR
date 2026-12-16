@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` reuses the full ending coordinate vector when all selected panels span multiple cells.
+
 * `fct_to_combine()` reuses one signed vector for ordered and repeated descending numeric input.
 
 * `plt_na()` checks the end entries before testing whether a long column is wholly missing.
