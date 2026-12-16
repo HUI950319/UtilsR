@@ -2134,3 +2134,15 @@ test_that("Repeated sparse Jaccard searches share the wide interval vector", {
   }), parent = environment(f))
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
+
+test_that("Touching numeric Jaccard ranges share exactly their boundary", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) >= 1024L) stop("performed redundant work")
+    base::"trunc"(x, ...)
+  }), parent = environment(f))
+  sets <- list(a = as.double(1:1200), b = as.double(1200:2600))
+  d <- data.frame(group = rep(names(sets), lengths(sets)), feature = unlist(sets, use.names = FALSE))
+  out <- f(d, "group", "feature", return_type = "data")
+  expect_identical(unname(out["a", "b"]), 1 / 2600)
+})

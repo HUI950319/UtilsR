@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` uses the one shared endpoint when two nonempty numeric feature ranges only touch.
+
 * `plt_upset()` counts a singleton at an observed sparse-range endpoint directly.
 
 * `plt_upset()` forms the observed endpoint and size vectors once when counting interval-style intersections.

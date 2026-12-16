@@ -607,6 +607,8 @@ PlotHeatmapJaccard <- function(
         upper <- min(a[2L], b[2L])
         if (upper < lower) {
           0L
+        } else if (upper == lower) {
+          1L
         } else if (!is.object(gi) && !is.object(gj)) {
           dense_i <- dense_set(i, gi, a)
           dense_j <- dense_set(j, gj, b)
