@@ -521,16 +521,15 @@ plt_alluvial <- function(
         return(structure(rep.int(1L, n), levels = as.character(value[[1L]]), class = "factor"))
       }
       ordered_keys <- is.numeric(value) || (is.character(value) && n >= 1024L)
-      decreasing <- is.numeric(value) && n >= 1024L && isTRUE(value[[1L]] > value[[n]]) &&
-        isFALSE(is.unsorted(-value[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
-        isFALSE(is.unsorted(-value, strictly = TRUE))
-      if (decreasing || (ordered_keys && isFALSE(is.unsorted(value, strictly = TRUE)))) {
+      descending <- is.numeric(value) && n >= 1024L && isTRUE(value[[1L]] > value[[n]]) &&
+        isFALSE(is.unsorted(-value[seq.int(1L, n, length.out = 32L)]))
+      order_key <- if (descending) -value else value
+      if (ordered_keys && isFALSE(is.unsorted(order_key, strictly = TRUE))) {
         codes <- seq_along(value)
         keys <- value
       } else if (is.numeric(value) && n >= 1024L && .pal_use_unique(value) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-                 (isFALSE(is.unsorted(value)) ||
-                  (isTRUE(value[[1L]] > value[[n]]) && isFALSE(is.unsorted(-value))))) {
+                 isFALSE(is.unsorted(order_key))) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(value)
         codes <- rep.int(seq_along(sizes), sizes)
         keys <- value[cumsum(sizes) - sizes + 1L]

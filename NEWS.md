@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` share the descending key for repeated numeric alluvial categories.
+
 * `fmt_ref()` validates a constant reference-line colour directly.
 
 * `plt_na()` check summary endpoints before constructing descending missingness counts.

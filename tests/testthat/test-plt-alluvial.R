@@ -2300,3 +2300,27 @@ test_that("Sparse factor alluvial groups reuse a descending ordering key", {
   expect_identical(draw(f), draw(plt_alluvial))
   expect_identical(passes, 1L)
 })
+
+test_that("Repeated descending numeric alluvial keys use one signed ordering vector", {
+  skip_if_not_installed("ggalluvial")
+  n <- 1400L
+  d <- data.frame(cat = rep(seq.int(350L, 1L) / 3, each = 4L),
+                  group = factor(rep(c("a", "b"), n / 2L)))
+  signed <- 0L
+  f <- plt_alluvial
+  environment(f) <- list2env(list(
+    .save_sized = function(p, ...) p,
+    "-" = function(x, y) {
+      if (missing(y) && identical(substitute(x), quote(value)) && length(x) == n) {
+        signed <<- signed + 1L
+        if (signed > 1L) stop("performed redundant work")
+      }
+      if (missing(y)) base::"-"(x) else base::"-"(x, y)
+    }
+  ), parent = environment(f))
+  expected <- plt_alluvial
+  environment(expected) <- list2env(list(.save_sized = function(p, ...) p), parent = environment(expected))
+  draw <- function(fn) suppressMessages(fn(d, "cat", "group", label_args = list(style = "none")))$data
+  expect_identical(draw(f), draw(expected))
+  expect_identical(signed, 1L)
+})
