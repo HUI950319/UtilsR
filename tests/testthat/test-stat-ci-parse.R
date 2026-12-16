@@ -2719,3 +2719,14 @@ test_that("Log intervals reuse extrema and one exceptional row index", {
   expect_identical(f(e, l, h, u, TRUE, rep(TRUE, length(e))),
                    .ci_scale(e, l, h, u, TRUE, rep(TRUE, length(e))))
 })
+
+test_that("Probability precision checks do not build a digit mask", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(d > 7881L))) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.5 (0.1, 0.9)", "1.400 (1.200, 1.600)", "0.25 (0.10, 0.40)")
+  run <- function(fn) fn(x, exp = FALSE, output = "p", level = 0.9)
+  expect_identical(run(f), run(stat_ci_parse))
+})

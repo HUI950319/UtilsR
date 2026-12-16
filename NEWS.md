@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses a scalar precision maximum when deciding whether to rebuild interval bounds for width checks.
+
 * `stat_ci_parse()` uses the existing extrema proof and a single index for mixed log-ratio rows.
 
 * `stat_ci_parse()` shares the constant decimal-field summary between display precision and rounding units.

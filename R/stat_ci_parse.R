@@ -265,7 +265,7 @@ stat_ci_parse <- function(x,
     stable_se <- isTRUE(min(se) >= .Machine$double.xmin && is.finite(max(se)))
     unstable <- if (stable_se) FALSE else
       !is.finite(se) | (abs(se) < .Machine$double.xmin & l_s != h_s)
-    needs_bounds <- adjust && (!probability_only || any(d > 7881L, na.rm = TRUE))
+    needs_bounds <- adjust && (!probability_only || max(-Inf, d, na.rm = TRUE) > 7881L)
     if (adjust) {
       # Near zero, the central normal probability is linear to double precision.
       z_new <- if (level < sqrt(.Machine$double.eps)) sqrt(pi / 2) * level else
