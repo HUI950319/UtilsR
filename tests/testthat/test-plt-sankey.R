@@ -1913,3 +1913,22 @@ test_that("Varied Sankey share endpoints avoid a uniform percentage scan", {
   run <- function(fn) suppressMessages(fn(d,names(d),show_text="none"))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Shared Sankey stages reverse their frequency tables once", {
+  skip_if_not_installed("ggsankey")
+  x <- ordered(rep(c("j", "a", "m", NA), 360L), levels = c("a", "j", "m"))
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  f <- plt_sankey
+  flips <- 0L
+  environment(f) <- list2env(list(rev = function(x) {
+    if (identical(substitute(x), quote(observed)) || identical(substitute(x), quote(tally$codes))) {
+      flips <<- flips + 1L
+      if (flips > 1L) stop("performed redundant work")
+    }
+    base::rev(x)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", reverse_levels = TRUE,
+    theme_use = ggplot2::theme_void()))$data
+  expect_identical(run(f), run(plt_sankey))
+  expect_identical(flips, 1L)
+})

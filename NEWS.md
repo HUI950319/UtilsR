@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` reuses normalized frequency order and missing-node counts across shared factor stages.
+
 * `PlotButterfly2()` checks the first and last label colors before testing whether all colors match.
 
 * `PlotButterfly()` reuses group strata during min-max scaling when the fill column has one complete level.

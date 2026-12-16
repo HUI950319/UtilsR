@@ -319,6 +319,14 @@ plt_sankey <- function(data,
     } else {
       tally <- .factor_tally(value)
       missing <- total - sum(tally$counts)
+      if (reverse_levels && length(tally$codes) > 1L) {
+        tally$codes <- rev(tally$codes)
+        tally$counts <- rev(tally$counts)
+      }
+      if (missing) {
+        tally$codes <- c(tally$codes, NA_integer_)
+        tally$counts <- c(tally$counts, missing)
+      }
       if (reusable) {
         previous_stage <- value
         previous_tally <- tally
@@ -328,14 +336,6 @@ plt_sankey <- function(data,
     codes <- tally$row_codes
     observed <- tally$codes
     counts <- tally$counts
-    if (reverse_levels && length(observed) > 1L) {
-      observed <- rev(observed)
-      counts <- rev(counts)
-    }
-    if (missing) {
-      observed <- c(observed, NA_integer_)
-      counts <- c(counts, missing)
-    }
     # Work with codes so an explicit NA level remains separate from missing rows.
     stage_levels <- levels(value)
     level_count <- length(stage_levels)
