@@ -1805,7 +1805,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         lab <- levels(v)[factor_tally$codes[top]]
         share <- counts[top]
         if (k > bins) {
-          if (length(counts) >= 32L && min(counts) == max(counts)) {
+          if (length(counts) >= 32L && present == as.double(share) * length(counts)) {
             tab <- rep.int(counts[[1L]], min(bins, length(counts)))
           } else if (bins < length(counts) / 8) {
             first <- length(counts) - bins + 1L

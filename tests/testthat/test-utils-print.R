@@ -3906,3 +3906,13 @@ test_that("Unclipped long ASCII console columns avoid ANSI alignment", {
   }, .package = "cli")
   expect_identical(lapply(sides, draw), expected)
 })
+
+test_that("Balanced factor sparklines reuse the highest count and observed total", {
+  d <- data.frame(g = factor(rep(seq_len(64L), 30L)))
+  f <- pr_spark
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(counts)) && length(x) == 64L) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})
