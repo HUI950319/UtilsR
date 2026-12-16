@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_his()` skips the full bin minimum when endpoint counts rule out equal heights.
+
 * `fct_to_group()` carry validated factor subgroup lengths into the recode.
 
 * `fct_to_combine()` share a sampled descending key when encoding numeric combinations.

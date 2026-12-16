@@ -1286,3 +1286,16 @@ test_that("Explicit histogram ranges skip reading coordinate bounds", {
   built <- ggplot2::ggplot_build(f(his_test_plot(), y_rescale = c(2, 6), binwidth = 1))
   expect_identical(built$data, ref$data)
 })
+
+test_that("Nonuniform histogram overlays reuse endpoint differences for their heights", {
+  d <- data.frame(x = c(rep(1, 3L), rep(2, 6L), rep(3, 2L), 4), y = seq_len(12L))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  f <- fmt_his
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) >= 4L && exists("peak", envir = parent.frame(), inherits = FALSE)) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  environment(f)$fmt_his <- f
+  build <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1L))$data
+  expect_identical(build(f), build(fmt_his))
+})
