@@ -453,6 +453,12 @@
   params <- plot$facet$params
   facets <- c(params$facets, params$rows, params$cols)
   if (!length(facets)) return(NULL)
+  facet_names <- names(facets)
+  if (!anyDuplicated(facet_names) && length(facet_names) == length(facets) &&
+      all(vapply(seq_along(facets), function(i) {
+        expr <- rlang::get_expr(facets[[i]])
+        is.symbol(expr) && identical(as.character(expr), facet_names[[i]])
+      }, logical(1L)))) return(facet_names)
   static_lookup <- function(expr, env) {
     if (rlang::is_string(expr)) return(expr)
     if (!is.symbol(expr)) return(character())

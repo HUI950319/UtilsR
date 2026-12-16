@@ -801,3 +801,17 @@ test_that("Shared facet schemas reuse already distinct source names", {
   vars <- ggplot2::vars(as.character(k3))
   expect_identical(f(p, vars), names(data))
 })
+
+test_that("Ordinary named facet variables retain their declaration order", {
+  f <- .plot_facet_columns
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x)[[1L]], quote(lapply))) stop("performed redundant work")
+    base::"unlist"(x, ...)
+  }), parent = environment(f))
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::facet_grid(ggplot2::vars(gear), ggplot2::vars(cyl))
+  expect_identical(f(p), c("gear", "cyl"))
+  alias <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::facet_wrap(ggplot2::vars(transmission = am))
+  expect_identical(.plot_facet_columns(alias), c("transmission", "am"))
+})

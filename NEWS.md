@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_scale()` reuses the declared facet variables when each name directly matches its source column.
+
 * `fmt_scale()` and other facet-aware formatters reuse the existing column names when layers have the same schema.
 
 * `fmt_raster()` looks at the first and last span coordinates before testing for a shared boundary.
