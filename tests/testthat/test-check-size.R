@@ -915,3 +915,16 @@ test_that("Aliased plain character objects share lobstr row measurements", {
   expect_identical(visits, 1L)
 
 })
+
+test_that("Two aliases reuse the measured shared object size", {
+  skip_if_not_installed("lobstr")
+  item <- list(value = rep(2, 200L))
+  env <- list2env(list(x = item, y = item), parent = emptyenv())
+  reference <- check_size(envir = env, method = "lobstr")[["_data"]]
+  original <- lobstr::obj_size
+  local_mocked_bindings(obj_size = function(..., env) {
+    if (...length() > 1L) stop("performed redundant work")
+    original(..., env = env)
+  }, .package = "lobstr")
+  expect_identical(check_size(envir = env, method = "lobstr")[["_data"]], reference)
+})

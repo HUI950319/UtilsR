@@ -233,8 +233,10 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     readable <- if (length(failed)) object_metrics[!failed] else object_metrics
     values <- unname(lapply(readable, `[[`, "value"))
     total_mb <- tryCatch({
-      same_object <- length(values) >= 32L &&
-        all(vapply(values[-1L], rlang::is_reference, logical(1L), y = values[[1L]]))
+      last <- length(values)
+      same_object <- rlang::is_reference(values[[1L]], values[[last]]) &&
+        (last == 2L || all(vapply(values[seq.int(2L, last - 1L)], rlang::is_reference,
+                                  logical(1L), y = values[[1L]])))
       if (same_object) {
         object_info$Size[[1L]]
       } else {
