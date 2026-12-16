@@ -605,7 +605,11 @@ plt_dist <- function(data,
       tally <- .factor_tally(value)
       return(length(tally$codes) + as.integer(sum(tally$counts) < length(value)))
     }
-    if (native) return(length(unique(as.integer(value))))
+    if (native) {
+      codes <- as.integer(value)
+      if (length(codes) >= 1024L && isFALSE(is.unsorted(codes, strictly = TRUE))) return(length(codes))
+      return(length(unique(codes)))
+    }
     length(unique(value))
   }
 

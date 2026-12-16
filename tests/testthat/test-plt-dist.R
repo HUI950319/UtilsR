@@ -1782,3 +1782,20 @@ test_that("Equal stack annotations produce a single formatted label", {
   draw <- function(fn) fn(d, c("x", "g"), type = "bar", fmt_text = NULL, save = NULL)$data
   expect_identical(draw(f), draw(plt_dist))
 })
+
+test_that("Bar chart sizing counts strictly ordered factor axes directly", {
+  values <- sprintf("cell-%05d", seq_len(1300L))
+  d <- data.frame(x = factor(values, levels = values), group = rep(c("a", "b"), 650L))
+  f <- plt_dist
+  environment(f) <- list2env(list(
+    .save_sized = function(p, save, panel, ...) list(panel = panel, data = p$data),
+    unique = function(x, ...) {
+      if (identical(substitute(x), quote(as.integer(value))) && length(x) == nrow(d))
+        stop("performed redundant work")
+      base::unique(x, ...)
+    }
+  ), parent = environment(f))
+  out <- f(d, c("x", "group"), type = "bar", theme_use = ggplot2::theme_void())
+  expect_equal(out$panel, c(1170, 4))
+  expect_identical(as.character(out$data$x), values)
+})

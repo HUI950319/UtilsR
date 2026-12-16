@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_dist()` count strictly ordered distribution factor axes from their codes.
+
 * `lv()` read distinct decreasing numeric inspection levels in ascending order.
 
 * `color()` use one-based integer colour values directly as palette bins.
