@@ -2601,3 +2601,16 @@ test_that("Wholly unparseable intervals keep their original text", {
   expect_identical(out, x)
   expect_identical(suppressWarnings(f(x, output = "p")), setNames(rep(NA_real_, length(x)), names(x)))
 })
+
+test_that("Decreasing repeated estimates can format their adjacent runs", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == 1200L && x[[1L]] > tail(x, 1L)) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if(!"vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  e <- rep(12:1, each = 100L)
+  x <- sprintf("%0.3f (%0.3f, %0.3f)", e, e - seq_along(e)/1000, e + seq_along(e)/1000)
+  expected <- stat_ci_parse(x, exp = FALSE, digits = 3L)
+  expect_identical(f(x, exp = FALSE, digits = 3L), expected)
+})
