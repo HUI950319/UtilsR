@@ -2,6 +2,377 @@
 
 ## UtilsR 0.6.24
 
+- [`grob_insert()`](https://hui950319.github.io/UtilsR/reference/grob_insert.md)
+  reuses ordered spans when checking added margins.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  use the existing interval order for presorted UpSet sets.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  share the descending key for repeated numeric alluvial categories.
+
+- [`fmt_ref()`](https://hui950319.github.io/UtilsR/reference/fmt_ref.md)
+  validates a constant reference-line colour directly.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  check summary endpoints before constructing descending missingness
+  counts.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  reuse numeric Jaccard intervals already ordered by their starts.
+
+- [`PlotDumbbell()`](https://hui950319.github.io/UtilsR/reference/PlotDumbbell.md)
+  reuse a sampled descending category key in dumbbell plot ordering.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  reject unordered circle scores with a small descending sample.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  sample descending numeric circle groups before allocating the order
+  key.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  sample descending raster span starts before allocating their full
+  ordering key.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  prevent integer overflow when validating cumulative raster widths.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses coefficient lengths after subnormal probability rounding.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) use
+  native one-based survey bins for inspection quantiles.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  parse repeated plain ASCII interval strings without scanning their
+  encoding.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  normalizes a full vector of Unicode exponent signs in one pass.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) center
+  integer64 inspection spreads without copying observed inputs.
+
+- The shared factor tally uses native one-based sparse bin codes.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  counts uniform text markers from one value.
+
+- [`fmt_his()`](https://hui950319.github.io/UtilsR/reference/fmt_his.md)
+  skips the full bin minimum when endpoint counts rule out equal
+  heights.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  carry validated factor subgroup lengths into the recode.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  share a sampled descending key when encoding numeric combinations.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  fill sampling codes for complete single-key sparse factor strata.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  return unchanged negative point glyphs before shape dictionary lookup.
+
+- [`fmt_strip2()`](https://hui950319.github.io/UtilsR/reference/fmt_strip2.md)
+  reuses complete strip label and fill vectors.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  use one observed dictionary level for constant logical combination
+  columns.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  fill constant rank-correlation axes with their average rank.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  keep native integer storage while ranking descending scores.
+
+- [`PlotRankCor()`](https://hui950319.github.io/UtilsR/reference/PlotRankCor.md)
+  sample descending method blocks before negating rank codes.
+
+- [`fmt_point()`](https://hui950319.github.io/UtilsR/reference/fmt_point.md)
+  build distinct numeric point strata directly in their factor order.
+
+- [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
+  count strictly ordered distribution factor axes from their codes.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) read
+  distinct decreasing numeric inspection levels in ascending order.
+
+- `color()` use one-based integer colour values directly as palette
+  bins.
+
+- `color()` use native double storage for unclassed numeric colour
+  positions.
+
+- `utils_print()` tabulate one-based compact sparkline samples directly.
+
+- `color()` find logical colour categories without copying observed
+  values.
+
+- `color()` decode a constant preview palette without building a colour
+  dictionary.
+
+- `color()` reuse endpoint opacity when encoding palette preview hex
+  values.
+
+- `color()` use differing opacity endpoints to reject uniform palette
+  contrast.
+
+- `color()` check one contrast bound for single-regime preview channels.
+
+- `color()` avoid a redundant offset when rescaling zero-based colours.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) count
+  large factor group summaries from the observed codes.
+
+- [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) reuse the
+  complete ordered numeric group count when checking table width.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  sample decreasing integer bin labels before building their full
+  ordering key.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  sample decreasing quantile order before allocating the full key.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  reuse validated plain integer recode indices.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  fill entirely missing factor recodes directly.
+
+- [`plt_cat()`](https://hui950319.github.io/UtilsR/reference/plt_cat.md)
+  uses singleton background values directly without testing whether the
+  fills are uniform.
+
+- [`plt_cat()`](https://hui950319.github.io/UtilsR/reference/plt_cat.md)
+  remaps missing background group codes only when the axis has a missing
+  level.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  reuses signed factor codes for distinct and repeated descending runs.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  filters zero positions directly instead of rebuilding the interval
+  index.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  reuses the original sizes for intact sets and measures the pruned
+  sizes once.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  uses the one shared endpoint when two nonempty numeric feature ranges
+  only touch.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  counts a singleton at an observed sparse-range endpoint directly.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  forms the observed endpoint and size vectors once when counting
+  interval-style intersections.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  uses known node counts to build constant paths before testing whether
+  stage columns share storage.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  uses one percentage string when all nodes in a stage have the same
+  share.
+
+- [`fmt_tag()`](https://hui950319.github.io/UtilsR/reference/fmt_tag.md)
+  reuses positions, sizes and colors that already have one plain value
+  per plot.
+
+- [`PlotCircleLollipop()`](https://hui950319.github.io/UtilsR/reference/PlotCircleLollipop.md)
+  confirms labels are available directly from an observed first or last
+  feature name.
+
+- [`PlotButterfly()`](https://hui950319.github.io/UtilsR/reference/PlotButterfly.md)
+  computes finite-input scaling bounds without first scanning varying
+  strata for missingness.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  uses integer differences starting at one as median frequencies without
+  offsetting them.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  uses a small sample to rule out decreasing group runs before creating
+  a full signed vector.
+
+- [`PlotScatter3()`](https://hui950319.github.io/UtilsR/reference/PlotScatter3.md)
+  confirms two observed factor levels from differing endpoints before
+  scanning the codes.
+
+- [`PlotScatter2()`](https://hui950319.github.io/UtilsR/reference/PlotScatter2.md)
+  shares the ggplot theme-function lookup across its marginal legends.
+
+- [`PlotScatter2()`](https://hui950319.github.io/UtilsR/reference/PlotScatter2.md)
+  uses a complete plain color or shape mapping without copying its
+  values first.
+
+- [`PlotScatter2()`](https://hui950319.github.io/UtilsR/reference/PlotScatter2.md)
+  reuses finite extrema for annotation placement when a native axis has
+  missing values.
+
+- [`PlotScatter1()`](https://hui950319.github.io/UtilsR/reference/PlotScatter1.md)
+  checks sampled factor codes before allocating a reversed ordering key.
+
+- [`PlotScatter1()`](https://hui950319.github.io/UtilsR/reference/PlotScatter1.md)
+  can retain a single factor level from an observed endpoint without
+  scanning its codes.
+
+- [`fmt_scale()`](https://hui950319.github.io/UtilsR/reference/fmt_scale.md)
+  reuses the declared facet variables when each name directly matches
+  its source column.
+
+- [`fmt_scale()`](https://hui950319.github.io/UtilsR/reference/fmt_scale.md)
+  and other facet-aware formatters reuse the existing column names when
+  layers have the same schema.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  looks at the first and last span coordinates before testing for a
+  shared boundary.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  measures distinct descending panel spans without building viewport
+  group keys.
+
+- [`fmt_raster()`](https://hui950319.github.io/UtilsR/reference/fmt_raster.md)
+  uses existing integer cell sizes without truncating them when summing
+  panel spans.
+
+- [`grob_insert()`](https://hui950319.github.io/UtilsR/reference/grob_insert.md)
+  and
+  [`grob_add()`](https://hui950319.github.io/UtilsR/reference/grob_add.md)
+  reuse the layout name vector when all rows are panel candidates.
+
+- [`grob_insert()`](https://hui950319.github.io/UtilsR/reference/grob_insert.md)
+  and
+  [`grob_add()`](https://hui950319.github.io/UtilsR/reference/grob_add.md)
+  use the level dictionary to find panels in a long factor layout.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  directly extracts a small set of classed columns from a wide ordinary
+  data.table.
+
+- [`set_wd()`](https://hui950319.github.io/UtilsR/reference/set_wd.md)
+  retains the file count and identifies an unavailable size when none of
+  the listed files can be measured.
+
+- [`set_wd()`](https://hui950319.github.io/UtilsR/reference/set_wd.md)
+  reports unavailable contents when an existing directory cannot be
+  read.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  recognizes the scalar for complete coverage without scanning the
+  partial row mask.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  compares existing donor counts with the retained row count for native
+  target columns.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  builds both components directly when every token has a scientific
+  exponent.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  skips rebuilding raw value keys when a complete labelled predictor
+  already has distinct category codes.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  carries completeness through native Date, POSIXct and difftime
+  conversion.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses centering and scaling results for identical native predictor
+  references.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  builds the single observed factor code directly and restores the
+  recorded missing rows.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  measures the shared total again if active aliases report different
+  sizes during inspection.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses coefficient lengths during subnormal decimal rounding.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  uses existing extrema to rule out signed zeros before formatting
+  repeated numeric values.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  avoids a uniformity scan when nearly significant values have different
+  endpoints.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  skips the full count range check when endpoint counts already differ.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  and [`lv()`](https://hui950319.github.io/UtilsR/reference/lv.md) tally
+  observed rows of a one-level factor without general category grouping.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  formats a full-width bar once when all displayed sizes reach the scale
+  limit.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  rejects descending order using the endpoints when they already
+  increase.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  uses the measured shared size for small alias sets and checks the end
+  references first.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  gathers candidate numeric indices without building a second
+  missingness mask.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  reuses well-encoded colour inputs directly while finding invalid
+  values.
+
+- [`.cat_message()`](https://hui950319.github.io/UtilsR/reference/dot-cat_message.md)
+  skips timestamp measurement for a single unwrapped line.
+
+- [`.cat_box()`](https://hui950319.github.io/UtilsR/reference/dot-cat_box.md)
+  inspects the original text when every entry contains a newline.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  returns the named missing result directly after validating the
+  significance map.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids rebuilding a repeated input when its spellings already have no
+  surrounding whitespace.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  writes the bound directly for zero probabilities at precisions below
+  the double display step.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  checks the extremes of finite native columns when all values use one
+  high precision.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  uses a scalar precision maximum when deciding whether to rebuild
+  interval bounds for width checks.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  uses the existing extrema proof and a single index for mixed log-ratio
+  rows.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  shares the constant decimal-field summary between display precision
+  and rounding units.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  defers full rounding-unit comparisons until repeated rows need hash
+  grouping.
+
 - [`plt_dist()`](https://hui950319.github.io/UtilsR/reference/plt_dist.md)
   formats uniform counts and percentages once and recycles the resulting
   label.
@@ -14846,10 +15217,11 @@
 
 - [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
   gains `method = "lobstr"`, which sizes objects with
-  `lobstr::obj_size()`: rows include captured environments and compact
-  ALTREP sizes, and the total counts storage shared between objects
-  once. The default `method = "object.size"` keeps the previous
-  estimates. lobstr is suggested.
+  [`lobstr::obj_size()`](https://lobstr.r-lib.org/reference/obj_size.html):
+  rows include captured environments and compact ALTREP sizes, and the
+  total counts storage shared between objects once. The default
+  `method = "object.size"` keeps the previous estimates. lobstr is
+  suggested.
 
 - [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
   gains `envir`, so objects in a function frame or any other environment

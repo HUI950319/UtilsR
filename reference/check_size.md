@@ -42,7 +42,8 @@ check_size(
 
   Size estimator: `"object.size"` (default) uses
   [`utils::object.size()`](https://rdrr.io/r/utils/object.size.html) and
-  sums the rows for the total; `"lobstr"` uses `lobstr::obj_size()`,
+  sums the rows for the total; `"lobstr"` uses
+  [`lobstr::obj_size()`](https://lobstr.r-lib.org/reference/obj_size.html),
   which requires the lobstr package and counts storage shared between
   objects once in the total.
 
