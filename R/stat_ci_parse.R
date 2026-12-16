@@ -706,21 +706,23 @@ stat_ci_parse <- function(x,
       -ex + 0
     })
   }
-  d <- if (need_digits) restore(do.call(pmax, c(dec, list(0L))), 2L)
+  common <- if (need_unit && length(hit) >= 1024L) {
+    vapply(dec, function(values) {
+      first <- values[[1L]]
+      if (isTRUE(first == values[[length(values)]] && min(values) == max(values))) first else NA_real_
+    }, numeric(1L))
+  }
+  fixed_precision <- length(common) > 0L && !anyNA(common)
+  d <- if (need_digits) {
+    precision <- if (fixed_precision) rep.int(max(0, common), length(hit)) else
+      do.call(pmax, c(dec, list(0L)))
+    restore(precision, 2L)
+  }
   # Display-only callers use the printed precision but never infer a scale.
   unit <- if (need_unit) {
-    if (length(hit) >= 1024L) {
-      common <- vapply(dec, function(values) {
-        first <- values[[1L]]
-        if (isTRUE(first == values[[length(values)]] && min(values) == max(values))) first else NA_real_
-      }, numeric(1L))
-      if (!anyNA(common)) {
-        units <- rep(10^-common[token_index], each = length(hit))
-        dim(units) <- c(length(hit), 3L)
-      } else {
-        units <- 10^-do.call(cbind, dec)
-        if (length(dec) < 3L) units <- units[, token_index, drop = FALSE]
-      }
+    if (fixed_precision) {
+      units <- rep(10^-common[token_index], each = length(hit))
+      dim(units) <- c(length(hit), 3L)
     } else {
       units <- 10^-do.call(cbind, dec)
       if (length(dec) < 3L) units <- units[, token_index, drop = FALSE]

@@ -2694,3 +2694,14 @@ test_that("Ordered interval runs avoid comparing full rounding columns", {
   expect_identical(f(est, est - 1, est + 1, units, FALSE, valid),
                    .ci_scale(est, est - 1, est + 1, units, FALSE, valid))
 })
+
+test_that("Fixed decimal fields reuse the detected display precision", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("pmax" = function(x, ...) {
+    if (length(x) == 1300L) stop("performed redundant work")
+    base::"pmax"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.25 (%d.00, %d.500)", seq_len(1300L), seq_len(1300L), seq_len(1300L))
+  expect_identical(f(x), .ci_extract(x))
+  expect_identical(f(x)$digits, rep(3, length(x)))
+})
