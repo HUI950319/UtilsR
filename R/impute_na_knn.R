@@ -443,7 +443,14 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     which(missing_cols)
   } else {
     candidates <- which(missing_cols | converted_columns | classed)
-    candidates[vapply(backend_data[candidates], anyNA, logical(1))]
+    native <- !classed[candidates]
+    incomplete <- logical(length(candidates))
+    if (any(native)) {
+      native_counts <- donor_counts[names(data_for_impute)[candidates[native]]]
+      incomplete[native] <- native_counts < nrow(backend_data)
+    }
+    if (any(!native)) incomplete[!native] <- vapply(backend_data[candidates[!native]], anyNA, logical(1))
+    candidates[incomplete]
   }
   backend_variables <- backend_names[missing_backend]
   result <- data_for_impute

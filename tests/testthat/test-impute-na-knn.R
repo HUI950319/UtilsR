@@ -1715,3 +1715,24 @@ test_that("Distinct labelled KNN codes need no repeated raw values lookup", {
   expect_identical(f(d, k = 2L, verbose = FALSE),
                    impute_na_knn(d, k = 2L, verbose = FALSE))
 })
+
+test_that("Native KNN donor counts identify holes after empty rows are removed", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("vapply" = function(X, ...) {
+    if (identical(substitute(X), quote(backend_data[candidates]))) stop("performed redundant work")
+    base::"vapply"(X, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(x = c(NA, NA, 2, 3, 4, 5), y = c(NA, 1:5))
+  fill <- function(data, variable, ...) {
+    expect_identical(variable, ".knn_1")
+    data[[variable]][is.na(data[[variable]])] <- 2
+    data
+  }
+  local_mocked_bindings(kNN = fill, .package = "VIM")
+  compare <- function(fn) {
+    expect_warning(out <- fn(d, k = 2L, verbose = FALSE), "KNN left 2 missing")
+    out
+  }
+  expect_identical(compare(f), compare(impute_na_knn))
+})
