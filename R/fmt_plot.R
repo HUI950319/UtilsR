@@ -1752,9 +1752,14 @@ fmt_ref <- function(plot,
     other_axis <- if (axis == "x") "y" else "x"
     data <- if (shared_positions && cacheable) reference_args[[other_axis]]$data
     if (is.null(data)) {
-      data <- data.frame(.fmt_ref_intercept = values,
-                         .fmt_ref_group = seq_along(values))
-      for (name in names(styles)) data[[paste0(".fmt_ref_", name)]] <- styles[[name]]
+      if (is.null(attributes(values))) {
+        fields <- c(list(.fmt_ref_intercept = values, .fmt_ref_group = seq_along(values)),
+                    stats::setNames(styles, paste0(".fmt_ref_", names(styles))))
+        data <- vctrs::new_data_frame(fields, n = length(values))
+      } else {
+        data <- data.frame(.fmt_ref_intercept = values, .fmt_ref_group = seq_along(values))
+        for (name in names(styles)) data[[paste0(".fmt_ref_", name)]] <- styles[[name]]
+      }
     }
     mapping <- ggplot2::aes(
       colour = I(.data[[".fmt_ref_colour"]]),

@@ -718,17 +718,16 @@ test_that("Uniform reference lines only need one validated colour value", {
 test_that("Equal reference positions reuse the same frame for both axes", {
   p <- ggplot2::ggplot(data.frame(x = 0:5), ggplot2::aes(x, x)) + ggplot2::geom_point()
   values <- seq(1, 4, length.out = 12L)
-  f <- fmt_ref
+  draw <- function() ggplot2::ggplot_build(
+    fmt_ref(p, x = values, y = values, color = c("red", "blue")))$data
+  expected <- draw()
   calls <- 0L
-  environment(f) <- list2env(list(data.frame = function(...) {
-    if (".fmt_ref_intercept" %in% names(list(...))) {
-      calls <<- calls + 1L
-      if (calls > 1L) stop("built equal horizontal and vertical reference frames twice")
-    }
-    base::data.frame(...)
-  }), parent = environment(f))
-  draw <- function(fn) ggplot2::ggplot_build(fn(p, x = values, y = values, color = c("red", "blue")))$data
-  expect_identical(draw(f), draw(fmt_ref))
+  constructor <- vctrs::new_data_frame
+  local_mocked_bindings(new_data_frame = function(x, ...) {
+    if (".fmt_ref_intercept" %in% names(x)) calls <<- calls + 1L
+    constructor(x, ...)
+  }, .package = "vctrs")
+  expect_identical(draw(), expected)
   expect_identical(calls, 1L)
 })
 
@@ -771,4 +770,16 @@ test_that("Reference lines preserve repeated numeric palette indices after valid
     f(col, ...)
   }, .package = "grDevices")
   expect_identical(run(), wanted)
+})
+
+test_that("Native reference layers assemble their style fields together", {
+  d <- data.frame(v = 1:4)
+  p <- ggplot2::ggplot(d, ggplot2::aes(v, v)) + ggplot2::geom_point()
+  f <- fmt_ref
+  environment(f) <- list2env(list(data.frame = function(...) {
+    if (".fmt_ref_intercept" %in% names(as.list(substitute(list(...)))[-1L])) stop("performed redundant work")
+    base::data.frame(...)
+  }), parent = environment(f))
+  run <- function(fn) fn(p, x = seq_len(20L), color = rep(c("red", "blue"), 10L))$layers[[2L]]$data
+  expect_identical(run(f), run(fmt_ref))
 })
