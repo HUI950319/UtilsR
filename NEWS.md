@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_frame()` shares themed strip borders across identical side and fill settings.
+
 * Legend discovery adds calculated defaults only when their aesthetics are missing.
 
 * Legend discovery retains plain mappings when no calculated defaults need combining.

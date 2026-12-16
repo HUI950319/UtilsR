@@ -200,14 +200,19 @@ fmt_frame <- function(plot) {
     if (outside) "tlbr" else
       c(t = "tlr", b = "blr", l = "tlb", r = "trb")[[pos]]
   }
+  previous_side <- previous_fill <- framed_rect <- NULL
   strip_rect <- function(side, fill) {
-    if (clipped) {
+    if (identical(side, previous_side) && identical(fill, previous_fill)) return(framed_rect)
+    framed_rect <<- if (clipped) {
       .frame_state$sides(sides = side, fill = fill, colour = colour,
                          linewidth = border$linewidth, linetype = border$linetype)
     } else {
       ggplot2::element_rect(fill = fill, colour = colour, linewidth = shown,
                             linetype = border$linetype, linejoin = "mitre")
     }
+    previous_side <<- side
+    previous_fill <<- fill
+    framed_rect
   }
 
   new <- list(

@@ -562,3 +562,24 @@ test_that("Wrapped ggh4x strip sides share one placement lookup", {
   expect_identical(out$facet$strip$given_elements$background_x[[1L]]$fill, "red")
 
 })
+
+test_that("Identical themed strip backgrounds share a framed rectangle", {
+  skip_if_not_installed("ggh4x")
+  d <- data.frame(x = 1:4, group = rep(c("A", "B"), each = 2L))
+  el <- ggplot2::element_rect(fill = "gold")
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, x)) + ggplot2::geom_point() +
+    ggh4x::facet_wrap2(ggplot2::vars(group),
+      strip = ggh4x::strip_themed(background_x = rep(list(el), 8L))) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::theme(panel.border = ggplot2::element_rect(colour = "black"))
+  run <- function() .frame_leaf(p)$facet$strip$given_elements$background_x
+  expected <- run()
+  rect <- ggplot2::element_rect
+  calls <- 0L
+  local_mocked_bindings(element_rect = function(fill = NULL, ...) {
+    if (identical(fill, "gold")) calls <<- calls + 1L
+    rect(fill = fill, ...)
+  }, .package = "ggplot2")
+  expect_identical(run(), expected)
+  expect_identical(calls, 1L)
+})
