@@ -280,6 +280,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (is.double(raw)) {
       missing <- restore_rows[[var_name]]
       complete <- !length(missing)
+      if (!restore && length(raw) >= 1024L && nlevels(categories) >= length(raw) &&
+          !anyNA(codes) && !anyDuplicated(codes)) next
       ordered <- complete && length(raw) >= 1024L &&
         isFALSE(is.unsorted(raw, strictly = TRUE))
       values <- if (ordered) raw else unique(if (complete) raw else raw[-missing])

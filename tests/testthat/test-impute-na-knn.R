@@ -1696,3 +1696,22 @@ test_that("Complete native KNN dates carry their observation proof through conve
   expect_true(any(grepl("KNN left 1 missing", warnings, fixed = TRUE)))
   expect_equal(out$score, c(1L, 2L, NA_integer_, 4L, 4L, 6L))
 })
+
+test_that("Distinct labelled KNN codes need no repeated raw values lookup", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (length(x) == 1200L && is.double(x) && grepl("raw", paste(deparse(substitute(x)), collapse = " "), fixed = TRUE)) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  skip_if_not_installed("haven")
+  score <- c(seq.int(600L, 1L), seq.int(1200L, 601L)) / 8
+  d <- data.frame(x = haven::labelled(score, labels = c(first = -2, unused = -1)),
+                  y = c(seq_len(1199L), NA_integer_))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    data[[variable]][1200L] <- 7L
+    data
+  }, .package = "VIM")
+  expect_identical(f(d, k = 2L, verbose = FALSE),
+                   impute_na_knn(d, k = 2L, verbose = FALSE))
+})
