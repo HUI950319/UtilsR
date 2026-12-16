@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` and `lv()` skip the level count table for long factors with wholly missing rows.
+
 * `PlotScatter1()` builds the final factor immediately for long logical grouping columns that are entirely missing.
 
 * `check_packages()` reads the package metadata directly when an installed-package cache is corrupt.

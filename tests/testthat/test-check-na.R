@@ -1925,3 +1925,15 @@ test_that("Quality reports with zero special markers skip their shading pass", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Wholly missing factor rows need no level-frequency table", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes)) && length(x) == 2000L) stop("performed redundant work")
+    base::"tabulate"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_character_, 2000L), levels = sprintf("g%04d", seq_len(1800L)))
+  tally <- f(x)
+  expect_identical(tally, .factor_tally(x))
+  expect_identical(tally$codes, integer())
+})
