@@ -1485,3 +1485,15 @@ test_that("Descending numeric runs use one ordering vector", {
   expect_identical(f(x), fct_to_combine(x))
   expect_identical(passes, 1L)
 })
+
+test_that("Uniform logical combination inputs use a single observed key", {
+  x <- rep.int(TRUE, 1500L)
+  y <- factor(rep(c("b", "a", "c"), 500L))
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && is.logical(x) && length(x) == 1500L) stop("performed redundant work")
+    base::"+"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+  expect_identical(f(!x, y), fct_to_combine(!x, y))
+})

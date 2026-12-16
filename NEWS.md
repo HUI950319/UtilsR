@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` use one observed dictionary level for constant logical combination columns.
+
 * `PlotRankCor()` fill constant rank-correlation axes with their average rank.
 
 * `PlotRankCor()` keep native integer storage while ranking descending scores.

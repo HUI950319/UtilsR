@@ -361,10 +361,14 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.factor(v)) {
       return(list(codes = as.integer(v), labels = levels(v)))
     }
+    n <- length(v)
     if (is.logical(v) && !is.object(v)) {
+      if (n >= 1024L && isTRUE(v[[1L]] == v[[n]]) &&
+          (if (v[[1L]]) isTRUE(all(v)) else isFALSE(any(v)))) {
+        return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
+      }
       return(list(codes = v + 1L, labels = c("FALSE", "TRUE")))
     }
-    n <- length(v)
     if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&
         isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
       return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
