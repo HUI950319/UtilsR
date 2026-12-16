@@ -397,7 +397,7 @@ stat_ci_parse <- function(x,
       zero <- which(v == 0)
       if (length(zero)) v[zero] <- 0    # -0 would print as "-0.00"
     }
-    if (any(d > 7881L)) .check_width(v, d, rounded = TRUE)
+    if (upper_digits > 7881L) .check_width(v, d, rounded = TRUE)
     sprintf("%.*f", d, v)
   }
   fmt <- function(v, d) {

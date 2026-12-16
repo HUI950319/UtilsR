@@ -2614,3 +2614,16 @@ test_that("Decreasing repeated estimates can format their adjacent runs", {
   expected <- stat_ci_parse(x, exp = FALSE, digits = 3L)
   expect_identical(f(x, exp = FALSE, digits = 3L), expected)
 })
+
+test_that("Ordinary interval precision bypasses repeated width threshold checks", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(d > 7881L))) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  values <- c("0.13 (0.01, 0.25)", "0.135 (0.005, 0.265)")
+  expect_identical(f(values, exp = FALSE), stat_ci_parse(values, exp = FALSE))
+  large <- "0 (0, 1)"
+  expect_identical(f(large, exp = FALSE, digits = 8000),
+                   stat_ci_parse(large, exp = FALSE, digits = 8000))
+})
