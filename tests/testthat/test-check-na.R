@@ -1901,3 +1901,13 @@ test_that("Disabled marker reporting starts with known zero marker counts", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Packed factor cell decoding does not divide its last remaining field", {
+  d <- data.frame(a = factor(rep(1:4, 1200L)), b = factor(rep(1:3, 1600L)))
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("%/%" = function(a, b) {
+    if (identical(substitute(a), quote(id)) && b == 4L) stop("performed redundant work")
+    base::"%/%"(a, b)
+  }), parent = environment(f))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

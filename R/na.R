@@ -666,9 +666,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   for (j in rev(seq_along(vars))) {
     if (key[[j]] != j) next
     size <- sizes[[j]]
-    codes <- if (size == 1L) constant else id %% size + 1L
+    leading <- length(varying) && j == varying[[1L]]
+    codes <- if (size == 1L) constant else if (leading) id + 1L else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
-    if (size > 1L) id <- id %/% size
+    if (size > 1L && !leading) id <- id %/% size
   }
   for (j in which(key != seq_along(key))) decoded[[j]] <- decoded[[key[[j]]]]
   stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
