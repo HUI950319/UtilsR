@@ -2173,3 +2173,16 @@ test_that("Explicit factor missing levels reuse the flattened member positions",
   }), parent = environment(f))
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
+
+test_that("UpSet intersection counting reuses observed endpoints", {
+  f <- .upset_observed_intersections
+  copies <- 0L
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(last)) && identical(substitute(i), quote(observed)))
+      copies <<- copies + 1L
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(a = seq_len(10L), empty = integer(), b = seq_len(230L), c = seq_len(191L))
+  expect_identical(f(sets), .upset_observed_intersections(sets))
+  expect_identical(copies, 1L)
+})

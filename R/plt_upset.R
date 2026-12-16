@@ -739,13 +739,14 @@ plt_upset <- function(data,
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
   observed <- which(sizes > 0L)
   starts <- vapply(sets[observed], function(rows) rows[[1L]], numeric(1L))
-  if (all(starts == starts[1L]) && all(last[observed] == last[observed[1L]]) &&
-      all(sizes[observed] == sizes[observed[1L]])) {
+  ends <- last[observed]
+  observed_sizes <- sizes[observed]
+  if (all(starts == starts[[1L]]) && all(ends == ends[[1L]]) &&
+      all(observed_sizes == observed_sizes[[1L]])) {
     reference <- sets[[observed[1L]]]
     if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
   }
   by_start <- order(starts)
-  ends <- last[observed]
   gaps <- which(cummax(ends[by_start])[-nonempty] < starts[by_start[-1L]])
   if (length(gaps) == nonempty - 1L) return(nonempty)
   if (length(gaps)) {
@@ -756,7 +757,7 @@ plt_upset <- function(data,
     }, integer(1L))
     return(sum(counts))
   }
-  dense <- sizes[observed] == ends - starts + 1L
+  dense <- observed_sizes == ends - starts + 1L
   sparse <- which(!dense)
   one_sparse <- length(sparse) == 1L && sizes[observed[sparse]] <= max(ends) / 16
   if (!length(sparse) || one_sparse) {
