@@ -2187,3 +2187,13 @@ test_that("Unequal sample endpoints bypass tests for constant raster spans", {
   expect_identical(f(table, seq_along(starts), "width", NULL, "in", cells),
                    .resolve_panel_size(table, seq_along(starts), "width", NULL, "in", cells))
 })
+
+test_that("Integer cell widths cannot overflow the raster prefix safety bound", {
+  n <- 430L
+  start <- seq_len(n)
+  end <- start + 1L
+  cells <- rep(c(10000000L, 20000000L), length.out = n + 1L)
+  table <- list(layout = data.frame(l = start, r = end))
+  expected <- vapply(start, function(i) as.double(sum(cells[i:end[i]])), numeric(1L))
+  expect_identical(.resolve_panel_size(table, start, "width", NULL, "in", cells), expected)
+})

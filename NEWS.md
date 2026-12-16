@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_raster()` prevent integer overflow when validating cumulative raster widths.
+
 * `stat_pval()` reuses coefficient lengths after subnormal probability rounding.
 
 * `lv()` use native one-based survey bins for inspection quantiles.

@@ -707,14 +707,16 @@ fmt_raster <- function(
         spanning[!duplicated(span_ids, nmax = attr(span_ids, "n"))]
       bounds <- if (length(distinct) >= 32L) c(min(cell_sizes), max(cell_sizes))
       uniform_cells <- length(bounds) && isTRUE(is.finite(bounds[[1L]]) && bounds[[1L]] == bounds[[2L]])
+      max_total <- if (length(bounds)) as.double(bounds[[2L]]) * length(cell_sizes)
       integral_cells <- !uniform_cells && length(bounds) &&
-        bounds[[1L]] >= 0 && is.finite(bounds[[2L]]) &&
-        bounds[[2L]] * length(cell_sizes) <= 2^53 &&
+        bounds[[1L]] >= 0 && is.finite(bounds[[2L]]) && max_total <= 2^53 &&
         ((is.integer(cell_sizes) && !is.object(cell_sizes)) || all(cell_sizes == trunc(cell_sizes)))
       totals <- if (uniform_cells) {
         as.double(cell_sizes[[1L]]) * (to[distinct] - from[distinct] + 1L)
       } else if (integral_cells) {
-        prefix <- c(0, cumsum(as.double(cell_sizes)))
+        cells <- if (is.integer(cell_sizes) && !is.object(cell_sizes) &&
+                     max_total <= .Machine$integer.max) cell_sizes else as.double(cell_sizes)
+        prefix <- c(0, cumsum(cells))
         prefix[to[distinct] + 1L] - prefix[from[distinct]]
       } else vapply(distinct, function(i) {
         sum(cell_sizes[from[i]:to[i]])
