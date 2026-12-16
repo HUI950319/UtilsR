@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `utils_print()` tabulate one-based compact sparkline samples directly.
+
 * `color()` find logical colour categories without copying observed values.
 
 * `color()` decode a constant preview palette without building a colour dictionary.

@@ -3962,3 +3962,13 @@ test_that("Positive table values need no search for signed zeros", {
   output <- function(fn) capture.output(fn(d, n = NULL, width = 40L))
   expect_identical(output(f), output(pr_table))
 })
+
+test_that("Compact sparklines tabulate one-based samples without shifting them", {
+  d <- data.frame(score = rep(c(3L, 1L, 2L, 1L), 370L))
+  f <- pr_spark
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

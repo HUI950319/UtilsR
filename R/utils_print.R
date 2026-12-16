@@ -1660,7 +1660,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     compact <- span < bins && (whole || (length(x) >= 1024L && is.double(x) &&
       all(rng == trunc(rng)) && all(x == trunc(x))))
     if (compact) {
-      counts <- tabulate(x - rng[1L] + 1L, nbins = span + 1L)
+      bins_at <- if (rng[1L] == 1) x else x - rng[1L] + 1L
+      counts <- tabulate(bins_at, nbins = span + 1L)
       return(counts[counts > 0L])
     }
     probe <- x[seq_len(min(length(x), bins + 1))]
