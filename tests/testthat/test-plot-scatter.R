@@ -3596,3 +3596,16 @@ test_that("Dual scatter margin guides use one theme-function lookup", {
   expect_s3_class(f(guides, 12), "ggplot")
   expect_identical(lookups, 1L)
 })
+
+test_that("Two endpoint factor codes establish both scatter histogram groups", {
+  f <- PlotScatter3
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), 2L) && identical(substitute(list(...))[[2L]], quote(codes))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(0.1, 0.4), 600L),
+                  g = factor(rep(c("b", "a"), 600L), levels = c("a", "b")))
+  draw <- function(fn) fn(d, "x", "y", "g", cor_method = "none",
+                          test_method = "none")[[1L]]$data
+  expect_identical(draw(f), draw(PlotScatter3))
+})

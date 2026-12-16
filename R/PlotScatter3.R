@@ -307,8 +307,10 @@ PlotScatter3 <- function(
       }
     } else if (ordinary && length(group_values) >= 1024L && nlevels(group_values) == 2L) {
       codes <- unclass(group_values)
-      if (min(2L, codes, na.rm = TRUE) < max(1L, codes, na.rm = TRUE)) {
-        first <- codes[[1L]]
+      first <- codes[[1L]]
+      both <- isTRUE(first != codes[[length(codes)]]) ||
+        min(2L, codes, na.rm = TRUE) < max(1L, codes, na.rm = TRUE)
+      if (both) {
         if (is.na(first)) first <- codes[match(FALSE, is.na(codes))]
         group_levels <- structure(c(first, 3L - first),
                                   levels = levels(group_values), class = class(group_values))

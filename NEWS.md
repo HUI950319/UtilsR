@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` confirms two observed factor levels from differing endpoints before scanning the codes.
+
 * `PlotScatter2()` shares the ggplot theme-function lookup across its marginal legends.
 
 * `PlotScatter2()` uses a complete plain color or shape mapping without copying its values first.
