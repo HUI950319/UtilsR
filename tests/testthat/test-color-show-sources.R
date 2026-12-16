@@ -4534,3 +4534,17 @@ test_that("Mixed scalar and ramp palettes only encode the scalar at one position
     expect_identical(f(d$two, mapping, alpha), .pal_apply_positions(d$two, mapping, alpha))
   }
 })
+
+test_that("Long valid hexadecimal palette lists need no validation channel matrix", {
+  values <- sprintf("#%06x", seq_len(1120L))
+  palettes <- list(a = values)
+  expected <- pal_get(palettes)
+  matrix_calls <- 0L
+  decode <- grDevices::col2rgb
+  local_mocked_bindings(col2rgb = function(col, ...) {
+    if (length(col) == length(values)) matrix_calls <<- matrix_calls + 1L
+    decode(col, ...)
+  }, .package = "grDevices")
+  expect_identical(pal_get(palettes), expected)
+  expect_identical(matrix_calls, 0L)
+})

@@ -536,6 +536,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     if (!is.object(v) && length(v) > 1024L && .pal_use_unique(v)) {
       v <- unique(v)
     }
+    if (!is.object(v) && length(v) > 1024L &&
+        all(grepl("^#[0-9A-Fa-f]", v[c(1L, length(v))], useBytes = TRUE)) &&
+        .pal_are_colors(v)) return(TRUE)
     # Exclude numeric indices before col2rgb() can parse them as integers.
     rejected <- grepl("^[0-9]", v, useBytes = TRUE)
     if (is.object(v) || anyNA(v)) rejected <- rejected | is.na(v)

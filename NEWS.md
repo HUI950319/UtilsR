@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` validates long literal hexadecimal lists without allocating a channel matrix.
+
 * `check_na()` uses the existing marker total to omit empty shading work.
 
 * `fct_cat()` keeps the original missing row positions when reordering unused factor levels.
