@@ -211,3 +211,20 @@ test_that("Package inventory reuses display counts in the heading", {
                      scientific = FALSE)
   expect_true(any(grepl(paste(expected, "installed copies"), lines, fixed = TRUE)))
 })
+
+test_that("A corrupt installed package cache falls back to package metadata", {
+  calls <- logical()
+  dest <- tempfile()
+  writeLines("not an installed package metadata cache", dest)
+  on.exit(unlink(dest), add = TRUE)
+  local_mocked_bindings(installed.packages = function(lib.loc, noCache) {
+    calls <<- c(calls, noCache)
+    if (!noCache) readRDS(dest)
+    matrix("", 3L, 1L)
+  }, .package = "utils")
+  f <- check_packages
+  environment(f) <- list2env(list(.libPaths = function() tempdir()), parent = environment(f))
+  suppressWarnings(invisible(capture.output(out <- f())))
+  expect_identical(calls, c(FALSE, TRUE))
+  expect_identical(out[["Package_Count"]], c(3L, 3L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_packages()` reads the package metadata directly when an installed-package cache is corrupt.
+
 * `check_system()` reads the free memory command in KiB so BusyBox and procps report the same units.
 
 * `stat_pval()` reuses validated bounds during formatting when every observed string is a numeric value.

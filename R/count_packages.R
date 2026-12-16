@@ -44,7 +44,12 @@ check_packages <- function(refresh = FALSE) {
       if (!dir.exists(path) || file.access(path, 5L) != 0L) {
         stop("directory does not exist or is not readable", call. = FALSE)
       }
-      nrow(utils::installed.packages(lib.loc = path, noCache = refresh))
+      installed <- tryCatch(utils::installed.packages(lib.loc = path, noCache = refresh),
+        error = function(e) {
+          if (refresh || !identical(conditionCall(e), quote(readRDS(dest)))) stop(e)
+          utils::installed.packages(lib.loc = path, noCache = TRUE)
+        })
+      nrow(installed)
     }, error = function(e) {
       warning(sprintf("Cannot read package library %s: %s",
                       sQuote(path), conditionMessage(e)), call. = FALSE)
