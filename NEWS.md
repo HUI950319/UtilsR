@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` writes the bound directly for zero probabilities at precisions below the double display step.
+
 * `stat_ci()` checks the extremes of finite native columns when all values use one high precision.
 
 * `stat_ci_parse()` uses a scalar precision maximum when deciding whether to rebuild interval bounds for width checks.

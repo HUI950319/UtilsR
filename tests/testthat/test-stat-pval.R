@@ -2032,3 +2032,16 @@ test_that("Numeric P-value strings use their existing range during display", {
   y <- c("<0.000001", "0.008", NA_character_, "0.22")
   expect_identical(stat_pval(y, mode = "stars")[[1L]], y[[1L]])
 })
+
+test_that("Zero probabilities with underflowed display steps format directly", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+    if (identical(fmt, "%.340f")) stop("performed redundant work")
+    base::"sprintf"(fmt, ...)
+  }), parent = environment(f))
+  values <- setNames(rep.int(0, 1400L), paste0("p", seq_len(1400L)))
+  expect_identical(f(values, digits = 340, mode = "stars"),
+                   stat_pval(values, digits = 340, mode = "stars"))
+  expect_identical(f(c("1e-337", "0"), digits = 340),
+                   stat_pval(c("1e-337", "0"), digits = 340))
+})

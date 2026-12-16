@@ -443,8 +443,9 @@ stat_pval <- function(x,
   numeric_bounds <- if (!length(bound_at)) p_bounds
   smallest <- function() if (is.null(numeric_bounds)) min(format_x) else numeric_bounds[[1L]]
   largest <- function() if (is.null(numeric_bounds)) max(format_x) else numeric_bounds[[2L]]
-  below_step <- !is.null(step) && length(format_x) >= 1024L && !is.object(format_x) &&
-    isTRUE(largest() < step)
+  below_step <- !is.null(step) && !is.object(format_x) &&
+    if (step == 0) length(format_x) > 0L && isTRUE(largest() == 0) else
+      length(format_x) >= 1024L && isTRUE(largest() < step)
   bounded <- below_step
   hidden <- NULL
   out <- if (mode == "plain" && d == 0L && is.integer(format_x) && !is.object(format_x)) {
