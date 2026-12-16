@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` sample decreasing integer bin labels before building their full ordering key.
+
 * `fct_num()` sample decreasing quantile order before allocating the full key.
 
 * `fct_cat()` reuse validated plain integer recode indices.

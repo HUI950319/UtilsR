@@ -976,3 +976,17 @@ test_that("Unordered quantiles reject decreasing order with a small sample", {
   }), parent = environment(f))
   expect_identical(f(x, nbins = 5L, type = "quantile"), fct_num(x, nbins = 5L, type = "quantile"))
 })
+
+test_that("Unordered integer bin labels avoid a full descending order key", {
+  labels <- c(2001L, seq_len(1500L), -2L)
+  breaks <- c(-Inf, seq_len(length(labels) - 1L), Inf)
+  x <- c(-3, seq(1, 1499, by = 3), NA_real_, 2000)
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(labels)) && length(x) == length(labels)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expected <- .fct_num_cut(x, breaks, labels)
+  expect_identical(f(x, breaks, labels), expected)
+  expect_identical(levels(expected), as.character(labels))
+})
