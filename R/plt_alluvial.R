@@ -725,14 +725,16 @@ plt_alluvial <- function(
         return(formatter(values[[1L]], accuracy = accuracy))
       }
       if (length(values) > 1024L && .pal_use_unique(values)) {
+        sizes <- if (isFALSE(is.unsorted(values)) &&
+                     "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          getExportedValue("vctrs", "vec_run_sizes")(values)
+        }
+        if (length(sizes) && length(sizes) < length(values) / 2L) {
+          return(rep.int(formatter(values[cumsum(sizes)], accuracy = accuracy), sizes))
+        }
         distinct <- unique(values)
-        if (length(distinct) < length(values) / 2) {
-          text <- formatter(distinct, accuracy = accuracy)
-          sizes <- if (isFALSE(is.unsorted(values)) &&
-                       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-            getExportedValue("vctrs", "vec_run_sizes")(values)
-          }
-          return(if (length(sizes)) rep.int(text, sizes) else text[match(values, distinct)])
+        if (length(distinct) < length(values) / 2L) {
+          return(formatter(distinct, accuracy = accuracy)[match(values, distinct)])
         }
       }
       formatter(values, accuracy = accuracy)

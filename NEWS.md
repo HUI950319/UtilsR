@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` formats sorted, repeated label values by their consecutive runs.
+
 * `PlotScatter1()` reuses consecutive runs to encode repeated integer categories in ascending or descending order.
 
 * `fct_num()` checks sampled cut points before attempting to reverse a large breakpoint vector.

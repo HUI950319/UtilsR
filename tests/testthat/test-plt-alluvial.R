@@ -2266,3 +2266,19 @@ test_that("A single alluvial pair counts groups from factor storage", {
   plot <- function(fn) fn(d, "cat", "group", fmt_text = NULL, save = NULL)$data
   expect_identical(plot(f), plot(plt_alluvial))
 })
+
+test_that("Ordered alluvial counts format their consecutive runs", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 1200L) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if(!"vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  cats <- sprintf("c%04d", 1:1200)
+  d <- data.frame(cat = factor(rep(cats, rep(1:3, each = 400L)), levels = cats),
+                  group = "only")
+  run <- function(fn) fn(d, "cat", "group", label_args = list(style = "count"),
+                         fmt_text = NULL, save = NULL)$data
+  expect_identical(run(f), run(plt_alluvial))
+})
