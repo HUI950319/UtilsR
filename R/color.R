@@ -750,7 +750,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 #' @keywords internal
 #' @noRd
 .pal_numeric_positions <- function(x, reverse) {
-  values <- if (is.integer(x) && !is.object(x) && is.null(dim(x))) unname(x) else .pal_numeric_values(x)
+  values <- if (is.double(x) && is.null(attributes(x))) x else
+    if (is.integer(x) && !is.object(x) && is.null(dim(x))) unname(x) else .pal_numeric_values(x)
   n <- length(values)
   if (!n) return(list(n = n, placed = NULL, at = numeric(), index = NULL))
   ends <- as.double(c(min(values), max(values)))

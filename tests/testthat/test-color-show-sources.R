@@ -4642,3 +4642,15 @@ test_that("Logical palette categories preserve first appearance with missing end
   w <- rep(c(FALSE, NA), 720L)
   expect_identical(f(w), "FALSE")
 })
+
+test_that("Unclassed double colour inputs retain plain numeric storage", {
+  x <- seq(20.25, 99.25, length.out = 1500L)
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list(.pal_numeric_values = function(value) {
+    if (identical(value, x)) stop("performed redundant work")
+    .pal_numeric_values(value)
+  }), parent = environment(f))
+  cols <- c("red", "navy")
+  expect_identical(.pal_apply_positions(cols, f(x, FALSE), 1), pal_get(cols, x = x))
+  expect_identical(f(structure(x, class = "AsIs"), TRUE), .pal_numeric_positions(x, TRUE))
+})

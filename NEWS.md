@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `color()` use native double storage for unclassed numeric colour positions.
+
 * `utils_print()` tabulate one-based compact sparkline samples directly.
 
 * `color()` find logical colour categories without copying observed values.
