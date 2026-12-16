@@ -635,7 +635,8 @@ PlotCircleLollipop <- function(
   if (show_links) shared_rows <- which(shared)
 
   # ---- Label data for circos.genomicLabels ----
-  show_labels <- show_labels && any(!is.na(df$name))
+  show_labels <- show_labels && (!is.na(df$name[[1L]]) ||
+    !is.na(df$name[[nrow(df)]]) || any(!is.na(df$name)))
   label_data <- if (show_labels) {
     half_width <- pmin(0.001, df$x_pos, 1 - df$x_pos)
     data.frame(

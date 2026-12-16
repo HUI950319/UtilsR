@@ -2546,3 +2546,15 @@ test_that("A single circle sector uses its unique color directly", {
   f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE, unique_color = "tomato")
   expect_identical(seen, rep.int("tomato", nrow(d)))
 })
+
+test_that("Observed edge labels avoid building an entire circle-label mask", {
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(!is.na(df$name)))) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(group = rep(c("a", "b"), each = 20L), name = sprintf("q%02d", 1:40),
+                  value = seq_len(40L) / 40)
+  local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
+  expect_error(f(d, show_labels = TRUE), "drawing reached")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` confirms labels are available directly from an observed first or last feature name.
+
 * `PlotButterfly()` computes finite-input scaling bounds without first scanning varying strata for missingness.
 
 * `PlotScatter3()` uses integer differences starting at one as median frequencies without offsetting them.
