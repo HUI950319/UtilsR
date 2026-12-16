@@ -449,7 +449,8 @@ stat_ci_parse <- function(x,
   }
   ci_str <- x
   precision <- if (length(d) == 1L || all_valid) d else d[valid]
-  if (length(precision) > 1L && min(precision) == max(precision)) precision <- precision[[1L]]
+  if (length(precision) > 1L && precision[[1L]] == precision[[length(precision)]] &&
+      min(precision) == max(precision)) precision <- precision[[1L]]
   if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)

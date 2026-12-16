@@ -2671,3 +2671,13 @@ test_that("Aliased interval tokens reuse varying unit precision", {
   expect_identical(result$unit[, 1L], result$unit[, 2L])
   expect_true(all(result$unit[, 1L] != result$unit[, 3L]))
 })
+
+test_that("Unequal displayed precisions avoid checking every interval", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(precision))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.5 (0.1, 0.9)", "0.500 (0.100, 0.900)", "0.50 (0.10, 0.90)")
+  expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the first and last reported precisions to avoid a uniformity scan when they differ.
+
 * `plt_cat()` converts only the varying column for one-dimensional tables of factor subclasses.
 
 * `plt_sankey()` reuses normalized frequency order and missing-node counts across shared factor stages.
