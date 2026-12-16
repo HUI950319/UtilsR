@@ -406,6 +406,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
 
   # Observed values; a factor keeps its level order without unused levels.
   .get_levels <- function(x, complete = FALSE, missing_n = NULL) {
+    if (!is.null(missing_n) && missing_n == length(x) && is.character(x) &&
+        !is.object(x) && is.null(dim(x))) return(character())
     if (is.expression(x)) x <- as.list(x)
     if (is.factor(x)) {
       levels(x)[.factor_tally(x)$codes]

@@ -2894,3 +2894,15 @@ test_that("Unordered consecutive text blocks keep their sorted inspection levels
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Wholly missing native text has no observed levels to deduplicate", {
+  values <- rep.int(NA_character_, 1290L)
+  f <- lv.data.frame
+  environment(f) <- list2env(list(unique = function(x, ...) {
+    if (identical(x, values)) stop("performed redundant work")
+    base::unique(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(v = values)
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
