@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fmt_point()` fill sampling codes for complete single-key sparse factor strata.
+
 * `fmt_point()` return unchanged negative point glyphs before shape dictionary lookup.
 
 * `fmt_strip2()` reuses complete strip label and fill vectors.

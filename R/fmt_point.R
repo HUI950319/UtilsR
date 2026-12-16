@@ -617,8 +617,10 @@ fmt_point <- function(plot,
       if (is.factor(x) && anyNA(levels(x))) {
         if (length(group_values) == 1L && nlevels(x) > nrow(data)) {
           tally <- .factor_tally(x)
-          x <- structure(match(tally$row_codes, tally$codes),
-                         levels = as.character(tally$codes), class = "factor")
+          codes <- if (length(tally$codes) == 1L && tally$counts[[1L]] == length(x)) {
+            rep.int(1L, length(x))
+          } else match(tally$row_codes, tally$codes)
+          x <- structure(codes, levels = as.character(tally$codes), class = "factor")
         } else {
           x <- structure(as.integer(x), levels = as.character(seq_along(levels(x))), class = "factor")
         }

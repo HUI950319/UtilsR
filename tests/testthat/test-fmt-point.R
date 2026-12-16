@@ -2233,3 +2233,18 @@ test_that("Unchanged negative point glyphs retain their original storage", {
   expect_identical(f(x), x)
   expect_identical(f(c(20L, x[-1L])), .shape_convert(c(20L, x[-1L])))
 })
+
+test_that("A single observed sparse factor code needs no sampling dictionary", {
+  lev <- c(sprintf("level-%05d", seq_len(1500L)), NA_character_)
+  x <- structure(rep.int(1501L, 1200L), levels = lev, class = "factor")
+  d <- data.frame(group = x, id = seq_along(x))
+  f <- .fmt_point_sample
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (identical(substitute(x), quote(tally$row_codes)) && !anyNA(x)) stop("performed redundant work")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  sample <- function(fn, d) fn(d, ggplot2::aes(group = group), 5L, 3L)
+  expect_identical(sample(f, d), sample(.fmt_point_sample, d))
+  is.na(d$group)[3:5] <- TRUE
+  expect_identical(sample(f, d), sample(.fmt_point_sample, d))
+})
