@@ -966,3 +966,13 @@ test_that("Unordered numeric cut points bypass full reversal", {
   x <- c(0, 1, 17, 128.5, 1600, 1700, NA_real_)
   expect_identical(f(x, breaks = breaks), fct_num(x, breaks = sort(breaks)))
 })
+
+test_that("Unordered quantiles reject decreasing order with a small sample", {
+  x <- c(2001.25, seq_len(1900L) / 2, -3.5)
+  f <- fct_num
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(source)) && length(x) > 1024L) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x, nbins = 5L, type = "quantile"), fct_num(x, nbins = 5L, type = "quantile"))
+})
