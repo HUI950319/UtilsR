@@ -888,6 +888,7 @@ fmt_point <- function(plot,
     if (smallest > 20L) return(x)
     if (length(x) > 32L) {
       largest <- max(x, na.rm = TRUE)
+      if (largest < 0) return(x)
       unchanged_interval <- (smallest >= 3 && smallest < 5) || (smallest >= 7 && smallest < 15)
       # These intervals contain no fillable conversions (including when
       # mixed open symbols or missing shapes make the values non-uniform).

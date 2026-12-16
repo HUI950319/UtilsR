@@ -2221,3 +2221,15 @@ test_that("Distinct numeric point strata build factor codes without recoding the
   expect_identical(f(d[nrow(d):1L, ], map, 2L, 31L),
                    .fmt_point_sample(d[nrow(d):1L, ], map, 2L, 31L))
 })
+
+test_that("Unchanged negative point glyphs retain their original storage", {
+  x <- setNames(rep(c(-42L, -45L, NA_integer_, -64L), 350L), rep("glyph", 1400L))
+  f <- .shape_convert
+  environment(f) <- list2env(list(match = function(x, table, ...) {
+    if (is.integer(x) && identical(substitute(x), quote(x)) && length(x) == 1400L && max(x, na.rm = TRUE) < 0)
+      stop("performed redundant work")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), x)
+  expect_identical(f(c(20L, x[-1L])), .shape_convert(c(20L, x[-1L])))
+})
