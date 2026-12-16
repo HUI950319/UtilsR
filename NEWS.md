@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* Grob panel lookup skips regular-expression matching for repeated plain panel names.
+
 * Plot formatters keep the names of an already aligned plot list without copying it.
 
 * Facet formatting skips repeated layer schemas even when the name vectors have separate storage.

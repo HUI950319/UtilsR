@@ -699,3 +699,14 @@ test_that("Margin-aware insets normalize native factor layout names once", {
   expect_identical(calls, 1L)
 
 })
+
+test_that("Repeated plain panel layout names retain their bounds directly", {
+  n <- 1300L
+  d <- data.frame(name = rep.int("panel", n), t = seq_len(n), b = seq_len(n), l = 2L, r = 3L)
+  f <- .grob_panel_bounds
+  environment(f) <- list2env(list("grep" = function(x, ...) {
+    if (identical(substitute(x), quote(pattern))) stop("performed redundant work")
+    base::"grep"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(d), .grob_panel_bounds(d))
+})
