@@ -1973,3 +1973,15 @@ test_that("Constant text markers avoid computing consecutive run lengths", {
   expect_identical(f(values, special = "never matches"), 0)
   expect_identical(f(rep.int("", 1024L)), 1024)
 })
+
+test_that("One-based sparse factor counts bin their observed codes directly", {
+  x <- structure(rep(c(3L, 1L, 2L, NA_integer_), 360L),
+                 levels = sprintf("f-%04d", seq_len(2000L)), class = "factor")
+  f <- .factor_tally
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes)) && length(x) == 1440L && min(x, na.rm = TRUE) == 1L) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(x), .factor_tally(x))
+  expect_identical(f(x)$counts, rep.int(360L, 3L))
+})

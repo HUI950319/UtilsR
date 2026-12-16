@@ -525,7 +525,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first, counts = count, row_codes = row_codes))
     }
     if (span <= 4096L && span <= length(row_codes) / 4L) {
-      counts <- tabulate(row_codes - (first - 1L), nbins = span)
+      bins <- if (first == 1L) row_codes else row_codes - (first - 1L)
+      counts <- tabulate(bins, nbins = span)
       used <- which(counts > 0L)
       return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
     }
