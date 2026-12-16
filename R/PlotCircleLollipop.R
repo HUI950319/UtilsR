@@ -283,6 +283,7 @@ PlotCircleLollipop <- function(
       "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
       (isFALSE(is.unsorted(group_input)) ||
        (isTRUE(group_input[[1L]] > group_input[[length(group_input)]]) &&
+        isFALSE(is.unsorted(-group_input[seq.int(1L, length(group_input), length.out = 32L)])) &&
         isFALSE(is.unsorted(-group_input))))
     if (one_group) {
       group_ids <- rep.int(1L, length(group_input))

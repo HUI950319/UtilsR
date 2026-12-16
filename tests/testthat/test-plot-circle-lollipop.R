@@ -2558,3 +2558,16 @@ test_that("Observed edge labels avoid building an entire circle-label mask", {
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, show_labels = TRUE), "drawing reached")
 })
+
+test_that("Interleaved circular groups reject descending order before allocating codes", {
+  n <- 1500L
+  d <- data.frame(group = rep(c(4, 8, 2), n %/% 3L),
+                  name = sprintf("pt%04d", seq_len(n)), value = seq_len(n))
+  f <- PlotCircleLollipop
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(group_input)) && length(x) == n) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
+  expect_error(f(d, top_n = 2L, show_labels = FALSE), "drawing reached")
+})

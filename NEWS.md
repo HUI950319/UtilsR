@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotCircleLollipop()` sample descending numeric circle groups before allocating the order key.
+
 * `fmt_raster()` sample descending raster span starts before allocating their full ordering key.
 
 * `fmt_raster()` prevent integer overflow when validating cumulative raster widths.
