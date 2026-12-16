@@ -70,7 +70,7 @@ fct_to_group <- function(x, g_lis,
   x <- .as_factor(x)
   plain_indices <- function(idx) (is.integer(idx) || is.double(idx)) && is.null(attributes(idx))
   group_indices <- NULL
-  group_size <- NULL
+  group_size <- sizes <- NULL
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
     sizes <- lengths(g_lis)
     if (min(sizes) == max(sizes)) group_size <- sizes[[1L]]
@@ -125,12 +125,12 @@ fct_to_group <- function(x, g_lis,
         if (!sizes[[i]]) integer() else group_indices[seq.int(ends[[i]] - sizes[[i]] + 1L, ends[[i]])]
       })
     } else selected <- g_lis[unnamed]
-    sizes <- if (is.null(group_indices)) lengths(selected) else
+    selected_sizes <- if (is.null(group_indices)) lengths(selected) else
       if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     suffixes <- character(length(selected))
-    single <- sizes == 1L
+    single <- selected_sizes == 1L
     if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
-    multiple <- which(sizes > 1L)
+    multiple <- which(selected_sizes > 1L)
     if (length(multiple)) {
       suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
     }
@@ -138,5 +138,5 @@ fct_to_group <- function(x, g_lis,
   }
   names(g_lis) <- cur_names
 
-  .recode_factor(x, g_lis, checked_indices = TRUE, indices = group_indices)
+  .recode_factor(x, g_lis, checked_indices = TRUE, indices = group_indices, group_sizes = sizes)
 }

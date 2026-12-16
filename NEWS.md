@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` carry validated factor subgroup lengths into the recode.
+
 * `fct_to_combine()` share a sampled descending key when encoding numeric combinations.
 
 * `fmt_point()` fill sampling codes for complete single-key sparse factor strata.

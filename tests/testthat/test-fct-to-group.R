@@ -231,3 +231,18 @@ test_that("Long unnamed factor groups reuse their validated sizes", {
   }), parent = environment(f))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Wide factor subgroup recodes reuse the validated group lengths", {
+  g <- lapply(seq_len(1200L), function(i) c(2L * i - 1L, 2L * i))
+  x <- ordered(sprintf("code-%05d", seq_len(2400L)))
+  names(g)[c(1L, 600L)] <- c("first", "middle")
+  recode <- .recode_factor
+  environment(recode) <- list2env(list(lengths = function(x, ...) {
+    if (identical(substitute(x), quote(newlevels)) && length(x) == 1200L)
+      stop("performed redundant work")
+    base::lengths(x, ...)
+  }), parent = environment(recode))
+  f <- fct_to_group
+  environment(f) <- list2env(list(.recode_factor = recode), parent = environment(f))
+  expect_identical(f(x, g), fct_to_group(x, g))
+})

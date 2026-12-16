@@ -280,7 +280,7 @@ fct_cat <- function(x, ...,
 
 # ---- Internal: recode ----
 .recode_factor <- function(x, newlevels, checked_indices = FALSE, tally = NULL,
-                           indices = NULL) {
+                           indices = NULL, group_sizes = NULL) {
   if (length(newlevels) == 0) return(x)
 
   lvls <- levels(x)
@@ -330,7 +330,7 @@ fct_cat <- function(x, ...,
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }
 
-  sizes <- lengths(newlevels)
+  sizes <- group_sizes %||% lengths(newlevels)
   mapped <- if (!is.null(indices) && all(sizes == 1L)) names(newlevels) else rep(names(newlevels), sizes)
   if (length(lvls) > length(x)) {
     if (is.null(tally)) tally <- .factor_tally(x)
