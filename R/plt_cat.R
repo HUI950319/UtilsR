@@ -1389,8 +1389,11 @@ plt_cat <- function(data,
     } else {
       member <- levels(values) %in% selected
       if (all(member)) {
-        if (anyNA(codes)) !is.na(codes) else rep.int(TRUE, length(codes))
-      } else if (any(member)) member[codes] else rep.int(FALSE, length(codes))
+        found <- if (anyNA(codes)) !is.na(codes) else rep.int(TRUE, length(codes))
+        names(found) <- names(values)
+        return(found)
+      }
+      if (any(member)) member[codes] else rep.int(FALSE, length(codes))
     }
     if (anyNA(found)) found[is.na(found)] <- FALSE
     names(found) <- names(values)

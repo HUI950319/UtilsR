@@ -3564,3 +3564,13 @@ test_that("Nonuniform categorical percentage endpoints need no constant scan", {
   run <- function(fn) fn(d, "a", "b", "percent", keep_empty = FALSE, NA_stat = FALSE)
   expect_identical(run(f), run(.prepare_cat_data))
 })
+
+test_that("Complete factor membership results reuse their known missing mask", {
+  g <- factor(rep(c("a", "b", NA_character_), 410L))
+  f <- .cat_set_members
+  environment(f) <- list2env(list("anyNA" = function(z, ...) {
+    if (identical(substitute(z), quote(found)) && length(z) == length(g)) stop("performed redundant work")
+    base::"anyNA"(z, ...)
+  }), parent = environment(f))
+  expect_identical(f(g, c("a", "b")), .cat_set_members(g, c("a", "b")))
+})

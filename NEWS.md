@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` reuses a complete membership mask when all factor levels are selected.
+
 * `plt_cat()` checks displayed percentage endpoints before searching for a shared label.
 
 * `plt_cat()` reuses the signed packed cell positions for repeated descending combinations.
