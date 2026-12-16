@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` tabulates the existing group factor when only one category and facet pair is present.
+
 * `plt_cat()` reuses the two possible percentage strings when each group has one categorical level.
 
 * `fct_cat()` creates only the final missing codes when every row is missing and all levels are selected.

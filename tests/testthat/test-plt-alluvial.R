@@ -2254,3 +2254,15 @@ test_that("Alluvial label ranges check count endpoints before testing uniformity
   run <- function(fn) suppressMessages(fn(d, "category", "group", label_args = list(style = "count"), fmt_text = NULL, save = NULL))$data
   expect_identical(run(f), run(plt_alluvial))
 })
+
+test_that("A single alluvial pair counts groups from factor storage", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(plot_input$.group))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  d <- data.frame(cat = factor(rep("A", 1400L)), group = rep(c("one", "two"), c(900L, 500L)))
+  plot <- function(fn) fn(d, "cat", "group", fmt_text = NULL, save = NULL)$data
+  expect_identical(plot(f), plot(plt_alluvial))
+})
