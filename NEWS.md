@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` directly extracts a small set of classed columns from a wide ordinary data.table.
+
 * `set_wd()` retains the file count and identifies an unavailable size when none of the listed files can be measured.
 
 * `set_wd()` reports unavailable contents when an existing directory cannot be read.

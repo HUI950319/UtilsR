@@ -102,7 +102,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   classed_indices <- which(classed)
   classed_data <- if (length(classed_indices)) {
     # Single-index data.table subsetting selects rows, not columns.
-    if (input_is_data_table) as.list(data_for_impute)[classed_indices] else data_for_impute[classed_indices]
+    if (identical(class(data_for_impute), c("data.table", "data.frame")) &&
+        ncol(data_for_impute) >= 1024L && length(classed_indices) <= ncol(data_for_impute) / 4L) {
+      stats::setNames(lapply(classed_indices, function(i) data_for_impute[[i]]),
+                      names(data_for_impute)[classed_indices])
+    } else if (input_is_data_table) as.list(data_for_impute)[classed_indices] else
+      data_for_impute[classed_indices]
   }
   has_class <- function(what) {
     result <- classed

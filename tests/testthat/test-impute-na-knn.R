@@ -1751,3 +1751,15 @@ test_that("Sparse KNN observation coverage uses its scalar sentinel", {
   }
   expect_identical(compare(f), compare(impute_na_knn))
 })
+
+test_that("Wide native KNN tables extract only the classed predictors", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("as.list" = function(x, ...) {
+    if (inherits(x, "data.table") && length(x) == 1100L) stop("performed redundant work")
+    base::"as.list"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("data.table")
+  d <- data.table::as.data.table(setNames(rep(list(1:8), 1100L), sprintf("c%04d", 1:1100)))
+  d[[550L]] <- as.Date("2026-01-01") + seq_len(8L)
+  expect_identical(f(d, verbose = FALSE), d)
+})
