@@ -1736,3 +1736,18 @@ test_that("Native KNN donor counts identify holes after empty rows are removed",
   }
   expect_identical(compare(f), compare(impute_na_knn))
 })
+
+test_that("Sparse KNN observation coverage uses its scalar sentinel", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(observed_rows)) && length(x) > 1L) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(x = c(NA, 1, 2, 3, NA, 5), y = c(NA, 2, 3, 4, 5, 6))
+  compare <- function(fn) {
+    expect_warning(out <- fn(d, k = 1L, verbose = FALSE), "KNN left 2 missing")
+    out
+  }
+  expect_identical(compare(f), compare(impute_na_knn))
+})
