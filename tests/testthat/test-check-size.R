@@ -928,3 +928,15 @@ test_that("Two aliases reuse the measured shared object size", {
   }, .package = "lobstr")
   expect_identical(check_size(envir = env, method = "lobstr")[["_data"]], reference)
 })
+
+test_that("Increasing object sizes bypass a descending sort probe", {
+  f <- check_size
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(sizes)) && length(e1) >= 32L)
+      stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  sizes <- lapply(seq_len(40L), function(n) numeric(n * 20L))
+  env <- list2env(setNames(sizes, sprintf("t%02d", seq_along(sizes))), parent = emptyenv())
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})

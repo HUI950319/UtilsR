@@ -220,7 +220,8 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   sizes <- object_info$Size
   ordered_sizes <- !length(failed) && (length(sizes) < 2L ||
     (sizes[[1L]] == sizes[[length(sizes)]] && min(sizes) == max(sizes)) ||
-    (length(sizes) >= 32L && isFALSE(is.unsorted(-sizes))))
+    (length(sizes) >= 32L && sizes[[1L]] >= sizes[[length(sizes)]] &&
+     isFALSE(is.unsorted(-sizes))))
   if (!ordered_sizes) {
     rows <- order(sizes, decreasing = TRUE, na.last = NA, method = "radix")
     if (length(rows) != nrow(object_info) || is.unsorted(rows)) {
