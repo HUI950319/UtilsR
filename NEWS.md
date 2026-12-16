@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` uses known node counts to build constant paths before testing whether stage columns share storage.
+
 * `plt_sankey()` uses one percentage string when all nodes in a stage have the same share.
 
 * `fmt_tag()` reuses positions, sizes and colors that already have one plain value per plot.

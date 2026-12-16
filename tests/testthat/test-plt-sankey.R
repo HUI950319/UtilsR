@@ -1946,3 +1946,16 @@ test_that("Uniform Sankey percentages recycle a single formatted share", {
                          theme_use = ggplot2::theme_void(), save = NULL)$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Constant indexed Sankey stages need no comparison of column references", {
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list("vapply" = function(X, ...) {
+    if (identical(substitute(X), quote(columns[-1L]))) stop("performed redundant work")
+    base::"vapply"(X, ...)
+  }), parent = environment(f))
+  d <- vctrs::new_data_frame(list(x = rep.int(1L, 1300L), y = rep.int(2L, 1300L),
+                                 z = rep.int(3L, 1300L)))
+  names <- c("before", "during", "after")
+  expect_identical(f(d, names(d), names, node_counts = rep.int(1L, 3L)),
+                   .sankey_path_rows(d, names(d), names, node_counts = rep.int(1L, 3L)))
+})
