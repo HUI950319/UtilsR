@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` reuse numeric Jaccard intervals already ordered by their starts.
+
 * `PlotDumbbell()` reuse a sampled descending category key in dumbbell plot ordering.
 
 * `PlotCircleLollipop()` reject unordered circle scores with a small descending sample.

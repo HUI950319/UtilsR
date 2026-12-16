@@ -2175,3 +2175,16 @@ test_that("Out-of-range Jaccard queries use original interval positions", {
   out <- f(d, "group", "feature", return_type = "data")
   expect_identical(unname(out["large", "small"]), 2 / (length(large) + length(small) - 2))
 })
+
+test_that("Ordered disjoint numeric Jaccard ranges need no interval reorder", {
+  groups <- sprintf("group-%02d", seq_len(8L))
+  d <- data.frame(cell_type = rep(groups, each = 420L), gene = seq_len(8L * 420L))
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(limits[1L, ]))) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  expected <- diag(1, length(groups))
+  dimnames(expected) <- list(groups, groups)
+  expect_identical(f(d, return_type = "data"), expected)
+})
