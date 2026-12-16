@@ -2906,3 +2906,22 @@ test_that("Wholly missing native text has no observed levels to deduplicate", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Factor inspection reuses its compact count summary in the listing", {
+  v <- factor(rep(c("a", NA, "z", "a"), 440L), exclude = NULL)
+  v[2L] <- NA
+  is.na(v)[5L] <- TRUE
+  d <- data.frame(x = v)
+  f <- lv.data.frame
+  scans <- 0L
+  original <- .factor_tally
+  environment(f) <- list2env(list(.factor_tally = function(x) {
+    if (length(x) == length(v)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("performed redundant work")
+    }
+    original(x)
+  }), parent = environment(f))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

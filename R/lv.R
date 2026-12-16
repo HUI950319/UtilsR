@@ -469,6 +469,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     ordinary_factor <- identical(class(col_data), "factor") ||
       identical(class(col_data), c("ordered", "factor"))
     tally <- if (ordinary_factor) .factor_tally(col_data) else NULL
+    if (!knitting && length(tally$counts) <= 256L && length(tally$counts)) {
+      console_tallies[[var]] <<- tally[c("codes", "counts")]
+    }
     n_unique <- NULL
     if (ordinary_factor) {
       n_na <- length(col_data) - sum(tally$counts)
@@ -622,7 +625,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     labels
   }
 
-  .lv_frequencies <- function(x, var, known_missing = NULL) {
+  .lv_frequencies <- function(x, var, known_missing = NULL, tally = NULL) {
     x <- .label_na_level(x)
     time_codes <- if (is.null(dim(x)) && length(x) >= 1024L &&
                       !isTRUE(getOption("dplyr.legacy_locale")) &&
@@ -637,7 +640,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     }
     ordinary_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
     if (ordinary_factor) {
-      tally <- .factor_tally(x)
+      tally <- tally %||% .factor_tally(x)
       valid <- levels(x)
       if (length(tally$codes) != length(valid)) valid <- valid[tally$codes]
       n <- tally$counts
@@ -818,7 +821,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
                                num(spread))
       ))
     } else {
-      pr_table(.lv_frequencies(col_data, var, known_missing = stats$n_na), n = NULL,
+      pr_table(.lv_frequencies(col_data, var, known_missing = stats$n_na,
+                               tally = console_tallies[[var]]), n = NULL,
                align = c("left", "right", "right", "right"))
     }
     # On a light grey ground, like inline code (user's choice, 2026-10-26):
@@ -1433,6 +1437,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
   # Default mode (no group, no count)
   # ==========================================================================
 
+  console_tallies <- list()
   result <- purrr::map_dfr(vars, ~ .lv_one(analysis_data, .x))
   if (!knitting) {
     # The data set first, as skimr's Data Summary opens its report: size,

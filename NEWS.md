@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` shares compact factor counts between the summary and the frequency listing.
+
 * `lv()` reuses the known all-missing count to skip deduplication of an empty text dictionary.
 
 * `lv()` discovers distinct consecutive text blocks before sorting the compact dictionary.
