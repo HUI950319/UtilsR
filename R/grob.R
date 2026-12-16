@@ -521,7 +521,8 @@ grob_insert <- function(
         z_val <- lowest
         before <- if (complete) first else overlapping[first]
       }
-    } else if ((!is.finite(below) || has_background) && any(!is.na(foreground_z))) {
+    } else if ((!is.finite(below) || has_background) &&
+               (lowest < Inf || any(!is.na(foreground_z)))) {
       same_order <- which(depth == lowest)
       back <- same_order[background[same_order]]
       front <- same_order[!background[same_order]]

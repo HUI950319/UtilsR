@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `grob_insert()` uses the observed foreground depth to avoid a second missing-value scan.
+
 * `plt_alluvial()` formats sorted, repeated label values by their consecutive runs.
 
 * `PlotScatter1()` reuses consecutive runs to encode repeated integer categories in ascending or descending order.

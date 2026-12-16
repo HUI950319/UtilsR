@@ -724,3 +724,16 @@ test_that("Split grob margins use native integer layout spans", {
   ref <- grob_insert(two, inset, align_to = "plot")
   expect_identical(f(two, inset, align_to = "plot")$layout, ref$layout)
 })
+
+test_that("An observed foreground depth needs no further missingness scan", {
+  f <- grob_insert
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(!is.na(foreground_z)))) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
+  gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::pointsGrob(.5, .5)),
+                               t = 1L, l = 1L, z = c(0, 2), name = c("background", "panel"))
+  draw <- function(fn) fn(gt, grid::rectGrob(), align_to = "full", on_top = FALSE)$layout
+  expect_identical(draw(f), draw(grob_insert))
+})
