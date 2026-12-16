@@ -3609,3 +3609,16 @@ test_that("Two endpoint factor codes establish both scatter histogram groups", {
                           test_method = "none")[[1L]]$data
   expect_identical(draw(f), draw(PlotScatter3))
 })
+
+test_that("Alternating scatter group values bypass a descending numeric copy", {
+
+  f <- PlotScatter3
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(numeric_groups))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(.1, .4), 600L),
+                  g = rep(c(0.2, 0.1), 600L))
+  draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
+  expect_identical(draw(f), draw(PlotScatter3))
+})

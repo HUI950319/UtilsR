@@ -294,6 +294,8 @@ PlotScatter3 <- function(
                "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                (isFALSE(is.unsorted(numeric_groups)) ||
                 (isTRUE(numeric_groups[[1L]] > numeric_groups[[length(numeric_groups)]]) &&
+                 isFALSE(is.unsorted(-numeric_groups[seq.int(1L, length(numeric_groups),
+                                                             length.out = 32L)])) &&
                  isFALSE(is.unsorted(-numeric_groups))))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(numeric_groups)
       if (length(sizes) == 2L) group_levels <- group_values[c(1L, length(group_values))]

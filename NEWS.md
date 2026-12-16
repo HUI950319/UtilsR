@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotScatter3()` uses a small sample to rule out decreasing group runs before creating a full signed vector.
+
 * `PlotScatter3()` confirms two observed factor levels from differing endpoints before scanning the codes.
 
 * `PlotScatter2()` shares the ggplot theme-function lookup across its marginal legends.
