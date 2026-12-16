@@ -3949,3 +3949,16 @@ test_that("Distinct P-value edge endpoints exclude a uniform display key", {
   values <- c(rep.int(0.00999, 600L), rep.int(0.04999, 600L))
   expect_identical(f(values), ._p_cells(values))
 })
+
+test_that("Positive table values need no search for signed zeros", {
+  f <- pr_table
+  equality <- function(e1, e2) {
+    if (identical(substitute(e1), quote(fin)) && identical(substitute(e2), 0))
+      stop("performed redundant work")
+    base::"=="(e1, e2)
+  }
+  environment(f) <- list2env(list("==" = equality), parent = environment(f))
+  d <- data.frame(score = rep(c(0.25, 0.75), 600L))
+  output <- function(fn) capture.output(fn(d, n = NULL, width = 40L))
+  expect_identical(output(f), output(pr_table))
+})

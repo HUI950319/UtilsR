@@ -933,7 +933,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       sizes <- NULL
       distinct <- if (constant && bounds[1L] != 0) v[1L] else if (
         !(length(v) >= 1024L && isFALSE(is.unsorted(v, strictly = TRUE))) &&
-        .pal_use_unique(v) && !any(fin == 0)
+        .pal_use_unique(v) && (bounds[[1L]] > 0 || bounds[[2L]] < 0 || !any(fin == 0))
       ) {
         if (length(v) >= 1024L && isTRUE(finite) &&
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {

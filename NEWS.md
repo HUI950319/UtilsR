@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` uses existing extrema to rule out signed zeros before formatting repeated numeric values.
+
 * `pr_table()` avoids a uniformity scan when nearly significant values have different endpoints.
 
 * `check_na()` skips the full count range check when endpoint counts already differ.
