@@ -748,7 +748,7 @@ plt_upset <- function(data,
     reference <- sets[[observed[1L]]]
     if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
   }
-  by_start <- order(starts)
+  by_start <- if (isFALSE(is.unsorted(starts))) seq_along(starts) else order(starts)
   gaps <- which(cummax(ends[by_start])[-nonempty] < starts[by_start[-1L]])
   if (length(gaps) == nonempty - 1L) return(nonempty)
   if (length(gaps)) {

@@ -2199,3 +2199,14 @@ test_that("A sparse UpSet edge singleton needs no interval search", {
   sets$a <- 13L
   expect_identical(.upset_observed_intersections(sets), 2L)
 })
+
+test_that("Presorted disjoint UpSet spans need no interval ordering pass", {
+  sets <- lapply(seq_len(30L), function(j) seq.int(100L * j, length.out = 55L))
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(starts)) && length(x) == 30L && x[[1L]] < x[[30L]]) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(sets), 30L)
+  expect_identical(f(rev(sets)), .upset_observed_intersections(sets))
+})
