@@ -345,14 +345,19 @@ PlotButterfly <- function(
       scores <- data[[value.by]]
       scaled <- lapply(rows, function(index) {
         values <- scores[index]
-        complete <- !is.object(values) && is.numeric(values) && !anyNA(values)
-        rng <- if (complete) c(min(values), max(values)) else {
-          if (all(is.na(values))) return(rep(NA_real_, length(values)))
+        native <- !is.object(values) && is.numeric(values)
+        rng <- if (native) {
+          lower <- min(Inf, values, na.rm = TRUE)
+          upper <- max(-Inf, values, na.rm = TRUE)
+          if (lower == Inf && upper == -Inf) return(rep.int(NA_real_, length(values)))
+          c(lower, upper)
+        } else {
+          if (all(is.na(values))) return(rep.int(NA_real_, length(values)))
           range(values, na.rm = TRUE)
         }
-        if (is.integer(rng) && !is.object(rng)) rng <- as.double(rng)
         if (rng[1] == rng[2]) {
-          return(if (complete) rep.int(0, length(values)) else ifelse(is.na(values), NA_real_, 0))
+          return(if (native && !anyNA(values)) rep.int(0, length(values)) else
+            ifelse(is.na(values), NA_real_, 0))
         }
         if (inherits(rng, "integer64")) {
           shift <- .dumbbell_integer64_difference(values, rng[1L])

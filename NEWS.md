@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotButterfly()` computes finite-input scaling bounds without first scanning varying strata for missingness.
+
 * `PlotScatter3()` uses integer differences starting at one as median frequencies without offsetting them.
 
 * `PlotScatter3()` uses a small sample to rule out decreasing group runs before creating a full signed vector.

@@ -2409,3 +2409,20 @@ test_that("Distinct end colors exclude a uniform butterfly palette", {
                          text.colors = c("red", "blue")))[[1L]]$theme$axis.text.y
   expect_identical(run(f), run(PlotButterfly2))
 })
+
+test_that("Varying native butterfly strata avoid a missingness scan before scaling", {
+  f <- PlotButterfly
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == 560L) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(wing = factor(rep(c("L", "R"), each = 560L)),
+                  cat = factor(rep(c("a", "b"), 560L)), score = seq_len(1120L) / 3)
+  d$score[50L] <- NA_real_
+  draw <- function(fn) {
+    p <- fn(d, stat.by = "cat", fill.by = "wing", value.by = "score", group.by = "wing",
+            type = "bar", minmax = TRUE)
+    lapply(seq_along(p), function(i) p[[i]]$data)
+  }
+  expect_identical(draw(f), draw(PlotButterfly))
+})
