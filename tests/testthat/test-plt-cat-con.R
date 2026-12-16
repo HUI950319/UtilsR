@@ -3551,3 +3551,16 @@ test_that("Descending categorical cell runs reuse their signed positions", {
   expect_identical(run(f), run(.prepare_cat_data))
   expect_identical(negations, 1L)
 })
+
+test_that("Nonuniform categorical percentage endpoints need no constant scan", {
+  n <- 42L
+  labs <- sprintf("g%02d",seq_len(n))
+  d <- data.frame(a = factor(c(labs, labs[n]), levels = labs), b = factor("all"))
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(df$value))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) fn(d, "a", "b", "percent", keep_empty = FALSE, NA_stat = FALSE)
+  expect_identical(run(f), run(.prepare_cat_data))
+})

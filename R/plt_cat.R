@@ -1044,7 +1044,8 @@ plt_cat <- function(data,
           }
           df$n / total * 100
         }
-        df$label_text <- if (length(df$value) >= 32L && min(df$value) == max(df$value)) {
+        df$label_text <- if (length(df$value) >= 32L &&
+          df$value[[1L]] == df$value[[length(df$value)]] && min(df$value) == max(df$value)) {
           rep.int(sprintf("%.1f%%", df$value[[1L]]), length(df$value))
         } else if (length(df$value) >= 1024L && .pal_use_unique(df$value)) {
           shares <- unique(df$value)

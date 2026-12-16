@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_cat()` checks displayed percentage endpoints before searching for a shared label.
+
 * `plt_cat()` reuses the signed packed cell positions for repeated descending combinations.
 
 * `plt_con()` uses observed values directly for one-observation groups in mixed bar ranges.
