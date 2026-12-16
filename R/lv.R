@@ -1346,18 +1346,20 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (inherits(data[[group_var]], "integer64") && !requireNamespace("bit64", quietly = TRUE))
       cli::cli_abort("Inspecting integer64 groups requires the {.pkg bit64} package.")
     by_values <- .label_na_level(.spss_missing_to_na(data[[group_var]]))
+    ordered_groups <- FALSE
     distinct <- if (!is.object(by_values)) {
-      sorted <- if (is.numeric(by_values) && length(by_values) >= 1024L) {
+      ordered_groups <- if (is.numeric(by_values) && length(by_values) >= 1024L) {
         if (isTRUE(by_values[[1L]] > by_values[[length(by_values)]])) {
           sample <- by_values[seq.int(1L, length(by_values), length.out = 32L)]
           isFALSE(is.unsorted(-sample, strictly = TRUE)) &&
             isFALSE(is.unsorted(-by_values, strictly = TRUE))
         } else isFALSE(is.unsorted(by_values, strictly = TRUE))
       } else FALSE
-      if (sorted) by_values else unique(by_values)
+      if (ordered_groups) by_values else unique(by_values)
     }
     n_by <- if (is.factor(by_values)) nlevels(by_values) else
-      if (!is.null(distinct)) sum(!is.na(distinct)) else length(unique(by_values[!is.na(by_values)]))
+      if (ordered_groups) length(by_values) else if (!is.null(distinct)) sum(!is.na(distinct)) else
+        length(unique(by_values[!is.na(by_values)]))
     if (n_by > 100L) {
       cli::cli_abort(c(
         "{.arg group} column {.var {group_var}} has {n_by} distinct values; grouped summaries take at most 100.",

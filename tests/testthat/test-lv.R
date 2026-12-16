@@ -2925,3 +2925,13 @@ test_that("Factor inspection reuses its compact count summary in the listing", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Ordered numeric group limits reuse the proven distinct count", {
+  d <- data.frame(id = seq.int(1300L, 1L), value = seq_len(1300L))
+  f <- lv.data.frame
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(distinct)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  expect_error(f(d, group = id), "1300 distinct values")
+})
