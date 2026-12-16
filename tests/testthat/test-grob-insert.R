@@ -710,3 +710,17 @@ test_that("Repeated plain panel layout names retain their bounds directly", {
   }), parent = environment(f))
   expect_identical(f(d), .grob_panel_bounds(d))
 })
+
+test_that("Split grob margins use native integer layout spans", {
+  f <- grob_insert
+  environment(f) <- list2env(list("floor" = function(x, ...) {
+    if (identical(substitute(x), quote(starts)) || identical(substitute(x), quote(ends))) stop("performed redundant work")
+    base::"floor"(x, ...)
+  }), parent = environment(f))
+  p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  inset <- grid::rectGrob()
+  two <- grob_add(grob_add(p, inset, "top"), inset, "top")
+  for (side in c("t", "b", "l", "r")) two$layout[[side]] <- as.integer(two$layout[[side]])
+  ref <- grob_insert(two, inset, align_to = "plot")
+  expect_identical(f(two, inset, align_to = "plot")$layout, ref$layout)
+})

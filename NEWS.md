@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `grob_insert()` uses the native integer coordinates of split layout margins without rounding them.
+
 * `stat_pval()` checks the first and last decimal spellings before scanning for uniform threshold endpoints.
 
 * `stat_pval()` uses the existing band check before assigning a single significance marker.

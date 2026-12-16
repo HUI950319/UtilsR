@@ -437,7 +437,10 @@ grob_insert <- function(
         if (any(starts[bounded] == first & ends[bounded] == last)) return(TRUE)
         starts <- starts[bounded]
         ends <- ends[bounded]
-        if (all(starts == floor(starts)) && all(ends == floor(ends))) {
+        whole_starts <- is.integer(starts) && !is.object(starts)
+        whole_ends <- is.integer(ends) && !is.object(ends)
+        if ((whole_starts || all(starts == floor(starts))) &&
+            (whole_ends || all(ends == floor(ends)))) {
           at <- order(starts)
           covered <- cummax(ends[at])
           return(starts[at[1L]] == first && covered[length(at)] == last &&
