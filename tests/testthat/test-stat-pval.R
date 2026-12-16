@@ -2008,3 +2008,15 @@ test_that("Multiple bands at one P-value threshold need one range check", {
   expect_identical(f(x, mode = "stars", map_signif = stars),
                    stat_pval(x, mode = "stars", map_signif = stars))
 })
+
+test_that("Distinct decimal spellings at a threshold avoid a uniformity scan", {
+  f <- stat_pval
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(text == text[[1L]]))) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.050000000000000001", "5e-2", "0.049999999999999999", "0.1")
+  stars <- c("*" = 0.05)
+  expect_identical(f(x, mode = "stars", map_signif = stars),
+                   stat_pval(x, mode = "stars", map_signif = stars))
+})

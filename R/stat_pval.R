@@ -195,7 +195,8 @@ stat_pval <- function(x,
       cutoff <- decimal(candidates[which(as.numeric(candidates) == cut)[1L]])
       text <- endpoints[rows]
       lookup <- NULL
-      if (length(text) > 1L && all(text == text[[1L]])) {
+      if (length(text) > 1L && identical(text[[1L]], text[[length(text)]]) &&
+          all(text == text[[1L]])) {
         text <- text[[1L]]
       } else if (length(text) > 32L && anyDuplicated(text)) {
         keys <- unique(text)
