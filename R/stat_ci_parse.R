@@ -838,7 +838,7 @@ stat_ci_parse <- function(x,
       if (isTRUE(lower > -0.5 && upper < 0.5)) return(log1p(relative))
       if (isTRUE(lower >= 0.5 || upper <= -0.5)) return(log(a) - log(b))
     }
-    close <- is.finite(relative) & abs(relative) < 0.5
+    close <- abs(relative) < 0.5
     if (all(close)) return(log1p(relative))
     if (!any(close)) return(log(a) - log(b))
     out <- numeric(length(a))

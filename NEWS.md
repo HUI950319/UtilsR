@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the existing relative-distance threshold when calculating log differences for mixed ratio intervals.
+
 * `stat_ci_parse()` groups repeated intervals using a single field for equal rounding-unit columns.
 
 * `stat_ci_parse()` uses the known precision limit to skip repeated width checks at ordinary precision.

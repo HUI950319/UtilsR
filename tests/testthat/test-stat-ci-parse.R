@@ -2641,3 +2641,17 @@ test_that("Identical interval precision columns share a grouping field", {
   }, .package = "vctrs")
   expect_identical(.ci_scale(e, e - 1, e + 1, units, FALSE, valid), expected)
 })
+
+test_that("Mixed log interval ratios handle overflow without extra masks", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(relative))) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  e <- c(1.4, 1, 4, 5)
+  l <- c(1, .Machine$double.xmin, 2, 4)
+  h <- c(1.8, 1e300, 6, 9)
+  u <- matrix(0.01, length(e), 3L)
+  ok <- rep(TRUE, length(e))
+  expect_identical(f(e, l, h, u, TRUE, ok), .ci_scale(e, l, h, u, TRUE, ok))
+})
