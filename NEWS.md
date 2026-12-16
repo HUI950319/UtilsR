@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` avoids uniform label scans when the displayed endpoint counts differ.
+
 * `lv()` shares compact factor counts between the summary and the frequency listing.
 
 * `lv()` reuses the known all-missing count to skip deduplication of an empty text dictionary.

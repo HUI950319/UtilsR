@@ -2239,3 +2239,18 @@ test_that("Positive alluvial label cutoffs use percentages directly", {
   expect_identical(sum(!is.na(draw(f)$.label)), 5L)
 
 })
+
+test_that("Alluvial label ranges check count endpoints before testing uniformity", {
+  n <- 1120L
+  cats <- sprintf("b%04d", seq_len(n))
+  d <- data.frame(category = factor(c(cats, tail(cats, 1L)), levels = cats))
+  d$group <- factor("yes")
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  f <- plt_alluvial
+  environment(f) <- list2env(list(min = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && length(x) == n) stop("performed redundant work")
+    base::min(x, ...)
+  }), parent = environment(f))
+  run <- function(fn) suppressMessages(fn(d, "category", "group", label_args = list(style = "count"), fmt_text = NULL, save = NULL))$data
+  expect_identical(run(f), run(plt_alluvial))
+})
