@@ -412,8 +412,12 @@ PlotDumbbell <- function(
         reversed_scores <- if (sort_descending) ordered_values else reverse_values %||% -ordered_values
         if (isFALSE(is.unsorted(reversed_scores))) {
           boundary <- reversed_scores[[cap]]
-          first <- findInterval(boundary, reversed_scores, left.open = TRUE)
-          last <- findInterval(boundary, reversed_scores)
+          first <- if (cap > 1L && reversed_scores[[cap - 1L]] == boundary) {
+            findInterval(boundary, reversed_scores, left.open = TRUE)
+          } else cap - 1L
+          last <- if (reversed_scores[[cap + 1L]] == boundary) {
+            findInterval(boundary, reversed_scores)
+          } else cap
           tied <- seq.int(last - (cap - first) + 1L, last)
           other <- order(sort_vals[seq_len(first)], decreasing = sort_descending)
           ord <- c(tied, other)

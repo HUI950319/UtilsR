@@ -1994,3 +1994,21 @@ test_that("Known zero dumbbell deltas keep the stable tail without checking orde
     expect_identical(as.character(out$item), tail(d$item, 7L))
   }
 })
+
+test_that("An isolated opposite dumbbell cutoff needs no interval search", {
+  f <- PlotDumbbell
+  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+    if (identical(substitute(x), quote(boundary))) stop("performed redundant work")
+    base::"findInterval"(x, ...)
+  }), parent = environment(f))
+  n <- 1800L
+  scores <- c(1L, 1L, 2L, 2L, seq.int(3L, length.out = n - 4L))
+  d <- data.frame(from = scores - 1L, to = scores, item = sprintf("g%04d", seq_len(n)))
+  for (decreasing in c(FALSE, TRUE)) {
+    if (!decreasing) d$to <- rev(scores)
+    at <- tail(order(d$to, decreasing = decreasing), 5L)
+    result <- f(d, "from", "to", "item", sort_by = "end",
+                sort_descending = decreasing, top_n = 5L)
+    expect_identical(as.character(result$data$item), d$item[at])
+  }
+})
