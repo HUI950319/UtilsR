@@ -1937,3 +1937,16 @@ test_that("Wholly missing factor rows need no level-frequency table", {
   expect_identical(tally, .factor_tally(x))
   expect_identical(tally$codes, integer())
 })
+
+test_that("One-level factors with missing rows do not scan category bounds", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep("one", 1400L))
+  x[700L] <- NA
+  expect_identical(f(x), .factor_tally(x))
+  expect_identical(f(x)$counts, 1399L)
+  expect_identical(f(x[700L])$counts, integer())
+})

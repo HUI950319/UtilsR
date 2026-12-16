@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` and `lv()` tally observed rows of a one-level factor without general category grouping.
+
 * `check_size()` formats a full-width bar once when all displayed sizes reach the scale limit.
 
 * `check_size()` rejects descending order using the endpoints when they already increase.
