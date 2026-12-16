@@ -2248,7 +2248,12 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   color_names <- names(colors)
   keys <- colors
   color_index <- NULL
-  if (!is.object(colors) && n >= 1024L && .pal_use_unique(colors)) {
+  uniform <- !is.object(colors) && n >= 1024L &&
+    identical(colors[[1L]], colors[[n]]) &&
+    grepl("^[ -~]+$", colors[[1L]], useBytes = TRUE) && isTRUE(all(colors == colors[[1L]]))
+  if (uniform) {
+    keys <- colors[[1L]]
+  } else if (!is.object(colors) && n >= 1024L && .pal_use_unique(colors)) {
     heads <- NULL
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)

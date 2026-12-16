@@ -4617,3 +4617,14 @@ test_that("Preview hex formatting reuses opacity already shown at the endpoints"
   expect_identical(f(colors), .pal_hex(colors))
   expect_identical(f(character()), character())
 })
+
+test_that("Constant named swatch previews skip the repetition dictionary", {
+  colors <- setNames(rep.int("#0B556380", 1500L), paste0("c", seq_len(1500L)))
+  f <- .pal_show_colors
+  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+    if (identical(unname(x), unname(colors))) stop("performed redundant work")
+    .pal_use_unique(x)
+  }), parent = environment(f))
+  args <- list(colors = colors, max_colors = 1500L, ncol = 30L)
+  expect_identical(do.call(f, args)$data, do.call(.pal_show_colors, args)$data)
+})
