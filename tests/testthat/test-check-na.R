@@ -2080,3 +2080,17 @@ test_that("Count fully marked character runs from their total length", {
   expect_identical(f(rep(c("NA", "unknown"), each = 1200L)), 2400)
   expect_identical(f(rep(c("x", "y"), each = 1200L)), 0)
 })
+
+test_that("Count fully marked factor dictionaries from nonmissing rows", {
+  f <- check_na
+  environment(f) <- list2env(list(".factor_tally" = function(x, ...) {
+    if (is.factor(x)) stop("performed redundant work")
+    .factor_tally(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep(c("missing", "NA", NA), 1600L)))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})

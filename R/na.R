@@ -195,6 +195,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           previous_hits <<- .is_special_value(lvls, special)
         }
         if (check_dictionary && !any(previous_hits)) return(c(.count_missing_values(x), 0))
+        if (check_dictionary && all(previous_hits)) {
+          missing <- .count_missing_values(x)
+          return(c(missing, length(x) - missing))
+        }
         if (is.null(tally)) tally <- .factor_tally(x)
         sum(tally$counts[previous_hits[tally$codes]])
       } else .count_special_values(x, special, tally = tally)
