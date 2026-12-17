@@ -2818,3 +2818,13 @@ test_that("Trim fully indented interval columns without gathering all rows", {
   x <- paste0("  ", c("1 (0, 2)", "3 (2, 4)"))
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Translate full width interval punctuation directly for complete columns", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(translate))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("2 \uff081\uff0c3\uff09", "1 \uff080\uff0c2\uff09")
+  expect_identical(f(x), .ci_extract(x))
+})

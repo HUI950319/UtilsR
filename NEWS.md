@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` normalizes fully translated punctuation without rebuilding a subset.
+
 * `stat_ci_parse()` trims leading whitespace on fully indented columns without a full index copy.
 
 * `stat_ci_parse()` uses the non-ASCII row search to skip redundant Unicode probes.

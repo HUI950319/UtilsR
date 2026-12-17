@@ -586,7 +586,11 @@ stat_ci_parse <- function(x,
   translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else
     candidates[grep(translation_pattern, x[candidates], perl = TRUE)]
   xs <- x
-  if (length(translate)) xs[translate] <- chartr(translated_chars, "-(),;~", x[translate])
+  if (length(translate) == n && n && is.null(attributes(x))) {
+    xs <- chartr(translated_chars, "-(),;~", x)
+  } else if (length(translate)) {
+    xs[translate] <- chartr(translated_chars, "-(),;~", x[translate])
+  }
   # An en or em dash right before a number is a minus sign, as Word and PDF
   # tables print negatives, when it opens the string or follows the bracket
   # or a separator; between two numbers it stays the separator
