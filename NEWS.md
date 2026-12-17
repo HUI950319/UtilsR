@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` tests descending integer estimates without expanding them to double storage.
+
 * `stat_pval()` leaves parsed values intact when edge checks identify only zeroes.
 
 * `stat_pval()` builds visible subnormal labels without allocating unused bound placeholders.

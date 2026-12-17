@@ -167,9 +167,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
       for (x in args[varying[!constant]]) {
         if (is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
             (isTRUE(x[[1L]] > x[[length(x)]]) &&
-             isFALSE(is.unsorted(-as.double(x[seq.int(1L, length(x), length.out = 32L)]),
+             isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)],
                                  strictly = TRUE)) &&
-             isFALSE(is.unsorted(-as.double(x), strictly = TRUE))))) {
+             isFALSE(is.unsorted(-x, strictly = TRUE))))) {
           distinct_rows <- TRUE
           break
         }

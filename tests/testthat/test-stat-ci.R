@@ -831,3 +831,13 @@ test_that("Fixed high precision checks only native interval extrema", {
   zeros[[64L]] <- -0
   expect_error(stat_ci(zeros, zeros, zeros, digits = 8190L), "8192-byte")
 })
+
+test_that("Retain integer storage for descending confidence fields", {
+  f <- stat_ci
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (is.integer(x) && length(x) == 1400L) stop("performed redundant work")
+    base::"as.double"(x, ...)
+  }), parent = environment(f))
+  x <- 1400:1
+  expect_identical(f(x, x - 1L, x + 1L), stat_ci(x, x - 1L, x + 1L))
+})
