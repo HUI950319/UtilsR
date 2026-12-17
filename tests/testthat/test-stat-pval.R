@@ -2136,3 +2136,13 @@ test_that("Avoid recounting zero ties at underflowed probability steps", {
   expect_identical(f(tokens, digits = 325L, mode = "pvalue"),
                    stat_pval(tokens, digits = 325L, mode = "pvalue"))
 })
+
+test_that("Reuse interior decimal validation when selecting probability rows", {
+  f <- stat_pval
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x_num))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.123", "0.023", "0.005")
+  expect_identical(f(x), c("0.123", "0.023*", "0.005**"))
+})
