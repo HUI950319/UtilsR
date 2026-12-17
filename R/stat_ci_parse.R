@@ -357,7 +357,8 @@ stat_ci_parse <- function(x,
   # --- Rebuild the CI string in its original bracket/separator style ---
   if (!all_valid && is.null(digits)) d[!valid] <- 0L
   upper_digits <- max(d)
-  if (is.na(upper_digits) || upper_digits > 8190L || min(d) < 0) {
+  lower_digits <- min(d)
+  if (is.na(upper_digits) || upper_digits > 8190L || lower_digits < 0) {
     cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
   }
   .check_width <- function(v, d, rounded = FALSE) {
@@ -450,7 +451,9 @@ stat_ci_parse <- function(x,
   ci_str <- x
   precision <- if (length(d) == 1L || all_valid) d else d[valid]
   if (length(precision) > 1L && precision[[1L]] == precision[[length(precision)]] &&
-      min(precision) == max(precision)) precision <- precision[[1L]]
+      (if (all_valid) lower_digits == upper_digits else min(precision) == max(precision))) {
+    precision <- precision[[1L]]
+  }
   if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses checked digit extrema when every interval is valid.
+
 * `stat_ci_parse()` keeps unscaled adjusted confidence limits without two multiplications by one.
 
 * `stat_ci_parse()` avoids testing log-scale rows for additive rescaling during level changes.

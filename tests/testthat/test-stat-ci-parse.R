@@ -2787,3 +2787,14 @@ test_that("Reuse adjusted additive limits when the working scale is unchanged", 
   run <- function(fn) fn(x, exp = FALSE, output = "ci", level = 0.9)
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Use validated digit bounds for complete interval precision", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(precision))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
+  run <- function(fn) fn(x, exp = FALSE, output = "ci")
+  expect_identical(run(f), run(stat_ci_parse))
+})
