@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` detects entirely missing wide factors before ordered-run sampling.
+
 * `check_na()` shares the observed code minimum when checking both suffix and interior factor ranges.
 
 * `check_na()` rejects disordered dense permutations from a small sample before creating a descending key.

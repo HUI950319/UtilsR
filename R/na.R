@@ -573,7 +573,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (n >= 1024L) {
     first <- row_codes[[1L]]
-    if (k <= 4096L && is.na(first) && is.na(row_codes[[n]]) &&
+    if (is.na(first) && is.na(row_codes[[n]]) &&
         max(0L, row_codes, na.rm = TRUE) == 0L) {
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }

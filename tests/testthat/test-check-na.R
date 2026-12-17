@@ -2024,3 +2024,16 @@ test_that("Reuse the minimum code across high factor ranges", {
   expect_identical(f(x), list(codes = which(counts > 0L),
                               counts = counts[counts > 0L], row_codes = codes))
 })
+
+test_that("Identify missing codes early in wide dense factors", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+    if (identical(substitute(x), quote(1L))) stop("performed redundant work")
+    base::"seq.int"(x, ...)
+  }), parent = environment(f))
+  codes <- rep.int(NA_integer_, 10000L)
+  x <- structure(codes, levels = as.character(seq_len(8400L)), class = "factor")
+  counts <- tabulate(codes, nbins = 8400L)
+  expect_identical(f(x), list(codes = which(counts > 0L),
+                              counts = counts[counts > 0L], row_codes = codes))
+})
