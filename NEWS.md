@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` recognizes distinct descending character levels before run counting.
+
 * `fct_cat()` reuses entirely missing integer observations as empty factor codes.
 
 * `fct_cat()` uses the complete mapping directly when validated recode positions follow level order.

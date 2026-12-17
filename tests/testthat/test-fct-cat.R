@@ -2075,3 +2075,14 @@ test_that("Keep native missing integer storage when constructing a factor", {
   tagged <- structure(x, label = "raw data")
   expect_identical(f(tagged), factor(x))
 })
+
+test_that("Encode strictly descending text factors without a run dictionary", {
+  f <- .as_factor
+  environment(f) <- list2env(list("getExportedValue" = function(x, ...) {
+    if (identical(x, "vctrs")) stop("performed redundant work")
+    base::"getExportedValue"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- sprintf("v%04d", 1600:1)
+  expect_identical(f(x), factor(x))
+})
