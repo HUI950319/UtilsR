@@ -2007,3 +2007,13 @@ test_that("Use matched level positions for character reorder duplicate checks", 
   expect_identical(levels(f(x, rev(letters))), rev(letters))
   expect_error(f(x, c("b", "b")), "duplicated")
 })
+
+test_that("Match complete character level orders without copying the level vector", {
+  f <- fct_cat
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(cur)) && identical(substitute(i), quote(seq_along(new_order)))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(1800L))
+  expect_identical(f(x, levels(x)), x)
+})
