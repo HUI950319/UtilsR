@@ -2125,3 +2125,14 @@ test_that("Classify a single significance cutoff from probability bounds", {
   p[2L] <- 0.3
   expect_identical(f(p, map_signif = map), stat_pval(p, map_signif = map))
 })
+
+test_that("Avoid recounting zero ties at underflowed probability steps", {
+  f <- stat_pval
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(magnitude == step))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  tokens <- c("0", "2e-325", "0.5", "1")
+  expect_identical(f(tokens, digits = 325L, mode = "pvalue"),
+                   stat_pval(tokens, digits = 325L, mode = "pvalue"))
+})

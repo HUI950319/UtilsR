@@ -483,7 +483,7 @@ stat_pval <- function(x,
         zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
         c(zero, which(magnitude < step))
       }
-      tied <- if (is.character(x)) which(magnitude == step)
+      tied <- if (is.character(x) && step > 0) which(magnitude == step)
       if (length(tied)) {
         # Decimal text can lie below the step yet parse to the step's double.
         parts <- .pvalue_decimal_parts((if (selective) values[format_at] else values)[tied])

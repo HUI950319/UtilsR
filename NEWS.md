@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` skips a duplicate decimal tie scan when the display step underflows.
+
 * `stat_pval()` compares a lone significance cutoff directly with the validated range.
 
 * `grob_insert()` reuses ordered spans when checking added margins.
