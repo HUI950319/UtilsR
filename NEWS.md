@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses a single argument for fixed endpoints in repeated interval rows.
+
 * `stat_ci()` applies signed-zero cleanup directly to a whole batch of matching labels.
 
 * `stat_ci()` passes a wholly unparsed input directly to the diagnostic counter.

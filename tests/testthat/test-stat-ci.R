@@ -872,3 +872,14 @@ test_that("Normalize complete negative zero interval batches in place", {
   x <- c(-0.01, -0.02, -0.03)
   expect_identical(f(x, c(1, 2, 3)), c("0.0(1.0)", "0.0(2.0)", "0.0(3.0)"))
 })
+
+test_that("Keep constant confidence fields scalar during dictionary formatting", {
+  f <- stat_ci
+  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+    if (length(list(...)) == 3L && length(list(...)[[2L]]) > 1L) stop("performed redundant work")
+    base::"sprintf"(fmt, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 450L)
+  expect_identical(f(x, rep(0, length(x)), x + 1),
+                   stat_ci(x, rep(0, length(x)), x + 1))
+})

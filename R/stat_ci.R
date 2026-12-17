@@ -179,7 +179,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
       if (!distinct_rows) {
-        key_args <- args[varying[!constant]]
+        if (any(constant)) {
+          fixed <- varying[constant]
+          args[fixed] <- lapply(args[fixed], `[[`, 1L)
+          varying <- varying[!constant]
+        }
+        key_args <- args[varying]
         keep <- rep.int(TRUE, length(key_args))
         for (i in seq_along(key_args)[-1L]) {
           keep[[i]] <- !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,
