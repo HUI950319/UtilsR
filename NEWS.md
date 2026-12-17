@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` keeps unscaled adjusted confidence limits without two multiplications by one.
+
 * `stat_ci_parse()` avoids testing log-scale rows for additive rescaling during level changes.
 
 * `stat_ci_parse()` reuses the asymmetry diagnostic to skip row selection in symmetric intervals.

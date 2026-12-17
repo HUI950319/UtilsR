@@ -2776,3 +2776,14 @@ test_that("Bypass additive rescaling for wholly logarithmic confidence intervals
   run <- function(fn) fn(x, exp = TRUE, output = "ci", level = 0.90)
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Reuse adjusted additive limits when the working scale is unchanged", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote(l_s)) && identical(substitute(e2), quote(work_scale))) stop("performed redundant work")
+    base::"*"(e1, e2)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
+  run <- function(fn) fn(x, exp = FALSE, output = "ci", level = 0.9)
+  expect_identical(run(f), run(stat_ci_parse))
+})
