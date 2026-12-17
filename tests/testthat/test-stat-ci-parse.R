@@ -2765,3 +2765,14 @@ test_that("Use the asymmetry count to bypass symmetric row searches", {
   run <- function(fn) fn(x, exp = FALSE, output = "p")
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Bypass additive rescaling for wholly logarithmic confidence intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(valid & !is_exp & unstable))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("2 (1, 4)", "3 (1, 9)")
+  run <- function(fn) fn(x, exp = TRUE, output = "ci", level = 0.90)
+  expect_identical(run(f), run(stat_ci_parse))
+})
