@@ -2050,3 +2050,16 @@ test_that("Reuse singleton character recode names without repeating them", {
   groups <- setNames(as.list(letters), LETTERS)
   expect_identical(levels(f(x, groups)), LETTERS)
 })
+
+test_that("Map a complete ordered recode without allocating a level replacement copy", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (identical(substitute(i), quote(pos)) && is.character(x)) stop("performed redundant work")
+    base::"[<-"(x, i, value = value)
+  }), parent = environment(f))
+  x <- factor(1:1800)
+  groups <- setNames(as.list(1:1800), paste0("id", 1:1800))
+  got <- f(x, groups, checked_indices = TRUE, indices = 1:1800)
+  expect_identical(levels(got), names(groups))
+  expect_identical(as.integer(got), 1:1800)
+})

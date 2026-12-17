@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses the complete mapping directly when validated recode positions follow level order.
+
 * `fct_cat()` uses group names directly for one-to-one character recoding.
 
 * `fct_cat()` does not build a permutation lookup when no sparse factor codes are observed.
