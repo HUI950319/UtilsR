@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` reverses ordinary factor codes with one pass when the reversed origin fits an integer.
+
 * `check_na()` counts ordinary factors whose entire dictionary is marked without a frequency table.
 
 * `check_na()` avoids subsetting run sizes when all or none of the text labels are special.

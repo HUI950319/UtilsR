@@ -1984,3 +1984,15 @@ test_that("Native integer index vectors use validated plain storage", {
   expect_identical(f(setNames(plain, seq_along(plain)), "recode index", 3L), plain)
   expect_error(f(c(plain, NA_integer_), "recode index", 3L), "finite integer")
 })
+
+test_that("Reverse factor codes with a single subtraction", {
+  f <- fct_cat
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (length(e1) > 1024L && identical(e2, 1L)) stop("performed redundant work")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  x <- ordered(rep(c(1L, NA, 2L, 3L), 400L))
+  got <- f(x, reverse = TRUE)
+  expect_identical(as.integer(got), 4L - as.integer(x))
+  expect_identical(levels(got), rev(levels(x)))
+})

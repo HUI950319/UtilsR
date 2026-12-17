@@ -209,7 +209,8 @@ fct_cat <- function(x, ...,
     new_levels <- rev(old_levels)
     if ((identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) &&
         !anyDuplicated(old_levels)) {
-      out <- length(old_levels) - as.integer(x) + 1L
+      k <- length(old_levels)
+      out <- if (k < .Machine$integer.max) (k + 1L) - as.integer(x) else k - as.integer(x) + 1L
       attributes(out) <- .factor_attributes(x, new_levels, old_levels)
       return(out)
     }
