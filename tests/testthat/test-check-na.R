@@ -1985,3 +1985,16 @@ test_that("One-based sparse factor counts bin their observed codes directly", {
   expect_identical(f(x), .factor_tally(x))
   expect_identical(f(x)$counts, rep.int(360L, 3L))
 })
+
+test_that("Keep populated compact factor bins without gathering them again", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  codes <- rep(c(23L, 21L, 22L, NA_integer_), 340L)
+  x <- structure(codes, levels = as.character(seq_len(2500L)), class = "factor")
+  counts <- tabulate(codes, nbins = 2500L)
+  expect_identical(f(x), list(codes = which(counts > 0L),
+                              counts = counts[counts > 0L], row_codes = codes))
+})
