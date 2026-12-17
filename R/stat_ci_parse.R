@@ -569,7 +569,11 @@ stat_ci_parse <- function(x,
   # Full-width punctuation and Unicode spacing/minus (pasted from Word/PDF)
   space <- "[\\h\\v]"
   leading <- grep(paste0("^", space), x, perl = TRUE)
-  if (length(leading)) x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
+  if (length(leading) == n && n && is.null(attributes(x))) {
+    x <- sub(paste0("^", space, "+"), "", x, perl = TRUE)
+  } else if (length(leading)) {
+    x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
+  }
   translated_chars <- "\u2212\uff08\uff09\uff0c\uff1b\uff5e"
   translation_pattern <- paste0("[", translated_chars, "]")
   dash_pattern <- "[\u2013\u2014]"

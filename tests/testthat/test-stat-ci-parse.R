@@ -2808,3 +2808,13 @@ test_that("Avoid a Unicode sample when interval text is entirely ASCII", {
   x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Trim fully indented interval columns without gathering all rows", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(leading))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- paste0("  ", c("1 (0, 2)", "3 (2, 4)"))
+  expect_identical(f(x), .ci_extract(x))
+})
