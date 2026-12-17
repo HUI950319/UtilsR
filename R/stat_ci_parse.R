@@ -680,8 +680,8 @@ stat_ci_parse <- function(x,
     out
   }
   est <- restore(values[[1L]], NA_real_)
-  lo <- restore(values[[2L]], NA_real_)
-  hi <- restore(values[[3L]], NA_real_)
+  lo <- if (use[[2L]] == 1L) est else restore(values[[2L]], NA_real_)
+  hi <- switch(use[[3L]], est, lo, restore(values[[3L]], NA_real_))
   open <- separator <- close <- NULL
   if (need_style) {
     open <- restore(g[[2L]], NA_character_)

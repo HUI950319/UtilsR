@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses restored estimate and lower columns when matched tokens are identical.
+
 * `stat_ci_parse()` normalizes fully translated punctuation without rebuilding a subset.
 
 * `stat_ci_parse()` trims leading whitespace on fully indented columns without a full index copy.

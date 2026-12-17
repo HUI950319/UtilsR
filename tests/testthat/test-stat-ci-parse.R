@@ -2828,3 +2828,17 @@ test_that("Translate full width interval punctuation directly for complete colum
   x <- c("2 \uff081\uff0c3\uff09", "1 \uff080\uff0c2\uff09")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Reuse decoded estimates for identical incomplete confidence columns", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (is.double(x) && is.na(x[[1L]]) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  calls <- 0L
+  x <- c(sprintf("%d (%d, %d)", 1:1300, 1:1300, 1:1300), NA_character_)
+  got <- f(x, need_unit = FALSE, need_style = FALSE)
+  expect_identical(got$estimate, c(as.double(1:1300), NA_real_))
+  expect_identical(got$lower, got$estimate)
+  expect_identical(got$upper, got$estimate)
+})
