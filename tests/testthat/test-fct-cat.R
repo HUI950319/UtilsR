@@ -1996,3 +1996,14 @@ test_that("Reverse factor codes with a single subtraction", {
   expect_identical(as.integer(got), 4L - as.integer(x))
   expect_identical(levels(got), rev(levels(x)))
 })
+
+test_that("Use matched level positions for character reorder duplicate checks", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(new_order))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- factor(letters)
+  expect_identical(levels(f(x, rev(letters))), rev(letters))
+  expect_error(f(x, c("b", "b")), "duplicated")
+})
