@@ -554,10 +554,13 @@ stat_pval <- function(x,
   coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
   widths <- nchar(coefficients)
   power <- parts$exponent - decimals + widths - 1L
-  bound <- paste0("<0.", strrep("0", digits - 1L), "1")
-  out <- rep.int(bound, length(text))
+  if (!length(text)) return(character())
   rows <- which(nzchar(coefficients) & power >= -digits)
-  if (!length(rows)) return(out)
+  if (length(rows) < length(text)) {
+    bound <- paste0("<0.", strrep("0", digits - 1L), "1")
+    out <- rep.int(bound, length(text))
+    if (!length(rows)) return(out)
+  }
   places <- digits + power[rows] + 1L
   coefficient <- coefficients[rows]
   head <- coefficient
@@ -593,8 +596,10 @@ stat_pval <- function(x,
       )
     }
   }
-  out[rows] <- paste0("0.", strrep("0", digits - pmax(places, width)),
-                     head, strrep("0", pmax(0L, places - width)))
+  labels <- paste0("0.", strrep("0", digits - pmax(places, width)),
+                   head, strrep("0", pmax(0L, places - width)))
+  if (length(rows) == length(text)) return(labels)
+  out[rows] <- labels
   out
 }
 

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` builds visible subnormal labels without allocating unused bound placeholders.
+
 * `stat_pval()` limits strict inequality checks to inputs containing bounds.
 
 * `stat_pval()` avoids checking for missing probabilities again after validating all interior decimal inputs.

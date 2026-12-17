@@ -2157,3 +2157,13 @@ test_that("Skip strict bound checks for plain decimal probability endpoints", {
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", NA))
   expect_error(f("1.00000000000000001"), "finite P-values")
 })
+
+test_that("Build subnormal labels directly when every coefficient is visible", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(bound))) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1e-323", "2e-323", "9.9e-323"), 50L)
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
