@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses group names directly for one-to-one character recoding.
+
 * `fct_cat()` does not build a permutation lookup when no sparse factor codes are observed.
 
 * `fct_cat()` uses strict order to validate large ascending binary reference lists.

@@ -2039,3 +2039,14 @@ test_that("Skip empty level position lookups for missing sparse factors", {
   expect_identical(levels(got), rev(levels(x)))
   expect_identical(as.integer(got), as.integer(x))
 })
+
+test_that("Reuse singleton character recode names without repeating them", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(names(newlevels)))) stop("performed redundant work")
+    base::"rep"(x, ...)
+  }), parent = environment(f))
+  x <- factor(letters)
+  groups <- setNames(as.list(letters), LETTERS)
+  expect_identical(levels(f(x, groups)), LETTERS)
+})

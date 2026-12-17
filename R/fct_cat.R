@@ -333,7 +333,7 @@ fct_cat <- function(x, ...,
   }
 
   sizes <- group_sizes %||% lengths(newlevels)
-  mapped <- if (!is.null(indices) && all(sizes == 1L)) names(newlevels) else rep(names(newlevels), sizes)
+  mapped <- if (length(sizes) && all(sizes == 1L)) names(newlevels) else rep(names(newlevels), sizes)
   if (length(lvls) > length(x)) {
     if (is.null(tally)) tally <- .factor_tally(x)
     observed <- tally$codes
