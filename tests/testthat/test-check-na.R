@@ -2037,3 +2037,15 @@ test_that("Identify missing codes early in wide dense factors", {
   expect_identical(f(x), list(codes = which(counts > 0L),
                               counts = counts[counts > 0L], row_codes = codes))
 })
+
+test_that("Decode a single varying factor from retained cell positions", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(kept))) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(c(1L, 3L), 2400L), levels = 1:3), b = factor("fixed"))
+  got <- f(d, names(d), "n")
+  expect_identical(as.integer(got$a), c(1L, 3L))
+  expect_identical(got$n, c(2400L, 2400L))
+})

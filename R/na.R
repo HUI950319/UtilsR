@@ -679,14 +679,15 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   } else counts <- n
   complete <- min(counts) > 0L
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
-  id <- kept - 1L
+  id <- if (length(varying) > 1L) kept - 1L else kept
   decoded <- vector("list", length(vars))
   constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
   for (j in rev(seq_along(vars))) {
     if (key[[j]] != j) next
     size <- sizes[[j]]
     leading <- length(varying) && j == varying[[1L]]
-    codes <- if (size == 1L) constant else if (leading) id + 1L else id %% size + 1L
+    codes <- if (size == 1L) constant else if (length(varying) == 1L) kept else
+      if (leading) id + 1L else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
     if (size > 1L && !leading) id <- id %/% size
   }
