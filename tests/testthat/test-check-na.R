@@ -2049,3 +2049,13 @@ test_that("Decode a single varying factor from retained cell positions", {
   expect_identical(as.integer(got$a), c(1L, 3L))
   expect_identical(got$n, c(2400L, 2400L))
 })
+
+test_that("End special marker searches once all remaining values match", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(remaining_values)) && identical(substitute(i), quote(-matched))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("a", "b", "a", NA_character_)
+  expect_identical(f(x, c("^a$", "^b$", "z")), c(TRUE, TRUE, TRUE, FALSE))
+})

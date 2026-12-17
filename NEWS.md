@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` stops after the last unmatched label has been covered by a custom pattern.
+
 * `check_na()` uses the retained cell indices directly for a single varying factor.
 
 * `check_na()` detects entirely missing wide factors before ordered-run sampling.
