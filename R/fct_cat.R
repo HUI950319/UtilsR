@@ -419,7 +419,9 @@ fct_cat <- function(x, ...,
     cli::cli_abort("The reference label conflicts with {.val Oth}, the label for other levels.")
   }
   ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
-  if (ordinary && n_lvl <= length(x) && !anyDuplicated(ref_idx)) {
+  if (ordinary && n_lvl <= length(x) &&
+      ((length(ref_idx) >= 128L && isFALSE(is.unsorted(ref_idx, strictly = TRUE))) ||
+       !anyDuplicated(ref_idx))) {
     if (n_lvl == 1L) {
       codes <- unclass(x)
       if (identical(lvls, ref_name) &&

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses strict order to validate large ascending binary reference lists.
+
 * `fct_cat()` compares a complete requested level order directly with current levels.
 
 * `fct_cat()` checks matched integer indices for duplicates when reordering by plain character labels.

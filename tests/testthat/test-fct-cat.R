@@ -2017,3 +2017,13 @@ test_that("Match complete character level orders without copying the level vecto
   x <- factor(seq_len(1800L))
   expect_identical(f(x, levels(x)), x)
 })
+
+test_that("Validate sorted binary references without a duplicate table", {
+  f <- .do_binary
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(ref_idx))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(1800L))
+  expect_identical(as.integer(f(x, 1:900)), rep(1:2, each = 900L))
+})
