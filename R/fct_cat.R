@@ -478,7 +478,7 @@ fct_cat <- function(x, ...,
   if (length(old_levels) > length(x) && ordinary) {
     tally <- .factor_tally(x)
     observed <- tally$codes
-    positions <- if (!is.null(permutation) && !anyDuplicated(old_levels)) {
+    positions <- if (!length(observed)) NULL else if (!is.null(permutation) && !anyDuplicated(old_levels)) {
       match(observed, permutation)
     } else match(old_levels[observed], new_levels)
     out <- if (!length(observed)) {

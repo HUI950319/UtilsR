@@ -2027,3 +2027,15 @@ test_that("Validate sorted binary references without a duplicate table", {
   x <- factor(seq_len(1800L))
   expect_identical(as.integer(f(x, 1:900)), rep(1:2, each = 900L))
 })
+
+test_that("Skip empty level position lookups for missing sparse factors", {
+  f <- .relevel_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(NA_integer_, 1250L), levels = 1:1500)
+  got <- f(x, rev(levels(x)), 1500:1)
+  expect_identical(levels(got), rev(levels(x)))
+  expect_identical(as.integer(got), as.integer(x))
+})
