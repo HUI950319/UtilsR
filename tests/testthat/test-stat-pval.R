@@ -2112,3 +2112,16 @@ test_that("Subnormal display reuses coefficient widths through rounding and carr
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
   expect_identical(f(rep(x, 30L), 325L), .format_tiny_pvalues(rep(x, 30L), 325L))
 })
+
+test_that("Classify a single significance cutoff from probability bounds", {
+  f <- stat_pval
+  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+    if (length(x) == 2L) stop("performed redundant work")
+    base::"findInterval"(x, ...)
+  }), parent = environment(f))
+  p <- seq(0.011, 0.05, length.out = 1500L)
+  map <- c("*" = 0.05)
+  expect_identical(f(p, map_signif = map), paste0(sprintf("%.3f", p), "*"))
+  p[2L] <- 0.3
+  expect_identical(f(p, map_signif = map), stat_pval(p, map_signif = map))
+})

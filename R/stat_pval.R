@@ -142,7 +142,8 @@ stat_pval <- function(x,
       if (lower > map[[length(map)]]) return(NULL)
       if (length(pvals) > 1024L) {
         upper <- if (is.null(bounds)) max(pvals, na.rm = TRUE) else bounds[[2L]]
-        band <- findInterval(c(lower, upper), map, left.open = TRUE) + 1L
+        band <- if (length(map) == 1L) c(1L, 1L + (upper > map[[1L]])) else
+          findInterval(c(lower, upper), map, left.open = TRUE) + 1L
         if (band[[1L]] == band[[2L]] &&
             (is.null(endpoints) || upper < map[[band[[1L]]]])) {
           marker <- names(map)[[band[[1L]]]]
