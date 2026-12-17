@@ -852,3 +852,13 @@ test_that("Reuse the validated precision range when formatting interval strings"
   expect_identical(f(x, sep = ", "), x)
   expect_identical(f(c(x, "1 (0, 2)")), stat_ci(c(x, "1 (0, 2)")))
 })
+
+test_that("Avoid slicing all invalid interval labels just to count warnings", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(i), quote(!valid)) && length(x) == 1536L) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(NA_character_, ""), 768L)
+  expect_identical(f(x), x)
+})

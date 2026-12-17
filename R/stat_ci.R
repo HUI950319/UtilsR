@@ -264,7 +264,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
     # Warn about unparseable elements
     complete <- all(valid)
     if (!complete) {
-      n_fail <- .ci_unparsed_count(x[!valid])
+      any_valid <- any(valid)
+      n_fail <- .ci_unparsed_count(if (any_valid) x[!valid] else x)
       if (n_fail > 0L) {
         cli::cli_warn("{n_fail} element{?s} could not be parsed as CI string{?s} and {?was/were} returned as-is.")
       }
@@ -280,7 +281,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       out <- .format_values(template, d, est, bp[1], d, lo, sep, d, hi, bp[2])
     } else {
       out <- x
-      if (any(valid)) {
+      if (any_valid) {
         precision <- if (length(d) == 1L) d else d[valid]
         out[valid] <- .format_values(template, precision, est[valid], bp[1], precision,
                                      lo[valid], sep, precision, hi[valid], bp[2])
