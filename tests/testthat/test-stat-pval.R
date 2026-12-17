@@ -2167,3 +2167,13 @@ test_that("Build subnormal labels directly when every coefficient is visible", {
   x <- rep(c("1e-323", "2e-323", "9.9e-323"), 50L)
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Avoid copying parsed probabilities when no decimal one needs correction", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (is.double(x) && length(x) == 540L && !length(i)) stop("performed redundant work")
+    base::"[<-"(x, i, value = value)
+  }), parent = environment(f))
+  x <- rep(c("0", "1e-400", "0.01"), 180L)
+  expect_identical(f(x, mode = "pvalue"), rep(c("<0.001", "<0.001", "0.010"), 180L))
+})

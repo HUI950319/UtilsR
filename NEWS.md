@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` leaves parsed values intact when edge checks identify only zeroes.
+
 * `stat_pval()` builds visible subnormal labels without allocating unused bound placeholders.
 
 * `stat_pval()` limits strict inequality checks to inputs containing bounds.
