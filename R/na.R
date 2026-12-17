@@ -598,8 +598,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = observed, counts = sizes, row_codes = row_codes))
     }
   }
+  first_high <- NULL
   if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 2L && row_codes[[n]] >= k / 2L)) {
-    first <- min(k, row_codes, na.rm = TRUE)
+    first_high <- first <- min(k, row_codes, na.rm = TRUE)
     if (first >= k - 4095L) {
       counts <- tabulate(row_codes - (first - 1L), nbins = k - first + 1L)
       used <- which(counts > 0L)
@@ -608,7 +609,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 4L && row_codes[[n]] >= k / 4L)) {
     last <- max(0L, row_codes, na.rm = TRUE)
-    first <- min(last, row_codes, na.rm = TRUE)
+    first <- first_high %||% min(last, row_codes, na.rm = TRUE)
     if (last - first < 4096L && last - first + 1L <= k / 8L) {
       counts <- tabulate(row_codes - (first - 1L), nbins = last - first + 1L)
       used <- which(counts > 0L)

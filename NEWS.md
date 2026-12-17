@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` shares the observed code minimum when checking both suffix and interior factor ranges.
+
 * `check_na()` rejects disordered dense permutations from a small sample before creating a descending key.
 
 * `check_na()` returns all populated bins of a compact sparse factor directly.

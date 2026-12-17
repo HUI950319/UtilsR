@@ -2011,3 +2011,16 @@ test_that("Probe descending factor permutations before negating dense codes", {
   expect_identical(f(x), list(codes = which(counts > 0L),
                               counts = counts[counts > 0L], row_codes = codes))
 })
+
+test_that("Reuse the minimum code across high factor ranges", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(last)) && length(list(...)[[1L]]) == 12000L) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  codes <- rep(c(5001L, 5003L, 5002L), 4000L)
+  x <- structure(codes, levels = as.character(seq_len(10000L)), class = "factor")
+  counts <- tabulate(codes, nbins = 10000L)
+  expect_identical(f(x), list(codes = which(counts > 0L),
+                              counts = counts[counts > 0L], row_codes = codes))
+})
