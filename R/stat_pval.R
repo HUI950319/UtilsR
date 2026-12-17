@@ -353,10 +353,12 @@ stat_pval <- function(x,
       if (any(negative | above_one)) {
         cli::cli_abort("{.arg x} must contain finite P-values between 0 and 1, or missing values.")
       }
-      strict <- if (length(bound_at)) grepl("^[<>](?!=)", text[edge], perl = TRUE) else FALSE
-      if (any(strict & ((startsWith(text[edge], "<") & zero) |
-                        (startsWith(text[edge], ">") & one)))) {
-        cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")
+      if (length(bound_at)) {
+        labels <- text[edge]
+        strict <- grepl("^[<>](?!=)", labels, perl = TRUE)
+        if (any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
+          cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")
+        }
       }
       # Long mantissas can parse as NaN even when the decimal value is exactly one.
       x_num[edge[one & !negative]] <- 1

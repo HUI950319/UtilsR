@@ -2146,3 +2146,14 @@ test_that("Reuse interior decimal validation when selecting probability rows", {
   x <- c("0.123", "0.023", "0.005")
   expect_identical(f(x), c("0.123", "0.023*", "0.005**"))
 })
+
+test_that("Skip strict bound checks for plain decimal probability endpoints", {
+  f <- stat_pval
+  environment(f) <- list2env(list("startsWith" = function(x, ...) {
+    if (identical(substitute(x), quote(text[edge]))) stop("performed redundant work")
+    base::"startsWith"(x, ...)
+  }), parent = environment(f))
+  x <- c("0", "1", "1e-500", NA_character_)
+  expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", NA))
+  expect_error(f("1.00000000000000001"), "finite P-values")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` limits strict inequality checks to inputs containing bounds.
+
 * `stat_pval()` avoids checking for missing probabilities again after validating all interior decimal inputs.
 
 * `stat_pval()` skips a duplicate decimal tie scan when the display step underflows.
