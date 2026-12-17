@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` computes the estimate rounding half-width once for both validity bounds.
+
 * `stat_ci_parse()` reuses restored estimate and lower columns when matched tokens are identical.
 
 * `stat_ci_parse()` normalizes fully translated punctuation without rebuilding a subset.

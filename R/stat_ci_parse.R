@@ -816,8 +816,9 @@ stat_ci_parse <- function(x,
     }
   }
   # Rounding moves each printed number by up to half its unit, no further
-  invalid <- valid & (lo >= hi | est < lo - (ue / 2 + ul / 2) |
-                        est > hi + (ue / 2 + uh / 2))
+  half_estimate <- ue / 2
+  invalid <- valid & (lo >= hi | est < lo - (half_estimate + ul / 2) |
+                        est > hi + (half_estimate + uh / 2))
   ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
   if (!isTRUE(exp)) {
     # Compare the two half-widths before subtracting to preserve small differences.

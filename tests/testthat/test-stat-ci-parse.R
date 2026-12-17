@@ -2842,3 +2842,17 @@ test_that("Reuse decoded estimates for identical incomplete confidence columns",
   expect_identical(got$lower, got$estimate)
   expect_identical(got$upper, got$estimate)
 })
+
+test_that("Reuse half units when checking confidence interval rounding", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote(ue)) && identical(e2, 2) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
+    base::"/"(e1, e2)
+  }), parent = environment(f))
+  calls <- 0L
+  x <- as.double(1:1280)
+  units <- matrix(0.01, length(x), 3L)
+  valid <- rep(TRUE, length(x))
+  expect_identical(f(x, x - 1, x + 1, units, FALSE, valid),
+                   .ci_scale(x, x - 1, x + 1, units, FALSE, valid))
+})
