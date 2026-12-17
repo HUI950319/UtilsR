@@ -2798,3 +2798,13 @@ test_that("Use validated digit bounds for complete interval precision", {
   run <- function(fn) fn(x, exp = FALSE, output = "ci")
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Avoid a Unicode sample when interval text is entirely ASCII", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("grepl" = function(pattern, ...) {
+    if (identical(substitute(pattern), quote(unicode_pattern))) stop("performed redundant work")
+    base::"grepl"(pattern, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
+  expect_identical(f(x), .ci_extract(x))
+})
