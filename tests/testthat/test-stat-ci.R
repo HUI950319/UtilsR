@@ -841,3 +841,14 @@ test_that("Retain integer storage for descending confidence fields", {
   x <- 1400:1
   expect_identical(f(x, x - 1L, x + 1L), stat_ci(x, x - 1L, x + 1L))
 })
+
+test_that("Reuse the validated precision range when formatting interval strings", {
+  f <- stat_ci
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(d))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- c("1.2 (1.0, 1.4)", "0.4 (0.3, 0.5)")
+  expect_identical(f(x, sep = ", "), x)
+  expect_identical(f(c(x, "1 (0, 2)")), stat_ci(c(x, "1 (0, 2)")))
+})

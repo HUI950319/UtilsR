@@ -82,7 +82,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   .check_precision <- function(d, ...) {
     largest <- max(-Inf, d)
-    if (is.na(largest) || (length(d) && min(d) < 0) || largest > 8190L) {
+    smallest <- if (length(d)) min(d) else Inf
+    if (is.na(largest) || smallest < 0 || largest > 8190L) {
       cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
     }
     if (largest > 7881L) {
@@ -109,6 +110,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
+    smallest == largest
   }
   .observed <- function(...) {
     inputs <- list(...)
@@ -257,8 +259,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     hi  <- parsed$upper
     d   <- digits %||% parsed$digits
     valid <- parsed$valid
-    .check_precision(d, est, lo, hi)
-    if (length(d) > 1L && min(d) == max(d)) d <- d[[1L]]
+    if (.check_precision(d, est, lo, hi) && length(d) > 1L) d <- d[[1L]]
 
     # Warn about unparseable elements
     complete <- all(valid)
