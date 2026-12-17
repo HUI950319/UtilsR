@@ -145,7 +145,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
     pattern <- "-0(?=(?:\\.0+)?(?:[^0-9.]|$))"
     hit <- grep("-0", text, fixed = TRUE)
     if (length(hit)) {
-      hit <- hit[grep(pattern, text[hit], perl = TRUE)]
+      candidates <- if (length(hit) == length(text)) text else text[hit]
+      hit <- hit[grep(pattern, candidates, perl = TRUE)]
+      if (length(hit) == length(text)) return(gsub(pattern, "0", text, perl = TRUE))
       if (length(hit)) text[hit] <- gsub(pattern, "0", text[hit], perl = TRUE)
     }
     text

@@ -862,3 +862,13 @@ test_that("Avoid slicing all invalid interval labels just to count warnings", {
   x <- rep(c(NA_character_, ""), 768L)
   expect_identical(f(x), x)
 })
+
+test_that("Normalize complete negative zero interval batches in place", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(text)) && identical(substitute(i), quote(hit))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(-0.01, -0.02, -0.03)
+  expect_identical(f(x, c(1, 2, 3)), c("0.0(1.0)", "0.0(2.0)", "0.0(3.0)"))
+})

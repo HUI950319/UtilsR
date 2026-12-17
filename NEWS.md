@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` applies signed-zero cleanup directly to a whole batch of matching labels.
+
 * `stat_ci()` passes a wholly unparsed input directly to the diagnostic counter.
 
 * `stat_ci()` collapses equal display precision using the range already checked against the width limit.
