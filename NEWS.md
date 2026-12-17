@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids subsetting run sizes when all or none of the text labels are special.
+
 * `check_na()` handles uniformly padded special-value dictionaries in one pass.
 
 * `check_na()` stops after the last unmatched label has been covered by a custom pattern.

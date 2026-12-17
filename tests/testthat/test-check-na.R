@@ -2069,3 +2069,14 @@ test_that("Normalize wholly padded marker labels without a full subset copy", {
   labels <- c(" NA ", "  not  stated", " other ", "\u00a0unknown")
   expect_identical(f(labels), c(TRUE, TRUE, FALSE, TRUE))
 })
+
+test_that("Count fully marked character runs from their total length", {
+  f <- .count_special_values
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  expect_identical(f(rep(c("NA", "unknown"), each = 1200L)), 2400)
+  expect_identical(f(rep(c("x", "y"), each = 1200L)), 0)
+})

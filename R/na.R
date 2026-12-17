@@ -459,7 +459,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
           if (length(sizes) < n / 4L) {
             keys <- x[cumsum(sizes) - sizes + 1L]
-            return(sum(sizes[.is_special_value(keys, special)]) + 0)
+            hit <- .is_special_value(keys, special)
+            if (!any(hit)) return(0)
+            if (all(hit)) return(n + 0)
+            return(sum(sizes[hit]) + 0)
           }
         }
       }
