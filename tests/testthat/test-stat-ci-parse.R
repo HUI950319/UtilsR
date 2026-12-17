@@ -2743,3 +2743,14 @@ test_that("Uniform ASCII intervals skip repeated encoding and sample probes", {
   expect_identical(f(x), .ci_extract(x))
   expect_identical(f(c(x[1:8], "4.10 (3.00, 5.20)")), .ci_extract(c(x[1:8], "4.10 (3.00, 5.20)")))
 })
+
+test_that("Skip ratio row discovery for explicitly additive intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(is_exp))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
+  run <- function(fn) fn(x, exp = FALSE, output = "p")
+  expect_identical(run(f), run(stat_ci_parse))
+})

@@ -211,8 +211,8 @@ stat_ci_parse <- function(x,
     z95 <- qnorm(0.975)
     e_s <- est; l_s <- lo; h_s <- hi
     tight <- integer()
-    all_exp <- all(is_exp)
-    exp_rows <- if (!all_exp) which(is_exp)
+    all_exp <- !identical(exp, FALSE) && all(is_exp)
+    exp_rows <- if (!all_exp && !identical(exp, FALSE)) which(is_exp)
     if (all_exp || length(exp_rows)) {
       if (all_exp) {
         e_s <- log_est <- log(est)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the requested additive scale directly when computing standard errors.
+
 * `stat_ci()` uses a single argument for fixed endpoints in repeated interval rows.
 
 * `stat_ci()` applies signed-zero cleanup directly to a whole batch of matching labels.
