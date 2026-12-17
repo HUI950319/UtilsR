@@ -1998,3 +1998,16 @@ test_that("Keep populated compact factor bins without gathering them again", {
   expect_identical(f(x), list(codes = which(counts > 0L),
                               counts = counts[counts > 0L], row_codes = codes))
 })
+
+test_that("Probe descending factor permutations before negating dense codes", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (missing(e2) && identical(substitute(e1), quote(row_codes))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  codes <- c(1400L, 2:1399, 1L)
+  x <- structure(codes, levels = as.character(seq_len(1400L)), class = "factor")
+  counts <- tabulate(codes, nbins = 1400L)
+  expect_identical(f(x), list(codes = which(counts > 0L),
+                              counts = counts[counts > 0L], row_codes = codes))
+})

@@ -567,6 +567,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   n <- length(row_codes)
   if (n >= 1024L && k == n && isTRUE(row_codes[[1L]] == k && row_codes[[n]] == 1L) &&
+      isFALSE(is.unsorted(-row_codes[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
       isFALSE(is.unsorted(-row_codes, strictly = TRUE))) {
     return(list(codes = seq_len(k), counts = rep.int(1L, k), row_codes = row_codes))
   }

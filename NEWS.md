@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` rejects disordered dense permutations from a small sample before creating a descending key.
+
 * `check_na()` returns all populated bins of a compact sparse factor directly.
 
 * `stat_ci_parse()` computes the estimate rounding half-width once for both validity bounds.
