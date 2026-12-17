@@ -2754,3 +2754,14 @@ test_that("Skip ratio row discovery for explicitly additive intervals", {
   run <- function(fn) fn(x, exp = FALSE, output = "p")
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Use the asymmetry count to bypass symmetric row searches", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(asym))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 2:1301, 1:1300, 3:1302)
+  run <- function(fn) fn(x, exp = FALSE, output = "p")
+  expect_identical(run(f), run(stat_ci_parse))
+})
