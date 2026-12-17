@@ -2059,3 +2059,13 @@ test_that("End special marker searches once all remaining values match", {
   x <- c("a", "b", "a", NA_character_)
   expect_identical(f(x, c("^a$", "^b$", "z")), c(TRUE, TRUE, TRUE, FALSE))
 })
+
+test_that("Normalize wholly padded marker labels without a full subset copy", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(u)) && identical(substitute(i), quote(ws))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  labels <- c(" NA ", "  not  stated", " other ", "\u00a0unknown")
+  expect_identical(f(labels), c(TRUE, TRUE, FALSE, TRUE))
+})

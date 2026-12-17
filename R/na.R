@@ -703,7 +703,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   # such as identifiers are not copied, lowercased or trimmed with TRE.
   changed_space <- "^[\\h\\v]|[\\h\\v]\\z|[\\h\\v]{2}|(?! )[\\h\\v]"
   ws <- grep(changed_space, u, perl = TRUE)
-  if (length(ws)) {
+  if (length(ws) == length(u) && is.null(attributes(u))) {
+    u <- gsub("^ | $", "", gsub("[\\h\\v]+", " ", u, perl = TRUE), perl = TRUE)
+  } else if (length(ws)) {
     u[ws] <- gsub("^ | $", "", gsub("[\\h\\v]+", " ", u[ws], perl = TRUE),
                   perl = TRUE)
   }
