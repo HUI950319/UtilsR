@@ -2063,3 +2063,15 @@ test_that("Map a complete ordered recode without allocating a level replacement 
   expect_identical(levels(got), names(groups))
   expect_identical(as.integer(got), 1:1800)
 })
+
+test_that("Keep native missing integer storage when constructing a factor", {
+  f <- .as_factor
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(x, NA_integer_)) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  x <- setNames(rep.int(NA_integer_, 1500L), paste0("id", 1:1500))
+  expect_identical(f(x), factor(x))
+  tagged <- structure(x, label = "raw data")
+  expect_identical(f(tagged), factor(x))
+})
