@@ -1002,6 +1002,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   } else if (!is.object(x) && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&
              (isFALSE(is.unsorted(x, strictly = TRUE)) ||
               (length(x) >= 1024L && isTRUE(x[[1L]] > x[[length(x)]]) &&
+               isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)], strictly = TRUE)) &&
                isFALSE(is.unsorted(-x, strictly = TRUE))))) {
     x
   } else {

@@ -4734,3 +4734,13 @@ test_that("Keep complete discrete palette runs intact during deduplication", {
   x <- rep(c("AA", "BB", "AA"), each = 560L)
   expect_identical(f(x), c("AA", "BB"))
 })
+
+test_that("Sample decreasing discrete palette inputs before negating the full vector", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  x <- c(2000, seq_len(1498L), 0)
+  expect_identical(f(x), as.character(x))
+})

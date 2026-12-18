@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` screens descending numeric category candidates on a sample before allocating a reversed key.
+
 * `pal_get()` filters missing text run labels only when a missing key occurs.
 
 * `pal_get()` checks strictly increasing normalized positions before hashing repeated numeric runs.
