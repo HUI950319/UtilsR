@@ -3063,3 +3063,15 @@ test_that("Probe reverse ordering before negating integer quartile inputs", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use direct cell coordinates for contiguous cross-table factor axes", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes)) || identical(substitute(x), quote(col_codes))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(row = factor(rep(c("a", "b", "c"), 2000L)),
+                  col = factor(rep(c("u", "v"), 3000L)))
+  run <- function(fn) capture.output(fn(d, count = c("row", "col")))
+  expect_identical(run(f), run(lv.data.frame))
+})

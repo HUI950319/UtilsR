@@ -1276,7 +1276,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         rows <- unique(row_codes)
         cols <- .factor_tally(key)$codes
         cells <- matrix(0L, length(rows), length(cols))
-        cells[cbind(match(row_codes, rows), match(col_codes, cols))] <- wide_data[[n_name]]
+        i <- if (identical(rows, seq_along(rows))) row_codes else match(row_codes, rows)
+        j <- if (identical(cols, seq_along(cols))) col_codes else match(col_codes, cols)
+        cells[cbind(i, j)] <- wide_data[[n_name]]
         columns <- lapply(seq_along(cols), function(i) cells[, i])
         vctrs::new_data_frame(stats::setNames(
           c(list(row_factor[match(rows, row_codes)]), columns),
