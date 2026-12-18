@@ -3052,3 +3052,14 @@ test_that("Reuse observed totals for a single text level with missing values", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Probe reverse ordering before negating integer quartile inputs", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(51:1, 168L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

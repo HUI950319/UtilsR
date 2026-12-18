@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` screens unsorted integer observations before allocating a reversed-sign quartile vector.
+
 * `lv()` obtains a sole text category count from known missingness instead of matching rows.
 
 * `lv()` keeps the histogram intact and generates consecutive labels when every integer bin is used.

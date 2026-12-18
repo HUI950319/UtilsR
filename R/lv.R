@@ -823,7 +823,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       }
       probs <- c(0, 0.25, 0.5, 0.75, 1)
       ordered <- complete && length(x) >= 8192L && is.integer(col_data) && !is.object(col_data)
-      decreasing <- ordered && x[[1L]] > x[[length(x)]]
+      decreasing <- ordered && x[[1L]] > x[[length(x)]] &&
+        isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)]))
       quantiles <- if (ordered && isFALSE(is.unsorted(if (decreasing) -x else x))) {
         n <- length(x)
         .ordered_type_seven(n, probs, function(i) x[if (decreasing) n + 1 - i else i])
