@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` allocates original-column subsets only for types present in the imputation input.
+
 * `impute_na_knn()` leaves column names unsliced when every column is complete.
 
 * `impute_na_knn()` checks shared long ordinary factors for missing codes only once.

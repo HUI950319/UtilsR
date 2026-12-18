@@ -225,8 +225,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     ))
   }
 
-  labelled_original <- data_for_impute[labelled_cols]
-  integer64_original <- data_for_impute[integer64_cols]
+  labelled_original <- if (any(labelled_cols)) data_for_impute[labelled_cols]
+  integer64_original <- if (any(integer64_cols)) data_for_impute[integer64_cols]
   if (length(integer64_original)) {
     limit <- bit64::as.integer64("9007199254740992")
     lower_limit <- -limit
