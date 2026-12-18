@@ -781,7 +781,7 @@ console_width <- function() {
             rows = !!rows,
             fn = function(x) {
               if (encoded) x <- if (is.null(origin)) suppressWarnings(as.numeric(x)) else as.numeric(x - origin)
-              colour_fn(x / magnitude)
+              colour_fn(if (ordinary && is.double(x) && magnitude == 1) x else x / magnitude)
             }
           )
         }

@@ -2101,3 +2101,14 @@ test_that("Avoid rebuilding the numeric field frame for all-numeric tables", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Pass unscaled double values directly to ordinary table gradients", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote(x)) && identical(substitute(e2), quote(magnitude))) stop("performed redundant work")
+    base::"/"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(score = c(-0.5, (1:40) / 10, NA_real_))
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
