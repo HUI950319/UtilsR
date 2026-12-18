@@ -1796,3 +1796,25 @@ test_that("Avoid empty restoration frames for ordinary KNN predictors", {
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Compact contiguous sparse KNN codes with a single offset", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes - observed[[1L]]))) stop("performed redundant work")
+    base::"+"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  n <- 1530L
+  observed <- rep(c(81L, 82L, 83L), 510L)
+  observed[n] <- NA_integer_
+  dictionary <- sprintf("f%04d", seq_len(2200L))
+  dictionary[81L] <- NA_character_
+  d <- data.frame(key = structure(observed, levels = dictionary, class = "factor"),
+                  value = seq_len(n))
+  local_mocked_bindings(kNN = function(data, variable, ...) {
+    for (name in variable) data[[name]][is.na(data[[name]])] <- data[[name]][1L]
+    data
+  }, .package = "VIM")
+  ref <- impute_na_knn(d, k = 1L, verbose = FALSE)
+  expect_identical(f(d, k = 1L, verbose = FALSE), ref)
+})

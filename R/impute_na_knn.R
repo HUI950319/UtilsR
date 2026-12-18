@@ -410,7 +410,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
         single
       } else if (length(x) >= 1024L && n_observed > 1L &&
                  observed[[n_observed]] - observed[[1L]] + 1L == n_observed) {
-        if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - observed[[1L]] + 1L
+        if (observed[[1L]] == 1L) tally$row_codes else tally$row_codes - (observed[[1L]] - 1L)
       } else match(tally$row_codes, observed)
       x <- structure(codes, levels = paste0(".knn_level_", tally$codes), class = class(x))
     } else {
