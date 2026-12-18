@@ -4699,3 +4699,15 @@ test_that("Avoid slicing an entirely nonfinite numeric colour vector", {
   expect_identical(f(v, TRUE), list(n = length(v), placed = rep(FALSE, length(v)),
                                    at = numeric(), index = NULL))
 })
+
+test_that("Shift compact integer palette bins with one subtraction", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(values - as.integer(ends[[1L]])))) stop("performed redundant work")
+    base::"+"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(14L, 17L, 12L), 600L)
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+  low <- x - 12L - .Machine$integer.max
+  expect_identical(f(low, TRUE), .pal_numeric_positions(low, TRUE))
+})
