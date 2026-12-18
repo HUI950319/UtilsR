@@ -1530,3 +1530,14 @@ test_that("Reuse complete row filtering when encoding character combinations", {
   y <- rep(c(1L, 2L), 900L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Combine compact numeric offsets in one integer pass", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (length(x) == 1500L && is.integer(x) && identical(substitute(x), quote(codes - lower))) stop("performed redundant work")
+    base::"+"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(21L, 23L, 22L), 500L)
+  y <- rep.int(TRUE, 1500L)
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

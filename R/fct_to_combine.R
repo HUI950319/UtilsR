@@ -385,7 +385,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
           codes <- if (is.integer(v)) v else as.integer(v)
           if (is.integer(v) || all(v == codes, na.rm = TRUE)) {
             lower <- as.integer(lower)
-            if (lower != 1L) codes <- codes - lower + 1L
+            if (lower != 1L) codes <- if (lower > -.Machine$integer.max) {
+              codes - (lower - 1L)
+            } else codes - lower + 1L
             return(list(codes = codes, labels = as.character(seq.int(lower, upper))))
           }
         }

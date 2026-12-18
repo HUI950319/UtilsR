@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` shifts compact integer codes in one pass while preserving the lowest representable integer.
+
 * `fct_to_combine()` uses the earlier missing-row filter to avoid rescanning unclassed text.
 
 * `fct_to_combine()` reuses one-based codes when the observed levels form a prefix, including the empty prefix.
