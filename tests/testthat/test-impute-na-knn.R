@@ -1841,3 +1841,14 @@ test_that("Skip the backend conversion scan for unconverted KNN targets", {
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Restore imputed time columns from the original missingness flag", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(var_name))) stop("performed redundant work")
+    base::"%in%"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

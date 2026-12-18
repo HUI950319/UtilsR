@@ -583,7 +583,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
   for (var_name in names(time_original)) {
     original <- time_original[[var_name]]
-    if (!var_name %in% vars_with_missing) {
+    if (!missing_cols[[var_name]]) {
       result[[var_name]] <- original
       next
     }
