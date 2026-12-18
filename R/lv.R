@@ -877,8 +877,12 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
           at <- at[at > 0L]
           pct <- text[at]
           parenthesized <- grepl("\\([0-9.]+%\\)", pct)
-          pct[parenthesized] <- sub(".*\\(([0-9.]+)%\\).*", "\\1", pct[parenthesized])
-          pct[!parenthesized] <- sub(".*?([0-9.]+)%.*", "\\1", pct[!parenthesized])
+          if (all(parenthesized)) {
+            pct <- sub(".*\\(([0-9.]+)%\\).*", "\\1", pct)
+          } else {
+            pct[parenthesized] <- sub(".*\\(([0-9.]+)%\\).*", "\\1", pct[parenthesized])
+            pct[!parenthesized] <- sub(".*?([0-9.]+)%.*", "\\1", pct[!parenthesized])
+          }
           text[at] <- pct
           perc_num <- suppressWarnings(as.numeric(text))
           rows_lt1 <- candidates[which(perc_num < 1)]

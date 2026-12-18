@@ -3075,3 +3075,14 @@ test_that("Use direct cell coordinates for contiguous cross-table factor axes", 
   run <- function(fn) capture.output(fn(d, count = c("row", "col")))
   expect_identical(run(f), run(lv.data.frame))
 })
+
+test_that("Extract uniformly parenthesized percentage cells in one pass", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(pct)) && identical(substitute(i), quote(parenthesized)) && length(i) && all(i)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(key = c(rep("a", 88), rep("b", 3), rep("c", 7), "Unknown", NA))
+  report <- function(fn) capture_reports(fn(d))[[2L]]
+  expect_identical(report(f)[["_styles"]], report(lv.data.frame)[["_styles"]])
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` parses percentage shading directly when every matched cell uses parentheses.
+
 * `lv()` maps consecutive factor levels to table coordinates without a pair of matching passes.
 
 * `lv()` screens unsorted integer observations before allocating a reversed-sign quartile vector.
