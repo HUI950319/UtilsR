@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` reuses label hits when distinct sparse codes already correspond to the input rows.
+
 * `.cat_tb()` screens unordered sparse factors before testing a descending highlight sequence.
 
 * `pr_spark()` counts missing positions directly for ordinary logical masks.

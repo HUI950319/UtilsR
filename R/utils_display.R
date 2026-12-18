@@ -670,7 +670,7 @@ console_width <- function() {
           hit <- grepl(pattern, levels(values)[observed], ignore.case = TRUE)
           if (!any(hit)) integer() else if (all(hit)) {
             if (!ordered && anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
-          } else if (ordered) which(hit) else which(hit[match(codes, observed)])
+          } else if (ordered || length(observed) == n) which(hit) else which(hit[match(codes, observed)])
         } else {
           hit <- grepl(pattern, levels(values), ignore.case = TRUE)
           if (!any(hit)) integer() else {

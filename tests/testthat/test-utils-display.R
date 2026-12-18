@@ -2077,3 +2077,16 @@ test_that("Probe descending sparse highlight codes before allocating their negat
   out <- f(d, highlight_pattern = "80$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], grep("80$", labels[codes]))
 })
+
+test_that("Use row-aligned hits for unordered distinct sparse factors", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  labels <- sprintf("key%05d", 1:3000)
+  codes <- c(601:1200, 1:600)
+  d <- data.frame(group = structure(codes, levels = labels, class = "factor"))
+  out <- f(d, highlight_pattern = "40$", theme = "none")[["_styles"]]
+  expect_identical(out$rownum[!is.na(out$rownum)], grep("40$", labels[codes]))
+})
