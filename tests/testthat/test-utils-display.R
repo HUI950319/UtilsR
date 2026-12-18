@@ -2124,3 +2124,15 @@ test_that("Check named console colours without gathering every non-hex entry", {
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
   expect_error(f(c("navy", "3", "blue")), "positions.*2")
 })
+
+test_that("Reuse ordered validation results for distinct colour diagnostics", {
+  f <- show_color
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- c(grDevices::colors()[1:300], "not-a-colour", "6")
+  diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
+  expect_match(diagnostic(f), "positions.*301.*302")
+  expect_identical(diagnostic(f), diagnostic(show_color))
+})

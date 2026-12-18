@@ -972,7 +972,7 @@ show_color <- function(x, rev = FALSE) {
       }
     }
     if (is.null(lookup)) {
-      valid <- valid[match(x, to_check)]
+      if (!valid_encoding || length(to_check) != length(x)) valid <- valid[match(x, to_check)]
     } else {
       if (!valid_encoding) {
         checks <- logical(length(colours))
