@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` shares bound eligibility across the three significance thresholds.
+
 * `pr_table()` measures fractional digits directly when all P values have decimal points.
 
 * `pr_table()` extracts operators and decimal text directly from fully bounded columns.

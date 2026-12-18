@@ -4056,3 +4056,14 @@ test_that("Count decimal places directly for all-dotted P text", {
   x <- rep(c(".001", "0.050", "<.01", "1.2e-4"), 128L)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Classify directional P bounds once for all significance levels", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(op)) && identical(x, "")) stop("performed redundant work")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  x <- rep(c("0.0009", "0.01", "0.05"), 260L)
+  expect_identical(f(x), ._p_cells(x))
+  expect_identical(f(c("<0.01", ">0.1")), ._p_cells(c("<0.01", ">0.1")))
+})
