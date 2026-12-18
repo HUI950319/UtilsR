@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` preserves signed zeros without searching for repeat keys or tiny nonzero entries.
+
 * `pr_table()` avoids rebuilding every formatted P label for missing-value display.
 
 * `pr_table()` shares bound eligibility across the three significance thresholds.

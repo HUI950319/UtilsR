@@ -949,7 +949,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       # Sign-bit differences at zero can affect fixed-point output.
       sizes <- NULL
       distinct <- if (constant && bounds[1L] != 0) v[1L] else if (
-        !(length(v) >= 1024L && isFALSE(is.unsorted(v, strictly = TRUE))) &&
+        !constant && !(length(v) >= 1024L && isFALSE(is.unsorted(v, strictly = TRUE))) &&
         .pal_use_unique(v) && (bounds[[1L]] > 0 || bounds[[2L]] < 0 || !any(fin == 0))
       ) {
         if (length(v) >= 1024L && isTRUE(finite) &&
@@ -975,7 +975,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       } else which(finite & nchar(txt) > limit)
       candidates <- if (getOption("OutDec") %in% c(".", ",")) {
         cutoff <- 0.5 * 10^-d
-        if (length(fin) && !(bounds[1L] > cutoff || bounds[2L] < -cutoff)) {
+        if (length(fin) && !(constant && bounds[1L] == 0) && !(bounds[1L] > cutoff || bounds[2L] < -cutoff)) {
           which(finite & v != 0 & abs(v) <= cutoff)
         } else integer()
       } else {

@@ -4079,3 +4079,14 @@ test_that("Mark missing P labels only when the formatted cells contain gaps", {
   expect_identical(f(x), rep(c("0.3", "<0.001***", "0.01*"), 300L))
   expect_identical(f(c(NA, "0.1")), c("NA", "0.1"))
 })
+
+test_that("Exclude constant zero columns from dictionary and small-value scans", {
+  f <- pr_table
+  environment(f) <- list2env(list("abs" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"abs"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(c(-0, 0), 620L))
+  draw <- function(fn) capture.output(fn(d, n = NULL, width = 38L))
+  expect_identical(draw(f), draw(pr_table))
+})
