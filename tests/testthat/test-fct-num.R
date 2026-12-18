@@ -1001,3 +1001,14 @@ test_that("Shift compact quantile histograms by their one-based origin", {
   expect_identical(f(x, nbins = 3), fct_num(x, nbins = 3))
   expect_identical(f(as.double(x), nbins = 3), fct_num(x, nbins = 3))
 })
+
+test_that("Skip interpolation assignment for tied quantile neighbours", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(fractional)) && identical(substitute(i), quote(different))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(1:3, each = 4L)
+  probs <- c(0, 0.1, 0.5, 0.9, 1)
+  expect_identical(f(length(x), probs, function(i) x[i]), c(1, 1, 2, 3, 3))
+})

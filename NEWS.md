@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` keeps the selected values when every fractional type-seven quantile lies inside a tie.
+
 * `fct_num()` converts compact integer and whole-number double values to one-based bins in a single pass.
 
 * `fct_to_combine()` reuses run ends to look up the labels of repeated combinations.

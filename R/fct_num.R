@@ -346,6 +346,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     next_values <- value_at(lower[fractional] + 1)
     current <- values[fractional]
     different <- which(next_values != current)
+    if (!length(different)) return(unname(as.double(values)))
     interpolate <- fractional[different]
     h <- index[interpolate] - lower[interpolate]
     values[interpolate] <- (1 - h) * current[different] + h * next_values[different]
