@@ -447,7 +447,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   all_observed <- isTRUE(observed_rows)
   backend_data <- if (all_observed) data_for_impute else
     data_for_impute[observed_rows, , drop = FALSE]
-  missing_backend <- if (all_observed && !any(converted_columns)) {
+  missing_backend <- if (all_observed && !converted) {
     which(missing_cols)
   } else {
     candidates <- which(missing_cols | converted_columns | classed)

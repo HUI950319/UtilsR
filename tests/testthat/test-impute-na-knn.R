@@ -1829,3 +1829,15 @@ test_that("Reuse known complete predictors when determining KNN row coverage", {
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Skip the backend conversion scan for unconverted KNN targets", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(converted_columns)) && { scans <<- scans + 1L; scans > 1L }) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  scans <- 0L
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
