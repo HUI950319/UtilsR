@@ -3041,3 +3041,14 @@ test_that("Keep dense integer inspection frequencies in bin order", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Reuse observed totals for a single text level with missing values", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(list(...))[[2L]], quote(valid))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c("recorded", NA_character_, "recorded"), 490L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

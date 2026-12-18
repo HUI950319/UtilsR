@@ -724,7 +724,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         complete <- if (is.null(known_missing)) !anyNA(x) else known_missing == 0L
         valid <- .get_levels(x, complete = complete, missing_n = known_missing)
         n <- if (length(valid) == length(x)) rep.int(1L, length(valid)) else
-          if (length(valid) == 1L && complete) length(x) else tabulate(match(x, valid), length(valid))
+          if (length(valid) == 1L && (complete || !is.null(known_missing))) {
+            length(x) - (known_missing %||% 0L)
+          } else tabulate(match(x, valid), length(valid))
       }
       missing_n <- length(x) - sum(n)
     } else if (length(time_runs)) {
