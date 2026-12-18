@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` reuses run ends to look up the labels of repeated combinations.
+
 * `fct_to_combine()` indexes labels directly by ascending tuple codes without a second full row slice.
 
 * `fct_to_combine()` recycles a constant component label when constructing the observed combinations.

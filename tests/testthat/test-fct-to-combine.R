@@ -1563,3 +1563,14 @@ test_that("Read ordered combination labels from their original code columns", {
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Use consecutive run ends as representative combination rows", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(ends)) && identical(substitute(i), quote(-length(ends)))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(80:1, each = 30L))
+  y <- factor(rep(1:80, each = 30L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

@@ -586,7 +586,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
   keys <- if (ordered_tuples) group_n else if (!is.null(ends)) length(ends) else attr(ids, "n")
   first <- if (!is.null(ends)) {
-    c(1L, ends[-length(ends)] + 1L)
+    ends
   } else if (keys != group_n) {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
