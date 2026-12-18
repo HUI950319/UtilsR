@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` avoids sorting an already increasing dictionary of repeated numeric keys.
+
 * `fct_cat()` recognizes distinct descending character levels before run counting.
 
 * `fct_cat()` reuses entirely missing integer observations as empty factor codes.

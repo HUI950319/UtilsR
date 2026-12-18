@@ -668,11 +668,16 @@ fct_cat <- function(x, ...,
       n_keys <- attr(ids, "n")
       keys <- if (n_keys == length(x)) x else if (n_keys == 1L) x[1L] else
         unique(x, nmax = n_keys)
-      order_at <- order(keys, na.last = NA)
-      positions <- rep.int(NA_integer_, length(keys))
-      positions[order_at] <- seq_along(order_at)
-      distinct <- keys[order_at]
-      codes <- positions[ids]
+      if (!anyNA(keys) && isFALSE(is.unsorted(keys, strictly = TRUE))) {
+        distinct <- keys
+        codes <- as.integer(ids)
+      } else {
+        order_at <- order(keys, na.last = NA)
+        positions <- rep.int(NA_integer_, length(keys))
+        positions[order_at] <- seq_along(order_at)
+        distinct <- keys[order_at]
+        codes <- positions[ids]
+      }
     } else {
       distinct <- sort(unique(x), na.last = NA)
       codes <- match(x, distinct)

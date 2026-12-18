@@ -2086,3 +2086,18 @@ test_that("Encode strictly descending text factors without a run dictionary", {
   x <- sprintf("v%04d", 1600:1)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Reuse ordered distinct keys for repeated numeric category encodings", {
+  f <- .as_factor
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && !anyNA(x)) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(0.5, 1.5, 2.5), 520L)
+  expect_identical(f(x), factor(x))
+  for (blank in list(NA_integer_, NA_real_, NaN)) {
+    missing <- f(rep.int(blank, 64L))
+    expect_identical(levels(missing), character())
+    expect_identical(as.integer(missing), rep.int(NA_integer_, 64L))
+  }
+})
