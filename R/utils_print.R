@@ -694,7 +694,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       txt <- ._pr_escape(txt)
       return(if (._pr_colour()) as.character(cli::col_grey(txt)) else as.character(txt))
     }
-    parsed <- replace(normalized, !valid, NA_character_)
+    parsed <- if (all(valid)) normalized else replace(normalized, !valid, NA_character_)
     bounded <- grep(paste0("^", bound), parsed, perl = TRUE)
     op <- ""
     decimal <- parsed

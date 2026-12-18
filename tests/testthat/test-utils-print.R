@@ -4026,3 +4026,13 @@ test_that("Expand distinct runs of P labels without rematching them", {
   keys <- c("0.1", "<0.001", "0.05")
   expect_identical(f(rep(keys, each = 480L)), rep(._p_cells(keys), each = 480L))
 })
+
+test_that("Parse valid P text directly without replacing empty sets of invalid rows", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("replace" = function(x, ...) {
+    if (identical(substitute(x), quote(normalized))) stop("performed redundant work")
+    base::"replace"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%.5f", (1:800) / 1000)
+  expect_identical(f(x), ._p_cells(x))
+})

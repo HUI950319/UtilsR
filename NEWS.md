@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` retains a fully valid P-value column through decimal parsing.
+
 * `pr_table()` expands distinct consecutive P-value labels in their original order.
 
 * `pr_table()` avoids a full copy of repeated P values near a significance threshold.
