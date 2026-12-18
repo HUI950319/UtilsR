@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` keeps group offsets in integer storage when the flattened index length fits.
+
 * `fct_to_group()` uses validated widths and cumulative boundaries directly for fully unnamed mixed groups.
 
 * `fct_cat()` avoids sorting an already increasing dictionary of repeated numeric keys.

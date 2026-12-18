@@ -259,3 +259,15 @@ test_that("Reuse mixed group widths when all captions are generated", {
   x <- factor(seq_len(sum(lengths(g))))
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Build unnamed pair captions from integer group boundaries", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(unnamed))) stop("performed redundant work")
+    base::"as.double"(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:2400)
+  g <- split(1:2400, rep(1:1200, each = 2L))
+  g <- unname(g)
+  expect_identical(f(x, g), fct_to_group(x, g))
+})

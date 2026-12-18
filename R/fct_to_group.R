@@ -114,7 +114,9 @@ fct_to_group <- function(x, g_lis,
     cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && !is.null(group_indices) &&
              !is.null(group_size) && group_size > 1L && group_size <= 32L) {
-    offsets <- (as.double(unnamed) - 1) * group_size
+    offsets <- if (length(group_indices) <= .Machine$integer.max) {
+      (unnamed - 1L) * group_size
+    } else (as.double(unnamed) - 1) * group_size
     pieces <- lapply(seq_len(group_size), function(i) group_indices[offsets + i])
     suffix <- do.call(paste, c(pieces, list(sep = name_sep)))
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
