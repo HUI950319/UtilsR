@@ -698,7 +698,10 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     bounded <- grep(paste0("^", bound), parsed, perl = TRUE)
     op <- ""
     decimal <- parsed
-    if (length(bounded)) {
+    if (length(bounded) == length(parsed)) {
+      op <- sub(paste0("(?s)^(", bound, ").*$"), "\\1", parsed, perl = TRUE)
+      decimal <- sub(paste0("^", bound, "[\\h\\v]*"), "", parsed, perl = TRUE)
+    } else if (length(bounded)) {
       op <- rep.int("", length(parsed))
       bound_text <- parsed[bounded]
       op[bounded] <- sub(paste0("(?s)^(", bound, ").*$"), "\\1", bound_text, perl = TRUE)

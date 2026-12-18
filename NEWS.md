@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` extracts operators and decimal text directly from fully bounded columns.
+
 * `pr_table()` retains a fully valid P-value column through decimal parsing.
 
 * `pr_table()` expands distinct consecutive P-value labels in their original order.
