@@ -4125,3 +4125,13 @@ test_that("Keep populated compact sparkline counts in place", {
   expect_identical(capture.output(f(data.frame(x = c(1L, 3L)))),
                    capture.output(pr_spark(data.frame(x = c(1L, 3L)))))
 })
+
+test_that("Reuse the integer missing mask when filtering sparkline measurements", {
+  f <- pr_spark
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(num))) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(c(2L, NA_integer_, -3L), 550L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

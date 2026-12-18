@@ -1790,8 +1790,12 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
       }
       complete <- !is.null(bounds) && all(is.finite(bounds))
       fin <- if (complete) num else {
-        valid <- !missing & is.finite(num)
-        if (all(valid)) num else num[valid]
+        if (is.integer(v) && !is.object(v) && is.null(dim(v))) {
+          num[!missing]
+        } else {
+          valid <- !missing & is.finite(num)
+          if (all(valid)) num else num[valid]
+        }
       }
       if (!length(fin)) return(c("", "no finite values", na))
       shape <- fin

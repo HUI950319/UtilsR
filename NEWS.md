@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` skips a separate finiteness pass on ordinary integers with missing values.
+
 * `pr_spark()` avoids gathering the histogram when every compact integer bin is populated.
 
 * `pr_spark()` uses one offset for compact integer bins, including the lowest representable integer.
