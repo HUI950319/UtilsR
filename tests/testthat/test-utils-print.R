@@ -4090,3 +4090,15 @@ test_that("Exclude constant zero columns from dictionary and small-value scans",
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 38L))
   expect_identical(draw(f), draw(pr_table))
 })
+
+test_that("Skip the missing-name subset for fully resolved sparkline selectors", {
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(vars)) && identical(substitute(i), quote(is.na(columns)))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(matrix(1:36, nrow = 3))
+  draw <- function(fn) capture.output(fn(d, vars = rev(names(d))))
+  expect_identical(draw(f), draw(pr_spark))
+  expect_error(pr_spark(d, vars = "absent"), "absent")
+})

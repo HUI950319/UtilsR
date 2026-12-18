@@ -1659,8 +1659,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
   ._pr_count(bins, "bins", lower = 1L)
   ._pr_count(indent, "indent")
   columns <- if (is.null(vars)) seq_along(data) else match(vars, names(data))
-  miss <- vars[is.na(columns)]
-  if (length(miss)) {
+  if (anyNA(columns)) {
+    miss <- vars[is.na(columns)]
     cli::cli_abort("{.arg vars} names column{?s} absent from {.arg data}: {.val {miss}}.")
   }
   if (!length(columns)) return(._pr_out(character()))
