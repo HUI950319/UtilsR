@@ -351,7 +351,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
   }
   .fmt_pct <- function(x) {
     n <- length(x)
-    repeated <- n > 1L && !anyNA(x) && min(x) == max(x)
+    repeated <- n > 1L && isTRUE(x[[1L]] == x[[n]]) && !anyNA(x) && min(x) == max(x)
     if (repeated) x <- x[1L]
     text <- sprintf("%.1f%%", x)
     text[!is.na(x) & x > 0 & x < 0.1] <- "<0.1%"

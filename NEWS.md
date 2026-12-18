@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` checks the endpoint shares before scanning for a constant percentage.
+
 * `show_color()` repeats a single rendered swatch without converting every group code to integer.
 
 * `show_color()` avoids selecting every label when console swatches are already unique.

@@ -2984,3 +2984,15 @@ test_that("Compact survey intervals reuse their one-based distribution bins", {
   view <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(view(f), view(lv.data.frame))
 })
+
+test_that("Rule out uniform inspection percentages from differing endpoints", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) > 1L && isTRUE(x[[1L]] != x[[length(x)]]) &&
+        any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.fmt_pct)), logical(1)))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(id = rep(sprintf("L%03d", 1:110), times = 1:110))
+  draw <- function(fn) capture.output(fn(d, count = "id"))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
