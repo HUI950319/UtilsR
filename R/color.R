@@ -1094,8 +1094,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_hcl_preview <- function(n, palette, index, parameters) {
   type <- as.character(parameters[palette, "type"])
   p <- unlist(parameters[palette, -1L, drop = TRUE])
-  i <- 1 + (index - 1) * (-1 / (n - 1))
-  i[index == n] <- 0
+  if (type == "qualitative" || type == "sequential") {
+    i <- 1 + (index - 1) * (-1 / (n - 1))
+    i[index == n] <- 0
+  }
   if (type == "qualitative") {
     last <- p[["h2"]]
     if (is.na(last)) last <- p[["h1"]] + 360 * (n - 1L) / n

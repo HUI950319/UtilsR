@@ -4755,3 +4755,15 @@ test_that("Use mixed luminance endpoints to rule out a single contrast branch", 
   expect_identical(f(x), .pal_linear_channel(x))
   expect_identical(f(rev(x)), .pal_linear_channel(rev(x)))
 })
+
+test_that("Compute only the selected HCL trajectory for diverging palettes", {
+  f <- .pal_hcl_preview
+  environment(f) <- list2env(list("==" = function(x, ...) {
+    if (identical(substitute(x), quote(index))) stop("performed redundant work")
+    base::"=="(x, ...)
+  }), parent = environment(f))
+  p <- utils::getFromNamespace(".hcl_colors_parameters", "grDevices")
+  key <- intersect(grDevices::hcl.pals("diverging"), rownames(p))[[1L]]
+  at <- c(1L, 51L, 101L)
+  expect_identical(f(101L, key, at, p), grDevices::hcl.colors(101L, key)[at])
+})

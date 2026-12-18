@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show_hcl()` avoids constructing a sequential colour trajectory for a diverging palette.
+
 * `pal_show()` avoids a range scan when the first and last channel values need different contrast transforms.
 
 * `pal_get()` screens descending numeric category candidates on a sample before allocating a reversed key.
