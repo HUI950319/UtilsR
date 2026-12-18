@@ -1541,3 +1541,14 @@ test_that("Combine compact numeric offsets in one integer pass", {
   y <- rep.int(TRUE, 1500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Decode constant combination components from a single label", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("%%" = function(e1, e2) {
+    if (identical(substitute(e1), quote(key)) && e2 == 1L) stop("performed redundant work")
+    base::"%%"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c(1L, 2L, 3L), 500L)
+  y <- rep("fixed", 1500L)
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

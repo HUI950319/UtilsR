@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` recycles a constant component label when constructing the observed combinations.
+
 * `fct_to_combine()` shifts compact integer codes in one pass while preserving the lowest representable integer.
 
 * `fct_to_combine()` uses the earlier missing-row filter to avoid rescanning unclassed text.

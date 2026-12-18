@@ -528,8 +528,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
       fields <- vector("list", length(codes))
       for (j in rev(seq_along(codes))) {
-        fields[[j]] <- inputs[[j]]$labels[(key %% sizes[j]) + 1L]
-        key <- key %/% sizes[j]
+        if (sizes[[j]] == 1L) {
+          fields[[j]] <- inputs[[j]]$labels
+        } else {
+          fields[[j]] <- inputs[[j]]$labels[(key %% sizes[j]) + 1L]
+          key <- key %/% sizes[j]
+        }
       }
       lvls <- do.call(paste, c(fields, list(sep = sep)))
       if (anyDuplicated(lvls)) {
