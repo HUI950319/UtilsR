@@ -420,10 +420,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
 
   backend_names <- paste0(".knn_", seq_along(data_for_impute))
-  complete_columns <- which(!missing_cols)
   converted_columns <- labelled_cols | time_cols
-  observed_rows <- if (native_complete_time || any(!converted_columns[complete_columns]) ||
-                       (length(complete_columns) && !anyNA(data_for_impute[[complete_columns[[1L]]]]))) {
+  converted <- any(converted_columns)
+  complete_columns <- if (!native_complete_time && converted) which(!missing_cols)
+  observed_rows <- if (native_complete_time || (!converted && !all(missing_cols)) ||
+                       (length(complete_columns) && (any(!converted_columns[complete_columns]) ||
+                         !anyNA(data_for_impute[[complete_columns[[1L]]]])))) {
     TRUE
   } else {
     observed <- NULL
