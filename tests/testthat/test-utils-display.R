@@ -2161,3 +2161,14 @@ test_that("Reuse distinct hexadecimal swatches for the ANSI preview", {
                      capture.output(show_color(x, rev = reverse)))
   }
 })
+
+test_that("Expand a single repeated swatch without indexing every ANSI group", {
+  f <- show_color
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(swatch_ids))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 256L)
+  x <- rep(c("navy", "#000080"), 600L)
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

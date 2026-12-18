@@ -1130,7 +1130,9 @@ show_color <- function(x, rev = FALSE) {
         }
       }
     }
-    if (!is.null(swatch_ids)) styled <- styled[as.integer(swatch_ids)]
+    if (!is.null(swatch_ids)) {
+      styled <- if (distinct == 1L) rep.int(styled, length(hex)) else styled[as.integer(swatch_ids)]
+    }
   } else {
     styled <- if (length(hex)) paste0(left_pad, hex, right_pad) else character()
   }
