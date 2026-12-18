@@ -1519,3 +1519,14 @@ test_that("Keep original factor codes when only a level suffix is unused", {
   expect_identical(as.integer(f(x)), as.integer(x))
   expect_identical(f(x), fct_to_combine(x))
 })
+
+test_that("Reuse complete row filtering when encoding character combinations", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("b", "a", "x", NA), 450L)
+  y <- rep(c(1L, 2L), 900L)
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

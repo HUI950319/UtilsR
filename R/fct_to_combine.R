@@ -391,7 +391,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
         }
       }
     }
-    if (is.character(v) && !is.object(v) && !anyNA(v)) {
+    if (is.character(v) && !is.object(v) && (early_filter || !anyNA(v))) {
       if (length(v) >= 1024L) {
         label <- v[[1L]]
         if (identical(label, v[[length(v)]]) && grepl("^[ -~]*$", label, useBytes = TRUE) &&
