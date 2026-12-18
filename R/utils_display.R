@@ -739,7 +739,8 @@ console_width <- function() {
     if (is.null(cols)) fmt_cols <- num_cols
     if (length(fmt_cols) > 0L) {
       tb <- gt::fmt_number(tb, columns = dplyr::all_of(fmt_cols), decimals = 2)
-      labelled <- num_cols[vapply(candidates[num_cols], function(x) {
+      numeric_data <- if (identical(num_cols, names(candidates))) candidates else candidates[num_cols]
+      labelled <- num_cols[vapply(numeric_data, function(x) {
         (is.object(x) || isS4(x)) && inherits(x, "haven_labelled")
       }, logical(1))]
       if (length(labelled)) {

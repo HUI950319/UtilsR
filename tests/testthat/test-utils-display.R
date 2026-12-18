@@ -2090,3 +2090,14 @@ test_that("Use row-aligned hits for unordered distinct sparse factors", {
   out <- f(d, highlight_pattern = "40$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], grep("40$", labels[codes]))
 })
+
+test_that("Avoid rebuilding the numeric field frame for all-numeric tables", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(candidates)) && identical(substitute(i), quote(num_cols))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = 1:6, b = (1:6) / 5, c = 6:1)
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
