@@ -1845,8 +1845,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
           } else {
             tab <- head(sort(counts, decreasing = TRUE), bins)
           }
-          length(tab) <- bins
-          tab[is.na(tab)] <- 0L
+          if (length(tab) < bins) tab <- c(tab, integer(bins - length(tab)))
         } else if (length(counts) == k) {
           tab <- counts
         } else {

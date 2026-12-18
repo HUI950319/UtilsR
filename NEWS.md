@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` avoids extending and rescanning an already full set of factor bars.
+
 * `pr_spark()` skips a separate finiteness pass on ordinary integers with missing values.
 
 * `pr_spark()` avoids gathering the histogram when every compact integer bin is populated.

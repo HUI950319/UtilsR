@@ -4135,3 +4135,15 @@ test_that("Reuse the integer missing mask when filtering sparkline measurements"
   d <- data.frame(score = rep(c(2L, NA_integer_, -3L), 550L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Pad sparse factor bars only when fewer counts than bins are available", {
+  f <- pr_spark
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(tab))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(key = factor(rep(1:60, times = 1:60)))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+  d <- data.frame(key = factor(rep(c(2, 5), 600), levels = 1:50))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})
