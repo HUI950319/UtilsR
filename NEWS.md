@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` allocates an exclusion mask only for highlighted factor labels with an explicit NA level.
+
 * `lv()` parses percentage shading directly when every matched cell uses parentheses.
 
 * `lv()` maps consecutive factor levels to table coordinates without a pair of matching passes.

@@ -933,15 +933,16 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     if (length(rows_special)) {
       variables <- body$variable[rows_special]
       labels <- body$label[rows_special]
-      keep <- rep.int(TRUE, length(rows_special))
+      keep <- NULL
       for (var in unique(variables)) {
         original <- analysis_data[[var]]
         if (is.factor(original) && anyNA(levels(original))) {
+          if (is.null(keep)) keep <- rep.int(TRUE, length(rows_special))
           label <- levels(.label_na_level(original))[is.na(levels(original))]
           keep[variables == var & labels %in% label] <- FALSE
         }
       }
-      rows_special <- rows_special[keep]
+      if (!is.null(keep)) rows_special <- rows_special[keep]
     }
 
     if (length(rows_missing) > 0) {

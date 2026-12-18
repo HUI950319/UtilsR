@@ -3086,3 +3086,16 @@ test_that("Extract uniformly parenthesized percentage cells in one pass", {
   report <- function(fn) capture_reports(fn(d))[[2L]]
   expect_identical(report(f)[["_styles"]], report(lv.data.frame)[["_styles"]])
 })
+
+test_that("Defer special highlight exclusions until an explicit NA level appears", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("rep.int" = function(x, times) {
+    if (identical(substitute(times), quote(length(rows_special)))) stop("performed redundant work")
+    base::"rep.int"(x, times)
+  }), parent = environment(f))
+  d <- data.frame(key = c(rep("a", 88), rep("b", 3), rep("c", 7), "Unknown", NA))
+  report <- function(fn) capture_reports(fn(d))[[2L]]
+  actual <- report(f)
+  expect_identical(actual[["_styles"]], report(lv.data.frame)[["_styles"]])
+  expect_identical(filled_labels(actual, "#BBDEFB"), "Unknown")
+})
