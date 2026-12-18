@@ -251,8 +251,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     }
   }
   time_cols <- classed
-  if (any(classed)) {
-    time_cols[classed] <- vapply(data_for_impute[classed], inherits, logical(1),
+  if (length(classed_indices)) {
+    time_cols[classed_indices] <- vapply(data_for_impute[classed_indices], inherits, logical(1),
                                 what = c("Date", "POSIXt", "difftime", "Duration"))
   }
   time_original <- data_for_impute[time_cols]
@@ -388,8 +388,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
 
   factor_na <- classed
-  if (any(classed)) {
-    factor_na[classed] <- vapply(data_for_impute[classed], function(x) {
+  if (length(classed_indices)) {
+    factor_na[classed_indices] <- vapply(data_for_impute[classed_indices], function(x) {
       is.factor(x) && anyNA(levels(x))
     }, logical(1))
   }

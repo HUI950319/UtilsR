@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` uses previously selected classed column positions in calendar and factor checks.
+
 * `impute_na_knn()` uses the named calendar missingness flags instead of searching target names repeatedly.
 
 * `impute_na_knn()` reuses the conversion flag when selecting backend targets.

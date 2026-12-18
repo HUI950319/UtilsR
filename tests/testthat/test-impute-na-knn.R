@@ -1852,3 +1852,14 @@ test_that("Restore imputed time columns from the original missingness flag", {
   d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Use known class positions for typed KNN predictor checks", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L), g = factor(rep(1:3, 10L)))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
