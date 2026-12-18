@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` checks strictly increasing normalized positions before hashing repeated numeric runs.
+
 * `pal_get()` shifts compact integer ranges in one pass while handling the minimum integer safely.
 
 * `pal_get()` returns an empty placement immediately when no finite colour positions exist.

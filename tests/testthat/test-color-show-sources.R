@@ -4711,3 +4711,15 @@ test_that("Shift compact integer palette bins with one subtraction", {
   low <- x - 12L - .Machine$integer.max
   expect_identical(f(low, TRUE), .pal_numeric_positions(low, TRUE))
 })
+
+test_that("Confirm distinct ascending ramp runs without hashing scaled values", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(1:30, each = 110L)
+  expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+  expect_identical(f(rev(x), TRUE), .pal_numeric_positions(rev(x), TRUE))
+})
