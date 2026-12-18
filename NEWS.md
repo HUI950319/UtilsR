@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` avoids building a frequency table when fewer than eight repeated keys are possible.
+
 * `pal_get()` rejects a uniform ramp from mismatched stops before scanning numeric positions.
 
 * `impute_na_knn()` uses previously selected classed column positions in calendar and factor checks.

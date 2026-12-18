@@ -4676,3 +4676,15 @@ test_that("Check ramp stop endpoints before scanning interpolation coordinates",
   cols <- c("#B31F2A40", "#317891")
   expect_identical(f(cols, at, 1), .pal_ramp(cols, at, 1))
 })
+
+test_that("Rule out sparse palette repetition from the sampled duplicate count", {
+  f <- .pal_use_unique
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (TRUE) stop("performed redundant work")
+    base::"tabulate"(x, ...)
+  }), parent = environment(f))
+  x <- seq_len(4096L)
+  x[1] <- x[4096]
+  expect_false(f(x))
+  expect_true(f(rep(1:5, 800L)))
+})

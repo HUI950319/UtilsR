@@ -1033,7 +1033,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   unique_probe <- unique(probe)
   if (length(unique_probe) * 2L < length(probe)) return(TRUE)
-  if (n <= 1024L || length(unique_probe) == length(probe)) return(FALSE)
+  if (n <= 1024L || length(probe) - length(unique_probe) < 8L) return(FALSE)
 
   # A few common values alone do not justify a larger probe.
   repeated <- tabulate(match(probe, unique_probe), nbins = length(unique_probe)) > 1L
