@@ -2147,3 +2147,17 @@ test_that("Keep opaque ANSI previews free of a second duplicate search", {
   x <- rep(c("navy", "blue", "#0000FF", "#00AF00"), 30L)
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Reuse distinct hexadecimal swatches for the ANSI preview", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hex)) && identical(substitute(i), quote(ids))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 256L)
+  x <- c(ink = "#001122", faded = "#FF000080", paper = "white")
+  for (reverse in c(TRUE, FALSE)) {
+    expect_identical(capture.output(f(x, rev = reverse)),
+                     capture.output(show_color(x, rev = reverse)))
+  }
+})

@@ -1036,7 +1036,7 @@ show_color <- function(x, rev = FALSE) {
       if (!is.null(lookup)) source <- lookup[source]
       rgba <- rgba[, source, drop = FALSE]
     }
-    preview <- hex[ids]
+    preview <- if (is.null(swatch_ids)) hex else hex[ids]
     preview_rgb <- rgba[1:3, , drop = FALSE]
     if (has_alpha) {
       alpha <- rgba[4L, ]
