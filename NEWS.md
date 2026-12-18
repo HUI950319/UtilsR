@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` checks for colliding swatches only after alpha compositing can introduce new matches.
+
 * `show_color()` reports errors directly by position when every decoded colour label is distinct.
 
 * `show_color()` checks all-name palettes for numeric indices without an extra label subset.

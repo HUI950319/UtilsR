@@ -2136,3 +2136,14 @@ test_that("Reuse ordered validation results for distinct colour diagnostics", {
   expect_match(diagnostic(f), "positions.*301.*302")
   expect_identical(diagnostic(f), diagnostic(show_color))
 })
+
+test_that("Keep opaque ANSI previews free of a second duplicate search", {
+  f <- show_color
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(preview))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 256L)
+  x <- rep(c("navy", "blue", "#0000FF", "#00AF00"), 30L)
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

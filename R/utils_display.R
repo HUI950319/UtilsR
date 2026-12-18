@@ -1110,7 +1110,7 @@ show_color <- function(x, rev = FALSE) {
         bg_style(paste0(left_pad, hex[i], right_pad))
       }
     }
-    if (anyDuplicated(preview)) {
+    if (has_alpha && anyDuplicated(preview)) {
       # Share backgrounds after compositing, retaining every original HEX label.
       groups <- vctrs::vec_group_loc(preview)$loc
       styled <- character(length(ids))
