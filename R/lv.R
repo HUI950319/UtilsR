@@ -694,7 +694,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         high <- if (length(low) && is.finite(low)) max(x, na.rm = TRUE)
         if (length(high) && high - low < 2048L) {
           low <- as.integer(low)
-          bins <- if (low == 1L) x else x - low + 1L
+          bins <- if (low == 1L) x else if (low > -.Machine$integer.max) {
+            x - (low - 1L)
+          } else x - low + 1L
           counts <- tabulate(bins, high - low + 1L)
           used <- which(counts > 0L)
           valid <- low - 1 + used

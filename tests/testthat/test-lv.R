@@ -3019,3 +3019,14 @@ test_that("Use sorted numeric runs for repeated inspection levels", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use a single integer offset for compact inspection frequencies", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(x - low))) stop("performed redundant work")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(-3L, 0L, NA_integer_, 1L), 390L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

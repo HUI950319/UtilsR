@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` shifts compact integer frequency bins once, retaining the overflow-safe fallback.
+
 * `lv()` extracts ordered numeric levels from run starts without hashing the observations.
 
 * `lv()` returns an empty numeric preview directly when every observation is missing.
