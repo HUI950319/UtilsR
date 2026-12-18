@@ -4767,3 +4767,15 @@ test_that("Compute only the selected HCL trajectory for diverging palettes", {
   at <- c(1L, 51L, 101L)
   expect_identical(f(101L, key, at, p), grDevices::hcl.colors(101L, key)[at])
 })
+
+test_that("Index distinct swatch runs directly in palette previews", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(heads))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("red", "gray", "#FFFF003A"), each = 500L)
+  run <- function(fn) fn(x, max_colors = 1500L, ncol = 25L)$data
+  expect_identical(run(f), run(.pal_show_colors))
+})

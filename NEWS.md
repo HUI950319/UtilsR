@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` reuses consecutive swatch positions when each colour occurs in one run.
+
 * `pal_show_hcl()` avoids constructing a sequential colour trajectory for a diverging palette.
 
 * `pal_show()` avoids a range scan when the first and last channel values need different contrast transforms.

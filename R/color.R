@@ -2280,7 +2280,10 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     distinct <- unique(heads %||% colors)
     if (length(distinct) < n / 2L) {
       if (length(distinct) > 1L) {
-        color_index <- if (length(heads)) rep.int(match(heads, distinct), sizes) else match(colors, distinct)
+        color_index <- if (!length(heads)) match(colors, distinct) else {
+          ids <- if (length(heads) == length(distinct)) seq_along(heads) else match(heads, distinct)
+          rep.int(ids, sizes)
+        }
       }
       keys <- distinct
     }
