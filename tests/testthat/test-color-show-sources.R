@@ -4744,3 +4744,14 @@ test_that("Sample decreasing discrete palette inputs before negating the full ve
   x <- c(2000, seq_len(1498L), 0)
   expect_identical(f(x), as.character(x))
 })
+
+test_that("Use mixed luminance endpoints to rule out a single contrast branch", {
+  f <- .pal_linear_channel
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- seq(0, 1, length.out = 1600L)
+  expect_identical(f(x), .pal_linear_channel(x))
+  expect_identical(f(rev(x)), .pal_linear_channel(rev(x)))
+})
