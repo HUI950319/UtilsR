@@ -4159,3 +4159,13 @@ test_that("Use already ordered text runs for sparkline frequency ties", {
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
   expect_true(any(grepl("top key001", capture.output(f(d)), fixed = TRUE)))
 })
+
+test_that("Derive sparkline presence totals from the missing count", {
+  f <- pr_spark
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(!missing))) stop("performed redundant work")
+    base::"sum"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(c(1, 2, NA), 420L), y = rep(c(TRUE, NA, FALSE), 420L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

@@ -1759,8 +1759,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
       present <- total <- length(v)
     } else {
       missing <- if (is.expression(v)) is.na(as.list(v)) else is.na(v)
-      present <- sum(!missing)
       total <- length(missing)
+      present <- if (is.logical(missing) && !is.object(missing)) total - sum(missing) else sum(!missing)
     }
     if (!total) return(c("", "empty", "NA n/a"))
     percentage <- 100 * ((total - present) / total)
