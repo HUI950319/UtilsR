@@ -4102,3 +4102,13 @@ test_that("Skip the missing-name subset for fully resolved sparkline selectors",
   expect_identical(draw(f), draw(pr_spark))
   expect_error(pr_spark(d, vars = "absent"), "absent")
 })
+
+test_that("Shift compact sparkline integer bins in a single vector operation", {
+  f <- pr_spark
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(x - rng[1L]))) stop("performed redundant work")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(-4:-1, 390L), low = rep(-.Machine$integer.max + 0:3, 390L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

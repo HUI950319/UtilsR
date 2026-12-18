@@ -1677,7 +1677,10 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     compact <- span < bins && (whole || (length(x) >= 1024L && is.double(x) &&
       all(rng == trunc(rng)) && all(x == trunc(x))))
     if (compact) {
-      bins_at <- if (rng[1L] == 1) x else x - rng[1L] + 1L
+      bins_at <- if (rng[1L] == 1) x else if (whole) {
+        origin <- if (rng[1L] > -.Machine$integer.max) rng[1L] - 1L else rng[1L] - 1
+        x - origin
+      } else x - rng[1L] + 1L
       counts <- tabulate(bins_at, nbins = span + 1L)
       return(counts[counts > 0L])
     }
