@@ -990,3 +990,14 @@ test_that("Unordered integer bin labels avoid a full descending order key", {
   expect_identical(f(x, breaks, labels), expected)
   expect_identical(levels(expected), as.character(labels))
 })
+
+test_that("Shift compact quantile histograms by their one-based origin", {
+  f <- fct_num
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (length(x) >= 4096L && identical(list(...)[[1L]], 1L)) stop("performed redundant work")
+    base::"+"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(25L, 30L, 24L, 42L, 31L, 34L), 1000L)
+  expect_identical(f(x, nbins = 3), fct_num(x, nbins = 3))
+  expect_identical(f(as.double(x), nbins = 3), fct_num(x, nbins = 3))
+})

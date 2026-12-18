@@ -258,7 +258,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       start <- integer_range[[1L]]
       span <- as.double(integer_range[[2L]]) - start
       if (span < 4096L && span < n / 8L) {
-        bins <- if (start == 1L) x else x - start + 1L
+        bins <- if (start == 1L) x else if (start > -.Machine$integer.max) {
+          x - (start - 1L)
+        } else x - start + 1L
         cumulative <- cumsum(tabulate(bins, nbins = span + 1L))
         observed_n <- cumulative[[length(cumulative)]]
       }
@@ -273,7 +275,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         if (all(probe == trunc(probe), na.rm = TRUE)) {
           integer_x <- as.integer(x)
           if (all(x == integer_x, na.rm = TRUE)) {
-            bins <- if (start == 1) integer_x else integer_x - as.integer(start) + 1L
+            bins <- if (start == 1) integer_x else if (start > -.Machine$integer.max) {
+              integer_x - (as.integer(start) - 1L)
+            } else integer_x - as.integer(start) + 1L
             cumulative <- cumsum(tabulate(bins, nbins = span + 1L))
             observed_n <- cumulative[[length(cumulative)]]
           }
