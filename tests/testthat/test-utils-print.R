@@ -4147,3 +4147,15 @@ test_that("Pad sparse factor bars only when fewer counts than bins are available
   d <- data.frame(key = factor(rep(c(2, 5), 600), levels = 1:50))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Use already ordered text runs for sparkline frequency ties", {
+  f <- pr_spark
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  d <- data.frame(key = rep(sprintf("key%03d", 1:100), each = 18L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+  expect_true(any(grepl("top key001", capture.output(f(d)), fixed = TRUE)))
+})

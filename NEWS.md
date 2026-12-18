@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` keeps sorted text run counts in order instead of sorting the labels again.
+
 * `pr_spark()` avoids extending and rescanning an already full set of factor bars.
 
 * `pr_spark()` skips a separate finiteness pass on ordinary integers with missing values.

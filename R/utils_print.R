@@ -1875,8 +1875,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
             if (length(sizes) < length(ok) / 2L) {
               labels <- ok[cumsum(sizes) - sizes + 1L]
               if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
-                positions <- order(labels)
-                tab <- stats::setNames(sizes[positions], labels[positions])
+                tab <- stats::setNames(sizes, labels)
               }
             }
           }
