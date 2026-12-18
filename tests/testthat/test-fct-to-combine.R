@@ -1508,3 +1508,14 @@ test_that("Shuffled numeric combinations reject descending order before allocati
   }), parent = environment(f))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Keep original factor codes when only a level suffix is unused", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(1, 3, 2, NA), 400L), levels = 1:9)
+  expect_identical(as.integer(f(x)), as.integer(x))
+  expect_identical(f(x), fct_to_combine(x))
+})

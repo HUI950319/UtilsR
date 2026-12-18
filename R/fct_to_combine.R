@@ -300,7 +300,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
           "i" = "Choose a different {.arg sep} or relabel the inputs."
         ))
       }
-      codes <- if (length(observed) == nlevels(x)) {
+      codes <- if (length(observed) == nlevels(x) || !length(observed) ||
+                   observed[[length(observed)]] == length(observed)) {
         tally$row_codes
       } else if (length(observed) == 1L) {
         codes <- rep.int(1L, n)
