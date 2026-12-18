@@ -2996,3 +2996,14 @@ test_that("Rule out uniform inspection percentages from differing endpoints", {
   draw <- function(fn) capture.output(fn(d, count = "id"))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Skip dictionary building for wholly missing long numeric previews", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(col_data))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(NA_real_, NaN), 4200L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

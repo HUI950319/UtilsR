@@ -490,7 +490,10 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         decreasing <- !n_na && col_data[[1L]] > col_data[[n]] &&
           isFALSE(is.unsorted(-col_data[seq.int(1L, n, length.out = 32L)]))
         ordered_values <- if (decreasing) -col_data else col_data
-        if (!n_na && isTRUE(col_data[[1L]] == col_data[[n]] && min(col_data) == max(col_data))) {
+        if (n_na == n) {
+          n_unique <- 0L
+          unique_values <- if (is.integer(col_data)) integer() else numeric()
+        } else if (!n_na && isTRUE(col_data[[1L]] == col_data[[n]] && min(col_data) == max(col_data))) {
           n_unique <- 1L
           unique_values <- col_data[[1L]]
         } else if (!n_na && isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
