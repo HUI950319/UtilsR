@@ -1552,3 +1552,14 @@ test_that("Decode constant combination components from a single label", {
   y <- rep("fixed", 1500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Read ordered combination labels from their original code columns", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(codes[[i]])) && identical(substitute(i), quote(first))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(1:1800)
+  y <- factor(rep(1:5, 360L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

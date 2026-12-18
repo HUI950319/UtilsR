@@ -600,7 +600,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
   first <- if (is.null(first)) ord else first[ord]
   lvls <- do.call(paste, c(lapply(seq_along(inputs), function(i) {
-    inputs[[i]]$labels[codes[[i]][first]]
+    field <- if (ascending) codes[[i]] else codes[[i]][first]
+    inputs[[i]]$labels[field]
   }), list(sep = sep)))
   if (anyDuplicated(lvls)) {
     cli::cli_abort(c(
