@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` extracts ordered numeric levels from run starts without hashing the observations.
+
 * `lv()` returns an empty numeric preview directly when every observation is missing.
 
 * `lv()` checks the endpoint shares before scanning for a constant percentage.

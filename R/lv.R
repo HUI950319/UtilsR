@@ -424,6 +424,11 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         if (n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
             isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
             isFALSE(is.unsorted(-x, strictly = TRUE))) return(unname(rev(x)))
+      if (n >= 1024L && isFALSE(is.unsorted(x)) &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
+        return(unname(x[cumsum(sizes) - sizes + 1L]))
+      }
       }
       uniform_text <- complete && is.character(x) && !is.object(x) && is.null(dim(x)) &&
         length(x) >= 1024L && !identical(Encoding(x[[1L]]), "bytes") &&

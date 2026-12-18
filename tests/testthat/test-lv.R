@@ -3007,3 +3007,15 @@ test_that("Skip dictionary building for wholly missing long numeric previews", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use sorted numeric runs for repeated inspection levels", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  d <- data.frame(value = rep(c(-2.5, 0, 0.25, 3.5), each = 450L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
