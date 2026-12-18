@@ -1775,3 +1775,13 @@ test_that("Reuse factor completeness across aliased imputation inputs", {
   d <- vctrs::new_data_frame(list(x = x, y = x))
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Return complete KNN inputs before gathering variable names", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(data_for_impute))) && identical(substitute(i), quote(missing_cols))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(matrix(seq_len(1500L), nrow = 3L))
+  expect_identical(f(d, verbose = FALSE), d)
+})

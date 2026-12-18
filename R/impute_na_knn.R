@@ -143,8 +143,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     }
     missing
   }, logical(1))
-  vars_with_missing <- names(data_for_impute)[missing_cols]
-  if (length(vars_with_missing) == 0L) {
+  if (!any(missing_cols)) {
     if (verbose) {
       cli::cli_inform(
         "No missing values found; returning {.arg data} unchanged."
@@ -152,6 +151,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     }
     return(data)
   }
+  vars_with_missing <- names(data_for_impute)[missing_cols]
   if (input_is_data_table || native_tibble) data_for_impute <- as.data.frame(data_for_impute)
   if (ncol(data_for_impute) < 2L) {
     cli::cli_abort("KNN imputation needs at least one predictor column in addition to the variable being imputed.")

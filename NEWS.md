@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` leaves column names unsliced when every column is complete.
+
 * `impute_na_knn()` checks shared long ordinary factors for missing codes only once.
 
 * `fct_num()` keeps the selected values when every fractional type-seven quantile lies inside a tie.
