@@ -2064,3 +2064,16 @@ test_that("Hex swatches find numeric candidates without a missingness mask", {
   output <- function(fn) capture.output(out <- fn(values))
   expect_identical(output(f), output(show_color))
 })
+
+test_that("Probe descending sparse highlight codes before allocating their negatives", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("performed redundant work")
+    base::"-"(x, ...)
+  }), parent = environment(f))
+  labels <- sprintf("key%05d", 1:3200)
+  codes <- c(3000L, rep(1:120, 10L), 1L)
+  d <- data.frame(group = structure(codes, levels = labels, class = "factor"))
+  out <- f(d, highlight_pattern = "80$", theme = "none")[["_styles"]]
+  expect_identical(out$rownum[!is.na(out$rownum)], grep("80$", labels[codes]))
+})

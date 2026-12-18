@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` screens unordered sparse factors before testing a descending highlight sequence.
+
 * `pr_spark()` counts missing positions directly for ordinary logical masks.
 
 * `pr_spark()` keeps sorted text run counts in order instead of sorting the labels again.
