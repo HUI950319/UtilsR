@@ -1682,7 +1682,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         x - origin
       } else x - rng[1L] + 1L
       counts <- tabulate(bins_at, nbins = span + 1L)
-      return(counts[counts > 0L])
+      return(if (min(counts) > 0L) counts else counts[counts > 0L])
     }
     probe <- x[seq_len(min(length(x), bins + 1))]
     if (whole || all(probe == round(probe))) {

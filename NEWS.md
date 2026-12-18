@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` avoids gathering the histogram when every compact integer bin is populated.
+
 * `pr_spark()` uses one offset for compact integer bins, including the lowest representable integer.
 
 * `pr_spark()` uses an allocation-free check before collecting unknown column names.

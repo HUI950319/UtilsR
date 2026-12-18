@@ -4112,3 +4112,16 @@ test_that("Shift compact sparkline integer bins in a single vector operation", {
   d <- data.frame(score = rep(-4:-1, 390L), low = rep(-.Machine$integer.max + 0:3, 390L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Keep populated compact sparkline counts in place", {
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(counts)) && identical(substitute(i), quote(counts > 0L)) &&
+        all(x > 0L)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(1:3, 470L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+  expect_identical(capture.output(f(data.frame(x = c(1L, 3L)))),
+                   capture.output(pr_spark(data.frame(x = c(1L, 3L)))))
+})
