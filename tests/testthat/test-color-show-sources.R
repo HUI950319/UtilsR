@@ -4665,3 +4665,14 @@ test_that("One-based compact integer colour positions reuse their bins", {
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
   expect_identical(f(x + 5L, TRUE), .pal_numeric_positions(x + 5L, TRUE))
 })
+
+test_that("Check ramp stop endpoints before scanning interpolation coordinates", {
+  f <- .pal_ramp
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  at <- seq(0, 1, length.out = 2050L)
+  cols <- c("#B31F2A40", "#317891")
+  expect_identical(f(cols, at, 1), .pal_ramp(cols, at, 1))
+})
