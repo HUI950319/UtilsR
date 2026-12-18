@@ -4005,3 +4005,13 @@ test_that("Clip full columns of long console labels without gathering them", {
   expect_identical(f(labels, 8L), ._pr_trim(labels, 8L))
   expect_identical(f("short", 8L), "short")
 })
+
+test_that("Reuse full numeric P columns when every row needs threshold checks", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(candidates)) && length(i) == length(x)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  values <- rep(c(0.04999, 0.00999), 640L)
+  expect_identical(f(values), rep(._p_cells(values[1:2]), 640L))
+})

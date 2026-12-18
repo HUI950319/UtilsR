@@ -619,7 +619,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (!is.object(v) && length(candidates) >= 1024L) {
       first <- candidates[seq.int(1L, length(candidates), length.out = 64L)]
       if (length(unique(v[first])) < 32L) {
-        values <- v[candidates]
+        values <- if (length(candidates) == length(v) && is.null(attributes(v))) v else v[candidates]
         keys <- if (values[[1L]] == values[[length(values)]] && min(values) == max(values)) {
           values[[1L]]
         } else unique(values)
