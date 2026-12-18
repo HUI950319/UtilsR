@@ -4723,3 +4723,14 @@ test_that("Confirm distinct ascending ramp runs without hashing scaled values", 
   expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
   expect_identical(f(rev(x), TRUE), .pal_numeric_positions(rev(x), TRUE))
 })
+
+test_that("Keep complete discrete palette runs intact during deduplication", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("AA", "BB", "AA"), each = 560L)
+  expect_identical(f(x), c("AA", "BB"))
+})

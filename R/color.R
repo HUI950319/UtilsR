@@ -991,7 +991,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(sizes) < n / 4L) {
           keys <- x[cumsum(sizes) - sizes + 1L]
-          if (!any(Encoding(keys) == "bytes")) return(unname(unique(keys[!is.na(keys)])))
+          if (!any(Encoding(keys) == "bytes")) {
+            if (anyNA(keys)) keys <- keys[!is.na(keys)]
+            return(unname(unique(keys)))
+          }
         }
       }
     }
