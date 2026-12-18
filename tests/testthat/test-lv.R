@@ -3030,3 +3030,14 @@ test_that("Use a single integer offset for compact inspection frequencies", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Keep dense integer inspection frequencies in bin order", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(-2L, 1L, NA_integer_, -1L, 0L), 350L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

@@ -698,10 +698,14 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
             x - (low - 1L)
           } else x - low + 1L
           counts <- tabulate(bins, high - low + 1L)
-          used <- which(counts > 0L)
-          valid <- low - 1 + used
-          valid <- as.integer(valid)
-          n <- counts[used]
+          if (min(counts) > 0L) {
+            valid <- seq.int(low, high)
+            n <- counts
+          } else {
+            used <- which(counts > 0L)
+            valid <- as.integer(low - 1 + used)
+            n <- counts[used]
+          }
         } else {
           ids <- vctrs::vec_group_id(x)
           distinct <- attr(ids, "n")
