@@ -3983,3 +3983,14 @@ test_that("Detect mixed console encodings at the endpoints", {
   expect_false(f(labels))
   expect_true(._pr_shared_encoding(rep.int("text", 128L)))
 })
+
+test_that("Return complete escaped console fields without a second scatter", {
+  f <- ._pr_escape
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (identical(substitute(i), quote(affected)) && length(i) == length(x)) stop("performed redundant work")
+    base::"[<-"(x, i, value = value)
+  }), parent = environment(f))
+  expect_identical(f(rep.int("A\tB", 1400L)), rep.int("A\\tB", 1400L))
+  expect_identical(f(c("A\n", "\tB")), c("A\\n", "\\tB"))
+  expect_identical(f(c("a", "b\n")), c("a", "b\\n"))
+})

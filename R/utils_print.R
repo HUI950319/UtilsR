@@ -108,7 +108,11 @@
                    logical(1L)))
     } else seq_along(from)
     for (i in present) values <- gsub(from[i], to[i], values, fixed = TRUE)
-    text[affected] <- if (is.null(lookup)) values else values[lookup]
+    escaped <- if (is.null(lookup)) values else values[lookup]
+    if (length(affected) == length(text) && is.null(attributes(text))) {
+      return(if (length(escaped) == 1L) rep.int(escaped, length(text)) else escaped)
+    }
+    text[affected] <- escaped
     return(text)
   }
   for (i in seq_along(from)) text <- gsub(from[i], to[i], text, fixed = TRUE)

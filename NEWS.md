@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids assigning back every row when all unnamed text cells need escaping.
+
 * `pr_table()` rules out shared text encoding before comparing an entire mixed column.
 
 * `pal_show()` reuses consecutive swatch positions when each colour occurs in one run.
