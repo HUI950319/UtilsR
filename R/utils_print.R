@@ -669,7 +669,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
           heads <- txt[cumsum(sizes) - sizes + 1L]
           if (!any(Encoding(heads) == "bytes") && all(validEnc(heads))) {
             keys <- unique(heads)
-            return(rep.int(._p_cells(keys)[match(heads, keys)], sizes))
+            cells <- ._p_cells(keys)
+            if (length(keys) != length(heads)) cells <- cells[match(heads, keys)]
+            return(rep.int(cells, sizes))
           }
         }
       }

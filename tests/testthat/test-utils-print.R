@@ -4015,3 +4015,14 @@ test_that("Reuse full numeric P columns when every row needs threshold checks", 
   values <- rep(c(0.04999, 0.00999), 640L)
   expect_identical(f(values), rep(._p_cells(values[1:2]), 640L))
 })
+
+test_that("Expand distinct runs of P labels without rematching them", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(heads))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  keys <- c("0.1", "<0.001", "0.05")
+  expect_identical(f(rep(keys, each = 480L)), rep(._p_cells(keys), each = 480L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` expands distinct consecutive P-value labels in their original order.
+
 * `pr_table()` avoids a full copy of repeated P values near a significance threshold.
 
 * `pr_head()` reuses the label vector when every plain label exceeds the available width.
