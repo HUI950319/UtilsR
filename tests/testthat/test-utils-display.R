@@ -2112,3 +2112,15 @@ test_that("Pass unscaled double values directly to ordinary table gradients", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Check named console colours without gathering every non-hex entry", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(colours)) && identical(substitute(i), quote(non_hex))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- grDevices::colors()[1:140]
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+  expect_error(f(c("navy", "3", "blue")), "positions.*2")
+})

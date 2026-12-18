@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` checks all-name palettes for numeric indices without an extra label subset.
+
 * `.cat_tb()` skips dividing ordinary double values by one when mapping a finite colour domain.
 
 * `.cat_tb()` uses an all-numeric selection directly when checking labelled fields.
