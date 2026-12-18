@@ -140,9 +140,11 @@
   ellipsis <- if (printable_ascii && length(width) == 1L && is.finite(width) &&
                   width == trunc(width)) cli::symbol$ellipsis
   remaining <- if (length(ellipsis)) width - cli::ansi_nchar(ellipsis, type = "width")
+  selected <- if (length(over) == length(working) && is.null(attributes(working)) &&
+                  is.character(working)) working else working[over]
   working[over] <- if (length(remaining) && remaining > 0L) {
-    paste0(substr(working[over], 1L, remaining), ellipsis)
-  } else cli::ansi_strtrim(working[over], width)
+    paste0(substr(selected, 1L, remaining), ellipsis)
+  } else cli::ansi_strtrim(selected, width)
   if (length(working) == length(text)) return(working)
   text[] <- if (length(working) == 1L) working else working[match(text, keys)]
   text

@@ -3994,3 +3994,14 @@ test_that("Return complete escaped console fields without a second scatter", {
   expect_identical(f(c("A\n", "\tB")), c("A\\n", "\\tB"))
   expect_identical(f(c("a", "b\n")), c("a", "b\\n"))
 })
+
+test_that("Clip full columns of long console labels without gathering them", {
+  f <- ._pr_trim
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(working)) && identical(substitute(i), quote(over))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  labels <- sprintf("Measurement-%04d", 1:500)
+  expect_identical(f(labels, 8L), ._pr_trim(labels, 8L))
+  expect_identical(f("short", 8L), "short")
+})

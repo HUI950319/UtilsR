@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_head()` reuses the label vector when every plain label exceeds the available width.
+
 * `pr_table()` avoids assigning back every row when all unnamed text cells need escaping.
 
 * `pr_table()` rules out shared text encoding before comparing an entire mixed column.
