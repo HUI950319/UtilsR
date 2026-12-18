@@ -100,8 +100,9 @@ fct_to_group <- function(x, g_lis,
   } else if (length(unnamed) && length(group_indices) && is.null(group_size) &&
              max(sizes) <= 2L) {
     # Read short groups directly from the validated indices and their offsets.
-    widths <- sizes[unnamed]
-    ends <- cumsum(sizes)[unnamed]
+    widths <- if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
+    ends <- cumsum(sizes)
+    if (length(unnamed) != length(sizes)) ends <- ends[unnamed]
     suffix <- character(length(unnamed))
     single <- widths == 1L
     suffix[single] <- group_indices[ends[single]]

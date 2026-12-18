@@ -246,3 +246,16 @@ test_that("Wide factor subgroup recodes reuse the validated group lengths", {
   environment(f) <- list2env(list(.recode_factor = recode), parent = environment(f))
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Reuse mixed group widths when all captions are generated", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sizes)) && identical(substitute(i), quote(unnamed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  g <- rep(list(1L, 2:3, integer()), 360L)
+  start <- cumsum(lengths(g)) - lengths(g)
+  g <- Map(function(x, i) if (length(x)) seq_along(x) + i else x, g, start)
+  x <- factor(seq_len(sum(lengths(g))))
+  expect_identical(f(x, g), fct_to_group(x, g))
+})
