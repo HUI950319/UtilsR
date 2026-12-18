@@ -741,6 +741,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
   strong <- below(0.001)
   sig    <- !strong & below(0.05)
   txt <- ._pr_escape(txt)
+  if (anyNA(txt)) txt[is.na(txt)] <- "NA"
   # without colour, stars carry the significance instead
   if (!._pr_colour()) {
     two <- sig & below(0.01)
@@ -748,9 +749,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     stars[sig] <- "*"
     stars[two] <- "**"
     stars[strong] <- "***"
-    return(paste0(ifelse(is.na(txt), "NA", txt), stars))
+    return(paste0(txt, stars))
   }
-  out <- as.character(cli::col_grey(ifelse(is.na(txt), "NA", txt)))
+  out <- as.character(cli::col_grey(txt))
   if (any(sig)) out[sig] <- cli::col_red(txt[sig])
   if (any(strong)) out[strong] <- cli::style_bold(cli::col_red(txt[strong]))
   out

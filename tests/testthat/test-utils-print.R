@@ -4067,3 +4067,15 @@ test_that("Classify directional P bounds once for all significance levels", {
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(c("<0.01", ">0.1")), ._p_cells(c("<0.01", ">0.1")))
 })
+
+test_that("Mark missing P labels only when the formatted cells contain gaps", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(is.na(txt)))) stop("performed redundant work")
+    base::"ifelse"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep(c("0.3", "<0.001", "0.01"), 300L)
+  expect_identical(f(x), rep(c("0.3", "<0.001***", "0.01*"), 300L))
+  expect_identical(f(c(NA, "0.1")), c("NA", "0.1"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids rebuilding every formatted P label for missing-value display.
+
 * `pr_table()` shares bound eligibility across the three significance thresholds.
 
 * `pr_table()` measures fractional digits directly when all P values have decimal points.
