@@ -4046,3 +4046,13 @@ test_that("Parse entirely bounded P columns without a second row index", {
   x <- rep(c(">0.5", "<=0.01", "<0.05", "< 0.001"), 128L)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Count decimal places directly for all-dotted P text", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(mantissa)) && identical(substitute(i), quote(dotted))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(".001", "0.050", "<.01", "1.2e-4"), 128L)
+  expect_identical(f(x), ._p_cells(x))
+})
