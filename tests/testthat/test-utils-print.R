@@ -3972,3 +3972,14 @@ test_that("Compact sparklines tabulate one-based samples without shifting them",
   }), parent = environment(f))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Detect mixed console encodings at the endpoints", {
+  f <- ._pr_shared_encoding
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(encoding == first))) stop("performed redundant work")
+    base::"all"(x, ...)
+  }), parent = environment(f))
+  labels <- c(rep.int("ascii", 1200L), enc2utf8("\u4e2d"))
+  expect_false(f(labels))
+  expect_true(._pr_shared_encoding(rep.int("text", 128L)))
+})
