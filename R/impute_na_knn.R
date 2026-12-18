@@ -136,7 +136,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     object <- is.object(x)
     time_na <- if (object) .native_time_na(x)
     missing <- time_na %||% anyNA(x)
-    if (long && (!is.null(time_na) || (!object && is.atomic(x)))) {
+    if (long && (!is.null(time_na) || (!object && is.atomic(x)) ||
+                 identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {
       previous <<- x
       previous_missing <<- missing
     }

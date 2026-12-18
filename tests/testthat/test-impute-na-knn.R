@@ -1763,3 +1763,15 @@ test_that("Wide native KNN tables extract only the classed predictors", {
   d[[550L]] <- as.Date("2026-01-01") + seq_len(8L)
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Reuse factor completeness across aliased imputation inputs", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (is.factor(x) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  calls <- 0L
+  x <- factor(rep(letters, 60L))
+  d <- vctrs::new_data_frame(list(x = x, y = x))
+  expect_identical(f(d, verbose = FALSE), d)
+})

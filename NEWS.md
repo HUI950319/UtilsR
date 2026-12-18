@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` checks shared long ordinary factors for missing codes only once.
+
 * `fct_num()` keeps the selected values when every fractional type-seven quantile lies inside a tie.
 
 * `fct_num()` converts compact integer and whole-number double values to one-based bins in a single pass.
