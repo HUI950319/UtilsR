@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` returns an empty placement immediately when no finite colour positions exist.
+
 * `pal_get()` avoids building a frequency table when fewer than eight repeated keys are possible.
 
 * `pal_get()` rejects a uniform ramp from mismatched stops before scanning numeric positions.

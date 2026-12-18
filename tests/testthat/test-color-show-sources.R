@@ -4688,3 +4688,14 @@ test_that("Rule out sparse palette repetition from the sampled duplicate count",
   expect_false(f(x))
   expect_true(f(rep(1:5, 800L)))
 })
+
+test_that("Avoid slicing an entirely nonfinite numeric colour vector", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(placed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  v <- rep(c(NA_real_, Inf, -Inf, NaN), 400L)
+  expect_identical(f(v, TRUE), list(n = length(v), placed = rep(FALSE, length(v)),
+                                   at = numeric(), index = NULL))
+})
