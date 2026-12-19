@@ -128,7 +128,8 @@ fct_to_group <- function(x, g_lis,
       selected <- lapply(unnamed, function(i) {
         if (!sizes[[i]]) integer() else group_indices[seq.int(ends[[i]] - sizes[[i]] + 1L, ends[[i]])]
       })
-    } else selected <- g_lis[unnamed]
+    } else selected <- if (length(unnamed) == length(g_lis) && !is.object(g_lis))
+      g_lis else g_lis[unnamed]
     selected_sizes <- if (is.null(group_indices)) lengths(selected) else
       if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     suffixes <- character(length(selected))

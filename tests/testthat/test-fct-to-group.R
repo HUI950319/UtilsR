@@ -304,3 +304,13 @@ test_that("Build empty and paired group captions without a singleton slice", {
   g <- Map(function(i) if (i %% 2L) c(i, i + 1L) else integer(), 1:1200)
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Reuse the entire checked grouping list for unnamed recodes", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(g_lis)) && identical(substitute(i), quote(unnamed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(letters)
+  expect_identical(f(x, list(4L, 1:3, 6:7)), fct_to_group(x, list(4L, 1:3, 6:7)))
+})
