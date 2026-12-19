@@ -1022,3 +1022,15 @@ test_that("Reuse the integer endpoint observations in quantile validation", {
   x <- rep(1:20, 300L)
   expect_identical(f(x, nbins = 4L, type = "quantile"), fct_num(x, nbins = 4L, type = "quantile"))
 })
+
+test_that("Use fractional ranks directly when all quantile neighbours differ", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(fractional)) && identical(substitute(i), quote(different))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- as.double(1:1200)
+  p <- seq(0, 1, length.out = 16L)
+  expect_identical(f(length(x), p, function(i) x[i]),
+                   stats::quantile(x, probs = p, names = FALSE, type = 7))
+})

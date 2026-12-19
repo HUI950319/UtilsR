@@ -346,9 +346,15 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     current <- values[fractional]
     different <- which(next_values != current)
     if (!length(different)) return(unname(as.double(values)))
-    interpolate <- fractional[different]
+    if (length(different) == length(fractional)) {
+      interpolate <- fractional
+    } else {
+      interpolate <- fractional[different]
+      current <- current[different]
+      next_values <- next_values[different]
+    }
     h <- index[interpolate] - lower[interpolate]
-    values[interpolate] <- (1 - h) * current[different] + h * next_values[different]
+    values[interpolate] <- (1 - h) * current + h * next_values
   }
   unname(values)
 }
