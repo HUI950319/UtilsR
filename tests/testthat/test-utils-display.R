@@ -2197,3 +2197,14 @@ test_that("Defer table run support lookup until text repeats", {
   styles <- function(fn) fn(d, highlight_pattern = "101$", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Skip missing pair checks for complete table highlight probes", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(left))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(key = rep(c("sun", "moon", "earth"), each = 400L))
+  styles <- function(fn) fn(d, highlight_pattern = "moon", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

@@ -688,7 +688,8 @@ console_width <- function() {
           probe <- seq.int(1L, n - 1L, length.out = 32L)
           left <- values[probe]
           right <- values[probe + 1L]
-          equal <- (left == right) | (is.na(left) & is.na(right))
+          equal <- left == right
+          if (anyNA(equal)) equal <- equal | (is.na(left) & is.na(right))
           if (sum(equal, na.rm = TRUE) >= 24L &&
               "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             runs <- getExportedValue("vctrs", "vec_run_sizes")(values)
