@@ -808,7 +808,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   span <- ends[[2L]] - ends[[1L]]
   unit_range <- ends[[1L]] == 0 && ends[[2L]] == 1
   at <- if (unit_range) {
-    as.double(values)
+    if (is.double(values) && is.null(attributes(values))) values else as.double(values)
   } else if (!is.finite(span)) {
     # Halving finite endpoints keeps their span representable.
     (values / 2 - ends[[1L]] / 2) / (ends[[2L]] / 2 - ends[[1L]] / 2)

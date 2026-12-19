@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` reuses unadorned double coordinates over a unit interval without another conversion.
+
 * `pal_get()` uses compact integer bins directly for consecutive colour keys in first-appearance order.
 
 * `lv()` checks a single earlier factor column for shared storage without a list slice and match.

@@ -4891,3 +4891,14 @@ test_that("Retain compact colour bins when observed keys already follow their in
     expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
   }
 })
+
+test_that("Pass normalized plain doubles directly to the colour ramp", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::"as.double"(x, ...)
+  }), parent = environment(f))
+  x <- seq(0, 1, length.out = 1600L)
+  expect_identical(f(x, FALSE)$at, x)
+  expect_identical(f(x, TRUE)$at, 1 - x)
+})
