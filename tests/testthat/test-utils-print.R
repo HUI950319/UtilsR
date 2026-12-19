@@ -4249,3 +4249,15 @@ test_that("Skip probability column matching for ordinary console tables", {
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
                    capture.output(pr_table(d, width = 80, n = 12L)))
 })
+
+test_that("Use complete finite row widths directly for scientific notation checks", {
+  f <- pr_table
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(finite)) && identical(substitute(e2), quote(nchar(txt) > limit))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(x = c(0.03, 1.25, 1e80, 2.3))
+  expect_identical(capture.output(f(d, width = 38)),
+                   capture.output(pr_table(d, width = 38)))
+})
