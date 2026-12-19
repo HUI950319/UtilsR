@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` uses one label for a fixed field in complete wide combinations.
+
 * `fct_to_combine()` uses the proven row order for strictly increasing wide tuples.
 
 * `fct_to_combine()` passes ascending run representatives through in natural order.

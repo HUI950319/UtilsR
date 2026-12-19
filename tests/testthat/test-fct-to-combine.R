@@ -1728,3 +1728,14 @@ test_that("Use monotone tuple order directly for ascending factor codes", {
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Decode constant components once in wide combination labels", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(inputs[[i]]$labels)) && identical(substitute(i), quote(field)) && length(x) == 1L) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:5500, 2L))
+  y <- factor(rep("fixed", length(x)))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})
