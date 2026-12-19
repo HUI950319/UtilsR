@@ -4212,3 +4212,16 @@ test_that("Skip a second star threshold in plain tables without moderate signifi
   x <- c("0.3", "0.0005", "<.001", "0.05", "missing", NA_character_)
   expect_identical(f(x), c("0.3", "0.0005***", "<.001***", "0.05", "missing", "NA"))
 })
+
+test_that("Validate long integer row highlights with a scalar minimum", {
+  f <- pr_table
+  environment(f) <- list2env(list("<" = function(e1, e2) {
+    if (identical(substitute(e1), quote(highlight))) stop("performed redundant work")
+    base::"<"(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(x = 1:12)
+  expect_identical(capture.output(f(d, highlight = 1:4096, width = 80)),
+                   capture.output(pr_table(d, highlight = 1:4096, width = 80)))
+  expect_error(f(d, highlight = c(1L, -1L)), "non-negative")
+})

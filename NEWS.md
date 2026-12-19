@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids allocating a negative-index mask when validating integer highlights.
+
 * `pr_table()` does not test the two-star cutoff when no cells can receive it.
 
 * `pr_table()` skips checking strict inequality endpoints in unbounded probability columns.
