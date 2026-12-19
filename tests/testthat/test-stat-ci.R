@@ -974,3 +974,14 @@ test_that("Collect representative numeric intervals from cumulative run lengths"
   x <- rep(c(2.01, 5.02, 7.03), each = 900L)
   expect_identical(f(x, x - 0.2, x + 0.4), stat_ci(x, x - 0.2, x + 0.4))
 })
+
+test_that("Reject populated logical CI inputs before counting every missing entry", {
+  f <- stat_ci
+  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("performed redundant work")
+    .count_missing_values(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(TRUE, FALSE), 900L)
+  expect_error(f(x, seq_along(x)), "numeric")
+  expect_error(f(rev(x), seq_along(x)), "numeric")
+})
