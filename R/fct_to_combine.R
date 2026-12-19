@@ -283,6 +283,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       if (!n) return(structure(integer(), levels = character(), class = "factor"))
+      if (!nlevels(x)) return(structure(as.integer(x), levels = character(), class = "factor"))
       if (nlevels(x) == 1L) {
         values <- as.integer(x)
         label <- levels(x)

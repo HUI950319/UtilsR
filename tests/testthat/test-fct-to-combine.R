@@ -1597,3 +1597,13 @@ test_that("Use packed positions directly for prefix-only logical tuples", {
   expect_identical(f(x, y), fct_to_combine(x, y))
   expect_identical(as.integer(f(x, y)), rep(c(1L, 2L, 3L, NA_integer_), 400L))
 })
+
+test_that("Avoid unpacking a single factor with no declared levels", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list(".factor_tally" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    .factor_tally(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep.int(NA_character_, 2048L))
+  expect_identical(f(x), factor(rep.int(NA_character_, 2048L)))
+})
