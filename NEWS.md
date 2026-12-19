@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` reuses the validated cutpoint for two-way membership without a second named slice.
+
 * `fct_num()` interpolates all distinct fractional neighbours without gathering them a second time.
 
 * `fct_num()` tests first and last integer observations directly without copying a two-element slice.

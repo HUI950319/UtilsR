@@ -1034,3 +1034,14 @@ test_that("Use fractional ranks directly when all quantile neighbours differ", {
   expect_identical(f(length(x), p, function(i) x[i]),
                    stats::quantile(x, probs = p, names = FALSE, type = 7))
 })
+
+test_that("Reuse the scalar cutpoint when classifying two numeric bins", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(breaks)) && identical(substitute(i), quote(2L))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- setNames(c(-Inf, 0, 1, Inf, NA_real_), letters[1:5])
+  breaks <- c(left = -Inf, mid = 0, right = Inf)
+  expect_identical(f(x, breaks, c("A", "B")), .fct_num_cut(x, breaks, c("A", "B")))
+})

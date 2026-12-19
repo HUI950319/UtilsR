@@ -380,7 +380,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           if (isTRUE(min(x) > cutpoint)) 2L
         } else if (isTRUE(max(x) <= cutpoint)) 1L
       }
-      if (is.null(code)) unname(1L + (x > breaks[2L])) else rep.int(code, length(x))
+      if (is.null(code)) unname(1L + (x > cutpoint)) else rep.int(code, length(x))
     } else {
       n <- length(x)
       last <- length(breaks)
