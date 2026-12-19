@@ -883,3 +883,13 @@ test_that("Keep constant confidence fields scalar during dictionary formatting",
   expect_identical(f(x, rep(0, length(x)), x + 1),
                    stat_ci(x, rep(0, length(x)), x + 1))
 })
+
+test_that("Clean rounded negative zero without reindexing full candidate columns", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(-0.003, -0.22, -0.001)
+  expect_identical(f(x, abs(x), digits = 2), c("0.00(0.00)", "-0.22(0.22)", "0.00(0.00)"))
+})
