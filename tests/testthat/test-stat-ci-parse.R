@@ -3056,3 +3056,15 @@ test_that("Measure decimal intervals directly for short fully dotted captures", 
   x <- c("1.0 (0.50, 1.50)", "2.4e-2 (0.01, 0.038)")
   expect_identical(f(x)$digits, c(2, 3))
 })
+
+test_that("Reuse the linear excess in automatic CI scale comparisons", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("ifelse" = function(test, yes, no) {
+    if (identical(substitute(yes), quote(a_log - r_log))) stop("performed redundant work")
+    base::"ifelse"(test, yes, no)
+  }), parent = environment(f))
+  x <- .ci_extract(c("2.00 (1.00, 4.00)", "0.20 (-0.60, 1.00)"))
+  result <- f(x$estimate, x$lower, x$upper, x$unit, "auto", x$valid)
+  expect_identical(result$is_exp, c(TRUE, FALSE))
+  expect_identical(result$asymmetric, c(FALSE, FALSE))
+})

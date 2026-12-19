@@ -933,8 +933,10 @@ stat_ci_parse <- function(x,
   if (identical(exp, "auto")) {
     # A scale is decided only when its asymmetry beats the other's by more
     # than rounding; bounds <= 0 decide "difference" outright
-    log_wins <- pos & (a_lin - r_lin) > (a_log + r_log)
-    lin_wins <- ok & (!pos | (a_log - r_log) > (a_lin + r_lin))
+    linear_excess <- a_lin - r_lin
+    log_excess <- a_log - r_log
+    log_wins <- pos & linear_excess > (a_log + r_log)
+    lin_wins <- ok & (!pos | log_excess > (a_lin + r_lin))
     undecided <- ok & !log_wins & !lin_wins
     # A vector usually holds one kind of effect: undecided intervals follow
     # the decided ones when those agree, and are read as ratios otherwise
@@ -947,8 +949,8 @@ stat_ci_parse <- function(x,
                 asymmetric = ok & a_log - r_log > 0.2))
   }
 
-  excess <- if (isTRUE(all(is_exp))) a_log - r_log else if (isFALSE(any(is_exp))) a_lin - r_lin else
-    ifelse(is_exp, a_log - r_log, a_lin - r_lin)
+  excess <- if (isTRUE(all(is_exp))) log_excess else if (isFALSE(any(is_exp))) linear_excess else
+    ifelse(is_exp, log_excess, linear_excess)
   list(is_exp = is_exp, invalid = invalid, ambiguous = ambiguous,
        asymmetric = ok & excess > 0.2)
 }

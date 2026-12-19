@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` computes each scale excess once for voting and asymmetry scoring.
+
 * `stat_ci_parse()` calculates precision without building positive-position masks for short all-decimal fields.
 
 * `stat_ci_parse()` normalizes nonstandard spacing across a complete separator column without slicing it.
