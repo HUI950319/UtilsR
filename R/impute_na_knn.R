@@ -325,6 +325,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   non_finite <- vapply(seq_along(data_for_impute), function(i) {
     bounds <- numeric_bounds[[i]]
     if (!is.null(bounds)) return(bounds[1L] == -Inf || bounds[2L] == Inf)
+    if (!classed[[i]]) return(FALSE)
     x <- data_for_impute[[i]]
     is.object(x) && is.numeric(x) && any(!is.finite(x) & !is.na(x))
   }, logical(1))

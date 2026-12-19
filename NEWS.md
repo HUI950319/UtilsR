@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` skips the second extraction of unclassed non-double columns during the infinity check.
+
 * `impute_na_knn()` avoids converting matching native row identifiers to character.
 
 * `impute_na_knn()` avoids searching the target list for every integer64 predictor.
