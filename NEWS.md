@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses the decimal step for the binary rounding margin.
+
 * `stat_pval()` uses the known one-digit integer width for strictly positive ordinary probabilities at maximum precision.
 
 * `stat_pval()` avoids creating a position vector to test sign consistency on all-zero plain columns.

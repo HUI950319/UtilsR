@@ -2338,3 +2338,13 @@ test_that("Skip decimal width rendering for validated positive probabilities", {
   x <- c(.125, 1)
   expect_identical(f(x, mode = "pvalue", digits = 8190L), sprintf("%.8190f", x))
 })
+
+test_that("Use the computed probability step in the rounding tolerance", {
+  f <- stat_pval
+  environment(f) <- list2env(list("^" = function(e1, e2) {
+    if (identical(substitute(e2), quote(-d)) && exists("step", parent.frame(), inherits = FALSE)) stop("performed redundant work")
+    base::"^"(e1, e2)
+  }), parent = environment(f))
+  x <- c(.0006, .001, .0234, 1)
+  expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.023", "1.000"))
+})

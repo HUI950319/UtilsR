@@ -486,7 +486,7 @@ stat_pval <- function(x,
   if (mode != "plain" && !bounded && length(out)) {
     # Include a small margin for the binary approximation to the decimal boundary.
     magnitude <- if (is.object(format_x)) abs(format_x) else format_x
-    cutoff <- 0.5 * 10^-d * (1 + 4 * .Machine$double.eps)
+    cutoff <- 0.5 * step * (1 + 4 * .Machine$double.eps)
     # P-values below the smallest step (0.001 for three digits) print as that
     # bound rather than rounding up to it, so a shown step never hides P < step.
     if (is.object(magnitude) || !isTRUE(smallest() > max(cutoff, step))) {
