@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids building a list of non-finite columns for fully finite estimates and limits.
+
 * `stat_ci_parse()` avoids constructing a dictionary for independent estimate and limit columns.
 
 * `stat_ci_parse()` normalizes an entire column of sentence-ending intervals without gathering every row.

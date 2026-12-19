@@ -3098,3 +3098,13 @@ test_that("Bypass interval token remapping when all three fields differ", {
   x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Skip empty interval validation subsets for finite fields", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(decoded)) && identical(substitute(i), quote(!finite))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("3 (-1,7)", "20 (10,30)", "4 [3,5]")
+  expect_identical(f(x), .ci_extract(x))
+})
