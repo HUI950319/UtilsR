@@ -2202,3 +2202,14 @@ test_that("Validate P label encodings without combining two row masks", {
   Encoding(bad) <- "bytes"
   expect_error(f(bad), "numeric strings")
 })
+
+test_that("Strip operators directly from complete bounded P columns", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(normalized)) && identical(substitute(i), quote(bound_at)) && length(x) == length(i)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("< %.8f", 1:1200 / 1200)
+  expect_identical(f(x), x)
+  expect_error(f(c("<0.01", ">1")), "strict bound")
+})

@@ -313,7 +313,9 @@ stat_pval <- function(x,
     bound_rows <- grep("^[<>\u2264\u2265]", observed)
     if (length(bound_rows)) bound_at <- if (is.null(present)) bound_rows else present[bound_rows]
     values <- normalized
-    if (length(bound_rows)) {
+    if (length(bound_at) && length(bound_at) == length(normalized) && is.null(attributes(normalized))) {
+      values <- sub(paste0("^", prefix), "", normalized, perl = TRUE)
+    } else if (length(bound_rows)) {
       values[bound_at] <- sub(paste0("^", prefix), "", normalized[bound_at], perl = TRUE)
     }
     missing_tokens <- values %in% c("NA", "NaN")
