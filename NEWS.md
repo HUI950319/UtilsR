@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` compares a single varying field directly when sampling repeated confidence intervals.
+
 * `stat_ci()` uses the regular expression positions directly when every formatted row has a negative zero prefix.
 
 * `stat_pval()` normalizes a complete set of Unicode exponent signs alongside ordinary ASCII input.

@@ -893,3 +893,13 @@ test_that("Clean rounded negative zero without reindexing full candidate columns
   x <- c(-0.003, -0.22, -0.001)
   expect_identical(f(x, abs(x), digits = 2), c("0.00(0.00)", "-0.22(0.22)", "0.00(0.00)"))
 })
+
+test_that("Reuse a single interval field for adjacent run detection", {
+  f <- stat_ci
+  environment(f) <- list2env(list("Reduce" = function(f, x, ...) {
+    if (length(x) == 1L) stop("performed redundant work")
+    base::"Reduce"(f, x, ...)
+  }), parent = environment(f))
+  x <- rep(1:3, each = 600L)
+  expect_identical(f(x, x), rep(stat_ci(1:3, 1:3), each = 600L))
+})
