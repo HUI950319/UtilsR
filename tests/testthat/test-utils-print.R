@@ -4201,3 +4201,14 @@ test_that("Check impossible inequality endpoints only on bounded console text", 
   x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Skip a second star threshold in plain tables without moderate significance", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(sig))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("0.3", "0.0005", "<.001", "0.05", "missing", NA_character_)
+  expect_identical(f(x), c("0.3", "0.0005***", "<.001***", "0.05", "missing", "NA"))
+})

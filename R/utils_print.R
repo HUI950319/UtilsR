@@ -748,10 +748,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
   if (anyNA(txt)) txt[is.na(txt)] <- "NA"
   # without colour, stars carry the significance instead
   if (!._pr_colour()) {
-    two <- sig & below(0.01)
     stars <- character(length(txt))
-    stars[sig] <- "*"
-    stars[two] <- "**"
+    if (any(sig)) {
+      two <- sig & below(0.01)
+      stars[sig] <- "*"
+      stars[two] <- "**"
+    }
     stars[strong] <- "***"
     return(paste0(txt, stars))
   }

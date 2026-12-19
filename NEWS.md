@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` does not test the two-star cutoff when no cells can receive it.
+
 * `pr_table()` skips checking strict inequality endpoints in unbounded probability columns.
 
 * `pr_table()` computes fully dotted P-value precision without preallocating an unused integer vector.
