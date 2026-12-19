@@ -1717,3 +1717,14 @@ test_that("Reuse ascending tuple representatives without permuting run ends", {
   y <- factor(rep(80:1, each = 32L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Use monotone tuple order directly for ascending factor codes", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ord))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:1800)
+  y <- factor(rep(1:5, 360L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

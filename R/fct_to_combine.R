@@ -617,7 +617,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     ))
   }
 
-  if (descending) {
+  if (ordered_tuples) {
     result <- ord
   } else if (length(runs)) {
     result <- rep.int(ord, runs)
