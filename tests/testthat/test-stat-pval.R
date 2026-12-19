@@ -2254,3 +2254,14 @@ test_that("Compare equal-power P coefficients without gathering every digit stri
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
+
+test_that("Leave exact star cutoff ties untouched when no spelling exceeds the threshold", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(above)) && identical(substitute(i), quote(lookup))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(".050", "0.05", "5e-2"), 90L)
+  expect_identical(f(x), rep.int("0.050*", length(x)))
+  expect_identical(stat_pval("0.050000000000000001"), "0.050.")
+})

@@ -220,6 +220,7 @@ stat_pval <- function(x,
         b <- paste0(cutoff$digits, strrep("0", width - cutoff_width))
         above[equal_power] <- a > b
       }
+      if (!any(above)) next
       if (!is.null(lookup)) above <- above[lookup]
       advance <- rows[above]
       if (length(advance)) index[advance] <- index[advance] + 1L
