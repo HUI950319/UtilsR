@@ -2348,3 +2348,13 @@ test_that("Use the computed probability step in the rounding tolerance", {
   x <- c(.0006, .001, .0234, 1)
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.023", "1.000"))
 })
+
+test_that("Exclude exact positive numeric step minima from censoring scans", {
+  f <- stat_pval
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(magnitude < step))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c(.001, .02, .4)
+  expect_identical(f(x, mode = "pvalue"), c("0.001", "0.020", "0.400"))
+})

@@ -489,7 +489,9 @@ stat_pval <- function(x,
     cutoff <- 0.5 * step * (1 + 4 * .Machine$double.eps)
     # P-values below the smallest step (0.001 for three digits) print as that
     # bound rather than rounding up to it, so a shown step never hides P < step.
-    if (is.object(magnitude) || !isTRUE(smallest() > max(cutoff, step))) {
+    if (is.object(magnitude) || !isTRUE(
+      if (is.character(x) || step == 0) smallest() > max(cutoff, step) else smallest() >= step
+    )) {
       below <- if (!is.object(format_x)) {
         if (!is.null(hidden)) hidden else
           if (step == 0) which(magnitude == 0) else which(magnitude < step)
