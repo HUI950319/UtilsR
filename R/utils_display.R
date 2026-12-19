@@ -1050,10 +1050,11 @@ show_color <- function(x, rev = FALSE) {
       alpha <- rgba[4L, ]
       translucent <- alpha < 255L
       a <- alpha[translucent] / 255
+      white <- 255 * (1 - a)
       preview[translucent] <- grDevices::rgb(
-        rgba[1L, translucent] * a + 255 * (1 - a),
-        rgba[2L, translucent] * a + 255 * (1 - a),
-        rgba[3L, translucent] * a + 255 * (1 - a), maxColorValue = 255
+        rgba[1L, translucent] * a + white,
+        rgba[2L, translucent] * a + white,
+        rgba[3L, translucent] * a + white, maxColorValue = 255
       )
       preview_rgb[, translucent] <- grDevices::col2rgb(preview[translucent])
     }

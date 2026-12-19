@@ -2298,3 +2298,15 @@ test_that("Escape only invalid colour entries with unsafe encoding", {
   expect_match(diagnostic(f), "301.*302")
   expect_identical(diagnostic(f), diagnostic(show_color))
 })
+
+test_that("Share the white background contribution across translucent swatch channels", {
+  f <- show_color
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(1)) && identical(substitute(e2), quote(a)) && { blends <<- blends + 1L; blends > 1L }) stop("performed redundant work")
+    base::"-"(e1, e2)
+  }), parent = environment(f))
+  blends <- 0L
+  withr::local_options(cli.num_colors = 16777216L)
+  x <- c("#12345688", "#ABCDEF11", "red", "#FAFAFA00")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

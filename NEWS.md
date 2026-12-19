@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` computes the white background once for all three alpha-blended channels.
+
 * `show_color()` avoids empty diagnostic replacement for ordinary invalid colour names.
 
 * `show_color()` leaves the numeric error flag scalar for valid mixed name and hex palettes.
