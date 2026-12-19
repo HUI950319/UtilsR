@@ -228,8 +228,10 @@ stat_ci_parse <- function(x,
       tight <- if (all_exp) which(close) else exp_rows[close]
     }
     if (length(tight)) {
-      tight_lower <- log1p((est[tight] - lo[tight]) / lo[tight])
-      tight_upper <- log1p((hi[tight] - est[tight]) / est[tight])
+      tight_est <- est[tight]
+      tight_lo <- lo[tight]
+      tight_lower <- log1p((tight_est - tight_lo) / tight_lo)
+      tight_upper <- log1p((hi[tight] - tight_est) / tight_est)
       tight_se <- ifelse(asym[tight], ifelse(e_s[tight] > 0, tight_lower, tight_upper),
                          (tight_lower + tight_upper) / 2) / z95
     }

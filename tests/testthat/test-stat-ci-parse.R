@@ -2868,3 +2868,14 @@ test_that("Remap fully parsed interval validity directly from scale diagnostics"
   expect_true(is.finite(result[[1L]]))
   expect_true(is.na(result[[2L]]))
 })
+
+test_that("Share selected estimates and bounds across tight ratio calculations", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote((est[tight] - lo[tight])))) stop("performed redundant work")
+    base::"/"(e1, e2)
+  }), parent = environment(f))
+  x <- sprintf("%.17g (%.17g, %.17g)", 2, 2 - 1e-12, 2 + 1e-12)
+  expect_identical(f(x, exp = TRUE, level = .9, digits = 15L),
+                   stat_ci_parse(x, exp = TRUE, level = .9, digits = 15L))
+})

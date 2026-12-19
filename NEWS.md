@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses the selected centre and lower bound for tight ratio standard errors.
+
 * `stat_ci_parse()` uses the complement of scale failures directly on fully parsed inputs.
 
 * `stat_ci()` compares a single varying field directly when sampling repeated confidence intervals.
