@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses the known zero marker total to avoid adding a vector of zeros during column selection.
+
 * `check_na()` uses the first and last missing counts to reject descending order before allocating negatives.
 
 * `check_na()` avoids scanning for equal marker counts when the first and last columns already disagree.

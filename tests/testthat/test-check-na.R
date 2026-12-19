@@ -2381,3 +2381,17 @@ test_that("Bypass the descending quality probe for rising endpoints", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Filter missing rows directly for unmarked quality reports", {
+  f <- check_na
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
