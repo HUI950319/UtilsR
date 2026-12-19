@@ -730,8 +730,13 @@ stat_ci_parse <- function(x,
     separators <- unname(styles[raw_separator])
     if (anyNA(separators)) {
       other <- which(is.na(separators))
-      tokens <- gsub(paste0(space, "+"), "", raw_separator[other], perl = TRUE)
-      separators[other] <- styles[tokens]
+      if (length(other) == length(raw_separator)) {
+        tokens <- gsub(paste0(space, "+"), "", raw_separator, perl = TRUE)
+        separators <- unname(styles[tokens])
+      } else {
+        tokens <- gsub(paste0(space, "+"), "", raw_separator[other], perl = TRUE)
+        separators[other] <- styles[tokens]
+      }
     }
     if (repeated) separators <- rep.int(separators, n_separators)
     separator <- restore(separators, NA_character_)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` normalizes nonstandard spacing across a complete separator column without slicing it.
+
 * `stat_ci_parse()` tests full-column trailing annotations without allocating a separate empty result.
 
 * `stat_ci_parse()` reuses accepted bracket positions when all rows matched the interval pattern.

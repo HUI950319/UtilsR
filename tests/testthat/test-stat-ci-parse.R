@@ -3036,3 +3036,13 @@ test_that("Decode complete interval annotations in one vector", {
   x <- c("1 (0, 2) note", "2 [1, 3] a")
   expect_identical(f(x)$trailing, c(TRUE, TRUE))
 })
+
+test_that("Map complete columns of spaced interval separators directly", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(raw_separator)) && identical(substitute(i), quote(other))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1.0 (0  ,  2)", "2 [1  to    3]", "3 [2  ;  4]")
+  expect_identical(f(x)$sep, c(", ", " to ", "; "))
+})
