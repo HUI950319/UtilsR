@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses the input text directly when all endpoints tie at one cutoff.
+
 * `stat_pval()` uses the numeric-bound grammar to rule out missing symbols on fully bounded rows.
 
 * `stat_pval()` strips operators from all-bound vectors without gathering and restoring every row.

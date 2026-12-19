@@ -2224,3 +2224,13 @@ test_that("Skip missing symbol lookup when every probability has a numeric bound
   expect_identical(f(x), x)
   expect_identical(stat_pval(c("NaN", "<0.2", "NA")), c(NA, "<0.2", NA))
 })
+
+test_that("Compare a complete set of decimal cutoff ties without a row copy", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(endpoints)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
+  expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
+})

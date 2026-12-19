@@ -194,7 +194,7 @@ stat_pval <- function(x,
       cut <- map[[index[rows[1L]]]]
       candidates <- sprintf("%.*g", 1:17, cut)
       cutoff <- decimal(candidates[which(as.numeric(candidates) == cut)[1L]])
-      text <- endpoints[rows]
+      text <- if (length(rows) == length(endpoints)) endpoints else endpoints[rows]
       lookup <- NULL
       if (length(text) > 1L && identical(text[[1L]], text[[length(text)]]) &&
           all(text == text[[1L]])) {
