@@ -2856,3 +2856,15 @@ test_that("Reuse half units when checking confidence interval rounding", {
   expect_identical(f(x, x - 1, x + 1, units, FALSE, valid),
                    .ci_scale(x, x - 1, x + 1, units, FALSE, valid))
 })
+
+test_that("Remap fully parsed interval validity directly from scale diagnostics", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(valid)) && identical(substitute(e2), quote(!scale$invalid))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  x <- c("2.0 (1.0, 3.0)", "1.0 (3.0, 4.0)")
+  expect_warning(result <- f(x, exp = FALSE, output = "p"), "invalid")
+  expect_true(is.finite(result[[1L]]))
+  expect_true(is.na(result[[2L]]))
+})

@@ -182,8 +182,8 @@ stat_ci_parse <- function(x,
     asym <- scale$asymmetric
     n_bad <- sum(scale$invalid)
     if (n_bad > 0L) {
+      valid <- if (all_valid) !scale$invalid else valid & !scale$invalid
       all_valid <- FALSE
-      valid <- valid & !scale$invalid
       any_valid <- any(valid)
       cli::cli_warn("{n_bad} interval{?s} {?is/are} invalid (estimate outside the bounds, zero width, or a bound <= 0 under {.code exp = TRUE}) and {?was/were} returned as-is.")
     }

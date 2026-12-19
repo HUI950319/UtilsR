@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the complement of scale failures directly on fully parsed inputs.
+
 * `stat_ci()` compares a single varying field directly when sampling repeated confidence intervals.
 
 * `stat_ci()` uses the regular expression positions directly when every formatted row has a negative zero prefix.
