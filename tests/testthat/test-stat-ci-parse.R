@@ -3068,3 +3068,13 @@ test_that("Reuse the linear excess in automatic CI scale comparisons", {
   expect_identical(result$is_exp, c(TRUE, FALSE))
   expect_identical(result$asymmetric, c(FALSE, FALSE))
 })
+
+test_that("Expand unit aware interval runs without matching distinct heads", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(heads))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.2 (1, 1.4)", "13 [12,14]", "2.501 (2, 3)"), each = 600L)
+  expect_identical(f(x), .ci_extract(x))
+})

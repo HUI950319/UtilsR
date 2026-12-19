@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses natural run positions when each repeated interval occurs in just one block.
+
 * `stat_ci()` uses the scalar maximum as the minimum for a single precision setting.
 
 * `stat_ci()` rules out all-missing logical fields using observed endpoints before counting long vectors.
