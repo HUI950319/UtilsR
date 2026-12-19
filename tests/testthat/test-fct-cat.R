@@ -2158,3 +2158,14 @@ test_that("Retain dense observation codes for pure level relabelling", {
   expect_identical(f(x, g), .recode_factor(x, g))
   expect_identical(as.integer(f(x, g)), as.integer(x))
 })
+
+test_that("Return existing missing binary codes for a fully selected reference", {
+  f <- .do_binary
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(NA_integer_))) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(NA_character_, 1500L), levels = c("ref", "other"))
+  names(x) <- paste0("r", seq_along(x))
+  expect_identical(f(x, 1:2), .do_binary(x, 1:2))
+})

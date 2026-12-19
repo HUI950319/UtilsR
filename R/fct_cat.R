@@ -454,7 +454,7 @@ fct_cat <- function(x, ...,
       all_missing <- is.na(codes[[1L]]) && is.na(codes[[n]]) &&
         max(0L, codes, na.rm = TRUE) == 0L
       if (all_missing) {
-        out <- rep.int(NA_integer_, n)
+      out <- codes
         labels <- character()
       } else {
         out <- rep.int(1L, n)
