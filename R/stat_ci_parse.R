@@ -327,8 +327,10 @@ stat_ci_parse <- function(x,
         scale <- if (length(work_scale) == 1L) work_scale else work_scale[linear_rows]
         lo[linear_rows] <- l_s[linear_rows] * scale
         hi[linear_rows] <- h_s[linear_rows] * scale
-        lo[exp_rows] <- exp(l_s[exp_rows])
-        hi[exp_rows] <- exp(h_s[exp_rows])
+        if (length(exp_rows)) {
+          lo[exp_rows] <- exp(l_s[exp_rows])
+          hi[exp_rows] <- exp(h_s[exp_rows])
+        }
       }
       if (length(tight)) {
         down <- ifelse(asym[tight], tight_lower * ratio, z_new * tight_se)

@@ -2911,3 +2911,14 @@ test_that("Skip additive rescaling flags when all adjusted intervals are ratios"
   x <- c(first = "2.00 (1.00, 4.00)", second = "3.00 [1.50; 6.00]")
   expect_identical(f(x, exp = TRUE, level = .90), stat_ci_parse(x, exp = TRUE, level = .90))
 })
+
+test_that("Restore incomplete additive intervals without empty log transforms", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("exp" = function(x, ...) {
+    if (identical(substitute(x), quote(l_s[exp_rows]))) stop("performed redundant work")
+    base::"exp"(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_character_, "1.00 (0.00, 2.00)", "")
+  expect_identical(f(x, exp = FALSE, level = .90),
+                   stat_ci_parse(x, exp = FALSE, level = .90))
+})
