@@ -302,8 +302,9 @@ fct_cat <- function(x, ...,
     if (length(lvls) >= 128L) {
       literal <- which(vapply(newlevels, function(x) is.character(x) && !is.object(x), logical(1L)))
       if (length(literal) > 1L) {
-        sizes <- lengths(newlevels[literal])
-        literal_positions <- match(unlist(newlevels[literal], use.names = FALSE), lvls)
+        labels <- newlevels[literal]
+        sizes <- lengths(labels)
+        literal_positions <- match(unlist(labels, use.names = FALSE), lvls)
         ends <- cumsum(sizes)
         matches[literal] <- Map(function(n, end) {
           if (n) literal_positions[seq.int(end - n + 1L, end)] else integer()

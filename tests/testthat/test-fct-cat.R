@@ -2101,3 +2101,14 @@ test_that("Reuse ordered distinct keys for repeated numeric category encodings",
     expect_identical(as.integer(missing), rep.int(NA_integer_, 64L))
   }
 })
+
+test_that("Select mixed recode label lists only once", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("lengths" = function(x, ...) {
+    if (identical(substitute(x), quote(newlevels[literal]))) stop("performed redundant work")
+    base::"lengths"(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("v1", "v5", "v9", NA), levels = paste0("v", 1:200))
+  groups <- list(first = c("v1", "v3"), second = 5L, third = "v9")
+  expect_identical(f(x, groups), .recode_factor(x, groups))
+})
