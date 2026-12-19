@@ -973,3 +973,14 @@ test_that("Aliased active bindings report the final shared object size", {
   expect_identical(info$Size[[1L]], as.numeric(lobstr::obj_size(payload, env = env)) / 1024^2)
   expect_gt(info$Size[[2L]], info$Size[[1L]])
 })
+
+test_that("Select object names directly with validated numeric indices", {
+  f <- check_size
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(obj))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(c(3, 1, 3), envir = env)[["_data"]], check_size(c(3, 1, 3), envir = env)[["_data"]])
+  expect_identical(f(1:2, envir = env)[["_data"]]$Object, check_size(c("a", "b"), envir = env)[["_data"]]$Object)
+})

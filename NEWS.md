@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` uses validated whole-number positions directly for name selection.
+
 * `impute_na_knn()` reuses the missing column map for labelled code preparation and restoration.
 
 * `impute_na_knn()` skips the second extraction of unclassed non-double columns during the infinity check.
