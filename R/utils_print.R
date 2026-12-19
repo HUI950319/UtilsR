@@ -146,7 +146,11 @@
     paste0(substr(selected, 1L, remaining), ellipsis)
   } else cli::ansi_strtrim(selected, width)
   if (length(working) == length(text)) return(working)
-  text[] <- if (length(working) == 1L) working else working[match(text, keys)]
+  clipped <- if (length(working) == 1L) working else working[match(text, keys)]
+  if (is.null(attributes(text))) {
+    return(if (length(clipped) == 1L) rep.int(clipped, length(text)) else clipped)
+  }
+  text[] <- clipped
   text
 }
 

@@ -4579,3 +4579,14 @@ test_that("Return fully aligned ASCII table cells without padding", {
   render <- function(fn) capture.output(fn(d, n = Inf, width = 40L, align = 'left'))
   expect_identical(render(f), render(pr_table))
 })
+
+test_that("Return repeated clipped labels without scattering into a plain vector", {
+  f <- ._pr_trim
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (missing(i) && length(x) > 1024L) stop("performed redundant work")
+    base::"[<-"(x, i, value = value)
+  }), parent = environment(f))
+  values <- rep(c("long heading", "short heading"), 700L)
+  expect_identical(f(values, 5L), ._pr_trim(values, 5L))
+  expect_identical(f(rep.int("heading", 1100L), 4L), ._pr_trim(rep.int("heading", 1100L), 4L))
+})

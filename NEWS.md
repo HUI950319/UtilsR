@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` reconstructs repeated trimmed labels directly when the input has no attributes.
+
 * `pr_table()` skips padding allocation for uniformly wide ASCII headers and cells.
 
 * `pr_table()` uses sequential positions once every optional column fits.
