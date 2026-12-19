@@ -2275,3 +2275,14 @@ test_that("Check palette index and encoding failures without a combined mask", {
   x <- grDevices::colors()[1:150]
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Delay mixed colour index allocation until a numeric entry is found", {
+  f <- show_color
+  environment(f) <- list2env(list("logical" = function(x, ...) {
+    if (identical(substitute(x), quote(length(colours)))) stop("performed redundant work")
+    base::"logical"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("#FFEEDD", "red", "#B00600AA", "grey70")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

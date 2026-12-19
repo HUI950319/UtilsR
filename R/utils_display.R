@@ -940,8 +940,11 @@ show_color <- function(x, rev = FALSE) {
   if (length(non_hex) == length(colours)) {
     numeric_index <- !is.na(suppressWarnings(as.numeric(colours)))
   } else if (length(non_hex)) {
-    numeric_index <- logical(length(colours))
-    numeric_index[non_hex] <- !is.na(suppressWarnings(as.numeric(colours[non_hex])))
+    indexed <- !is.na(suppressWarnings(as.numeric(colours[non_hex])))
+    if (any(indexed)) {
+      numeric_index <- logical(length(colours))
+      numeric_index[non_hex] <- indexed
+    }
   }
   # Parse labels together, retaining alpha; inspect values only after failure.
   hex <- if (any(numeric_index) || any(bad_encoding)) NULL else {
