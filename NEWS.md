@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` reuses the names of the full data frame for the default selection.
+
 * `pr_spark()` skips the selected-name subset when the input already has unique headers.
 
 * `show_color()` passes each failing validation block directly to the individual colour checks.

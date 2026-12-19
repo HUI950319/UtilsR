@@ -1678,7 +1678,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
   if (width - indent < 12L) {
     cli::cli_abort("{.arg indent} must leave at least twelve columns for the name and missing share.")
   }
-  vars <- names(data)[columns]
+  vars <- if (is.null(vars)) names(data) else names(data)[columns]
 
   # equal-width bins, or one per value for few whole numbers
   bin <- function(x, rng = c(min(x), max(x)), whole = FALSE) {

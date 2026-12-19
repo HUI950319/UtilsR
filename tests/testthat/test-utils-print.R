@@ -4347,3 +4347,14 @@ test_that("Validate sparkline selectors without filtering unique headers", {
   render <- function(fn) capture.output(fn(d, vars = c("z", "x", "z")))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Use the original headers when summarizing every sparkline column", {
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(data))) && identical(substitute(i), quote(columns))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(one = 1:12, two = letters[1:12])
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})
