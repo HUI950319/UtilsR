@@ -297,7 +297,7 @@ stat_pval <- function(x,
   bound_at <- NULL
   validated_bounds <- NULL
   x_num <- if (is.character(x)) {
-    if (any(!validEnc(x) | Encoding(x) == "bytes")) {
+    if (!all(validEnc(x)) || any(Encoding(x) == "bytes")) {
       cli::cli_abort("{.arg x} must contain numeric strings or numeric bounds.")
     }
     text <- .trim_pvalue_space(x)

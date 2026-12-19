@@ -2189,3 +2189,16 @@ test_that("Expand distinct P value text runs in encounter order", {
   x <- rep(labels, each = 330L)
   expect_identical(f(x), rep(stat_pval(labels), each = 330L))
 })
+
+test_that("Validate P label encodings without combining two row masks", {
+  f <- stat_pval
+  environment(f) <- list2env(list("|" = function(e1, e2) {
+    if (identical(substitute(e1), quote(!validEnc(x)))) stop("performed redundant work")
+    base::"|"(e1, e2)
+  }), parent = environment(f))
+  x <- sprintf("%.6f", (1:600) / 600)
+  expect_identical(f(x), stat_pval(x))
+  bad <- rawToChar(as.raw(255))
+  Encoding(bad) <- "bytes"
+  expect_error(f(bad), "numeric strings")
+})
