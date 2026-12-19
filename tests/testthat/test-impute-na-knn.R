@@ -1939,3 +1939,14 @@ test_that("Restore KNN integer64 values using the missing column map", {
   d <- data.frame(y = c(NA_real_, 2:30), x = bit64::as.integer64(seq_len(30L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Compare native KNN row identifiers before formatting names", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("rownames" = function(x, ...) {
+    if (identical(substitute(x), quote(result))) stop("performed redundant work")
+    base::"rownames"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

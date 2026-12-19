@@ -617,7 +617,10 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
 
   if (input_is_tibble) {
     result <- tibble::as_tibble(result)
-  } else if (!identical(rownames(result), rownames(data_for_impute))) {
+  } else if (!(identical(class(result), "data.frame") &&
+               identical(class(data_for_impute), "data.frame") &&
+               identical(.row_names_info(result, 0L), .row_names_info(data_for_impute, 0L))) &&
+             !identical(rownames(result), rownames(data_for_impute))) {
     rownames(result) <- rownames(data_for_impute)
   }
 
