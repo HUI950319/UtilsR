@@ -1695,3 +1695,14 @@ test_that("Reuse bounded tuple codes when only an unused suffix is absent", {
   y <- factor(rep(1L, 1500L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Allocate tuple field names only for data frame grouping", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote("v"))) stop("performed redundant work")
+    base::"paste0"(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:1800)
+  y <- factor(rep(1:5, 360L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

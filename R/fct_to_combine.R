@@ -566,7 +566,6 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
     }
   }
-  names(codes) <- paste0("v", seq_along(codes))
   ascending <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
   reversed <- !ascending && !is.null(packed_wide) && isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
     isFALSE(is.unsorted(-packed_wide[seq.int(1L, group_n, length.out = 32L)]))
@@ -589,6 +588,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   } else if (length(codes) == 1L) {
     vctrs::vec_group_id(codes[[1L]])
   } else {
+    names(codes) <- paste0("v", seq_along(codes))
     vctrs::vec_group_id(vctrs::new_data_frame(codes, n = group_n))
   }
   keys <- if (ordered_tuples) group_n else if (!is.null(ends)) length(ends) else attr(ids, "n")
