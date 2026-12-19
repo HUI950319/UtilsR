@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` checks shared references in the existing list for multi-object inventories.
+
 * `check_size()` skips summing individual estimates when shared storage will be measured jointly.
 
 * `check_size()` skips the attribute membership lookup for plain long objects.

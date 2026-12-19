@@ -1037,3 +1037,15 @@ test_that("Compute only the requested shared object total", {
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
 })
+
+test_that("Inspect shared object aliases without copying the middle list", {
+  f <- check_size
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(seq.int(2L, last - 1L)))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("lobstr")
+  x <- numeric(100L)
+  env <- list2env(list(a = x, b = x, c = x, d = x), parent = emptyenv())
+  expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
+})

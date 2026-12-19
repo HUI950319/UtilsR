@@ -238,8 +238,8 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
       last <- length(values)
       same_object <- object_info$Size[[1L]] == object_info$Size[[object_count]] &&
         rlang::is_reference(values[[1L]], values[[last]]) &&
-        (last == 2L || all(vapply(values[seq.int(2L, last - 1L)], rlang::is_reference,
-                                  logical(1L), y = values[[1L]])))
+        (last == 2L || all(vapply(values, rlang::is_reference,
+                                 logical(1L), y = values[[1L]])))
       if (same_object) {
         object_info$Size[[1L]]
       } else {
