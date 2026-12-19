@@ -526,6 +526,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     if (n < 1024L) {
       distinct <- unique(row_codes)
+      if (length(distinct) == 1L) {
+        if (is.na(distinct)) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
+        return(list(codes = distinct, counts = n, row_codes = row_codes))
+      }
       observed <- sort(distinct, na.last = NA)
       counts <- if (length(distinct) == length(row_codes)) rep.int(1L, length(observed)) else
         tabulate(match(row_codes, observed), nbins = length(observed))

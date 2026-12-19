@@ -2245,3 +2245,15 @@ test_that("Bypass marker dictionaries for factors without observed levels", {
   expect_identical(f(x), 0)
   expect_identical(f(factor(c(NA, "NA"), exclude = NULL)), 1)
 })
+
+test_that("Count short sparse single-code factors without a sort or join", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  for (code in c(300L, NA_integer_)) {
+    x <- structure(rep(code, 120L), levels = as.character(1:400), class = "factor")
+    expect_identical(f(x), .factor_tally(x))
+  }
+})
