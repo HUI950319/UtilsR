@@ -2234,3 +2234,13 @@ test_that("Compare a complete set of decimal cutoff ties without a row copy", {
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
+
+test_that("Use complete decimal mantissas to count fractional places at star cutoffs", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(mantissa)) && identical(substitute(i), quote(dotted)) && length(i) == length(x)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.05", "0.050000000000000001", "0.05000"), 80L)
+  expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
+})

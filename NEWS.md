@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` counts decimal positions directly for tied labels that all contain a decimal point.
+
 * `stat_pval()` uses the input text directly when all endpoints tie at one cutoff.
 
 * `stat_pval()` uses the numeric-bound grammar to rule out missing symbols on fully bounded rows.
