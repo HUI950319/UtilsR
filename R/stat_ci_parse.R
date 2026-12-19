@@ -377,8 +377,9 @@ stat_ci_parse <- function(x,
   .check_width <- function(v, d, rounded = FALSE) {
     at <- which(is.finite(v) & d > 7881L)
     if (!length(at)) return(invisible(NULL))
-    precision <- if (length(d) == 1L) d else d[at]
-    values <- v[at]
+    complete <- length(at) == length(v)
+    precision <- if (length(d) == 1L || complete) d else d[at]
+    values <- if (complete) v else v[at]
     if (!rounded) {
       values <- round(values, precision)
       values[values == 0] <- 0

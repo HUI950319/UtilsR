@@ -2922,3 +2922,14 @@ test_that("Restore incomplete additive intervals without empty log transforms", 
   expect_identical(f(x, exp = FALSE, level = .90),
                    stat_ci_parse(x, exp = FALSE, level = .90))
 })
+
+test_that("Avoid full endpoint copies for uniformly wide precision checks", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(at))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("0.1 (-0.1, 0.3)", "0.2 (-0.1, 0.5)")
+  expect_identical(f(x, exp = FALSE, output = "p", digits = 7900L),
+                   stat_ci_parse(x, exp = FALSE, output = "p"))
+})
