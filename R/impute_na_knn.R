@@ -91,7 +91,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   input_is_tibble <- inherits(data, "tbl_df")
   input_is_data_table <- inherits(data, "data.table")
   native_tibble <- identical(class(data), c("tbl_df", "tbl", "data.frame"))
-  data_for_impute <- if (input_is_data_table || native_tibble) data else as.data.frame(data)
+  data_for_impute <- if (input_is_data_table || native_tibble || identical(class(data), "data.frame")) data else as.data.frame(data)
   supported <- vapply(data_for_impute, function(x) {
     is.null(dim(x)) && ((!is.list(x) && !is.expression(x)) || inherits(x, "POSIXlt"))
   }, logical(1))

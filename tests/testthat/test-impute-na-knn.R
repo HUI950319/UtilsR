@@ -1863,3 +1863,13 @@ test_that("Use known class positions for typed KNN predictor checks", {
   d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L), g = factor(rep(1:3, 10L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Inspect plain KNN frames without a redundant coercion", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("performed redundant work")
+    base::"as.data.frame"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = seq_len(50L), y = letters[1:5])
+  expect_identical(f(d, verbose = FALSE), d)
+})
