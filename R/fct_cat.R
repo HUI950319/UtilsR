@@ -240,7 +240,9 @@ fct_cat <- function(x, ...,
       cli::cli_abort("Reorder arguments cannot mix character levels with numeric or other index types.")
     }
     if (all(is_character)) {
-      new_order <- unname(c(...))
+      new_order <- if (length(dots) == 1L && is.null(attributes(dots[[1L]]))) {
+        dots[[1L]]
+      } else unname(c(...))
       if (length(new_order) >= 128L && length(new_order) <= length(cur) &&
         identical(new_order, if (length(new_order) == length(cur)) cur else cur[seq_along(new_order)]) &&
         !anyDuplicated(new_order)) return(x)

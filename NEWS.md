@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` reuses a single unadorned character order without concatenating and stripping names.
+
 * `fct_cat()` returns the converted factor without building an empty dots list when no mode is selected.
 
 * `fct_cat()` retains unadorned character replacement labels without another conversion.

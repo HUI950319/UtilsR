@@ -2210,3 +2210,13 @@ test_that("Avoid collecting unused factor mode arguments", {
   expect_identical(f(x), x)
   expect_identical(f(1:12), factor(1:12))
 })
+
+test_that("Keep a single plain character level order intact", {
+  f <- fct_cat
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(c(...)))) stop("performed redundant work")
+    base::"unname"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(seq_len(300L), 2L))
+  expect_identical(f(x, rev(levels(x))), fct_cat(x, rev(levels(x))))
+})
