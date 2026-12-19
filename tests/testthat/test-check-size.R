@@ -1026,3 +1026,14 @@ test_that("Recognize plain object size aliases without an attribute name search"
   env <- list2env(list(a = x, b = x), parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
+
+test_that("Compute only the requested shared object total", {
+  f <- check_size
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(object_info$Size))) stop("performed redundant work")
+    base::"sum"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("lobstr")
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
+})

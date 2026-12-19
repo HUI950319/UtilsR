@@ -231,7 +231,6 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     }
   }
   object_count <- nrow(object_info)
-  total_mb <- sum(object_info$Size)
   if (method == "lobstr" && object_count > 1L) {
     readable <- if (length(failed)) object_metrics[!failed] else object_metrics
     values <- unname(lapply(readable, `[[`, "value"))
@@ -251,6 +250,8 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
       warning("Could not measure the shared total: ", conditionMessage(e), call. = FALSE)
       NA_real_
     })
+  } else {
+    total_mb <- sum(object_info$Size)
   }
   source_note <- if (method == "lobstr") {
     paste("Sizes are lobstr::obj_size() estimates. The total counts shared storage",
