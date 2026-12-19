@@ -4169,3 +4169,13 @@ test_that("Derive sparkline presence totals from the missing count", {
   d <- data.frame(x = rep(c(1, 2, NA), 420L), y = rep(c(TRUE, NA, FALSE), 420L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Use the first refined cell directly for uniform rounding candidates", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (identical(substitute(i), quote(repeated$rows))) stop("performed redundant work")
+    base::"[<-"(x, i, value = value)
+  }), parent = environment(f))
+  x <- rep(.049999, 1700L)
+  expect_identical(f(x), rep(._p_cells(x[[1L]]), length(x)))
+})

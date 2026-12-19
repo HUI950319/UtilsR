@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` recycles a single refined probability string without assigning it to every selected position.
+
 * `pal_show()` omits name selection when the source palette has no names.
 
 * `pal_show()` applies the white background directly to entire translucent colour channels.

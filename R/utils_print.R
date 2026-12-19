@@ -641,8 +641,10 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       txt[candidates] <- formatC(v[candidates], format = "f", digits = d)
     }
     if (!is.null(repeated)) {
-      text <- txt[repeated$at]
-      txt[repeated$rows] <- if (is.null(repeated$id)) text else text[repeated$id]
+    text <- txt[repeated$at]
+    if (length(repeated$rows) == length(txt) && is.null(attributes(txt))) {
+      txt <- if (is.null(repeated$id)) rep.int(text, length(txt)) else text[repeated$id]
+    } else txt[repeated$rows] <- if (is.null(repeated$id)) text else text[repeated$id]
     }
     if (isTRUE(smallest >= 0.05)) {
       if (anyNA(txt)) txt[is.na(txt)] <- "NA"
