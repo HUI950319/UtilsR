@@ -618,9 +618,13 @@ stat_ci_parse <- function(x,
   dash_rows <- if (is.null(candidates)) grep(dash_pattern, xs, perl = TRUE) else
     if (length(candidates)) candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
   if (length(dash_rows)) {
-    xs[dash_rows] <- gsub(paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
-                                "to", space, "+|(?<=[0-9.])[eE])[\u2013\u2014](?=\\.?\\d)"),
-                         "\\1-", xs[dash_rows], perl = TRUE)
+    pattern <- paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
+                      "to", space, "+|(?<=[0-9.])[eE])[\u2013\u2014](?=\\.?\\d)")
+    if (length(dash_rows) == n && is.null(attributes(xs))) {
+      xs <- gsub(pattern, "\\1-", xs, perl = TRUE)
+    } else {
+      xs[dash_rows] <- gsub(pattern, "\\1-", xs[dash_rows], perl = TRUE)
+    }
   }
   suffix <- "(?<![*\\h\\v])[*\\h\\v]++$"
   trailing <- grep("[*\\h\\v]\\z", xs, perl = TRUE)

@@ -2996,3 +2996,13 @@ test_that("Avoid punctuation passes on an empty Unicode candidate list", {
   x <- sprintf("%d (%d, %d)", 1:1200, 0:1199, 2:1201)
   expect_identical(f(x)$estimate, as.double(1:1200))
 })
+
+test_that("Normalize complete dash-delimited interval columns directly", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(xs)) && identical(substitute(i), quote(dash_rows))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1e\u20133 (0, 2e\u20133)", "\u20142 (\u20143, \u20141)")
+  expect_identical(f(x)$estimate, c(.001, -2))
+})

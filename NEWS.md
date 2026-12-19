@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` normalizes full columns of Word dashes without gathering and scattering their rows.
+
 * `stat_ci_parse()` skips both punctuation searches when the encoding scan excludes every row.
 
 * `stat_ci_parse()` expands a shared decimal unit as a single scalar for constant printed intervals.
