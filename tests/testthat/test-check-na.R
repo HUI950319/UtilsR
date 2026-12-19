@@ -2395,3 +2395,17 @@ test_that("Filter missing rows directly for unmarked quality reports", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse the full missing count vector for inclusive quality filters", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(missing_count)) && identical(substitute(i), quote(selected))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", "a"), b = c("b", NA), c = c(NA, NA))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

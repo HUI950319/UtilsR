@@ -234,7 +234,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     selected <- if (same_special && special_count[[1L]] == 0) which(missing_count > 0) else
       which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else {
-      counts <- missing_count[selected]
+      counts <- if (length(selected) == length(missing_count)) missing_count else missing_count[selected]
       shown_special <- if (!same_special) {
         if (length(selected) == length(special_count)) special_count else special_count[selected]
       }

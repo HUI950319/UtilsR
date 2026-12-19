@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids copying counts when every variable passes the missing or special filter.
+
 * `check_na()` uses the known zero marker total to avoid adding a vector of zeros during column selection.
 
 * `check_na()` uses the first and last missing counts to reject descending order before allocating negatives.
