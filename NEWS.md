@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` skips copying original labels and gathering all group positions for fully covered sparse factors.
+
 * `fct_cat()` indexes complete ascending recodes directly by sparse level codes.
 
 * `fct_cat()` uses the existing missing row codes for empty sparse recodes.

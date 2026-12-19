@@ -2134,3 +2134,14 @@ test_that("Map complete sparse recodes by their observed level numbers", {
   g <- setNames(as.list(1:1200), paste0("label", 1:1200))
   expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
 })
+
+test_that("Reuse mapped labels when every sparse observation is recoded", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(lvls)) && identical(substitute(i), quote(observed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(c(2L, 10L, 22L, NA), levels = 1:50)
+  g <- list(B = c(2L, 22L), A = 10L)
+  expect_identical(f(x, g), .recode_factor(x, g))
+})

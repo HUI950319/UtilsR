@@ -345,10 +345,15 @@ fct_cat <- function(x, ...,
       return(out)
     }
     groups <- if (ascending && length(pos) == length(lvls)) observed else match(observed, pos)
-    recoded <- !is.na(groups)
-    target <- lvls[observed]
-    target[recoded] <- mapped[groups[recoded]]
-    new_levels <- unique(c(mapped, unname(target[!recoded])))
+    if (!anyNA(groups)) {
+      target <- mapped[groups]
+      new_levels <- unique(mapped)
+    } else {
+      recoded <- !is.na(groups)
+      target <- lvls[observed]
+      target[recoded] <- mapped[groups[recoded]]
+      new_levels <- unique(c(mapped, unname(target[!recoded])))
+    }
     new_levels <- new_levels[new_levels %in% target]
     target_id <- match(target, new_levels)
     out <- if (length(observed) == 1L) {
