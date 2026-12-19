@@ -4237,3 +4237,15 @@ test_that("Omit the empty highlight sorting pass in console tables", {
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
                    capture.output(pr_table(d, width = 80, n = 12L)))
 })
+
+test_that("Skip probability column matching for ordinary console tables", {
+  f <- pr_table
+  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+    if (identical(substitute(x), quote(p_col))) stop("performed redundant work")
+    base::"setdiff"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(x = 1:4, y = letters[1:4])
+  expect_identical(capture.output(f(d, width = 80, n = 12L)),
+                   capture.output(pr_table(d, width = 80, n = 12L)))
+})

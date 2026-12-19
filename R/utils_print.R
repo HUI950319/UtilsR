@@ -869,7 +869,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
                                     highlight != trunc(highlight))))) {
     cli::cli_abort("{.arg highlight} must be non-negative whole row numbers or a logical vector, without missing values.")
   }
-  miss <- setdiff(p_col, names(data))
+  miss <- if (length(p_col)) setdiff(p_col, names(data))
   if (length(miss)) {
     cli::cli_abort("{.arg p_col} names column{?s} absent from {.arg data}: {.val {miss}}.")
   }
@@ -884,7 +884,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     n_rows <- nrow(data)
     if (!is.null(n) && n_rows > n) data <- data[seq_len(n), , drop = FALSE]
   }
-  is_p <- names(data) %in% p_col
+  is_p <- if (length(p_col)) names(data) %in% p_col else logical(ncol(data))
   # not automatic for character row names: rbind() of a named list leaves
   # "cox.1", "cox.2", which would become a column of their own
   if (isTRUE(rownames)) {
