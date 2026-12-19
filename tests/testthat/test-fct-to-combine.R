@@ -1706,3 +1706,14 @@ test_that("Allocate tuple field names only for data frame grouping", {
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Reuse ascending tuple representatives without permuting run ends", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(first)) && identical(substitute(i), quote(ord))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:80, each = 32L))
+  y <- factor(rep(80:1, each = 32L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

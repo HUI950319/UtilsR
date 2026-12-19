@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` passes ascending run representatives through in natural order.
+
 * `fct_to_combine()` creates temporary code-column names only when grouping through a data frame.
 
 * `fct_to_combine()` keeps one-based combination codes when observed tuples fill an initial interval.

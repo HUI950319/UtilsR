@@ -605,7 +605,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       do.call(order, unname(ordering_codes))
     } else order(if (is.null(first)) packed_wide else packed_wide[first])
   }
-  first <- if (is.null(first)) ord else first[ord]
+  first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord]
   lvls <- do.call(paste, c(lapply(seq_along(inputs), function(i) {
     field <- if (ascending) codes[[i]] else codes[[i]][first]
     inputs[[i]]$labels[field]
