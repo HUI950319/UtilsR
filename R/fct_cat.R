@@ -388,7 +388,7 @@ fct_cat <- function(x, ...,
     target
   }
   new_levels <- if (length(pos) == length(lvls)) {
-    unique(mapped)
+    if (length(mapped) > length(sizes)) unique(names(newlevels)[sizes > 0L]) else unique(mapped)
   } else {
     seen <- rep(FALSE, length(lvls))
     seen[pos] <- TRUE

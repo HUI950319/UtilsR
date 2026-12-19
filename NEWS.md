@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` deduplicates the nonempty group names instead of expanded dense labels for complete merged mappings.
+
 * `fct_cat()` uses group width bounds to recognize one-to-one label mappings.
 
 * `fct_cat()` reuses the character selector flags in wide mixed recodes.

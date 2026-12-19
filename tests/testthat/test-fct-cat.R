@@ -2253,3 +2253,14 @@ test_that("Detect singleton recoding widths without an equality mask", {
   g <- stats::setNames(as.list(1:160), paste0("group", 1:160))
   expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
 })
+
+test_that("Derive dense merged factor levels from occupied group names", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(mapped))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:1600, 2L))
+  g <- list(a = 1:800, empty = integer(), b = 801:1600)
+  expect_identical(f(x, g, checked_indices = TRUE), factor(rep(rep(c("a", "b"), each = 800L), 2L)))
+})
