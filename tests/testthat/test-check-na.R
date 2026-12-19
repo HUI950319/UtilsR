@@ -2352,3 +2352,17 @@ test_that("Check quality table column names without an inverse mask", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Use endpoint disagreement to rule out uniform marker counts", {
+  f <- check_na
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(special_count))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", "a"), b = c("b", NA), c = 1:2)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

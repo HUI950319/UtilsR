@@ -220,7 +220,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     missing_count <- counts[1L, ]
     special_count <- counts[2L, ]
   }
-  same_special <- skip_special || min(special_count) == max(special_count)
+  same_special <- skip_special || (special_count[[1L]] == special_count[[length(special_count)]] &&
+                                     min(special_count) == max(special_count))
   rows <- if (show_all) {
     same <- same_special && min(missing_count) == max(missing_count)
     descending <- !same && length(missing_count) >= 32L &&

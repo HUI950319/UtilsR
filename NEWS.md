@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids scanning for equal marker counts when the first and last columns already disagree.
+
 * `check_na()` validates all column names without building an inverted logical vector.
 
 * `check_na()` avoids compiling an empty special-marker list in default and missing-only reports.
