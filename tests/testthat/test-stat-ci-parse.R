@@ -3026,3 +3026,13 @@ test_that("Use paired bracket positions directly for fully matched intervals", {
   x <- c("1 (0, 2]", "2 [1, 3]", "3 (2, 4)")
   expect_identical(f(x)$valid, c(FALSE, TRUE, TRUE))
 })
+
+test_that("Decode complete interval annotations in one vector", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(text)) && identical(substitute(i), quote(extra))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2) note", "2 [1, 3] a")
+  expect_identical(f(x)$trailing, c(TRUE, TRUE))
+})
