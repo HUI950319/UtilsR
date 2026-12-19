@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` checks for missing headers before building a replacement mask.
+
 * `pr_table()` selects overly wide numeric cells directly when the column is entirely finite.
 
 * `pr_table()` avoids both column-name lookups when no probability column is supplied.

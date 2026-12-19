@@ -4261,3 +4261,15 @@ test_that("Use complete finite row widths directly for scientific notation check
   expect_identical(capture.output(f(d, width = 38)),
                    capture.output(pr_table(d, width = 38)))
 })
+
+test_that("Avoid rewriting complete console column names", {
+  f <- pr_table
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(headers))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(a = 1:5, b = letters[1:5])
+  expect_identical(capture.output(f(d, width = 80, n = 12L)),
+                   capture.output(pr_table(d, width = 80, n = 12L)))
+})

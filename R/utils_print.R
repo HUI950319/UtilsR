@@ -1034,7 +1034,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   }
 
   headers <- names(data)
-  headers[is.na(headers)] <- "<NA>"
+  if (anyNA(headers)) headers[is.na(headers)] <- "<NA>"
   headers <- ._pr_escape(headers)
   header_w <- if (length(headers) >= 128L && isTRUE(all(grepl("^[ -~]*$", headers, useBytes = TRUE)))) {
     nchar(headers, type = "bytes")
