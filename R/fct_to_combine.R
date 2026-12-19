@@ -147,7 +147,7 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
     cli::cli_abort("{.arg var_name} must be NULL or a single non-missing, non-empty string.")
   }
   frame_names <- names(x)
-  positions <- match(vars, frame_names)
+  positions <- if (identical(vars, frame_names)) seq_along(vars) else match(vars, frame_names)
   if (anyNA(positions)) {
     miss <- vars[is.na(positions)]
     cli::cli_abort("Column{?s} {.val {miss}} not found in the data frame.")

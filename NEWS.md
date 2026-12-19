@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` uses sequential positions when the validated selection equals the complete header.
+
 * `pr_table()` reconstructs repeated trimmed labels directly when the input has no attributes.
 
 * `pr_table()` skips padding allocation for uniformly wide ASCII headers and cells.

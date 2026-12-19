@@ -1641,3 +1641,13 @@ test_that("Screen long text run counts before materializing combination keys", {
   y <- rep(1:7, 200L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Select full factor combination frames by position", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(vars))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  df <- data.frame(a = 1:3, b = c("E", "G", "J"))
+  expect_identical(f(df, names(df)), fct_to_combine(df, names(df)))
+})
