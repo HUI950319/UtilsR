@@ -2986,3 +2986,13 @@ test_that("Reuse uniform interval units across all three fields", {
   x <- rep("1.0 (0.0, 2.0)", 1600L)
   expect_identical(f(x)$unit, matrix(.1, 1600L, 3L))
 })
+
+test_that("Avoid punctuation passes on an empty Unicode candidate list", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("grep" = function(pattern, x, ...) {
+    if (!length(x) && identical(substitute(x), quote(x[candidates]))) stop("performed redundant work")
+    base::"grep"(pattern, x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1200, 0:1199, 2:1201)
+  expect_identical(f(x)$estimate, as.double(1:1200))
+})

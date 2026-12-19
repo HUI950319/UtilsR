@@ -605,7 +605,7 @@ stat_ci_parse <- function(x,
     rows[grep(unicode_pattern, x[rows], perl = TRUE)]
   }
   translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else
-    candidates[grep(translation_pattern, x[candidates], perl = TRUE)]
+    if (length(candidates)) candidates[grep(translation_pattern, x[candidates], perl = TRUE)]
   xs <- x
   if (length(translate) == n && n && is.null(attributes(x))) {
     xs <- chartr(translated_chars, "-(),;~", x)
@@ -616,7 +616,7 @@ stat_ci_parse <- function(x,
   # tables print negatives, when it opens the string or follows the bracket
   # or a separator; between two numbers it stays the separator
   dash_rows <- if (is.null(candidates)) grep(dash_pattern, xs, perl = TRUE) else
-    candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
+    if (length(candidates)) candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
   if (length(dash_rows)) {
     xs[dash_rows] <- gsub(paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
                                 "to", space, "+|(?<=[0-9.])[eE])[\u2013\u2014](?=\\.?\\d)"),
