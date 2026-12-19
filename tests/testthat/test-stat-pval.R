@@ -2286,3 +2286,13 @@ test_that("Index rounded tiny P coefficients once for the retained and discarded
   x <- c("9.99995e-320", "1.125e-321", "2.51e-324", "0")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Propagate subnormal P carries only when digits overflow", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(increment)) && identical(substitute(i), quote(carry)) && !any(i)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("2.51e-324", "3.5e-324"), 70L)
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

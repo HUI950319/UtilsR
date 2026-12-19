@@ -602,8 +602,11 @@ stat_pval <- function(x,
     prefix <- sub("9+$", "", head[increment])
     last <- nchar(prefix)
     carry <- last == 0L
-    head[increment[carry]] <- paste0("1", strrep("0", places[increment[carry]]))
-    width[increment[carry]] <- places[increment[carry]] + 1L
+    if (any(carry)) {
+      moved <- increment[carry]
+      head[moved] <- paste0("1", strrep("0", places[moved]))
+      width[moved] <- places[moved] + 1L
+    }
     at <- which(!carry)
     if (length(at)) {
       final <- last[at]
