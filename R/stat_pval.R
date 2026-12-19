@@ -212,7 +212,7 @@ stat_pval <- function(x,
       above <- input$power > cutoff$power
       equal_power <- which(input$power == cutoff$power)
       if (length(equal_power)) {
-        digits <- input$digits[equal_power]
+        digits <- if (length(equal_power) == length(above)) input$digits else input$digits[equal_power]
         n_digits <- nchar(digits)
         cutoff_width <- nchar(cutoff$digits)
         width <- pmax(n_digits, cutoff_width)

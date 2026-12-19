@@ -2244,3 +2244,13 @@ test_that("Use complete decimal mantissas to count fractional places at star cut
   x <- rep(c("0.05", "0.050000000000000001", "0.05000"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
+
+test_that("Compare equal-power P coefficients without gathering every digit string", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(input$digits)) && identical(substitute(i), quote(equal_power)) && length(i) == length(x)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
+  expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
+})

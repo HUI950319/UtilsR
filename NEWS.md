@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses coefficient strings in place for equal-order decimal ties.
+
 * `stat_pval()` counts decimal positions directly for tied labels that all contain a decimal point.
 
 * `stat_pval()` uses the input text directly when all endpoints tie at one cutoff.
