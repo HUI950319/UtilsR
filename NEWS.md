@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` selects asymmetric centres once for both adjusted limits.
+
 * `stat_ci_parse()` keeps all three fields in place for batches with only asymmetric intervals.
 
 * `stat_ci_parse()` reuses the selected centre and lower bound for tight ratio standard errors.

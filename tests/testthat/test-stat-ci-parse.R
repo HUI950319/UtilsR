@@ -2890,3 +2890,14 @@ test_that("Read wholly asymmetric confidence limits without copying each field",
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Reuse asymmetric centres when rescaling each confidence half", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote((e_s[rows] - l_s[rows])))) stop("performed redundant work")
+    base::"*"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c("0.20 (-1.30, 0.25)", "2.00 (1.95, 3.60)"), 80L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
+                   suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
+})

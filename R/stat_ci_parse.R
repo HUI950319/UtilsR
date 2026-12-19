@@ -287,8 +287,9 @@ stat_ci_parse <- function(x,
         hi <- e_s + change
         if (length(asymmetric_rows)) {
           rows <- asymmetric_rows
-          lo[rows] <- e_s[rows] - (e_s[rows] - l_s[rows]) * ratio
-          hi[rows] <- e_s[rows] + (h_s[rows] - e_s[rows]) * ratio
+          centers <- e_s[rows]
+          lo[rows] <- centers - (centers - l_s[rows]) * ratio
+          hi[rows] <- centers + (h_s[rows] - centers) * ratio
         }
         list(lower = lo, upper = hi)
       }
