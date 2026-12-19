@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` consults vctrs run support only for repeated adjacent character values.
+
 * `check_na()` uses original variable names when the report keeps all columns in source order.
 
 * `check_na()` avoids copying counts when every variable passes the missing or special filter.

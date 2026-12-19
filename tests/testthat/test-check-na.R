@@ -2423,3 +2423,14 @@ test_that("Retain original variable names in already ranked quality reports", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Postpone marker run lookup until a repeated text sample warrants it", {
+  f <- .count_special_values
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("not stated", "normal", "N/A", NA_character_), 450L)
+  expect_identical(f(x), 900)
+  expect_identical(f(x, "^N/A$"), 450)
+})

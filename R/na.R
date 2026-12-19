@@ -468,10 +468,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           identical(first, x[[n]]) && isTRUE(all(x == first))) {
         return(if (.is_special_value(first, special)) n + 0 else 0)
       }
-      if (n >= 1024L && !is.object(x) && is.null(dim(x)) &&
-          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      if (n >= 1024L && !is.object(x) && is.null(dim(x))) {
         at <- seq.int(1L, n - 1L, length.out = 32L)
-        if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+        if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
           if (length(sizes) < n / 4L) {
             keys <- x[cumsum(sizes) - sizes + 1L]
