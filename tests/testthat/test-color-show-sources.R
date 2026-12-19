@@ -4835,3 +4835,15 @@ test_that("Bypass string collision hashing for plain integer palette levels", {
   x <- c(200L, 3L, NA_integer_, 200L, -.Machine$integer.max)
   expect_identical(f(x), as.character(unique(x[!is.na(x)])))
 })
+
+test_that("Check palette encodings without allocating an extra invalidity mask", {
+  f <- .pal_are_colors
+  environment(f) <- list2env(list("|" = function(e1, e2) {
+    if (identical(substitute(e1), quote(!validEnc(x)))) stop("performed redundant work")
+    base::"|"(e1, e2)
+  }), parent = environment(f))
+  expect_true(f(c("red", "blue")))
+  bad <- rawToChar(as.raw(255L))
+  Encoding(bad) <- "bytes"
+  expect_false(f(c("green", bad)))
+})

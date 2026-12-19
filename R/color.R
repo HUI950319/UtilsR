@@ -1270,7 +1270,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       x <- unique(x)
     }
   }
-  if (anyNA(x) || any(!validEnc(x) | Encoding(x) == "bytes") ||
+  if (anyNA(x) || !all(validEnc(x)) || any(Encoding(x) == "bytes") ||
       any(grepl("^[0-9]", x, useBytes = TRUE))) return(FALSE)
   if (!checked_hex && length(x) > 1024L && is.character(x) && !is.object(x) &&
       all(grepl(hex, x, perl = TRUE, useBytes = TRUE))) {
