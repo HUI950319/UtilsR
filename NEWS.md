@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids a set difference when all displayed columns are required.
+
 * `pr_table()` reuses the known required-column order during heading reduction.
 
 * `pr_table()` avoids data-frame coercion for native frames while retaining the visible row limit.

@@ -1081,7 +1081,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       over <- over - cut
     }
   }
-  optional <- setdiff(seq_along(cells), keep)
+  optional <- if (length(keep) == length(cells)) integer() else setdiff(seq_along(cells), keep)
   remaining <- avail - sum(col_w[keep]) - gap * (length(keep) - 1L)
   fitted <- 0L
   for (j in optional) {

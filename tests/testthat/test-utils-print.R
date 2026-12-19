@@ -4546,3 +4546,14 @@ test_that("Keep required probability positions for narrow console heading layout
   render <- function(fn) capture.output(fn(d, width = 14L, p_col = "probability"))
   expect_identical(render(f), render(pr_table))
 })
+
+test_that("Skip optional position matching for fully required console tables", {
+  f <- pr_table
+  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(cells)))) stop("performed redundant work")
+    base::"setdiff"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(description = letters[1:4], p = c(0, 1, 0.03, 0.8))
+  render <- function(fn) capture.output(fn(d, width = 30L, p_col = "p"))
+  expect_identical(render(f), render(pr_table))
+})
