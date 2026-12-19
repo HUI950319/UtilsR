@@ -248,8 +248,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
     n_bins <- bitwShiftL(1L, length(args))
     present <- tabulate(packed, nbins = n_bins) > 0L
     keys <- which(present) - 1L
+    if (!length(keys)) return(structure(unname(packed), levels = character(), class = "factor"))
     fields <- lapply(rev(seq_along(args) - 1L), function(i) bitwAnd(keys, bitwShiftL(1L, i)) != 0L)
-    labels <- if (length(keys)) do.call(paste, c(fields, list(sep = sep))) else character()
+    labels <- do.call(paste, c(fields, list(sep = sep)))
     codes <- if (all(present)) unname(packed) else cumsum(present)[packed]
     return(structure(codes, levels = labels, class = "factor"))
   }

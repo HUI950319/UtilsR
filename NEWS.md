@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` finishes empty logical combinations before preparing the bit fields.
+
 * `fct_cat()` avoids character ordering and run detection for wholly missing labels.
 
 * `fct_cat()` uses the existing codes for wholly missing binary inputs when every level is selected.

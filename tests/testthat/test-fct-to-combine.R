@@ -1574,3 +1574,14 @@ test_that("Use consecutive run ends as representative combination rows", {
   y <- factor(rep(1:80, each = 30L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Bypass tuple label decoding for wholly missing logical combinations", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("bitwAnd" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("performed redundant work")
+    base::"bitwAnd"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(NA, TRUE), 600L)
+  y <- rep(c(FALSE, NA), 600L)
+  expect_identical(f(x, y), factor(rep(NA_character_, length(x))))
+})
