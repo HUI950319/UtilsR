@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` omits the constant secondary sort key for full reports.
+
 * `check_na()` retains the known input order on tied columns without testing its reverse.
 
 * `check_na()` selects counts directly when every factor level is present in the marker dictionary.

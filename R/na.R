@@ -225,7 +225,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     same <- same_special && min(missing_count) == max(missing_count)
     descending <- !same && length(missing_count) >= 32L &&
       isFALSE(is.unsorted(-missing_count, strictly = !same_special))
-    if (same || descending) seq_along(missing_count) else
+    if (same || descending) seq_along(missing_count) else if (same_special)
+      order(missing_count, decreasing = TRUE) else
       order(missing_count, special_count, decreasing = TRUE)
   } else {
     selected <- which(missing_count + special_count > 0)

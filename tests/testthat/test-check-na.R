@@ -2136,3 +2136,17 @@ test_that("Skip descending order checks for completely tied reports", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Order quality reports by missingness alone for tied marker totals", {
+  f <- check_na
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_count)) && ...length() > 1L) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE, special = character())))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
