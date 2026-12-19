@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` skips candidate extraction for an explicit empty or unmatched numeric selector.
+
 * `.cat_tb()` avoids building missing-value masks for complete text probes.
 
 * `.cat_tb()` consults the run-length API only after the text sample indicates repeated strings.

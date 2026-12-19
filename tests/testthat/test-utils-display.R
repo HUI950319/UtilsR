@@ -2208,3 +2208,14 @@ test_that("Skip missing pair checks for complete table highlight probes", {
   styles <- function(fn) fn(d, highlight_pattern = "moon", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Return tables immediately when no requested numeric fields exist", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(fmt_cols))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = 1:4, b = letters[1:4])
+  styles <- function(fn) fn(d, numeric_columns = "absent", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
