@@ -513,7 +513,8 @@ stat_pval <- function(x,
       if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
     }
   }
-  if (is.character(x) && mode != "plain" && d >= 308L) {
+  if (is.character(x) && mode != "plain" && d >= 308L &&
+      (is.null(numeric_bounds) || numeric_bounds[[1L]] <= .Machine$double.xmin)) {
     tiny <- which(format_x <= .Machine$double.xmin)
     if (length(tiny)) {
       tokens <- if (selective) values[format_at[tiny]] else values[tiny]

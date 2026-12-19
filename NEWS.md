@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` checks the validated minimum before searching for subnormal decimal tokens.
+
 * `stat_pval()` keeps the text tie path while skipping numeric comparisons when the smallest probability equals the step.
 
 * `stat_pval()` reuses the decimal step for the binary rounding margin.

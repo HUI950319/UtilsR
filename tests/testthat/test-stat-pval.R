@@ -2358,3 +2358,13 @@ test_that("Exclude exact positive numeric step minima from censoring scans", {
   x <- c(.001, .02, .4)
   expect_identical(f(x, mode = "pvalue"), c("0.001", "0.020", "0.400"))
 })
+
+test_that("Skip subnormal label lookup above the normal double boundary", {
+  f <- stat_pval
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(format_x <= .Machine$double.xmin))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.5", "0.25")
+  expect_identical(f(x, mode = "pvalue", digits = 310L), sprintf("%.310f", c(.5, .25)))
+})
