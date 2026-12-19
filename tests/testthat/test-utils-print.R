@@ -4336,3 +4336,14 @@ test_that("Limit exact console threshold comparisons to strict upper bounds", {
   bounds <- c("<0.05", "<=0.05", ">0.1", "<.001")
   expect_identical(f(bounds), ._p_cells(bounds))
 })
+
+test_that("Validate sparkline selectors without filtering unique headers", {
+  f <- pr_spark
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(names(data)))) stop("performed redundant work")
+    base::"%in%"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = 1:6, z = 6:1)
+  render <- function(fn) capture.output(fn(d, vars = c("z", "x", "z")))
+  expect_identical(render(f), render(pr_spark))
+})
