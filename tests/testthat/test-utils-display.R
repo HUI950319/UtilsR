@@ -2242,3 +2242,14 @@ test_that("Reuse complete domain checks in table gradients", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Pass plain data frames directly into table preparation", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("performed redundant work")
+    base::"as.data.frame"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(id = 1:6, group = factor(letters[1:6]))
+  styles <- function(fn) fn(d, highlight_pattern = "a", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

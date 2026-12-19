@@ -801,7 +801,7 @@ console_width <- function() {
       as.data.frame(data[["_data"]])
     } else if (inherits(data, "gtsummary")) {
       as.data.frame(data, col_labels = FALSE)
-    } else as.data.frame(data)
+    } else if (identical(class(data), "data.frame")) data else as.data.frame(data)
     classed <- which(vapply(df, function(x) is.object(x) || isS4(x), logical(1)))
     spss <- integer()
     if (length(classed)) {
