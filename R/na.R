@@ -618,22 +618,24 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = observed, counts = sizes, row_codes = row_codes))
     }
   }
+  compact_tally <- function(first, last) {
+    counts <- tabulate(row_codes - (first - 1L), nbins = last - first + 1L)
+    if (min(counts) > 0L) {
+      return(list(codes = seq.int(first, last), counts = counts, row_codes = row_codes))
+    }
+    used <- which(counts > 0L)
+    list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes)
+  }
   first_high <- NULL
   if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 2L && row_codes[[n]] >= k / 2L)) {
     first_high <- first <- min(k, row_codes, na.rm = TRUE)
-    if (first >= k - 4095L) {
-      counts <- tabulate(row_codes - (first - 1L), nbins = k - first + 1L)
-      used <- which(counts > 0L)
-      return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
-    }
+    if (first >= k - 4095L) return(compact_tally(first, k))
   }
   if (k >= 8192L && isTRUE(row_codes[[1L]] >= k / 4L && row_codes[[n]] >= k / 4L)) {
     last <- max(0L, row_codes, na.rm = TRUE)
     first <- first_high %||% min(last, row_codes, na.rm = TRUE)
     if (last - first < 4096L && last - first + 1L <= k / 8L) {
-      counts <- tabulate(row_codes - (first - 1L), nbins = last - first + 1L)
-      used <- which(counts > 0L)
-      return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
+      return(compact_tally(first, last))
     }
   }
   if (k > 4096L && (is.na(row_codes[[1L]]) || row_codes[[1L]] < k / 4L)) {
@@ -644,11 +646,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       lo <- min(k, probe, na.rm = TRUE)
       if (lo >= k - 4095L) {
         first <- min(lo, row_codes, na.rm = TRUE)
-        if (first >= k - 4095L) {
-          counts <- tabulate(row_codes - (first - 1L), nbins = k - first + 1L)
-          used <- which(counts > 0L)
-          return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
-        }
+        if (first >= k - 4095L) return(compact_tally(first, k))
       }
     }
   }

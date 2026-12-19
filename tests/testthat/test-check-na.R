@@ -2310,3 +2310,17 @@ test_that("Keep initial marker hits in source coordinates", {
   x <- rep(c("ok", "NA", "clean", "unknown"), 400L)
   expect_identical(f(x, c("absent", "^NA$", "unknown")), rep(c(FALSE, TRUE), 800L))
 })
+
+test_that("Keep dense factor counts in place across fully populated local ranges", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  levels <- as.character(seq_len(8192L))
+  for (start in c(2801L, 8190L)) {
+    codes <- rep(c(start, start + 2L, NA_integer_, start + 1L), 2200L)
+    x <- structure(codes, levels = levels, class = "factor")
+    expect_identical(f(x), list(codes = start + 0:2, counts = rep.int(2200L, 3L), row_codes = codes))
+  }
+})
