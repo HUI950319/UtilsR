@@ -753,8 +753,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         matched <- grep(paste0("(*UCP)", special[[i]]), remaining_values,
                         ignore.case = TRUE, perl = TRUE)
         if (length(matched)) {
+          if (length(matched) == length(remaining)) {
+            hit[remaining] <- TRUE
+            break
+          }
           hit[remaining[matched]] <- TRUE
-          if (i == n_patterns || length(matched) == length(remaining)) break
+          if (i == n_patterns) break
           remaining <- remaining[-matched]
           remaining_values <- remaining_values[-matched]
         }

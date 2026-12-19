@@ -2290,3 +2290,13 @@ test_that("Use the validated key positions for restoring aliased cells", {
   d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Skip unmatched position remapping when every residual marker matches", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(remaining)) && identical(substitute(i), quote(matched))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("NA", "absent", NA_character_, "unknown"), 500L)
+  expect_identical(f(x, c("^NA$", "absent|unknown", "none")), !is.na(x))
+})
