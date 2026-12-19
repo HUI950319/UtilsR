@@ -185,7 +185,9 @@ fct_cat <- function(x, ...,
       cli::cli_abort("{.arg new_labels} must have length {n_lvl} (same as number of levels), got {length(new_labels)}.")
     }
     .register_integer64(new_labels)
-    new_labels <- as.character(new_labels)
+    if (!is.character(new_labels) || !is.null(attributes(new_labels))) {
+      new_labels <- as.character(new_labels)
+    }
     if (!is.character(new_labels) || length(new_labels) != n_lvl) {
       cli::cli_abort("After conversion to character, {.arg new_labels} must be a character vector of length {n_lvl}.")
     }

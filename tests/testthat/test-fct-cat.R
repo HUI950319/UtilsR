@@ -2189,3 +2189,13 @@ test_that("Validate group labels without a vector of negated names", {
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, groups = list(early = 1:100, late = 101:300)), fct_cat(x, groups = list(early = 1:100, late = 101:300)))
 })
+
+test_that("Reuse plain character labels in factor relabelling", {
+  f <- fct_cat
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(new_labels))) stop("performed redundant work")
+    base::"as.character"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(seq_len(300L), 2L))
+  expect_identical(f(x, new_labels = sprintf("key%03d", 1:300)), fct_cat(x, new_labels = sprintf("key%03d", 1:300)))
+})
