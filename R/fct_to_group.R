@@ -140,7 +140,8 @@ fct_to_group <- function(x, g_lis,
       if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
       multiple <- which(selected_sizes > 1L)
       if (length(multiple)) {
-        suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
+        groups <- if (length(multiple) == length(selected)) selected else selected[multiple]
+        suffixes[multiple] <- vapply(groups, paste, character(1L), collapse = name_sep)
       }
     }
     cur_names[unnamed] <- paste0(name_prefix, suffixes)
