@@ -4902,3 +4902,13 @@ test_that("Pass normalized plain doubles directly to the colour ramp", {
   expect_identical(f(x, FALSE)$at, x)
   expect_identical(f(x, TRUE)$at, 1 - x)
 })
+
+test_that("Check discrete numeric repetition before looking up run support", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(3L, 5L, 1L), 600L)
+  expect_identical(f(x), c("3", "5", "1"))
+})

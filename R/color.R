@@ -1011,10 +1011,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   } else {
     n <- length(x)
     sizes <- if (n >= 1024L && !is.object(x) && is.numeric(x) &&
-                 !is.complex(x) && is.null(dim(x)) &&
-                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+                 !is.complex(x) && is.null(dim(x))) {
       at <- seq.int(1L, n - 1L, length.out = 32L)
-      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L && isFALSE(is.unsorted(x))) {
+      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L && isFALSE(is.unsorted(x)) &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(x)
       }
     }
