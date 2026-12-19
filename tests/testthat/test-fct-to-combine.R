@@ -1607,3 +1607,13 @@ test_that("Avoid unpacking a single factor with no declared levels", {
   x <- ordered(rep.int(NA_character_, 2048L))
   expect_identical(f(x), factor(rep.int(NA_character_, 2048L)))
 })
+
+test_that("Remap increasing sparse single factors with consecutive output codes", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(seq.int(1L, 3000L, by = 2L), levels = 1:3000)
+  expect_identical(f(x), factor(as.character(x), levels = as.character(x)))
+})
