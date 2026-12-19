@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses symmetric displacements and centres when restoring very narrow intervals.
+
 * `stat_ci_parse()` tests the range of asymmetric half-widths before gathering any nonfinite positions.
 
 * `stat_ci_parse()` computes the average log half-width directly when tight intervals have no asymmetry.

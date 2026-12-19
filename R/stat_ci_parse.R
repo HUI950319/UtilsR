@@ -336,10 +336,13 @@ stat_ci_parse <- function(x,
         }
       }
       if (length(tight)) {
-        down <- ifelse(asym[tight], tight_lower * ratio, z_new * tight_se)
-        up <- ifelse(asym[tight], tight_upper * ratio, z_new * tight_se)
-        lo[tight] <- est[tight] * exp(-down)
-        hi[tight] <- est[tight] * exp(up)
+        down <- up <- z_new * tight_se
+        if (any(tight_asym)) {
+          down[tight_asym] <- tight_lower[tight_asym] * ratio
+          up[tight_asym] <- tight_upper[tight_asym] * ratio
+        }
+        lo[tight] <- tight_est * exp(-down)
+        hi[tight] <- tight_est * exp(up)
       }
     }
     # An estimate on the null has z = 0 even when its null-side half has

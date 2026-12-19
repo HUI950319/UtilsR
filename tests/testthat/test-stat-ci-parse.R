@@ -2955,3 +2955,14 @@ test_that("Inspect asymmetric standard errors for overflow only outside finite e
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Share the restored width across both narrow symmetric ratio limits", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote(est[tight]))) stop("performed redundant work")
+    base::"*"(e1, e2)
+  }), parent = environment(f))
+  x <- sprintf("%.17g (%.17g, %.17g)", 2, 2 - 1e-12, 2 + 1e-12)
+  expect_identical(f(x, exp = TRUE, level = .9, digits = 15L),
+                   stat_ci_parse(x, exp = TRUE, level = .9, digits = 15L))
+})
