@@ -4225,3 +4225,15 @@ test_that("Validate long integer row highlights with a scalar minimum", {
                    capture.output(pr_table(d, highlight = 1:4096, width = 80)))
   expect_error(f(d, highlight = c(1L, -1L)), "non-negative")
 })
+
+test_that("Omit the empty highlight sorting pass in console tables", {
+  f <- pr_table
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(unique(highlight[highlight >= 1L & highlight <= nrow(data)])))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(x = 1:4, y = letters[1:4])
+  expect_identical(capture.output(f(d, width = 80, n = 12L)),
+                   capture.output(pr_table(d, width = 80, n = 12L)))
+})

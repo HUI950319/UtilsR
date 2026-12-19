@@ -892,7 +892,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     is_p <- c(FALSE, is_p)
   }
   colour <- ._pr_colour()
-  at <- if (is.logical(highlight)) {
+  at <- if (!length(highlight)) integer() else if (is.logical(highlight)) {
     if (length(highlight) > nrow(data)) highlight <- highlight[seq_len(nrow(data))]
     if (length(highlight) >= 32L && all(highlight)) seq_along(highlight) else which(highlight)
   } else if (!is.object(highlight) && length(highlight) &&

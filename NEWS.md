@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` bypasses filtering and sorting when no rows are highlighted.
+
 * `pr_table()` avoids allocating a negative-index mask when validating integer highlights.
 
 * `pr_table()` does not test the two-star cutoff when no cells can receive it.
