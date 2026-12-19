@@ -1739,3 +1739,13 @@ test_that("Decode constant components once in wide combination labels", {
   y <- factor(rep("fixed", length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Use run endpoints for repeated single numeric combinations", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(seq(0.25, 450.25, by = 0.5), each = 3L)
+  for (v in list(x, rev(x))) expect_identical(f(v), fct_to_combine(v))
+})

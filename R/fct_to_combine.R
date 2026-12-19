@@ -272,7 +272,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       } else if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         if (isFALSE(is.unsorted(ordered))) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
-          keys <- x[cumsum(sizes) - sizes + 1L]
+          keys <- x[cumsum(sizes)]
           labels <- as.character(if (decreasing) rev(keys) else keys)
           if (!anyDuplicated(labels)) {
             ids <- if (decreasing) rev(seq_along(sizes)) else seq_along(sizes)
