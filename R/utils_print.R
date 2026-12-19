@@ -298,10 +298,10 @@
   vals <- if (bulk) {
     size <- length(x)
     text <- NULL
-    if (is.integer(x) && !is.object(x) && size >= 1024L &&
-        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (is.integer(x) && !is.object(x) && size >= 1024L) {
       at <- seq.int(1L, size - 1L, length.out = 32L)
-      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+      if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         runs <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(runs) < size / 4L) {
           keys_at <- cumsum(runs) - runs + 1L

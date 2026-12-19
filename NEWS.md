@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_kv()` checks for the optional run helper only when the integer probe suggests compression.
+
 * `pr_kv()` keeps the original list and its keys without inverting an all-false removal mask.
 
 * `pr_spark()` computes the leading spaces once across rows that need clipping.

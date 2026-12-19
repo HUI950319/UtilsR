@@ -4481,3 +4481,13 @@ test_that("Invert key value exclusions only when null entries occur", {
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
   expect_identical(f(list(a = NULL, b = "keep")), f(list(b = "keep")))
 })
+
+test_that("Defer integer key value run discovery until the probe repeats", {
+  f <- ._kv_lines
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- stats::setNames(1:1300, sprintf("k%04d", 1:1300))
+  expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
+})
