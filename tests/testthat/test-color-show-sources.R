@@ -4803,3 +4803,15 @@ test_that("Gather compact integer palette keys by first occurrence positions", {
     expect_identical(f(x, rev), .pal_numeric_positions(x, rev))
   }
 })
+
+test_that("Keep integer palette lookups after linear normalization", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1005L, 1002L, NA_integer_, 1017L, 1000L), 900L)
+  for (rev in c(FALSE, TRUE)) {
+    expect_identical(f(x, rev), .pal_numeric_positions(x, rev))
+  }
+})

@@ -831,7 +831,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     return(list(n = n, placed = placed, at = unique_at, index = match(at, unique_at),
                 repeats = repeat_sizes))
   }
-  if (!is.null(lookup) && (unchanged || !anyDuplicated(at))) {
+  if (!is.null(lookup) && (unchanged || is.integer(values) || !anyDuplicated(at))) {
     index <- lookup
   } else if (!is.null(lookup) || (!distinct_positions && .pal_use_unique(at))) {
     unique_at <- unique(at)
