@@ -343,7 +343,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       locations = gt::cells_body(columns = dplyr::all_of(columns), rows = rows)
     )
   }
-  missing_rows <- shading_rows(res_na$missing_percentage, c(20, 50))
+  missing_rows <- if (total_missing_vars) shading_rows(res_na$missing_percentage, c(20, 50)) else list()
   missing_fills <- c("#ffebee", "#fff3e0", "#fef9e7")
   count_fills <- c("#ffcdd2", "#ffcc80", "#fff176")
   for (i in which(lengths(missing_rows) > 0L)) {

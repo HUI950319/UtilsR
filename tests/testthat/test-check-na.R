@@ -2206,3 +2206,17 @@ test_that("Reuse missing-only report totals without a marker comparison", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Skip the missingness shading pass when no selected column has gaps", {
+  f <- check_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(percent))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = 1:3, b = c("alpha", "beta", "yes"))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
