@@ -1123,7 +1123,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   more <- function(k, what) {
     sprintf("%s %d more %s%s", cli::symbol$ellipsis, k, what, if (k == 1L) "" else "s")
   }
-  dropped <- setdiff(seq_along(cells), keep)
+  dropped <- if (!fitted) optional else if (fitted < length(optional))
+    optional[seq.int(fitted + 1L, length(optional))]
   foot <- c(if (n_rows > nrow(data)) more(n_rows - nrow(data), "row"),
             if (length(dropped)) paste0(more(length(dropped), "column"), ": ",
                                           toString(headers[dropped])))

@@ -4308,3 +4308,17 @@ test_that("Skip sorting the visible column positions when no optional field fits
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 14)),
                    capture.output(pr_table(d, p_col = c("p", "q"), width = 14)))
 })
+
+test_that("Build omitted console headers from the remaining optional positions", {
+  f <- pr_table
+  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(cells))) && exists("fitted", parent.frame(), inherits = FALSE)) stop("performed redundant work")
+    base::"setdiff"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
+  expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 27)),
+                   capture.output(pr_table(d, p_col = c("p", "q"), width = 27)))
+  expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 16)),
+                   capture.output(pr_table(d, p_col = c("p", "q"), width = 16)))
+})
