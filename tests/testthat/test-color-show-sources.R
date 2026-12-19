@@ -4815,3 +4815,13 @@ test_that("Keep integer palette lookups after linear normalization", {
     expect_identical(f(x, rev), .pal_numeric_positions(x, rev))
   }
 })
+
+test_that("Reuse distinct ordered character runs as discrete colour labels", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("a", "b", NA_character_, "d"), each = 600L)
+  expect_identical(f(x), c("a", "b", "d"))
+})
