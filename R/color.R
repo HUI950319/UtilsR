@@ -790,9 +790,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       } else values - origin + 1L
       first <- which(!duplicated(bins, nmax = slots + 1L))
       keys <- bins[first]
-      positions <- integer(slots)
-      positions[keys] <- seq_along(keys)
-      lookup <- positions[bins]
+      lookup <- if (is.null(attributes(bins)) && identical(keys, seq_along(keys))) bins else {
+        positions <- integer(slots)
+        positions[keys] <- seq_along(keys)
+        positions[bins]
+      }
       values <- values[first]
     } else {
       ids <- vctrs::vec_group_id(values)

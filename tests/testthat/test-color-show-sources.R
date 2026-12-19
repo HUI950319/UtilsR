@@ -4879,3 +4879,15 @@ test_that("Avoid name slices for unnamed palette previews", {
   names(x) <- letters[1:3]
   expect_identical(f(x, 1L), .pal_resize(x, 1L))
 })
+
+test_that("Retain compact colour bins when observed keys already follow their integer codes", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(positions)) && identical(substitute(i), quote(bins))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  for (x in list(rep(1:6, 300L), rep(-3:1, 360L))) {
+    expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+    expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+  }
+})
