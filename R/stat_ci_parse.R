@@ -666,7 +666,7 @@ stat_ci_parse <- function(x,
   if (!all(paired)) {
     keep <- which(paired)
     if (!length(keep)) return(empty_match())
-    hit <- hit[keep]
+    hit <- if (complete_hit) keep else hit[keep]
     g <- lapply(g, "[", keep)
     text <- text[keep]
   }

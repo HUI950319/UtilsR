@@ -3016,3 +3016,13 @@ test_that("Strip terminal stars from full interval columns without row copies", 
   x <- c("1 (0, 2)**", "2 (1, 3) * ", "3 (2, 4)\t")
   expect_identical(f(x), .ci_extract(c("1 (0, 2)", "2 (1, 3)", "3 (2, 4)")))
 })
+
+test_that("Use paired bracket positions directly for fully matched intervals", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && identical(substitute(i), quote(keep))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2]", "2 [1, 3]", "3 (2, 4)")
+  expect_identical(f(x)$valid, c(FALSE, TRUE, TRUE))
+})

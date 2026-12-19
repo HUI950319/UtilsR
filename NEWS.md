@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses accepted bracket positions when all rows matched the interval pattern.
+
 * `stat_ci_parse()` trims whole columns carrying trailing stars or spaces in one pass.
 
 * `stat_ci_parse()` normalizes full columns of Word dashes without gathering and scattering their rows.
