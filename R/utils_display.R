@@ -666,10 +666,11 @@ console_width <- function() {
               isFALSE(is.unsorted(-codes, strictly = TRUE))
           } else isFALSE(is.unsorted(codes, strictly = TRUE))
           observed <- if (ordered) codes else unique(codes)
-          if (!ordered && anyNA(observed)) observed <- observed[!is.na(observed)]
+          missing_codes <- !ordered && anyNA(observed)
+          if (missing_codes) observed <- observed[!is.na(observed)]
           hit <- grepl(pattern, levels(values)[observed], ignore.case = TRUE)
           if (!any(hit)) integer() else if (all(hit)) {
-            if (!ordered && anyNA(codes)) which(!is.na(codes)) else seq_along(codes)
+            if (missing_codes) which(!is.na(codes)) else seq_along(codes)
           } else if (ordered || length(observed) == n) which(hit) else which(hit[match(codes, observed)])
         } else {
           hit <- grepl(pattern, levels(values), ignore.case = TRUE)

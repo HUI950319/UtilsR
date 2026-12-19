@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` uses the observed-code missingness flag instead of rescanning sparse factor rows.
+
 * `check_size()` avoids querying the vctrs export list for large inventories with varied sizes.
 
 * `check_size()` checks shared references in the existing list for multi-object inventories.

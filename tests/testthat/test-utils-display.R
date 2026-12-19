@@ -2172,3 +2172,17 @@ test_that("Expand a single repeated swatch without indexing every ANSI group", {
   x <- rep(c("navy", "#000080"), 600L)
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Reuse sparse highlight missingness from the observed factor dictionary", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  labels <- sprintf("cat%04d", 1:3000)
+  for (ids in list(rep(1:4, 300L), c(NA_integer_, rep(1:4, 300L)))) {
+    d <- data.frame(x = structure(ids, levels = labels, class = "factor"))
+    out <- f(d, highlight_pattern = "cat", theme = "none")[["_styles"]]
+    expect_identical(out$rownum[!is.na(out$rownum)], which(!is.na(ids)))
+  }
+})
