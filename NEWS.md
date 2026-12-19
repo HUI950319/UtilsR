@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses uniform decimal counts for long display-only batches without row-wise maxima.
+
 * `stat_ci_parse()` avoids building a list of non-finite columns for fully finite estimates and limits.
 
 * `stat_ci_parse()` avoids constructing a dictionary for independent estimate and limit columns.

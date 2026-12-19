@@ -767,7 +767,7 @@ stat_ci_parse <- function(x,
       -ex + 0
     })
   }
-  common <- if (need_unit && length(hit) >= 1024L) {
+  common <- if ((need_unit || need_digits) && length(hit) >= 1024L) {
     vapply(dec, function(values) {
       first <- values[[1L]]
       if (isTRUE(first == values[[length(values)]] && min(values) == max(values))) first else NA_real_
