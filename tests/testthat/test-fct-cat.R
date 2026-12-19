@@ -2284,3 +2284,13 @@ test_that("Skip binary set subtraction for empty observed factor domains", {
   x <- factor(rep(NA_integer_, 6L), levels = 1:20)
   expect_identical(f(x, 5L), .do_binary(x, 5L))
 })
+
+test_that("Reuse integer conversion for short whole double factor indices", {
+  f <- .check_integer_index
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) > 1L) stop("performed redundant work")
+    base::"trunc"(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(3, 1, 2), "index", 5L), c(3L, 1L, 2L))
+  expect_error(f(0.1, "index", 5L), "finite integer")
+})

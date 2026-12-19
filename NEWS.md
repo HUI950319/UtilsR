@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` checks short in-range double positions against their integer conversion without truncating again.
+
 * `fct_cat()` avoids set subtraction when sparse inputs have no observed levels.
 
 * `fct_cat()` reuses two-level factor codes when the first level is the sole reference.
