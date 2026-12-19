@@ -933,3 +933,13 @@ test_that("Normalize rounded zero directly on fully matched candidate subsets", 
   x <- c(-0.0001, 1.25, -0.004, 2, 3)
   expect_identical(f(x, x + 1, digits = 2L), stat_ci(x, x + 1, digits = 2L))
 })
+
+test_that("Reuse all interval argument fields for constant detection", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(varying))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep.int(1.5, 2000L)
+  expect_identical(f(x, x - 1, x + 1), stat_ci(x, x - 1, x + 1))
+})

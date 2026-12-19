@@ -164,11 +164,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
     if (n > 1024L && all(lens %in% c(1L, n)) &&
         !any(vapply(args, is.object, logical(1)))) {
       varying <- which(lens == n)
-      constant <- vapply(args[varying], function(x) {
+      fields <- if (length(varying) == length(args)) args else args[varying]
+      constant <- vapply(fields, function(x) {
         is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) && isTRUE(min(x) == max(x))
       }, logical(1L))
       if (all(constant)) {
-        args[varying] <- lapply(args[varying], `[`, 1L)
+        args[varying] <- lapply(fields, `[`, 1L)
         text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
         return(rep.int(text, n))
       }
