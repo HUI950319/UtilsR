@@ -487,7 +487,7 @@ fct_cat <- function(x, ...,
   }
   tally <- if (n_lvl > length(x)) .factor_tally(x)
   candidate_codes <- if (is.null(tally)) seq_len(n_lvl) else tally$codes
-  other <- setdiff(candidate_codes, ref_idx)
+  other <- if (length(candidate_codes)) setdiff(candidate_codes, ref_idx) else integer()
   g <- stats::setNames(
     list(ref_idx, other),
     c(ref_name, "Oth")

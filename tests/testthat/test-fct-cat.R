@@ -2274,3 +2274,13 @@ test_that("Use native codes for binary factors already in reference order", {
   x <- ordered(rep(c("a", "b", NA), 500L))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Skip binary set subtraction for empty observed factor domains", {
+  f <- .do_binary
+  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+    if (identical(substitute(x), quote(candidate_codes))) stop("performed redundant work")
+    base::"setdiff"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_integer_, 6L), levels = 1:20)
+  expect_identical(f(x, 5L), .do_binary(x, 5L))
+})

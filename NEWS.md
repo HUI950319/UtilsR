@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` avoids set subtraction when sparse inputs have no observed levels.
+
 * `fct_cat()` reuses two-level factor codes when the first level is the sole reference.
 
 * `fct_cat()` deduplicates the nonempty group names instead of expanded dense labels for complete merged mappings.
