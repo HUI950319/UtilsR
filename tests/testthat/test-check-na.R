@@ -2192,3 +2192,17 @@ test_that("Keep already ranked quality counts in their source columns", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Reuse missing-only report totals without a marker comparison", {
+  f <- check_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(res_na$special_count > 0))) stop("performed redundant work")
+    base::"sum"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character(), show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})

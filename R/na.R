@@ -279,7 +279,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     text
   }
   total_missing_vars <- sum(res_na$missing_count > 0)
-  total_special_vars <- sum(res_na$special_count > 0)
+  total_special_vars <- if (skip_special) 0L else sum(res_na$special_count > 0)
   count_label <- function(count, pct, nonzero) {
     if (!nonzero) return(sprintf("%.0f (%s)", 0, format_pct(0, 1L)))
     if (length(count) >= 32L && count[[1L]] == count[[length(count)]] &&

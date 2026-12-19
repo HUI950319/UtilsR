@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` omits the per-column positive-marker mask when marker checks are disabled.
+
 * `check_na()` avoids slicing both count vectors when the row order already matches the input.
 
 * `check_na()` reuses the selected marker vector for the secondary key and omits it for ties.
