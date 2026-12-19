@@ -4358,3 +4358,14 @@ test_that("Use the original headers when summarizing every sparkline column", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Use the full sample directly for small sparkline bin probes", {
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(seq_len(min(length(x), bins + 1))))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = c(3L, 77L, 91L, -12L), ratio = c(1.1, 2, 1.3, 100))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})

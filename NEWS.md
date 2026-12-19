@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` avoids gathering the entire finite vector for short noncompact ranges.
+
 * `pr_spark()` reuses the names of the full data frame for the default selection.
 
 * `pr_spark()` skips the selected-name subset when the input already has unique headers.

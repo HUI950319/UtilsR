@@ -1694,7 +1694,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
       counts <- tabulate(bins_at, nbins = span + 1L)
       return(if (min(counts) > 0L) counts else counts[counts > 0L])
     }
-    probe <- x[seq_len(min(length(x), bins + 1))]
+    probe <- if (length(x) <= bins + 1) x else x[seq_len(bins + 1)]
     if (whole || all(probe == round(probe))) {
       u <- unique(probe)
       if (length(u) <= bins && (whole || length(probe) == length(x) || all(x == round(x)))) {
