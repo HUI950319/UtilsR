@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` avoids searching the target list for every integer64 predictor.
+
 * `impute_na_knn()` skips copying an empty frame when no factor has an explicit missing level.
 
 * `impute_na_knn()` skips the empty restoration frame when there are no time predictors.

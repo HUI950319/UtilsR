@@ -1927,3 +1927,15 @@ test_that("Avoid empty KNN factor level backups", {
   d <- data.frame(y = c(NA_real_, 2:30), x = factor(rep(letters[1:3], 10L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Restore KNN integer64 values using the missing column map", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(var_name))) stop("performed redundant work")
+    base::"%in%"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("bit64")
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = bit64::as.integer64(seq_len(30L)))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
