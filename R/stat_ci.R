@@ -82,7 +82,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   .check_precision <- function(d, ...) {
     largest <- max(-Inf, d)
-    smallest <- if (length(d)) min(d) else Inf
+    smallest <- if (length(d) == 1L) largest else if (length(d)) min(d) else Inf
     if (is.na(largest) || smallest < 0 || largest > 8190L) {
       cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
     }

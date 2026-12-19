@@ -985,3 +985,13 @@ test_that("Reject populated logical CI inputs before counting every missing entr
   expect_error(f(x, seq_along(x)), "numeric")
   expect_error(f(rev(x), seq_along(x)), "numeric")
 })
+
+test_that("Avoid repeated precision bounds for a single interval digit count", {
+  f <- stat_ci
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(d))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- c(1.345, 0.222, -1.253)
+  expect_identical(f(x, x + 0.12, digits = 3L), stat_ci(x, x + 0.12, digits = 3L))
+})

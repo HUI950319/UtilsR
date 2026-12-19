@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses the scalar maximum as the minimum for a single precision setting.
+
 * `stat_ci()` rules out all-missing logical fields using observed endpoints before counting long vectors.
 
 * `stat_ci()` uses one cumulative index for repeated runs of numeric estimates and endpoints.
