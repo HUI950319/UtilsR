@@ -2112,3 +2112,14 @@ test_that("Select mixed recode label lists only once", {
   groups <- list(first = c("v1", "v3"), second = 5L, third = "v9")
   expect_identical(f(x, groups), .recode_factor(x, groups))
 })
+
+test_that("Use the sparse tally codes directly when no level is observed", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(NA_integer_))) stop("performed redundant work")
+    base::"rep.int"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(NA_character_, 50L), levels = as.character(1:100))
+  names(x) <- paste0("r", seq_along(x))
+  expect_identical(f(x, list(first = 2L)), .recode_factor(x, list(first = 2L)))
+})

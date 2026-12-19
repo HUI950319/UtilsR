@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses the existing missing row codes for empty sparse recodes.
+
 * `fct_cat()` shares the character groups used to compute lengths and match literal level names.
 
 * `fct_to_group()` formats homogeneous multi-index lists directly without selecting each item again.

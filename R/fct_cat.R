@@ -339,7 +339,7 @@ fct_cat <- function(x, ...,
     if (is.null(tally)) tally <- .factor_tally(x)
     observed <- tally$codes
     if (!length(observed)) {
-      out <- rep.int(NA_integer_, length(x))
+      out <- tally$row_codes
       attributes(out) <- .factor_attributes(x, character(),
         drop_scores = !identical(unname(lvls[pos]), mapped))
       return(out)
