@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` shares the selected coefficient and precision vectors across both sides of a rounding cut.
+
 * `stat_pval()` reuses the original exponents and coefficient widths for wholly visible subnormal fields.
 
 * `stat_pval()` avoids expanding a tie dictionary when all spellings stay within their cutoff.

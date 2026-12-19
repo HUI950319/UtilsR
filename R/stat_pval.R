@@ -584,9 +584,11 @@ stat_pval <- function(x,
   cut <- which(width > places)
   increment <- integer()
   if (length(cut)) {
-    head[cut] <- substring(coefficient[cut], 1L, places[cut])
-    width[cut] <- places[cut]
-    discarded <- substring(coefficient[cut], places[cut] + 1L)
+    selected <- coefficient[cut]
+    keep <- places[cut]
+    head[cut] <- substring(selected, 1L, keep)
+    width[cut] <- keep
+    discarded <- substring(selected, keep + 1L)
     next_digit <- substr(discarded, 1L, 1L)
     increment <- cut[which(next_digit > "5")]
     ties <- which(next_digit == "5")
