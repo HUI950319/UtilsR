@@ -4391,3 +4391,14 @@ test_that("Normalize sparkline counts without a separate double vector", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Omit the missing predicate for complete nonfinite sparkline inputs", {
+  f <- pr_spark
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(!missing)) && identical(substitute(e2), quote(is.finite(num)))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(score = c(-Inf, 0, 1, Inf, 9, 7))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})

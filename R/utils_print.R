@@ -1804,7 +1804,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         if (is.integer(v) && !is.object(v) && is.null(dim(v))) {
           num[!missing]
         } else {
-          valid <- !missing & is.finite(num)
+          valid <- if (isFALSE(missing)) is.finite(num) else !missing & is.finite(num)
           if (all(valid)) num else num[valid]
         }
       }
