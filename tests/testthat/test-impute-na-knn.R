@@ -1873,3 +1873,13 @@ test_that("Inspect plain KNN frames without a redundant coercion", {
   d <- data.frame(x = seq_len(50L), y = letters[1:5])
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Read fully classed KNN frames without slicing every column", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed_indices))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(letters), day = as.Date("2026-01-01") + seq_along(letters))
+  expect_identical(f(d, verbose = FALSE), d)
+})

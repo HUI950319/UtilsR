@@ -100,7 +100,9 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
   classed <- vapply(data_for_impute, is.object, logical(1))
   classed_indices <- which(classed)
-  classed_data <- if (length(classed_indices)) {
+  classed_data <- if (length(classed_indices) == length(data_for_impute)) {
+    data_for_impute
+  } else if (length(classed_indices)) {
     # Single-index data.table subsetting selects rows, not columns.
     if (identical(class(data_for_impute), c("data.table", "data.frame")) &&
         ncol(data_for_impute) >= 1024L && length(classed_indices) <= ncol(data_for_impute) / 4L) {
