@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` starts the first varying factor without scanning an empty list of earlier columns.
+
 * `check_na()` uses already ordered nonmissing factor codes directly after deduplication.
 
 * `check_na()` counts one-code sparse groups directly, including repeated missing codes.

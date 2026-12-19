@@ -2268,3 +2268,14 @@ test_that("Retain sorted sparse dictionaries after duplicate removal", {
   x <- structure(codes, levels = as.character(1:250), class = "factor")
   expect_identical(f(x), list(codes = c(2L, 100L, 190L), counts = rep(40L, 3L), row_codes = codes))
 })
+
+test_that("Start factor cell packing without an empty alias search", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(varying)) && !length(i)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("y", "x"), 2400L))
+  d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
