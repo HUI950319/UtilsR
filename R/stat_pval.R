@@ -558,7 +558,12 @@ stat_pval <- function(x,
   }
   pattern <- "([eE])[\u2212\u2013\u2014](?=[0-9])"
   hit <- grep(pattern, unicode, perl = TRUE)
-  if (full && length(hit) == length(text)) return(gsub(pattern, "\\1-", unicode, perl = TRUE))
+  if (length(hit) && length(hit) == length(unicode)) {
+    normalized <- gsub(pattern, "\\1-", unicode, perl = TRUE)
+    if (full) return(normalized)
+    text[rows] <- normalized
+    return(text)
+  }
   if (length(hit)) text[rows[hit]] <- gsub(pattern, "\\1-", unicode[hit], perl = TRUE)
   text
 }

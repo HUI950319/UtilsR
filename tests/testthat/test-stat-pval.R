@@ -2368,3 +2368,13 @@ test_that("Skip subnormal label lookup above the normal double boundary", {
   x <- c("0.5", "0.25")
   expect_identical(f(x, mode = "pvalue", digits = 310L), sprintf("%.310f", c(.5, .25)))
 })
+
+test_that("Normalize every selected Unicode exponent without indexing the selection twice", {
+  f <- .normalize_pvalue_exponent
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(unicode)) && identical(substitute(i), quote(hit))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1e\u22123", "2e-3", "3E\u20135")
+  expect_identical(f(x), c("1e-3", "2e-3", "3E-5"))
+})
