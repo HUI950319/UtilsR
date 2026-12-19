@@ -2966,3 +2966,13 @@ test_that("Share the restored width across both narrow symmetric ratio limits", 
   expect_identical(f(x, exp = TRUE, level = .9, digits = 15L),
                    stat_ci_parse(x, exp = TRUE, level = .9, digits = 15L))
 })
+
+test_that("Expand distinct interval runs in their original order", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(heads))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.0, 2.00)", "2 (1, 3)", "3.0 [2; 4]"), each = 500L)
+  expect_identical(f(x, need_unit = FALSE), .ci_extract(x, need_unit = FALSE))
+})

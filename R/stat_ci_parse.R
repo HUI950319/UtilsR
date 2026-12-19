@@ -573,10 +573,10 @@ stat_ci_parse <- function(x,
         }))
       }
       if (!need_unit && length(heads)) {
-        from <- match(heads, keys)
-        return(lapply(parsed, function(value) {
-          if (is.null(value)) return(NULL)
-          rep.int(value[from], sizes)
+      from <- if (length(heads) != length(keys)) match(heads, keys)
+      return(lapply(parsed, function(value) {
+        if (is.null(value)) return(NULL)
+        rep.int(if (is.null(from)) value else value[from], sizes)
         }))
       }
       index <- if (length(heads)) rep.int(match(heads, keys), sizes) else match(x, keys)
