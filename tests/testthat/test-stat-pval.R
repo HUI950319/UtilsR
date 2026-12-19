@@ -2265,3 +2265,13 @@ test_that("Leave exact star cutoff ties untouched when no spelling exceeds the t
   expect_identical(f(x), rep.int("0.050*", length(x)))
   expect_identical(stat_pval("0.050000000000000001"), "0.050.")
 })
+
+test_that("Keep full precision fields together for visible subnormal P labels", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(power)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.125e-320", 1:160)
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

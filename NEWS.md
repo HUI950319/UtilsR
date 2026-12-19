@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses the original exponents and coefficient widths for wholly visible subnormal fields.
+
 * `stat_pval()` avoids expanding a tie dictionary when all spellings stay within their cutoff.
 
 * `stat_pval()` uses coefficient strings in place for equal-order decimal ties.

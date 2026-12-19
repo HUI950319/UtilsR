@@ -572,10 +572,15 @@ stat_pval <- function(x,
     out <- rep.int(bound, length(text))
     if (!length(rows)) return(out)
   }
-  places <- digits + power[rows] + 1L
-  coefficient <- coefficients[rows]
+  if (length(rows) < length(text)) {
+    power <- power[rows]
+    coefficients <- coefficients[rows]
+    widths <- widths[rows]
+  }
+  places <- digits + power + 1L
+  coefficient <- coefficients
   head <- coefficient
-  width <- widths[rows]
+  width <- widths
   cut <- which(width > places)
   increment <- integer()
   if (length(cut)) {
