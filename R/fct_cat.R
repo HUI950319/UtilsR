@@ -400,7 +400,13 @@ fct_cat <- function(x, ...,
     return(out)
   }
   observed <- .factor_tally(x)$codes
-  if (length(observed) == length(lvls) && identical(target, lvls) && identical(new_levels, lvls)) return(x)
+  if (length(observed) == length(lvls) && identical(target, new_levels)) {
+    if (identical(target, lvls)) return(x)
+    if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
+      attributes(x) <- .factor_attributes(x, new_levels, old_levels = lvls)
+      return(x)
+    }
+  }
   target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
   if (length(observed) != length(lvls)) {
     used <- logical(length(new_levels))

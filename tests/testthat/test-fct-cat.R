@@ -2145,3 +2145,16 @@ test_that("Reuse mapped labels when every sparse observation is recoded", {
   g <- list(B = c(2L, 22L), A = 10L)
   expect_identical(f(x, g), .recode_factor(x, g))
 })
+
+test_that("Retain dense observation codes for pure level relabelling", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(target_id)) && identical(substitute(i), quote(x))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(c(1:6, NA_integer_), 240L))
+  names(x) <- paste0("r", seq_along(x))
+  g <- setNames(as.list(1:6), LETTERS[1:6])
+  expect_identical(f(x, g), .recode_factor(x, g))
+  expect_identical(as.integer(f(x, g)), as.integer(x))
+})
