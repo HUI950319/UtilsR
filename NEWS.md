@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` identifies the changing argument positions once for both uniqueness checks and grouping.
+
 * `stat_ci()` uses the complete argument list when every formatting field varies by row.
 
 * `stat_ci()` reuses a partial batch of negative-zero strings when every candidate matches.

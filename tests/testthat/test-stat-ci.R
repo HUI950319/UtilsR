@@ -943,3 +943,14 @@ test_that("Reuse all interval argument fields for constant detection", {
   x <- rep.int(1.5, 2000L)
   expect_identical(f(x, x - 1, x + 1), stat_ci(x, x - 1, x + 1))
 })
+
+test_that("Share nonconstant interval positions between uniqueness and grouping", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(varying)) && identical(substitute(i), quote(!constant)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  reads <- 0L
+  x <- rep(c(1.52, 5.31, 8.13), 450L)
+  expect_identical(f(x, rep(0, length(x)), x + 0.9), stat_ci(x, rep(0, length(x)), x + 0.9))
+})

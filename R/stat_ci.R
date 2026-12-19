@@ -174,7 +174,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
         return(rep.int(text, n))
       }
       distinct_rows <- FALSE
-      for (x in args[varying[!constant]]) {
+      changing <- if (any(constant)) varying[!constant] else varying
+      for (x in args[changing]) {
         if (is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
             (isTRUE(x[[1L]] > x[[length(x)]]) &&
              isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)],
@@ -188,7 +189,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         if (any(constant)) {
           fixed <- varying[constant]
           args[fixed] <- lapply(args[fixed], `[[`, 1L)
-          varying <- varying[!constant]
+          varying <- changing
         }
         key_args <- args[varying]
         keep <- rep.int(TRUE, length(key_args))
