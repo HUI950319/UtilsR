@@ -765,7 +765,7 @@ console_width <- function() {
         domain <- if (ordinary && length(v)) c(min(v), max(v))
         complete <- !is.null(domain) && all(is.finite(domain))
         if (ordinary && !complete) domain <- suppressWarnings(range(v, finite = TRUE))
-        finite <- if (ordinary) all(is.finite(domain)) else
+        finite <- if (ordinary) complete || all(is.finite(domain)) else
           if (is.numeric(v) && is.null(dim(v))) is.finite(v) else FALSE
         if (any(finite)) {
           if (!ordinary) domain <- range(v[finite])

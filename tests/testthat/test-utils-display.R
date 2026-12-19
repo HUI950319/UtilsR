@@ -2230,3 +2230,15 @@ test_that("Reuse complete table selections for numeric formatting", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Reuse complete domain checks in table gradients", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(domain)) && { scans <<- scans + 1L; scans > 1L }) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  scans <- 0L
+  d <- data.frame(score = (1:40) / 17)
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
