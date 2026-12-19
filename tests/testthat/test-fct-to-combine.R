@@ -1585,3 +1585,15 @@ test_that("Bypass tuple label decoding for wholly missing logical combinations",
   y <- rep(c(FALSE, NA), 600L)
   expect_identical(f(x, y), factor(rep(NA_character_, length(x))))
 })
+
+test_that("Use packed positions directly for prefix-only logical tuples", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) stop("performed redundant work")
+    base::"cumsum"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(FALSE, FALSE, TRUE, NA), 400L)
+  y <- rep(c(FALSE, TRUE, FALSE, TRUE), 400L)
+  expect_identical(f(x, y), fct_to_combine(x, y))
+  expect_identical(as.integer(f(x, y)), rep(c(1L, 2L, 3L, NA_integer_), 400L))
+})
