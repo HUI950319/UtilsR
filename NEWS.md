@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` skips the empty restoration frame when there are no time predictors.
+
 * `impute_na_knn()` avoids a second classed column slice when predictors need no integer64 conversion.
 
 * `impute_na_knn()` avoids factor class lookups for ordinary donor vectors.
