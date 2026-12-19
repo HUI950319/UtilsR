@@ -1106,6 +1106,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     if (length(text) >= 129L && col_w[j] >= measured_w[j] &&
         isTRUE(all(grepl("^[ -~]*$", text, useBytes = TRUE)))) {
       gap <- col_w[j] - nchar(text, type = "bytes")
+      if (max(gap) == 0L) return(text)
       return(switch(side, left = paste0(text, strrep(" ", gap)),
         right = paste0(strrep(" ", gap), text),
         center = paste0(strrep(" ", ceiling(gap / 2)), text, strrep(" ", floor(gap / 2)))))

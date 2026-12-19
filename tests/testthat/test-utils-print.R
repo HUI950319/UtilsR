@@ -4568,3 +4568,14 @@ test_that("Reuse sequential column order when every console field fits", {
   render <- function(fn) capture.output(fn(d, width = 100L, p_col = "p"))
   expect_identical(render(f), render(pr_table))
 })
+
+test_that("Return fully aligned ASCII table cells without padding", {
+  f <- pr_table
+  environment(f) <- list2env(list("strrep" = function(x, times) {
+    if (identical(substitute(times), quote(gap))) stop("performed redundant work")
+    base::"strrep"(x, times)
+  }), parent = environment(f))
+  d <- data.frame(key = sprintf("%03d", 1:180))
+  render <- function(fn) capture.output(fn(d, n = Inf, width = 40L, align = 'left'))
+  expect_identical(render(f), render(pr_table))
+})

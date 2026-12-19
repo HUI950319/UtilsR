@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` skips padding allocation for uniformly wide ASCII headers and cells.
+
 * `pr_table()` uses sequential positions once every optional column fits.
 
 * `pr_table()` avoids a set difference when all displayed columns are required.
