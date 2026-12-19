@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` avoids computing start offsets for grouped native dates and timestamps.
+
 * `fct_to_combine()` avoids a separate run-start vector for sorted numeric components.
 
 * `fct_to_combine()` gathers repeated numeric representatives at cumulative run ends without generating start offsets.

@@ -1760,3 +1760,14 @@ test_that("Extract ordered numeric tuple labels at the existing run endpoints", 
   y <- factor(rep(c("X", "Y", "Z"), length.out = length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Collect time tuple labels directly at cumulative run lengths", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- as.Date("2021-02-03") + rep(390:1, each = 4L)
+  y <- factor(rep(c("X", "Y"), length.out = length(x)))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})
