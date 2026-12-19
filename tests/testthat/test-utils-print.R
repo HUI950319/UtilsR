@@ -4296,3 +4296,15 @@ test_that("Keep required console columns in their original order without dedupli
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 48)),
                    capture.output(pr_table(d, p_col = c("p", "q"), width = 48)))
 })
+
+test_that("Skip sorting the visible column positions when no optional field fits", {
+  f <- pr_table
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(c(keep, optional[seq_len(fitted)])))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
+  expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 14)),
+                   capture.output(pr_table(d, p_col = c("p", "q"), width = 14)))
+})
