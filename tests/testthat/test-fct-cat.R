@@ -2179,3 +2179,13 @@ test_that("Recognize entirely missing character categories before ordering label
   x <- setNames(rep(NA_character_, 1200L), as.character(1:1200))
   expect_identical(f(x), factor(x))
 })
+
+test_that("Validate group labels without a vector of negated names", {
+  f <- fct_cat
+  environment(f) <- list2env(list("!" = function(x, ...) {
+    if (identical(substitute(x), quote(nzchar(names(groups))))) stop("performed redundant work")
+    base::"!"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(seq_len(300L), 2L))
+  expect_identical(f(x, groups = list(early = 1:100, late = 101:300)), fct_cat(x, groups = list(early = 1:100, late = 101:300)))
+})

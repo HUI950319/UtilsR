@@ -130,7 +130,7 @@ fct_cat <- function(x, ...,
 
   if (!is.null(groups) &&
       (!is.list(groups) || !is.null(dim(groups)) || is.null(names(groups)) ||
-       anyNA(names(groups)) || any(!nzchar(names(groups))))) {
+       anyNA(names(groups)) || !all(nzchar(names(groups))))) {
     cli::cli_abort("{.arg groups} must be a named list with non-empty names, e.g. {.code list(early = 1:2, late = 3:4)}.")
   }
   x <- .as_factor(x)
