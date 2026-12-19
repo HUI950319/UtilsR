@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` selects counts directly when every factor level is present in the marker dictionary.
+
 * `check_na()` bypasses the marker helper for columns outside its factor and character domains.
 
 * `stat_ci_parse()` computes each scale excess once for voting and asymmetry scoring.

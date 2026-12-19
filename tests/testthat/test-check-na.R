@@ -2108,3 +2108,17 @@ test_that("Skip marker dispatch for nontext data quality columns", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Reuse complete factor marker flags in dictionary order", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(previous_hits)) && identical(substitute(i), quote(tally$codes))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep(c("missing", "yes", NA), 1600L)))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
