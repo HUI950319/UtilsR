@@ -903,3 +903,13 @@ test_that("Reuse a single interval field for adjacent run detection", {
   x <- rep(1:3, each = 600L)
   expect_identical(f(x, x), rep(stat_ci(1:3, 1:3), each = 600L))
 })
+
+test_that("Keep distinct confidence inputs together for missingness checks", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(inputs)) && identical(substitute(i), quote(keep))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.52, 5.31, 8.13), 450L)
+  expect_identical(f(x, x - 0.25, x + 0.6), stat_ci(x, x - 0.25, x + 0.6))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` avoids filtering the input list when all long numeric fields are independent.
+
 * `fct_cat()` checks short in-range double positions against their integer conversion without truncating again.
 
 * `fct_cat()` avoids set subtraction when sparse inputs have no observed levels.

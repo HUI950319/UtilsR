@@ -122,7 +122,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
           keep[[i]] <- !any(vapply(inputs[seq_len(i - 1L)], rlang::is_reference, logical(1L), y = value))
         }
       }
-      inputs <- inputs[keep]
+      if (!all(keep)) inputs <- inputs[keep]
     }
     incomplete <- vapply(inputs, function(x) is.object(x) || anyNA(x), logical(1L))
     if (!any(incomplete)) return(TRUE)
