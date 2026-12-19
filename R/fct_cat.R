@@ -258,7 +258,9 @@ fct_cat <- function(x, ...,
         tryCatch(.check_integer_index(unlist(dots, use.names = FALSE),
                                       "reorder index", length(cur)), error = function(e) NULL)
       }
-      if (is.null(indices)) {
+      if (length(dots) == 1L && is.null(attributes(dots[[1L]]))) {
+        indices <- .check_integer_index(dots[[1L]], "reorder index", length(cur))
+      } else if (is.null(indices)) {
         indices <- lapply(dots, .check_integer_index,
                           arg_name = "reorder index", n_levels = length(cur))
         indices <- unlist(indices, use.names = FALSE)

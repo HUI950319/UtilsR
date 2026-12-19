@@ -2220,3 +2220,13 @@ test_that("Keep a single plain character level order intact", {
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, rev(levels(x))), fct_cat(x, rev(levels(x))))
 })
+
+test_that("Validate a lone numeric factor order directly", {
+  f <- fct_cat
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("performed redundant work")
+    base::"unlist"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(seq_len(300L), 2L))
+  expect_identical(f(x, c(9L, 3L, 5L, 8L)), fct_cat(x, c(9L, 3L, 5L, 8L)))
+})
