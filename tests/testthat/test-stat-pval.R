@@ -2213,3 +2213,14 @@ test_that("Strip operators directly from complete bounded P columns", {
   expect_identical(f(x), x)
   expect_error(f(c("<0.01", ">1")), "strict bound")
 })
+
+test_that("Skip missing symbol lookup when every probability has a numeric bound", {
+  f <- stat_pval
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::"%in%"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("<=%.6f", (1:1300) / 1300)
+  expect_identical(f(x), x)
+  expect_identical(stat_pval(c("NaN", "<0.2", "NA")), c(NA, "<0.2", NA))
+})

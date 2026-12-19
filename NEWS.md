@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses the numeric-bound grammar to rule out missing symbols on fully bounded rows.
+
 * `stat_pval()` strips operators from all-bound vectors without gathering and restoring every row.
 
 * `stat_pval()` checks encoding validity before testing for byte strings without allocating a combined mask.

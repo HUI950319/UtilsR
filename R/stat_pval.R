@@ -318,8 +318,10 @@ stat_pval <- function(x,
     } else if (length(bound_rows)) {
       values[bound_at] <- sub(paste0("^", prefix), "", normalized[bound_at], perl = TRUE)
     }
-    missing_tokens <- values %in% c("NA", "NaN")
-    if (any(missing_tokens)) values[missing_tokens] <- NA_character_
+    if (length(bound_at) < length(values)) {
+      missing_tokens <- values %in% c("NA", "NaN")
+      if (any(missing_tokens)) values[missing_tokens] <- NA_character_
+    }
     .parse_decimal_tokens(values)
   } else if (is.numeric(x)) {
     x
