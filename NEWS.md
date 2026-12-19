@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` omits the single-index lookup when only pairs and empty groups need labels.
+
 * `fct_to_group()` reuses the maximum group size when deciding how to construct pair captions.
 
 * `fct_to_group()` keeps the caller's fully named plain grouping list intact.
