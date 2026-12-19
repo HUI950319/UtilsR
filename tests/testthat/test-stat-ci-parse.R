@@ -2944,3 +2944,14 @@ test_that("Skip half selection for symmetric tight ratio intervals", {
   expect_identical(f(x, exp = TRUE, output = "p"),
                    stat_ci_parse(x, exp = TRUE, output = "p"))
 })
+
+test_that("Inspect asymmetric standard errors for overflow only outside finite extrema", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(!is.finite(half)))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.20 (-1.30, 0.25)", "2.00 (1.95, 3.60)"), 80L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
+                   suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
+})

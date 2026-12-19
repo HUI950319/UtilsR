@@ -260,7 +260,7 @@ stat_ci_parse <- function(x,
           upper <- h[asymmetric_rows]
         }
         half <- ifelse(center > 0, center - lower, upper - center) / z95
-        wide <- which(!is.finite(half))
+        wide <- if (!is.finite(max(half)) || !is.finite(min(half))) which(!is.finite(half))
         if (length(wide)) {
           wide <- wide[is.finite(center[wide]) & is.finite(lower[wide]) & is.finite(upper[wide])]
           half[wide] <- ifelse(center[wide] > 0,
