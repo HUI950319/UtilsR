@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` keeps all three fields in place for batches with only asymmetric intervals.
+
 * `stat_ci_parse()` reuses the selected centre and lower bound for tight ratio standard errors.
 
 * `stat_ci_parse()` uses the complement of scale failures directly on fully parsed inputs.

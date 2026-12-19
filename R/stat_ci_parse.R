@@ -247,9 +247,15 @@ stat_ci_parse <- function(x,
         full[wide] <- h[wide] / (2 * z95) - l[wide] / (2 * z95)
       }
       if (length(asymmetric_rows)) {
-        center <- e_s[asymmetric_rows]
-        lower <- l[asymmetric_rows]
-        upper <- h[asymmetric_rows]
+        if (n_asym == length(e_s)) {
+          center <- e_s
+          lower <- l
+          upper <- h
+        } else {
+          center <- e_s[asymmetric_rows]
+          lower <- l[asymmetric_rows]
+          upper <- h[asymmetric_rows]
+        }
         half <- ifelse(center > 0, center - lower, upper - center) / z95
         wide <- which(!is.finite(half))
         if (length(wide)) {

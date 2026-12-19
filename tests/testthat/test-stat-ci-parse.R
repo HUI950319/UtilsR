@@ -2879,3 +2879,14 @@ test_that("Share selected estimates and bounds across tight ratio calculations",
   expect_identical(f(x, exp = TRUE, level = .9, digits = 15L),
                    stat_ci_parse(x, exp = TRUE, level = .9, digits = 15L))
 })
+
+test_that("Read wholly asymmetric confidence limits without copying each field", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(e_s)) && identical(substitute(i), quote(asymmetric_rows))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.20 (-1.30, 0.25)", "2.00 (1.95, 3.60)"), 80L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
+                   suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
+})
