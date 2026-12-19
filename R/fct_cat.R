@@ -344,7 +344,7 @@ fct_cat <- function(x, ...,
         drop_scores = !identical(unname(lvls[pos]), mapped))
       return(out)
     }
-    groups <- match(observed, pos)
+    groups <- if (ascending && length(pos) == length(lvls)) observed else match(observed, pos)
     recoded <- !is.na(groups)
     target <- lvls[observed]
     target[recoded] <- mapped[groups[recoded]]

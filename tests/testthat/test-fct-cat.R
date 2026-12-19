@@ -2123,3 +2123,14 @@ test_that("Use the sparse tally codes directly when no level is observed", {
   names(x) <- paste0("r", seq_along(x))
   expect_identical(f(x, list(first = 2L)), .recode_factor(x, list(first = 2L)))
 })
+
+test_that("Map complete sparse recodes by their observed level numbers", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c(1L, 900L, 400L, NA), levels = 1:1200)
+  g <- setNames(as.list(1:1200), paste0("label", 1:1200))
+  expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
+})

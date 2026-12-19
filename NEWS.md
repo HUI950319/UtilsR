@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` indexes complete ascending recodes directly by sparse level codes.
+
 * `fct_cat()` uses the existing missing row codes for empty sparse recodes.
 
 * `fct_cat()` shares the character groups used to compute lengths and match literal level names.
