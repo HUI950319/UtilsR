@@ -905,7 +905,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   if (!colour && length(at)) indent <- max(indent, 2L)
   avail <- (width %||% console_width()) - indent
   # The first column and every P-value column must fit.
-  keep <- unique(c(1L, which(is_p)))
+  keep <- if (!length(p_col)) 1L else if (is_p[[1L]]) which(is_p) else c(1L, which(is_p))
   if (avail < length(keep)) {
     cli::cli_abort("The line width must leave at least one character per required column.")
   }

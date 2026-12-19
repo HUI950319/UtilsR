@@ -4284,3 +4284,15 @@ test_that("Classify complete numeric probability cells without a validity mask",
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(c(NA, x[1:4])), ._p_cells(c(NA, x[1:4])))
 })
+
+test_that("Keep required console columns in their original order without deduplication", {
+  f <- pr_table
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(c(1L, which(is_p))))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
+  expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 48)),
+                   capture.output(pr_table(d, p_col = c("p", "q"), width = 48)))
+})

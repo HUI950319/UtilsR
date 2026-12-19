@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` reuses ordered probability positions when the first displayed column is itself a probability.
+
 * `pr_table()` compares complete numeric probabilities directly with significance thresholds.
 
 * `pr_table()` checks for missing headers before building a replacement mask.
