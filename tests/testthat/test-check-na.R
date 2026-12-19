@@ -2122,3 +2122,17 @@ test_that("Reuse complete factor marker flags in dictionary order", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Skip descending order checks for completely tied reports", {
+  f <- check_na
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(-missing_count))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 64L), paste0("v", 1:64)))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
