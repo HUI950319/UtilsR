@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` extracts the occupied integer bins and their values using a short position index.
+
 * `pal_get()` short-circuits the opaque RGB check when a stop has a different width.
 
 * `fct_num()` skips outside-range probes for covered binnings and doubly unbounded fixed cuts.

@@ -4791,3 +4791,15 @@ test_that("Classify opaque hex ramps without merging two colour masks", {
     expect_identical(f(cols, at, 1), .pal_ramp(cols, at, 1))
   }
 })
+
+test_that("Gather compact integer palette keys by first occurrence positions", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(bins)) && identical(substitute(i), quote(first)) && is.logical(i)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1005L, 1002L, NA_integer_, 1017L, 1000L), 900L)
+  for (rev in c(FALSE, TRUE)) {
+    expect_identical(f(x, rev), .pal_numeric_positions(x, rev))
+  }
+})
