@@ -4369,3 +4369,14 @@ test_that("Use the full sample directly for small sparkline bin probes", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Reuse sorted distinct sparkline values before counting sparse bins", {
+  f <- pr_spark
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(u))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(c(1L, 90L, 170L), each = 20L))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})

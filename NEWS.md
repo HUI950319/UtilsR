@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` avoids reordering an already increasing set of observed bin labels.
+
 * `pr_spark()` avoids gathering the entire finite vector for short noncompact ranges.
 
 * `pr_spark()` reuses the names of the full data frame for the default selection.
