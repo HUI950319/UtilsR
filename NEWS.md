@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` keeps the original input list when all columns contribute missing rows.
+
 * `fct_to_combine()` reuses the observed order of noncontiguous sorted factor codes.
 
 * `fct_to_combine()` preserves missing codes for a single factor with an empty dictionary without a tally.
