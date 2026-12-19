@@ -2264,3 +2264,14 @@ test_that("Inspect fully classed table columns without copying the frame", {
   styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Check palette index and encoding failures without a combined mask", {
+  f <- show_color
+  environment(f) <- list2env(list("|" = function(e1, e2) {
+    if (identical(substitute(e1), quote(numeric_index))) stop("performed redundant work")
+    base::"|"(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- grDevices::colors()[1:150]
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

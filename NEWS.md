@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` tests palette indices and invalid encodings separately without a full logical union.
+
 * `.cat_tb()` visits all-classed input directly during SPSS metadata inspection.
 
 * `.cat_tb()` uses native data frames without a second coercion.

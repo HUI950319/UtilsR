@@ -944,7 +944,7 @@ show_color <- function(x, rev = FALSE) {
     numeric_index[non_hex] <- !is.na(suppressWarnings(as.numeric(colours[non_hex])))
   }
   # Parse labels together, retaining alpha; inspect values only after failure.
-  hex <- if (any(numeric_index | bad_encoding)) NULL else {
+  hex <- if (any(numeric_index) || any(bad_encoding)) NULL else {
     tryCatch({
       rgba <- grDevices::col2rgb(colours, alpha = TRUE)
       codes <- .pal_hex(colours, rgba)
