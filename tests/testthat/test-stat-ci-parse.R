@@ -2933,3 +2933,14 @@ test_that("Avoid full endpoint copies for uniformly wide precision checks", {
   expect_identical(f(x, exp = FALSE, output = "p", digits = 7900L),
                    stat_ci_parse(x, exp = FALSE, output = "p"))
 })
+
+test_that("Skip half selection for symmetric tight ratio intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("ifelse" = function(test, yes, no) {
+    if (identical(substitute(test), quote(asym[tight]))) stop("performed redundant work")
+    base::"ifelse"(test, yes, no)
+  }), parent = environment(f))
+  x <- sprintf("%.17g (%.17g, %.17g)", 2, 2 - 1e-12, 2 + 1e-12)
+  expect_identical(f(x, exp = TRUE, output = "p"),
+                   stat_ci_parse(x, exp = TRUE, output = "p"))
+})

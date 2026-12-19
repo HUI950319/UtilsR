@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` computes the average log half-width directly when tight intervals have no asymmetry.
+
 * `stat_ci_parse()` uses complete fields directly when every displayed width must be checked.
 
 * `stat_ci_parse()` avoids empty exponential transforms for incomplete additive intervals.

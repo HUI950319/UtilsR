@@ -232,8 +232,11 @@ stat_ci_parse <- function(x,
       tight_lo <- lo[tight]
       tight_lower <- log1p((tight_est - tight_lo) / tight_lo)
       tight_upper <- log1p((hi[tight] - tight_est) / tight_est)
-      tight_se <- ifelse(asym[tight], ifelse(e_s[tight] > 0, tight_lower, tight_upper),
-                         (tight_lower + tight_upper) / 2) / z95
+      tight_asym <- if (n_asym) asym[tight] else FALSE
+      tight_se <- if (any(tight_asym)) {
+        ifelse(tight_asym, ifelse(e_s[tight] > 0, tight_lower, tight_upper),
+               (tight_lower + tight_upper) / 2) / z95
+      } else (tight_lower + tight_upper) / 2 / z95
     }
     # Full width for symmetric intervals; for asymmetric ones the half facing
     # the null, so that p < 0.05 exactly when the interval excludes the null
