@@ -594,6 +594,10 @@ fct_cat <- function(x, ...,
     n <- length(x)
     if (n >= 1024L) {
       first <- x[[1L]]
+      if (is.na(first) && is.na(x[[n]]) && all(is.na(x))) {
+        return(structure(rep.int(NA_integer_, n), names = names(x), levels = character(),
+                         class = "factor"))
+      }
       if (identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) &&
           isTRUE(all(x == first))) {
         return(structure(rep.int(1L, n), names = names(x), levels = first, class = "factor"))

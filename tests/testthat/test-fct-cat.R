@@ -2169,3 +2169,13 @@ test_that("Return existing missing binary codes for a fully selected reference",
   names(x) <- paste0("r", seq_along(x))
   expect_identical(f(x, 1:2), .do_binary(x, 1:2))
 })
+
+test_that("Recognize entirely missing character categories before ordering labels", {
+  f <- .as_factor
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- setNames(rep(NA_character_, 1200L), as.character(1:1200))
+  expect_identical(f(x), factor(x))
+})
