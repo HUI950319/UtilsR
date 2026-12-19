@@ -2228,7 +2228,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
   low <- v <= 0.03928
   v[low] <- v[low] / 12.92
-  v[!low] <- ((v[!low] + 0.055) / 1.055)^2.4
+  high <- !low
+  v[high] <- ((v[high] + 0.055) / 1.055)^2.4
   v
 }
 

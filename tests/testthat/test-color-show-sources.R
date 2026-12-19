@@ -4847,3 +4847,13 @@ test_that("Check palette encodings without allocating an extra invalidity mask",
   Encoding(bad) <- "bytes"
   expect_false(f(c("green", bad)))
 })
+
+test_that("Reuse the upper luminance branch across mixed preview channels", {
+  f <- .pal_linear_channel
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(!low))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(0, .03928, .03929, .5, 1)
+  expect_identical(f(x), .pal_linear_channel(x))
+})

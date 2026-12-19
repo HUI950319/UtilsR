@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` creates one upper-channel mask for both the contrast calculation and assignment.
+
 * `pal_get()` short-circuits encoding checks before examining byte flags on invalid colours.
 
 * `pal_get()` uses the one-to-one representation of unique ordinary integer levels.
