@@ -248,8 +248,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     pr_head("check_na", "no missing or special values found", bg = "green")
     return(invisible(NULL))
   }
-  missing_count <- missing_count[rows]
-  special_count <- special_count[rows]
+  if (!identical(rows, seq_along(missing_count))) {
+    missing_count <- missing_count[rows]
+    special_count <- special_count[rows]
+  }
   res_na <- data.frame(
     variable = names(data)[rows],
     missing_count = missing_count,

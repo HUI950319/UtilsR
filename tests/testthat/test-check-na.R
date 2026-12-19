@@ -2178,3 +2178,17 @@ test_that("Reuse selected marker totals when sorting filtered columns", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Keep already ranked quality counts in their source columns", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(missing_count)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 64L), paste0("v", 1:64)))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
