@@ -2257,3 +2257,14 @@ test_that("Count short sparse single-code factors without a sort or join", {
     expect_identical(f(x), .factor_tally(x))
   }
 })
+
+test_that("Retain sorted sparse dictionaries after duplicate removal", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  codes <- rep(c(2L, 100L, 190L), each = 40L)
+  x <- structure(codes, levels = as.character(1:250), class = "factor")
+  expect_identical(f(x), list(codes = c(2L, 100L, 190L), counts = rep(40L, 3L), row_codes = codes))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses already ordered nonmissing factor codes directly after deduplication.
+
 * `check_na()` counts one-code sparse groups directly, including repeated missing codes.
 
 * `check_na()` skips marker detection when no factor code is observed.
