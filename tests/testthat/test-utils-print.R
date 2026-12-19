@@ -4491,3 +4491,13 @@ test_that("Defer integer key value run discovery until the probe repeats", {
   x <- stats::setNames(1:1300, sprintf("k%04d", 1:1300))
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
 })
+
+test_that("Render scalar key value fields without joining a singleton", {
+  f <- ._kv_lines
+  environment(f) <- list2env(list("paste" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == 1L && !is.na(x)) stop("performed redundant work")
+    base::"paste"(x, ...)
+  }), parent = environment(f))
+  x <- list(a = "text", b = 3L, c = NA_real_, d = 1:3)
+  expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
+})

@@ -322,7 +322,7 @@
       total <- format(size, scientific = FALSE, trim = TRUE)
       v <- c(v, sprintf("%s (%s)", cli::symbol$ellipsis, total))
     }
-    paste(v, collapse = ", ")
+    if (length(v) == 1L && !is.na(v)) v else paste(v, collapse = ", ")
   }, character(1), USE.NAMES = FALSE)
   ascii <- length(keys) >= 128L && all(grepl("^[ -~]*$", keys, useBytes = TRUE))
   key_widths <- if (ascii) nchar(keys, type = "bytes") else cli::ansi_nchar(keys, type = "width")
