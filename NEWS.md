@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` keeps one-based combination codes when observed tuples fill an initial interval.
+
 * `fct_to_combine()` delays the vctrs export check until the character sample exhibits contiguous runs.
 
 * `fct_to_combine()` reuses all inputs when every column needs its own class-aware missingness check.

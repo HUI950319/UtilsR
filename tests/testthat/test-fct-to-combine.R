@@ -1684,3 +1684,14 @@ test_that("Probe character tuple runs before loading run support", {
   y <- factor(rep(1:4, 300L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Reuse bounded tuple codes when only an unused suffix is absent", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) stop("performed redundant work")
+    base::"cumsum"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:3, 500L), levels = 1:12)
+  y <- factor(rep(1L, 1500L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

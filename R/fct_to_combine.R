@@ -532,6 +532,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       present <- counts > 0L
       key <- which(present) - 1L
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
+      prefix <- length(key) > 0L && key[[length(key)]] == length(key) - 1L
       fields <- vector("list", length(codes))
       for (j in rev(seq_along(codes))) {
         if (sizes[[j]] == 1L) {
@@ -548,7 +549,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
           "i" = "Choose a different {.arg sep} or relabel the inputs."
         ))
       }
-      result <- if (constant) rep.int(1L, group_n) else if (all(present)) unname(packed) else
+      result <- if (constant) rep.int(1L, group_n) else if (prefix) unname(packed) else
         cumsum(present)[packed]
       if (!is.null(complete_rows)) {
         full <- rep.int(NA_integer_, n)
