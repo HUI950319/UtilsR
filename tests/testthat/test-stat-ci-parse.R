@@ -3006,3 +3006,13 @@ test_that("Normalize complete dash-delimited interval columns directly", {
   x <- c("1e\u20133 (0, 2e\u20133)", "\u20142 (\u20143, \u20141)")
   expect_identical(f(x)$estimate, c(.001, -2))
 })
+
+test_that("Strip terminal stars from full interval columns without row copies", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(xs)) && identical(substitute(i), quote(trailing))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2)**", "2 (1, 3) * ", "3 (2, 4)\t")
+  expect_identical(f(x), .ci_extract(c("1 (0, 2)", "2 (1, 3)", "3 (2, 4)")))
+})

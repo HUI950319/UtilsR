@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` trims whole columns carrying trailing stars or spaces in one pass.
+
 * `stat_ci_parse()` normalizes full columns of Word dashes without gathering and scattering their rows.
 
 * `stat_ci_parse()` skips both punctuation searches when the encoding scan excludes every row.
