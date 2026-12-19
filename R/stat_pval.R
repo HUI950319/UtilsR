@@ -361,7 +361,7 @@ stat_pval <- function(x,
       negative <- startsWith(mantissa, "-") & !zero
       above_one <- !zero & (exponent > unit_exponent |
                               (exponent == unit_exponent & !one))
-      if (any(negative | above_one)) {
+      if (any(negative) || any(above_one)) {
         cli::cli_abort("{.arg x} must contain finite P-values between 0 and 1, or missing values.")
       }
       if (length(bound_at)) {

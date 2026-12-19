@@ -2306,3 +2306,14 @@ test_that("Reuse entire endpoint spellings for binary zero and one checks", {
   x <- c("0", "1", "1e-342", "1.0")
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", "1.000"))
 })
+
+test_that("Short circuit negative probability checks before combining endpoint flags", {
+  f <- stat_pval
+  environment(f) <- list2env(list("|" = function(e1, e2) {
+    if (identical(substitute(e1), quote(negative))) stop("performed redundant work")
+    base::"|"(e1, e2)
+  }), parent = environment(f))
+  expect_identical(f(c("1", "-0"), mode = "pvalue"), c("1.000", "<0.001"))
+  expect_error(f("-1e-450", mode = "pvalue"), "between 0 and 1")
+  expect_error(f("1.000000000000000000001", mode = "pvalue"), "between 0 and 1")
+})
