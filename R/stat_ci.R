@@ -126,7 +126,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
     incomplete <- vapply(inputs, function(x) is.object(x) || anyNA(x), logical(1L))
     if (!any(incomplete)) return(TRUE)
-    incomplete_inputs <- inputs[incomplete]
+    incomplete_inputs <- if (all(incomplete)) inputs else inputs[incomplete]
     if (length(inputs[[1L]]) >= 1024L && !any(vapply(inputs, is.object, logical(1))) &&
         any(vapply(incomplete_inputs, function(x) {
           !is.complex(x) && is.na(x[[1L]]) && is.na(x[[length(x)]]) &&

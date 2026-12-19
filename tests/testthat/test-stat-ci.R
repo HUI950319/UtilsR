@@ -913,3 +913,13 @@ test_that("Keep distinct confidence inputs together for missingness checks", {
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, x - 0.25, x + 0.6), stat_ci(x, x - 0.25, x + 0.6))
 })
+
+test_that("Use all incomplete interval fields directly", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(inputs)) && identical(substitute(i), quote(incomplete))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(NA, 2, 3, 4, NA_real_)
+  expect_identical(f(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)), stat_ci(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)))
+})

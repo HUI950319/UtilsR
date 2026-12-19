@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` avoids copying the incomplete input list when every field contains missing observations.
+
 * `stat_ci()` avoids filtering the input list when all long numeric fields are independent.
 
 * `fct_cat()` checks short in-range double positions against their integer conversion without truncating again.
