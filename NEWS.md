@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` skips copying an empty frame when no factor has an explicit missing level.
+
 * `impute_na_knn()` skips the empty restoration frame when there are no time predictors.
 
 * `impute_na_knn()` avoids a second classed column slice when predictors need no integer64 conversion.

@@ -1916,3 +1916,14 @@ test_that("Bypass empty KNN time restoration frames", {
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Avoid empty KNN factor level backups", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(factor_na))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = factor(rep(letters[1:3], 10L)))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

@@ -398,7 +398,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       is.factor(x) && anyNA(levels(x))
     }, logical(1))
   }
-  factor_na_original <- data_for_impute[factor_na]
+  factor_na_original <- if (any(factor_na)) data_for_impute[factor_na]
   factor_na_codes <- list()
   for (var_name in names(factor_na_original)) {
     x <- factor_na_original[[var_name]]
