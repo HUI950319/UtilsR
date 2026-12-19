@@ -292,9 +292,12 @@ fct_cat <- function(x, ...,
   if (length(newlevels) == 0) return(x)
 
   lvls <- levels(x)
+  if (!checked_indices) {
+    literal_flags <- vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
+  }
   if (checked_indices) {
     pos <- indices %||% unlist(newlevels, use.names = FALSE)
-  } else if (all(vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L)))) {
+  } else if (all(literal_flags)) {
     # Match all character labels at once rather than hashing the same
     # factor level dictionary separately for every recode group.
     selected <- unlist(newlevels, use.names = FALSE)
@@ -306,7 +309,7 @@ fct_cat <- function(x, ...,
   } else {
     matches <- vector("list", length(newlevels))
     if (length(lvls) >= 128L) {
-      literal <- which(vapply(newlevels, function(x) is.character(x) && !is.object(x), logical(1L)))
+      literal <- which(literal_flags)
       if (length(literal) > 1L) {
         labels <- newlevels[literal]
         sizes <- lengths(labels)

@@ -2230,3 +2230,15 @@ test_that("Validate a lone numeric factor order directly", {
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, c(9L, 3L, 5L, 8L)), fct_cat(x, c(9L, 3L, 5L, 8L)))
 })
+
+test_that("Classify literal recode arguments only once for mixed mappings", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(newlevels)) && { passes <<- passes + 1L; passes > 1L }) stop("performed redundant work")
+    base::"vapply"(x, ...)
+  }), parent = environment(f))
+  passes <- 0L
+  x <- factor(1:256)
+  g <- list(alpha = "1", beta = c("2", "3"), gamma = 4:9)
+  expect_identical(f(x, g), .recode_factor(x, g))
+})
