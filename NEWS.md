@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids mapping the first successful match through a full sequence of remaining positions.
+
 * `check_na()` fills the remaining marker positions directly on a complete pattern match.
 
 * `lv()` reuses one set of alias positions during validation and final column restoration.

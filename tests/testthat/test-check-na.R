@@ -2300,3 +2300,13 @@ test_that("Skip unmatched position remapping when every residual marker matches"
   x <- rep(c("NA", "absent", NA_character_, "unknown"), 500L)
   expect_identical(f(x, c("^NA$", "absent|unknown", "none")), !is.na(x))
 })
+
+test_that("Keep initial marker hits in source coordinates", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(remaining)) && identical(substitute(i), quote(matched)) && length(x) == 1600L) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("ok", "NA", "clean", "unknown"), 400L)
+  expect_identical(f(x, c("absent", "^NA$", "unknown")), rep(c(FALSE, TRUE), 800L))
+})

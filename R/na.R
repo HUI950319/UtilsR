@@ -757,7 +757,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
             hit[remaining] <- TRUE
             break
           }
-          hit[remaining[matched]] <- TRUE
+          at <- if (length(remaining) == length(values)) matched else remaining[matched]
+          hit[at] <- TRUE
           if (i == n_patterns) break
           remaining <- remaining[-matched]
           remaining_values <- remaining_values[-matched]
