@@ -233,14 +233,15 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else {
       counts <- missing_count[selected]
-      tied_special <- same_special
-      if (!tied_special && length(selected) >= 32L && length(selected) < length(special_count)) {
-        shown_special <- special_count[selected]
-        tied_special <- min(shown_special) == max(shown_special)
+      shown_special <- if (!same_special) {
+        if (length(selected) == length(special_count)) special_count else special_count[selected]
       }
+      tied_special <- same_special || (length(selected) >= 32L &&
+        length(selected) < length(special_count) && min(shown_special) == max(shown_special))
       if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
         selected
-      } else selected[order(counts, special_count[selected], decreasing = TRUE)]
+      } else if (tied_special) selected[order(counts, decreasing = TRUE)] else
+        selected[order(counts, shown_special, decreasing = TRUE)]
     }
   }
   if (!length(rows)) {

@@ -2164,3 +2164,17 @@ test_that("Select missing columns directly when markers are disabled", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Reuse selected marker totals when sorting filtered columns", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(special_count)) && identical(substitute(i), quote(selected))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character())))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
