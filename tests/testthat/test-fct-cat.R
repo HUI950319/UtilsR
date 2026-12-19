@@ -2199,3 +2199,14 @@ test_that("Reuse plain character labels in factor relabelling", {
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, new_labels = sprintf("key%03d", 1:300)), fct_cat(x, new_labels = sprintf("key%03d", 1:300)))
 })
+
+test_that("Avoid collecting unused factor mode arguments", {
+  f <- fct_cat
+  environment(f) <- list2env(list("list" = function(...) {
+    if (...length() == 0L) stop("performed redundant work")
+    base::"list"(...)
+  }), parent = environment(f))
+  x <- factor(c("high", "low", NA))
+  expect_identical(f(x), x)
+  expect_identical(f(1:12), factor(1:12))
+})
