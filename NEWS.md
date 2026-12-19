@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` avoids querying run support when adjacent colour candidates seldom repeat.
+
 * `pal_get()` defers the numeric run helper lookup until the sample is repeated and sorted.
 
 * `pal_get()` reuses unadorned double coordinates over a unit interval without another conversion.

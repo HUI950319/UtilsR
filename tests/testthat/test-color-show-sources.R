@@ -4912,3 +4912,13 @@ test_that("Check discrete numeric repetition before looking up run support", {
   x <- rep(c(3L, 5L, 1L), 600L)
   expect_identical(f(x), c("3", "5", "1"))
 })
+
+test_that("Defer palette validation run lookup for alternating colours", {
+  f <- .pal_are_colors
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  expect_true(f(rep(c("navy", "tomato", "skyblue"), 600L)))
+  expect_false(f(rep(c("navy", "bad-colour"), 800L)))
+})

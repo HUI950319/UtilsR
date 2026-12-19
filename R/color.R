@@ -1261,10 +1261,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         grepl("^[ -~]+$", first, useBytes = TRUE) && isTRUE(all(x == first))) {
       x <- first
     } else if (.pal_use_unique(x)) {
-      sizes <- if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
-                   "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      sizes <- if (is.character(x) && !is.object(x) && is.null(dim(x))) {
         probe <- seq.int(1L, n - 1L, length.out = 32L)
-        if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L) {
+        if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           getExportedValue("vctrs", "vec_run_sizes")(x)
         }
       }
