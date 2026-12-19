@@ -1045,3 +1045,14 @@ test_that("Reuse the scalar cutpoint when classifying two numeric bins", {
   breaks <- c(left = -Inf, mid = 0, right = Inf)
   expect_identical(f(x, breaks, c("A", "B")), .fct_num_cut(x, breaks, c("A", "B")))
 })
+
+test_that("Exclude exterior checks for covered numeric bin ranges", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("<" = function(e1, e2) {
+    if (identical(substitute(e1), quote(max(x[[1L]], x[[n]])))) stop("performed redundant work")
+    base::"<"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c(0, .4, 1), 400L)
+  b <- c(-Inf, .1, .5, Inf)
+  expect_identical(f(x, b, letters[1:3]), cut(x, breaks = b, labels = letters[1:3], include.lowest = TRUE))
+})
