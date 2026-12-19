@@ -286,9 +286,10 @@
   } else as.list(x)
   if (!length(x)) return(character())
   if (!plain_atomic && !bulk) {
-    keep <- !vapply(x, is.null, logical(1))
-    if (!any(keep)) return(character())
-    if (!all(keep)) {
+    empty <- vapply(x, is.null, logical(1))
+    if (all(empty)) return(character())
+    if (any(empty)) {
+      keep <- !empty
       keys <- keys[keep]
       x <- x[keep]
     }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_kv()` keeps the original list and its keys without inverting an all-false removal mask.
+
 * `pr_spark()` computes the leading spaces once across rows that need clipping.
 
 * `pr_spark()` avoids alias classification for short columns below the reuse threshold.

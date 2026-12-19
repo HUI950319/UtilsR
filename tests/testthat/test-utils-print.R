@@ -4470,3 +4470,14 @@ test_that("Reuse sparkline indentation on narrow consoles", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Invert key value exclusions only when null entries occur", {
+  f <- ._kv_lines
+  environment(f) <- list2env(list("!" = function(x, ...) {
+    if (identical(substitute(x), quote(vapply(x, is.null, logical(1))))) stop("performed redundant work")
+    base::"!"(x, ...)
+  }), parent = environment(f))
+  x <- list(item = "abc", count = 2L, sample = 1:3)
+  expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
+  expect_identical(f(list(a = NULL, b = "keep")), f(list(b = "keep")))
+})
