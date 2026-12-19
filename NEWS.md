@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` applies the white background directly to entire translucent colour channels.
+
 * `pal_show()` creates one upper-channel mask for both the contrast calculation and assignment.
 
 * `pal_get()` short-circuits encoding checks before examining byte flags on invalid colours.

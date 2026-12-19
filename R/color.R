@@ -2331,12 +2331,16 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     256L * (match(alpha_bytes, opacity_levels) - 1L) + 1L
   } else 1L
   translucent <- if (is.null(linear_bytes) && length(low_alpha) && low_alpha < 255L) alpha_bytes != 255L
-  alpha <- if (length(translucent)) alpha_bytes[translucent] / 255
+  all_translucent <- length(translucent) && all(translucent)
+  alpha <- if (all_translucent) alpha_bytes / 255 else
+    if (length(translucent)) alpha_bytes[translucent] / 255
   channel <- function(i) {
     if (!is.null(linear_bytes)) return(linear_bytes[rgba[i, ] + offsets])
     v <- rgba[i, ] / 255
     # Preview tiles are drawn on white; contrast uses the composited colour.
-    if (length(alpha)) v[translucent] <- v[translucent] * alpha + 1 - alpha
+    if (all_translucent) {
+      v <- v * alpha + 1 - alpha
+    } else if (length(alpha)) v[translucent] <- v[translucent] * alpha + 1 - alpha
     .pal_linear_channel(v)
   }
   luminance <- 0.2126 * channel(1L) + 0.7152 * channel(2L) + 0.0722 * channel(3L)

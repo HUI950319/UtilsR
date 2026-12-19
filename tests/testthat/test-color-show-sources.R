@@ -4857,3 +4857,13 @@ test_that("Reuse the upper luminance branch across mixed preview channels", {
   x <- c(0, .03928, .03929, .5, 1)
   expect_identical(f(x), .pal_linear_channel(x))
 })
+
+test_that("Composite fully translucent preview channels without gathering every swatch", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(alpha_bytes)) && identical(substitute(i), quote(translucent))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("#FFFFFF01", "#EEDDCC4F", "#000000FE")
+  expect_identical(f(x, max_colors = 3L)$data, .pal_show_colors(x, max_colors = 3L)$data)
+})
