@@ -2264,3 +2264,13 @@ test_that("Derive dense merged factor levels from occupied group names", {
   g <- list(a = 1:800, empty = integer(), b = 801:1600)
   expect_identical(f(x, g, checked_indices = TRUE), factor(rep(rep(c("a", "b"), each = 800L), 2L)))
 })
+
+test_that("Use native codes for binary factors already in reference order", {
+  f <- .do_binary
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(level_codes)) && identical(substitute(i), quote(x))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- ordered(rep(c("a", "b", NA), 500L))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})

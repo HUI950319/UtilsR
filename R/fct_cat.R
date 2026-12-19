@@ -476,7 +476,7 @@ fct_cat <- function(x, ...,
     # A binary split needs only a two-code lookup, not a full label recode.
     level_codes <- rep.int(2L, n_lvl)
     level_codes[ref_idx] <- 1L
-    out <- level_codes[x]
+    out <- if (n_lvl == 2L && length(ref_idx) == 1L && ref_idx[[1L]] == 1L) as.integer(x) else level_codes[x]
     both <- length(out) >= 1024L && isTRUE(out[[1L]] != out[[length(out)]])
     present <- if (both) c(TRUE, TRUE) else tabulate(out, nbins = 2L) > 0L
     labels <- c(ref_name, "Oth")
