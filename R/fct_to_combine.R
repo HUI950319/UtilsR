@@ -412,8 +412,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
         sample <- seq.int(1L, n - 1L, length.out = 32L)
         if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
-          keys <- v[cumsum(sizes) - sizes + 1L]
-          if (length(keys) < n / 4L && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
+          keys <- if (length(sizes) < n / 4L) v[cumsum(sizes) - sizes + 1L]
+          if (length(keys) && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
             if (is.unsorted(keys)) {
               ordered <- order(keys)
               codes <- integer(length(keys))

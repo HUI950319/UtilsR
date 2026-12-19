@@ -1628,3 +1628,16 @@ test_that("Merge complete sets of incomplete tuple inputs without a list copy", 
   y <- rep(c(1L, NA_integer_, 2L), 500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Screen long text run counts before materializing combination keys", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(cumsum(sizes) - sizes + 1L))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("t%04d", rev(seq_len(1400L)))
+  at <- seq.int(1L, length(x) - 1L, length.out = 32L)
+  x[at + 1L] <- x[at]
+  y <- rep(1:7, 200L)
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

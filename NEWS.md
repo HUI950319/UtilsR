@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` skips run-head extraction for high-cardinality text after sampling.
+
 * `fct_to_combine()` keeps the original input list when all columns contribute missing rows.
 
 * `fct_to_combine()` reuses the observed order of noncontiguous sorted factor codes.
