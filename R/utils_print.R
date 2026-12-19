@@ -1094,7 +1094,9 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     fitted <- fitted + 1L
     remaining <- remaining - needed - gap
   }
-  if (fitted) keep <- sort(c(keep, optional[seq_len(fitted)]))
+  if (fitted) {
+    keep <- if (fitted == length(optional)) seq_along(cells) else sort(c(keep, optional[seq_len(fitted)]))
+  }
   aligned_cells <- lapply(keep, function(j) {
     text <- c(headers[j], cells[[j]])
     if (col_w[j] < measured_w[j]) text <- ._pr_trim(text, col_w[j])

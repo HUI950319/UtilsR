@@ -4557,3 +4557,14 @@ test_that("Skip optional position matching for fully required console tables", {
   render <- function(fn) capture.output(fn(d, width = 30L, p_col = "p"))
   expect_identical(render(f), render(pr_table))
 })
+
+test_that("Reuse sequential column order when every console field fits", {
+  f <- pr_table
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(c(keep, optional[seq_len(fitted)])))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(item = letters[1:4], score = 11:14, p = c(0.001, 0.5, 0.02, 0.86))
+  render <- function(fn) capture.output(fn(d, width = 100L, p_col = "p"))
+  expect_identical(render(f), render(pr_table))
+})
