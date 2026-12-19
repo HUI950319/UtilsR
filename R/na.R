@@ -333,7 +333,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (!length(percent) || max(percent) == 0) return(list())
     bands <- findInterval(percent, c(0, limits), left.open = TRUE)
     rows <- which(bands > 0L)
-    groups <- structure(4L - bands[rows], levels = c("high", "medium", "low"), class = "factor")
+    if (length(rows) < length(bands)) bands <- bands[rows]
+    groups <- structure(4L - bands, levels = c("high", "medium", "low"), class = "factor")
     split(rows, groups)
   }
 

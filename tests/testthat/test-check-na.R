@@ -2220,3 +2220,17 @@ test_that("Skip the missingness shading pass when no selected column has gaps", 
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Reuse complete shading band assignments in data quality tables", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(bands)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character())))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
