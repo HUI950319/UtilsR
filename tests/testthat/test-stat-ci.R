@@ -964,3 +964,13 @@ test_that("Keep independent confidence grouping fields in place", {
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
+
+test_that("Collect representative numeric intervals from cumulative run lengths", {
+  f <- stat_ci
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c(2.01, 5.02, 7.03), each = 900L)
+  expect_identical(f(x, x - 0.2, x + 0.4), stat_ci(x, x - 0.2, x + 0.4))
+})

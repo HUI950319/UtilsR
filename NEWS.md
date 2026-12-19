@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses one cumulative index for repeated runs of numeric estimates and endpoints.
+
 * `stat_ci()` avoids subsetting the formatter key list when there are no duplicate references.
 
 * `stat_ci()` identifies the changing argument positions once for both uniqueness checks and grouping.
