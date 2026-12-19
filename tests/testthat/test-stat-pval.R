@@ -2328,3 +2328,13 @@ test_that("Read zero signs directly for plain all-zero columns", {
   expect_identical(f(x, mode = "plain"), rep(c("-0.00", "0.00"), 1200L))
   expect_identical(f(rep(-0, 1200L), mode = "plain"), rep("-0.00", 1200L))
 })
+
+test_that("Skip decimal width rendering for validated positive probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(format_x[is.finite(format_x)]))) stop("performed redundant work")
+    base::"trunc"(x, ...)
+  }), parent = environment(f))
+  x <- c(.125, 1)
+  expect_identical(f(x, mode = "pvalue", digits = 8190L), sprintf("%.8190f", x))
+})
