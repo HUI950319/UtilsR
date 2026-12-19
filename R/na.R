@@ -444,6 +444,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (!is.null(special) && length(special) == 0L) return(0)
   if (is.factor(x)) {
     tally <- tally %||% .factor_tally(x)
+    if (!length(tally$codes)) return(0)
     u <- levels(x)
     if (length(tally$codes) != length(u)) u <- u[tally$codes]
     n <- tally$counts

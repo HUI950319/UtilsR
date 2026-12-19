@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` skips marker detection when no factor code is observed.
+
 * `check_na()` keeps the original band vector when all displayed rows have a positive percentage.
 
 * `check_na()` skips preparing missingness fill groups for tables without missing values.

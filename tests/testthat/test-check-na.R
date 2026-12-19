@@ -2234,3 +2234,14 @@ test_that("Reuse complete shading band assignments in data quality tables", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Bypass marker dictionaries for factors without observed levels", {
+  f <- .count_special_values
+  environment(f) <- list2env(list(".is_special_value" = function(x, ...) {
+    if (length(x) == 0L) stop("performed redundant work")
+    .is_special_value(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_character_, 800L), levels = c("NA", "no"))
+  expect_identical(f(x), 0)
+  expect_identical(f(factor(c(NA, "NA"), exclude = NULL)), 1)
+})
