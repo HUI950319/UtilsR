@@ -2976,3 +2976,13 @@ test_that("Expand distinct interval runs in their original order", {
   x <- rep(c("1.00 (0.0, 2.00)", "2 (1, 3)", "3.0 [2; 4]"), each = 500L)
   expect_identical(f(x, need_unit = FALSE), .ci_extract(x, need_unit = FALSE))
 })
+
+test_that("Reuse uniform interval units across all three fields", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("performed redundant work")
+    base::"rep"(x, ...)
+  }), parent = environment(f))
+  x <- rep("1.0 (0.0, 2.0)", 1600L)
+  expect_identical(f(x)$unit, matrix(.1, 1600L, 3L))
+})

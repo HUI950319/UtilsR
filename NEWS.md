@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` expands a shared decimal unit as a single scalar for constant printed intervals.
+
 * `stat_ci_parse()` avoids rematching run heads that already enumerate the format keys.
 
 * `stat_ci_parse()` reuses symmetric displacements and centres when restoring very narrow intervals.
