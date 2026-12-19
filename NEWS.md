@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` checks decimal endpoints directly when every value rounds to an endpoint.
+
 * `stat_pval()` avoids empty power-of-ten carry writes while rounding subnormal labels.
 
 * `stat_pval()` shares the selected coefficient and precision vectors across both sides of a rounding cut.

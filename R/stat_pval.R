@@ -349,7 +349,7 @@ stat_pval <- function(x,
     }
     if (length(edge)) {
       # Inspect decimal text where rounding or parser overflow can hide values.
-      endpoint <- values[edge]
+      endpoint <- if (length(edge) == length(values)) values else values[edge]
       parts <- .pvalue_decimal_parts(endpoint)
       mantissa <- parts$mantissa
       exponent <- parts$exponent

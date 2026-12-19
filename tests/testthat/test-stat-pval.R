@@ -2296,3 +2296,13 @@ test_that("Propagate subnormal P carries only when digits overflow", {
   x <- rep(c("2.51e-324", "3.5e-324"), 70L)
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Reuse entire endpoint spellings for binary zero and one checks", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(edge))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("0", "1", "1e-342", "1.0")
+  expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", "1.000"))
+})
