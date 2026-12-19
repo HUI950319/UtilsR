@@ -1883,7 +1883,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
           }
           tab <- NULL
           if (is.character(ok) && !is.object(ok) && length(ok) >= 1024L &&
-              "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(ok))) {
+              isFALSE(is.unsorted(ok)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(ok)
             if (length(sizes) < length(ok) / 2L) {
               labels <- ok[cumsum(sizes) - sizes + 1L]

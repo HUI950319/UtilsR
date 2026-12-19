@@ -4435,3 +4435,14 @@ test_that("Compare tied character sparkline frequencies with the known peak", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Check text ordering before requesting sparkline run helpers", {
+  f <- pr_spark
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(word = rep(c("zinc", "iron", "gold"), 400L))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})
