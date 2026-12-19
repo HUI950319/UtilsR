@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` omits name selection when the source palette has no names.
+
 * `pal_show()` applies the white background directly to entire translucent colour channels.
 
 * `pal_show()` creates one upper-channel mask for both the contrast calculation and assignment.

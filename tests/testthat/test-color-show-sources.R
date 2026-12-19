@@ -4867,3 +4867,15 @@ test_that("Composite fully translucent preview channels without gathering every 
   x <- c("#FFFFFF01", "#EEDDCC4F", "#000000FE")
   expect_identical(f(x, max_colors = 3L)$data, .pal_show_colors(x, max_colors = 3L)$data)
 })
+
+test_that("Avoid name slices for unnamed palette previews", {
+  f <- .pal_resize
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(cols))) && identical(substitute(i), quote(indices)) && is.null(x)) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- structure(c("#111111", "#EEEEEE", "red"), type = "continuous")
+  expect_identical(f(x, 2L), .pal_resize(x, 2L))
+  names(x) <- letters[1:3]
+  expect_identical(f(x, 1L), .pal_resize(x, 1L))
+})
