@@ -972,8 +972,9 @@ show_color <- function(x, rev = FALSE) {
       valid <- rep(TRUE, length(to_check))
       for (start in seq.int(1L, length(to_check), by = 256L)) {
         at <- seq.int(start, min(start + 255, length(to_check)))
-        if (!can_draw(to_check[at])) {
-          valid[at] <- vapply(to_check[at], can_draw, logical(1), USE.NAMES = FALSE)
+        chunk <- to_check[at]
+        if (!can_draw(chunk)) {
+          valid[at] <- vapply(chunk, can_draw, logical(1), USE.NAMES = FALSE)
         }
       }
     }

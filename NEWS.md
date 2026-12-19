@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` passes each failing validation block directly to the individual colour checks.
+
 * `show_color()` computes the white background once for all three alpha-blended channels.
 
 * `show_color()` avoids empty diagnostic replacement for ordinary invalid colour names.

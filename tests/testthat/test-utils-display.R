@@ -2310,3 +2310,17 @@ test_that("Share the white background contribution across translucent swatch cha
   x <- c("#12345688", "#ABCDEF11", "red", "#FAFAFA00")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Reuse failed console colour chunks during detailed diagnosis", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(to_check)) && identical(substitute(i), quote(at)) && { blocks <<- blocks + 1L; blocks > 2L }) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  blocks <- 0L
+  x <- c(grDevices::colors()[1:300], "not-a-colour", "8")
+  diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
+  message <- diagnostic(f)
+  expect_match(message, "301.*302")
+  expect_identical(message, diagnostic(show_color))
+})
