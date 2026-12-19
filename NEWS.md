@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` avoids slicing the original data when numeric selectors cover the entire table in order.
+
 * `.cat_tb()` skips candidate extraction for an explicit empty or unmatched numeric selector.
 
 * `.cat_tb()` avoids building missing-value masks for complete text probes.

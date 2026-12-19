@@ -2219,3 +2219,14 @@ test_that("Return tables immediately when no requested numeric fields exist", {
   styles <- function(fn) fn(d, numeric_columns = "absent", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Reuse complete table selections for numeric formatting", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(fmt_cols))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(one = 1:8, two = (1:8) / 3)
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
