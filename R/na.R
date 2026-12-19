@@ -250,12 +250,13 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     pr_head("check_na", "no missing or special values found", bg = "green")
     return(invisible(NULL))
   }
-  if (!identical(rows, seq_along(missing_count))) {
+  in_order <- identical(rows, seq_along(missing_count))
+  if (!in_order) {
     missing_count <- missing_count[rows]
     special_count <- special_count[rows]
   }
   res_na <- data.frame(
-    variable = names(data)[rows],
+    variable = if (in_order) names(data) else names(data)[rows],
     missing_count = missing_count,
     missing_percentage = (missing_count / n_total) * 100,
     special_count = special_count,

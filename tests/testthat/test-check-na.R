@@ -2409,3 +2409,17 @@ test_that("Reuse the full missing count vector for inclusive quality filters", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Retain original variable names in already ranked quality reports", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(data))) && identical(substitute(i), quote(rows))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
