@@ -714,12 +714,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     exponent <- parts$exponent
     negative <- grepl("^-", mantissa)
     mantissa <- sub("^[+-]", "", mantissa)
-    places <- integer(length(mantissa))
     dotted <- grep(".", mantissa, fixed = TRUE)
     if (length(dotted) == length(mantissa)) {
       places <- nchar(sub("^.*[.]", "", mantissa))
-    } else if (length(dotted)) {
-      places[dotted] <- nchar(sub("^.*[.]", "", mantissa[dotted]))
+    } else {
+      places <- integer(length(mantissa))
+      if (length(dotted)) places[dotted] <- nchar(sub("^.*[.]", "", mantissa[dotted]))
     }
     coefficient <- sub("^0+", "", gsub(".", "", mantissa, fixed = TRUE))
     zero <- coefficient == ""

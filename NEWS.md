@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` computes fully dotted P-value precision without preallocating an unused integer vector.
+
 * `pr_table()` recycles a single refined probability string without assigning it to every selected position.
 
 * `pal_show()` omits name selection when the source palette has no names.

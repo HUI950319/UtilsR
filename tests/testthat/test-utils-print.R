@@ -4179,3 +4179,14 @@ test_that("Use the first refined cell directly for uniform rounding candidates",
   x <- rep(.049999, 1700L)
   expect_identical(f(x), rep(._p_cells(x[[1L]]), length(x)))
 })
+
+test_that("Build decimal place storage only for partially dotted probability text", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("integer" = function(x, ...) {
+    if (identical(substitute(x), quote(length(mantissa)))) stop("performed redundant work")
+    base::"integer"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
+  expect_identical(f(x), ._p_cells(x))
+})
