@@ -4825,3 +4825,13 @@ test_that("Reuse distinct ordered character runs as discrete colour labels", {
   x <- rep(c("a", "b", NA_character_, "d"), each = 600L)
   expect_identical(f(x), c("a", "b", "d"))
 })
+
+test_that("Bypass string collision hashing for plain integer palette levels", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- c(200L, 3L, NA_integer_, 200L, -.Machine$integer.max)
+  expect_identical(f(x), as.character(unique(x[!is.na(x)])))
+})
