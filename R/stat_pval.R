@@ -286,8 +286,10 @@ stat_pval <- function(x,
     keys <- if (constant) first else unique(if (length(heads)) heads else x)
     if (length(keys) < n / 2L) {
       formatted <- stat_pval(keys, digits = d, mode = mode, map_signif = map_signif)
-      out <- if (length(keys) == 1L) rep.int(formatted, n) else
-        if (length(heads)) rep.int(formatted[match(heads, keys)], sizes) else formatted[match(x, keys)]
+      out <- if (length(keys) == 1L) rep.int(formatted, n) else if (length(heads)) {
+        if (length(keys) < length(heads)) formatted <- formatted[match(heads, keys)]
+        rep.int(formatted, sizes)
+      } else formatted[match(x, keys)]
       return(stats::setNames(out, input_names))
     }
   }

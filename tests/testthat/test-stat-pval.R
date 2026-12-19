@@ -2177,3 +2177,15 @@ test_that("Avoid copying parsed probabilities when no decimal one needs correcti
   x <- rep(c("0", "1e-400", "0.01"), 180L)
   expect_identical(f(x, mode = "pvalue"), rep(c("<0.001", "<0.001", "0.010"), 180L))
 })
+
+test_that("Expand distinct P value text runs in encounter order", {
+  f <- stat_pval
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(heads))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  labels <- c("0.15", "<0.01", "1e-4", NA_character_)
+  x <- rep(labels, each = 330L)
+  expect_identical(f(x), rep(stat_pval(labels), each = 330L))
+})

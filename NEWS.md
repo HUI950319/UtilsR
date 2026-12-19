@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` expands distinct consecutive spellings directly from their run lengths.
+
 * `lv()` allocates an exclusion mask only for highlighted factor labels with an explicit NA level.
 
 * `lv()` parses percentage shading directly when every matched cell uses parentheses.
