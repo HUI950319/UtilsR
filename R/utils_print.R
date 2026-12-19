@@ -1943,7 +1943,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
   escaped[is.na(escaped)] <- "<NA>"
   escaped[!nzchar(escaped)] <- '""'
   name <- cli::ansi_align(escaped, max(cli::ansi_nchar(escaped, type = "width")))
-  lines <- paste0(strrep(" ", indent), cli::style_bold(name), "  ",
+  padding <- strrep(" ", indent)
+  lines <- paste0(padding, cli::style_bold(name), "  ",
                   cli::col_cyan(col(1)), "  ", col(2), "  ",
                   cli::col_grey(vapply(parts, `[`, "", 3)))
   wide <- which(cli::ansi_nchar(lines, type = "width") > width)
@@ -1952,7 +1953,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     room <- max(1L, width - indent - cli::ansi_nchar(tail, type = "width") - 2L)
     key <- ._pr_trim(escaped[i], max(1L, floor((room - 2L) / 3L)))
     prefix <- ._pr_trim(paste(cli::style_bold(key), parts[[i]][2]), room)
-    lines[i] <- paste0(strrep(" ", indent), prefix, "  ", cli::col_grey(tail))
+    lines[i] <- paste0(padding, prefix, "  ", cli::col_grey(tail))
   }
   ._pr_out(lines)
 }

@@ -4457,3 +4457,16 @@ test_that("Reserve sparkline alias type checks for long inputs", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Reuse sparkline indentation on narrow consoles", {
+  f <- pr_spark
+  environment(f) <- list2env(list("strrep" = function(x, times) {
+    if (identical(substitute(times), quote(indent)) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
+    base::"strrep"(x, times)
+  }), parent = environment(f))
+  calls <- 0L
+  withr::local_options(width = 32L, cli.width = 32L)
+  d <- data.frame(a_long_variable_heading = 1:12, another_long_variable_heading = 21:32)
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})

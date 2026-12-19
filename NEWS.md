@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` computes the leading spaces once across rows that need clipping.
+
 * `pr_spark()` avoids alias classification for short columns below the reuse threshold.
 
 * `pr_spark()` defers the run-length API lookup for unordered repeated text.
