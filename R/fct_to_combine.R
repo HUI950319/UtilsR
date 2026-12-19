@@ -408,9 +408,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       if (isFALSE(is.unsorted(v, strictly = TRUE)))
         return(list(codes = seq_along(v), labels = as.character(v)))
-      if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      if (n >= 1024L) {
         sample <- seq.int(1L, n - 1L, length.out = 32L)
-        if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L) {
+        if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
           keys <- if (length(sizes) < n / 4L) v[cumsum(sizes) - sizes + 1L]
           if (length(keys) && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {

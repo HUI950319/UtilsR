@@ -1673,3 +1673,14 @@ test_that("Avoid slicing fully classed tuple input lists", {
   y <- factor(rep(c("x", "y"), 11L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Probe character tuple runs before loading run support", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("b", "a", "c"), 400L)
+  y <- factor(rep(1:4, 300L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})
