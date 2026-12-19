@@ -73,7 +73,8 @@ fct_to_group <- function(x, g_lis,
   group_size <- sizes <- NULL
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
     sizes <- lengths(g_lis)
-    if (min(sizes) == max(sizes)) group_size <- sizes[[1L]]
+    max_size <- max(sizes)
+    if (min(sizes) == max_size) group_size <- sizes[[1L]]
     if (identical(group_size, 1L)) {
       group_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
     } else {
@@ -98,7 +99,7 @@ fct_to_group <- function(x, g_lis,
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
   } else if (length(unnamed) && length(group_indices) && is.null(group_size) &&
-             max(sizes) <= 2L) {
+             max_size <= 2L) {
     # Read short groups directly from the validated indices and their offsets.
     widths <- if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     ends <- cumsum(sizes)

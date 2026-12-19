@@ -282,3 +282,14 @@ test_that("Skip rewriting names on fully specified grouping lists", {
   g <- setNames(as.list(1:1200), paste0("L", 1:1200))
   expect_identical(levels(f(x, g)), names(g))
 })
+
+test_that("Classify mixed grouping widths from the original range scan", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes)) && !is.null(parent.frame()$group_indices)) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:1200)
+  g <- Map(function(i) if (i %% 2L) c(i, i + 1L) else integer(), 1:1200)
+  expect_identical(f(x, g), fct_to_group(x, g))
+})

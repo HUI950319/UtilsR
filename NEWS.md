@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` reuses the maximum group size when deciding how to construct pair captions.
+
 * `fct_to_group()` keeps the caller's fully named plain grouping list intact.
 
 * `check_na()` retains all populated bins when tallying a narrow range within a large dense dictionary.
