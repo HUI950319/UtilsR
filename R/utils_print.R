@@ -1868,7 +1868,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
       } else if (is.logical(v) && !is.object(v)) {
         n_true <- sum(v, na.rm = TRUE)
         tab <- c("FALSE" = present - n_true, "TRUE" = n_true)
-        tab <- tab[tab > 0L]
+        if (n_true == 0 || n_true == present) tab <- tab[tab > 0L]
       } else {
         ok <- if (!is.object(v) && length(missing) == 1L && !missing) v else v[!missing]
         if (is.character(ok) && !is.object(v) && length(ok) > 1024L &&

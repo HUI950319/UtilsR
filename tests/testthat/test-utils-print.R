@@ -4413,3 +4413,14 @@ test_that("Use occupied factor bars directly when all fit the sparkline", {
   render <- function(fn) capture.output(fn(d, bins = 5L))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Keep both logical sparkline bars in place when populated", {
+  f <- pr_spark
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(tab)) && identical(substitute(i), quote(tab > 0L))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(flag = c(TRUE, FALSE, TRUE, NA))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})
