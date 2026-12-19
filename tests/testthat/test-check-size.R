@@ -1049,3 +1049,14 @@ test_that("Inspect shared object aliases without copying the middle list", {
   env <- list2env(list(a = x, b = x, c = x, d = x), parent = emptyenv())
   expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
 })
+
+test_that("Probe repeated object sizes before looking up run support", {
+  f <- check_size
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  entries <- lapply(seq_len(135L), function(i) numeric(20L * i))
+  env <- list2env(stats::setNames(entries, sprintf("a%03d", seq_along(entries))))
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})
