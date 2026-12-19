@@ -2901,3 +2901,13 @@ test_that("Reuse asymmetric centres when rescaling each confidence half", {
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Skip additive rescaling flags when all adjusted intervals are ratios", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(adjusted$lower))) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  x <- c(first = "2.00 (1.00, 4.00)", second = "3.00 [1.50; 6.00]")
+  expect_identical(f(x, exp = TRUE, level = .90), stat_ci_parse(x, exp = TRUE, level = .90))
+})

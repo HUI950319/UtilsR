@@ -294,7 +294,9 @@ stat_ci_parse <- function(x,
         list(lower = lo, upper = hi)
       }
       adjusted <- adjusted_bounds()
-      unstable <- unstable | !is.finite(adjusted$lower) | !is.finite(adjusted$upper)
+      if (!all_exp) {
+        unstable <- unstable | !is.finite(adjusted$lower) | !is.finite(adjusted$upper)
+      }
     }
     rescale <- if (all_exp || identical(unstable, FALSE)) integer() else which(valid & !is_exp & unstable)
     if (length(rescale)) {
