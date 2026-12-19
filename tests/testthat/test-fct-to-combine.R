@@ -1662,3 +1662,14 @@ test_that("Use the first complete tuple mask without a redundant presence scan",
   y <- rep(c("A", "B"), length.out = length(x))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Avoid slicing fully classed tuple input lists", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(incomplete))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- as.Date("2022-01-01") + c(NA_integer_, 0:20)
+  y <- factor(rep(c("x", "y"), 11L))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

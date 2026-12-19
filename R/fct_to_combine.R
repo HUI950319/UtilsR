@@ -480,7 +480,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if (!early_filter) {
     inputs <- unname(lapply(args, encode_input))
     incomplete <- vapply(args, function(x) is.object(x) || anyNA(x), logical(1L))
-    missing_rows <- missing_union(args[incomplete])
+    missing_rows <- missing_union(if (all(incomplete)) args else args[incomplete])
   }
 
   complete_rows <- NULL

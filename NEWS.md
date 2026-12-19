@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` reuses all inputs when every column needs its own class-aware missingness check.
+
 * `fct_to_combine()` uses the preflight missingness proof before collecting complete rows for plain inputs.
 
 * `fct_to_combine()` uses sequential positions when the validated selection equals the complete header.
