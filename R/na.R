@@ -181,7 +181,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     count_column <- function(x) {
       if (!ordinary_factor(x)) {
         missing <- .count_missing_values(x)
-        markers <- if (is.character(x) && !is.object(x) && missing == length(x)) 0 else
+        markers <- if ((!is.factor(x) && !is.character(x)) ||
+                       (!is.object(x) && missing == length(x))) 0 else
           .count_special_values(x, special)
         return(c(missing, markers))
       }

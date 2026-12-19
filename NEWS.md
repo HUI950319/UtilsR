@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` bypasses the marker helper for columns outside its factor and character domains.
+
 * `stat_ci_parse()` computes each scale excess once for voting and asymmetry scoring.
 
 * `stat_ci_parse()` calculates precision without building positive-position masks for short all-decimal fields.

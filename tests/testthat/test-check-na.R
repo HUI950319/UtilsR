@@ -2094,3 +2094,17 @@ test_that("Count fully marked factor dictionaries from nonmissing rows", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Skip marker dispatch for nontext data quality columns", {
+  f <- check_na
+  environment(f) <- list2env(list(".count_special_values" = function(x, ...) {
+    if (is.numeric(x)) stop("performed redundant work")
+    .count_special_values(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
