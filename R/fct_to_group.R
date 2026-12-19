@@ -132,12 +132,16 @@ fct_to_group <- function(x, g_lis,
       g_lis else g_lis[unnamed]
     selected_sizes <- if (is.null(group_indices)) lengths(selected) else
       if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
-    suffixes <- character(length(selected))
     single <- selected_sizes == 1L
-    if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
-    multiple <- which(selected_sizes > 1L)
-    if (length(multiple)) {
-      suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
+    if (all(single)) {
+      suffixes <- as.character(unlist(selected, use.names = FALSE))
+    } else {
+      suffixes <- character(length(selected))
+      if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
+      multiple <- which(selected_sizes > 1L)
+      if (length(multiple)) {
+        suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
+      }
     }
     cur_names[unnamed] <- paste0(name_prefix, suffixes)
   }

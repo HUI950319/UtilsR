@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` formats all singleton suffixes without a selected-list copy or a multiple-index search.
+
 * `fct_to_group()` uses the original checked groups when all captions are generated.
 
 * `fct_to_group()` omits the single-index lookup when only pairs and empty groups need labels.
