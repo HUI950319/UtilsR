@@ -954,3 +954,13 @@ test_that("Share nonconstant interval positions between uniqueness and grouping"
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, rep(0, length(x)), x + 0.9), stat_ci(x, rep(0, length(x)), x + 0.9))
 })
+
+test_that("Keep independent confidence grouping fields in place", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(key_args)) && identical(substitute(i), quote(keep))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.52, 5.31, 8.13), 450L)
+  expect_identical(f(x, x + 1), stat_ci(x, x + 1))
+})
