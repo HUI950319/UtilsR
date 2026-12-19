@@ -341,7 +341,9 @@
     segs <- if (grepl("\n", value, fixed = TRUE)) {
       value <- gsub("\r\n", "\n", value, fixed = TRUE)
       cli::ansi_strsplit(paste0(value, "\n"), "\n", fixed = TRUE)[[1L]]
-    } else value
+    } else {
+      return(if (nzchar(cli::ansi_strip(value))) ._pr_wrap(value, width = avail) else "")
+    }
     unlist(lapply(if (length(segs)) segs else "", function(s) {
       if (nzchar(cli::ansi_strip(s))) ._pr_wrap(s, width = avail) else ""
     }))

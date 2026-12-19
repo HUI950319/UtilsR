@@ -4501,3 +4501,14 @@ test_that("Render scalar key value fields without joining a singleton", {
   x <- list(a = "text", b = 3L, c = NA_real_, d = 1:3)
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
 })
+
+test_that("Wrap single key value segments without list flattening", {
+  f <- ._kv_lines
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (is.call(substitute(x)) && identical(substitute(x)[[1L]], quote(lapply)) &&
+        identical(substitute(x)[[2L]][[1L]], quote(`if`))) stop("performed redundant work")
+    base::"unlist"(x, ...)
+  }), parent = environment(f))
+  x <- list(abc = "one two three four", def = "two", g = "")
+  expect_identical(f(x, width = 13L), ._kv_lines(x, width = 13L))
+})
