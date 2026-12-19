@@ -1893,3 +1893,15 @@ test_that("Limit KNN donor factor checks to objects", {
   d <- data.frame(y = c(NA, 1L), x = 1:2)
   expect_error(f(d, k = 2L, verbose = FALSE), "Insufficient donors")
 })
+
+test_that("Reuse KNN class inputs to identify time predictors", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed_indices)) && { slices <<- slices + 1L; slices > 2L }) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  slices <- 0L
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), day = as.Date("2025-02-01") + seq_len(30L))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

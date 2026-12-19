@@ -253,10 +253,12 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       previous_double <- converted
     }
   }
-  time_cols <- classed
-  if (length(classed_indices)) {
-    time_cols[classed_indices] <- vapply(data_for_impute[classed_indices], inherits, logical(1),
-                                what = c("Date", "POSIXt", "difftime", "Duration"))
+  time_classes <- c("Date", "POSIXt", "difftime", "Duration")
+  time_cols <- if (!length(integer64_original)) has_class(time_classes) else {
+    flags <- classed
+    flags[classed_indices] <- vapply(data_for_impute[classed_indices], inherits, logical(1),
+                                     what = time_classes)
+    flags
   }
   time_original <- data_for_impute[time_cols]
   native_complete_time <- FALSE
