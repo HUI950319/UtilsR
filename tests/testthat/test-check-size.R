@@ -1015,3 +1015,14 @@ test_that("Validate selected size bindings without inverting the full match vect
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "b", "c"), envir = env)[["_data"]])
 })
+
+test_that("Recognize plain object size aliases without an attribute name search", {
+  f <- check_size
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(names(attributes(obj))))) stop("performed redundant work")
+    base::"%in%"(x, ...)
+  }), parent = environment(f))
+  x <- rep.int("long", 2048L)
+  env <- list2env(list(a = x, b = x), parent = emptyenv())
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})
