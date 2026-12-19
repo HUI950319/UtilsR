@@ -167,7 +167,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
     found <- if (numeric_only) TRUE else if (is.null(all_objects)) {
       vapply(objects, exists, logical(1), envir = envir, inherits = FALSE)
     } else objects %in% all_objects
-    if (any(!found)) {
+    if (!all(found)) {
       warning("Objects not found in `envir`: ", paste(objects[!found], collapse = ", "),
               call. = FALSE)
       objects <- objects[found]

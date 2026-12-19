@@ -1005,3 +1005,13 @@ test_that("Bypass sorting of singleton size inventories", {
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(pattern = "^c$", envir = env)[["_data"]], check_size(pattern = "^c$", envir = env)[["_data"]])
 })
+
+test_that("Validate selected size bindings without inverting the full match vector", {
+  f <- check_size
+  environment(f) <- list2env(list("!" = function(x, ...) {
+    if (identical(substitute(x), quote(found))) stop("performed redundant work")
+    base::"!"(x, ...)
+  }), parent = environment(f))
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(c("a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "b", "c"), envir = env)[["_data"]])
+})
