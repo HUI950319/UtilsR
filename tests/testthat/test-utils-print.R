@@ -4524,3 +4524,14 @@ test_that("Validate double row highlights with endpoint bounds", {
   expect_identical(render(f), render(pr_table))
   for (bad in list(-1, Inf, 2.2)) expect_error(f(d, highlight = bad), "non-negative")
 })
+
+test_that("Render ordinary console frames without coercing them again", {
+  f <- pr_table
+  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+    if (identical(substitute(x), quote(data))) stop("performed redundant work")
+    base::"as.data.frame"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(item = letters[1:4], score = 11:14, p = c(0.001, 0.5, 0.02, 0.86))
+  render <- function(fn) capture.output(fn(d, width = 62L, n = 2L, rownames = TRUE))
+  expect_identical(render(f), render(pr_table))
+})

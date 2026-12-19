@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` avoids data-frame coercion for native frames while retaining the visible row limit.
+
 * `pr_table()` checks finiteness and non-negativity by range before testing whole-number row indices.
 
 * `pr_kv()` passes single-line values directly to the wrapper and preserves empty lines.

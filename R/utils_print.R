@@ -885,7 +885,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     n_rows <- nrow(data)
     data <- as.data.frame(data[seq_len(n), , drop = FALSE])
   } else {
-    data <- as.data.frame(data)
+    if (!identical(class(data), "data.frame")) data <- as.data.frame(data)
     n_rows <- nrow(data)
     if (!is.null(n) && n_rows > n) data <- data[seq_len(n), , drop = FALSE]
   }
