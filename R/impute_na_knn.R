@@ -284,7 +284,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   for (var_name in names(labelled_original)) {
     original <- labelled_original[[var_name]]
     raw <- vctrs::vec_data(original)
-    restore <- var_name %in% vars_with_missing
+    restore <- missing_cols[[var_name]]
     if (!restore && !is.double(raw)) next
     categories <- data_for_impute[[var_name]]
     codes <- as.integer(categories)
@@ -568,7 +568,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }
   for (var_name in names(labelled_original)) {
     original <- labelled_original[[var_name]]
-    if (var_name %in% vars_with_missing) {
+    if (missing_cols[[var_name]]) {
       missing <- restore_rows[[var_name]]
       values <- result[[var_name]][missing]
       codes <- if (is.factor(values)) as.integer(values) else

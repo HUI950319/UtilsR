@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses the missing column map for labelled code preparation and restoration.
+
 * `impute_na_knn()` skips the second extraction of unclassed non-double columns during the infinity check.
 
 * `impute_na_knn()` avoids converting matching native row identifiers to character.
