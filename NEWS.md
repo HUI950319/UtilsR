@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` normalizes plain tabulated counts directly without a separate double vector.
+
 * `pr_spark()` avoids reordering an already increasing set of observed bin labels.
 
 * `pr_spark()` avoids gathering the entire finite vector for short noncompact ranges.

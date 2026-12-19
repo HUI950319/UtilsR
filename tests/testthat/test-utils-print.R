@@ -4380,3 +4380,14 @@ test_that("Reuse sorted distinct sparkline values before counting sparse bins", 
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Normalize sparkline counts without a separate double vector", {
+  f <- pr_spark
+  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+    if (identical(substitute(x), quote(counts)) && is.null(attributes(x))) stop("performed redundant work")
+    base::"as.numeric"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(score = rep(2:9, 10L), kind = rep(c("a", "b"), 40L), flag = rep(c(TRUE, FALSE), 40L))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})

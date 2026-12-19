@@ -1737,7 +1737,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     if (!length(counts)) return("")
     peak <- max(counts)
     if (peak == 0) return("")
-    format(cli::spark_bar(as.numeric(counts) / peak))
+    if (!is.null(attributes(counts))) counts <- as.numeric(counts)
+    format(cli::spark_bar(counts / peak))
   }
   # 3 significant digits, trailing zeros kept, without formatC()'s padding
   sig3 <- function(z) {
