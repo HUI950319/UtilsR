@@ -3046,3 +3046,13 @@ test_that("Map complete columns of spaced interval separators directly", {
   x <- c("1.0 (0  ,  2)", "2 [1  to    3]", "3 [2  ;  4]")
   expect_identical(f(x)$sep, c(", ", " to ", "; "))
 })
+
+test_that("Measure decimal intervals directly for short fully dotted captures", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(at > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("1.0 (0.50, 1.50)", "2.4e-2 (0.01, 0.038)")
+  expect_identical(f(x)$digits, c(2, 3))
+})
