@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` avoids factor class lookups for ordinary donor vectors.
+
 * `impute_na_knn()` reuses the full frame for class checks when every column is a classed vector.
 
 * `impute_na_knn()` inspects ordinary data frames directly during input preflight.

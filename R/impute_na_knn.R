@@ -173,8 +173,9 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   donor_counts <- vapply(vars_with_missing, function(var) {
     x <- data_for_impute[[var]]
     n <- length(x)
-    native_factor <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
-    if (!is.object(x) || (native_factor && !anyNA(levels(x)))) {
+    object <- is.object(x)
+    native_factor <- object && (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
+    if (!object || (native_factor && !anyNA(levels(x)))) {
       if (n >= 1024L && rlang::is_reference(x, previous_donor)) return(previous_count)
       count <- n - .count_missing_values(x)
       if (n >= 1024L) {

@@ -1883,3 +1883,13 @@ test_that("Read fully classed KNN frames without slicing every column", {
   d <- data.frame(g = factor(letters), day = as.Date("2026-01-01") + seq_along(letters))
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Limit KNN donor factor checks to objects", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("class" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"class"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(y = c(NA, 1L), x = 1:2)
+  expect_error(f(d, k = 2L, verbose = FALSE), "Insufficient donors")
+})
