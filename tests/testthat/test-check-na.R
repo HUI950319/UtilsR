@@ -2324,3 +2324,17 @@ test_that("Keep dense factor counts in place across fully populated local ranges
     expect_identical(f(x), list(codes = start + 0:2, counts = rep.int(2200L, 3L), row_codes = codes))
   }
 })
+
+test_that("Skip empty regular expression validation in data quality reports", {
+  f <- check_na
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(special))) stop("performed redundant work")
+    base::"vapply"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
