@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` keeps the caller's fully named plain grouping list intact.
+
 * `check_na()` retains all populated bins when tallying a narrow range within a large dense dictionary.
 
 * `check_na()` avoids mapping the first successful match through a full sequence of remaining positions.

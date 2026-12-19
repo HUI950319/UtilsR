@@ -271,3 +271,14 @@ test_that("Build unnamed pair captions from integer group boundaries", {
   g <- unname(g)
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Skip rewriting names on fully specified grouping lists", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("names<-" = function(x, value) {
+    if (is.list(x)) stop("performed redundant work")
+    base::"names<-"(x, value)
+  }), parent = environment(f))
+  x <- factor(1:1200)
+  g <- setNames(as.list(1:1200), paste0("L", 1:1200))
+  expect_identical(levels(f(x, g)), names(g))
+})

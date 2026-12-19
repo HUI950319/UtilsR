@@ -139,7 +139,7 @@ fct_to_group <- function(x, g_lis,
     }
     cur_names[unnamed] <- paste0(name_prefix, suffixes)
   }
-  names(g_lis) <- cur_names
+  if (length(unnamed) || is.object(g_lis)) names(g_lis) <- cur_names
 
   .recode_factor(x, g_lis, checked_indices = TRUE, indices = group_indices, group_sizes = sizes)
 }
