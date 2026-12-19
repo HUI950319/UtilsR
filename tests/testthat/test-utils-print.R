@@ -4446,3 +4446,14 @@ test_that("Check text ordering before requesting sparkline run helpers", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Reserve sparkline alias type checks for long inputs", {
+  f <- pr_spark
+  environment(f) <- list2env(list("class" = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("performed redundant work")
+    base::"class"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(kind = factor(letters[1:9]), date = as.Date('2026-01-01') + 1:9)
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})
