@@ -2242,3 +2242,14 @@ test_that("Classify literal recode arguments only once for mixed mappings", {
   g <- list(alpha = "1", beta = c("2", "3"), gamma = 4:9)
   expect_identical(f(x, g), .recode_factor(x, g))
 })
+
+test_that("Detect singleton recoding widths without an equality mask", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(sizes))) stop("performed redundant work")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  x <- factor(1:160)
+  g <- stats::setNames(as.list(1:160), paste0("group", 1:160))
+  expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
+})
