@@ -2338,3 +2338,17 @@ test_that("Skip empty regular expression validation in data quality reports", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Check quality table column names without an inverse mask", {
+  f <- check_na
+  environment(f) <- list2env(list("!" = function(x, ...) {
+    if (identical(substitute(x), quote(nzchar(names(data))))) stop("performed redundant work")
+    base::"!"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

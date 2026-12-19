@@ -103,7 +103,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     cli::cli_abort(c("{.arg special} must hold valid regular expressions.",
                      "x" = "Invalid patterns: {.val {invalid}}."))
   }
-  if (anyNA(names(data)) || any(!nzchar(names(data))) ||
+  if (anyNA(names(data)) || !all(nzchar(names(data))) ||
       anyDuplicated(names(data)) > 0L) {
     cli::cli_abort("{.arg data} must have unique, non-empty column names.")
   }
