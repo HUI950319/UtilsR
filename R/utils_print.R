@@ -732,6 +732,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       valid <- valid & !(op == "<" & zero) & !(op == ">" & one) &
         op %in% c("", "<", "<=", "\u2264")
     }
+    strict <- if (length(bounded) && "<" %in% op) op == "<"
   }
   below <- function(cut) {
     if (numeric_input) return(if (isTRUE(valid)) num < cut else valid & num < cut)
@@ -739,8 +740,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     cut_power <- if (cut == 0.001) -3L else -2L
     cut_digit <- if (cut == 0.05) 5L else 1L
     less <- zero | power < cut_power | (power == cut_power & digit < cut_digit)
+    if (is.null(strict)) return(valid & less)
     equal <- power == cut_power & significant == as.character(cut_digit)
-    valid & (less | (op == "<" & equal))
+    valid & (less | (strict & equal))
   }
   strong <- below(0.001)
   sig    <- !strong & below(0.05)

@@ -4322,3 +4322,17 @@ test_that("Build omitted console headers from the remaining optional positions",
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 16)),
                    capture.output(pr_table(d, p_col = c("p", "q"), width = 16)))
 })
+
+test_that("Limit exact console threshold comparisons to strict upper bounds", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(significant)) && identical(substitute(e2), quote(as.character(cut_digit))) &&
+        !length(get("bounded", envir = parent.frame()))) stop("performed redundant work")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
+  expect_identical(f(x), ._p_cells(x))
+  bounds <- c("<0.05", "<=0.05", ">0.1", "<.001")
+  expect_identical(f(bounds), ._p_cells(bounds))
+})

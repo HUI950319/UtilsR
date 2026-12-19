@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` classifies strict upper bounds once before testing exact probability cutoffs.
+
 * `pr_table()` reuses the unshown suffix of optional columns for the omission note.
 
 * `pr_table()` retains required column positions directly if the available width excludes all extra fields.
