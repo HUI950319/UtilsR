@@ -923,3 +923,13 @@ test_that("Use all incomplete interval fields directly", {
   x <- c(NA, 2, 3, 4, NA_real_)
   expect_identical(f(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)), stat_ci(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)))
 })
+
+test_that("Normalize rounded zero directly on fully matched candidate subsets", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && identical(substitute(i), quote(matches))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(-0.0001, 1.25, -0.004, 2, 3)
+  expect_identical(f(x, x + 1, digits = 2L), stat_ci(x, x + 1, digits = 2L))
+})
