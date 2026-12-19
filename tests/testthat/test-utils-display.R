@@ -2186,3 +2186,14 @@ test_that("Reuse sparse highlight missingness from the observed factor dictionar
     expect_identical(out$rownum[!is.na(out$rownum)], which(!is.na(ids)))
   }
 })
+
+test_that("Defer table run support lookup until text repeats", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(key = sprintf("key%04d", 1:1152))
+  styles <- function(fn) fn(d, highlight_pattern = "101$", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

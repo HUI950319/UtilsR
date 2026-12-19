@@ -684,13 +684,13 @@ console_width <- function() {
       } else {
         n <- length(values)
         keys <- sizes <- NULL
-        if (!is.object(values) && n > 1024L && is.null(dim(values)) &&
-            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        if (!is.object(values) && n > 1024L && is.null(dim(values))) {
           probe <- seq.int(1L, n - 1L, length.out = 32L)
           left <- values[probe]
           right <- values[probe + 1L]
           equal <- (left == right) | (is.na(left) & is.na(right))
-          if (sum(equal, na.rm = TRUE) >= 24L) {
+          if (sum(equal, na.rm = TRUE) >= 24L &&
+              "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             runs <- getExportedValue("vctrs", "vec_run_sizes")(values)
             if (length(runs) < n / 4L) {
               starts <- cumsum(runs) - runs + 1L
