@@ -207,8 +207,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   integer_quantiles <- plain_x && is.integer(x) && type == "quantile"
   integer_range <- NULL
   if (integer_quantiles) {
-    endpoints <- x[c(1L, length(x))]
-    if (anyNA(endpoints) || endpoints[1L] == endpoints[2L]) {
+    if (!isTRUE(x[[1L]] != x[[length(x)]])) {
       integer_range <- range(x, na.rm = has_na)
       if (integer_range[1L] == integer_range[2L]) {
         cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")

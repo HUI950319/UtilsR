@@ -1012,3 +1012,13 @@ test_that("Skip interpolation assignment for tied quantile neighbours", {
   probs <- c(0, 0.1, 0.5, 0.9, 1)
   expect_identical(f(length(x), probs, function(i) x[i]), c(1, 1, 2, 3, 3))
 })
+
+test_that("Reuse the integer endpoint observations in quantile validation", {
+  f <- fct_num
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(c(1L, length(x))))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(1:20, 300L)
+  expect_identical(f(x, nbins = 4L, type = "quantile"), fct_num(x, nbins = 4L, type = "quantile"))
+})
