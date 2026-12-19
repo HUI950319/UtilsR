@@ -1651,3 +1651,14 @@ test_that("Select full factor combination frames by position", {
   df <- data.frame(a = 1:3, b = c("E", "G", "J"))
   expect_identical(f(df, names(df)), fct_to_combine(df, names(df)))
 })
+
+test_that("Use the first complete tuple mask without a redundant presence scan", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_rows))) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_integer_, 1:2000)
+  y <- rep(c("A", "B"), length.out = length(x))
+  expect_identical(f(x, y), fct_to_combine(x, y))
+})

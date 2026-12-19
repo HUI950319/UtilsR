@@ -484,7 +484,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
 
   complete_rows <- NULL
-  if (length(missing_rows) && any(missing_rows)) {
+  if (length(missing_rows) && (early_filter || any(missing_rows))) {
     complete_rows <- which(!missing_rows)
     if (!length(complete_rows)) {
       return(structure(rep.int(NA_integer_, n), levels = character(), class = "factor"))
