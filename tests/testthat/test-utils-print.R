@@ -4512,3 +4512,15 @@ test_that("Wrap single key value segments without list flattening", {
   x <- list(abc = "one two three four", def = "two", g = "")
   expect_identical(f(x, width = 13L), ._kv_lines(x, width = 13L))
 })
+
+test_that("Validate double row highlights with endpoint bounds", {
+  f <- pr_table
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(highlight))) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(item = letters, score = 1:26)
+  render <- function(fn) capture.output(fn(d, highlight = as.double(1:2000), width = 70L))
+  expect_identical(render(f), render(pr_table))
+  for (bad in list(-1, Inf, 2.2)) expect_error(f(d, highlight = bad), "non-negative")
+})

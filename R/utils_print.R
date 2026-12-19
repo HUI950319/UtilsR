@@ -870,8 +870,8 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       (!(is.numeric(highlight) || is.logical(highlight)) || is.object(highlight) ||
        !is.null(dim(highlight)) || anyNA(highlight) ||
        (is.integer(highlight) && length(highlight) && min(highlight) < 0L) ||
-       (is.double(highlight) && any(!is.finite(highlight) | highlight < 0 |
-                                    highlight != trunc(highlight))))) {
+       (is.double(highlight) && length(highlight) &&
+        (min(highlight) < 0 || !is.finite(max(highlight)) || any(highlight != trunc(highlight)))))) {
     cli::cli_abort("{.arg highlight} must be non-negative whole row numbers or a logical vector, without missing values.")
   }
   miss <- if (length(p_col)) setdiff(p_col, names(data))
