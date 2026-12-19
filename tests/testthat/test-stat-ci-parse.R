@@ -3078,3 +3078,13 @@ test_that("Expand unit aware interval runs without matching distinct heads", {
   x <- rep(c("1.2 (1, 1.4)", "13 [12,14]", "2.501 (2, 3)"), each = 600L)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Strip a final period from complete interval batches in place", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(xs)) && identical(substitute(i), quote(dots))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("0.4 (0.1,0.7).", "1.22 [0.22,2.22]**.", "0 (-1,1).")
+  expect_identical(f(x), .ci_extract(x))
+})
