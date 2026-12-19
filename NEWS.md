@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses missingness alone for filtering when special values are disabled.
+
 * `check_na()` omits the constant secondary sort key for full reports.
 
 * `check_na()` retains the known input order on tied columns without testing its reverse.

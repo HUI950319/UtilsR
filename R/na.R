@@ -229,7 +229,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       order(missing_count, decreasing = TRUE) else
       order(missing_count, special_count, decreasing = TRUE)
   } else {
-    selected <- which(missing_count + special_count > 0)
+    selected <- if (skip_special) which(missing_count > 0) else
+      which(missing_count + special_count > 0)
     if (length(selected) < 2L) selected else {
       counts <- missing_count[selected]
       tied_special <- same_special

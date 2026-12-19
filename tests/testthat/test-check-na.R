@@ -2150,3 +2150,17 @@ test_that("Order quality reports by missingness alone for tied marker totals", {
   }
   expect_identical(run(f), run(check_na))
 })
+
+test_that("Select missing columns directly when markers are disabled", {
+  f <- check_na
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
+    base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
+  run <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character())))
+    out[["_data"]]
+  }
+  expect_identical(run(f), run(check_na))
+})
