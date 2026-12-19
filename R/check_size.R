@@ -158,7 +158,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
 
   # Sort once so equally sized objects keep alphabetical order for every selector.
   if (!is.null(pattern) || ...length() == 0L) {
-    objects <- sort(objects)
+    if (length(objects) > 1L) objects <- sort(objects)
   } else {
     if (is.unsorted(objects, strictly = TRUE)) objects <- sort(unique(objects))
     if (is.null(all_objects) && length(objects) > 1024L) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` skips the sort for inventories and pattern matches with fewer than two objects.
+
 * `check_size()` avoids flattening a lone plain selection while still discarding input names.
 
 * `check_size()` uses validated whole-number positions directly for name selection.
