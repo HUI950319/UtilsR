@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` reuses plain factor frames during cell counting when all columns are requested in order.
+
 * `check_na()` consults vctrs run support only for repeated adjacent character values.
 
 * `check_na()` uses original variable names when the report keeps all columns in source order.

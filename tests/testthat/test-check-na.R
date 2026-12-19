@@ -2434,3 +2434,14 @@ test_that("Postpone marker run lookup until a repeated text sample warrants it",
   expect_identical(f(x), 900)
   expect_identical(f(x, "^N/A$"), 450)
 })
+
+test_that("Read complete factor cell frames without selecting every column", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data)) && identical(substitute(i), quote(vars))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("a", "b"), 2400L))
+  d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

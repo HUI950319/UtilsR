@@ -665,7 +665,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 .factor_cell_counts <- function(data, vars, count_name) {
   n <- nrow(data)
   if (n < 4096L) return(NULL)
-  columns <- data[vars]
+  columns <- if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
   sizes <- vapply(columns, nlevels, integer(1L))
   if (any(sizes == 0L)) return(NULL)
   key <- seq_along(columns)
