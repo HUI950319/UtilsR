@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` visits all-classed input directly during SPSS metadata inspection.
+
 * `.cat_tb()` uses native data frames without a second coercion.
 
 * `.cat_tb()` reuses the finite endpoint check for complete numeric ranges.

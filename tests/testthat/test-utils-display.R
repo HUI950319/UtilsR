@@ -2253,3 +2253,14 @@ test_that("Pass plain data frames directly into table preparation", {
   styles <- function(fn) fn(d, highlight_pattern = "a", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Inspect fully classed table columns without copying the frame", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(classed))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(day = as.Date("2021-01-01") + 1:6, group = factor(letters[1:6]))
+  styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

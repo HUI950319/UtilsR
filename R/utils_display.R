@@ -805,7 +805,7 @@ console_width <- function() {
     classed <- which(vapply(df, function(x) is.object(x) || isS4(x), logical(1)))
     spss <- integer()
     if (length(classed)) {
-      encoded <- lapply(df[classed], ._pr_restore)
+      encoded <- lapply(if (length(classed) == ncol(df)) df else df[classed], ._pr_restore)
       spss <- classed[vapply(encoded, inherits, logical(1), what = "haven_labelled_spss")]
       if (length(spss)) {
         df[spss] <- lapply(df[spss], function(x) vctrs::vec_data(haven::zap_missing(x)))
