@@ -992,8 +992,10 @@ show_color <- function(x, rev = FALSE) {
     names(valid) <- if (is.null(names(x))) x else names(x)
     invalid <- which(numeric_index | bad_encoding | !valid)
     invalid_colors <- x[invalid]
-    escaped <- bad_encoding[invalid]
-    invalid_colors[escaped] <- encodeString(invalid_colors[escaped])
+    if (!valid_encoding) {
+      escaped <- bad_encoding[invalid]
+      invalid_colors[escaped] <- encodeString(invalid_colors[escaped])
+    }
     cli::cli_abort("Invalid colours in {.arg x} at positions {.val {invalid}}: {.val {invalid_colors}}. Use R colour names or hex codes, not numeric palette indices.")
   }
   if (rev) {

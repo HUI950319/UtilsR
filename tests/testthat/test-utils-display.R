@@ -2286,3 +2286,15 @@ test_that("Delay mixed colour index allocation until a numeric entry is found", 
   x <- c("#FFEEDD", "red", "#B00600AA", "grey70")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Escape only invalid colour entries with unsafe encoding", {
+  f <- show_color
+  environment(f) <- list2env(list("encodeString" = function(x, ...) {
+    if (identical(substitute(x), quote(invalid_colors[escaped]))) stop("performed redundant work")
+    base::"encodeString"(x, ...)
+  }), parent = environment(f))
+  x <- c(grDevices::colors()[1:300], "not-a-colour", "8")
+  diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
+  expect_match(diagnostic(f), "301.*302")
+  expect_identical(diagnostic(f), diagnostic(show_color))
+})

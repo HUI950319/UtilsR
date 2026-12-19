@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` avoids empty diagnostic replacement for ordinary invalid colour names.
+
 * `show_color()` leaves the numeric error flag scalar for valid mixed name and hex palettes.
 
 * `show_color()` tests palette indices and invalid encodings separately without a full logical union.
