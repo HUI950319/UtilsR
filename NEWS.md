@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` sorts only occupied levels without truncating when the bar limit already accommodates them.
+
 * `pr_spark()` avoids combining a constant presence flag with the finite-value mask.
 
 * `pr_spark()` normalizes plain tabulated counts directly without a separate double vector.

@@ -4402,3 +4402,14 @@ test_that("Omit the missing predicate for complete nonfinite sparkline inputs", 
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Use occupied factor bars directly when all fit the sparkline", {
+  f <- pr_spark
+  environment(f) <- list2env(list("head" = function(x, ...) {
+    if (identical(substitute(x), quote(sort(counts, decreasing = TRUE)))) stop("performed redundant work")
+    utils::"head"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(group = factor(c(1L, 3L, 3L, 6L, NA), levels = 1:90))
+  render <- function(fn) capture.output(fn(d, bins = 5L))
+  expect_identical(render(f), render(pr_spark))
+})

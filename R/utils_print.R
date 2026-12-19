@@ -1853,6 +1853,8 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
             first <- length(counts) - bins + 1L
             largest <- sort.int(counts, partial = first)[seq.int(first, length(counts))]
             tab <- sort(largest, decreasing = TRUE)
+          } else if (length(counts) <= bins) {
+            tab <- sort(counts, decreasing = TRUE)
           } else {
             tab <- head(sort(counts, decreasing = TRUE), bins)
           }
