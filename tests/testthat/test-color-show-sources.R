@@ -4779,3 +4779,15 @@ test_that("Index distinct swatch runs directly in palette previews", {
   run <- function(fn) fn(x, max_colors = 1500L, ncol = 25L)$data
   expect_identical(run(f), run(.pal_show_colors))
 })
+
+test_that("Classify opaque hex ramps without merging two colour masks", {
+  f <- .pal_ramp
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(nchar(cols, type = "bytes") == 7L))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  for (cols in list(c("#000000", "#ffffff"), c("red", "#cccccc80"))) {
+    at <- seq(0, 1, length.out = 21L)
+    expect_identical(f(cols, at, 1), .pal_ramp(cols, at, 1))
+  }
+})

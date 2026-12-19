@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` short-circuits the opaque RGB check when a stop has a different width.
+
 * `fct_num()` skips outside-range probes for covered binnings and doubly unbounded fixed cuts.
 
 * `fct_num()` reuses the validated cutpoint for two-way membership without a second named slice.
