@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` checks a single earlier factor column for shared storage without a list slice and match.
+
 * `lv()` reuses plain factor frames during cell counting when all columns are requested in order.
 
 * `check_na()` consults vctrs run support only for repeated adjacent character values.

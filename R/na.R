@@ -672,8 +672,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   varying <- integer()
   slots <- 1
   for (j in which(sizes > 1L)) {
-    same <- if (!length(varying)) 0L else match(TRUE, vapply(columns[varying], rlang::is_reference, logical(1L), y = columns[[j]]),
-                  nomatch = 0L)
+    same <- if (!length(varying)) 0L else if (length(varying) == 1L) {
+      as.integer(rlang::is_reference(columns[[varying[[1L]]]], columns[[j]]))
+    } else {
+      match(TRUE, vapply(columns[varying], rlang::is_reference, logical(1L), y = columns[[j]]),
+            nomatch = 0L)
+    }
     if (same) {
       key[[j]] <- varying[[same]]
     } else {

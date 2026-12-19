@@ -2445,3 +2445,14 @@ test_that("Read complete factor cell frames without selecting every column", {
   d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Compare a single preceding cell key without a list search", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(varying))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("a", "b"), 2400L))
+  d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
