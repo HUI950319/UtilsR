@@ -3088,3 +3088,13 @@ test_that("Strip a final period from complete interval batches in place", {
   x <- c("0.4 (0.1,0.7).", "1.22 [0.22,2.22]**.", "0 (-1,1).")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Bypass interval token remapping when all three fields differ", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(use))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
+  expect_identical(f(x), .ci_extract(x))
+})
