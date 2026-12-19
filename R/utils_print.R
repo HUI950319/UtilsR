@@ -727,9 +727,11 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     significant <- sub("0+$", "", coefficient)
     digit <- suppressWarnings(as.integer(substr(significant, 1L, 1L)))
     one <- power == 0 & significant == "1"
-    valid <- valid & (!negative | zero) & (zero | power < 0 | one) &
-      !(op == "<" & zero) & !(op == ">" & one)
-    if (length(bounded)) valid <- valid & op %in% c("", "<", "<=", "\u2264")
+    valid <- valid & (!negative | zero) & (zero | power < 0 | one)
+    if (length(bounded)) {
+      valid <- valid & !(op == "<" & zero) & !(op == ">" & one) &
+        op %in% c("", "<", "<=", "\u2264")
+    }
   }
   below <- function(cut) {
     if (numeric_input) return(valid & num < cut)

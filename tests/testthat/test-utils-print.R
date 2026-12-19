@@ -4190,3 +4190,14 @@ test_that("Build decimal place storage only for partially dotted probability tex
   x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Check impossible inequality endpoints only on bounded console text", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(op)) && identical(e2, ">")) stop("performed redundant work")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
+  expect_identical(f(x), ._p_cells(x))
+})
