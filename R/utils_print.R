@@ -654,7 +654,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (!is.null(largest) && largest < 0.001 && !anyNA(v)) {
       return(if (._pr_colour()) as.character(cli::style_bold(cli::col_red(txt))) else paste0(txt, "***"))
     }
-    valid <- !is.na(num)
+    valid <- if (!is.object(num) && !anyNA(num)) TRUE else !is.na(num)
   } else {
     txt <- .trim_pvalue_space(as.character(v))
     if (length(txt) > 1024L && (anyDuplicated(txt[seq_len(128L)]) ||
@@ -734,7 +734,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     }
   }
   below <- function(cut) {
-    if (numeric_input) return(valid & num < cut)
+    if (numeric_input) return(if (isTRUE(valid)) num < cut else valid & num < cut)
     # Decimal endpoints can differ from a cut-off after parsing as doubles.
     cut_power <- if (cut == 0.001) -3L else -2L
     cut_digit <- if (cut == 0.05) 5L else 1L

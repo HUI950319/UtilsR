@@ -4273,3 +4273,14 @@ test_that("Avoid rewriting complete console column names", {
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
                    capture.output(pr_table(d, width = 80, n = 12L)))
 })
+
+test_that("Classify complete numeric probability cells without a validity mask", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(num)) && !anyNA(x)) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(.0499, .0099, .0004, .75), 420L)
+  expect_identical(f(x), ._p_cells(x))
+  expect_identical(f(c(NA, x[1:4])), ._p_cells(c(NA, x[1:4])))
+})
