@@ -1068,10 +1068,11 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
   if (length(keep) > 1L) gap <- min(gap, max(0L, floor((avail - length(keep)) / (length(keep) - 1L))))
   if (sum(col_w[keep]) + gap * (length(keep) - 1L) > avail) {
     # Shorten required headings before sacrificing P-value contents.
-    for (j in setdiff(keep, 1L)) {
+    required <- keep[-1L]
+    for (j in required) {
       col_w[j] <- min(col_w[j], max(1L, cell_w[j]))
     }
-    col_w[1] <- min(col_w[1], max(1L, avail - sum(col_w[setdiff(keep, 1L)]) - gap * (length(keep) - 1L)))
+    col_w[1] <- min(col_w[1], max(1L, avail - sum(col_w[required]) - gap * (length(keep) - 1L)))
     over <- sum(col_w[keep]) + gap * (length(keep) - 1L) - avail
     while (over > 0) {
       j <- keep[which.max(col_w[keep])]
