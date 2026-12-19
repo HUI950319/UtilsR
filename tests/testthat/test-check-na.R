@@ -2366,3 +2366,18 @@ test_that("Use endpoint disagreement to rule out uniform marker counts", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Bypass the descending quality probe for rising endpoints", {
+  f <- check_na
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(-missing_count))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
+                            function(k) replace(1:40, seq_len(k), NA_integer_)))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
