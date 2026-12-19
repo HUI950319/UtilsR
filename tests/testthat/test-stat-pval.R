@@ -2317,3 +2317,14 @@ test_that("Short circuit negative probability checks before combining endpoint f
   expect_error(f("-1e-450", mode = "pvalue"), "between 0 and 1")
   expect_error(f("1.000000000000000000001", mode = "pvalue"), "between 0 and 1")
 })
+
+test_that("Read zero signs directly for plain all-zero columns", {
+  f <- stat_pval
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(x_num == 0))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-0, 0), 1200L)
+  expect_identical(f(x, mode = "plain"), rep(c("-0.00", "0.00"), 1200L))
+  expect_identical(f(rep(-0, 1200L), mode = "plain"), rep("-0.00", 1200L))
+})

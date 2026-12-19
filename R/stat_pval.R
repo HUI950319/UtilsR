@@ -420,7 +420,8 @@ stat_pval <- function(x,
       # unique() treats -0 and +0 as equal, but %f preserves the sign.
       same_zeros <- TRUE
       if (mode == "plain" && is.double(keys) && any(keys == 0, na.rm = TRUE)) {
-        negative_zero <- 1 / x_num[which(x_num == 0)] < 0
+        zeros <- if (length(keys) == 1L) x_num else x_num[which(x_num == 0)]
+        negative_zero <- 1 / zeros < 0
         same_zeros <- !any(negative_zero) || all(negative_zero)
       }
       if (same_zeros) {

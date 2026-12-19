@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids creating a position vector to test sign consistency on all-zero plain columns.
+
 * `stat_pval()` validates the two endpoint violations without another combined logical vector.
 
 * `stat_pval()` checks decimal endpoints directly when every value rounds to an endpoint.
