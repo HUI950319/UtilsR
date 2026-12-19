@@ -2279,3 +2279,14 @@ test_that("Start factor cell packing without an empty alias search", {
   d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Use the validated key positions for restoring aliased cells", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(key == seq_along(key)))) stop("performed redundant work")
+    base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("y", "x"), 2400L))
+  d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

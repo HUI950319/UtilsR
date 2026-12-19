@@ -682,7 +682,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
   }
   previous <- NULL
-  for (x in columns[key == seq_along(key)]) {
+  aliases <- which(key != seq_along(key))
+  for (x in if (length(aliases)) columns[-aliases] else columns) {
     if (rlang::is_reference(x, previous)) next
     if (!(identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) ||
         !all(names(attributes(x)) %in% c("levels", "class")) ||
@@ -711,7 +712,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
     if (size > 1L && !leading) id <- id %/% size
   }
-  for (j in which(key != seq_along(key))) decoded[[j]] <- decoded[[key[[j]]]]
+  for (j in aliases) decoded[[j]] <- decoded[[key[[j]]]]
   stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
 }
 
