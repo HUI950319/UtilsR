@@ -450,7 +450,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (!is.object(v) && is.numeric(v) && n >= 1024L &&
         "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(ordered))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
-      values <- v[cumsum(sizes) - sizes + 1L]
+      values <- v[cumsum(sizes)]
       if (descending) values <- rev(values)
       positions <- if (descending) rev(seq_along(sizes)) else seq_along(sizes)
       return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
