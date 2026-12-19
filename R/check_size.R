@@ -150,7 +150,9 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
           stop("Object names must be character vectors or numeric indices.", call. = FALSE)
         }
       }
-      objects <- unlist(selections, use.names = FALSE)
+      objects <- if (length(selections) == 1L && is.null(attributes(selections[[1L]]))) {
+        selections[[1L]]
+      } else unlist(selections, use.names = FALSE)
     }
   }
 

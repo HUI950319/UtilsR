@@ -984,3 +984,14 @@ test_that("Select object names directly with validated numeric indices", {
   expect_identical(f(c(3, 1, 3), envir = env)[["_data"]], check_size(c(3, 1, 3), envir = env)[["_data"]])
   expect_identical(f(1:2, envir = env)[["_data"]]$Object, check_size(c("a", "b"), envir = env)[["_data"]]$Object)
 })
+
+test_that("Reuse a single vector of requested object names", {
+  f <- check_size
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(selections)) && is.null(attributes(x[[1L]]))) stop("performed redundant work")
+    base::"unlist"(x, ...)
+  }), parent = environment(f))
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(c("b", "a"), envir = env)[["_data"]], check_size(c("b", "a"), envir = env)[["_data"]])
+  expect_identical(f(c(named = "a"), envir = env)[["_data"]], check_size("a", envir = env)[["_data"]])
+})

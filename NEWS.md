@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` avoids flattening a lone plain selection while still discarding input names.
+
 * `check_size()` uses validated whole-number positions directly for name selection.
 
 * `impute_na_knn()` reuses the missing column map for labelled code preparation and restoration.
