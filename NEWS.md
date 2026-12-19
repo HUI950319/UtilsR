@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` reuses the winning text category count when testing for equal frequencies.
+
 * `pr_spark()` retains both logical counts without a filtering pass when both values occur.
 
 * `pr_spark()` sorts only occupied levels without truncating when the bar limit already accommodates them.

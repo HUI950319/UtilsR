@@ -1901,7 +1901,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         top <- which.max(tab)
         lab <- names(tab)[top]
         share <- tab[[top]]
-        if (k > bins && k >= 32L && min(tab) == max(tab)) {
+        if (k > bins && k >= 32L && min(tab) == share) {
           tab <- rep.int(tab[[1L]], bins)
         } else if (k > bins && bins < k / 8) {
           first <- k - bins + 1L

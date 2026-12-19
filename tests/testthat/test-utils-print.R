@@ -4424,3 +4424,14 @@ test_that("Keep both logical sparkline bars in place when populated", {
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
+
+test_that("Compare tied character sparkline frequencies with the known peak", {
+  f <- pr_spark
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(tab))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(kind = rep(sprintf("label%03d", 1:70), 5L))
+  render <- function(fn) capture.output(fn(d))
+  expect_identical(render(f), render(pr_spark))
+})
