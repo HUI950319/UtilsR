@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses the original significance indices for complete decimal tie sets.
+
 * `pal_get()` avoids querying run support when adjacent colour candidates seldom repeat.
 
 * `pal_get()` defers the numeric run helper lookup until the sample is repeated and sorted.

@@ -2378,3 +2378,13 @@ test_that("Normalize every selected Unicode exponent without indexing the select
   x <- c("1e\u22123", "2e-3", "3E\u20135")
   expect_identical(f(x), c("1e-3", "2e-3", "3E-5"))
 })
+
+test_that("Skip regrouping cutoff indices when every probability is tied", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(tied))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
+  expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
+})

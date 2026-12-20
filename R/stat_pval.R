@@ -192,7 +192,7 @@ stat_pval <- function(x,
            digits = sub("0+$", "", coefficient))
     }
     tied_groups <- if (length(tied)) {
-      if (length(map) == 1L) list(tied) else split(tied, index[tied])
+      if (length(map) == 1L) list(tied) else split(tied, if (length(tied) == length(index)) index else index[tied])
     }
     for (rows in tied_groups) {
       cut <- map[[index[rows[1L]]]]
