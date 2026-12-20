@@ -215,10 +215,14 @@ stat_pval <- function(x,
         digits <- if (length(equal_power) == length(above)) input$digits else input$digits[equal_power]
         n_digits <- nchar(digits)
         cutoff_width <- nchar(cutoff$digits)
-        width <- pmax(n_digits, cutoff_width)
-        a <- paste0(digits, strrep("0", width - n_digits))
-        b <- paste0(cutoff$digits, strrep("0", width - cutoff_width))
-        above[equal_power] <- a > b
+        if (all(n_digits == cutoff_width)) {
+          above[equal_power] <- digits > cutoff$digits
+        } else {
+          width <- pmax(n_digits, cutoff_width)
+          a <- paste0(digits, strrep("0", width - n_digits))
+          b <- paste0(cutoff$digits, strrep("0", width - cutoff_width))
+          above[equal_power] <- a > b
+        }
       }
       if (!any(above)) next
       if (!is.null(lookup)) above <- above[lookup]

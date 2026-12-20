@@ -2388,3 +2388,13 @@ test_that("Skip regrouping cutoff indices when every probability is tied", {
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
+
+test_that("Compare significance digits directly at matching widths", {
+  f <- stat_pval
+  environment(f) <- list2env(list("pmax" = function(x, ...) {
+    if (identical(substitute(x), quote(n_digits))) stop("performed redundant work")
+    base::"pmax"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(".050", "0.05", "5e-2"), 70L)
+  expect_identical(f(x), rep.int("0.050*", length(x)))
+})
