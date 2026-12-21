@@ -567,7 +567,7 @@ stat_ci_parse <- function(x,
   if (length(rows)) {
     text <- if (length(rows) == n) x else x[rows]
     bad <- !validEnc(text) | Encoding(text) == "bytes"
-    if (any(bad)) x[rows[bad]] <- NA_character_
+    if (any(bad)) x[if (all(bad)) rows else rows[bad]] <- NA_character_
   }
   if (n > 1024L) {
     probe <- if (uniform_ascii) first else unique(x[seq.int(1L, n, length.out = 1024L)])

@@ -3382,3 +3382,14 @@ test_that("Count completely invalid encodings without testing empty CI text", {
   Encoding(x) <- "bytes"
   expect_identical(f(x), 5L)
 })
+
+test_that("Reuse all malformed interval rows for encoding replacement", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(bad))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(rawToChar(as.raw(255L)), 4)
+  Encoding(x) <- "bytes"
+  expect_identical(f(x), .ci_extract(x))
+})
