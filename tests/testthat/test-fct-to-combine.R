@@ -1771,3 +1771,13 @@ test_that("Collect time tuple labels directly at cumulative run lengths", {
   y <- factor(rep(c("X", "Y"), length.out = length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
+
+test_that("Reuse the validated column uniqueness for full combination frames", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(frame_names))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- data.frame(a = 1:3, b = c("x", "y", "x"))
+  expect_identical(f(x, names(x)), fct_to_combine(x, names(x)))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` skips a second duplicate-name scan for frames selected in order.
+
 * `stat_ci()` reuses the selected fields when none of them are constant.
 
 * `stat_ci()` computes adjacent comparison positions once per multi-field probe.
