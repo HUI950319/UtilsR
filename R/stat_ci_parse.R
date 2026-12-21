@@ -869,7 +869,7 @@ stat_ci_parse <- function(x,
     if (sample_count < 64L) {
       if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         probe <- seq.int(1L, n - 1L, length.out = 32L)
-        equal <- Reduce(`&`, lapply(parts, function(x) {
+        equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
           a <- x[probe]
           b <- x[probe + 1L]
           a == b | (is.na(a) & is.na(b))

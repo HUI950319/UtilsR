@@ -3320,3 +3320,16 @@ test_that("Bypass CI grouping for clearly decreasing unique estimates", {
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Drop duplicate rounding units before comparing interval runs", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("lapply" = function(x, FUN, ...) {
+    if (length(x) == 7L && !identical(substitute(FUN), "[")) stop("performed redundant work")
+    base::"lapply"(x, FUN, ...)
+  }), parent = environment(f))
+  e <- rep(c(1, 3, 5), each = 800L)
+  u <- matrix(0.01, length(e), 3L)
+  valid <- rep(TRUE, length(e))
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})
