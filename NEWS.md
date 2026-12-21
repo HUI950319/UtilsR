@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` uses existing missing counts for plain numeric and text frequency tables.
+
 * `lv()` reuses occupied compact bins when levels start at one.
 
 * `lv()` computes compact integer quartile bins with one shift where safe.

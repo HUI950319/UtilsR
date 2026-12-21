@@ -735,7 +735,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
             length(x) - (known_missing %||% 0L)
           } else tabulate(match(x, valid), length(valid))
       }
-      missing_n <- length(x) - sum(n)
+      missing_n <- known_missing %||% (length(x) - sum(n))
     } else if (length(time_runs)) {
       n <- time_runs
       valid <- x[cumsum(n) - n + 1L]

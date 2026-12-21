@@ -3209,3 +3209,14 @@ test_that("Use occupied histogram indices directly for one based inspection leve
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Reuse known missing totals in console frequency lists", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(n))) stop("performed redundant work")
+    base::"sum"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c("red", "blue", NA_character_), 600L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
