@@ -278,7 +278,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(size_mb)
         if (length(sizes) < n / 4L) {
-          return(rep.int(format_size(size_mb[cumsum(sizes) - sizes + 1L]), sizes))
+          return(rep.int(format_size(size_mb[cumsum(sizes)]), sizes))
         }
       }
     }

@@ -1090,3 +1090,14 @@ test_that("Avoid sorting already ordered distinct size selections", {
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("a", "a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "a", "b", "c"), envir = env)[["_data"]])
 })
+
+test_that("Read repeated size labels at cumulative run boundaries", {
+  f <- check_size
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  entries <- stats::setNames(rep(list(1:5), 140), sprintf("obj%03d", 1:140))
+  env <- list2env(entries, parent = emptyenv())
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})

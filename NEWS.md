@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` formats one representative per repeated size run using its end position.
+
 * `check_size()` keeps ordered names in place after removing duplicate selection entries.
 
 * `check_size()` uses the sorted name inventory directly for a full consecutive index selection.
