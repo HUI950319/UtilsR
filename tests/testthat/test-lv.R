@@ -3165,3 +3165,14 @@ test_that("Keep the existing eight value preview of long numeric columns", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Pass plain double previews to numeric summaries unchanged", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("performed redundant work")
+    base::"as.numeric"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = seq(0, 1, length.out = 2048L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

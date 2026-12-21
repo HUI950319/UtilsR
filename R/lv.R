@@ -805,7 +805,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       # than counts of its first values (ages 0, 1, 2, ...). Classed numbers
       # (integer64, labelled) as plain doubles.
       observed <- if (!is.object(col_data) && stats$n_na == 0L) col_data else col_data[!is.na(col_data)]
-      values <- suppressWarnings(as.numeric(observed))
+      values <- if (stats$n_na == 0L && is.double(col_data) && is.null(attributes(col_data))) {
+        col_data
+      } else suppressWarnings(as.numeric(observed))
       bounds <- c(min(values), max(values))
       complete <- all(is.finite(bounds))
       x <- if (complete) values else values[is.finite(values)]
