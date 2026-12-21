@@ -4709,3 +4709,14 @@ test_that("Label all matching preview values without gathering each vector", {
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
+
+test_that("Render fully named atomic previews without two name lookups", {
+  f <- ._obj_desc
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(nm)) && !missing(i) && identical(substitute(i), quote(named))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(first = 5, second = 8, third = NA_real_)
+  expect_identical(f(x), ._obj_desc(x))
+  expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
+})

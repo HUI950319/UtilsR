@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_tree()` formats all named atomic entries without gathering and reinserting them.
+
 * `pr_tree()` formats wholly labelled atomic previews using their existing text and labels.
 
 * `pr_tree()` avoids styling missing values when a preview has no missing positions.
