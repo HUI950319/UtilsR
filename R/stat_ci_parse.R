@@ -728,7 +728,9 @@ stat_ci_parse <- function(x,
   finite <- vapply(decoded, function(v) is.finite(min(v)) && is.finite(max(v)), logical(1))
   ok <- TRUE
   if (!all(finite)) {
-    for (value in decoded[!finite]) ok <- ok & is.finite(value)
+    for (value in decoded[!finite]) {
+      ok <- if (isTRUE(ok)) is.finite(value) else ok & is.finite(value)
+    }
   }
   values <- if (distinct) decoded else decoded[token_index]
   if (!all(ok)) {

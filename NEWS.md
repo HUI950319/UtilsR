@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the first finiteness mask directly when decoded interval columns overflow.
+
 * `stat_ci_parse()` compares captured and actual string lengths directly before computing trailing substring offsets.
 
 * `stat_ci_parse()` uses non-ASCII indices directly when all those rows contain interval punctuation.

@@ -3414,3 +3414,13 @@ test_that("Reuse the full CI capture widths to flag appended notes", {
   x <- sprintf("%d (1,3)", 1:1200)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Keep the first nonfinite interval mask without an identity conjunction", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(ok)) && isTRUE(e1)) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  x <- c("1e999 (2,3)", "2 (1,3)", "7.1 [0, 9] note")
+  expect_identical(f(x), .ci_extract(x))
+})
