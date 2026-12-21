@@ -712,17 +712,22 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       return(if (._pr_colour()) as.character(cli::col_grey(txt)) else as.character(txt))
     }
     parsed <- if (all(valid)) normalized else replace(normalized, !valid, NA_character_)
-    bounded <- grep(paste0("^", bound), parsed, perl = TRUE)
+    prefix <- regexpr(paste0("^(", bound, ")[\\h\\v]*"), parsed, perl = TRUE)
+    bounded <- which(prefix > 0L)
     op <- ""
     decimal <- parsed
-    if (length(bounded) == length(parsed)) {
-      op <- sub(paste0("(?s)^(", bound, ").*$"), "\\1", parsed, perl = TRUE)
-      decimal <- sub(paste0("^", bound, "[\\h\\v]*"), "", parsed, perl = TRUE)
-    } else if (length(bounded)) {
-      op <- rep.int("", length(parsed))
-      bound_text <- parsed[bounded]
-      op[bounded] <- sub(paste0("(?s)^(", bound, ").*$"), "\\1", bound_text, perl = TRUE)
-      decimal[bounded] <- sub(paste0("^", bound, "[\\h\\v]*"), "", bound_text, perl = TRUE)
+    if (length(bounded)) {
+      ends <- attr(prefix, "capture.length")[, 1L]
+      start <- attr(prefix, "match.length") + 1L
+      if (length(bounded) == length(parsed)) {
+        op <- substring(parsed, 1L, ends)
+        decimal <- substring(parsed, start)
+      } else {
+        op <- rep.int("", length(parsed))
+        bound_text <- parsed[bounded]
+        op[bounded] <- substring(bound_text, 1L, ends[bounded])
+        decimal[bounded] <- substring(bound_text, start[bounded])
+      }
     }
     parts <- suppressWarnings(.pvalue_decimal_parts(decimal))
     mantissa <- parts$mantissa

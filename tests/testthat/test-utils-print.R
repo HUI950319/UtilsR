@@ -4730,3 +4730,15 @@ test_that("Take a bounded sequence directly for named list summaries", {
   x <- setNames(as.list(1:1000), paste0("item", 1:1000))
   expect_identical(f(x, inside = TRUE), ._obj_desc(x, inside = TRUE))
 })
+
+test_that("Capture probability operators and decimal starts in one pass", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+    if (identical(substitute(x), quote(parsed))) stop("performed redundant work")
+    base::"sub"(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  x <- c("< 0.05", "<=0.001", "> 0.5", "\u2264\t0.01", "<\n0.01", "\u2265 0.8")
+  expect_identical(f(x), ._p_cells(x))
+  x <- c(x, NA_character_, "0.03", "bad")
+  expect_identical(f(x), ._p_cells(x))
+})

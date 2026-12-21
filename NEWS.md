@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` uses a single prefix match to split bounded probabilities including Unicode operators.
+
 * `fct_to_combine()` builds descending wide tuple run indices without copying the forward sequence.
 
 * `fct_to_combine()` builds descending single-input indices without a reverse copy.
