@@ -2558,3 +2558,18 @@ test_that("Select all columns when tied marker counts are positive", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Check filtered quality report endpoints before testing descending order", {
+  f <- check_na
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(-counts))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
+                            function(k) replace(1:40, seq_len(k), NA_integer_)))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

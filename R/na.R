@@ -241,7 +241,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       }
       tied_special <- same_special || (length(selected) >= 32L &&
         length(selected) < length(special_count) && min(shown_special) == max(shown_special))
-      if (length(selected) >= 32L && isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
+      if (length(selected) >= 32L && counts[[1L]] >= counts[[length(counts)]] &&
+          isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
         selected
       } else if (tied_special) selected[order(counts, decreasing = TRUE)] else
         selected[order(counts, shown_special, decreasing = TRUE)]
