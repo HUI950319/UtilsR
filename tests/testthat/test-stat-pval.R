@@ -2482,3 +2482,13 @@ test_that("Use cumulative endpoints for sorted numeric probability runs", {
   z <- rep(c(-0, 0), each = 600L)
   expect_identical(f(z, mode = "plain"), stat_pval(z, mode = "plain"))
 })
+
+test_that("Gather only the selected decimal step ties", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(format_at))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(NA, "0.001", "<0.003", "0.00099999999999999999", "0.25")
+  expect_identical(f(x, mode = "pvalue"), stat_pval(x, mode = "pvalue"))
+})

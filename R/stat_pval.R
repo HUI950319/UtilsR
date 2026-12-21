@@ -511,7 +511,7 @@ stat_pval <- function(x,
       tied <- if (is.character(x) && step > 0) which(magnitude == step)
       if (length(tied)) {
         # Decimal text can lie below the step yet parse to the step's double.
-        parts <- .pvalue_decimal_parts((if (selective) values[format_at] else values)[tied])
+        parts <- .pvalue_decimal_parts(values[if (selective) format_at[tied] else tied])
         mantissa <- parts$mantissa
         decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
         coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
