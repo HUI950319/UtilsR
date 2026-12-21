@@ -3121,3 +3121,14 @@ test_that("Keep plain double observations intact for inspection spread", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Reject ascending inspection level scans from descending endpoints", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = 2000:1)
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

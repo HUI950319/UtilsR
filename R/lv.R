@@ -422,8 +422,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     } else {
       # sorted as the count listing sorts them (C locale), not as they occur
       if (complete && !is.object(x) && is.numeric(x) && is.null(dim(x))) {
-        if (isFALSE(is.unsorted(x, strictly = TRUE))) return(unname(x))
         n <- length(x)
+        if ((n < 2L || isTRUE(x[[1L]] < x[[n]])) && isFALSE(is.unsorted(x, strictly = TRUE))) return(unname(x))
         if (n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
             isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
             isFALSE(is.unsorted(-x, strictly = TRUE))) return(unname(rev(x)))

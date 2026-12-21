@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` checks endpoint order before validating increasing numeric levels.
+
 * `lv()` avoids reconverting plain double observations when calculating the spread.
 
 * `lv()` formats identical inspection percentages once including tiny positive values.
