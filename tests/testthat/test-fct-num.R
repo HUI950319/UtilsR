@@ -1147,3 +1147,13 @@ test_that("Take the final observation of each repeated numeric cut run", {
   b <- 0:30
   expect_identical(f(x, b, as.character(1:30)), cut(x, b, as.character(1:30), include.lowest = TRUE))
 })
+
+test_that("Reject ascending integer label order at reversed endpoints", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- c(1L, 10L, 300L, NA_integer_)
+  expect_identical(f(x, 0:300, 300:1), cut(x, 0:300, as.character(300:1), include.lowest = TRUE))
+})

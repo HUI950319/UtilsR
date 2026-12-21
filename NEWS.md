@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` checks integer label direction before scanning the level dictionary.
+
 * `fct_num()` samples one value per cut run directly at cumulative positions.
 
 * `fct_num()` defers run helper discovery until repeated values are likely.
