@@ -379,7 +379,7 @@ stat_pval <- function(x,
       if (length(bound_at)) {
         labels <- if (length(edge) == length(text)) text else text[edge]
         strict <- grepl("^[<>](?!=)", labels, perl = TRUE)
-        if (any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
+        if (any(strict) && any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
           cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")
         }
       }

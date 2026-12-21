@@ -2572,3 +2572,13 @@ test_that("Share visible numeric positions across probability formatting and ass
   x <- c(seq(0.0001, 0.0005, length.out = 1200), seq(0.1, 0.3, length.out = 1200))
   expect_identical(f(x), stat_pval(x))
 })
+
+test_that("Check strict P endpoints only when a strict operator occurs", {
+  f <- stat_pval
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(strict))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  x <- c("<=0", ">=1", "\u22641", "\u22650")
+  expect_identical(f(x), x)
+})
