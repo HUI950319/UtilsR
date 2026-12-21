@@ -1036,3 +1036,13 @@ test_that("Reuse valid row positions for partially parsed confidence labels", {
   x <- rep(c("2 (1, 3)", NA_character_, NA_character_), 512)
   expect_identical(f(x), stat_ci(x))
 })
+
+test_that("Index measured CI triples once before formatting incomplete rows", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(observed)) && is.logical(i)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(3, NA_real_, 5), 512)
+  expect_identical(f(x, x - 1, x + 1), stat_ci(x, x - 1, x + 1))
+})

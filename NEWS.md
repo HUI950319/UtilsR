@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` shares observed row positions across long incomplete numeric triples.
+
 * `stat_ci()` shares valid row indices across estimate, limits and output during mixed parsing.
 
 * `stat_ci()` stops before allocating the complement when all interval rows are missing.

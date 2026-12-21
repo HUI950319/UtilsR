@@ -326,6 +326,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
       .check_precision(d, x, y, z)
       out <- .format_values(fmt, x, y, z)
     } else {
+    if (n >= 1024L && !is.object(x) && !is.object(y) && !is.object(z)) {
+      observed <- which(observed)
+    }
       estimate <- x[observed]
       lower <- if (!is.object(y) && rlang::is_reference(y, x)) estimate else y[observed]
       upper <- if (!is.object(z) && rlang::is_reference(z, x)) estimate else
