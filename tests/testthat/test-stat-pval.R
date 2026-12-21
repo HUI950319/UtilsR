@@ -2532,3 +2532,13 @@ test_that("Retain known present positions for wholly bounded P text", {
   x <- c("<0.05", NA_character_, ">0.8")
   expect_identical(f(x), x)
 })
+
+test_that("Strip complete observed probability bounds from their existing fields", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(normalized)) && !missing(i) && identical(substitute(i), quote(bound_at))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(a = "<0.05", b = NA_character_, c = ">0.8")
+  expect_identical(f(x), x)
+})

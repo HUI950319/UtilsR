@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` removes bound prefixes from the selected nonmissing text without reading the full input again.
+
 * `stat_pval()` reuses nonmissing positions when all observed probabilities are bounds.
 
 * `stat_ci_parse()` reuses the all-false trailing vector when there are no matching confidence intervals.
