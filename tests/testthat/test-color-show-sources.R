@@ -5043,3 +5043,13 @@ test_that("Check neighbouring swatches before querying preview run support", {
   x <- rep(c("tomato", "navy", "red"), 500L)
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Reuse the lower opacity limit for fully opaque previews", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(alpha_bytes))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("#%06X", 1:1200)
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})

@@ -2319,8 +2319,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   alpha_bytes <- rgba[4L, ]
   low_alpha <- if (length(alpha_bytes)) min(alpha_bytes)
   opacity_levels <- if (length(alpha_bytes) >= 1024L &&
-                        alpha_bytes[[1L]] == alpha_bytes[[length(alpha_bytes)]] &&
-                        low_alpha == max(alpha_bytes)) {
+      (low_alpha == 255L || (alpha_bytes[[1L]] == alpha_bytes[[length(alpha_bytes)]] &&
+       low_alpha == max(alpha_bytes)))) {
     low_alpha
   } else if (length(alpha_bytes) >= 4096L) {
     observed <- which(tabulate(alpha_bytes + 1L, nbins = 256L) > 0L) - 1L
