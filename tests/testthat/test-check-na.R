@@ -2587,3 +2587,18 @@ test_that("Count fully marked cached factor levels without another selection", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse complete marker totals as observed factor counts", {
+  f <- check_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$counts)) && { sums <<- sums + 1L; sums > 8L }) stop("performed redundant work")
+    base::"sum"(x, ...)
+  }), parent = environment(f))
+  sums <- 0L
+  d <- as.data.frame(stats::setNames(rep(list(factor(c("unknown", "NA", NA))), 8L), letters[1:8]))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

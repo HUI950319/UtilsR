@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` returns cached marker totals directly for fully marked factor dictionaries.
+
 * `stat_pval()` does not collect ordinary increments when all rounded coefficients carry.
 
 * `stat_pval()` reuses the last retained decimal positions when checking even rounding.
