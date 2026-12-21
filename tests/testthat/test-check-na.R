@@ -2630,3 +2630,17 @@ test_that("Skip marker percentages in disabled quality scans", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Use the known positive count for quality shading", {
+  f <- check_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(percent))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
