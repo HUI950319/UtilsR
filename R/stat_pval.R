@@ -491,7 +491,8 @@ stat_pval <- function(x,
     if (length(hidden) >= length(format_x) / 4 && length(hidden)) {
       bounded <- TRUE
       display <- rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
-      display[-hidden] <- sprintf(fmt, format_x[-hidden])
+      visible <- seq_along(format_x)[-hidden]
+      display[visible] <- sprintf(fmt, format_x[visible])
       display
     } else sprintf(fmt, format_x)
   }

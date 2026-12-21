@@ -2562,3 +2562,13 @@ test_that("Avoid constructing an empty P value formatting subset", {
   x <- c("<0.05", NA_character_, "<=0.8")
   expect_identical(f(x), x)
 })
+
+test_that("Share visible numeric positions across probability formatting and assignment", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(format_x)) && !missing(i) && identical(substitute(i), quote(-hidden))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(seq(0.0001, 0.0005, length.out = 1200), seq(0.1, 0.3, length.out = 1200))
+  expect_identical(f(x), stat_pval(x))
+})

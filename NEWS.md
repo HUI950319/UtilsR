@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` selects the visible complement once for densely censored numeric probabilities.
+
 * `stat_pval()` uses an empty numeric vector directly when only missing values and bounds remain.
 
 * `stat_pval()` skips symbol lookups when every observed string has a numeric bound.
