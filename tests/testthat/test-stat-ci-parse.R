@@ -3445,3 +3445,13 @@ test_that("Skip unused token copies after interval overflow filtering", {
   x <- c("1e999 (2,3)", "2 (1,3)", "7.1 [0, 9] note")
   expect_identical(f(x, FALSE, FALSE, FALSE), .ci_extract(x, FALSE, FALSE, FALSE))
 })
+
+test_that("Keep complete unnamed CI results out of attribute removal", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::"unname"(x, ...)
+  }), parent = environment(f))
+  x <- c("2 (1,3)", "7.1 [0, 9] note")
+  expect_identical(f(x), .ci_extract(x))
+})

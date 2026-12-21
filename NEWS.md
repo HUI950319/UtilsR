@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids name removal on complete results that already lack names.
+
 * `stat_ci_parse()` skips reindexing captured text when only the numerical interval values are requested.
 
 * `stat_ci_parse()` shares one set of finite row positions across long mixed-overflow interval columns.

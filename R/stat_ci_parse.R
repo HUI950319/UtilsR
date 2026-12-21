@@ -744,7 +744,7 @@ stat_ci_parse <- function(x,
 
   complete <- length(hit) == n
   restore <- function(values, missing) {
-    if (complete) return(unname(values))
+    if (complete) return(if (is.null(names(values))) values else unname(values))
     out <- rep.int(missing, n)
     out[hit] <- values
     out
