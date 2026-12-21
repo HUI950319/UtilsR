@@ -1015,3 +1015,14 @@ test_that("Reuse all changing interval fields in the ordering probe", {
   x <- rep(1:4, 512)
   expect_identical(f(x, rev(x)), stat_ci(x, rev(x)))
 })
+
+test_that("Avoid materializing the complement of a fully missing CI mask", {
+  f <- stat_ci
+  environment(f) <- list2env(list("!" = function(x) {
+    if (identical(substitute(x), quote(missing))) stop("performed redundant work")
+    base::"!"(x)
+  }), parent = environment(f))
+  x <- c(1, NA_real_, NA_real_, 2)
+  y <- c(NA_real_, 1, 2, NA_real_)
+  expect_identical(f(x, y), rep(NA_character_, 4))
+})
