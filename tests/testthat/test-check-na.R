@@ -2644,3 +2644,17 @@ test_that("Use the known positive count for quality shading", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Bypass empty quality style lookups for unshaded missingness", {
+  f <- check_na
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(lengths(missing_rows) > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", "ok"), b = 1:2)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

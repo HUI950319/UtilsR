@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` skips collecting fill positions when no missing rows need shading.
+
 * `check_na()` avoids another percentage maximum when callers have already established nonzero counts.
 
 * `check_na()` reuses the zero count column when special-value recognition is disabled.
