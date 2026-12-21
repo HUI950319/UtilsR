@@ -386,7 +386,9 @@ stat_ci_parse <- function(x,
       underflow <- if (min(Inf, pval, na.rm = TRUE) == 0) which(pval == 0)
       if (length(underflow)) {
         underflow <- underflow[is.finite(z[underflow])]
-        pval[underflow] <- exp(log(2) + pnorm(-abs(z[underflow]), log.p = TRUE))
+        if (length(underflow)) {
+          pval[underflow] <- exp(log(2) + pnorm(-abs(z[underflow]), log.p = TRUE))
+        }
       }
       if (repeated_z) pval <- rep.int(pval, length(est))
     }

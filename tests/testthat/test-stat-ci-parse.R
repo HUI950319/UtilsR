@@ -3204,3 +3204,13 @@ test_that("Restore mixed additive bounds directly at unit scale", {
   x <- rep(c("1.00 (0.00, 2.00)", "3.00 (1.50, 6.00)"), 125L)
   expect_identical(f(x, output = "ci_p", level = .90), stat_ci_parse(x, output = "ci_p", level = .90))
 })
+
+test_that("Short circuit confidence tail recovery for infinite statistics", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("abs" = function(x, ...) {
+    if (identical(substitute(x), quote(z[underflow]))) stop("performed redundant work")
+    base::"abs"(x, ...)
+  }), parent = environment(f))
+  x <- "1.00 (1.00, 2.00)"
+  expect_identical(suppressWarnings(f(x, output = "p", exp = FALSE)), 0)
+})
