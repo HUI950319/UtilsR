@@ -618,7 +618,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     # a value just under 0.05 or 0.01 rounds up to it (0.0499 -> "0.050"):
     # more decimals, so the text agrees with its colour and stars
     largest <- if (!is.null(smallest) && length(v) >= 1024L &&
-      (is.na(v[[1L]]) || v[[1L]] < 0.0095)) max(-Inf, v, na.rm = TRUE)
+      (is.na(v[[1L]]) || v[[1L]] < 0.0095) &&
+      (is.na(v[[length(v)]]) || v[[length(v)]] < 0.0095)) max(-Inf, v, na.rm = TRUE)
     below_edges <- !is.null(largest) && largest < 0.0095
     candidates <- if (!below_edges && (is.null(smallest) || !isTRUE(smallest >= 0.05)))
       which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))

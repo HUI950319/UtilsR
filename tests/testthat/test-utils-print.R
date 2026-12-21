@@ -4590,3 +4590,15 @@ test_that("Return repeated clipped labels without scattering into a plain vector
   expect_identical(f(values, 5L), ._pr_trim(values, 5L))
   expect_identical(f(rep.int("heading", 1100L), 4L), ._pr_trim(rep.int("heading", 1100L), 4L))
 })
+
+test_that("Check the last console probability before scanning for a low upper bound", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  x <- seq(.0001, .8, length.out = 2000L)
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})

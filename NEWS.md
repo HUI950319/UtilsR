@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` uses the second endpoint to rule out a uniformly small probability column.
+
 * `pal_show()` shares the opacity mask between sparse and dense preview formatting.
 
 * `pal_show()` reuses plain character swatches when constructing the plot data.
