@@ -2502,3 +2502,13 @@ test_that("Avoid extending the hidden set at exact decimal steps", {
   x <- rep(c(".001", ".0010", "1e-3"), 80L)
   expect_identical(f(x), stat_pval(x))
 })
+
+test_that("Format entirely tiny probability columns from the original tokens", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(tiny))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1e-316", "2e-315", "9e-320")
+  expect_identical(f(x, mode = "pvalue", digits = 320L), stat_pval(x, mode = "pvalue", digits = 320L))
+})

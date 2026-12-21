@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` passes a complete column of subnormal text directly to the tiny-number formatter.
+
 * `stat_pval()` skips subsetting and concatenation when no decimal ties fall below the precision step.
 
 * `stat_pval()` uses original row indices for exact display-step checks after removing missing or bounded text.
