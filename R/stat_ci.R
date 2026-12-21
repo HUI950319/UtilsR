@@ -209,8 +209,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
         probe_ids <- vctrs::vec_group_id(probe)
         if (attr(probe_ids, "n") < length(probe_ids) / 2) {
           adjacent <- seq.int(1L, n - 1L, length.out = 32L)
-          same <- if (one_field) keys[adjacent] == keys[adjacent + 1L] else
-            Reduce(`&`, lapply(key_args, function(value) value[adjacent] == value[adjacent + 1L]))
+          following <- adjacent + 1L
+          same <- if (one_field) keys[adjacent] == keys[following] else
+            Reduce(`&`, lapply(key_args, function(value) value[adjacent] == value[following]))
           if (sum(same, na.rm = TRUE) >= 24L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(keys)
             if (length(sizes) < n / 4L) {

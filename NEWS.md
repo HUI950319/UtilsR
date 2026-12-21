@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` computes adjacent comparison positions once per multi-field probe.
+
 * `stat_ci()` shares one index vector for long incomplete centre and spread inputs.
 
 * `stat_ci()` shares observed row positions across long incomplete numeric triples.

@@ -1056,3 +1056,14 @@ test_that("Share selected CI positions across centre and spread", {
   x <- rep(c(3, NA_real_, NA_real_), 512)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
+
+test_that("Reuse candidate positions across multi-field CI run probes", {
+  f <- stat_ci
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(adjacent)) && { probes <<- probes + 1L; probes > 1L }) stop("performed redundant work")
+    if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
+  }), parent = environment(f))
+  probes <- 0L
+  x <- rep(1:5, each = 300)
+  expect_identical(f(x, x + 1), stat_ci(x, x + 1))
+})
