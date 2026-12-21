@@ -3187,3 +3187,14 @@ test_that("Use the original integer observations to check decreasing quartile or
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Translate integer inspection bins by the preceding value", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(observed - low))) stop("performed redundant work")
+    if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(31:80, 200L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
