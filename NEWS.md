@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` skips per-column filtering when every column has the same positive marker count.
+
 * `check_na()` avoids a full tie scan for visibly different missing counts.
 
 * `check_na()` uses the known number of distinct varying factors to skip a constant-field mask.

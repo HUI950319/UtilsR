@@ -2544,3 +2544,17 @@ test_that("Rule out tied missing counts from unequal report endpoints", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Select all columns when tied marker counts are positive", {
+  f <- check_na
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
+    if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
