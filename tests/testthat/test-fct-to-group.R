@@ -358,3 +358,14 @@ test_that("Use the full singleton index vector for blank group names", {
   g <- setNames(as.list(1:1200), rep(c("", NA_character_), 600L))
   expect_identical(levels(f(x, g)), paste0("g", 1:1200))
 })
+
+test_that("Construct anonymous mixed group names in one pass", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+    if (is.null(x)) stop("performed redundant work")
+    base::"[<-"(x, i, ..., value = value)
+  }), parent = environment(f))
+  x <- factor(1:2500)
+  g <- lapply(1:1200, function(i) if (i %% 2L) c(2L * i - 1L, 2L * i) else i * 2L)
+  expect_identical(f(x, g), fct_to_group(x, g))
+})

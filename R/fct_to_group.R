@@ -113,7 +113,8 @@ fct_to_group <- function(x, g_lis,
       pair_end <- ends[pair]
       suffix[pair] <- paste(group_indices[pair_end - 1L], group_indices[pair_end], sep = name_sep)
     }
-    cur_names[unnamed] <- paste0(name_prefix, suffix)
+    if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
+      cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && !is.null(group_indices) &&
              !is.null(group_size) && group_size > 1L && group_size <= 32L) {
     offsets <- if (length(group_indices) <= .Machine$integer.max) {

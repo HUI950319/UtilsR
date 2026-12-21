@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` assigns the complete vector of mixed singleton and pair captions directly.
+
 * `fct_to_group()` uses validated indices directly for all-blank singleton captions.
 
 * `fct_to_group()` builds the anonymous empty-group names in one vector.
