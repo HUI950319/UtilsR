@@ -3276,3 +3276,13 @@ test_that("Fill uniform interval units from a scalar", {
   x <- sprintf("%d.0 (%d.0, %d.0)", 1:1700, 0:1699, 2:1701)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Treat entirely unmatched interval vectors as empty without gathering positions", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(matched > 0L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("missing", "not an interval", "1.23", "error")
+  expect_identical(f(x), .ci_extract(x))
+})
