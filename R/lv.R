@@ -710,7 +710,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
             n <- counts
           } else {
             used <- which(counts > 0L)
-            valid <- as.integer(low - 1 + used)
+            valid <- if (low == 1L) used else as.integer(low - 1 + used)
             n <- counts[used]
           }
         } else {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` reuses occupied compact bins when levels start at one.
+
 * `lv()` computes compact integer quartile bins with one shift where safe.
 
 * `lv()` checks descending order on integer observations without a double negation buffer.

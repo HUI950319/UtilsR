@@ -3198,3 +3198,14 @@ test_that("Translate integer inspection bins by the preceding value", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use occupied histogram indices directly for one based inspection levels", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(low - 1 + used))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(1L, 3L, 9L, NA_integer_), 600L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
