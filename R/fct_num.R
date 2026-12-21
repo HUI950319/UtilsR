@@ -274,6 +274,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       span <- plain_range[[2L]] - start
       if (is.finite(start) && is.finite(span) && start >= -.Machine$integer.max &&
           plain_range[[2L]] <= .Machine$integer.max && start == trunc(start) &&
+          span == trunc(span) &&
           span < 4096L && span < n / 8L) {
         probe <- x[seq.int(1L, n, length.out = 32L)]
         if (all(probe == trunc(probe), na.rm = TRUE)) {

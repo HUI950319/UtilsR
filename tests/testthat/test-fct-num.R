@@ -1091,3 +1091,14 @@ test_that("Use endpoint direction to choose the ordered quantile check", {
   x[2010L] <- 8L
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
+
+test_that("Skip integer histogram probes for a fractional upper bound", {
+  f <- fct_num
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"as.integer"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(2, 1, 4, 3), 2048L)
+  x[17L] <- 4.75
+  expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
+})

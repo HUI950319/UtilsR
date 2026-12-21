@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` rules out compact integer counting when the largest value has a fractional part.
+
 * `fct_num()` avoids ascending scans of decreasing quantile samples.
 
 * `fct_num()` computes integer quantile limits directly with min and max.
