@@ -3176,3 +3176,14 @@ test_that("Pass plain double previews to numeric summaries unchanged", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use the original integer observations to check decreasing quartile order", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(x)) && missing(e2) && length(e1) == nrow(d)) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(value = 9000:1)
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

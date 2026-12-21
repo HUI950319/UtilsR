@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` checks descending order on integer observations without a double negation buffer.
+
 * `lv()` avoids coercing an already plain double column for console distribution statistics.
 
 * `lv()` retains a numeric preview already limited to eight distinct values.
