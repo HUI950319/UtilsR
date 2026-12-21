@@ -377,7 +377,8 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
 
   # Center narrow integer64 ranges before converting their differences to
   # doubles, so histogram bins and SD retain values beyond double precision.
-  .spread_values <- function(x, values = suppressWarnings(as.numeric(x))) {
+  .spread_values <- function(x, values = if (is.double(x) && is.null(attributes(x))) x else
+                                 suppressWarnings(as.numeric(x))) {
     if (inherits(x, "integer64")) {
       lower <- min(Inf, values, na.rm = TRUE)
       if (is.finite(lower) && max(-Inf, values, na.rm = TRUE) - lower <= 2^53) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` avoids reconverting plain double observations when calculating the spread.
+
 * `lv()` formats identical inspection percentages once including tiny positive values.
 
 * `check_na()` sums all recorded frequencies when every cached level matches a marker.
