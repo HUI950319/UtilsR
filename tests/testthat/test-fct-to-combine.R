@@ -1802,3 +1802,14 @@ test_that("Skip integer conversion for constant prefix combination codes", {
   x <- factor(rep(1L, 1500), levels = 1:3)
   expect_identical(f(x, x), fct_to_combine(x, x))
 })
+
+test_that("Omit unused leading quotients in compact tuple decoding", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("%/%" = function(e1, e2) {
+    if (identical(substitute(e1), quote(key)) && { divisions <<- divisions + 1L; divisions > 1L }) stop("performed redundant work")
+    base::"%/%"(e1, e2)
+  }), parent = environment(f))
+  divisions <- 0L
+  x <- rep(1:4, 400)
+  expect_identical(f(x, rev(x)), fct_to_combine(x, rev(x)))
+})

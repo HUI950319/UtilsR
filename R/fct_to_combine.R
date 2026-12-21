@@ -541,7 +541,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
           fields[[j]] <- inputs[[j]]$labels
         } else {
           fields[[j]] <- inputs[[j]]$labels[(key %% sizes[j]) + 1L]
-          key <- key %/% sizes[j]
+          if (j != varying[[1L]]) key <- key %/% sizes[j]
         }
       }
       lvls <- do.call(paste, c(fields, list(sep = sep)))
