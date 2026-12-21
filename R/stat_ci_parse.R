@@ -735,6 +735,7 @@ stat_ci_parse <- function(x,
   values <- if (distinct) decoded else decoded[token_index]
   if (!all(ok)) {
     if (!any(ok)) return(empty_match())
+    if (length(ok) >= 1024L) ok <- which(ok)
     hit <- hit[ok]
     g <- lapply(g, "[", ok)
     values <- lapply(values, "[", ok)

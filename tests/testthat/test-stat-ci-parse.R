@@ -3424,3 +3424,14 @@ test_that("Keep the first nonfinite interval mask without an identity conjunctio
   x <- c("1e999 (2,3)", "2 (1,3)", "7.1 [0, 9] note")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Collect finite confidence indices once for reuse across captures", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(ok)) && is.logical(i)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (1,3)", 1:1400)
+  x[77] <- "1e999 (2,3)"
+  expect_identical(f(x), .ci_extract(x))
+})
