@@ -2314,3 +2314,13 @@ test_that("Bypass level lookup when sparse recodes miss all observed levels", {
   x <- factor(c("b", "c", NA_character_), levels = letters)
   expect_identical(f(x, list(tail = 20:26)), droplevels(x))
 })
+
+test_that("Resolve date run support only for repeated sorted timestamps", {
+  f <- .as_factor
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + 1:1300
+  expect_identical(f(x), .as_factor(x))
+})

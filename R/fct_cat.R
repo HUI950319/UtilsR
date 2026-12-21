@@ -562,8 +562,7 @@ fct_cat <- function(x, ...,
   if (inherits(x, c("Date", "POSIXt"))) {
     n <- length(x)
     if (n >= 1024L && is.null(dim(x)) &&
-        (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt"))) &&
-        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")))) {
       raw <- unclass(x)
       decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
         isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
@@ -574,7 +573,8 @@ fct_cat <- function(x, ...,
           ids <- if (decreasing) seq.int(n, 1L) else seq_len(n)
           return(structure(ids, names = names(x), levels = labels, class = "factor"))
         }
-      } else if (isFALSE(is.unsorted(ordered))) {
+      } else if (isFALSE(is.unsorted(ordered)) &&
+                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
         labels <- as.character(x[cumsum(sizes) - sizes + 1L])
         if (!anyNA(labels) && !anyDuplicated(labels)) {
