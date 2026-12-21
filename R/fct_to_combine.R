@@ -284,8 +284,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       if (!n) return(structure(integer(), levels = character(), class = "factor"))
-      if (!nlevels(x)) return(structure(as.integer(x), levels = character(), class = "factor"))
-      if (nlevels(x) == 1L) {
+      n_levels <- nlevels(x)
+      if (!n_levels) return(structure(as.integer(x), levels = character(), class = "factor"))
+      if (n_levels == 1L) {
         values <- as.integer(x)
         label <- levels(x)
         if (is.na(label)) label <- "NA"
@@ -303,7 +304,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
           "i" = "Choose a different {.arg sep} or relabel the inputs."
         ))
       }
-      codes <- if (length(observed) == nlevels(x) || !length(observed) ||
+      codes <- if (length(observed) == n_levels || !length(observed) ||
                    observed[[length(observed)]] == length(observed)) {
         tally$row_codes
       } else if (length(observed) == 1L) {

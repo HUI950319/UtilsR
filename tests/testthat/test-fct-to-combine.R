@@ -1781,3 +1781,14 @@ test_that("Reuse the validated column uniqueness for full combination frames", {
   x <- data.frame(a = 1:3, b = c("x", "y", "x"))
   expect_identical(f(x, names(x)), fct_to_combine(x, names(x)))
 })
+
+test_that("Reuse the declared level count when combining one factor", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("nlevels" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && { queries <<- queries + 1L; queries > 1L }) stop("performed redundant work")
+    base::"nlevels"(x, ...)
+  }), parent = environment(f))
+  queries <- 0L
+  x <- factor(c("a", NA, "c"), levels = letters)
+  expect_identical(f(x), fct_to_combine(x))
+})
