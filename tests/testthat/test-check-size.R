@@ -1060,3 +1060,13 @@ test_that("Probe repeated object sizes before looking up run support", {
   env <- list2env(stats::setNames(entries, sprintf("a%03d", seq_along(entries))))
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
+
+test_that("Check object selection names without inverting a character mask", {
+  f <- check_size
+  environment(f) <- list2env(list("!" = function(x) {
+    if (identical(substitute(x), quote(nzchar(obj)))) stop("performed redundant work")
+    base::"!"(x)
+  }), parent = environment(f))
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(c("a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "b", "c"), envir = env)[["_data"]])
+})

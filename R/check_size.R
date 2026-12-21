@@ -125,7 +125,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
         }
         if (is.character(obj)) {
           numeric_only <- FALSE
-          if (anyNA(obj) || any(!nzchar(obj))) {
+          if (anyNA(obj) || !all(nzchar(obj))) {
             stop("Object names must be non-missing, non-empty strings.", call. = FALSE)
           }
           selections[[i]] <- obj
