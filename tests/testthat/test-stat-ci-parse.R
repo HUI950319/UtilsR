@@ -3266,3 +3266,13 @@ test_that("Read unaliased confidence interval units without a second mapping", {
   x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Fill uniform interval units from a scalar", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (length(x) == 3L && is.double(x) && all(x == 0.1)) stop("performed redundant work")
+    base::"rep"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.0 (%d.0, %d.0)", 1:1700, 0:1699, 2:1701)
+  expect_identical(f(x), .ci_extract(x))
+})

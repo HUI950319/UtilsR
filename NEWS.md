@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` constructs a single repeated precision matrix when all three units agree.
+
 * `stat_ci_parse()` uses the original precision vector for distinct fixed-precision fields.
 
 * `stat_ci_parse()` retains decoded column order directly when calculating decimal places.
