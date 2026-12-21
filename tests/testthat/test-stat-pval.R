@@ -2542,3 +2542,13 @@ test_that("Strip complete observed probability bounds from their existing fields
   x <- c(a = "<0.05", b = NA_character_, c = ">0.8")
   expect_identical(f(x), x)
 })
+
+test_that("Exclude absent probability rows from missing token dictionary checks", {
+  f <- stat_pval
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(x), quote(values))) stop("performed redundant work")
+    base::"%in%"(x, table)
+  }), parent = environment(f))
+  x <- c(NA_character_, "<0.001", NA_character_, ">=0.8")
+  expect_identical(f(x), x)
+})

@@ -335,7 +335,7 @@ stat_pval <- function(x,
       tokens <- if (length(bound_rows) == length(observed)) observed else normalized[bound_at]
       values[bound_at] <- sub(paste0("^", prefix), "", tokens, perl = TRUE)
     }
-    if (length(bound_at) < length(values)) {
+    if (length(bound_rows) < length(observed)) {
       missing_tokens <- values %in% c("NA", "NaN")
       if (any(missing_tokens)) values[missing_tokens] <- NA_character_
     }

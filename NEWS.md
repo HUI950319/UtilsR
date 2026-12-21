@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` skips symbol lookups when every observed string has a numeric bound.
+
 * `stat_pval()` removes bound prefixes from the selected nonmissing text without reading the full input again.
 
 * `stat_pval()` reuses nonmissing positions when all observed probabilities are bounds.
