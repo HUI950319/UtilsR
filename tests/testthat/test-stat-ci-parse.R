@@ -3286,3 +3286,13 @@ test_that("Treat entirely unmatched interval vectors as empty without gathering 
   x <- c("missing", "not an interval", "1.23", "error")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Skip paired bracket selection for uniformly mismatched intervals", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(paired))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2]", "1 [0, 2)")
+  expect_identical(f(x), .ci_extract(x))
+})
