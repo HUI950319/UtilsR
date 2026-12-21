@@ -148,7 +148,8 @@ fct_to_group <- function(x, g_lis,
         suffixes[multiple] <- vapply(groups, paste, character(1L), collapse = name_sep)
       }
     }
-    cur_names[unnamed] <- paste0(name_prefix, suffixes)
+    if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffixes) else
+      cur_names[unnamed] <- paste0(name_prefix, suffixes)
   }
   if (length(unnamed) || is.object(g_lis)) names(g_lis) <- cur_names
 

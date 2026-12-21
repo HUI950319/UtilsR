@@ -393,3 +393,14 @@ test_that("Derive all requested pair captions directly from their boundaries", {
   g[["last"]] <- 2401L
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Build anonymous variable width factor captions without replacement", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+    if (is.null(x)) stop("performed redundant work")
+    base::"[<-"(x, i, ..., value = value)
+  }), parent = environment(f))
+  x <- factor(letters)
+  g <- list(c(7L, 1L), 3:5)
+  expect_identical(levels(f(x, g))[1:2], c("g7/1", "g3/4/5"))
+})

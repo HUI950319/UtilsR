@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` constructs general anonymous group names without indexing an empty name vector.
+
 * `fct_to_group()` uses contiguous pair endpoints when named groups cover other widths.
 
 * `fct_to_group()` avoids reslicing every group boundary when only singletons lack names.
