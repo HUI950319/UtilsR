@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` bypasses text matching when the entire column is missing.
+
 * `lv()` uses existing missing counts for plain numeric and text frequency tables.
 
 * `lv()` reuses occupied compact bins when levels start at one.

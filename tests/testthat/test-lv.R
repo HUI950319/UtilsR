@@ -3220,3 +3220,14 @@ test_that("Reuse known missing totals in console frequency lists", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Skip grouping empty observed text dictionaries", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(NA_character_, 2000L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})
