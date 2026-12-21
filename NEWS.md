@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` recognizes independent varying cell dimensions without comparing keys.
+
 * `check_na()` checks repeated dense factor codes before loading run support.
 
 * `check_na()` keeps one-based nonempty histogram positions as factor codes.

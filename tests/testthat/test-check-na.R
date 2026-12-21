@@ -2508,3 +2508,13 @@ test_that("Defer dense factor run support lookup until after sampling", {
   x <- factor(rep(c(3L, 17L, 24L, 81L), 3000L), levels = 1:9000)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Skip factor alias allocation when every cell dimension varies independently", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("!=" = function(e1, e2) {
+    if (identical(substitute(e1), quote(key))) stop("performed redundant work")
+    base::"!="(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:2, 3000L)), b = factor(rep(1:3, 2000L)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

@@ -694,7 +694,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
   }
   previous <- NULL
-  aliases <- which(key != seq_along(key))
+  aliases <- if (!length(varying) || length(varying) == length(key)) integer() else
+    which(key != seq_along(key))
   for (x in if (length(aliases)) columns[-aliases] else columns) {
     if (rlang::is_reference(x, previous)) next
     if (!(identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) ||
