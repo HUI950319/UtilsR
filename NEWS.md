@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` reuses plain character swatches when constructing the plot data.
+
 * `pal_show()` uses the maximum possible lower alpha byte to recognize opaque previews.
 
 * `pal_show()` samples repeated preview colours before resolving run helpers.

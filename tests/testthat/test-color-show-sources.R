@@ -5053,3 +5053,13 @@ test_that("Reuse the lower opacity limit for fully opaque previews", {
   x <- sprintf("#%06X", 1:1200)
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Keep unadorned swatch colours in the plotting data", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(colors))) stop("performed redundant work")
+    base::"as.character"(x, ...)
+  }), parent = environment(f))
+  x <- c("red", "#123456", "transparent")
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})

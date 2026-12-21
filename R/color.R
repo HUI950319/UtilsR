@@ -2363,7 +2363,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     offset <- seq_len(n) - 1
 
     plot_data <- data.frame(
-      color = as.character(colors),
+      color = if (is.character(colors) && is.null(attributes(colors))) colors else as.character(colors),
       hex = hex,
       label = labels,
       fg = fg_colors,
