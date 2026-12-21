@@ -290,6 +290,10 @@ stat_ci_parse <- function(x,
     }
     if (needs_bounds) {
       adjusted_bounds <- function() {
+        if (n_asym == length(e_s)) {
+          return(list(lower = e_s - (e_s - l_s) * ratio,
+                      upper = e_s + (h_s - e_s) * ratio))
+        }
         change <- z_new * se
         lo <- e_s - change
         hi <- e_s + change

@@ -3151,3 +3151,14 @@ test_that("Use all asymmetric standard errors without forming symmetric widths",
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Rescale all asymmetric confidence limits from their separate widths", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote(z_new)) && identical(substitute(e2), quote(se))) stop("performed redundant work")
+    base::"*"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c("0.20 (-1.30, 0.25)", "2.00 (1.95, 3.60)"), 80L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
+                   suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
+})
