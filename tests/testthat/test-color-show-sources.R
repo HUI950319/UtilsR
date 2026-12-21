@@ -5095,3 +5095,13 @@ test_that("Cache name presence for palette label and layout decisions", {
   x <- c(warm = "red", "#114488AA", cool = "blue")
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Build the single opacity contrast table without list assembly", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("lapply" = function(x, FUN, ...) {
+    if (identical(substitute(x), quote(opacity_levels))) stop("performed redundant work")
+    base::"lapply"(x, FUN, ...)
+  }), parent = environment(f))
+  x <- sprintf("#%06X80", 1:1200)
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})

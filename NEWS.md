@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` computes a single opacity lookup directly instead of flattening a singleton list.
+
 * `pal_show()` shares the name-presence result between swatch labels and layout.
 
 * `pal_show()` keeps foreground colours at distinct-key size for table previews.

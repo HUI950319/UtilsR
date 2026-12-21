@@ -2330,10 +2330,12 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
   linear_bytes <- if (length(opacity_levels)) {
     bytes <- (0:255) / 255
-    unlist(lapply(opacity_levels, function(level) {
+    linear <- function(level) {
       opacity <- level / 255
       .pal_linear_channel(if (level == 255L) bytes else bytes * opacity + 1 - opacity)
-    }), use.names = FALSE)
+    }
+    if (length(opacity_levels) == 1L) linear(opacity_levels) else
+      unlist(lapply(opacity_levels, linear), use.names = FALSE)
   }
   offsets <- if (length(opacity_levels) > 1L) {
     256L * (match(alpha_bytes, opacity_levels) - 1L) + 1L
