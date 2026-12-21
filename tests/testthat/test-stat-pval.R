@@ -2470,3 +2470,15 @@ test_that("Test P value ordering before inspecting numeric run support", {
   x <- rep(c(.04, .2, .007), 700L)
   expect_identical(f(x), stat_pval(x))
 })
+
+test_that("Use cumulative endpoints for sorted numeric probability runs", {
+  f <- stat_pval
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c(.001, .05, .07, .8), each = 350L)
+  expect_identical(f(x), stat_pval(x))
+  z <- rep(c(-0, 0), each = 600L)
+  expect_identical(f(z, mode = "plain"), stat_pval(z, mode = "plain"))
+})

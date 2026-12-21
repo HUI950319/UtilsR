@@ -421,7 +421,7 @@ stat_pval <- function(x,
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x_num)
         }
-        if (length(sizes)) x_num[cumsum(sizes) - sizes + 1L] else unique(x_num)
+        if (length(sizes)) x_num[cumsum(sizes)] else unique(x_num)
       }
     }
     if (length(keys) && length(keys) < length(x_num) / 2) {

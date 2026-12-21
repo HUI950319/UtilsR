@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reads equal-valued numeric groups at run ends and retains the signed-zero safety check.
+
 * `stat_pval()` avoids loading run metadata for unordered numeric probabilities.
 
 * `stat_pval()` reuses the checked row positions when every edge is an exact decimal one.
