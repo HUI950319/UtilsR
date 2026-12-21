@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses cumulative endpoints for repeated wide integer categories.
+
 * `fct_cat()` builds descending character category indices directly for repeated labels.
 
 * `fct_cat()` avoids loading run support for unordered categories and strictly decreasing labels.

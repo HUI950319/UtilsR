@@ -2364,3 +2364,13 @@ test_that("Generate descending category run codes without reversing indices", {
   x <- rep(sprintf("c%04d", 30:1), each = 60)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Read integer category representatives directly at run ends", {
+  f <- .as_factor
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c(1L, 6000L, 24000L), each = 600)
+  expect_identical(f(x), .as_factor(x))
+})
