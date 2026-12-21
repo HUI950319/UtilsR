@@ -4651,3 +4651,15 @@ test_that("Render uniform textual probability columns before testing run boundar
   }
   expect_identical(f(rep(NA_character_, 1300L)), ._p_cells(rep(NA_character_, 1300L)))
 })
+
+test_that("Remove leading signs only when console probability text contains them", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("sub" = function(x, ...) {
+    if (identical(x, "^[+-]")) stop("performed redundant work")
+    base::"sub"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.050", ".1", "1e-4", NA_character_, "<0.005")
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})

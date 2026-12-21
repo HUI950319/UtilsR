@@ -727,8 +727,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     parts <- suppressWarnings(.pvalue_decimal_parts(decimal))
     mantissa <- parts$mantissa
     exponent <- parts$exponent
-    negative <- grepl("^-", mantissa)
-    mantissa <- sub("^[+-]", "", mantissa)
+    signed <- grep("^[+-]", mantissa)
+    negative <- FALSE
+    if (length(signed)) {
+      negative <- grepl("^-", mantissa)
+      mantissa <- sub("^[+-]", "", mantissa)
+    }
     dotted <- grep(".", mantissa, fixed = TRUE)
     if (length(dotted) == length(mantissa)) {
       places <- nchar(sub("^.*[.]", "", mantissa))
