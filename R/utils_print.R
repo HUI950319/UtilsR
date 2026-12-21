@@ -738,12 +738,13 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       negative <- startsWith(mantissa, "-")
       mantissa[signed] <- substring(mantissa[signed], 2L)
     }
-    dotted <- grep(".", mantissa, fixed = TRUE)
+    dots <- regexpr(".", mantissa, fixed = TRUE)
+    dotted <- which(dots > 0L)
     if (length(dotted) == length(mantissa)) {
-      places <- nchar(sub("^.*[.]", "", mantissa))
+      places <- nchar(mantissa) - dots
     } else {
       places <- integer(length(mantissa))
-      if (length(dotted)) places[dotted] <- nchar(sub("^.*[.]", "", mantissa[dotted]))
+      if (length(dotted)) places[dotted] <- nchar(mantissa[dotted]) - dots[dotted]
     }
     coefficient <- if (length(dotted)) gsub(".", "", mantissa, fixed = TRUE) else mantissa
     coefficient <- sub("^0+", "", coefficient)

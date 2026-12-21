@@ -4752,3 +4752,15 @@ test_that("Strip explicit probability signs by position", {
   x <- c("0", "+0.001", "-1", "< -0", "+1e-5", "-0.05", NA_character_)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Count probability decimal places from the dot offset", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+    if (identical(substitute(x), quote(mantissa))) stop("performed redundant work")
+    base::"sub"(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  x <- c(".04", "0.5", "+0.0010", "001.25e-2", "1.", ".0")
+  expect_identical(f(x), ._p_cells(x))
+  x <- c(x, "1", NA_character_)
+  expect_identical(f(x), ._p_cells(x))
+})
