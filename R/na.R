@@ -715,7 +715,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
   id <- if (length(varying) > 1L) kept - 1L else kept
   decoded <- vector("list", length(vars))
-  constant <- if (any(sizes == 1L)) rep.int(1L, length(id))
+  constant <- if (length(varying) + length(aliases) < length(vars)) rep.int(1L, length(id))
   for (j in rev(seq_along(vars))) {
     if (key[[j]] != j) next
     size <- sizes[[j]]

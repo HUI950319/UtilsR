@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses the known number of distinct varying factors to skip a constant-field mask.
+
 * `check_na()` recognizes independent varying cell dimensions without comparing keys.
 
 * `check_na()` checks repeated dense factor codes before loading run support.

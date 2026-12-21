@@ -2518,3 +2518,14 @@ test_that("Skip factor alias allocation when every cell dimension varies indepen
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Avoid testing for constant factors when every field is a varying key", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(sizes)) && identical(e2, 1L)) stop("performed redundant work")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  a <- factor(rep(c("a", "b"), 2500L))
+  d <- vctrs::new_data_frame(list(a = a, b = a, c = factor(rep("x", length(a)))))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
