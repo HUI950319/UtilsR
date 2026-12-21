@@ -2689,3 +2689,13 @@ test_that("Avoid ordering a complete pair of short sparse factor keys", {
   x <- factor(rep(c(37, 2), 30), levels = 1:5000)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Build the initial list of variable cell dimensions without a full mask", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes > 1L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:2, 3000)), b = factor(rep(1:3, 2000)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

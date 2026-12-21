@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses consecutive column indices when every cell dimension varies.
+
 * `check_na()` orders two observed sparse codes directly when neither is missing.
 
 * `check_na()` returns empty frequency vectors before sorting short fully missing factors.
