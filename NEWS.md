@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses the complete group dictionary for populated merged factor levels.
+
 * `fct_to_group()` computes labels for all multi-index groups without initializing empty strings.
 
 * `fct_to_group()` constructs general anonymous group names without indexing an empty name vector.

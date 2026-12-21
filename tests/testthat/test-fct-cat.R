@@ -2294,3 +2294,13 @@ test_that("Reuse integer conversion for short whole double factor indices", {
   expect_identical(f(c(3, 1, 2), "index", 5L), c(3L, 1L, 2L))
   expect_error(f(0.1, "index", 5L), "finite integer")
 })
+
+test_that("Filter unused recoding names only when a group is empty", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(newlevels))) && !missing(i) && identical(substitute(i), quote(sizes > 0L))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(letters[1:6])
+  expect_identical(levels(f(x, list(ab = 1:2, rest = 3:6))), c("ab", "rest"))
+})
