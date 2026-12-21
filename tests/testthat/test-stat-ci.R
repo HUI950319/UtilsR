@@ -995,3 +995,13 @@ test_that("Avoid repeated precision bounds for a single interval digit count", {
   x <- c(1.345, 0.222, -1.253)
   expect_identical(f(x, x + 0.12, digits = 3L), stat_ci(x, x + 0.12, digits = 3L))
 })
+
+test_that("Skip CI hit remapping when no negative zero rounded away", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(matches))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(-0.2, 1.5, -0.5)
+  expect_identical(f(x, x), stat_ci(x, x))
+})
