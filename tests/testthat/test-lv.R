@@ -3143,3 +3143,14 @@ test_that("Check label repetition before resolving text inspection runs", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Use the complete sorted date dictionary for a single observed date", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered_days))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(as.Date("2023-02-04"), 1200L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

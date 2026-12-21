@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` reuses the unique date for uniform date and time columns.
+
 * `lv()` postpones text run discovery for high-cardinality columns.
 
 * `lv()` checks endpoint order before validating increasing numeric levels.

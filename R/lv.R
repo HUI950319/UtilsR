@@ -456,6 +456,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         identical(class(x), c("POSIXct", "POSIXt")) || identical(class(x), "difftime")
       if (complete && length(x) >= 1024L && calendar && is.null(dim(x))) {
         days <- unclass(x)
+        if (isTRUE(days[[1L]] == days[[length(days)]] && min(days) == max(days))) {
+          return(unname(x[1L]))
+        }
         decreasing <- isTRUE(days[[1L]] > days[[length(days)]]) &&
           isFALSE(is.unsorted(-days[seq.int(1L, length(days), length.out = 32L)]))
         ordered_days <- if (decreasing) -days else days
