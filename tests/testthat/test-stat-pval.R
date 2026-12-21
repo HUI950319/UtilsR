@@ -2398,3 +2398,13 @@ test_that("Compare significance digits directly at matching widths", {
   x <- rep(c(".050", "0.05", "5e-2"), 70L)
   expect_identical(f(x), rep.int("0.050*", length(x)))
 })
+
+test_that("Advance complete decimal tie groups in their existing rows", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(above))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.050000000000000001", "5.0000000000000001e-2"), 60L)
+  expect_identical(f(x), rep.int("0.050.", length(x)))
+})

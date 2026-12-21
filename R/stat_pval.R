@@ -225,8 +225,10 @@ stat_pval <- function(x,
         }
       }
       if (!any(above)) next
-      if (!is.null(lookup)) above <- above[lookup]
-      advance <- rows[above]
+      advance <- if (length(rows) > 1L && all(above)) rows else {
+        if (!is.null(lookup)) above <- above[lookup]
+        rows[above]
+      }
       if (length(advance)) index[advance] <- index[advance] + 1L
     }
     stars <- c(names(map), "")[index]
