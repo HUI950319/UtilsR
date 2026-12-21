@@ -578,11 +578,8 @@ fct_cat <- function(x, ...,
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
         labels <- as.character(x[cumsum(sizes)])
         if (!anyNA(labels) && !anyDuplicated(labels)) {
-          ids <- seq_along(sizes)
-          if (decreasing) {
-            ids <- rev(ids)
-            labels <- rev(labels)
-          }
+          ids <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
+          if (decreasing) labels <- rev(labels)
           return(structure(rep.int(ids, sizes), names = names(x), levels = labels, class = "factor"))
         }
       }

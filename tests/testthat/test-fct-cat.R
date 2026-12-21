@@ -2334,3 +2334,13 @@ test_that("Reuse cumulative run endpoints for repeated date labels", {
   x <- as.Date("2020-01-01") + rep(20:1, each = 80)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Construct descending time factor codes from the run count", {
+  f <- .as_factor
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(ids))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- as.POSIXct("2020-01-01", tz = "UTC") + rep(20:1, each = 80)
+  expect_identical(f(x), .as_factor(x))
+})
