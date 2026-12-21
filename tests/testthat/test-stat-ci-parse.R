@@ -3393,3 +3393,14 @@ test_that("Reuse all malformed interval rows for encoding replacement", {
   Encoding(x) <- "bytes"
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Reuse nonascii row positions when every candidate needs CI punctuation handling", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(grep(unicode_pattern, x[rows], perl = TRUE)))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (1, 3)", 1:1300)
+  x[29] <- "1\uff082\uff0c3\uff09"
+  expect_identical(f(x), .ci_extract(x))
+})

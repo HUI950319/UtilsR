@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses non-ASCII indices directly when all those rows contain interval punctuation.
+
 * `stat_ci_parse()` reuses the detected byte positions directly when every candidate has a bad encoding.
 
 * `stat_ci_parse()` returns the full unparsed count when every input is invalidly encoded.
