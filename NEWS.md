@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` keeps existing integer storage for fully missing single-target recodes.
+
 * `fct_cat()` generates decreasing numeric run indices directly for repeated numbers.
 
 * `fct_cat()` uses cumulative endpoints for repeated wide integer categories.

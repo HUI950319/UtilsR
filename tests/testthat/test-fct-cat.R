@@ -2384,3 +2384,14 @@ test_that("Construct reverse numeric category indices in one step", {
   x <- rep(c(8.5, 3.1, 2.2), each = 600)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Use native missing codes for fully collapsed recodes", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("rep.int" = function(x, times) {
+    if (identical(substitute(x), quote(NA_integer_)) && identical(substitute(times), quote(n))) stop("performed redundant work")
+    base::"rep.int"(x, times)
+  }), parent = environment(f))
+  x <- ordered(rep(NA_integer_, 1500), levels = 1:3)
+  g <- list(all = 1:3)
+  expect_identical(f(x, g), .recode_factor(x, g))
+})

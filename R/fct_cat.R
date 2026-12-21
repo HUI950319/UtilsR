@@ -405,7 +405,7 @@ fct_cat <- function(x, ...,
     n <- length(codes)
     if (is.na(codes[[1L]]) && is.na(codes[[n]]) && max(-Inf, codes, na.rm = TRUE) == -Inf) {
       new_levels <- character()
-      out <- rep.int(NA_integer_, n)
+      out <- codes
     } else {
       out <- rep.int(1L, n)
       if (anyNA(codes)) out[is.na(codes)] <- NA_integer_
