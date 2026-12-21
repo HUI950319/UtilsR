@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` tabulates the first level directly when all other sparse rows are missing.
+
 * `check_na()` generates contiguous decreasing sparse level numbers from their limits.
 
 * `check_na()` bypasses ascending order validation for reversed sparse factors.

@@ -2476,3 +2476,14 @@ test_that("Reconstruct contiguous reversed factor levels from their endpoints", 
   x <- factor(2000:1, levels = 1:10000)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Count sparse first level observations without a row mask", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(1L, NA_integer_), 1300L), levels = 1:5000)
+  expect_identical(f(x)$counts, 1300L)
+  expect_identical(f(x), .factor_tally(x))
+})
