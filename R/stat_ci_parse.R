@@ -877,7 +877,7 @@ stat_ci_parse <- function(x,
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
         if (length(sizes) < n / 4L) {
-          at <- cumsum(sizes) - sizes + 1L
+          at <- cumsum(sizes)
           result <- .ci_scale(est[at], lo[at], hi[at], unit[at, , drop = FALSE], exp, valid[at])
           return(lapply(result, rep.int, times = sizes))
         }

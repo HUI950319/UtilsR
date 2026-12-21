@@ -3346,3 +3346,17 @@ test_that("Test neighbouring interval values before fetching run support", {
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Read grouped CI diagnostics at cumulative run boundaries", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  e <- rep(c(1, 3, 5), each = 800L)
+  u <- matrix(0.01, length(e), 3L)
+  valid <- rep(TRUE, length(e))
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})
