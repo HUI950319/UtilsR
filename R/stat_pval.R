@@ -620,9 +620,11 @@ stat_pval <- function(x,
     increment <- cut[which(next_digit > "5")]
     ties <- which(next_digit == "5")
     if (length(ties)) {
-      tied <- cut[ties]
+      all_tied <- length(ties) == length(cut)
+      tied <- if (all_tied) cut else cut[ties]
       odd <- substring(head[tied], places[tied], places[tied]) %in% c("1", "3", "5", "7", "9")
-      increment <- c(increment, tied[odd | grepl("[1-9]", substring(discarded[ties], 2L))])
+      tails <- if (all_tied) discarded else discarded[ties]
+      increment <- c(increment, tied[odd | grepl("[1-9]", substring(tails, 2L))])
     }
   }
   if (length(increment)) {
