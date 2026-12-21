@@ -555,8 +555,11 @@ stat_ci_parse <- function(x,
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
   n <- length(x)
   first <- if (n > 1024L && is.null(attributes(x))) x[[1L]]
-  uniform_ascii <- !is.null(first) && !is.na(first) && identical(first, x[[n]]) &&
-    grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
+  uniform_ascii <- !is.null(first) && if (is.na(first)) {
+    is.na(x[[n]]) && all(is.na(x))
+  } else {
+    identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
+  }
   rows <- if (uniform_ascii) integer() else if (n >= 1024L) {
     grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE)
   } else seq_len(n)

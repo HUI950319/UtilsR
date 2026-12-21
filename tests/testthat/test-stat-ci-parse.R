@@ -3225,3 +3225,13 @@ test_that("Read ordered interval runs at cumulative end positions", {
   x <- rep(c("1.00 (0.00, 2.00)", "2.00 (1.00, 3.00)"), each = 1024L)
   expect_identical(f(x, exp = FALSE), x)
 })
+
+test_that("Bypass text matching for all missing confidence interval columns", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (length(x) == 1024L) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA_character_, 2400L)
+  expect_identical(f(x), .ci_extract(x))
+})
