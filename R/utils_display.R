@@ -744,9 +744,10 @@ console_width <- function() {
     if (length(fmt_cols) > 0L) {
       tb <- gt::fmt_number(tb, columns = dplyr::all_of(fmt_cols), decimals = 2)
       numeric_data <- if (identical(num_cols, names(candidates))) candidates else candidates[num_cols]
-      labelled <- num_cols[vapply(numeric_data, function(x) {
+      has_labels <- vapply(numeric_data, function(x) {
         (is.object(x) || isS4(x)) && inherits(x, "haven_labelled")
-      }, logical(1))]
+      }, logical(1))
+      labelled <- if (any(has_labels)) num_cols[has_labels]
       if (length(labelled)) {
         # Keep gt's locale and output-specific formatters while adapting storage.
         formatters <- tail(tb[["_formats"]], 1L)[[1L]][["func"]]

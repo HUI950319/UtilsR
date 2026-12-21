@@ -2346,3 +2346,14 @@ test_that("Reuse complete numeric table headings without indexing", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Avoid collecting unlabelled table column names", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(num_cols))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = 1:6, b = (2:7) / 3)
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

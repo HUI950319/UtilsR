@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` defers labelled column selection until a numeric field actually carries labels.
+
 * `.cat_tb()` uses the full set of column names directly when every candidate is numeric.
 
 * `.cat_tb()` keeps the original column list when the requested names already cover the frame in order.
