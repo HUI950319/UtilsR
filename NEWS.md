@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_tree()` avoids styling missing values when a preview has no missing positions.
+
 * `pr_table()` rejects lower bounds through the allowed operator set in one pass.
 
 * `pr_table()` skips decimal point removal for integer mantissas including scientific notation.

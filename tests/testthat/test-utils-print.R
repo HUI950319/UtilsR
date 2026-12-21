@@ -4687,3 +4687,14 @@ test_that("Validate unsupported probability directions with the existing operato
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Skip colour selection for complete object summaries", {
+  f <- ._obj_desc
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(vals)) && !missing(i) && identical(substitute(i), quote(missing))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(a = 11, b = 23)
+  expect_identical(f(x), ._obj_desc(x))
+  expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
+})

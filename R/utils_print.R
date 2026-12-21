@@ -1205,7 +1205,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
         vals[labelled] <- sprintf("%s [%s]", vals[labelled], ._pr_escape(hit[labelled]))
       }
     }
-    if (colour) vals[missing] <- cli::col_red(vals[missing])
+    if (colour && length(missing)) vals[missing] <- cli::col_red(vals[missing])
     vals
   }
   # a POSIXlt time is a list underneath; show the time it holds
