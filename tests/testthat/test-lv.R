@@ -3231,3 +3231,14 @@ test_that("Skip grouping empty observed text dictionaries", {
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Keep both logical frequencies without subsetting a complete pair", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(counts)) && !missing(i) && identical(substitute(i), quote(observed))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(TRUE, FALSE, NA), 600L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

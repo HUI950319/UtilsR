@@ -670,8 +670,13 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
       true <- sum(x, na.rm = TRUE)
       counts <- c(length(x) - missing_n - true, true)
       observed <- counts > 0L
-      valid <- c(FALSE, TRUE)[observed]
-      n <- counts[observed]
+      if (all(observed)) {
+        valid <- c(FALSE, TRUE)
+        n <- counts
+      } else {
+        valid <- c(FALSE, TRUE)[observed]
+        n <- counts[observed]
+      }
     } else if (!is.object(x) && is.null(dim(x)) &&
                typeof(x) %in% c("character", "integer", "double") &&
                !isTRUE(getOption("dplyr.legacy_locale"))) {
