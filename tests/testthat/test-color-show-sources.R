@@ -4946,3 +4946,14 @@ test_that("Retain the distinct positions of reversed integer colour runs", {
   expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("Compute compact colour slot counts from existing endpoints", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("diff" = function(x, ...) {
+    if (identical(substitute(x), quote(ends))) stop("performed redundant work")
+    base::"diff"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(5L, 1L, 3L), 600L)
+  expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+})

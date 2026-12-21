@@ -784,7 +784,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         repeat_sizes <- runs
       }
     } else if (is.integer(values) && long && ends[[2L]] - ends[[1L]] <= 255L) {
-      slots <- as.integer(diff(ends)) + 1L
+      slots <- as.integer(ends[[2L]] - ends[[1L]]) + 1L
       origin <- as.integer(ends[[1L]])
       bins <- if (origin == 1L) values else if (origin > -.Machine$integer.max) {
         values - (origin - 1L)
