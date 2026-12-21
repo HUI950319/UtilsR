@@ -3246,3 +3246,13 @@ test_that("Reuse compact run heads for long sequences of repeated interval block
   x <- rep(rep(c("1.0 (0.5, 1.5)", "2.0 [1, 3]"), each = 32L), 80L)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Reuse the complete confidence interval token list for decimal widths", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(g[c(1L, 3L, 5L)])) && !missing(i) && identical(substitute(i), quote(token_columns))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
+  expect_identical(f(x), .ci_extract(x))
+})
