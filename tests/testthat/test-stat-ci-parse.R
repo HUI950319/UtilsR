@@ -3118,3 +3118,14 @@ test_that("Recognize fixed decimal precision for display only intervals", {
   x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
   expect_identical(f(x, need_unit = FALSE, need_style = FALSE), .ci_extract(x, need_unit = FALSE, need_style = FALSE))
 })
+
+test_that("Use full input fields for batches of narrow log intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(est)) && !missing(i) && identical(substitute(i), quote(tight))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.17g (%.17g, %.17g)", 2, 2 - 1e-12, 2 + 1e-12), 120L)
+  expect_identical(f(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L),
+                   stat_ci_parse(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L))
+})

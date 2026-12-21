@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses original estimates and bounds in uniformly tight ratio calculations.
+
 * `lv()` retains both counts when true and false are present.
 
 * `lv()` bypasses text matching when the entire column is missing.
