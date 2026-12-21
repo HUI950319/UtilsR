@@ -3214,3 +3214,14 @@ test_that("Short circuit confidence tail recovery for infinite statistics", {
   x <- "1.00 (1.00, 2.00)"
   expect_identical(suppressWarnings(f(x, output = "p", exp = FALSE)), 0)
 })
+
+test_that("Read ordered interval runs at cumulative end positions", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("1.00 (0.00, 2.00)", "2.00 (1.00, 3.00)"), each = 1024L)
+  expect_identical(f(x, exp = FALSE), x)
+})
