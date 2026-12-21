@@ -2529,3 +2529,18 @@ test_that("Avoid testing for constant factors when every field is a varying key"
   d <- vctrs::new_data_frame(list(a = a, b = a, c = factor(rep("x", length(a)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Rule out tied missing counts from unequal report endpoints", {
+  f <- check_na
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_count))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
+                            function(k) replace(1:40, seq_len(k), NA_integer_)))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids a full tie scan for visibly different missing counts.
+
 * `check_na()` uses the known number of distinct varying factors to skip a constant-field mask.
 
 * `check_na()` recognizes independent varying cell dimensions without comparing keys.
