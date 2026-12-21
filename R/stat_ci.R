@@ -193,7 +193,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
           args[fixed] <- lapply(args[fixed], `[[`, 1L)
           varying <- changing
         }
-        key_args <- args[varying]
+        key_args <- if (any(constant)) args[varying] else fields
         keep <- rep.int(TRUE, length(key_args))
         for (i in seq_along(key_args)[-1L]) {
           keep[[i]] <- !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,

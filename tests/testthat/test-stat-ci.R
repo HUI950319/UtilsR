@@ -1067,3 +1067,13 @@ test_that("Reuse candidate positions across multi-field CI run probes", {
   x <- rep(1:5, each = 300)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
+
+test_that("Reuse prepared confidence fields as complete grouping keys", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(args)) && !missing(i) && identical(substitute(i), quote(varying))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1:800, 0), 2)
+  expect_identical(f(x, x + 1), stat_ci(x, x + 1))
+})
