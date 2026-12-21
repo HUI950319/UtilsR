@@ -5022,3 +5022,14 @@ test_that("Exclude nonhexadecimal ramp endpoints before testing all stop widths"
   at <- seq(0, 1, length.out = 200L)
   expect_identical(f(x, at, 1), .pal_ramp(x, at, 1))
 })
+
+test_that("Verify repeated palette stops before scanning long interpolation vectors", {
+  f <- .pal_ramp
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  x <- c("red", "white", "red")
+  at <- seq(0, 1, length.out = 1800L)
+  expect_identical(f(x, at, 1), .pal_ramp(x, at, 1))
+})
