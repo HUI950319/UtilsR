@@ -926,7 +926,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         runs <- getExportedValue("vctrs", "vec_run_sizes")(out)
         if (length(runs) < length(out) / 4L) {
-          stops <- out[cumsum(runs) - runs + 1L]
+          stops <- if (length(runs) == 1L) out[1L] else out[cumsum(runs) - runs + 1L]
           if (!any(Encoding(stops) == "bytes")) {
             sizes <- runs
             input <- stops

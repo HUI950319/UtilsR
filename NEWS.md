@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` uses one colour directly when opacity adjustment encounters a single repeated stop run.
+
 * `pal_get()` returns already unnamed increasing character levels without attribute removal.
 
 * `pal_get()` retains the known distinctness of strictly ordered integer positions after scaling.

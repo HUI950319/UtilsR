@@ -5165,3 +5165,13 @@ test_that("Keep plain sorted discrete colour names intact", {
   x <- sprintf("level%05d", 1:2000)
   expect_identical(f(x), x)
 })
+
+test_that("Use direct cumulative positions for uniform alpha stop blocks", {
+  f <- .pal_apply
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(runs)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep("#4C6789", 1600)
+  expect_identical(f(x, alpha = 0.5), .pal_apply(x, alpha = 0.5))
+})
