@@ -2602,3 +2602,17 @@ test_that("Reuse complete marker totals as observed factor counts", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse full report order when every selected column has tied markers", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(selected)) && !missing(i) && identical(substitute(i), quote(order(counts, decreasing = TRUE)))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = FALSE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

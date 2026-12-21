@@ -248,8 +248,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       if (length(selected) >= 32L && counts[[1L]] >= counts[[length(counts)]] &&
           isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
         selected
-      } else if (tied_special) selected[order(counts, decreasing = TRUE)] else
-        selected[order(counts, shown_special, decreasing = TRUE)]
+      } else {
+        ranked <- if (tied_special) order(counts, decreasing = TRUE) else
+          order(counts, shown_special, decreasing = TRUE)
+        if (length(selected) == length(missing_count)) ranked else selected[ranked]
+      }
     }
   }
   if (!length(rows)) {
