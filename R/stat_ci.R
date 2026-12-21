@@ -359,6 +359,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     .check_precision(d, x, y)
     out <- .format_values(fmt, x, y)
   } else {
+    if (length(x) >= 1024L && !is.object(x) && !is.object(y)) observed <- which(observed)
     centre <- x[observed]
     spread <- if (!is.object(y) && rlang::is_reference(y, x)) centre else y[observed]
     .check_precision(d, centre, spread)
