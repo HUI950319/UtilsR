@@ -346,6 +346,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   index <- 1 + (n - 1) * probs
   lower <- floor(index)
   values <- value_at(lower)
+  if (identical(index, lower)) return(unname(values))
   fractional <- which(index > lower)
   if (length(fractional)) {
     next_values <- value_at(lower[fractional] + 1)

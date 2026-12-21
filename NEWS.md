@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` passes through exact type-seven ranks without a logical selection.
+
 * `fct_num()` rules out compact integer counting when the largest value has a fractional part.
 
 * `fct_num()` avoids ascending scans of decreasing quantile samples.

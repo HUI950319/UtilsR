@@ -1102,3 +1102,14 @@ test_that("Skip integer histogram probes for a fractional upper bound", {
   x[17L] <- 4.75
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
+
+test_that("Return exact type seven ranks without an interpolation mask", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(index > lower))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- 1:4097
+  p <- seq(0, 1, length.out = 1025)
+  expect_identical(f(length(x), p, function(i) x[i]), x[1L + 4096L * p])
+})
