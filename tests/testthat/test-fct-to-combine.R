@@ -1833,3 +1833,13 @@ test_that("Form descending time tuple positions without reversing an index", {
   x <- as.Date("2020-01-01") + rep(3:1, each = 600)
   expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
 })
+
+test_that("Generate decreasing single input run codes directly", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.25, 0.5), each = 900)
+  expect_identical(f(x), fct_to_combine(x))
+})

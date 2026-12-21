@@ -276,7 +276,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
           keys <- x[cumsum(sizes)]
           labels <- as.character(if (decreasing) rev(keys) else keys)
           if (!anyDuplicated(labels)) {
-            ids <- if (decreasing) rev(seq_along(sizes)) else seq_along(sizes)
+            ids <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
             return(structure(rep.int(ids, sizes), levels = labels, class = "factor"))
           }
         }
