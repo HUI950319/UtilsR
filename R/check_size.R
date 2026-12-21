@@ -160,7 +160,10 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   if (!is.null(pattern) || ...length() == 0L) {
     if (length(objects) > 1L) objects <- sort(objects)
   } else {
-    if (is.unsorted(objects, strictly = TRUE)) objects <- sort(unique(objects))
+    if (is.unsorted(objects, strictly = TRUE)) {
+      objects <- unique(objects)
+      if (is.unsorted(objects)) objects <- sort(objects)
+    }
     if (is.null(all_objects) && length(objects) > 1024L) {
       all_objects <- ls(envir = envir, all.names = TRUE, sorted = FALSE)
     }

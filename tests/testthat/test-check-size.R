@@ -1080,3 +1080,13 @@ test_that("Retain the complete environment inventory for consecutive indices", {
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(1:3, envir = env)[["_data"]], check_size(1:3, envir = env)[["_data"]])
 })
+
+test_that("Avoid sorting already ordered distinct size selections", {
+  f <- check_size
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(unique(objects))) || identical(substitute(x), quote(objects))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(c("a", "a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "a", "b", "c"), envir = env)[["_data"]])
+})
