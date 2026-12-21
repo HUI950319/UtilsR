@@ -4979,3 +4979,14 @@ test_that("Resolve the first observed logical palette level after leading missin
   expect_identical(f(x), c("TRUE", "FALSE"))
   expect_identical(f(rep(NA, 1200L)), character())
 })
+
+test_that("Use run ends for repeated integer category labels", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(1:70, each = 32L)
+  expect_identical(f(x), as.character(1:70))
+})

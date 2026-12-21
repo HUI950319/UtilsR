@@ -1021,7 +1021,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         getExportedValue("vctrs", "vec_run_sizes")(x)
       }
     }
-    if (length(sizes)) x[cumsum(sizes) - sizes + 1L] else
+    if (length(sizes)) x[if (is.integer(x)) cumsum(sizes) else cumsum(sizes) - sizes + 1L] else
       unique(if (!is.object(x) && !anyNA(x)) x else x[!is.na(x)])
   }
   if (is.object(values) || anyNA(values)) values <- values[!is.na(values)]
