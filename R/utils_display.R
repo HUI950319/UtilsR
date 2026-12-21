@@ -738,7 +738,8 @@ console_width <- function() {
     fmt_cols <- if (!is.object(cols) && identical(cols, names(df))) cols else if (!is.null(cols)) intersect(cols, names(df))
     if (!is.null(cols) && !length(fmt_cols)) return(tb)
     candidates <- if (is.null(cols) || identical(fmt_cols, names(df))) df else df[fmt_cols]
-    num_cols <- names(candidates)[vapply(candidates, is.numeric, logical(1))]
+    numeric_flags <- vapply(candidates, is.numeric, logical(1))
+    num_cols <- if (all(numeric_flags)) names(candidates) else names(candidates)[numeric_flags]
     if (is.null(cols)) fmt_cols <- num_cols
     if (length(fmt_cols) > 0L) {
       tb <- gt::fmt_number(tb, columns = dplyr::all_of(fmt_cols), decimals = 2)
