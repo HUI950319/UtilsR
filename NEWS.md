@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` keeps the original column list when the requested names already cover the frame in order.
+
 * `fct_cat()` skips duplicate detection for a single validated reference index.
 
 * `fct_cat()` passes both reference and other labels directly when both are present.

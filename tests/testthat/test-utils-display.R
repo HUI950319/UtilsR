@@ -2324,3 +2324,14 @@ test_that("Reuse failed console colour chunks during detailed diagnosis", {
   expect_match(message, "301.*302")
   expect_identical(message, diagnostic(show_color))
 })
+
+test_that("Skip repeated selection of full numeric table columns", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("intersect" = function(x, ...) {
+    if (identical(substitute(x), quote(cols))) stop("performed redundant work")
+    base::"intersect"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, 2, 3), b = 3:1)
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})

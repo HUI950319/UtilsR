@@ -735,7 +735,7 @@ console_width <- function() {
 
   .color_numerics <- function(tb, df, cols, palette) {
     # Always format to 2 decimals
-    fmt_cols <- if (!is.null(cols)) intersect(cols, names(df))
+    fmt_cols <- if (!is.object(cols) && identical(cols, names(df))) cols else if (!is.null(cols)) intersect(cols, names(df))
     if (!is.null(cols) && !length(fmt_cols)) return(tb)
     candidates <- if (is.null(cols) || identical(fmt_cols, names(df))) df else df[fmt_cols]
     num_cols <- names(candidates)[vapply(candidates, is.numeric, logical(1))]
