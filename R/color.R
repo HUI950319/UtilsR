@@ -2312,9 +2312,10 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     }
   }
   has_name <- if (is.null(name_probe)) FALSE else grepl("[^\\h\\v]", name_probe, perl = TRUE)
-  named <- all(has_name)
+  any_name <- any(has_name)
+  named <- any_name && all(has_name)
   labels <- if (named) color_names else hex
-  if (!named && any(has_name)) labels[has_name] <- color_names[has_name]
+  if (!named && any_name) labels[has_name] <- color_names[has_name]
 
   # Compute luminance for text contrast
   alpha_bytes <- rgba[4L, ]
@@ -2394,7 +2395,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     if (label) {
       p <- p + ggplot2::scale_colour_identity()
       # Show name/hex on top, hex on bottom (if named)
-      if (any(has_name)) {
+      if (any_name) {
         p <- p +
           ggplot2::geom_text(ggplot2::aes(label = .data[["label"]],
                              color = .data[["fg"]],
@@ -2429,7 +2430,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   )
 
   # If no names, drop the name column
-  if (!any(has_name)) {
+  if (!any_name) {
     tbl_data$name <- NULL
     latex_widths <- c(index = 10, hex = 45, preview = 45)
     tbl <- gt::gt(tbl_data) %>%

@@ -5084,3 +5084,14 @@ test_that("Defer foreground expansion until a ggplot palette needs it", {
   preview <- function(fn) fn(x, output = "gt", max_colors = length(x))[["_data"]]
   expect_identical(preview(f), preview(.pal_show_colors))
 })
+
+test_that("Cache name presence for palette label and layout decisions", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(has_name)) && { checks <<- checks + 1L; checks > 1L }) stop("performed redundant work")
+    base::"any"(x, ...)
+  }), parent = environment(f))
+  checks <- 0L
+  x <- c(warm = "red", "#114488AA", cool = "blue")
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})
