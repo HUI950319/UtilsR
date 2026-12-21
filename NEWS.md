@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses the existing cumulative run sizes to read ordered date labels.
+
 * `fct_cat()` defers time run support discovery until distinct and unordered values have been excluded.
 
 * `check_size()` compares a pair of size estimates directly before invoking a full ranking.

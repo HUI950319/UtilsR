@@ -576,7 +576,7 @@ fct_cat <- function(x, ...,
       } else if (isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
-        labels <- as.character(x[cumsum(sizes) - sizes + 1L])
+        labels <- as.character(x[cumsum(sizes)])
         if (!anyNA(labels) && !anyDuplicated(labels)) {
           ids <- seq_along(sizes)
           if (decreasing) {

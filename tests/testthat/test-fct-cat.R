@@ -2324,3 +2324,13 @@ test_that("Resolve date run support only for repeated sorted timestamps", {
   x <- as.Date("2020-01-01") + 1:1300
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Reuse cumulative run endpoints for repeated date labels", {
+  f <- .as_factor
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + rep(20:1, each = 80)
+  expect_identical(f(x), .as_factor(x))
+})
