@@ -740,7 +740,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       places <- integer(length(mantissa))
       if (length(dotted)) places[dotted] <- nchar(sub("^.*[.]", "", mantissa[dotted]))
     }
-    coefficient <- sub("^0+", "", gsub(".", "", mantissa, fixed = TRUE))
+    coefficient <- if (length(dotted)) gsub(".", "", mantissa, fixed = TRUE) else mantissa
+    coefficient <- sub("^0+", "", coefficient)
     zero <- coefficient == ""
     power <- exponent - places + nchar(coefficient) - 1L
     significant <- sub("0+$", "", coefficient)

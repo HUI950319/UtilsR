@@ -4663,3 +4663,15 @@ test_that("Remove leading signs only when console probability text contains them
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Keep dotless probability coefficients intact in console cells", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("gsub" = function(x, ...) {
+    if (identical(x, ".")) stop("performed redundant work")
+    base::"gsub"(x, ...)
+  }), parent = environment(f))
+  x <- c("1", "0", "2e-3", "<1e-2", "5e-2", NA_character_)
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})

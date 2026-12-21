@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` skips decimal point removal for integer mantissas including scientific notation.
+
 * `pr_table()` skips sign removal for unsigned probability mantissas.
 
 * `pr_table()` formats one repeated plain probability label before run discovery.
