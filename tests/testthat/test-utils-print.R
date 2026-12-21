@@ -4638,3 +4638,16 @@ test_that("Preserve plain character probability text before trimming", {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Render uniform textual probability columns before testing run boundaries", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep("<0.0005", 2100L)
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+  expect_identical(f(rep(NA_character_, 1300L)), ._p_cells(rep(NA_character_, 1300L)))
+})

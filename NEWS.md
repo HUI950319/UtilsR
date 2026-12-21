@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` formats one repeated plain probability label before run discovery.
+
 * `pr_table()` passes undecorated probability strings to trimming without coercion.
 
 * `pr_table()` retains the selected probabilities for precision updates when all candidates still cross the threshold.

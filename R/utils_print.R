@@ -674,6 +674,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
         anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)])) &&
         ._pr_shared_encoding(txt)) {
       n <- length(txt)
+      first <- txt[[1L]]
+      if (identical(first, txt[[n]]) &&
+          (if (is.na(first)) all(is.na(txt)) else
+            grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(txt == first)))) {
+        return(rep.int(._p_cells(first), n))
+      }
       probe <- seq.int(1L, n - 1L, length.out = 32L)
       left <- txt[probe]
       right <- txt[probe + 1L]
@@ -690,11 +696,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
           }
         }
       }
-      first <- txt[[1L]]
-      keys <- if (identical(first, txt[[length(txt)]]) &&
-                  grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(txt == first))) {
-        first
-      } else unique(txt)
+      keys <- unique(txt)
       if (length(keys) < length(txt) / 2L) {
         cells <- ._p_cells(keys)
         return(if (length(keys) == 1L) rep.int(cells, length(txt)) else cells[match(txt, keys)])
