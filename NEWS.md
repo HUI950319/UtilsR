@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reads a single cutoff directly when correcting rounded decimal ties.
+
 * `stat_pval()` applies trailing zero padding only to the shorter side of decimal threshold comparisons.
 
 * `stat_pval()` skips endpoint direction masks for inclusive limits.

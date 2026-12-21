@@ -2592,3 +2592,13 @@ test_that("Keep exact P cutoff digits unpadded for already wide coefficients", {
   x <- c("0.050000000000000001", "0.05")
   expect_identical(f(x), c("0.050.", "0.050*"))
 })
+
+test_that("Read a sole significance threshold without indexing the tie group", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(rows[1L]))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("0.05", "0.050000000000000001")
+  expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050"))
+})

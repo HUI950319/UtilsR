@@ -195,7 +195,7 @@ stat_pval <- function(x,
       if (length(map) == 1L) list(tied) else split(tied, if (length(tied) == length(index)) index else index[tied])
     }
     for (rows in tied_groups) {
-      cut <- map[[index[rows[1L]]]]
+      cut <- if (length(map) == 1L) map[[1L]] else map[[index[rows[1L]]]]
       candidates <- sprintf("%.*g", 1:17, cut)
       cutoff <- decimal(candidates[which(as.numeric(candidates) == cut)[1L]])
       text <- if (length(rows) == length(endpoints)) endpoints else endpoints[rows]
