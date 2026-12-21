@@ -299,6 +299,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     } else {
       out <- x
       if (any_valid) {
+        if (length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
         precision <- if (length(d) == 1L) d else d[valid]
         out[valid] <- .format_values(template, precision, est[valid], bp[1], precision,
                                      lo[valid], sep, precision, hi[valid], bp[2])

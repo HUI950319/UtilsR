@@ -1026,3 +1026,13 @@ test_that("Avoid materializing the complement of a fully missing CI mask", {
   y <- c(NA_real_, 1, 2, NA_real_)
   expect_identical(f(x, y), rep(NA_character_, 4))
 })
+
+test_that("Reuse valid row positions for partially parsed confidence labels", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(est)) && !missing(i) && identical(substitute(i), quote(valid)) && is.logical(i)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("2 (1, 3)", NA_character_, NA_character_), 512)
+  expect_identical(f(x), stat_ci(x))
+})
