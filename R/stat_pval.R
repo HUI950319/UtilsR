@@ -373,7 +373,7 @@ stat_pval <- function(x,
         cli::cli_abort("{.arg x} must contain finite P-values between 0 and 1, or missing values.")
       }
       if (length(bound_at)) {
-        labels <- text[edge]
+        labels <- if (length(edge) == length(text)) text else text[edge]
         strict <- grepl("^[<>](?!=)", labels, perl = TRUE)
         if (any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
           cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")

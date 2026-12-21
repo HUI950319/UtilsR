@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids gathering every bound spelling for zero and one checks.
+
 * `stat_pval()` defers the run API lookup when repeated probability labels are interleaved.
 
 * `stat_pval()` uses plain character annotations directly when combining them with significance markers.

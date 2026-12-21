@@ -2439,3 +2439,14 @@ test_that("Check for adjacent P label repetitions before loading run helpers", {
   x <- rep(c("0.013", "0.9", "0.003"), 600L)
   expect_identical(f(x), stat_pval(x))
 })
+
+test_that("Use all original P labels for full endpoint validation", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(text)) && !missing(i) && identical(substitute(i), quote(edge))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("<=0", ">=1", "<1", ">0")
+  expect_identical(f(x), x)
+  expect_error(f(c("<=1", ">1")), "strict bound")
+})
