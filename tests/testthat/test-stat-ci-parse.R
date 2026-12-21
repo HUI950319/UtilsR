@@ -3333,3 +3333,16 @@ test_that("Drop duplicate rounding units before comparing interval runs", {
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Test neighbouring interval values before fetching run support", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  e <- rep(c(1, 3, 5), 1000L)
+  u <- matrix(0.01, length(e), 3L)
+  valid <- rep(TRUE, length(e))
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

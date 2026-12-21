@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` delays run helper discovery for nonrepeating interval tuples.
+
 * `stat_ci_parse()` compares each distinct unit column just once when looking for repeated CI rows.
 
 * `stat_ci_parse()` excludes strictly decreasing unique confidence estimates from the grouping path.

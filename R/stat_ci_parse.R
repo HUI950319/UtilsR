@@ -867,20 +867,19 @@ stat_ci_parse <- function(x,
     if (upper_alias || upper_lower_alias) sampled$uh <- NULL
     sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(sampled))
     if (sample_count < 64L) {
-      if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
-        probe <- seq.int(1L, n - 1L, length.out = 32L)
-        equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
-          a <- x[probe]
-          b <- x[probe + 1L]
-          a == b | (is.na(a) & is.na(b))
-        }))
-        if (sum(equal, na.rm = TRUE) >= 24L) {
-          sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
-          if (length(sizes) < n / 4L) {
-            at <- cumsum(sizes) - sizes + 1L
-            result <- .ci_scale(est[at], lo[at], hi[at], unit[at, , drop = FALSE], exp, valid[at])
-            return(lapply(result, rep.int, times = sizes))
-          }
+      probe <- seq.int(1L, n - 1L, length.out = 32L)
+      equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
+        a <- x[probe]
+        b <- x[probe + 1L]
+        a == b | (is.na(a) & is.na(b))
+      }))
+      if (sum(equal, na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
+        if (length(sizes) < n / 4L) {
+          at <- cumsum(sizes) - sizes + 1L
+          result <- .ci_scale(est[at], lo[at], hi[at], unit[at, , drop = FALSE], exp, valid[at])
+          return(lapply(result, rep.int, times = sizes))
         }
       }
       if (lower_alias && identical(ul, ue)) parts$ul <- NULL
