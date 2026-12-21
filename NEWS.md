@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` applies trailing zero padding only to the shorter side of decimal threshold comparisons.
+
 * `stat_pval()` skips endpoint direction masks for inclusive limits.
 
 * `stat_pval()` selects the visible complement once for densely censored numeric probabilities.

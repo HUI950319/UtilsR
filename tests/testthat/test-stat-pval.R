@@ -2582,3 +2582,13 @@ test_that("Check strict P endpoints only when a strict operator occurs", {
   x <- c("<=0", ">=1", "\u22641", "\u22650")
   expect_identical(f(x), x)
 })
+
+test_that("Keep exact P cutoff digits unpadded for already wide coefficients", {
+  f <- stat_pval
+  environment(f) <- list2env(list("strrep" = function(x, times) {
+    if (identical(substitute(times), quote(width - n_digits))) stop("performed redundant work")
+    base::"strrep"(x, times)
+  }), parent = environment(f))
+  x <- c("0.050000000000000001", "0.05")
+  expect_identical(f(x), c("0.050.", "0.050*"))
+})
