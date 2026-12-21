@@ -2408,3 +2408,14 @@ test_that("Advance complete decimal tie groups in their existing rows", {
   x <- rep(c("0.050000000000000001", "5.0000000000000001e-2"), 60L)
   expect_identical(f(x), rep.int("0.050.", length(x)))
 })
+
+test_that("Reject observed logical annotation probabilities at their endpoints", {
+  f <- stat_pval
+  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+    if (identical(substitute(x), quote(add_star_p))) stop("performed redundant work")
+    .count_missing_values(x, ...)
+  }), parent = environment(f))
+  x <- rep.int("text", 1200L)
+  expect_error(f(x, rep.int(TRUE, 1200L)), "must be numeric")
+  expect_error(f(x, c(rep.int(NA, 1199L), FALSE)), "must be numeric")
+})
