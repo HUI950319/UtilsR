@@ -404,3 +404,14 @@ test_that("Build anonymous variable width factor captions without replacement", 
   g <- list(c(7L, 1L), 3:5)
   expect_identical(levels(f(x, g))[1:2], c("g7/1", "g3/4/5"))
 })
+
+test_that("Skip singleton selection for wholly multi-index group names", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(selected_sizes > 1L))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- factor(letters)
+  g <- list(c(7L, 1L), 3:5)
+  expect_identical(levels(f(x, g))[1:2], c("g7/1", "g3/4/5"))
+})

@@ -139,13 +139,14 @@ fct_to_group <- function(x, g_lis,
     single <- selected_sizes == 1L
     if (all(single)) {
       suffixes <- as.character(unlist(selected, use.names = FALSE))
+    } else if (length(selected_sizes) && min(selected_sizes) > 1L) {
+      suffixes <- vapply(selected, paste, character(1L), collapse = name_sep, USE.NAMES = FALSE)
     } else {
       suffixes <- character(length(selected))
       if (any(single)) suffixes[single] <- unlist(selected[single], use.names = FALSE)
       multiple <- which(selected_sizes > 1L)
       if (length(multiple)) {
-        groups <- if (length(multiple) == length(selected)) selected else selected[multiple]
-        suffixes[multiple] <- vapply(groups, paste, character(1L), collapse = name_sep)
+        suffixes[multiple] <- vapply(selected[multiple], paste, character(1L), collapse = name_sep)
       }
     }
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffixes) else
