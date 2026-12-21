@@ -5063,3 +5063,13 @@ test_that("Keep unadorned swatch colours in the plotting data", {
   x <- c("red", "#123456", "transparent")
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Reuse the mixed opacity mask when trimming hexadecimal colour labels", {
+  f <- .pal_hex
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (length(x) >= 1024L) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("#112233", "#FF00FF80"), 1024L)
+  expect_identical(f(x), .pal_hex(x))
+})
