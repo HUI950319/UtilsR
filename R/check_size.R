@@ -236,7 +236,8 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   object_count <- nrow(object_info)
   if (method == "lobstr" && object_count > 1L) {
     readable <- if (length(failed)) object_metrics[!failed] else object_metrics
-    values <- unname(lapply(readable, `[[`, "value"))
+    values <- lapply(readable, `[[`, "value")
+    if (!is.null(names(values))) names(values) <- NULL
     total_mb <- tryCatch({
       last <- length(values)
       same_object <- object_info$Size[[1L]] == object_info$Size[[object_count]] &&

@@ -1101,3 +1101,14 @@ test_that("Read repeated size labels at cumulative run boundaries", {
   env <- list2env(entries, parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
+
+test_that("Keep unnamed shared size inputs out of name removal", {
+  f <- check_size
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(lapply(readable, `[[`, "value")))) stop("performed redundant work")
+    base::"unname"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("lobstr")
+  env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
+  expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
+})
