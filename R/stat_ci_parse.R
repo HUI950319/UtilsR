@@ -244,6 +244,7 @@ stat_ci_parse <- function(x,
     # the null, so that p < 0.05 exactly when the interval excludes the null
     asymmetric_rows <- if (n_asym) which(asym)
     se_of <- function(l, h) {
+      if (length(tight) == length(est)) return(tight_se)
       full <- (h - l) / (2 * z95)
       wide <- if (length(full) && (!is.finite(max(full)) || !is.finite(min(full))))
         which(!is.finite(full))

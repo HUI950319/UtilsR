@@ -3129,3 +3129,14 @@ test_that("Use full input fields for batches of narrow log intervals", {
   expect_identical(f(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L),
                    stat_ci_parse(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L))
 })
+
+test_that("Return the precise standard errors for a fully tight CI vector", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(h)) && identical(substitute(e2), quote(l))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.17g (%.17g, %.17g)", 2, 2 - 1e-12, 2 + 1e-12), 120L)
+  expect_identical(f(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L),
+                   stat_ci_parse(x, exp = TRUE, output = "ci_p", level = .90, digits = 14L))
+})
