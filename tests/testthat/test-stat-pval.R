@@ -2512,3 +2512,13 @@ test_that("Format entirely tiny probability columns from the original tokens", {
   x <- c("1e-316", "2e-315", "9e-320")
   expect_identical(f(x, mode = "pvalue", digits = 320L), stat_pval(x, mode = "pvalue", digits = 320L))
 })
+
+test_that("Skip format template creation for plain integer probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(substitute(x), quote("%%.%df"))) stop("performed redundant work")
+    base::"sprintf"(x, ...)
+  }), parent = environment(f))
+  x <- c(5L, -2L, 0L, NA_integer_)
+  expect_identical(f(x, digits = 0L, mode = "plain"), as.character(x))
+})

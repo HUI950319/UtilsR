@@ -466,7 +466,6 @@ stat_pval <- function(x,
       cli::cli_abort("{.arg digits} exceeds the 8192-byte limit for a formatted number in {.arg x}.")
     }
   }
-  fmt <- sprintf("%%.%df", d)
   step <- if (mode != "plain") 10^-d
   numeric_bounds <- if (!length(bound_at)) p_bounds
   smallest <- function() if (is.null(numeric_bounds)) min(format_x) else numeric_bounds[[1L]]
@@ -481,6 +480,7 @@ stat_pval <- function(x,
   } else if (below_step) {
     rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
   } else {
+    fmt <- sprintf("%%.%df", d)
     hidden <- if (!is.null(step) && step > 0 && !is.character(x) &&
                   !is.object(format_x) && length(format_x) >= 1024L &&
                   isTRUE(smallest() < step)) which(format_x < step)
