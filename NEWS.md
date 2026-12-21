@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses the original argument list for all-varying order probes.
+
 * `stat_ci()` leaves negative fractions alone after ruling out signed zero.
 
 * `pr_tree()` uses at most twenty positions when constructing a named list preview.

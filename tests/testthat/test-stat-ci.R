@@ -1005,3 +1005,13 @@ test_that("Skip CI hit remapping when no negative zero rounded away", {
   x <- c(-0.2, 1.5, -0.5)
   expect_identical(f(x, x), stat_ci(x, x))
 })
+
+test_that("Reuse all changing interval fields in the ordering probe", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(args)) && !missing(i) && identical(substitute(i), quote(changing))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(1:4, 512)
+  expect_identical(f(x, rev(x)), stat_ci(x, rev(x)))
+})
