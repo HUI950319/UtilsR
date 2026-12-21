@@ -324,7 +324,10 @@ stat_pval <- function(x,
       cli::cli_abort("{.arg x} must contain numeric strings or numeric bounds.")
     }
     bound_rows <- grep("^[<>\u2264\u2265]", observed)
-    if (length(bound_rows)) bound_at <- if (is.null(present)) bound_rows else present[bound_rows]
+    if (length(bound_rows)) {
+      bound_at <- if (is.null(present)) bound_rows else
+        if (length(bound_rows) == length(present)) present else present[bound_rows]
+    }
     values <- normalized
     if (length(bound_at) && length(bound_at) == length(normalized) && is.null(attributes(normalized))) {
       values <- sub(paste0("^", prefix), "", normalized, perl = TRUE)

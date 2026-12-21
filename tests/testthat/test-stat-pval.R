@@ -2522,3 +2522,13 @@ test_that("Skip format template creation for plain integer probabilities", {
   x <- c(5L, -2L, 0L, NA_integer_)
   expect_identical(f(x, digits = 0L, mode = "plain"), as.character(x))
 })
+
+test_that("Retain known present positions for wholly bounded P text", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(present)) && !missing(i) && identical(substitute(i), quote(bound_rows))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("<0.05", NA_character_, ">0.8")
+  expect_identical(f(x), x)
+})
