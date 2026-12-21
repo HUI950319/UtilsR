@@ -145,7 +145,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
                                    "variable itself, quote its name: check_size(\"%s\")."),
                             var_name, var_name), call. = FALSE)
           }
-          selections[[i]] <- all_objects[obj]
+          selections[[i]] <- if (identical(obj, seq_along(all_objects))) all_objects else all_objects[obj]
         } else {
           stop("Object names must be character vectors or numeric indices.", call. = FALSE)
         }

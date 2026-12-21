@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` uses the sorted name inventory directly for a full consecutive index selection.
+
 * `check_size()` uses the nonempty-name check directly without allocating a second mask.
 
 * `pal_get()` uses one colour directly when opacity adjustment encounters a single repeated stop run.
