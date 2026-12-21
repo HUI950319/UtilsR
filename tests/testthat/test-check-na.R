@@ -2487,3 +2487,14 @@ test_that("Count sparse first level observations without a row mask", {
   expect_identical(f(x)$counts, 1300L)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Reuse occupied one based bins as sparse factor codes", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(first - 1L))) stop("performed redundant work")
+    if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
+  }), parent = environment(f))
+  x <- factor(rep(c(1L, 4L, 6L, NA_integer_), 300L), levels = 1:5000)
+  expect_identical(f(x)$codes, c(1L, 4L, 6L))
+  expect_identical(f(x), .factor_tally(x))
+})

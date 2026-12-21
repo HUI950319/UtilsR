@@ -560,7 +560,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         return(list(codes = seq.int(first, last), counts = counts, row_codes = row_codes))
       }
       used <- which(counts > 0L)
-      return(list(codes = first - 1L + used, counts = counts[used], row_codes = row_codes))
+      codes <- if (first == 1L) used else first - 1L + used
+      return(list(codes = codes, counts = counts[used], row_codes = row_codes))
     }
     if (isFALSE(is.unsorted(ordered_codes)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       counts <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
