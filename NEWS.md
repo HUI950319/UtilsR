@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` keeps plain character selections without an extra conversion when truncating a palette.
+
 * `pal_show()` constructs decreasing factor codes directly for palette grids.
 
 * `pal_show()` avoids integer division for the default one-row palette preview.

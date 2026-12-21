@@ -5125,3 +5125,13 @@ test_that("Construct reverse palette ids without duplicating the input order", {
   pals <- list(a = c("red", "blue"), b = "orange")
   expect_identical(f(pals)$data, .pal_show_gg(pals)$data)
 })
+
+test_that("Reuse plain truncated colour vectors in preview resizing", {
+  f <- .pal_resize
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(cols[indices]))) stop("performed redundant work")
+    base::"as.character"(x, ...)
+  }), parent = environment(f))
+  x <- c("red", "blue", "orange", "black")
+  expect_identical(f(x, 2L), x[1:2])
+})
