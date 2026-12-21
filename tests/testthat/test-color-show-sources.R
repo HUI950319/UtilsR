@@ -5033,3 +5033,13 @@ test_that("Verify repeated palette stops before scanning long interpolation vect
   at <- seq(0, 1, length.out = 1800L)
   expect_identical(f(x, at, 1), .pal_ramp(x, at, 1))
 })
+
+test_that("Check neighbouring swatches before querying preview run support", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("tomato", "navy", "red"), 500L)
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})
