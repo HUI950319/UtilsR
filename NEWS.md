@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` reuses the zero count column when special-value recognition is disabled.
+
 * `check_na()` returns the computed ranking directly when every selected column is shown.
 
 * `check_na()` returns cached marker totals directly for fully marked factor dictionaries.

@@ -269,7 +269,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     missing_count = missing_count,
     missing_percentage = (missing_count / n_total) * 100,
     special_count = special_count,
-    special_percentage = (special_count / n_total) * 100,
+    special_percentage = if (skip_special) special_count else (special_count / n_total) * 100,
     data_type = vapply(rows, function(i) class(data[[i]])[1L], character(1)),
     stringsAsFactors = FALSE,
     row.names = NULL

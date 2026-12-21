@@ -2616,3 +2616,17 @@ test_that("Reuse full report order when every selected column has tied markers",
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Skip marker percentages in disabled quality scans", {
+  f <- check_na
+  environment(f) <- list2env(list("/" = function(e1, e2) {
+    if (identical(substitute(e1), quote(special_count))) stop("performed redundant work")
+    base::"/"(e1, e2)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, special = character())))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
