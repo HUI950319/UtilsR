@@ -2354,3 +2354,13 @@ test_that("Delay character run discovery until the factor order is known", {
   x <- sprintf("c%04d", 1500:1)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Generate descending category run codes without reversing indices", {
+  f <- .as_factor
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(ids))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("c%04d", 30:1), each = 60)
+  expect_identical(f(x), .as_factor(x))
+})

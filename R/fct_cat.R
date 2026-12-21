@@ -631,11 +631,8 @@ fct_cat <- function(x, ...,
         if (length(sizes) < n / 4L) {
           labels <- unname(x[cumsum(sizes) - sizes + 1L])
           if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
-            ids <- seq_along(sizes)
-            if (descending) {
-              ids <- rev(ids)
-              labels <- rev(labels)
-            }
+            ids <- if (descending) seq.int(length(sizes), 1L) else seq_along(sizes)
+            if (descending) labels <- rev(labels)
             return(structure(rep.int(ids, sizes), names = names(x), levels = labels, class = "factor"))
           }
         }
