@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` calculates only the null-facing half widths for fully asymmetric batches.
+
 * `stat_ci_parse()` skips full-width standard error calculations when every row uses a narrow log interval.
 
 * `stat_ci_parse()` uses original estimates and bounds in uniformly tight ratio calculations.

@@ -245,12 +245,14 @@ stat_ci_parse <- function(x,
     asymmetric_rows <- if (n_asym) which(asym)
     se_of <- function(l, h) {
       if (length(tight) == length(est)) return(tight_se)
-      full <- (h - l) / (2 * z95)
-      wide <- if (length(full) && (!is.finite(max(full)) || !is.finite(min(full))))
-        which(!is.finite(full))
-      if (length(wide)) {
-        wide <- wide[is.finite(l[wide]) & is.finite(h[wide])]
-        full[wide] <- h[wide] / (2 * z95) - l[wide] / (2 * z95)
+      if (n_asym < length(e_s)) {
+        full <- (h - l) / (2 * z95)
+        wide <- if (length(full) && (!is.finite(max(full)) || !is.finite(min(full))))
+          which(!is.finite(full))
+        if (length(wide)) {
+          wide <- wide[is.finite(l[wide]) & is.finite(h[wide])]
+          full[wide] <- h[wide] / (2 * z95) - l[wide] / (2 * z95)
+        }
       }
       if (length(asymmetric_rows)) {
         if (n_asym == length(e_s)) {
@@ -269,7 +271,7 @@ stat_ci_parse <- function(x,
           half[wide] <- ifelse(center[wide] > 0,
             center[wide] / z95 - lower[wide] / z95, upper[wide] / z95 - center[wide] / z95)
         }
-        full[asymmetric_rows] <- half
+        if (n_asym == length(e_s)) full <- half else full[asymmetric_rows] <- half
       }
       if (length(tight)) full[tight] <- tight_se
       full
