@@ -4934,3 +4934,15 @@ test_that("Index repeated integer colour coordinates by their cumulative lengths
   expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("Retain the distinct positions of reversed integer colour runs", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(50:1, each = 60L)
+  expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+})

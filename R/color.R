@@ -826,7 +826,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     (ordered && decreasing == reverse && length(at) <= 16384L &&
        isFALSE(is.unsorted(at, strictly = TRUE)))
   if (length(repeat_sizes)) {
-    if (unchanged || (decreasing == reverse && isFALSE(is.unsorted(at, strictly = TRUE))) ||
+    if (is.integer(values) || unchanged || (decreasing == reverse && isFALSE(is.unsorted(at, strictly = TRUE))) ||
         !anyDuplicated(at)) {
       return(list(n = n, placed = placed, at = at, index = NULL, repeats = repeat_sizes))
     }
