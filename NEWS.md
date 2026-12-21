@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_size()` compares a pair of size estimates directly before invoking a full ranking.
+
 * `check_size()` uses an unlabelled list directly for shared object sizing.
 
 * `check_size()` formats one representative per repeated size run using its end position.

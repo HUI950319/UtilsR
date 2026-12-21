@@ -224,6 +224,7 @@ check_size <- function(..., pattern = NULL, envir = .GlobalEnv,
   }
   sizes <- object_info$Size
   ordered_sizes <- !length(failed) && (length(sizes) < 2L ||
+    (length(sizes) == 2L && sizes[[1L]] >= sizes[[2L]]) ||
     (sizes[[1L]] == sizes[[length(sizes)]] && min(sizes) == max(sizes)) ||
     (length(sizes) >= 32L && sizes[[1L]] >= sizes[[length(sizes)]] &&
      isFALSE(is.unsorted(-sizes))))

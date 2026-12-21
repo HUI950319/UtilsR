@@ -1112,3 +1112,13 @@ test_that("Keep unnamed shared size inputs out of name removal", {
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
 })
+
+test_that("Use the existing order for two descending object sizes", {
+  f <- check_size
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("performed redundant work")
+    base::"order"(x, ...)
+  }), parent = environment(f))
+  env <- list2env(list(a = numeric(250), b = 1L), parent = emptyenv())
+  expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
+})
