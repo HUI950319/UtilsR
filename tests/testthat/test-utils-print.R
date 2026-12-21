@@ -4814,3 +4814,13 @@ test_that("Stop decimal refinement before selecting empty probability subsets", 
   x <- c(0.04999, 0.00999, 0.6)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Keep unsuffixed probability columns out of star concatenation", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote(txt))) stop("performed redundant work")
+    base::"paste0"(x, ...)
+  }), parent = environment(f))
+  x <- c("0.5", "0.1", "> 0.7", "NA", "1.0")
+  expect_identical(f(x), ._p_cells(x))
+})
