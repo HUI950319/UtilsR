@@ -735,8 +735,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     signed <- grep("^[+-]", mantissa)
     negative <- FALSE
     if (length(signed)) {
-      negative <- grepl("^-", mantissa)
-      mantissa <- sub("^[+-]", "", mantissa)
+      negative <- startsWith(mantissa, "-")
+      mantissa[signed] <- substring(mantissa[signed], 2L)
     }
     dotted <- grep(".", mantissa, fixed = TRUE)
     if (length(dotted) == length(mantissa)) {

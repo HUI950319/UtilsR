@@ -4742,3 +4742,13 @@ test_that("Capture probability operators and decimal starts in one pass", {
   x <- c(x, NA_character_, "0.03", "bad")
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Strip explicit probability signs by position", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "^[+-]")) stop("performed redundant work")
+    base::"sub"(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  x <- c("0", "+0.001", "-1", "< -0", "+1e-5", "-0.05", NA_character_)
+  expect_identical(f(x), ._p_cells(x))
+})
