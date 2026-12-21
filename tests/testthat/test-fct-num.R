@@ -1079,3 +1079,15 @@ test_that("Read compact integer histogram limits without collecting nonmissing r
   y <- rep(c(3L, NA_integer_, -6L, 0L), 1200L)
   expect_identical(f(y, nbins = 2L), fct_num(y, nbins = 2L))
 })
+
+test_that("Use endpoint direction to choose the ordered quantile check", {
+  f <- fct_num
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(source))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- rep(8:1, each = 500L)
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+  x[2010L] <- 8L
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+})

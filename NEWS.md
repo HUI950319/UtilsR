@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` avoids ascending scans of decreasing quantile samples.
+
 * `fct_num()` computes integer quantile limits directly with min and max.
 
 * `fct_num()` reuses the known missing endpoints in automatic binning.
