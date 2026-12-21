@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses mixed linear limits when no row requires overflow rescaling.
+
 * `stat_ci_parse()` uses finite adjusted extrema to bypass per-row rescaling checks.
 
 * `stat_ci_parse()` selects the lower half without an elementwise conditional for wholly positive asymmetric estimates.

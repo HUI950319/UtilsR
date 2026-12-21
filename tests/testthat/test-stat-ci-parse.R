@@ -3194,3 +3194,13 @@ test_that("Skip instability masks for finite adjusted linear confidence bounds",
   x <- rep(c("1.00 (0.00, 2.00)", "3.00 (1.50, 6.00)"), 1100L)
   expect_identical(f(x, output = "ci_p", level = .90), stat_ci_parse(x, output = "ci_p", level = .90))
 })
+
+test_that("Restore mixed additive bounds directly at unit scale", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(e1, e2) {
+    if (identical(substitute(e1), quote(l_s[linear_rows]))) stop("performed redundant work")
+    base::"*"(e1, e2)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.00, 2.00)", "3.00 (1.50, 6.00)"), 125L)
+  expect_identical(f(x, output = "ci_p", level = .90), stat_ci_parse(x, output = "ci_p", level = .90))
+})
