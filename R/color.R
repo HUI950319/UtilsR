@@ -1173,7 +1173,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   force(pals)
   counts <- lengths(pals)
   plot_data <- data.frame(
-    palette = structure(rep.int(rev(seq_along(pals)), counts),
+    palette = structure(rep.int(if (length(pals)) seq.int(length(pals), 1L) else integer(), counts),
                         levels = rev(names(pals)), class = "factor"),
     color = as.character(unlist(pals, use.names = FALSE)),
     x = sequence(counts),

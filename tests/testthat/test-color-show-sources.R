@@ -5115,3 +5115,13 @@ test_that("Use direct swatch rows for a single line palette", {
   x <- c("red", "#114488AA", "green")
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Construct reverse palette ids without duplicating the input order", {
+  f <- .pal_show_gg
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(pals)))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  pals <- list(a = c("red", "blue"), b = "orange")
+  expect_identical(f(pals)$data, .pal_show_gg(pals)$data)
+})
