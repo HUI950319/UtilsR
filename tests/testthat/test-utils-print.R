@@ -4784,3 +4784,13 @@ test_that("Bypass the sign validity mask for unsigned probability text", {
   x <- c("0.00001", "0", "1", "2", NA_character_, "< 0.1")
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Omit strict zero checks for positive probability limits", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(strict)) && identical(substitute(e2), quote(zero))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  x <- c("< 0.05", "< 0.01", "0.1", NA_character_)
+  expect_identical(f(x), ._p_cells(x))
+})

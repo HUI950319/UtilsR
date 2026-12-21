@@ -760,7 +760,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     strict <- if (length(bounded) && "<" %in% op) op == "<"
     if (length(bounded)) {
       valid <- valid & op %in% c("", "<", "<=", "\u2264")
-      if (!is.null(strict)) valid <- valid & !(strict & zero)
+      if (!is.null(strict) && any(zero, na.rm = TRUE)) valid <- valid & !(strict & zero)
     }
   }
   below <- function(cut) {
