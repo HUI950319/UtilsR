@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` uses run ends for exact integer coordinates without constructing start offsets.
+
 * `stat_ci_parse()` returns the undecided flags directly when neither scale wins the vote.
 
 * `stat_ci_parse()` reuses run endpoints as representatives for confidence scale diagnostics.

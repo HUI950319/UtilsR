@@ -4922,3 +4922,15 @@ test_that("Defer palette validation run lookup for alternating colours", {
   expect_true(f(rep(c("navy", "tomato", "skyblue"), 600L)))
   expect_false(f(rep(c("navy", "bad-colour"), 800L)))
 })
+
+test_that("Index repeated integer colour coordinates by their cumulative lengths", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(cumsum(runs))) && !missing(i) && identical(substitute(i), quote(-length(runs)))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(100:1, each = 40L)
+  expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+})
