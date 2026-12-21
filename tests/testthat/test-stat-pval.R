@@ -2602,3 +2602,13 @@ test_that("Read a sole significance threshold without indexing the tie group", {
   x <- c("0.05", "0.050000000000000001")
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050"))
 })
+
+test_that("Defer decimal exponent buffers until sparse assembly", {
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list("numeric" = function(x, ...) {
+    if (identical(substitute(x), quote(n))) stop("performed redundant work")
+    base::"numeric"(x, ...)
+  }), parent = environment(f))
+  x <- c("2e-30", "4.1E+2")
+  expect_identical(f(x), list(mantissa = c("2", "4.1"), exponent = c(-30, 2)))
+})

@@ -697,7 +697,6 @@ stat_pval <- function(x,
     return(list(mantissa = substring(text, 1L, positions - 1L), exponent = power))
   }
   mantissa <- text
-  exponent <- numeric(n)
   scientific <- if (is.null(positions)) grep("[eE]", text, useBytes = TRUE) else which(positions > 0L)
   if (length(scientific)) {
     all_scientific <- length(scientific) == n
@@ -708,9 +707,10 @@ stat_pval <- function(x,
       return(list(mantissa = substring(tokens, 1L, at - 1L),
                   exponent = as.numeric(substring(tokens, at + 1L))))
     }
+    exponent <- numeric(n)
     mantissa[scientific] <- substring(tokens, 1L, at - 1L)
     exponent[scientific] <- as.numeric(substring(tokens, at + 1L))
-  }
+  } else exponent <- numeric(n)
   list(mantissa = mantissa, exponent = exponent)
 }
 
