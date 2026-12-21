@@ -1247,7 +1247,7 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
     nm   <- names(v)
     if (!inside || is.null(nm) || !length(v)) return(g(head))
     # its names, each single atomic value after its name, as far as the line goes
-    items <- vapply(utils::head(seq_along(v), 20L), function(i) {
+    items <- vapply(seq_len(min(length(v), 20L)), function(i) {
       key <- if (is.na(nm[i]) || !nzchar(nm[i])) sprintf("[[%d]]", i) else ._pr_escape(nm[i])
       e   <- v[[i]]
       if (is.atomic(e) && length(e) == 1L && is.null(dim(e))) {

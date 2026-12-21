@@ -4720,3 +4720,13 @@ test_that("Render fully named atomic previews without two name lookups", {
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
+
+test_that("Take a bounded sequence directly for named list summaries", {
+  f <- ._obj_desc
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"seq_along"(x, ...)
+  }), parent = environment(f))
+  x <- setNames(as.list(1:1000), paste0("item", 1:1000))
+  expect_identical(f(x, inside = TRUE), ._obj_desc(x, inside = TRUE))
+})
