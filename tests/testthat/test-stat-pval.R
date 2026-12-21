@@ -2419,3 +2419,13 @@ test_that("Reject observed logical annotation probabilities at their endpoints",
   expect_error(f(x, rep.int(TRUE, 1200L)), "must be numeric")
   expect_error(f(x, c(rep.int(NA, 1199L), FALSE)), "must be numeric")
 })
+
+test_that("Preserve plain character annotation values without coercion", {
+  f <- stat_pval
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"as.character"(x, ...)
+  }), parent = environment(f))
+  x <- c("yes", "high", NA_character_, "low")
+  expect_identical(f(x, c(0.001, 0.09, 0.4, 0.7)), c("yes***", "high.", NA_character_, "low"))
+})
