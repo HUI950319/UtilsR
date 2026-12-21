@@ -2374,3 +2374,13 @@ test_that("Read integer category representatives directly at run ends", {
   x <- rep(c(1L, 6000L, 24000L), each = 600)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Construct reverse numeric category indices in one step", {
+  f <- .as_factor
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(8.5, 3.1, 2.2), each = 600)
+  expect_identical(f(x), .as_factor(x))
+})

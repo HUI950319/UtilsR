@@ -665,7 +665,7 @@ fct_cat <- function(x, ...,
       } else diff(c(0L, which(x[-1L] != x[-n]), n))
       distinct <- x[if (is.integer(x)) cumsum(sizes) else cumsum(sizes) - sizes + 1L]
       if (decreasing) distinct <- rev(distinct)
-      codes <- rep.int(if (decreasing) rev(seq_along(sizes)) else seq_along(sizes), sizes)
+      codes <- rep.int(if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes), sizes)
     } else if (n >= 1024L &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&
