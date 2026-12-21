@@ -2658,3 +2658,14 @@ test_that("Bypass empty quality style lookups for unshaded missingness", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse the dense factor sample for adjacent comparisons", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(row_codes)) && !missing(i) && identical(substitute(i), quote(probe)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  reads <- 0L
+  x <- factor(rep(100:1, each = 100), levels = 1:8500)
+  expect_identical(f(x), .factor_tally(x))
+})

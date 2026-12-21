@@ -623,9 +623,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (k >= 8192L && n >= 1024L) {
     probe <- seq.int(1L, n - 1L, length.out = 32L)
+    sampled <- row_codes[probe]
     decreasing <- isTRUE(row_codes[[1L]] > row_codes[[n]]) &&
-      isFALSE(is.unsorted(-row_codes[probe]))
-    if (sum(row_codes[probe] == row_codes[probe + 1L], na.rm = TRUE) >= 24L &&
+      isFALSE(is.unsorted(-sampled))
+    if (sum(sampled == row_codes[probe + 1L], na.rm = TRUE) >= 24L &&
         isFALSE(is.unsorted(if (decreasing) -row_codes else row_codes)) &&
         "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
