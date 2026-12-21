@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` skips the strongest significance comparison once the minimum rules it out.
+
 * `pr_table()` avoids constructing the strict-zero mask for nonzero upper limits.
 
 * `pr_table()` checks negative probability signs only in columns containing signed text.

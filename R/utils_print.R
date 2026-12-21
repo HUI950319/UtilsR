@@ -773,7 +773,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     equal <- power == cut_power & significant == as.character(cut_digit)
     valid & (less | (strict & equal))
   }
-  strong <- below(0.001)
+  strong <- if (numeric_input && isTRUE(smallest >= 0.001)) FALSE else below(0.001)
   sig    <- !strong & below(0.05)
   txt <- ._pr_escape(txt)
   if (anyNA(txt)) txt[is.na(txt)] <- "NA"

@@ -4794,3 +4794,13 @@ test_that("Omit strict zero checks for positive probability limits", {
   x <- c("< 0.05", "< 0.01", "0.1", NA_character_)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Reuse the minimum when screening strong numeric probability cells", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("<" = function(e1, e2) {
+    if (identical(substitute(e1), quote(num)) && identical(e2, 0.001)) stop("performed redundant work")
+    base::"<"(e1, e2)
+  }), parent = environment(f))
+  x <- c(0.001, 0.004, 0.0497, NA_real_)
+  expect_identical(f(x), ._p_cells(x))
+})
