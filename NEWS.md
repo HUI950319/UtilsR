@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` builds the anonymous empty-group names in one vector.
+
 * `fct_num()` checks integer label direction before scanning the level dictionary.
 
 * `fct_num()` samples one value per cut run directly at cumulative positions.

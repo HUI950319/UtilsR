@@ -336,3 +336,14 @@ test_that("Use each supplied group directly for multi-index captions", {
   g <- list(c(4L, 7L), 1:3, 8:12)
   expect_identical(levels(f(x, g, name_sep = "+"))[1:3], c("g4+7", "g1+2+3", "g8+9+10+11+12"))
 })
+
+test_that("Assign empty group captions together for anonymous lists", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+    if (is.null(x)) stop("performed redundant work")
+    base::"[<-"(x, i, ..., value = value)
+  }), parent = environment(f))
+  x <- factor(1:2500)
+  g <- rep(list(integer()), 1200L)
+  expect_identical(f(x, g), fct_to_group(x, g))
+})
