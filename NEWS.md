@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` retains original one-based keys for normalizing compact integer colour codes.
+
 * `pal_get()` uses the checked integer range directly to size compact colour bins.
 
 * `pal_get()` skips normalized-position hashing for distinct integer runs.

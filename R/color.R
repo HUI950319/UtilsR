@@ -796,7 +796,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         positions[keys] <- seq_along(keys)
         positions[bins]
       }
-      values <- values[first]
+      values <- if (origin == 1L) keys else values[first]
     } else {
       ids <- vctrs::vec_group_id(values)
       n_keys <- attr(ids, "n")

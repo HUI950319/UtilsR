@@ -4957,3 +4957,14 @@ test_that("Compute compact colour slot counts from existing endpoints", {
   expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("Reuse compact colour keys when integer values start at one", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(first))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1L, 3L, 5L, 2L), 600L)
+  expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+})
