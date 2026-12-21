@@ -4675,3 +4675,15 @@ test_that("Keep dotless probability coefficients intact in console cells", {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Validate unsupported probability directions with the existing operator set", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("==" = function(e1, e2) {
+    if (identical(substitute(e1), quote(op)) && identical(e2, ">")) stop("performed redundant work")
+    base::"=="(e1, e2)
+  }), parent = environment(f))
+  x <- c(">1", ">=1", "<0", "<.05", "<=.01", "3e-4")
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})
