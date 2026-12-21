@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` sums all recorded frequencies when every cached level matches a marker.
+
 * `check_na()` skips a reversed order vector for increasing filtered counts.
 
 * `check_na()` skips per-column filtering when every column has the same positive marker count.
