@@ -3307,3 +3307,16 @@ test_that("Read one digit unit column for identically captured interval fields",
                paste0(1:1400, c(".0", ".00")), paste0(1:1400, c(".0", ".00")))
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Bypass CI grouping for clearly decreasing unique estimates", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("lapply" = function(x, ...) {
+    if (identical(substitute(x), quote(parts))) stop("performed redundant work")
+    base::"lapply"(x, ...)
+  }), parent = environment(f))
+  e <- as.double(2300:1)
+  u <- matrix(0.01, length(e), 3L)
+  valid <- rep(TRUE, length(e))
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})
