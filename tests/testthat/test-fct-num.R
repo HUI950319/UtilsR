@@ -1067,3 +1067,15 @@ test_that("Detect missing numeric bin endpoints before scanning the sample", {
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
   expect_identical(f(x, nbins = 5L, type = "equal"), fct_num(x, nbins = 5L, type = "equal"))
 })
+
+test_that("Read compact integer histogram limits without collecting nonmissing rows", {
+  f <- fct_num
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"range"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1L, 5L, NA_integer_, 3L, 7L, 1L), 1100L)
+  expect_identical(suppressWarnings(f(x, nbins = 4L)), suppressWarnings(fct_num(x, nbins = 4L)))
+  y <- rep(c(3L, NA_integer_, -6L, 0L), 1200L)
+  expect_identical(f(y, nbins = 2L), fct_num(y, nbins = 2L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` computes integer quantile limits directly with min and max.
+
 * `fct_num()` reuses the known missing endpoints in automatic binning.
 
 * `stat_pval()` defers decimal format-string construction until a fixed-width number is needed.

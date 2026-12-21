@@ -207,8 +207,13 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   integer_quantiles <- plain_x && is.integer(x) && type == "quantile"
   integer_range <- NULL
   if (integer_quantiles) {
+    integer_limits <- function() {
+      if (has_na && length(x) >= 1024L) {
+        c(min(x, na.rm = TRUE), max(x, na.rm = TRUE))
+      } else range(x, na.rm = has_na)
+    }
     if (!isTRUE(x[[1L]] != x[[length(x)]])) {
-      integer_range <- range(x, na.rm = has_na)
+      integer_range <- integer_limits()
       if (integer_range[1L] == integer_range[2L]) {
         cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
       }
@@ -253,7 +258,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         (descending <- !is.unsorted(-source))))
     cumulative <- NULL
     if (integer_quantiles && !ordered_x && n >= 4096L) {
-      if (is.null(integer_range)) integer_range <- range(x, na.rm = has_na)
+      if (is.null(integer_range)) integer_range <- integer_limits()
       start <- integer_range[[1L]]
       span <- as.double(integer_range[[2L]]) - start
       if (span < 4096L && span < n / 8L) {
