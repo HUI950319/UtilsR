@@ -637,7 +637,7 @@ stat_pval <- function(x,
       head[moved] <- paste0("1", strrep("0", places[moved]))
       width[moved] <- places[moved] + 1L
     }
-    at <- which(!carry)
+    at <- if (!all(carry)) which(!carry)
     if (length(at)) {
       final <- last[at]
       value <- prefix[at]

@@ -2643,3 +2643,13 @@ test_that("Reuse retained subnormal positions at half steps", {
   x <- c("2.50e-324", "3.5e-324", "8.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Bypass ordinary subnormal rounding positions on full carry", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(!carry))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- c("9.75e-324", "9.99e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

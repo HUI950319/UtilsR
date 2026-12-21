@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` does not collect ordinary increments when all rounded coefficients carry.
+
 * `stat_pval()` reuses the last retained decimal positions when checking even rounding.
 
 * `stat_pval()` reuses rounding positions and remainders when all discarded digits start with five.
