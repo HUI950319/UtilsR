@@ -3371,3 +3371,14 @@ test_that("Keep existing ambiguous interval flags when scale votes disagree", {
   run <- function(fn) fn(x$estimate, x$lower, x$upper, x$unit, "auto", x$valid)
   expect_identical(run(f), run(.ci_scale))
 })
+
+test_that("Count completely invalid encodings without testing empty CI text", {
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(text)) && !missing(i) && identical(substitute(i), quote(!bad))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(rawToChar(as.raw(255L)), 5)
+  Encoding(x) <- "bytes"
+  expect_identical(f(x), 5L)
+})

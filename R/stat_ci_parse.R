@@ -549,6 +549,7 @@ stat_ci_parse <- function(x,
   }
   bad <- !validEnc(text) | Encoding(text) == "bytes"
   if (!any(bad)) return(sum(grepl("[^\\h\\v]", text, perl = TRUE)))
+  if (all(bad)) return(n)
   sum(bad) + sum(grepl("[^\\h\\v]", text[!bad], perl = TRUE))
 }
 
