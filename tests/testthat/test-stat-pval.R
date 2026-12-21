@@ -2632,3 +2632,14 @@ test_that("Avoid selecting all half-step subnormal ties a second time", {
   x <- c("2.50e-324", "3.5e-324", "8.51e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Reuse retained subnormal positions at half steps", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(places)) && !missing(i) && identical(substitute(i), quote(tied)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  reads <- 0L
+  x <- c("2.50e-324", "3.5e-324", "8.1e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

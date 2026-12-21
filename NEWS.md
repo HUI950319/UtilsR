@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses the last retained decimal positions when checking even rounding.
+
 * `stat_pval()` reuses rounding positions and remainders when all discarded digits start with five.
 
 * `stat_pval()` reads the original coefficients and decimal positions directly when all need rounding.
