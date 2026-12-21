@@ -929,7 +929,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           if (!any(Encoding(stops) == "bytes")) {
             sizes <- runs
             input <- stops
-            keys <- unique(stops)
+            keys <- if (length(stops) == 1L) unname(stops) else unique(stops)
             out <- keys
           }
         }

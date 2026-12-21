@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` avoids creating a second dictionary for a uniform alpha adjustment.
+
 * `pal_get()` bypasses an increasing-order scan for reversed numeric categories.
 
 * `pal_get()` selects one integer category per run using cumulative counts.

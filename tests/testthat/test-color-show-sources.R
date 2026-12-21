@@ -5000,3 +5000,14 @@ test_that("Inspect numeric level direction before validating increasing order", 
   x <- 3000:1
   expect_identical(f(x), as.character(x))
 })
+
+test_that("Bypass colour deduplication for a single opacity run", {
+  f <- .pal_apply
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(stops))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep("#123456", 1800L)
+  expect_identical(f(x, alpha = .6), .pal_apply(x, alpha = .6))
+})
