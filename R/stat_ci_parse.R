@@ -986,7 +986,7 @@ stat_ci_parse <- function(x,
     has_log_votes <- any(log_wins)
     agree <- has_log_votes != any(lin_wins)
     is_exp <- log_wins | (undecided & (!agree | has_log_votes))
-    ambiguous <- undecided & !agree
+    ambiguous <- if (isFALSE(agree)) undecided else undecided & !agree
   } else {
     return(list(is_exp = ok, invalid = invalid, ambiguous = rep(FALSE, length(est)),
                 asymmetric = ok & a_log - r_log > 0.2))

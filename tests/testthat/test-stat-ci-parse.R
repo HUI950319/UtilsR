@@ -3360,3 +3360,14 @@ test_that("Read grouped CI diagnostics at cumulative run boundaries", {
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Keep existing ambiguous interval flags when scale votes disagree", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(e1, e2) {
+    if (identical(substitute(e1), quote(undecided)) && identical(substitute(e2), quote(!agree))) stop("performed redundant work")
+    base::"&"(e1, e2)
+  }), parent = environment(f))
+  x <- .ci_extract(c("2.00 (1.00, 4.00)", "0.20 (-0.60, 1.00)", "3 (2, 4)"))
+  run <- function(fn) fn(x$estimate, x$lower, x$upper, x$unit, "auto", x$valid)
+  expect_identical(run(f), run(.ci_scale))
+})
