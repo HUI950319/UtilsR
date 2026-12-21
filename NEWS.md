@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` retains the selected probabilities for precision updates when all candidates still cross the threshold.
+
 * `pr_table()` passes full-column rounding candidates directly into decimal parsing.
 
 * `pr_table()` uses the second endpoint to rule out a uniformly small probability column.

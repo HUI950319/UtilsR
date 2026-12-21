@@ -4614,3 +4614,15 @@ test_that("Reuse complete console labels when checking rounded probabilities", {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Avoid reselecting complete threshold rows during decimal refinement", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(candidates)) && is.logical(i) && isTRUE(all(i))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(.049999999, .009999999, NA_real_, .5)
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})
