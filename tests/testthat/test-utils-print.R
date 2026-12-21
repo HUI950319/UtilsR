@@ -4698,3 +4698,14 @@ test_that("Skip colour selection for complete object summaries", {
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
+
+test_that("Label all matching preview values without gathering each vector", {
+  f <- ._obj_desc
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(labelled))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- structure(c(1L, 2L, 1L), labels = c(one = 1L, two = 2L))
+  expect_identical(f(x), ._obj_desc(x))
+  expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
+})

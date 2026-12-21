@@ -1201,7 +1201,9 @@ pr_table <- function(data, p_col = NULL, highlight = NULL, rownames = FALSE,
       hit  <- names(labs)[match(unclass(first), unclass(labs))]
       labelled <- which(!is.na(hit))
       if (length(missing)) labelled <- labelled[!missing[labelled]]
-      if (length(labelled)) {
+      if (length(labelled) && length(labelled) == length(vals)) {
+        vals <- sprintf("%s [%s]", vals, ._pr_escape(hit))
+      } else if (length(labelled)) {
         vals[labelled] <- sprintf("%s [%s]", vals[labelled], ._pr_escape(hit[labelled]))
       }
     }
