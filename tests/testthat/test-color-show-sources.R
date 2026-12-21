@@ -4990,3 +4990,13 @@ test_that("Use run ends for repeated integer category labels", {
   x <- rep(1:70, each = 32L)
   expect_identical(f(x), as.character(1:70))
 })
+
+test_that("Inspect numeric level direction before validating increasing order", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- 3000:1
+  expect_identical(f(x), as.character(x))
+})
