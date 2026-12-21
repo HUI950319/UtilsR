@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` skips trailing-zero substitution for probability coefficients ending in a nonzero digit.
+
 * `pr_table()` derives the number of decimal places from the matched dot position without allocating suffix strings.
 
 * `pr_table()` removes known signs by substring without a second expression substitution.

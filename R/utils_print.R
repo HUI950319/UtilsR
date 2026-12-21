@@ -750,7 +750,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     coefficient <- sub("^0+", "", coefficient)
     zero <- coefficient == ""
     power <- exponent - places + nchar(coefficient) - 1L
-    significant <- sub("0+$", "", coefficient)
+    significant <- if (any(endsWith(coefficient, "0"), na.rm = TRUE)) {
+      sub("0+$", "", coefficient)
+    } else coefficient
     digit <- suppressWarnings(as.integer(substr(significant, 1L, 1L)))
     one <- power == 0 & significant == "1"
     valid <- valid & (!negative | zero) & (zero | power < 0 | one)

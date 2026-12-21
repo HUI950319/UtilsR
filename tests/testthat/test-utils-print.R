@@ -4764,3 +4764,13 @@ test_that("Count probability decimal places from the dot offset", {
   x <- c(x, "1", NA_character_)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Keep nonzero precision tails without stripping absent zeroes", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+    if (identical(pattern, "0+$")) stop("performed redundant work")
+    base::"sub"(pattern, replacement, x, ...)
+  }), parent = environment(f))
+  x <- c("0", "1", NA_character_, "1e-4", "< 0.05", "0.03")
+  expect_identical(f(x), ._p_cells(x))
+})
