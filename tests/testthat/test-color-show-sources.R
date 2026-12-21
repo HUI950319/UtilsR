@@ -5135,3 +5135,13 @@ test_that("Reuse plain truncated colour vectors in preview resizing", {
   x <- c("red", "blue", "orange", "black")
   expect_identical(f(x, 2L), x[1:2])
 })
+
+test_that("Generate zero based palette interpolation positions directly", {
+  f <- .pal_resize
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(seq_len(n)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  x <- c("red", "blue")
+  expect_identical(f(x, 10L, 15L), .pal_resize(x, 10L, 15L))
+})
