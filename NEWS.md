@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` keeps packed first-level codes when only the first tuple occurs.
+
 * `fct_to_combine()` avoids repeated level queries when combining a single factor.
 
 * `fct_to_combine()` skips a second duplicate-name scan for frames selected in order.

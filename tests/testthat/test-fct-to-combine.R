@@ -1792,3 +1792,13 @@ test_that("Reuse the declared level count when combining one factor", {
   x <- factor(c("a", NA, "c"), levels = letters)
   expect_identical(f(x), fct_to_combine(x))
 })
+
+test_that("Skip integer conversion for constant prefix combination codes", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rep.int" = function(x, times) {
+    if (identical(substitute(x), quote(1L)) && identical(substitute(times), quote(group_n))) stop("performed redundant work")
+    base::"rep.int"(x, times)
+  }), parent = environment(f))
+  x <- factor(rep(1L, 1500), levels = 1:3)
+  expect_identical(f(x, x), fct_to_combine(x, x))
+})
