@@ -517,10 +517,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (length(row_codes) == 1L && is.na(row_codes[[1L]])) {
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }
-    if (isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
-      return(list(codes = row_codes, counts = rep.int(1L, length(row_codes)), row_codes = row_codes))
-    }
     n <- length(row_codes)
+    if ((n < 2L || isTRUE(row_codes[[1L]] < row_codes[[n]])) &&
+        isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
+      return(list(codes = row_codes, counts = rep.int(1L, n), row_codes = row_codes))
+    }
     decreasing <- n >= 1024L && isTRUE(row_codes[[1L]] > row_codes[[n]]) &&
       isFALSE(is.unsorted(-row_codes[seq.int(1L, n, length.out = 32L)]))
     ordered_codes <- if (decreasing) -row_codes else row_codes

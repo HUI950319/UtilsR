@@ -2456,3 +2456,13 @@ test_that("Compare a single preceding cell key without a list search", {
   d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Choose sparse factor sort direction from the first and last codes", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- factor(2000:1, levels = 1:10000)
+  expect_identical(f(x), .factor_tally(x))
+})

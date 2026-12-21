@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` bypasses ascending order validation for reversed sparse factors.
+
 * `fct_cat()` retains observed sparse labels without an empty replacement.
 
 * `fct_cat()` uses the complete group dictionary for populated merged factor levels.
