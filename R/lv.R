@@ -553,7 +553,7 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     )
     if (is.expression(col_data)) return(summary)
 
-    display_values <- if (n_unique > 10) head(unique_values, 8) else unique_values
+    display_values <- if (n_unique > 10 && length(unique_values) > 8L) head(unique_values, 8) else unique_values
 
     # Numeric literals retain the stored double values, including labelled
     # numbers; dates and integer64 values match through text.

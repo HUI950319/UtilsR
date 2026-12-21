@@ -3154,3 +3154,14 @@ test_that("Use the complete sorted date dictionary for a single observed date", 
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
+
+test_that("Keep the existing eight value preview of long numeric columns", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("head" = function(x, ...) {
+    if (identical(substitute(x), quote(unique_values)) && length(x) == 8L) stop("performed redundant work")
+    utils::"head"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = seq_len(9000L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

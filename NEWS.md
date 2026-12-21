@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` retains a numeric preview already limited to eight distinct values.
+
 * `lv()` reuses the unique date for uniform date and time columns.
 
 * `lv()` postpones text run discovery for high-cardinality columns.
