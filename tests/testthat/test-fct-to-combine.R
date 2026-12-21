@@ -1843,3 +1843,13 @@ test_that("Generate decreasing single input run codes directly", {
   x <- rep(c(1.25, 0.5), each = 900)
   expect_identical(f(x), fct_to_combine(x))
 })
+
+test_that("Construct reverse tuple run order directly from the group count", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_len(keys)))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- rep(120:1, each = 12)
+  expect_identical(f(x, x), fct_to_combine(x, x))
+})

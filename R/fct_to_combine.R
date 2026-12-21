@@ -597,7 +597,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (keys == 1L) 1L else which(!duplicated(ids, nmax = keys))
   }
   ord <- if (descending) seq.int(group_n, 1L) else if (ascending) ids else
-    if (reversed && !is.null(ends)) rev(seq_len(keys)) else
+    if (reversed && !is.null(ends)) seq.int(keys, 1L) else
     if (!is.null(ends) || keys < 2L) seq_len(keys) else {
     if (is.null(packed_wide)) {
       ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])

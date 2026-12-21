@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` builds descending wide tuple run indices without copying the forward sequence.
+
 * `fct_to_combine()` builds descending single-input indices without a reverse copy.
 
 * `fct_to_combine()` generates descending date run codes directly.
