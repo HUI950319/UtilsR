@@ -94,7 +94,7 @@ fct_to_group <- function(x, g_lis,
     empty_names <- rep.int(paste0(name_prefix, ""), length(unnamed))
     if (is.null(cur_names)) cur_names <- empty_names else cur_names[unnamed] <- empty_names
   } else if (length(unnamed) && !is.null(group_indices) && identical(group_size, 1L)) {
-    if (is.null(cur_names)) {
+    if (length(unnamed) == length(sizes)) {
       cur_names <- paste0(name_prefix, group_indices)
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])

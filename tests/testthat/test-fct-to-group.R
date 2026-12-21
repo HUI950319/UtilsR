@@ -347,3 +347,14 @@ test_that("Assign empty group captions together for anonymous lists", {
   g <- rep(list(integer()), 1200L)
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Use the full singleton index vector for blank group names", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(group_indices)) && !missing(i) && identical(substitute(i), quote(unnamed))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(1:1200)
+  g <- setNames(as.list(1:1200), rep(c("", NA_character_), 600L))
+  expect_identical(levels(f(x, g)), paste0("g", 1:1200))
+})
