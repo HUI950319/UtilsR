@@ -3173,3 +3173,14 @@ test_that("Collect asymmetric positions only for mixed batches", {
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Compute one sided standard errors directly for positive estimates", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(center > 0))) stop("performed redundant work")
+    base::"ifelse"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.20 (-1.30, 0.25)", "2.00 (1.95, 3.60)"), 80L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
+                   suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
+})
