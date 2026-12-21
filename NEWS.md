@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` keeps foreground colours at distinct-key size for table previews.
+
 * `check_na()` uses consecutive column indices when every cell dimension varies.
 
 * `check_na()` orders two observed sparse codes directly when neither is missing.

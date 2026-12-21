@@ -5073,3 +5073,14 @@ test_that("Reuse the mixed opacity mask when trimming hexadecimal colour labels"
   x <- rep(c("#112233", "#FF00FF80"), 1024L)
   expect_identical(f(x), .pal_hex(x))
 })
+
+test_that("Defer foreground expansion until a ggplot palette needs it", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(fg_colors)) && !missing(i) && identical(substitute(i), quote(color_index))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("red", "#114488AA", "green"), 380)
+  preview <- function(fn) fn(x, output = "gt", max_colors = length(x))[["_data"]]
+  expect_identical(preview(f), preview(.pal_show_colors))
+})
