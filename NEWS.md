@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` normalizes one uncommon separator without a missing-position search.
+
 * `stat_ci_parse()` avoids name removal on complete results that already lack names.
 
 * `stat_ci_parse()` skips reindexing captured text when only the numerical interval values are requested.

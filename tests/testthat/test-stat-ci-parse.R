@@ -3455,3 +3455,13 @@ test_that("Keep complete unnamed CI results out of attribute removal", {
   x <- c("2 (1,3)", "7.1 [0, 9] note")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Avoid a missing separator search for one unusual CI style", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(is.na(separators)))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  x <- "1.2 (1.1   ;   1.3)"
+  expect_identical(f(x), .ci_extract(x))
+})

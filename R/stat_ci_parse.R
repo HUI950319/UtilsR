@@ -767,7 +767,7 @@ stat_ci_parse <- function(x,
     if (repeated) raw_separator <- raw_separator[[1L]]
     separators <- unname(styles[raw_separator])
     if (anyNA(separators)) {
-      other <- which(is.na(separators))
+      other <- if (length(separators) == 1L) 1L else which(is.na(separators))
       if (length(other) == length(raw_separator)) {
         tokens <- gsub(paste0(space, "+"), "", raw_separator, perl = TRUE)
         separators <- unname(styles[tokens])
