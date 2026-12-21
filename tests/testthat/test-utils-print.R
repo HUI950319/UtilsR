@@ -4804,3 +4804,13 @@ test_that("Reuse the minimum when screening strong numeric probability cells", {
   x <- c(0.001, 0.004, 0.0497, NA_real_)
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Stop decimal refinement before selecting empty probability subsets", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(candidates)) && !missing(i) && identical(substitute(i), quote(refine)) && !any(i)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c(0.04999, 0.00999, 0.6)
+  expect_identical(f(x), ._p_cells(x))
+})

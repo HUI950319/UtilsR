@@ -647,8 +647,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       refine <- !is.na(shown) & ((values < 0.05 & shown >= 0.05) |
                                   (values < 0.01 & shown >= 0.01))
       if (is.object(v) || !isTRUE(all(refine))) {
+        if (!any(refine)) break
         candidates <- candidates[refine]
-        if (!length(candidates)) break
         values <- v[candidates]
       }
       txt[candidates] <- formatC(values, format = "f", digits = d)
