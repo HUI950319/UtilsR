@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` generates contiguous decreasing sparse level numbers from their limits.
+
 * `check_na()` bypasses ascending order validation for reversed sparse factors.
 
 * `fct_cat()` retains observed sparse labels without an empty replacement.

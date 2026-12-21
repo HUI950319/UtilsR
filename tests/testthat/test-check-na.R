@@ -2466,3 +2466,13 @@ test_that("Choose sparse factor sort direction from the first and last codes", {
   x <- factor(2000:1, levels = 1:10000)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Reconstruct contiguous reversed factor levels from their endpoints", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- factor(2000:1, levels = 1:10000)
+  expect_identical(f(x), .factor_tally(x))
+})

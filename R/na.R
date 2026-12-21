@@ -526,7 +526,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       isFALSE(is.unsorted(-row_codes[seq.int(1L, n, length.out = 32L)]))
     ordered_codes <- if (decreasing) -row_codes else row_codes
     if (decreasing && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))) {
-      return(list(codes = rev(row_codes), counts = rep.int(1L, n), row_codes = row_codes))
+      codes <- if (row_codes[[1L]] - row_codes[[n]] + 1L == n) {
+        seq.int(row_codes[[n]], row_codes[[1L]])
+      } else rev(row_codes)
+      return(list(codes = codes, counts = rep.int(1L, n), row_codes = row_codes))
     }
     if (n < 1024L) {
       distinct <- unique(row_codes)
