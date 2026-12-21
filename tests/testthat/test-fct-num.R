@@ -1056,3 +1056,14 @@ test_that("Exclude exterior checks for covered numeric bin ranges", {
   b <- c(-Inf, .1, .5, Inf)
   expect_identical(f(x, b, letters[1:3]), cut(x, breaks = b, labels = letters[1:3], include.lowest = TRUE))
 })
+
+test_that("Detect missing numeric bin endpoints before scanning the sample", {
+  f <- fct_num
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"anyNA"(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_integer_, 1:1500, NA_integer_)
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+  expect_identical(f(x, nbins = 5L, type = "equal"), fct_num(x, nbins = 5L, type = "equal"))
+})

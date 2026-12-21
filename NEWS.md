@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` reuses the known missing endpoints in automatic binning.
+
 * `stat_pval()` defers decimal format-string construction until a fixed-width number is needed.
 
 * `stat_pval()` passes a complete column of subnormal text directly to the tiny-number formatter.
