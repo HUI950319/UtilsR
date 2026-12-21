@@ -3099,3 +3099,14 @@ test_that("Defer special highlight exclusions until an explicit NA level appears
   expect_identical(actual[["_styles"]], report(lv.data.frame)[["_styles"]])
   expect_identical(filled_labels(actual, "#BBDEFB"), "Unknown")
 })
+
+test_that("Skip row masks for uniform inspection percentages", {
+  f <- lv.data.frame
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 1L && isTRUE(x == 50) && is.numeric(x)) stop("performed redundant work")
+    base::"is.na"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c("low", "high"), 1024L))
+  draw <- function(fn) capture.output(suppressMessages(fn(d)))
+  expect_identical(draw(f), draw(lv.data.frame))
+})

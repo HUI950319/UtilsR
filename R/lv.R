@@ -354,7 +354,9 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
     repeated <- n > 1L && isTRUE(x[[1L]] == x[[n]]) && !anyNA(x) && min(x) == max(x)
     if (repeated) x <- x[1L]
     text <- sprintf("%.1f%%", x)
-    text[!is.na(x) & x > 0 & x < 0.1] <- "<0.1%"
+    if (repeated) {
+      if (x > 0 && x < 0.1) text <- "<0.1%"
+    } else text[!is.na(x) & x > 0 & x < 0.1] <- "<0.1%"
     if (repeated) rep.int(text, n) else text
   }
   # "n (share of `of`)", and a plain "0" for none

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` formats identical inspection percentages once including tiny positive values.
+
 * `check_na()` sums all recorded frequencies when every cached level matches a marker.
 
 * `check_na()` skips a reversed order vector for increasing filtered counts.
