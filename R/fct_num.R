@@ -441,7 +441,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           }
         }
         if (length(sizes) && length(sizes) < n / 4L) {
-          keys <- x[cumsum(sizes) - sizes + 1L]
+          keys <- x[cumsum(sizes)]
           rep.int(.bincode(keys, breaks, right = TRUE, include.lowest = TRUE), sizes)
         } else .bincode(x, breaks, right = TRUE, include.lowest = TRUE)
       }

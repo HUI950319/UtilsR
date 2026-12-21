@@ -1135,3 +1135,15 @@ test_that("Probe the cut values before looking up run support", {
   b <- 0:30
   expect_identical(f(x, b, as.character(1:30)), cut(x, b, as.character(1:30), include.lowest = TRUE))
 })
+
+test_that("Take the final observation of each repeated numeric cut run", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("-" = function(e1, e2) {
+    if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
+    if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c(11L, 29L, NA_integer_, 1L), each = 500L)
+  b <- 0:30
+  expect_identical(f(x, b, as.character(1:30)), cut(x, b, as.character(1:30), include.lowest = TRUE))
+})
