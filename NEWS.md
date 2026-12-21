@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine()` generates descending date run codes directly.
+
 * `fct_to_combine()` generates descending numeric run positions in one pass.
 
 * `fct_to_combine()` stops integer division once the highest varying tuple component has been decoded.

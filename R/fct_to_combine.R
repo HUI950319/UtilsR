@@ -465,11 +465,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       if (isFALSE(is.unsorted(if (decreasing) -time else time))) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(time)
         keys <- v[cumsum(sizes)]
-        positions <- seq_along(sizes)
-        if (decreasing) {
-          keys <- rev(keys)
-          positions <- rev(positions)
-        }
+        positions <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
+        if (decreasing) keys <- rev(keys)
         return(list(codes = rep.int(positions, sizes), labels = as.character(keys)))
       }
     }

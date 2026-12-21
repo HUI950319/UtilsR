@@ -1823,3 +1823,13 @@ test_that("Avoid reversing consecutive codes for descending numeric tuple runs",
   x <- rep(c(3.75, 2.5, 0.1), each = 600)
   expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
 })
+
+test_that("Form descending time tuple positions without reversing an index", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + rep(3:1, each = 600)
+  expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
+})
