@@ -454,7 +454,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
       values <- v[cumsum(sizes)]
       if (descending) values <- rev(values)
-      positions <- if (descending) rev(seq_along(sizes)) else seq_along(sizes)
+      positions <- if (descending) seq.int(length(sizes), 1L) else seq_along(sizes)
       return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
     }
     if (n >= 1024L && (identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))) &&

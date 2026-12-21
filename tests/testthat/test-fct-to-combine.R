@@ -1813,3 +1813,13 @@ test_that("Omit unused leading quotients in compact tuple decoding", {
   x <- rep(1:4, 400)
   expect_identical(f(x, rev(x)), fct_to_combine(x, rev(x)))
 })
+
+test_that("Avoid reversing consecutive codes for descending numeric tuple runs", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(3.75, 2.5, 0.1), each = 600)
+  expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
+})
