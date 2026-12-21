@@ -3235,3 +3235,14 @@ test_that("Bypass text matching for all missing confidence interval columns", {
   x <- rep(NA_character_, 2400L)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Reuse compact run heads for long sequences of repeated interval blocks", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(rep(c("1.0 (0.5, 1.5)", "2.0 [1, 3]"), each = 32L), 80L)
+  expect_identical(f(x), .ci_extract(x))
+})

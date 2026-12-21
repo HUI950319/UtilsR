@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` parses repeated interval blocks using the short run dictionary even past 64 blocks.
+
 * `stat_ci_parse()` recognizes entirely missing plain CI vectors before probing text encodings.
 
 * `stat_ci_parse()` avoids building a second index for ordered CI formatting runs.

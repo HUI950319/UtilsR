@@ -574,7 +574,8 @@ stat_ci_parse <- function(x,
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(x)
     }
-    heads <- if (length(sizes) && length(sizes) <= 64L) x[cumsum(sizes) - sizes + 1L]
+    heads <- if (length(sizes) && (length(sizes) <= 64L ||
+        (length(sizes) < n / 4L && is.null(attributes(x)) && ._pr_shared_encoding(x)))) x[cumsum(sizes) - sizes + 1L]
     keys <- if (length(heads)) unique(heads)
     if (!length(keys)) {
       constant <- uniform_ascii || (length(probe) == 1L &&
