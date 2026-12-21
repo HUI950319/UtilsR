@@ -755,7 +755,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     } else coefficient
     digit <- suppressWarnings(as.integer(substr(significant, 1L, 1L)))
     one <- power == 0 & significant == "1"
-    valid <- valid & (!negative | zero) & (zero | power < 0 | one)
+    if (length(signed)) valid <- valid & (!negative | zero)
+    valid <- valid & (zero | power < 0 | one)
     strict <- if (length(bounded) && "<" %in% op) op == "<"
     if (length(bounded)) {
       valid <- valid & op %in% c("", "<", "<=", "\u2264")

@@ -4774,3 +4774,13 @@ test_that("Keep nonzero precision tails without stripping absent zeroes", {
   x <- c("0", "1", NA_character_, "1e-4", "< 0.05", "0.03")
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Bypass the sign validity mask for unsigned probability text", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("|" = function(e1, e2) {
+    if (identical(substitute(e1), quote(!negative))) stop("performed redundant work")
+    base::"|"(e1, e2)
+  }), parent = environment(f))
+  x <- c("0.00001", "0", "1", "2", NA_character_, "< 0.1")
+  expect_identical(f(x), ._p_cells(x))
+})

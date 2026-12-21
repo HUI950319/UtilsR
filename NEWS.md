@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_table()` checks negative probability signs only in columns containing signed text.
+
 * `pr_table()` skips trailing-zero substitution for probability coefficients ending in a nonzero digit.
 
 * `pr_table()` derives the number of decimal places from the matched dot position without allocating suffix strings.
