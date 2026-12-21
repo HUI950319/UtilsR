@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` skips duplicate detection for a single validated reference index.
+
 * `fct_cat()` passes both reference and other labels directly when both are present.
 
 * `fct_cat()` keeps existing integer storage for fully missing single-target recodes.

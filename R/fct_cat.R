@@ -451,7 +451,7 @@ fct_cat <- function(x, ...,
   }
   ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
   if (ordinary && n_lvl <= length(x) &&
-      ((length(ref_idx) >= 128L && isFALSE(is.unsorted(ref_idx, strictly = TRUE))) ||
+      (length(ref_idx) == 1L || (length(ref_idx) >= 128L && isFALSE(is.unsorted(ref_idx, strictly = TRUE))) ||
        !anyDuplicated(ref_idx))) {
     if (n_lvl == 1L) {
       codes <- unclass(x)

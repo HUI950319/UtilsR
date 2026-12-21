@@ -2405,3 +2405,13 @@ test_that("Keep both observed binary labels without subsetting", {
   x <- factor(rep(c("A", "B"), 850))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Bypass duplicate tables for single binary references", {
+  f <- .do_binary
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(ref_idx))) stop("performed redundant work")
+    base::"anyDuplicated"(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("A", "B", "C"))
+  expect_identical(f(x, 2L), .do_binary(x, 2L))
+})
