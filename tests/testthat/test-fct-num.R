@@ -1113,3 +1113,14 @@ test_that("Return exact type seven ranks without an interpolation mask", {
   p <- seq(0, 1, length.out = 1025)
   expect_identical(f(length(x), p, function(i) x[i]), x[1L + 4096L * p])
 })
+
+test_that("Classify sorted descending intervals without an ascending pass", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"is.unsorted"(x, ...)
+  }), parent = environment(f))
+  x <- 9000:1
+  b <- c(0, 100, 5000, 10000)
+  expect_identical(f(x, b, letters[1:3]), cut(x, b, letters[1:3], include.lowest = TRUE))
+})

@@ -425,7 +425,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       reversed <- if (descending && isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))) -x
       if (!is.null(code)) {
         rep.int(code, n)
-      } else if (in_order && isTRUE(x[[1L]] >= breaks[[1L]] && x[[n]] <= breaks[[last]]) &&
+      } else if (in_order && !descending && isTRUE(x[[1L]] >= breaks[[1L]] && x[[n]] <= breaks[[last]]) &&
                  isFALSE(is.unsorted(x))) {
         ends <- findInterval(breaks[seq.int(2L, last - 1L)], x)
         rep.int(seq_len(last - 1L), diff(c(0L, ends, n)))
