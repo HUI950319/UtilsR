@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `lv()` postpones text run discovery for high-cardinality columns.
+
 * `lv()` checks endpoint order before validating increasing numeric levels.
 
 * `lv()` avoids reconverting plain double observations when calculating the spread.

@@ -438,12 +438,13 @@ lv.data.frame <- function(data, ..., pattern = NULL, group = NULL, count = NULL,
         identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))
       if (uniform_text) return(x[[1L]])
       if (complete && is.character(x) && !is.object(x) && is.null(dim(x)) &&
-          length(x) >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+          length(x) >= 1024L) {
         at <- seq.int(1L, length(x) - 1L, length.out = 32L)
         probe <- x[at]
         few <- unique(probe)
         if (length(few) <= 16L && !any(Encoding(few) == "bytes") &&
-            sum(probe == x[at + 1L]) >= 24L) {
+            sum(probe == x[at + 1L]) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
           keys <- unname(x[cumsum(sizes) - sizes + 1L])
           if (length(keys) <= 64L && !any(Encoding(keys) == "bytes") && !anyDuplicated(keys)) {
