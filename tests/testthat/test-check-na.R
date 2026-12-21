@@ -2669,3 +2669,13 @@ test_that("Reuse the dense factor sample for adjacent comparisons", {
   x <- factor(rep(100:1, each = 100), levels = 1:8500)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Bypass distinct keys for short missing sparse factors", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_integer_, 30), levels = 1:5000)
+  expect_identical(f(x), .factor_tally(x))
+})
