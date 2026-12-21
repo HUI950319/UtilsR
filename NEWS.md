@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` rejects nonhexadecimal endpoints before checking every ramp stop width.
+
 * `pal_get()` avoids creating a second dictionary for a uniform alpha adjustment.
 
 * `pal_get()` bypasses an increasing-order scan for reversed numeric categories.

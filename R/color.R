@@ -706,6 +706,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     has_alpha <- alpha == 1 && rgba[1L, 4L] < 255
   } else {
     opaque_hex <- alpha == 1 && is.character(cols) && !is.object(cols) && length(cols) &&
+      isTRUE(startsWith(cols[[1L]], "#") && startsWith(cols[[length(cols)]], "#")) &&
       isTRUE(all(nchar(cols, type = "bytes") == 7L) && all(startsWith(cols, "#")))
     has_alpha <- alpha == 1 && length(cols) && !opaque_hex &&
       min(grDevices::col2rgb(cols, alpha = TRUE)["alpha", ]) < 255L
