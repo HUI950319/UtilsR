@@ -641,8 +641,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     }
     for (d in 4:18) {
       if (!length(candidates)) break
-      shown <- ._pr_decimal_number(txt[candidates])
-      values <- v[candidates]
+      complete <- length(candidates) == length(v) && !is.object(v) && is.null(attributes(v))
+      shown <- ._pr_decimal_number(if (complete) txt else txt[candidates])
+      values <- if (complete) v else v[candidates]
       candidates <- candidates[!is.na(shown) & ((values < 0.05 & shown >= 0.05) |
                                                   (values < 0.01 & shown >= 0.01))]
       if (!length(candidates)) break

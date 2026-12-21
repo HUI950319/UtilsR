@@ -4602,3 +4602,15 @@ test_that("Check the last console probability before scanning for a low upper bo
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Reuse complete console labels when checking rounded probabilities", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(txt)) && !missing(i) && identical(substitute(i), quote(candidates)) && length(i) == length(x)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- seq(.04951, .04999, length.out = 240L)
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})
