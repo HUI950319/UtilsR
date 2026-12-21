@@ -3404,3 +3404,13 @@ test_that("Reuse nonascii row positions when every candidate needs CI punctuatio
   x[29] <- "1\uff082\uff0c3\uff09"
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Reuse the full CI capture widths to flag appended notes", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("+" = function(e1, e2) {
+    if (identical(substitute(e1), quote(1L)) && length(e2) == 1200L) stop("performed redundant work")
+    if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
+  }), parent = environment(f))
+  x <- sprintf("%d (1,3)", 1:1200)
+  expect_identical(f(x), .ci_extract(x))
+})

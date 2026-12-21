@@ -703,14 +703,14 @@ stat_ci_parse <- function(x,
     text <- text[keep]
   }
   match_widths <- attr(matched, "match.length")
-  end <- 1L + if (length(hit) == n) match_widths else match_widths[hit]
-  extra <- which(end <= nchar(text))
+  widths <- if (length(hit) == n) match_widths else match_widths[hit]
+  extra <- which(widths < nchar(text))
   has_trailing <- if (length(extra) == length(hit)) {
-    grepl("[^\\h\\v]", substring(text, end), perl = TRUE)
+    grepl("[^\\h\\v]", substring(text, widths + 1L), perl = TRUE)
   } else {
     flags <- logical(length(hit))
     if (length(extra)) flags[extra] <- grepl("[^\\h\\v]",
-      substring(text[extra], end[extra]), perl = TRUE)
+                                             substring(text[extra], widths[extra] + 1L), perl = TRUE)
     flags
   }
   tokens <- g[c(1L, 3L, 5L)]
