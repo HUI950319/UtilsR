@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_tb()` derives finite integer table ranges with missing values without building a finite-row copy.
+
 * `.cat_tb()` defers labelled column selection until a numeric field actually carries labels.
 
 * `.cat_tb()` uses the full set of column names directly when every candidate is numeric.

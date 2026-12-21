@@ -766,7 +766,11 @@ console_width <- function() {
         ordinary <- is.numeric(v) && !is.object(v) && !is.complex(v) && is.null(dim(v))
         domain <- if (ordinary && length(v)) c(min(v), max(v))
         complete <- !is.null(domain) && all(is.finite(domain))
-        if (ordinary && !complete) domain <- suppressWarnings(range(v, finite = TRUE))
+        if (ordinary && !complete) {
+          domain <- if (is.integer(v)) {
+            c(min(Inf, v, na.rm = TRUE), max(-Inf, v, na.rm = TRUE))
+          } else suppressWarnings(range(v, finite = TRUE))
+        }
         finite <- if (ordinary) complete || all(is.finite(domain)) else
           if (is.numeric(v) && is.null(dim(v))) is.finite(v) else FALSE
         if (any(finite)) {

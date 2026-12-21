@@ -2357,3 +2357,14 @@ test_that("Avoid collecting unlabelled table column names", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Use integer table extrema directly when missing values occur", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"range"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(NA_integer_, 1:3), b = rep(NA_integer_, 4))
+  styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
