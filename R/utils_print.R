@@ -669,7 +669,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     }
     valid <- if (!is.object(num) && !anyNA(num)) TRUE else !is.na(num)
   } else {
-    txt <- .trim_pvalue_space(as.character(v))
+    txt <- .trim_pvalue_space(if (is.character(v) && is.null(attributes(v))) v else as.character(v))
     if (length(txt) > 1024L && (anyDuplicated(txt[seq_len(128L)]) ||
         anyDuplicated(txt[seq.int(1L, length(txt), length.out = 128L)])) &&
         ._pr_shared_encoding(txt)) {

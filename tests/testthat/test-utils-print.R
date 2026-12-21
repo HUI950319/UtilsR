@@ -4626,3 +4626,15 @@ test_that("Avoid reselecting complete threshold rows during decimal refinement",
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
   }
 })
+
+test_that("Preserve plain character probability text before trimming", {
+  f <- ._p_cells
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("performed redundant work")
+    base::"as.character"(x, ...)
+  }), parent = environment(f))
+  x <- c(" 0.050 ", "0.009", "<0.001", NA_character_, "n/a")
+  for (cols in c(1L, 16777216L)) {
+    withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
+  }
+})
