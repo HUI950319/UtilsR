@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` skips subsetting and concatenation when no decimal ties fall below the precision step.
+
 * `stat_pval()` uses original row indices for exact display-step checks after removing missing or bounded text.
 
 * `stat_pval()` reads equal-valued numeric groups at run ends and retains the signed-zero safety check.

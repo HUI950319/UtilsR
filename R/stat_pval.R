@@ -516,7 +516,8 @@ stat_pval <- function(x,
         decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
         coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
         power <- parts$exponent - decimals + nchar(coefficient) - 1L
-        below <- c(below, tied[power < -d])
+      under <- power < -d
+      if (any(under)) below <- c(below, tied[under])
       }
       if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
     }

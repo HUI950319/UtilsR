@@ -2492,3 +2492,13 @@ test_that("Gather only the selected decimal step ties", {
   x <- c(NA, "0.001", "<0.003", "0.00099999999999999999", "0.25")
   expect_identical(f(x, mode = "pvalue"), stat_pval(x, mode = "pvalue"))
 })
+
+test_that("Avoid extending the hidden set at exact decimal steps", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(tied)) && !missing(i) && identical(substitute(i), quote(power < -d))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(".001", ".0010", "1e-3"), 80L)
+  expect_identical(f(x), stat_pval(x))
+})
