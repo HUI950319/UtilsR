@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` retains the known distinctness of strictly ordered integer positions after scaling.
+
 * `pal_show()` builds interpolation offsets without subtracting one from every preview slot.
 
 * `pal_show()` keeps plain character selections without an extra conversion when truncating a palette.

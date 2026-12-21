@@ -823,7 +823,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   index <- NULL
   unchanged <- unit_range && !reverse
   # A bounded scan avoids hashing, while large inputs keep the sampled check.
-  distinct_positions <- unchanged ||
+  distinct_positions <- unchanged || (ordered && is.integer(values)) ||
     (ordered && decreasing == reverse && length(at) <= 16384L &&
        isFALSE(is.unsorted(at, strictly = TRUE)))
   if (length(repeat_sizes)) {

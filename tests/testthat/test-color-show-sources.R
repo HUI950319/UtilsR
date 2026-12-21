@@ -5145,3 +5145,13 @@ test_that("Generate zero based palette interpolation positions directly", {
   x <- c("red", "blue")
   expect_identical(f(x, 10L, 15L), .pal_resize(x, 10L, 15L))
 })
+
+test_that("Skip repeat probes after rescaling strictly ordered integers", {
+  f <- .pal_numeric_positions
+  environment(f) <- list2env(list(".pal_use_unique" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("performed redundant work")
+    .pal_use_unique(x, ...)
+  }), parent = environment(f))
+  x <- seq.int(3L, 2003L)
+  expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
+})
