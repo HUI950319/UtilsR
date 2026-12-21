@@ -3435,3 +3435,13 @@ test_that("Collect finite confidence indices once for reuse across captures", {
   x[77] <- "1e999 (2,3)"
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Skip unused token copies after interval overflow filtering", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("lapply" = function(x, FUN, ...) {
+    if (identical(substitute(x), quote(g))) stop("performed redundant work")
+    base::"lapply"(x, FUN, ...)
+  }), parent = environment(f))
+  x <- c("1e999 (2,3)", "2 (1,3)", "7.1 [0, 9] note")
+  expect_identical(f(x, FALSE, FALSE, FALSE), .ci_extract(x, FALSE, FALSE, FALSE))
+})
