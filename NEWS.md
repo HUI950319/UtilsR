@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_show()` avoids integer division for the default one-row palette preview.
+
 * `pal_show()` computes a single opacity lookup directly instead of flattening a singleton list.
 
 * `pal_show()` shares the name-presence result between swatch labels and layout.

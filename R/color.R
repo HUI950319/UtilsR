@@ -2362,8 +2362,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
     if (!is.null(color_index)) fg_colors <- fg_colors[color_index]
     # Determine grid layout
     if (is.null(ncol)) ncol <- n
-    nrow <- ceiling(n / ncol)
-    offset <- seq_len(n) - 1
+    offset <- if (ncol < n) seq_len(n) - 1
 
     plot_data <- data.frame(
       color = if (is.character(colors) && is.null(attributes(colors))) colors else as.character(colors),
@@ -2371,8 +2370,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
       label = labels,
       fg = fg_colors,
       has_name = has_name,
-      col_idx = (offset %% ncol) + 1,
-      row_idx = -(offset %/% ncol),
+      col_idx = if (ncol >= n) as.double(seq_len(n)) else (offset %% ncol) + 1,
+      row_idx = if (ncol >= n) rep.int(-0, n) else -(offset %/% ncol),
       stringsAsFactors = FALSE
     )
 

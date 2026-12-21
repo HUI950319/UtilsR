@@ -5105,3 +5105,13 @@ test_that("Build the single opacity contrast table without list assembly", {
   x <- sprintf("#%06X80", 1:1200)
   expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
 })
+
+test_that("Use direct swatch rows for a single line palette", {
+  f <- .pal_show_colors
+  environment(f) <- list2env(list("%/%" = function(e1, e2) {
+    if (identical(substitute(e1), quote(offset))) stop("performed redundant work")
+    base::"%/%"(e1, e2)
+  }), parent = environment(f))
+  x <- c("red", "#114488AA", "green")
+  expect_identical(f(x, max_colors = length(x))$data, .pal_show_colors(x, max_colors = length(x))$data)
+})
