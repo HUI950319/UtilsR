@@ -2304,3 +2304,13 @@ test_that("Filter unused recoding names only when a group is empty", {
   x <- factor(letters[1:6])
   expect_identical(levels(f(x, list(ab = 1:2, rest = 3:6))), c("ab", "rest"))
 })
+
+test_that("Bypass level lookup when sparse recodes miss all observed levels", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(groups)) && !missing(i) && identical(substitute(i), quote(recoded))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(c("b", "c", NA_character_), levels = letters)
+  expect_identical(f(x, list(tail = 20:26)), droplevels(x))
+})

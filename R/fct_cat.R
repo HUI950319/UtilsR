@@ -360,8 +360,11 @@ fct_cat <- function(x, ...,
     } else {
       recoded <- !is.na(groups)
       target <- lvls[observed]
-      target[recoded] <- mapped[groups[recoded]]
-      new_levels <- unique(c(mapped, unname(target[!recoded])))
+      if (any(recoded)) {
+        target[recoded] <- mapped[groups[recoded]]
+        remaining <- target[!recoded]
+      } else remaining <- target
+      new_levels <- unique(c(mapped, unname(remaining)))
     }
     new_levels <- new_levels[new_levels %in% target]
     target_id <- match(target, new_levels)

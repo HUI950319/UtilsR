@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` retains observed sparse labels without an empty replacement.
+
 * `fct_cat()` uses the complete group dictionary for populated merged factor levels.
 
 * `fct_to_group()` computes labels for all multi-index groups without initializing empty strings.
