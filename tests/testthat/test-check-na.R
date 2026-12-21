@@ -2498,3 +2498,13 @@ test_that("Reuse occupied one based bins as sparse factor codes", {
   expect_identical(f(x)$codes, c(1L, 4L, 6L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Defer dense factor run support lookup until after sampling", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(3L, 17L, 24L, 81L), 3000L), levels = 1:9000)
+  expect_identical(f(x), .factor_tally(x))
+})
