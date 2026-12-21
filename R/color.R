@@ -975,11 +975,13 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   ordinary_text <- is.character(x) && !is.object(x)
   if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
     first <- x[[1L]]
-    if (!is.na(first)) {
-      opposite <- isTRUE(first != x[[length(x)]]) ||
-        if (first) !all(x, na.rm = TRUE) else any(x, na.rm = TRUE)
-      return(as.character(if (opposite) c(first, !first) else first))
+    if (is.na(first)) {
+      first <- x[[which.max(!is.na(x))]]
+      if (is.na(first)) return(character())
     }
+    opposite <- isTRUE(first != x[[length(x)]]) ||
+      if (first) !all(x, na.rm = TRUE) else any(x, na.rm = TRUE)
+    return(as.character(if (opposite) c(first, !first) else first))
   }
   values <- if (is.factor(x)) levels(x) else if (ordinary_text && is.null(dim(x))) {
     n <- length(x)

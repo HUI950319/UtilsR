@@ -4968,3 +4968,14 @@ test_that("Reuse compact colour keys when integer values start at one", {
   expect_identical(f(x, FALSE), .pal_numeric_positions(x, FALSE))
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("Resolve the first observed logical palette level after leading missing entries", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (TRUE) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  x <- c(NA, NA, rep(c(TRUE, NA, FALSE), 600L))
+  expect_identical(f(x), c("TRUE", "FALSE"))
+  expect_identical(f(rep(NA, 1200L)), character())
+})
