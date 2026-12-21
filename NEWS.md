@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` defers run helper discovery until repeated values are likely.
+
 * `fct_num()` bypasses the increasing order check for decreasing bin endpoints.
 
 * `fct_num()` passes through exact type-seven ranks without a logical selection.

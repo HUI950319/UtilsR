@@ -1124,3 +1124,14 @@ test_that("Classify sorted descending intervals without an ascending pass", {
   b <- c(0, 100, 5000, 10000)
   expect_identical(f(x, b, letters[1:3]), cut(x, b, letters[1:3], include.lowest = TRUE))
 })
+
+test_that("Probe the cut values before looking up run support", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (TRUE) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(1:30, 100L)
+  b <- 0:30
+  expect_identical(f(x, b, as.character(1:30)), cut(x, b, as.character(1:30), include.lowest = TRUE))
+})

@@ -433,10 +433,10 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         ends <- n - findInterval(-breaks[seq.int(2L, last - 1L)], reversed, left.open = TRUE)
         rep.int(seq.int(last - 1L, 1L), rev(diff(c(0L, ends, n))))
       } else {
-        sizes <- if (!is.object(x) && n >= 1024L && last >= 17L &&
-                     "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        sizes <- if (!is.object(x) && n >= 1024L && last >= 17L) {
           at <- seq.int(1L, n - 1L, length.out = 32L)
-          if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L) {
+          if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L &&
+              "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             getExportedValue("vctrs", "vec_run_sizes")(x)
           }
         }
