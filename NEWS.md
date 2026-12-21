@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` avoids reslicing every group boundary when only singletons lack names.
+
 * `fct_to_group()` assigns the complete vector of mixed singleton and pair captions directly.
 
 * `fct_to_group()` uses validated indices directly for all-blank singleton captions.

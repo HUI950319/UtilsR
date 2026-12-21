@@ -107,7 +107,9 @@ fct_to_group <- function(x, g_lis,
     if (length(unnamed) != length(sizes)) ends <- ends[unnamed]
     suffix <- character(length(unnamed))
     single <- widths == 1L
-    if (any(single)) suffix[single] <- group_indices[ends[single]]
+    if (all(single)) {
+      suffix <- as.character(group_indices[ends])
+    } else if (any(single)) suffix[single] <- group_indices[ends[single]]
     pair <- which(widths == 2L)
     if (length(pair)) {
       pair_end <- ends[pair]

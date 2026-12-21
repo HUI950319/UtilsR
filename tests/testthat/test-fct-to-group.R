@@ -369,3 +369,15 @@ test_that("Construct anonymous mixed group names in one pass", {
   g <- lapply(1:1200, function(i) if (i %% 2L) c(2L * i - 1L, 2L * i) else i * 2L)
   expect_identical(f(x, g), fct_to_group(x, g))
 })
+
+test_that("Reuse the complete mixed group endpoint vector for singleton captions", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(ends)) && !missing(i) && identical(substitute(i), quote(single))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(1:1200)
+  g <- as.list(1:1198)
+  g[["joined"]] <- 1199:1200
+  expect_identical(levels(f(x, g)), c(paste0("g", 1:1198), "joined"))
+})
