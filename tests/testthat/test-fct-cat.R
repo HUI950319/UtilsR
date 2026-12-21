@@ -2344,3 +2344,13 @@ test_that("Construct descending time factor codes from the run count", {
   x <- as.POSIXct("2020-01-01", tz = "UTC") + rep(20:1, each = 80)
   expect_identical(f(x), .as_factor(x))
 })
+
+test_that("Delay character run discovery until the factor order is known", {
+  f <- .as_factor
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("c%04d", 1500:1)
+  expect_identical(f(x), .as_factor(x))
+})

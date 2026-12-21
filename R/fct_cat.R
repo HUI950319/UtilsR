@@ -618,7 +618,7 @@ fct_cat <- function(x, ...,
       return(structure(seq_along(x), names = names(x), levels = as.character(x),
                        class = "factor"))
     }
-    if (n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (n >= 1024L) {
       ascending <- isFALSE(is.unsorted(x))
       reversed <- if (!ascending && isFALSE(is.unsorted(rev(x[seq.int(1L, n, length.out = 32L)])))) rev(x)
       descending <- length(reversed) && isFALSE(is.unsorted(reversed))
@@ -626,7 +626,7 @@ fct_cat <- function(x, ...,
         return(structure(seq.int(n, 1L), names = names(x), levels = as.character(reversed),
                          class = "factor"))
       }
-      if (ascending || descending) {
+      if ((ascending || descending) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(sizes) < n / 4L) {
           labels <- unname(x[cumsum(sizes) - sizes + 1L])

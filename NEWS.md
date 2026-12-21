@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` avoids loading run support for unordered categories and strictly decreasing labels.
+
 * `fct_cat()` creates reverse chronological run codes directly.
 
 * `fct_cat()` uses the existing cumulative run sizes to read ordered date labels.
