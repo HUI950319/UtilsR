@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses finite adjusted extrema to bypass per-row rescaling checks.
+
 * `stat_ci_parse()` selects the lower half without an elementwise conditional for wholly positive asymmetric estimates.
 
 * `stat_ci_parse()` avoids building row indices for purely asymmetric batches.

@@ -3184,3 +3184,13 @@ test_that("Compute one sided standard errors directly for positive estimates", {
   expect_identical(suppressWarnings(f(x, exp = FALSE, output = "ci_p", level = .90)),
                    suppressWarnings(stat_ci_parse(x, exp = FALSE, output = "ci_p", level = .90)))
 })
+
+test_that("Skip instability masks for finite adjusted linear confidence bounds", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+    if (identical(substitute(x), quote(adjusted$lower))) stop("performed redundant work")
+    base::"is.finite"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.00, 2.00)", "3.00 (1.50, 6.00)"), 1100L)
+  expect_identical(f(x, output = "ci_p", level = .90), stat_ci_parse(x, output = "ci_p", level = .90))
+})

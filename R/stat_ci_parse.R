@@ -308,7 +308,10 @@ stat_ci_parse <- function(x,
         list(lower = lo, upper = hi)
       }
       adjusted <- adjusted_bounds()
-      if (!all_exp) {
+      stable_bounds <- all_exp || (length(est) >= 1024L && stable_se && all_valid &&
+        is.finite(min(adjusted$lower)) && is.finite(max(adjusted$lower)) &&
+        is.finite(min(adjusted$upper)) && is.finite(max(adjusted$upper)))
+      if (!stable_bounds) {
         unstable <- unstable | !is.finite(adjusted$lower) | !is.finite(adjusted$upper)
       }
     }
