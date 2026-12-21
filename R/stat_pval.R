@@ -457,7 +457,7 @@ stat_pval <- function(x,
     } else {
       format_at <- seq_along(x_num)[-bound_at]
     }
-    format_x <- x_num[format_at]
+    format_x <- if (!length(format_at) && !is.object(x_num)) numeric() else x_num[format_at]
   } else {
     format_x <- x_num
   }

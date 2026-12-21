@@ -2552,3 +2552,13 @@ test_that("Exclude absent probability rows from missing token dictionary checks"
   x <- c(NA_character_, "<0.001", NA_character_, ">=0.8")
   expect_identical(f(x), x)
 })
+
+test_that("Avoid constructing an empty P value formatting subset", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x_num)) && !missing(i) && identical(substitute(i), quote(format_at)) && !length(i)) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("<0.05", NA_character_, "<=0.8")
+  expect_identical(f(x), x)
+})
