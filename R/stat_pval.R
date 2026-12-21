@@ -288,9 +288,10 @@ stat_pval <- function(x,
     n <- length(x)
     first <- x[[1L]]
     constant <- !is.na(first) && identical(first, x[[n]]) && isTRUE(all(x == first))
-    sizes <- if (!constant && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    sizes <- if (!constant) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
-      if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L) {
+      if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(x)
       }
     }

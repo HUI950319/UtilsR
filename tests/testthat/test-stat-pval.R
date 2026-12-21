@@ -2429,3 +2429,13 @@ test_that("Preserve plain character annotation values without coercion", {
   x <- c("yes", "high", NA_character_, "low")
   expect_identical(f(x, c(0.001, 0.09, 0.4, 0.7)), c("yes***", "high.", NA_character_, "low"))
 })
+
+test_that("Check for adjacent P label repetitions before loading run helpers", {
+  f <- stat_pval
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.013", "0.9", "0.003"), 600L)
+  expect_identical(f(x), stat_pval(x))
+})
