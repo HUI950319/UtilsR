@@ -380,7 +380,7 @@ stat_pval <- function(x,
         }
       }
       # Long mantissas can parse as NaN even when the decimal value is exactly one.
-      if (any(one)) x_num[edge[one]] <- 1
+      if (any(one)) x_num[if (all(one)) edge else edge[one]] <- 1
     }
   }
   p_bounds <- if (mode != "plain") validated_bounds %||% .validate_p(x_num, "x")

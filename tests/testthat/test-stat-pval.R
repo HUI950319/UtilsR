@@ -2450,3 +2450,13 @@ test_that("Use all original P labels for full endpoint validation", {
   expect_identical(f(x), x)
   expect_error(f(c("<=1", ">1")), "strict bound")
 })
+
+test_that("Use endpoint positions directly for all unit probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(edge)) && !missing(i) && identical(substitute(i), quote(one))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1", "10e-1", "1.0", "0.04")
+  expect_identical(f(x), stat_pval(x))
+})
