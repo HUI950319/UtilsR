@@ -2679,3 +2679,13 @@ test_that("Bypass distinct keys for short missing sparse factors", {
   x <- factor(rep(NA_integer_, 30), levels = 1:5000)
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Avoid ordering a complete pair of short sparse factor keys", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(37, 2), 30), levels = 1:5000)
+  expect_identical(f(x), .factor_tally(x))
+})
