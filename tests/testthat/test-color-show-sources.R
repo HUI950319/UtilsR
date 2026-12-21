@@ -5155,3 +5155,13 @@ test_that("Skip repeat probes after rescaling strictly ordered integers", {
   x <- seq.int(3L, 2003L)
   expect_identical(f(x, TRUE), .pal_numeric_positions(x, TRUE))
 })
+
+test_that("Keep plain sorted discrete colour names intact", {
+  f <- .pal_discrete_levels
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"unname"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("level%05d", 1:2000)
+  expect_identical(f(x), x)
+})

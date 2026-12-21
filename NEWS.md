@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pal_get()` returns already unnamed increasing character levels without attribute removal.
+
 * `pal_get()` retains the known distinctness of strictly ordered integer positions after scaling.
 
 * `pal_show()` builds interpolation offsets without subtracting one from every preview slot.

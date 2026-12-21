@@ -986,7 +986,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   values <- if (is.factor(x)) levels(x) else if (ordinary_text && is.null(dim(x))) {
     n <- length(x)
-    if (n > 1L && isFALSE(is.unsorted(x, strictly = TRUE))) return(unname(x))
+    if (n > 1L && isFALSE(is.unsorted(x, strictly = TRUE))) {
+      return(if (is.null(names(x))) x else unname(x))
+    }
     if (n >= 1024L) {
       first <- x[[1L]]
       if (!is.na(first) && Encoding(first) != "bytes" && identical(first, x[[n]]) &&
