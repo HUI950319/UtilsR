@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` uses the original precision vector for distinct fixed-precision fields.
+
 * `stat_ci_parse()` retains decoded column order directly when calculating decimal places.
 
 * `stat_ci_parse()` parses repeated interval blocks using the short run dictionary even past 64 blocks.

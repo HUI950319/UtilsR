@@ -3256,3 +3256,13 @@ test_that("Reuse the complete confidence interval token list for decimal widths"
   x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Read unaliased confidence interval units without a second mapping", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(common)) && !missing(i) && identical(substitute(i), quote(token_index))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.5 (%d, %d)", 1:1300, 1:1300, 2:1301)
+  expect_identical(f(x), .ci_extract(x))
+})

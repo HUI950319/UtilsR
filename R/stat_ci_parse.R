@@ -807,7 +807,7 @@ stat_ci_parse <- function(x,
   # Display-only callers use the printed precision but never infer a scale.
   unit <- if (need_unit) {
     if (fixed_precision) {
-      units <- rep(10^-common[token_index], each = length(hit))
+      units <- rep(10^-(if (distinct) common else common[token_index]), each = length(hit))
       dim(units) <- c(length(hit), 3L)
     } else {
       units <- 10^-do.call(cbind, dec)
