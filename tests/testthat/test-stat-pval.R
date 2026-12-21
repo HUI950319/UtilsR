@@ -2460,3 +2460,13 @@ test_that("Use endpoint positions directly for all unit probabilities", {
   x <- c("1", "10e-1", "1.0", "0.04")
   expect_identical(f(x), stat_pval(x))
 })
+
+test_that("Test P value ordering before inspecting numeric run support", {
+  f <- stat_pval
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
+    base::"getNamespaceExports"(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(.04, .2, .007), 700L)
+  expect_identical(f(x), stat_pval(x))
+})

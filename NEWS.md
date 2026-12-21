@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids loading run metadata for unordered numeric probabilities.
+
 * `stat_pval()` reuses the checked row positions when every edge is an exact decimal one.
 
 * `stat_pval()` avoids gathering every bound spelling for zero and one checks.

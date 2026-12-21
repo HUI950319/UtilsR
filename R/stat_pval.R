@@ -417,8 +417,8 @@ stat_pval <- function(x,
       if (length(sample_keys) < 512L) {
         decreasing <- isTRUE(x_num[[1L]] > x_num[[n]]) &&
           isFALSE(is.unsorted(-x_num[seq.int(1L, n, length.out = 32L)]))
-        if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
-            isFALSE(is.unsorted(if (decreasing) -x_num else x_num))) {
+        if (isFALSE(is.unsorted(if (decreasing) -x_num else x_num)) &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x_num)
         }
         if (length(sizes)) x_num[cumsum(sizes) - sizes + 1L] else unique(x_num)
