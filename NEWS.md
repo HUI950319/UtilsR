@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` bypasses column binding when a single varying precision column supplies all interval units.
+
 * `stat_ci_parse()` returns an empty parse for completely mismatched opening and closing brackets.
 
 * `stat_ci_parse()` returns empty parsed fields without gathering match indices when all brackets are absent.

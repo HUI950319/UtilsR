@@ -3296,3 +3296,14 @@ test_that("Skip paired bracket selection for uniformly mismatched intervals", {
   x <- c("1 (0, 2]", "1 [0, 2)")
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Read one digit unit column for identically captured interval fields", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(substitute(x), quote(cbind))) stop("performed redundant work")
+    base::"do.call"(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%s (%s, %s)", paste0(1:1400, c(".0", ".00")),
+               paste0(1:1400, c(".0", ".00")), paste0(1:1400, c(".0", ".00")))
+  expect_identical(f(x), .ci_extract(x))
+})

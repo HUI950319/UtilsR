@@ -815,6 +815,8 @@ stat_ci_parse <- function(x,
         units <- rep(10^-places, each = length(hit))
         dim(units) <- c(length(hit), 3L)
       }
+    } else if (length(dec) == 1L && is.null(names(dec[[1L]]))) {
+      units <- matrix(10^-dec[[1L]], length(hit), 3L)
     } else {
       units <- 10^-do.call(cbind, dec)
       if (length(dec) < 3L) units <- units[, token_index, drop = FALSE]
