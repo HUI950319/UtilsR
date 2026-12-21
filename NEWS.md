@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses the all-false trailing vector when there are no matching confidence intervals.
+
 * `stat_ci_parse()` normalizes one uncommon separator without a missing-position search.
 
 * `stat_ci_parse()` avoids name removal on complete results that already lack names.

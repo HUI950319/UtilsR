@@ -3465,3 +3465,14 @@ test_that("Avoid a missing separator search for one unusual CI style", {
   x <- "1.2 (1.1   ;   1.3)"
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Avoid rebuilding completely absent trailing interval flags", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("logical" = function(x, ...) {
+    if (identical(substitute(x), quote(n)) && { count <<- count + 1L; count > 1L }) stop("performed redundant work")
+    base::"logical"(x, ...)
+  }), parent = environment(f))
+  count <- 0L
+  x <- sprintf("invalid%d", 1:1300)
+  expect_identical(f(x), .ci_extract(x))
+})

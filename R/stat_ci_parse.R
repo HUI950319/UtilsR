@@ -678,9 +678,10 @@ stat_ci_parse <- function(x,
     empty <- rep.int(NA_real_, n)
     text <- if (need_style) rep.int(NA_character_, n)
     d <- if (need_digits) rep.int(2L, n)
+    absent <- logical(n)
     return(list(estimate = empty, lower = empty, upper = empty, digits = d,
-      open = text, sep = text, close = text, valid = logical(n),
-      unit = if (need_unit) matrix(NA_real_, n, 3L), trailing = logical(n)))
+      open = text, sep = text, close = text, valid = absent,
+      unit = if (need_unit) matrix(NA_real_, n, 3L), trailing = absent))
   }
   if (!length(hit)) return(empty_match())
   starts <- attr(matched, "capture.start")
