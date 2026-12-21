@@ -242,7 +242,7 @@ stat_ci_parse <- function(x,
     }
     # Full width for symmetric intervals; for asymmetric ones the half facing
     # the null, so that p < 0.05 exactly when the interval excludes the null
-    asymmetric_rows <- if (n_asym) which(asym)
+    asymmetric_rows <- if (n_asym && n_asym < length(e_s)) which(asym)
     se_of <- function(l, h) {
       if (length(tight) == length(est)) return(tight_se)
       if (n_asym < length(e_s)) {
@@ -254,7 +254,7 @@ stat_ci_parse <- function(x,
           full[wide] <- h[wide] / (2 * z95) - l[wide] / (2 * z95)
         }
       }
-      if (length(asymmetric_rows)) {
+      if (n_asym) {
         if (n_asym == length(e_s)) {
           center <- e_s
           lower <- l

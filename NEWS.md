@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids building row indices for purely asymmetric batches.
+
 * `stat_ci_parse()` rescales fully asymmetric bounds without producing temporary symmetric intervals.
 
 * `stat_ci_parse()` calculates only the null-facing half widths for fully asymmetric batches.
