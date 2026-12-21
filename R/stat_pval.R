@@ -610,8 +610,9 @@ stat_pval <- function(x,
   cut <- which(width > places)
   increment <- integer()
   if (length(cut)) {
-    selected <- coefficient[cut]
-    keep <- places[cut]
+    complete_cut <- length(cut) == length(coefficient)
+    selected <- if (complete_cut) coefficient else coefficient[cut]
+    keep <- if (complete_cut) places else places[cut]
     head[cut] <- substring(selected, 1L, keep)
     width[cut] <- keep
     discarded <- substring(selected, keep + 1L)

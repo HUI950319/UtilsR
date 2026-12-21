@@ -2612,3 +2612,13 @@ test_that("Defer decimal exponent buffers until sparse assembly", {
   x <- c("2e-30", "4.1E+2")
   expect_identical(f(x), list(mantissa = c("2", "4.1"), exponent = c(-30, 2)))
 })
+
+test_that("Use complete subnormal coefficients when every token needs rounding", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(coefficient)) && !missing(i) && identical(substitute(i), quote(cut))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- c("2.51e-324", "3.59e-324", "7.01e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
