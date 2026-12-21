@@ -2395,3 +2395,13 @@ test_that("Use native missing codes for fully collapsed recodes", {
   g <- list(all = 1:3)
   expect_identical(f(x, g), .recode_factor(x, g))
 })
+
+test_that("Keep both observed binary labels without subsetting", {
+  f <- .do_binary
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(labels)) && !missing(i) && identical(substitute(i), quote(present))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("A", "B"), 850))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})

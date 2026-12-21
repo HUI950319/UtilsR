@@ -486,7 +486,7 @@ fct_cat <- function(x, ...,
     present <- if (both) c(TRUE, TRUE) else tabulate(out, nbins = 2L) > 0L
     labels <- c(ref_name, "Oth")
     if (!present[1L] && present[2L]) out <- out - 1L
-    attributes(out) <- .factor_attributes(x, labels[present],
+    attributes(out) <- .factor_attributes(x, if (both) labels else labels[present],
       drop_scores = n_lvl > 2L || !identical(labels[level_codes], lvls))
     return(out)
   }
