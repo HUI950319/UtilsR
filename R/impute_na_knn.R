@@ -431,7 +431,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   backend_names <- paste0(".knn_", seq_along(data_for_impute))
   converted_columns <- labelled_cols | time_cols
   converted <- any(converted_columns)
-  complete_columns <- if (!native_complete_time && converted) which(!missing_cols)
+  complete_columns <- if (!native_complete_time && converted && !all_incomplete) which(!missing_cols)
   observed_rows <- if (native_complete_time || (!converted && !all_incomplete) ||
                        (length(complete_columns) && (any(!converted_columns[complete_columns]) ||
                          !anyNA(data_for_impute[[complete_columns[[1L]]]])))) {

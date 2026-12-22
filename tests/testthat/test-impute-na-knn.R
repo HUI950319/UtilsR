@@ -2017,3 +2017,14 @@ test_that("Scan complete classed KNN frames directly for factor level missingnes
   d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = as.Date("2021-01-01") + 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Leave KNN time coverage unindexed when all predictors are incomplete", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(!missing_cols))) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = c(1:29, NA_integer_))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
