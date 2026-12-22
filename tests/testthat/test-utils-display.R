@@ -2423,3 +2423,14 @@ test_that("Avoid copying console colour lines that already fit", {
   x <- c("red", "blue")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Keep the original hex labels for a single reversed colour", {
+  f <- show_color
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(hex))) stop("performed redundant work")
+    base::"rev"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- "tomato"
+  expect_identical(capture.output(f(x, rev = TRUE)), capture.output(show_color(x, rev = TRUE)))
+})

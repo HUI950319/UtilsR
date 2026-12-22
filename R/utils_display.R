@@ -1006,7 +1006,7 @@ show_color <- function(x, rev = FALSE) {
     }
     cli::cli_abort("Invalid colours in {.arg x} at positions {.val {invalid}}: {.val {invalid_colors}}. Use R colour names or hex codes, not numeric palette indices.")
   }
-  if (rev) {
+  if (rev && length(x) > 1L) {
     x_attributes <- attributes(x)
     x <- rev(x)
     if (length(x_attributes)) {
