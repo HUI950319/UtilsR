@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` skips indexing the entire backend name vector when every predictor is a target.
+
 * `impute_na_knn()` uses the full sequence for wholly incomplete tables with no empty predictor rows.
 
 * `impute_na_knn()` skips gathering empty complete-column positions after known time conversion.

@@ -469,7 +469,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     if (any(!native)) incomplete[!native] <- vapply(backend_data[candidates[!native]], anyNA, logical(1))
     candidates[incomplete]
   }
-  backend_variables <- backend_names[missing_backend]
+  backend_variables <- if (length(missing_backend) == length(backend_names)) backend_names else
+    backend_names[missing_backend]
   result <- data_for_impute
   if (length(backend_variables)) {
     names(backend_data) <- backend_names
