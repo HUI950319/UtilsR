@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` tests the validated column-name condition directly for wide inputs.
+
 * `show_color()` avoids reversing single unnamed console colour vectors.
 
 * `show_color()` uses the entire styled colour vector directly for a one-line preview.

@@ -75,7 +75,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       "{.arg data} must be a data frame, not {.cls {class(data)}}."
     )
   }
-  if (anyNA(names(data)) || any(!nzchar(names(data))) || anyDuplicated(names(data))) {
+  if (anyNA(names(data)) || !all(nzchar(names(data))) || anyDuplicated(names(data))) {
     cli::cli_abort("{.arg data} must have unique, non-missing, non-empty column names.")
   }
   if (!is.numeric(k) || is.object(k) || length(k) != 1L || !is.null(dim(k)) || is.na(k) || !is.finite(k) ||

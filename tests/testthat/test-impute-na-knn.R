@@ -1974,3 +1974,13 @@ test_that("Use original KNN flags for labelled predictor restoration", {
   d <- data.frame(y = c(NA_real_, 2:30), x = haven::labelled(rep(1:3, 10L), c(a = 1L, b = 2L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Check KNN column names without an inverse validity mask", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("!" = function(x) {
+    if (identical(substitute(x), quote(nzchar(names(data))))) stop("performed redundant work")
+    base::"!"(x)
+  }), parent = environment(f))
+  d <- data.frame(a = 1:3, b = letters[1:3])
+  expect_identical(f(d, verbose = FALSE), d)
+})
