@@ -1138,7 +1138,7 @@ show_color <- function(x, rev = FALSE) {
     }
     # Apply each true-colour foreground to its labels in one call.
     if (num_colors >= 16777216L) {
-      shared <- unique(foreground_cols)
+      shared <- names(foreground)
       if (length(shared) == 1L) {
         styled <- foreground[[shared]](styled)
       } else {

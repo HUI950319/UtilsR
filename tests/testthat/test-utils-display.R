@@ -2401,3 +2401,14 @@ test_that("Gather translucent alpha only for mixed console swatches", {
   x <- c("#12345680", "#ABCDEF66", "#10101077")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Share a single foreground across uniform true colour previews", {
+  f <- show_color
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(foreground_cols))) stop("performed redundant work")
+    base::"unique"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 16777216L)
+  x <- c("white", "ivory", "yellow")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})
