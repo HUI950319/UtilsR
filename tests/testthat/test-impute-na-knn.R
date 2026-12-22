@@ -1984,3 +1984,14 @@ test_that("Check KNN column names without an inverse validity mask", {
   d <- data.frame(a = 1:3, b = letters[1:3])
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Keep the full name vector when every KNN variable is incomplete", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(data_for_impute))) && !missing(i) && identical(substitute(i), quote(missing_cols))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

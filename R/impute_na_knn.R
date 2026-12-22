@@ -153,7 +153,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     }
     return(data)
   }
-  vars_with_missing <- names(data_for_impute)[missing_cols]
+  all_incomplete <- all(missing_cols)
+  vars_with_missing <- if (all_incomplete) names(data_for_impute) else names(data_for_impute)[missing_cols]
   if (input_is_data_table || native_tibble) data_for_impute <- as.data.frame(data_for_impute)
   if (ncol(data_for_impute) < 2L) {
     cli::cli_abort("KNN imputation needs at least one predictor column in addition to the variable being imputed.")
@@ -429,7 +430,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   converted_columns <- labelled_cols | time_cols
   converted <- any(converted_columns)
   complete_columns <- if (!native_complete_time && converted) which(!missing_cols)
-  observed_rows <- if (native_complete_time || (!converted && !all(missing_cols)) ||
+  observed_rows <- if (native_complete_time || (!converted && !all_incomplete) ||
                        (length(complete_columns) && (any(!converted_columns[complete_columns]) ||
                          !anyNA(data_for_impute[[complete_columns[[1L]]]])))) {
     TRUE
