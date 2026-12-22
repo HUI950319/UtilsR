@@ -2006,3 +2006,14 @@ test_that("Keep original time predictors together for whole date frames", {
   d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = as.Date("2021-01-01") + 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Scan complete classed KNN frames directly for factor level missingness", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data_for_impute)) && !missing(i) && identical(substitute(i), quote(classed_indices))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = as.Date("2021-01-01") + 1:30)
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

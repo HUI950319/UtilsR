@@ -396,7 +396,9 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
 
   factor_na <- classed
   if (length(classed_indices)) {
-    factor_na[classed_indices] <- vapply(data_for_impute[classed_indices], function(x) {
+    typed <- if (length(classed_indices) == ncol(data_for_impute)) data_for_impute else
+      data_for_impute[classed_indices]
+    factor_na[classed_indices] <- vapply(typed, function(x) {
       is.factor(x) && anyNA(levels(x))
     }, logical(1))
   }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` avoids extracting a second full data frame before identifying missing levels.
+
 * `impute_na_knn()` keeps the original frame for time restoration when all columns need time conversion.
 
 * `impute_na_knn()` uses the original variable names directly when every column has missing observations.
