@@ -1761,6 +1761,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
         } else {
           if (length(u) <= bins && length(probe) < length(x)) u <- unique(x)
           if (length(u) <= bins) {
+            if (length(u) == length(x)) return(rep.int(1L, length(u)))
             if (is.unsorted(u)) u <- sort(u)
             return(tabulate(match(x, u), nbins = length(u)))
           }

@@ -4844,3 +4844,13 @@ test_that("Avoid a second extrema scan for entirely missing integer sparklines",
   d <- data.frame(x = rep(NA_integer_, 1800), y = rep(NA, 1800))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Assign unit frequencies directly to distinct sparse sparkline values", {
+  f <- pr_spark
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(300L, 1L, 20L, 4L))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})
