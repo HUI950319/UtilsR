@@ -457,7 +457,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   backend_data <- if (all_observed) data_for_impute else
     data_for_impute[observed_rows, , drop = FALSE]
   missing_backend <- if (all_observed && !converted) {
-    which(missing_cols)
+    if (all_incomplete) seq_along(missing_cols) else which(missing_cols)
   } else {
     candidates <- which(missing_cols | converted_columns | classed)
     native <- !classed[candidates]

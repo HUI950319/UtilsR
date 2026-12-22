@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` uses the full sequence for wholly incomplete tables with no empty predictor rows.
+
 * `impute_na_knn()` skips gathering empty complete-column positions after known time conversion.
 
 * `impute_na_knn()` avoids extracting a second full data frame before identifying missing levels.
