@@ -4854,3 +4854,13 @@ test_that("Assign unit frequencies directly to distinct sparse sparkline values"
   d <- data.frame(x = c(300L, 1L, 20L, 4L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Keep single occupied factor bars out of frequency sorting", {
+  f <- pr_spark
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("performed redundant work")
+    base::"sort"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(rep(c(17L, NA_integer_), 25), levels = 1:60))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

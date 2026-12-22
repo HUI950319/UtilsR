@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` avoids sorting a single observed category among unused factor levels.
+
 * `pr_spark()` avoids sorting and matching small samples when every whole-number bin has one value.
 
 * `pr_spark()` recognizes entirely missing integer and logical columns from the first extrema scan.
