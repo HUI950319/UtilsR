@@ -2412,3 +2412,14 @@ test_that("Share a single foreground across uniform true colour previews", {
   x <- c("white", "ivory", "yellow")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Avoid copying console colour lines that already fit", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(styled)) && !missing(i) && identical(substitute(i), quote(first:last))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("red", "blue")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

@@ -1158,6 +1158,8 @@ show_color <- function(x, rev = FALSE) {
   per_line <- max(1L, (width + 1) %/% (label_width + padding + 1L))
   if (!length(styled)) {
     cat("\n")
+  } else if (length(styled) <= per_line) {
+    cat(paste(styled, collapse = " "), "\n", sep = "")
   } else {
     for (first in seq.int(1L, length(styled), by = per_line)) {
       last <- min(first + per_line - 1L, length(styled))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` uses the entire styled colour vector directly for a one-line preview.
+
 * `show_color()` uses one style key directly when true-colour preview labels all use the same contrast.
 
 * `show_color()` uses the complete alpha vector for fully translucent console previews.
