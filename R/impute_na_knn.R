@@ -615,7 +615,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     attributes(original) <- attributes(time_original[[var_name]])
     result[[var_name]] <- original
   }
-  remaining <- vapply(result[vars_with_missing], .count_missing_values, numeric(1))
+  remaining <- vapply(if (all_incomplete) result else result[vars_with_missing], .count_missing_values, numeric(1))
   if (any(remaining > 0)) {
     cli::cli_warn("KNN left {sum(remaining)} missing value(s) in {.val {names(remaining)[remaining > 0]}} because usable predictor information was unavailable.")
   }

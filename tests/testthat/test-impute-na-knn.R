@@ -2050,3 +2050,14 @@ test_that("Retain backend KNN names when every variable requires donors", {
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Reuse a full KNN result for the remaining missing value check", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(result)) && !missing(i) && identical(substitute(i), quote(vars_with_missing))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
