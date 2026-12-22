@@ -4824,3 +4824,13 @@ test_that("Keep unsuffixed probability columns out of star concatenation", {
   x <- c("0.5", "0.1", "> 0.7", "NA", "1.0")
   expect_identical(f(x), ._p_cells(x))
 })
+
+test_that("Reuse all sparkline column positions for an exact header selection", {
+  f <- pr_spark
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(vars))) stop("performed redundant work")
+    base::"match"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = 1:4, y = letters[1:4])
+  expect_identical(capture.output(f(d, vars = names(d))), capture.output(pr_spark(d, vars = names(d))))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` uses sequential positions for explicit full-header requests.
+
 * `impute_na_knn()` counts residual gaps directly on a full target frame without a second column selection.
 
 * `impute_na_knn()` skips indexing the entire backend name vector when every predictor is a target.

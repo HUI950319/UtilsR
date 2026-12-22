@@ -1709,7 +1709,7 @@ pr_spark <- function(data, vars = NULL, bins = 12, indent = 2) {
     cli::cli_abort("Selected columns in {.arg data} must have unique column names.")
   ._pr_count(bins, "bins", lower = 1L)
   ._pr_count(indent, "indent")
-  columns <- if (is.null(vars)) seq_along(data) else match(vars, names(data))
+  columns <- if (is.null(vars) || identical(vars, names(data))) seq_along(data) else match(vars, names(data))
   if (anyNA(columns)) {
     miss <- vars[is.na(columns)]
     cli::cli_abort("{.arg vars} names column{?s} absent from {.arg data}: {.val {miss}}.")
