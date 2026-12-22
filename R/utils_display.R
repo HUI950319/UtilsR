@@ -1058,7 +1058,7 @@ show_color <- function(x, rev = FALSE) {
     if (has_alpha) {
       alpha <- rgba[4L, ]
       translucent <- alpha < 255L
-      a <- alpha[translucent] / 255
+      a <- if (all(translucent)) alpha / 255 else alpha[translucent] / 255
       white <- 255 * (1 - a)
       preview[translucent] <- grDevices::rgb(
         rgba[1L, translucent] * a + white,

@@ -2390,3 +2390,14 @@ test_that("Reuse the first translucent endpoint when measuring colour width", {
   x <- c("#12345680", "blue", "red")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
+
+test_that("Gather translucent alpha only for mixed console swatches", {
+  f <- show_color
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(alpha)) && !missing(i) && identical(substitute(i), quote(translucent))) stop("performed redundant work")
+    if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 16777216L)
+  x <- c("#12345680", "#ABCDEF66", "#10101077")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

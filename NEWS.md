@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` uses the complete alpha vector for fully translucent console previews.
+
 * `show_color()` short-circuits alpha range checks for previews starting or ending in transparency.
 
 * `.cat_tb()` uses sequential positions for entirely classed fields when restoring table metadata.
