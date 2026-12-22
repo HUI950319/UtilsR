@@ -4834,3 +4834,13 @@ test_that("Reuse all sparkline column positions for an exact header selection", 
   d <- data.frame(x = 1:4, y = letters[1:4])
   expect_identical(capture.output(f(d, vars = names(d))), capture.output(pr_spark(d, vars = names(d))))
 })
+
+test_that("Avoid a second extrema scan for entirely missing integer sparklines", {
+  f <- pr_spark
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf))) stop("performed redundant work")
+    base::"max"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(NA_integer_, 1800), y = rep(NA, 1800))
+  expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
+})

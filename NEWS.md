@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `pr_spark()` recognizes entirely missing integer and logical columns from the first extrema scan.
+
 * `pr_spark()` uses sequential positions for explicit full-header requests.
 
 * `impute_na_knn()` counts residual gaps directly on a full target frame without a second column selection.
