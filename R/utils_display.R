@@ -808,7 +808,8 @@ console_width <- function() {
     } else if (inherits(data, "gtsummary")) {
       as.data.frame(data, col_labels = FALSE)
     } else if (identical(class(data), "data.frame")) data else as.data.frame(data)
-    classed <- which(vapply(df, function(x) is.object(x) || isS4(x), logical(1)))
+    objects <- vapply(df, function(x) is.object(x) || isS4(x), logical(1))
+    classed <- if (all(objects)) seq_along(df) else which(objects)
     spss <- integer()
     if (length(classed)) {
       encoded <- lapply(if (length(classed) == ncol(df)) df else df[classed], ._pr_restore)

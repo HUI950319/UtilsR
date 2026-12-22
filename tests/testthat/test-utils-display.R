@@ -2368,3 +2368,14 @@ test_that("Use integer table extrema directly when missing values occur", {
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Use whole column positions for fully classed tables", {
+  f <- .cat_tb
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (startsWith(deparse1(substitute(x)), "vapply(df,")) stop("performed redundant work")
+    base::"which"(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(day = as.Date("2020-01-01") + 1:5, g = factor(letters[1:5]))
+  styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
+  expect_identical(styles(f), styles(.cat_tb))
+})
