@@ -2,6 +2,386 @@
 
 ## UtilsR 0.6.24
 
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  avoids sorting a single observed category among unused factor levels.
+
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  avoids sorting and matching small samples when every whole-number bin
+  has one value.
+
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  recognizes entirely missing integer and logical columns from the first
+  extrema scan.
+
+- [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
+  uses sequential positions for explicit full-header requests.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  counts residual gaps directly on a full target frame without a second
+  column selection.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  skips indexing the entire backend name vector when every predictor is
+  a target.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  uses the full sequence for wholly incomplete tables with no empty
+  predictor rows.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  skips gathering empty complete-column positions after known time
+  conversion.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  avoids extracting a second full data frame before identifying missing
+  levels.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  keeps the original frame for time restoration when all columns need
+  time conversion.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  uses the original variable names directly when every column has
+  missing observations.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  tests the validated column-name condition directly for wide inputs.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  avoids reversing single unnamed console colour vectors.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  uses the entire styled colour vector directly for a one-line preview.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  uses one style key directly when true-colour preview labels all use
+  the same contrast.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  uses the complete alpha vector for fully translucent console previews.
+
+- [`show_color()`](https://hui950319.github.io/UtilsR/reference/show_color.md)
+  short-circuits alpha range checks for previews starting or ending in
+  transparency.
+
+- [`.cat_tb()`](https://hui950319.github.io/UtilsR/reference/dot-cat_tb.md)
+  uses sequential positions for entirely classed fields when restoring
+  table metadata.
+
+- [`.cat_tb()`](https://hui950319.github.io/UtilsR/reference/dot-cat_tb.md)
+  derives finite integer table ranges with missing values without
+  building a finite-row copy.
+
+- [`.cat_tb()`](https://hui950319.github.io/UtilsR/reference/dot-cat_tb.md)
+  defers labelled column selection until a numeric field actually
+  carries labels.
+
+- [`.cat_tb()`](https://hui950319.github.io/UtilsR/reference/dot-cat_tb.md)
+  uses the full set of column names directly when every candidate is
+  numeric.
+
+- [`.cat_tb()`](https://hui950319.github.io/UtilsR/reference/dot-cat_tb.md)
+  keeps the original column list when the requested names already cover
+  the frame in order.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  skips duplicate detection for a single validated reference index.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  passes both reference and other labels directly when both are present.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  keeps existing integer storage for fully missing single-target
+  recodes.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  generates decreasing numeric run indices directly for repeated
+  numbers.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  uses cumulative endpoints for repeated wide integer categories.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  builds descending character category indices directly for repeated
+  labels.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  avoids loading run support for unordered categories and strictly
+  decreasing labels.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  creates reverse chronological run codes directly.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  uses the existing cumulative run sizes to read ordered date labels.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  defers time run support discovery until distinct and unordered values
+  have been excluded.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  compares a pair of size estimates directly before invoking a full
+  ranking.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  uses an unlabelled list directly for shared object sizing.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  formats one representative per repeated size run using its end
+  position.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  keeps ordered names in place after removing duplicate selection
+  entries.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  uses the sorted name inventory directly for a full consecutive index
+  selection.
+
+- [`check_size()`](https://hui950319.github.io/UtilsR/reference/check_size.md)
+  uses the nonempty-name check directly without allocating a second
+  mask.
+
+- [`pal_get()`](https://hui950319.github.io/UtilsR/reference/pal_get.md)
+  uses one colour directly when opacity adjustment encounters a single
+  repeated stop run.
+
+- [`pal_get()`](https://hui950319.github.io/UtilsR/reference/pal_get.md)
+  returns already unnamed increasing character levels without attribute
+  removal.
+
+- [`pal_get()`](https://hui950319.github.io/UtilsR/reference/pal_get.md)
+  retains the known distinctness of strictly ordered integer positions
+  after scaling.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  builds interpolation offsets without subtracting one from every
+  preview slot.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  keeps plain character selections without an extra conversion when
+  truncating a palette.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  constructs decreasing factor codes directly for palette grids.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  avoids integer division for the default one-row palette preview.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  computes a single opacity lookup directly instead of flattening a
+  singleton list.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  shares the name-presence result between swatch labels and layout.
+
+- [`pal_show()`](https://hui950319.github.io/UtilsR/reference/pal_show.md)
+  keeps foreground colours at distinct-key size for table previews.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses consecutive column indices when every cell dimension varies.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  orders two observed sparse codes directly when neither is missing.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  returns empty frequency vectors before sorting short fully missing
+  factors.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  reuses sampled row codes for ordering and adjacent run tests.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  skips collecting fill positions when no missing rows need shading.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  avoids another percentage maximum when callers have already
+  established nonzero counts.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  reuses the zero count column when special-value recognition is
+  disabled.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  returns the computed ranking directly when every selected column is
+  shown.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  returns cached marker totals directly for fully marked factor
+  dictionaries.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  does not collect ordinary increments when all rounded coefficients
+  carry.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses the last retained decimal positions when checking even
+  rounding.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses rounding positions and remainders when all discarded digits
+  start with five.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reads the original coefficients and decimal positions directly when
+  all need rounding.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids preallocating a zero exponent vector for fully scientific
+  input.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reads a single cutoff directly when correcting rounded decimal ties.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  applies trailing zero padding only to the shorter side of decimal
+  threshold comparisons.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips endpoint direction masks for inclusive limits.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  selects the visible complement once for densely censored numeric
+  probabilities.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses an empty numeric vector directly when only missing values and
+  bounds remain.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips symbol lookups when every observed string has a numeric bound.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  removes bound prefixes from the selected nonmissing text without
+  reading the full input again.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses nonmissing positions when all observed probabilities are
+  bounds.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  reuses the all-false trailing vector when there are no matching
+  confidence intervals.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  normalizes one uncommon separator without a missing-position search.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids name removal on complete results that already lack names.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  skips reindexing captured text when only the numerical interval values
+  are requested.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  shares one set of finite row positions across long mixed-overflow
+  interval columns.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  uses the first finiteness mask directly when decoded interval columns
+  overflow.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  compares captured and actual string lengths directly before computing
+  trailing substring offsets.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  uses non-ASCII indices directly when all those rows contain interval
+  punctuation.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  reuses the detected byte positions directly when every candidate has a
+  bad encoding.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  returns the full unparsed count when every input is invalidly encoded.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  returns plain escaped cells directly when the column has no
+  significance marks.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  ends numeric probability refinement without indexing an empty match.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  skips the strongest significance comparison once the minimum rules it
+  out.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  avoids constructing the strict-zero mask for nonzero upper limits.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  checks negative probability signs only in columns containing signed
+  text.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  skips trailing-zero substitution for probability coefficients ending
+  in a nonzero digit.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  derives the number of decimal places from the matched dot position
+  without allocating suffix strings.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  removes known signs by substring without a second expression
+  substitution.
+
+- [`pr_table()`](https://hui950319.github.io/UtilsR/reference/pr_table.md)
+  uses a single prefix match to split bounded probabilities including
+  Unicode operators.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  builds descending wide tuple run indices without copying the forward
+  sequence.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  builds descending single-input indices without a reverse copy.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  generates descending date run codes directly.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  generates descending numeric run positions in one pass.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  stops integer division once the highest varying tuple component has
+  been decoded.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  keeps packed first-level codes when only the first tuple occurs.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids repeated level queries when combining a single factor.
+
+- [`fct_to_combine()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  skips a second duplicate-name scan for frames selected in order.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  reuses the selected fields when none of them are constant.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  computes adjacent comparison positions once per multi-field probe.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  shares one index vector for long incomplete centre and spread inputs.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  shares observed row positions across long incomplete numeric triples.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  shares valid row indices across estimate, limits and output during
+  mixed parsing.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  stops before allocating the complement when all interval rows are
+  missing.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  uses the original argument list for all-varying order probes.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  leaves negative fractions alone after ruling out signed zero.
+
 - [`pr_tree()`](https://hui950319.github.io/UtilsR/reference/pr_tree.md)
   uses at most twenty positions when constructing a named list preview.
 
