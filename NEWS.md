@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `show_color()` short-circuits alpha range checks for previews starting or ending in transparency.
+
 * `.cat_tb()` uses sequential positions for entirely classed fields when restoring table metadata.
 
 * `.cat_tb()` derives finite integer table ranges with missing values without building a finite-row copy.

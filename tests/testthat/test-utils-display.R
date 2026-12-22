@@ -2379,3 +2379,14 @@ test_that("Use whole column positions for fully classed tables", {
   styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
+
+test_that("Reuse the first translucent endpoint when measuring colour width", {
+  f <- show_color
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(rgba[4L, ]))) stop("performed redundant work")
+    base::"min"(x, ...)
+  }), parent = environment(f))
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("#12345680", "blue", "red")
+  expect_identical(capture.output(f(x)), capture.output(show_color(x)))
+})

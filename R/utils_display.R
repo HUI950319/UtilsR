@@ -1017,7 +1017,8 @@ show_color <- function(x, rev = FALSE) {
   }
 
   width <- console_width()
-  has_alpha <- ncol(rgba) > 0L && min(rgba[4L, ]) < 255L
+  has_alpha <- ncol(rgba) > 0L && (rgba[4L, 1L] < 255L ||
+    rgba[4L, ncol(rgba)] < 255L || min(rgba[4L, ]) < 255L)
   label_width <- if (has_alpha) 9L else 7L
   padding <- max(0L, min(2L, width - label_width))
   left_pad <- if (padding >= 1L) " " else ""
