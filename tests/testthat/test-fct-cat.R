@@ -2415,3 +2415,15 @@ test_that("Bypass duplicate tables for single binary references", {
   x <- factor(c("A", "B", "C"))
   expect_identical(f(x, 2L), .do_binary(x, 2L))
 })
+
+test_that("Read a single plain recode label vector without flattening a list", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(newlevels))) stop("redundant unlist call")
+    base::`unlist`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(letters, 20))
+  y <- f(x, list(first = letters[1:3]))
+  expect_identical(levels(y), c("first", letters[4:26]))
+  expect_identical(as.integer(y)[1:4], c(1L, 1L, 1L, 2L))
+})

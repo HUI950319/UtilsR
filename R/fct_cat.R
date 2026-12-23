@@ -300,7 +300,9 @@ fct_cat <- function(x, ...,
   } else if (all(literal_flags)) {
     # Match all character labels at once rather than hashing the same
     # factor level dictionary separately for every recode group.
-    selected <- unlist(newlevels, use.names = FALSE)
+    selected <- if (length(newlevels) == 1L && is.null(attributes(newlevels[[1L]]))) {
+      newlevels[[1L]]
+    } else unlist(newlevels, use.names = FALSE)
     pos <- match(selected, lvls)
     if (anyNA(pos)) {
       bad <- unique(selected[is.na(pos)])
