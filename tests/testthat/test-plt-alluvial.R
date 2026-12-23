@@ -2324,3 +2324,10 @@ test_that("Repeated descending numeric alluvial keys use one signed ordering vec
   expect_identical(draw(f), draw(expected))
   expect_identical(signed, 1L)
 })
+
+test_that("Probe calendar repetition before looking up alluvial run support", {
+  f <- .alluvial_calendar_runs
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  dates <- as.Date("2000-01-01") + 1:2048
+  expect_null(f(dates))
+})

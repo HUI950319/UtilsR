@@ -943,10 +943,11 @@ plt_alluvial <- function(
 .alluvial_calendar_runs <- function(value) {
   calendar <- identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
   n <- length(value)
-  if (!calendar || n < 1024L || !"vec_run_sizes" %in% getNamespaceExports("vctrs")) return(NULL)
+  if (!calendar || n < 1024L) return(NULL)
   raw <- unclass(value)
   probe <- seq.int(1L, n - 1L, length.out = 32L)
-  if (sum(raw[probe] == raw[probe + 1L], na.rm = TRUE) >= 24L) {
+  if (sum(raw[probe] == raw[probe + 1L], na.rm = TRUE) >= 24L &&
+      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     runs <- getExportedValue("vctrs", "vec_run_sizes")(raw)
     if (length(runs) < n / 4L) runs
   }
