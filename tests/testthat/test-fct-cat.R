@@ -2473,3 +2473,17 @@ test_that("Index sparse recode targets directly after dropping unused labels", {
   expect_identical(levels(y), c("a", "b"))
   expect_identical(as.integer(y), as.integer(x))
 })
+
+test_that("Retain sparse row codes when a recode changes only the observed labels", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
+  names(x) <- letters[1:4]
+  y <- f(x, list(first = 1L, second = 2L))
+  expect_identical(names(y), names(x))
+  expect_identical(as.integer(y), as.integer(x))
+  expect_identical(levels(y), c("first", "second"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` keeps existing sparse row codes for an identity mapping of the occupied keys.
+
 * `.recode_factor()` uses consecutive target positions after filtering away unused levels in matching order.
 
 * `.recode_factor()` retains the unique level list directly when targets are already identical.
