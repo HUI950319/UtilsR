@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` returns a single nonmissing label without a duplicate search.
+
 * `.fct_num_cut()` treats the complete infinite span as covered while retaining missing values.
 
 * `fct_num()` rules out a constant integer sample from a distinct first pair even when the final row is missing.

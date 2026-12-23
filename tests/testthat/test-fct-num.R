@@ -1441,3 +1441,15 @@ test_that("Assign the sole unbounded numeric interval without a bin search", {
   labels <- "all"
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Skip label hashing for a one-interval numeric factor", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- c(-1, 1, 3, 4, NA_real_)
+  b <- c(0, 3)
+  labels <- "valid"
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

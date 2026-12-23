@@ -467,7 +467,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         isFALSE(is.unsorted(-labels, strictly = TRUE))))
     if (!is.character(labels) || !is.null(attributes(labels))) labels <- as.character(labels)
     if (unique_integers || (!anyNA(labels) &&
-        ((length(labels) > 128L && isFALSE(is.unsorted(labels, strictly = TRUE))) ||
+        (n_labels == 1L ||
+         (n_labels > 128L && isFALSE(is.unsorted(labels, strictly = TRUE))) ||
          !anyDuplicated(labels)))) {
       return(structure(codes, levels = labels, class = "factor"))
     }
