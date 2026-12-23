@@ -866,7 +866,7 @@ fmt_raster <- function(
   panel_viewport <- g$vp
   has_viewport <- inherits(panel_viewport, "viewport")
   geometry <- which(!vector_children)
-  shared <- length(geometry) > 1L && diff(range(geometry)) >= length(geometry) &&
+  shared <- length(geometry) > 1L && geometry[[length(geometry)]] - geometry[[1L]] >= length(geometry) &&
     identical(class(g), c("gTree", "grob", "gDesc")) && is.null(g$vp) && is.null(g$childrenvp) &&
     !length(getHook("before.grid.newpage")) && !length(getHook("grid.newpage")) &&
     all(vapply(g$children[ordered[geometry]], .is_native_raster_leaf, logical(1L)))

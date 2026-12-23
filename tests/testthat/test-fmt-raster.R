@@ -2269,3 +2269,16 @@ test_that("Omit text dispatch for panels containing only grid and border grobs",
   g <- grid::grobTree(grid::rectGrob(name = "grill.box"), grid::rectGrob(name = "panel.border.2"))
   expect_identical(f(g, 2, 2, 72, "in", "transparent"), g)
 })
+
+test_that("Identify split raster geometry runs from their sorted positions", {
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(geometry))) stop("unnecessary range call")
+    base::`range`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ragg")
+  g <- grid::grobTree(grid::rectGrob(name = "area"), grid::pointsGrob(.4, .6, name = "point"))
+  z <- f(g, 1, 1, 40, "in", "transparent")
+  expect_length(z$children, 1L)
+  expect_equal(dim(z$children[[1L]]$children[[2L]]$raster), c(40L, 40L))
+})
