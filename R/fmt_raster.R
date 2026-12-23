@@ -950,7 +950,8 @@ fmt_raster <- function(
     all_geometry <- start == 1L && native_order && all_visible
     output[[used]] <- capture_run(if (!all_geometry) ordered[seq.int(start, length(ordered))])
   }
-  g <- grid::setChildren(g, do.call(grid::gList, output[seq_len(used)]))
+  if (used < length(output)) output <- output[seq_len(used)]
+  g <- grid::setChildren(g, do.call(grid::gList, output))
   g
 }
 

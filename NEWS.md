@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.rasterize_panel_grob()` passes fully populated output lists to grid without a second copy.
+
 * `.rasterize_panel_grob()` checks the first and last geometry positions instead of scanning the entire run.
 
 * `.rasterize_panel_grob()` leaves a panel of grid and border children out of text detection.

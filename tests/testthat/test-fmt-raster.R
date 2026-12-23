@@ -2282,3 +2282,16 @@ test_that("Identify split raster geometry runs from their sorted positions", {
   expect_length(z$children, 1L)
   expect_equal(dim(z$children[[1L]]$children[[2L]]$raster), c(40L, 40L))
 })
+
+test_that("Hand complete raster output lists directly to grid", {
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(output))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ragg")
+  g <- grid::grobTree(grid::rectGrob(name = "cell"), grid::textGrob("abc", name = "caption"))
+  z <- f(g, 1, 1, 50, "in", "transparent")
+  expect_length(z$children, 2L)
+  expect_identical(z$children[[2L]], g$children[[2L]])
+})
