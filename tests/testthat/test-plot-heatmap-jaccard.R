@@ -2326,3 +2326,14 @@ test_that("Extract compact Jaccard text runs without computing starts", {
   m <- f(d, return_type = "data")
   expect_identical(m[1, 2], .5)
 })
+
+test_that("Reuse numeric sizes for typed Jaccard feature sets", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(vapply(top_sets, vctrs::vec_size, numeric(1))))) stop("redundant as.double call")
+    base::`as.double`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("bit64")
+  d <- data.frame(cell_type = c(1L, 1L, 2L), gene = bit64::as.integer64(c(1, 2, 1)))
+  expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
+})

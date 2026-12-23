@@ -393,7 +393,7 @@ PlotHeatmapJaccard <- function(
     }
   )
   set_sizes <- if (typed_features) {
-    as.double(vapply(top_sets, vctrs::vec_size, numeric(1)))
+    vapply(top_sets, vctrs::vec_size, numeric(1L))
   } else {
     as.double(lengths(top_sets))
   }

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` keeps the numeric size vector returned by typed feature counting.
+
 * `PlotHeatmapJaccard()` uses cumulative counts to select representatives of repeated text sets.
 
 * `PlotHeatmapJaccard()` reads numeric features at run ends without two extra index vectors.
