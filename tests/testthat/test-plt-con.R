@@ -4600,3 +4600,13 @@ test_that("Return a single dot group size without tabulating repeated identifier
   d <- data.frame(x = rep(3L, 20L))
   expect_identical(f(d, "x"), data.frame(x = 3L, n = 20L))
 })
+
+test_that("Delay text representative rows until dot runs are compact", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("unnecessary cumsum call")
+    base::`cumsum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(id = rep(c("red", "blue"), 700L))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})

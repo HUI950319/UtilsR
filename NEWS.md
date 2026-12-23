@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` builds text row positions only when the key compresses well.
+
 * `PlotRank()` returns a fully sorted native score vector without slicing all rows again.
 
 * `.top_ascending_rows()` uses the first position when a boundary tie extends to the start.
