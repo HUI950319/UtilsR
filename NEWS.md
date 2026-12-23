@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` rules out increasing order immediately when the first value exceeds the last.
+
 * `.fct_num_cut()` skips binning the two endpoints when either one is missing.
 
 * `.fct_num_cut()` uses the threshold comparison directly for unnamed numeric vectors.

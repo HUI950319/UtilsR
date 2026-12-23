@@ -1250,3 +1250,15 @@ test_that("Skip numeric endpoint classification for missing edge observations", 
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Bypass ascending bin scans for an out-of-range decreasing sample", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("unnecessary is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(4, rep(1:3, 3000L), -1)
+  b <- c(0, 1, 2, 3)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
