@@ -1198,3 +1198,13 @@ test_that("Reuse trimmed quantile observations for unsorted samples", {
   x <- c(NA_real_, rep(c(2.4, 1.1, 6.8, 7.2), 300), NA_real_)
   expect_identical(f(x, nbins = 2L), fct_num(x, breaks = 4.6, labels = c("low", "high")))
 })
+
+test_that("Drop the names of sorted quantile ranks only when present", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("unnecessary unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- seq_len(2049L)
+  expect_identical(f(length(x), c(0, .5, 1), function(i) x[i]), c(1L, 1025L, 2049L))
+})
