@@ -822,6 +822,10 @@ plt_upset <- function(data,
   codes <- if (full_code) rep.int(full_code, n) else integer(n)
   if (all(full)) return(codes)
   partial <- which(!full & sizes > 0L)
+  if (length(partial) <= 1L) {
+    if (length(partial)) codes[sets[[partial]]] <- full_code + bits[[partial]]
+    return(codes)
+  }
   if (length(partial) == 2L && sum(sizes[partial]) >= 4096L) {
     left <- sets[[partial[[1L]]]]
     right <- sets[[partial[[2L]]]]
@@ -841,7 +845,7 @@ plt_upset <- function(data,
       return(codes)
     }
   }
-  if (length(partial) > 1L && all(sizes[partial] == sizes[partial[[1L]]]) &&
+  if (all(sizes[partial] == sizes[partial[[1L]]]) &&
       all(vapply(sets[partial[-1L]], identical, logical(1), y = sets[[partial[[1L]]]]))) {
     codes[sets[[partial[1L]]]] <- full_code + sum(bits[partial])
     return(codes)
@@ -871,7 +875,7 @@ plt_upset <- function(data,
       return(codes)
     }
   }
-  if (length(partial)) codes[sets[[partial[[1L]]]]] <- full_code + bits[[partial[[1L]]]]
+  codes[sets[[partial[[1L]]]]] <- full_code + bits[[partial[[1L]]]]
   for (i in partial[-1L]) {
     rows <- sets[[i]]
     codes[rows] <- bitwOr(codes[rows], bits[i])

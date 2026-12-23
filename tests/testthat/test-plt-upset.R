@@ -2311,3 +2311,13 @@ test_that("Allocate integer UpSet codes directly without universal sets", {
   }), parent = environment(f))
   expect_identical(f(list(2:4, 3:5), 6L), c(0L, 1L, 3L, 3L, 2L, 0L))
 })
+
+test_that("Bypass overlap processing for one partial UpSet membership", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(partial))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:5, 2:3, integer())), c(1L, 3L, 3L, 1L, 1L))
+  expect_identical(f(list(integer()), 3L), integer(3))
+})
