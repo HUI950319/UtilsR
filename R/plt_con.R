@@ -832,7 +832,8 @@ plt_con <- function(data,
 
 .con_quantile_limits <- function(values, limits) {
   probs <- as.numeric(sub("^q(\\d+)$", "\\1", limits)) / 100
-  remove_missing <- is.object(values) || anyNA(values)
+  remove_missing <- is.object(values) || (length(values) && is.numeric(values) &&
+    (is.na(values[[1L]]) || is.na(values[[length(values)]]))) || anyNA(values)
   if (!remove_missing && length(values) && is.numeric(values) && !is.complex(values) &&
       length(probs) && all(probs %in% c(0, 1))) {
     limits <- if (all(probs == 0)) rep.int(min(values), length(probs)) else if (all(probs == 1)) {

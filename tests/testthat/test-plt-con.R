@@ -4374,3 +4374,13 @@ test_that("Singleton bar partitions use their observed value without SD work", {
   }), parent = environment(f))
   expect_identical(f(values, groups), .con_bar_range(values, groups))
 })
+
+test_that("Use a trailing missing observation when selecting quantile cleanup", {
+  f <- .con_quantile_limits
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("unnecessary anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(seq_len(2048L), NA_integer_)
+  expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
+})
