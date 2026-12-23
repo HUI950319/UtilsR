@@ -558,7 +558,7 @@ plt_alluvial <- function(
         }
       } else if (isFALSE(is.unsorted(ordered))) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
-        keys <- as.character(value[cumsum(sizes) - sizes + 1L])
+        keys <- as.character(value[cumsum(sizes)])
         if (!anyNA(keys) && !anyDuplicated(keys)) {
           return(structure(rep.int(seq_along(sizes), sizes), levels = keys, class = "factor"))
         }

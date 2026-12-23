@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` reuses cumulative run lengths when formatting ordered dates.
+
 * `.alluvial_calendar_runs()` checks repeated timestamps before querying run support.
 
 * `plt_sankey()` builds only the distinct colour ramps needed across repeated cycles.
