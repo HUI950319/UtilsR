@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ordered_type_seven()` interpolates all fractional ranks directly when their neighbours differ.
+
 * `.ordered_type_seven()` returns unlabelled exact ranks without a names conversion.
 
 * `fct_num()` applies the fallback quantile calculation to the already trimmed sample.

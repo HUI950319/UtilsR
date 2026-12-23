@@ -1208,3 +1208,14 @@ test_that("Drop the names of sorted quantile ranks only when present", {
   x <- seq_len(2049L)
   expect_identical(f(length(x), c(0, .5, 1), function(i) x[i]), c(1L, 1025L, 2049L))
 })
+
+test_that("Skip building interpolation positions for fully distinct quantile neighbours", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(next_values != current)) || identical(substitute(x), quote(unequal))) stop("unnecessary which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- seq_len(1100L)
+  p <- seq(0, 1, length.out = 201L)
+  expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
+})
