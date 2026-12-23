@@ -959,7 +959,7 @@ plt_con <- function(data,
     }
     ids <- if (length(sizes) && length(sizes) < n / 4L) {
       run_sizes <- sizes
-      keys <- values[cumsum(sizes) - sizes + 1L]
+      keys <- values[cumsum(sizes)]
       .bincode(keys, breaks, right = TRUE, include.lowest = TRUE)
     } else .bincode(values, breaks, right = TRUE, include.lowest = TRUE)
   }

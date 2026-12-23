@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_bins()` uses the existing run boundaries to classify repeated values.
+
 * `.con_dot_bins()` only queries run support for repeated observations.
 
 * `.con_quantile_limits()` avoids allocating an integer histogram candidate for sampled fractional data.

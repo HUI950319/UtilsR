@@ -4412,3 +4412,14 @@ test_that("Check dot run density before querying vector helpers", {
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
 })
+
+test_that("Classify repeated dot bins from the final value in each run", {
+  f <- .con_dot_bins
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("unnecessary - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(2, NA, 1, 3, 0), each = 300L)
+  b <- c(0, 1, 2, 3)
+  expect_identical(f(x, b), .con_dot_bins(x, b))
+})
