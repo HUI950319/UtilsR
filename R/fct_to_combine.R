@@ -578,7 +578,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
     }
   }
-  ascending <- !is.null(packed_wide) && isFALSE(is.unsorted(packed_wide, strictly = TRUE))
+  ascending <- !is.null(packed_wide) && isTRUE(packed_wide[[1L]] < packed_wide[[group_n]]) &&
+    isFALSE(is.unsorted(packed_wide, strictly = TRUE))
   reversed <- !ascending && !is.null(packed_wide) && isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
     isFALSE(is.unsorted(-packed_wide[seq.int(1L, group_n, length.out = 32L)]))
   ordered_codes <- if (reversed) -packed_wide else packed_wide

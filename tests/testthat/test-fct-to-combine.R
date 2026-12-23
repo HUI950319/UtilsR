@@ -2133,3 +2133,15 @@ test_that("Use variable positions directly to choose the wide tuple encoder", {
   expect_identical(as.integer(z), rep(c(2L, 3L, 1L), 500L))
   expect_identical(levels(z), c("1 & c", "2 & a", "3 & b"))
 })
+
+test_that("Rule out strictly increasing tuple codes at reversed endpoints", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(packed_wide))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- 2000:1
+  y <- f(x, x)
+  expect_identical(as.integer(y), x)
+  expect_identical(levels(y), paste(1:2000, 1:2000, sep = " & "))
+})
