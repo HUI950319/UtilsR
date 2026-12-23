@@ -1897,3 +1897,12 @@ test_that("Reuse the explicit missing rank level mask", {
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Only look up numeric rank runs for ordered groups", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  x <- rep(c(1L, 3L, 2L), 450L)
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})

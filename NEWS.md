@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.pr_parse()` checks numeric grouping order before requesting consecutive run support.
+
 * `.pr_parse()` reuses one missing-level mask when disambiguating factor labels.
 
 * `.pr_parse()` uses known column positions directly for complete matrix selections.

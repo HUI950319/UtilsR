@@ -619,11 +619,12 @@ PlotRank <- function(
           constant <- isTRUE(first == numeric_keys[[n]] && min(numeric_keys) == max(numeric_keys))
         }
         runs <- if (!constant && length(numeric_keys) >= 1024L &&
-                    .pal_use_unique(numeric_keys) && "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
+                    .pal_use_unique(numeric_keys) &&
                     (isFALSE(is.unsorted(numeric_keys)) ||
                      (isTRUE(numeric_keys[[1L]] > numeric_keys[[n]]) &&
                       isFALSE(is.unsorted(-numeric_keys[seq.int(1L, n, length.out = 32L)])) &&
-                      isFALSE(is.unsorted(-numeric_keys))))) {
+                      isFALSE(is.unsorted(-numeric_keys)))) &&
+                    "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           getExportedValue("vctrs", "vec_run_sizes")(numeric_keys)
         }
         text_groups <- !constant && plain_default && is.character(grouping) && n >= 1024L
