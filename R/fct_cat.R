@@ -694,12 +694,12 @@ fct_cat <- function(x, ...,
         codes_x - (lower - 1L)
       } else codes_x - lower + 1L
       counts <- tabulate(bins, nbins = span + 1L)
-      distinct <- seq.int(lower, upper)
       if (min(counts) > 0L) {
+        distinct <- seq.int(lower, upper)
         codes <- bins
       } else {
         used <- counts > 0L
-        distinct <- distinct[used]
+        distinct <- lower + (which(used) - 1L)
         codes <- cumsum(used)[bins]
       }
     } else if (.pal_use_unique(x)) {

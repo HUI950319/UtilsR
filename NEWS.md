@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` constructs compact gapped integer labels from occupied positions.
+
 * `.as_factor()` checks the minimum bin frequency before allocating a logical selector.
 
 * `.as_factor()` avoids two run index operations on ordered character categories.

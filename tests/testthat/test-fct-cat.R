@@ -2575,3 +2575,13 @@ test_that("Check compact factor bin coverage without allocating a presence mask"
   x <- rep(c(4L, 2L, 3L, NA_integer_), 1000)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Generate only occupied compact integer labels for gapped category ranges", {
+  f <- .as_factor
+  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+    if (identical(substitute(x), quote(lower))) stop("redundant seq.int call")
+    base::`seq.int`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(100L, NA_integer_, -4L, 17L), 1000)
+  expect_identical(f(x), factor(x))
+})
