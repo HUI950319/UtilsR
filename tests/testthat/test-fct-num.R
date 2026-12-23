@@ -1335,3 +1335,15 @@ test_that("Use the direction of numeric break endpoints before testing ascending
   x <- c(-1, 1, 1100, 2050)
   expect_identical(f(x, 2048:1), fct_num(x, 1:2048))
 })
+
+test_that("Compute integer quantile limits without filtering short incomplete samples", {
+  f <- fct_num
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant range call")
+    base::`range`(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_integer_, 1:99, NA_integer_)
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

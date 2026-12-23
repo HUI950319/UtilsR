@@ -212,9 +212,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   integer_range <- NULL
   if (integer_quantiles) {
     integer_limits <- function() {
-      if (has_na && length(x) >= 1024L) {
-        c(min(x, na.rm = TRUE), max(x, na.rm = TRUE))
-      } else range(x, na.rm = has_na)
+      if (has_na) c(min(x, na.rm = TRUE), max(x, na.rm = TRUE)) else range(x)
     }
     if (!isTRUE(x[[1L]] != x[[length(x)]])) {
       integer_range <- integer_limits()
