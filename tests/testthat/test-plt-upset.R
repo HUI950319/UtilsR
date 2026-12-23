@@ -2255,3 +2255,13 @@ test_that("Reuse the sparse lookup offset to exclude only leading misses", {
   x <- seq.int(11L, 10000L, by = 3L)
   expect_identical(f(list(c(1L, 11L, 13L, 14L), x)), 3L)
 })
+
+test_that("Bypass repeated equality checks for identical dense spans", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(sets[observed[-1L]]))) stop("unnecessary vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- seq_len(4096L)
+  expect_identical(f(list(x, as.double(x), integer(), x)), 1L)
+})

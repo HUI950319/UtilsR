@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` recognises identical dense sets by their endpoints and size.
+
 * `.upset_observed_intersections()` uses zero lookup indices to omit members before the first matching span.
 
 * `.upset_observed_intersections()` reduces the size of temporary membership results for unequal sparse inputs.
