@@ -2544,3 +2544,13 @@ test_that("Retain original rows when releveling only unused factor levels", {
   expect_identical(levels(y), levels(x)[p])
   expect_identical(as.integer(y), as.integer(x))
 })
+
+test_that("Establish a present logical level from equal nonmissing endpoints", {
+  f <- .as_factor
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(FALSE, NA, FALSE), 1000)
+  expect_identical(f(x), factor(x))
+})
