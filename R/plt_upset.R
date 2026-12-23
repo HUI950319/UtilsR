@@ -729,8 +729,8 @@ plt_upset <- function(data,
         if (at[[1L]] > 0L) {
           sum(large[at] == small)
         } else {
-          present <- which(at > 0L)
-          sum(large[at[present]] == small[present])
+          first <- findInterval(0L, at) + 1L
+          if (first > n_small) 0L else sum(large[at] == small[seq.int(first, n_small)])
         }
       } else {
         sum(small %in% large)

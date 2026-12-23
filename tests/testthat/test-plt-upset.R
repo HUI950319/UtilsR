@@ -2245,3 +2245,13 @@ test_that("Use the smaller sparse set for the remaining membership probes", {
   expect_identical(f(list(small, large)), 3L)
   expect_identical(f(list(large, large + 1L)), 2L)
 })
+
+test_that("Reuse the sparse lookup offset to exclude only leading misses", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(at > 0L))) stop("unnecessary which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- seq.int(11L, 10000L, by = 3L)
+  expect_identical(f(list(c(1L, 11L, 13L, 14L), x)), 3L)
+})
