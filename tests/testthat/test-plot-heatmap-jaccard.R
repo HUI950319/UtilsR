@@ -2337,3 +2337,14 @@ test_that("Reuse numeric sizes for typed Jaccard feature sets", {
   d <- data.frame(cell_type = c(1L, 1L, 2L), gene = bit64::as.integer64(c(1, 2, 1)))
   expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
 })
+
+test_that("Fill a single Jaccard singleton block without grouping its members", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("split" = function(x, ...) {
+    if (identical(substitute(x), quote(occupied[shared]))) stop("redundant split call")
+    base::`split`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = 1:24, gene = "shared")
+  m <- f(d, return_type = "data")
+  expect_identical(unname(m), matrix(1, 24, 24))
+})

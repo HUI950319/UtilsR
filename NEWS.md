@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` sets the occupied submatrix directly when every singleton is the same.
+
 * `PlotHeatmapJaccard()` keeps the numeric size vector returned by typed feature counting.
 
 * `PlotHeatmapJaccard()` uses cumulative counts to select representatives of repeated text sets.
