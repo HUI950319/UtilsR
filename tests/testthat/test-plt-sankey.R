@@ -2034,3 +2034,16 @@ test_that("Use the full observed Sankey key vector for complete stages", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Use a single offset for sparse increasing Sankey codes", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(list(...))[[2L]], quote(observed[[1L]]))) stop("unnecessary - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(5:9, 300L), levels = 1:5000), b = "x")
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", reverse_levels = FALSE,
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})
