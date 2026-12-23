@@ -2060,3 +2060,16 @@ test_that("Build decreasing Sankey codes with one vector subtraction", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Select Sankey palette ramps in their existing stage order", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(ramps)) && identical(substitute(i), quote(stage_palette))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` uses the original ramp list for the first palette cycle.
+
 * `plt_sankey()` reverses complete stage codes in one arithmetic pass.
 
 * `plt_sankey()` reindexes contiguous increasing sparse stages with one subtraction.

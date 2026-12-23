@@ -453,7 +453,7 @@ plt_sankey <- function(data,
       colors <- Map(function(ramp, n) ramp(n), ramps[stage_palette[first]], node_counts[first])
       mycol <- unlist(colors[match(keys, keys[first])])
     } else {
-      mycol <- unlist(Map(function(ramp, n) ramp(n), ramps[stage_palette], node_counts))
+      mycol <- unlist(Map(function(ramp, n) ramp(n), ramps, node_counts))
     }
   } else if (length(palette) == 1L &&
              palette %in% names(getExportedValue("UtilsR", "palette_list"))) {
