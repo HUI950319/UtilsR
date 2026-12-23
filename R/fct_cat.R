@@ -371,7 +371,7 @@ fct_cat <- function(x, ...,
       new_levels <- unique(c(mapped, unname(remaining)))
     }
     if (!identical(new_levels, target)) new_levels <- new_levels[new_levels %in% target]
-    target_id <- match(target, new_levels)
+    target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
     out <- if (length(observed) == 1L) {
       codes <- rep.int(target_id, length(x))
       if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_

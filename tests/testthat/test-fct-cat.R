@@ -2461,3 +2461,15 @@ test_that("Avoid filtering complete sparse recode labels against themselves", {
   y <- f(x, list(a = 1L, b = 2L))
   expect_identical(as.character(y), c("b", NA, "a", "a"))
 })
+
+test_that("Index sparse recode targets directly after dropping unused labels", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(target))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
+  y <- f(x, list(absent = "5000", a = "1", b = "2"))
+  expect_identical(levels(y), c("a", "b"))
+  expect_identical(as.integer(y), as.integer(x))
+})
