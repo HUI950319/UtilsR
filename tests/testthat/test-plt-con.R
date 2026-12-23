@@ -4434,3 +4434,11 @@ test_that("Rule out ascending dot scans when endpoints already decrease", {
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
 })
+
+test_that("Compute dot limits directly for native samples", {
+  f <- .con_dot_breaks
+  environment(f) <- list2env(list("range" = function(...) stop("unnecessary range call")), parent = environment(f))
+  x <- rep(c(9, 3, 1), 500L)
+  expect_identical(f(x), seq(1, 9, length.out = 15L))
+  expect_identical(f(1:1), 1L)
+})

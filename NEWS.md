@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_breaks()` avoids copying ordinary numeric values into a range call.
+
 * `.con_dot_bins()` excludes reversed outlying endpoints before checking order.
 
 * `.con_dot_bins()` uses the existing run boundaries to classify repeated values.

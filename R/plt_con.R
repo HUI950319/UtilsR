@@ -923,7 +923,9 @@ plt_con <- function(data,
 }
 
 .con_dot_breaks <- function(values) {
-  limits <- range(values)
+  limits <- if (length(values) && !is.object(values) && is.numeric(values)) {
+    c(min(values), max(values))
+  } else range(values)
   if (limits[1L] == limits[2L]) return(limits[1L])
   unique(seq(limits[1L], limits[2L], length.out = 15L))
 }
