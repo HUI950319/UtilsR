@@ -485,11 +485,10 @@ plt_alluvial <- function(
         }
         if (length(sizes)) {
           observed <- codes[cumsum(sizes)]
-          positions <- seq_along(sizes)
           if (observed[[1L]] > observed[[length(observed)]]) {
             observed <- rev(observed)
-            positions <- rev(positions)
-          }
+            positions <- seq.int(length(sizes), 1L)
+          } else positions <- seq_along(sizes)
           return(structure(rep.int(positions, sizes), levels = value_levels[observed],
                            class = class(value)))
         }

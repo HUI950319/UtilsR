@@ -2344,3 +2344,16 @@ test_that("Read sorted alluvial calendar labels from their run ends", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Generate decreasing sparse alluvial ranks in the required order", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("unnecessary rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = ordered(rep(7:1, each = 200L), levels = 1:1900), g = c("j", "m"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` builds reverse run ranks directly for sparse factors.
+
 * `plt_alluvial()` reuses cumulative run lengths when formatting ordered dates.
 
 * `.alluvial_calendar_runs()` checks repeated timestamps before querying run support.
