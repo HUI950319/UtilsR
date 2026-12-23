@@ -693,11 +693,12 @@ fct_cat <- function(x, ...,
       bins <- if (lower == 1L) codes_x else if (lower > -.Machine$integer.max) {
         codes_x - (lower - 1L)
       } else codes_x - lower + 1L
-      used <- tabulate(bins, nbins = span + 1L) > 0L
+      counts <- tabulate(bins, nbins = span + 1L)
       distinct <- seq.int(lower, upper)
-      if (all(used)) {
+      if (min(counts) > 0L) {
         codes <- bins
       } else {
+        used <- counts > 0L
         distinct <- distinct[used]
         codes <- cumsum(used)[bins]
       }

@@ -2565,3 +2565,13 @@ test_that("Read repeated character factor labels at cumulative run ends", {
   names(x) <- seq_along(x)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Check compact factor bin coverage without allocating a presence mask", {
+  f <- .as_factor
+  environment(f) <- list2env(list(">" = function(x, ...) {
+    if (identical(substitute(x), quote(tabulate(bins, nbins = span + 1L)))) stop("redundant > call")
+    base::`>`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(4L, 2L, 3L, NA_integer_), 1000)
+  expect_identical(f(x), factor(x))
+})
