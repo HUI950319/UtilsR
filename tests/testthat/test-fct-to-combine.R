@@ -1875,3 +1875,15 @@ test_that("Bypass length range comparisons for a single combination input", {
   x <- ordered(c("z", "b", NA))
   expect_identical(f(x), factor(c("z", "b", NA)))
 })
+
+test_that("Generate logical combination bit offsets in descending order", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(args) - 1L))) stop("redundant rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  a <- c(TRUE, FALSE, NA, TRUE)
+  y <- f(a, !a, a)
+  expect_identical(levels(y), c("FALSE & TRUE & FALSE", "TRUE & FALSE & TRUE"))
+  expect_identical(as.integer(y), c(2L, 1L, NA_integer_, 2L))
+})
