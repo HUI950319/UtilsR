@@ -2220,3 +2220,13 @@ test_that("Reuse the positions of populated sets for UpSet intersection counts",
   expect_identical(f(list(integer(), 2:6, 5:7)), 3L)
   expect_identical(f(list(integer(), 1:2)), 1L)
 })
+
+test_that("Count residual members from the two selected set lengths", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sizes)) && identical(substitute(i), quote(observed))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(3:9, integer(), 4:7)), 2L)
+  expect_identical(f(list(3:9, 3:9)), 1L)
+})

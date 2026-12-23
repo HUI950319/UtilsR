@@ -736,7 +736,7 @@ plt_upset <- function(data,
         sum(left %in% right)
       }
     }
-    return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
+    return(as.integer(n_common > 0L) + (length(left) > n_common) + (length(right) > n_common))
   }
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
   starts <- vapply(sets[observed], function(rows) rows[[1L]], numeric(1L))

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` uses the two selected member vectors directly for overlap counts.
+
 * `.upset_observed_intersections()` locates nonempty sets once when counting intersections.
 
 * `pr_spark()` avoids sorting a single observed category among unused factor levels.
