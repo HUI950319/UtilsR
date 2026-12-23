@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` avoids a maximum scan after a lower interior value rules out a constant input.
+
 * `.fct_num_cut()` checks each endpoint directly before classifying every value as outside the specified interval.
 
 * `.fct_num_cut()` returns a single nonmissing label without a duplicate search.

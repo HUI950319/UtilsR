@@ -413,7 +413,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
                  x[[n]] >= breaks[[1L]] && x[[n]] <= breaks[[2L]] &&
                  min(x) >= breaks[[1L]] && max(x) <= breaks[[2L]])) code <- 1L
       if (is.null(code) && !is.object(x) && n >= 1024L &&
-          isTRUE(x[[1L]] == x[[n]] && min(x) == max(x))) {
+          isTRUE(x[[1L]] == x[[n]] && min(x) == x[[1L]] && max(x) == x[[1L]])) {
         code <- .bincode(x[[1L]], breaks, right = TRUE, include.lowest = TRUE)
       }
       outside <- is.null(code) && !is.object(x) && n >= 1024L && !covered &&
