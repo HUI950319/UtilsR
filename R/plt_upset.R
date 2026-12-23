@@ -534,6 +534,7 @@ plt_upset <- function(data,
     bits <- bitwShiftL(1L, seq_len(n_sets) - 1L)
     combinations <- lapply(seq_len(n_sets), function(size) {
       if (size == 1L) return(list(codes = bits, labels = display_names))
+      if (size == n_sets) return(list(codes = sum(bits), labels = paste(display_names, collapse = "/")))
       indices <- utils::combn(n_sets, size)
       labels <- lapply(seq_len(size), function(i) display_names[indices[i, ]])
       list(

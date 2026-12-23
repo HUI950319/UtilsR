@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` joins all set labels directly for the full intersection.
+
 * `plt_upset()` uses existing set names and codes for singleton regions.
 
 * `.upset_row_codes()` skips sorting disjoint memberships already in row order.
