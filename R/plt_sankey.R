@@ -444,7 +444,7 @@ plt_sankey <- function(data,
   if (is.null(palette)) {
     hcl_pals <- c("Blues", "Oranges", "Greens", "Purples", "Reds", "Grays")
     stage_palette <- rep_len(seq_along(hcl_pals), length(vars))
-    ramps <- lapply(hcl_pals[unique(stage_palette)], function(name) {
+    ramps <- lapply(hcl_pals[seq_len(min(length(vars), length(hcl_pals)))], function(name) {
       grDevices::colorRampPalette(as.character(pal_get(paste0("hcl_", name), n = 5))[2:4])
     })
     if (length(vars) > length(hcl_pals)) {

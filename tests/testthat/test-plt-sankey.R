@@ -2073,3 +2073,16 @@ test_that("Select Sankey palette ramps in their existing stage order", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Enumerate Sankey palettes once up to the number of stages", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(stage_palette))) stop("unnecessary unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- as.data.frame(matrix(rep(letters[1:3], 8L), ncol = 8L))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})

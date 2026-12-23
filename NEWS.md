@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` builds only the distinct colour ramps needed across repeated cycles.
+
 * `plt_sankey()` uses the original ramp list for the first palette cycle.
 
 * `plt_sankey()` reverses complete stage codes in one arithmetic pass.
