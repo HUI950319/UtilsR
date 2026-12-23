@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` retains the unique level list directly when targets are already identical.
+
 * `.recode_factor()` maps an exact ordered selection without building the lookup table.
 
 * `.recode_factor()` avoids duplicate detection on fewer than two selected positions.

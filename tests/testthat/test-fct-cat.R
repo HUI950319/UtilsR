@@ -2450,3 +2450,14 @@ test_that("Reuse observed factor keys when a sparse recode follows their exact o
   expect_identical(levels(y), c("low", "high"))
   expect_identical(as.integer(y), as.integer(x))
 })
+
+test_that("Avoid filtering complete sparse recode labels against themselves", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(new_levels))) stop("redundant %in% call")
+    base::`%in%`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
+  y <- f(x, list(a = 1L, b = 2L))
+  expect_identical(as.character(y), c("b", NA, "a", "a"))
+})

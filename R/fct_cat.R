@@ -370,7 +370,7 @@ fct_cat <- function(x, ...,
       } else remaining <- target
       new_levels <- unique(c(mapped, unname(remaining)))
     }
-    new_levels <- new_levels[new_levels %in% target]
+    if (!identical(new_levels, target)) new_levels <- new_levels[new_levels %in% target]
     target_id <- match(target, new_levels)
     out <- if (length(observed) == 1L) {
       codes <- rep.int(target_id, length(x))
