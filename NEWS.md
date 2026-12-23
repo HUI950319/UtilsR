@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_bar_range()` chooses the logical group check from the first observation.
+
 * `.con_bar_range()` checks the factor dictionary once for unused or missing levels.
 
 * `.con_dot_breaks()` avoids copying ordinary numeric values into a range call.

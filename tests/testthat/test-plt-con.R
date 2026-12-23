@@ -4457,3 +4457,13 @@ test_that("Avoid an extra factor-level check while partitioning sparse bar group
   x <- seq_along(g)
   expect_identical(f(x, g), .con_bar_range(x, g))
 })
+
+test_that("Use the known truth value to check a single logical bar group", {
+  f <- .con_bar_range
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(groups))) stop("unnecessary all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  g <- rep(FALSE, 1200L)
+  expect_identical(f(seq_along(g), g), .con_bar_range(seq_along(g), g))
+})
