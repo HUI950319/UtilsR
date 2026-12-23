@@ -1491,3 +1491,15 @@ test_that("Reuse the endpoint bin for equal numeric cutoff bounds", {
   x[[200L]] <- 2
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Use integer label span to rule out strict descending order", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(labels[seq.int(1L, n_labels, length.out = 32L)]))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- c(-1:10, 258L, NA_integer_)
+  b <- 0:256
+  labels <- rep(16:1, each = 16L)
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

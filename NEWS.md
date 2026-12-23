@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` skips descending probes when the integer label span is too short for distinct values.
+
 * `.fct_num_cut()` compares extrema with the known interval boundaries without a second bin lookup.
 
 * `.fct_num_cut()` avoids a maximum scan after a lower interior value rules out a constant input.
