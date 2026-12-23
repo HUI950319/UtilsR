@@ -4493,3 +4493,10 @@ test_that("Check repeated dot calendar keys before resolving run support", {
   d <- data.frame(day = as.Date("2025-02-01") + 1:1500)
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Test text repetition before requesting dot run sizes", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  d <- data.frame(id = sprintf("k%05d", 1800:1))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})
