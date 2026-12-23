@@ -167,8 +167,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     }
     if (is.object(breaks) || (length(breaks) > 1L && is.unsorted(breaks, strictly = TRUE))) {
       n_breaks <- length(breaks)
-      reversed <- if (!is.object(breaks) && n_breaks >= 1024L &&
-                      breaks[[1L]] > breaks[[n_breaks]] &&
+      reversed <- if (!is.object(breaks) && n_breaks == 2L && is.null(attributes(breaks)) &&
+                      breaks[[1L]] > breaks[[2L]]) rev(breaks) else
+        if (!is.object(breaks) && n_breaks >= 1024L && breaks[[1L]] > breaks[[n_breaks]] &&
                       isFALSE(is.unsorted(rev(breaks[seq.int(1L, n_breaks, length.out = 32L)]),
                                           strictly = TRUE))) rev(breaks)
       if (length(reversed) && isFALSE(is.unsorted(reversed, strictly = TRUE))) {

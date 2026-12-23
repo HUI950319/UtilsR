@@ -1314,3 +1314,14 @@ test_that("Check the middle observation before counting a numerically missing sa
   y <- f(x, breaks = 1000, labels = c("a", "b"))
   expect_identical(y, cut(x, c(-Inf, 1000, Inf), labels = c("a", "b"), include.lowest = TRUE))
 })
+
+test_that("Reverse a pair of distinct numeric cut points without sorting", {
+  f <- fct_num
+  environment(f) <- list2env(list("sort" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("redundant sort call")
+    base::`sort`(x, ...)
+  }), parent = environment(f))
+  x <- c(-Inf, 1:6, Inf, NA_real_)
+  y <- f(x, breaks = c(4, 2), labels = letters[1:3])
+  expect_identical(y, cut(x, c(-Inf, 2, 4, Inf), labels = letters[1:3], include.lowest = TRUE))
+})
