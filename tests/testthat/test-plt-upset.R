@@ -2302,3 +2302,12 @@ test_that("Reuse grouped membership metadata for sparse UpSet row encoding", {
   }), parent = environment(f))
   expect_identical(f(list(c(2L, 9L), c(3L, 9L), c(2L, 8L), integer())), 4L)
 })
+
+test_that("Allocate integer UpSet codes directly without universal sets", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(full_code))) stop("unnecessary rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(2:4, 3:5), 6L), c(0L, 1L, 3L, 3L, 2L, 0L))
+})
