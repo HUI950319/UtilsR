@@ -2409,3 +2409,16 @@ test_that("Sum alluvial strata without copying them into a matrix", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Check calendar completeness at the ends of alluvial runs", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes))) && exists("required", parent.frame(), inherits = FALSE)) stop("unnecessary - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = as.Date("2026-01-01") + rep(1:24, each = 60), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

@@ -436,7 +436,7 @@ plt_alluvial <- function(
     } else if (is.object(value)) {
       sizes <- .alluvial_calendar_runs(value)
       if (length(sizes)) {
-        keys <- value[cumsum(sizes) - sizes + 1L]
+        keys <- value[cumsum(sizes)]
         good <- !is.na(keys) & !is.na(as.character(keys))
         if (all(good)) next
         valid <- rep.int(good, sizes)
