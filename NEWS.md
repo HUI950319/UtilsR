@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` limits the row extent scan to populated sets.
+
 * `.upset_observed_intersections()` counts distinct region codes before excluding the empty region.
 
 * `.upset_observed_intersections()` computes start and end boundaries once per dense interval.

@@ -2293,3 +2293,12 @@ test_that("Count all positive UpSet patterns without a second code vector", {
   expect_identical(f(list(1:10, 3:9, 5:12)), 5L)
   expect_identical(f(list(2:11, 4:10, 6:13)), 5L)
 })
+
+test_that("Reuse grouped membership metadata for sparse UpSet row encoding", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(last))) stop("unnecessary max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(c(2L, 9L), c(3L, 9L), c(2L, 8L), integer())), 4L)
+})

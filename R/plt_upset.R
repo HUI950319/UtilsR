@@ -787,7 +787,7 @@ plt_upset <- function(data,
   }
   # UpSet needs only observed, nonempty patterns. Compact very sparse row
   # addresses before assigning codes, rather than allocating up to max(last).
-  n_rows <- max(last)
+  n_rows <- max(ends)
   full <- sizes == n_rows
   if (any(full) && sum(sizes[!full]) < n_rows) {
     return(1L + .upset_observed_intersections(sets[!full]))
