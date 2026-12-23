@@ -707,7 +707,8 @@ fct_cat <- function(x, ...,
       n_keys <- attr(ids, "n")
       keys <- if (n_keys == length(x)) x else if (n_keys == 1L) x[1L] else
         unique(x, nmax = n_keys)
-      if (!anyNA(keys) && isFALSE(is.unsorted(keys, strictly = TRUE))) {
+      if (n_keys && isTRUE(keys[[1L]] <= keys[[n_keys]]) && !anyNA(keys) &&
+          isFALSE(is.unsorted(keys, strictly = TRUE))) {
         distinct <- keys
         codes <- as.integer(ids)
       } else {

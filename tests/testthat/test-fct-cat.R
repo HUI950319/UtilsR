@@ -2585,3 +2585,13 @@ test_that("Generate only occupied compact integer labels for gapped category ran
   x <- rep(c(100L, NA_integer_, -4L, 17L), 1000)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Skip ordered category checks when a grouped numeric key begins with a reversal", {
+  f <- .as_factor
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(3.25, 1.5, -2.5), 2000L)
+  expect_identical(f(x), factor(x))
+})
