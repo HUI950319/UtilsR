@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` looks up facet gap heights using the existing codes.
+
 * `plt_alluvial()` keeps the observed facet and category columns for one gap.
 
 * `plt_alluvial()` uses the existing pair totals for the gap between two groups.

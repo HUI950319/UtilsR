@@ -779,7 +779,7 @@ plt_alluvial <- function(
         gap_height <- gap_height * observed$group_total
       } else if (multiple_facets) {
         max_total <- tapply(observed$group_total, observed$.facet, max)
-        gap_height <- gap_height * unname(max_total[as.integer(observed$.facet)])
+        gap_height <- gap_height * unname(max_total[facet_codes])
       } else {
         gap_height <- gap_height * max(observed$group_total)
       }
