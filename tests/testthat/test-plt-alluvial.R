@@ -2461,3 +2461,16 @@ test_that("Use unreplicated pair codes in single group alluvial tables", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Use the group code sequence for one alluvial category pair", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_len(n_groups)))) stop("unnecessary rep call")
+    base::`rep`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = "one", g = rep(letters[1:4], 6L))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

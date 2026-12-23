@@ -695,7 +695,7 @@ plt_alluvial <- function(
                        levels = facet_levels, class = "factor"),
     .cat_var = structure(if (n_groups == 1L) category_codes else rep.int(category_codes, n_groups),
                          levels = cat_levels, class = "factor"),
-    .group = structure(rep(seq_len(n_groups), each = n_pairs),
+    .group = structure(if (n_pairs == 1L) seq_len(n_groups) else rep(seq_len(n_groups), each = n_pairs),
                        levels = group_levels, class = "factor"),
     count = stratum_counts,
     group_total = pair_totals
