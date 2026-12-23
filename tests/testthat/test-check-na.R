@@ -2744,3 +2744,15 @@ test_that("Count a short sparse factor with one observed code and missing values
   expect_identical(y$codes, 49L)
   expect_identical(y$counts, 34L)
 })
+
+test_that("Count two short sparse factor levels by complement", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(rep(c(400L, 2L, 400L), 300L), levels = as.character(1:5000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, c(2L, 400L))
+  expect_identical(y$counts, c(300L, 600L))
+})

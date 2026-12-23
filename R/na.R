@@ -556,8 +556,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       observed <- if (length(distinct) == 2L) {
         if (distinct[[1L]] < distinct[[2L]]) distinct else rev(distinct)
       } else if (isFALSE(is.unsorted(distinct))) distinct else sort(distinct, na.last = NA)
-      counts <- if (length(distinct) == length(row_codes)) rep.int(1L, length(observed)) else
-        tabulate(match(row_codes, observed), nbins = length(observed))
+      counts <- if (length(distinct) == n) {
+        rep.int(1L, length(observed))
+      } else if (length(distinct) == 2L) {
+        lower <- sum(row_codes == observed[[1L]])
+        c(lower, n - lower)
+      } else tabulate(match(row_codes, observed), nbins = length(observed))
       return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
     last <- max(0L, row_codes, na.rm = TRUE)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` avoids a row match and tabulation for a pair of observed sparse levels.
+
 * `.factor_tally()` avoids sorting or matching a single observed level mixed with missing codes.
 
 * `.factor_tally()` skips the missingness mask when the final code is present.
