@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` takes the single pair total from the filtered data.
+
 * `plt_alluvial()` uses distinct sorted calendar keys without requiring run extraction.
 
 * `plt_alluvial()` validates dates at existing run boundaries.
