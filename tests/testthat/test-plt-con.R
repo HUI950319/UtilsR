@@ -4570,3 +4570,13 @@ test_that("Avoid reordering logical dot counts already in key order", {
   d <- data.frame(value = rep(c(FALSE, TRUE, NA), 400L))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Keep complete logical dot tallies without subsetting both counts", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(tally))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(c(TRUE, FALSE), 600L))
+  expect_identical(f(d, "x"), data.frame(x = c(TRUE, FALSE), n = c(600L, 600L)))
+})

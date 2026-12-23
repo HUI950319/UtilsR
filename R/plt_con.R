@@ -1168,7 +1168,7 @@ plt_con <- function(data,
       n_false <- n - n_true
       tally <- if (first) c(n_true, n_false) else c(n_false, n_true)
       rows <- if (tally[[2L]]) c(1L, match(!first, only_key)) else 1L
-      tally <- tally[seq_along(rows)]
+      if (length(rows) == 1L) tally <- tally[1L]
     }
     counts <- as.data.frame(groups[rows, , drop = FALSE])
     counts$n <- tally
