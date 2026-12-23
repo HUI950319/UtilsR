@@ -2863,3 +2863,13 @@ test_that("Reuse the identity index when marking sparse cell aliases", {
   expect_identical(z$n, c(2500L, 2500L))
   expect_identical(z$a, z$b)
 })
+
+test_that("Search an unmatched dictionary directly with the last custom pattern", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  x <- c("x", "missing", NA, "X", "b")
+  expect_identical(f(x, c("^none$", "^x$")), c(TRUE, FALSE, FALSE, TRUE, FALSE))
+})

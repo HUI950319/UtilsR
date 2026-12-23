@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.is_special_value()` uses a final logical search when the first of two patterns matched no labels.
+
 * `.factor_cell_counts()` compares assigned aliases with the initial candidate index when all keys vary.
 
 * `.factor_cell_counts()` iterates dimensions in reverse without reversing an index vector.
