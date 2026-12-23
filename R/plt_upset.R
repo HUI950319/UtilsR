@@ -860,6 +860,7 @@ plt_upset <- function(data,
       candidates <- large[large > i & bits[large] != 0L & matching_sizes == sizes[[i]]]
       if (!length(candidates)) next
       equal <- vapply(sets[candidates], identical, logical(1L), y = sets[[i]])
+      if (!any(equal)) next
       same <- candidates[equal]
       bits[[i]] <- bits[[i]] + sum(bits[same])
       bits[same] <- 0L

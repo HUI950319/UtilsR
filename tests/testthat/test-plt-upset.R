@@ -2348,3 +2348,12 @@ test_that("Inspect only earlier candidates when merging equal UpSet sets", {
   y <- 2:1101
   expect_identical(f(list(x, y, x), 1102L), c(5L, rep.int(7L, 1099), 2L, 0L))
 })
+
+test_that("Leave distinct equal-size UpSet groups out of bit merging", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(bits[same]))) stop("unnecessary sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:1500, 1501:3000, 3001:4500)), rep(c(1L, 2L, 4L), each = 1500L))
+})
