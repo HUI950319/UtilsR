@@ -1359,3 +1359,15 @@ test_that("Reject wide integer histograms from observed quantile endpoints", {
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Tabulate only the interior observed integer quantile sample", {
+  f <- fct_num
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (length(x) > 4000L) stop("redundant tabulate call")
+    base::`tabulate`(x, ...)
+  }), parent = environment(f))
+  x <- c(rep(NA_integer_, 2048L), rep(1:20, 200L), rep(NA_integer_, 2048L))
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

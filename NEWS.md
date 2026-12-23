@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` reuses the trimmed source for compact integer bins between missing edges.
+
 * `fct_num()` avoids scanning integer bounds when the endpoint span already exceeds the histogram budget.
 
 * `fct_num()` uses native minimum and maximum for short samples with missing integer observations.
