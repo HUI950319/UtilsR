@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` starts the additional bit loop only when at least three flags are present.
+
 * `.count_missing_values()` uses a scalar presence check on the final value and shares it with the all-missing path.
 
 * `fct_to_combine.default()` defers the run helper lookup until a numeric input is confirmed ordered.

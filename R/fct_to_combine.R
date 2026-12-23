@@ -244,7 +244,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(structure(unname(codes), levels = labels, class = "factor"))
     }
     packed <- 2L * args[[1L]] + args[[2L]]
-    for (i in seq_along(args)[-(1:2)]) packed <- 2L * packed + args[[i]]
+    if (n_args > 2L) {
+      for (i in seq.int(3L, n_args)) packed <- 2L * packed + args[[i]]
+    }
     packed <- packed + 1L
     n_bins <- bitwShiftL(1L, length(args))
     present <- tabulate(packed, nbins = n_bins) > 0L

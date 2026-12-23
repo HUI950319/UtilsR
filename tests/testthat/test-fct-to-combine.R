@@ -1942,3 +1942,16 @@ test_that("Check single numeric combination order before loading run support", {
   x <- rep(c(1, 3, 2), 1000L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Pack a pair of logical columns without constructing a third index", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(args))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  a <- rep(c(FALSE, TRUE, FALSE, TRUE, NA), 600L)
+  b <- rep(c(FALSE, TRUE, TRUE, FALSE, TRUE), 600L)
+  y <- f(a, b)
+  expect_identical(levels(y), c("FALSE & FALSE", "FALSE & TRUE", "TRUE & FALSE", "TRUE & TRUE"))
+  expect_identical(as.integer(y), rep(c(1L, 4L, 2L, 3L, NA_integer_), 600L))
+})
