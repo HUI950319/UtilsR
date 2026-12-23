@@ -798,7 +798,7 @@ plt_alluvial <- function(
       .group = structure(rep(gap_codes, each = n_pairs), levels = all_group_levels,
                          class = "factor"),
       count = 0,
-      group_total = rep.int(observed$group_total, n_gaps),
+      group_total = if (n_gaps == 1L) observed$group_total else rep.int(observed$group_total, n_gaps),
       percent = 0,
       .is_gap = TRUE,
       .y = rep_len(gap_height, n_pairs * n_gaps),

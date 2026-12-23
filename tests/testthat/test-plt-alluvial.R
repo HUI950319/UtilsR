@@ -2513,3 +2513,16 @@ test_that("Use known group blocks when interleaving alluvial gap levels", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Reuse alluvial pair totals directly for a single spacer", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(observed$group_total))) stop("unnecessary rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
