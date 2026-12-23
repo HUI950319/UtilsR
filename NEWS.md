@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.pr_parse()` reuses one missing-level mask when disambiguating factor labels.
+
 * `.pr_parse()` uses known column positions directly for complete matrix selections.
 
 * `.con_dot_counts()` uses the row count for a single grouped identifier.

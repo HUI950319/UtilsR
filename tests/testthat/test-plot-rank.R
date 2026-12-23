@@ -1881,3 +1881,19 @@ test_that("Omit missing-index scans for complete rank matrices", {
   m <- matrix(1:8, 4L, dimnames = list(NULL, c("a", "b")))
   expect_identical(f(m, NULL, NULL, NULL, NULL), list(a = 1:4, b = 5:8))
 })
+
+test_that("Reuse the explicit missing rank level mask", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("is.na" = function(x) {
+    if (identical(substitute(x), quote(labels))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("unnecessary duplicate label mask")
+    }
+    base::is.na(x)
+  }), parent = environment(f))
+  scans <- 0L
+  x <- factor(c("a", "<NA>", NA, "b"), exclude = NULL)
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})

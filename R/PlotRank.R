@@ -591,7 +591,8 @@ PlotRank <- function(
       }
       if (is.factor(grouping) && anyNA(levels(grouping))) {
         labels <- levels(grouping)
-        labels[is.na(labels)] <- tail(make.unique(c(labels[!is.na(labels)], "<NA>")), 1L)
+        missing <- is.na(labels)
+        labels[missing] <- tail(make.unique(c(labels[!missing], "<NA>")), 1L)
         levels(grouping) <- labels
       }
       if (inherits(grouping, "integer64") && !requireNamespace("bit64", quietly = TRUE))
