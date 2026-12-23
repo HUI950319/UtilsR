@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` keeps the observed facet and category columns for one gap.
+
 * `plt_alluvial()` uses the existing pair totals for the gap between two groups.
 
 * `plt_alluvial()` expands gap-adjusted group codes without converting the original factor.

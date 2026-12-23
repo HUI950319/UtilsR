@@ -793,8 +793,8 @@ plt_alluvial <- function(
     stat$.group <- structure(rep(group_codes, each = n_pairs),
                              levels = all_group_levels, class = "factor")
     gap_rows <- data.frame(
-      .facet = rep.int(observed$.facet, n_gaps),
-      .cat_var = rep.int(observed$.cat_var, n_gaps),
+      .facet = if (n_gaps == 1L) observed$.facet else rep.int(observed$.facet, n_gaps),
+      .cat_var = if (n_gaps == 1L) observed$.cat_var else rep.int(observed$.cat_var, n_gaps),
       .group = structure(rep(gap_codes, each = n_pairs), levels = all_group_levels,
                          class = "factor"),
       count = 0,
