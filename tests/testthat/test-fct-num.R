@@ -1453,3 +1453,15 @@ test_that("Skip label hashing for a one-interval numeric factor", {
   labels <- "valid"
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Use ordered endpoint comparisons before scanning for exterior bins", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x[[1L]]))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-1, -4), 900L)
+  b <- c(0, 1, 2, 3)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
