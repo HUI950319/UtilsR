@@ -656,7 +656,10 @@ PlotRank <- function(
           first <- match(keys, grouping)
           found <- which(!is.na(first))
           keys <- if (isFALSE(is.unsorted(first[found]))) keys[found] else keys[found[order(first[found])]]
-          loc <- lapply(keys, function(key) which(if (is.na(key)) is.na(grouping) else grouping == key))
+          loc <- lapply(keys, function(key) {
+            if (is.na(key)) return(NULL)
+            which(if (key) grouping else !grouping)
+          })
           list(key = keys, loc = loc)
         } else if (length(runs) && length(runs) <= 512L) {
           ends <- cumsum(runs)

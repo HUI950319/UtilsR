@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.pr_parse()` omits missing group locations that use the separate missing-label path.
+
 * `.pr_parse()` skips reordering logical keys already in observation order.
 
 * `.pr_parse()` locates missing and logical group keys together.

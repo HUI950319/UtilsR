@@ -1927,3 +1927,15 @@ test_that("Keep encounter order for already ordered logical rank keys", {
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Avoid unused row positions for missing logical rank groups", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (exists("key", parent.frame(), inherits = FALSE) && is.na(parent.frame()$key)) stop("unnecessary which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(NA, TRUE, FALSE), 400L)
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})
