@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` uses the known lower bound when the first row contains level one.
+
 * `.factor_tally()` avoids a row match and tabulation for a pair of observed sparse levels.
 
 * `.factor_tally()` avoids sorting or matching a single observed level mixed with missing codes.

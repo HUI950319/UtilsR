@@ -2756,3 +2756,15 @@ test_that("Count two short sparse factor levels by complement", {
   expect_identical(y$codes, c(2L, 400L))
   expect_identical(y$counts, c(300L, 600L))
 })
+
+test_that("Skip the minimum scan for sparse codes starting at the first level", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(last))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- structure(rep(c(1L, 3L, NA_integer_), 500L), levels = as.character(1:5000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, c(1L, 3L))
+  expect_identical(y$counts, c(500L, 500L))
+})
