@@ -204,7 +204,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     cli::cli_abort("{.arg nbins} must be a single finite integer >= 2 and < {(.Machine$integer.max)}.")
   }
   nbins <- as.integer(nbins)
-  has_na <- !plain_x || !observed_endpoint || anyNA(x)
+  has_na <- !plain_x || is.na(x[[1L]]) || is.na(x[[length(x)]]) || anyNA(x)
   plain_range <- NULL
   integer_quantiles <- plain_x && is.integer(x) && type == "quantile"
   integer_range <- NULL

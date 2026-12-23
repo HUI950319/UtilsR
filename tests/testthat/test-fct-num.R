@@ -1177,3 +1177,13 @@ test_that("Avoid ordering a one-element numeric break vector", {
   x <- 1:30
   expect_identical(f(x, breaks = 5L, labels = c("lo", "hi")), fct_num(x, breaks = 5L, labels = c("lo", "hi")))
 })
+
+test_that("Use missing endpoints before scanning numeric bin input", {
+  f <- fct_num
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("unnecessary anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:4096, NA_integer_)
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+})
