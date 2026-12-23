@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` counts missing-only logical inputs without sorting keys.
+
 * `.con_dot_counts()` reads the representative codes once for repeated factor keys.
 
 * `.con_dot_counts()` skips run discovery for alternating factor keys.

@@ -4535,3 +4535,13 @@ test_that("Share sampled dot factor codes across validity and duplication checks
   d <- data.frame(x = factor(rep(letters[3:1], each = 500L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Handle all missing logical dot groups as one observed key", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("unnecessary order call")
+    base::`order`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(NA, 1400L))
+  expect_identical(f(d, "x"), data.frame(x = NA, n = 1400L))
+})

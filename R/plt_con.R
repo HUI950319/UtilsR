@@ -1145,6 +1145,12 @@ plt_con <- function(data,
     if (is.na(n_true)) {
       n_true <- sum(only_key, na.rm = TRUE)
       n_missing <- sum(is.na(only_key))
+      if (n_missing == n) {
+        counts <- as.data.frame(groups[1L, , drop = FALSE])
+        counts$n <- n
+        rownames(counts) <- NULL
+        return(counts)
+      }
       tally <- c(n - n_true - n_missing, n_true, n_missing)
       keys <- c(FALSE, TRUE, NA)[tally > 0L]
       at <- vapply(keys, match, integer(1L), table = only_key)
