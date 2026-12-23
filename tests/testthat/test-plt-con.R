@@ -4467,3 +4467,14 @@ test_that("Use the known truth value to check a single logical bar group", {
   g <- rep(FALSE, 1200L)
   expect_identical(f(seq_along(g), g), .con_bar_range(seq_along(g), g))
 })
+
+test_that("Return the observed bar domain when all groups are singletons", {
+  f <- .con_bar_range
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(partitions))) stop("unnecessary vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  g <- factor(c("b", "a", NA), levels = c("b", "a"))
+  x <- c(-1, 2, 3)
+  expect_identical(f(x, g), c(-1, 3))
+})

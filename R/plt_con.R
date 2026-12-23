@@ -1948,6 +1948,9 @@ plt_con <- function(data,
   }
   if (!is.object(values)) {
     multiple <- lengths(partitions) > 1L
+    if (!any(multiple)) {
+      return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
+    }
     if (!all(multiple)) partitions <- partitions[multiple]
   }
   intervals <- vapply(partitions, .con_mean_sd, numeric(2),
