@@ -2120,3 +2120,16 @@ test_that("Reuse all labels of the sole varying compact dimension", {
   expect_identical(levels(z), paste(1:3, "a", sep = " & "))
   expect_identical(as.integer(z), rep(1:3, 500L))
 })
+
+test_that("Use variable positions directly to choose the wide tuple encoder", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes > 1L))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(2L, 3L, 1L), 500L), levels = 1:5000)
+  y <- factor(rep(letters[1:3], 500L))
+  z <- f(x, y)
+  expect_identical(as.integer(z), rep(c(2L, 3L, 1L), 500L))
+  expect_identical(levels(z), c("1 & c", "2 & a", "3 & b"))
+})

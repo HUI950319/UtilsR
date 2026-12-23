@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` counts the nonconstant positions without building the same mask twice.
+
 * `fct_to_combine.default()` reuses a complete label vector for a single varying component.
 
 * `fct_to_combine.default()` uses a shared key column directly when repeated dictionaries exceed compact capacity.
