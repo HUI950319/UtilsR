@@ -470,7 +470,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
         keys <- v[cumsum(sizes)]
         positions <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
         if (decreasing) keys <- rev(keys)
-        return(list(codes = rep.int(positions, sizes), labels = as.character(keys)))
+        codes <- if (length(sizes) == n) positions else rep.int(positions, sizes)
+        return(list(codes = codes, labels = as.character(keys)))
       }
     }
     # Keep value identity separate from potentially rounded display labels.

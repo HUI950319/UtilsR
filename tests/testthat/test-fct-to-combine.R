@@ -2001,3 +2001,15 @@ test_that("Check timestamp tuple order before resolving run support", {
   expect_identical(as.integer(y), rep(c(3L, 1L, 2L), 500L))
   expect_identical(as.character(y), paste(x, 1L, sep = " & "))
 })
+
+test_that("Use direct sequence codes for distinct ordered time tuples", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + 1500:1
+  y <- f(x, rep(1L, 1500))
+  expect_identical(as.integer(y), 1500:1)
+  expect_identical(as.character(y), paste(x, 1L, sep = " & "))
+})
