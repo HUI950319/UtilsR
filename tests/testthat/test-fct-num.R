@@ -1383,3 +1383,15 @@ test_that("Check the first fractional observation before probing a whole number 
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Convert only the trimmed double sample for compact quantile bins", {
+  f <- fct_num
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) > 4000L) stop("redundant as.integer call")
+    base::`as.integer`(x, ...)
+  }), parent = environment(f))
+  x <- c(rep(NA_real_, 2048L), rep(1:20, 200L), rep(NA_real_, 2048L))
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

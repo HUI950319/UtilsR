@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` excludes trimmed missing edges from integer conversion and histogram validation.
+
 * `fct_num()` rejects an integer histogram immediately when the first observed value is fractional.
 
 * `fct_num()` reuses the trimmed source for compact integer bins between missing edges.
