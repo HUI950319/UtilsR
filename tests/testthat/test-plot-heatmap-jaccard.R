@@ -2280,3 +2280,15 @@ test_that("Check repeated Jaccard text only after detecting adjacent matches", {
   d <- data.frame(cell_type = rep(1:2, 1200L), gene = paste0("n", 1:2400))
   expect_identical(unname(f(d, return_type = "data")), diag(2))
 })
+
+test_that("Skip feature filtering for an empty Jaccard group selection", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(non_missing))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = c("a", NA, "b"), gene = c(NA, "z", NA))
+  mat <- f(d, return_type = "data")
+  expect_identical(unname(mat), matrix(0, 2, 2))
+  expect_identical(rownames(mat), c("a", "b"))
+})

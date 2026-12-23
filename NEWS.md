@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` returns a zero matrix before splitting an empty set of complete rows.
+
 * `PlotHeatmapJaccard()` defers the run-size helper lookup for high-cardinality text features.
 
 * `PlotHeatmapJaccard()` returns an atomic feature directly when a group contains at most one value.

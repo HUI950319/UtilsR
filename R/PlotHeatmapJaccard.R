@@ -187,6 +187,11 @@ PlotHeatmapJaccard <- function(
   complete <- group_complete && feature_complete
   non_missing <- if (complete) TRUE else if (group_complete) !is.na(features) else
     if (feature_complete) !is.na(group_values) else !is.na(group_values) & !is.na(features)
+  if (return_type == "data" && is.null(filename) && !complete &&
+      !any(non_missing) && !is.object(features) && !is.object(group_values) &&
+      is.atomic(features) && is.atomic(group_values) && !is.object(ct_names)) {
+    return(matrix(0, n_ct, n_ct, dimnames = list(ct_labels, ct_labels)))
+  }
   if (return_type == "data" && is.null(filename) && n_ct == 1L &&
       is.null(group_levels) &&
       (complete || (!is.object(group_values) && is.atomic(group_values)) ||
