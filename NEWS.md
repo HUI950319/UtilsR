@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` returns the membership diagonal directly when a plain character column plays both roles.
+
 * `.resolve_panel_size()` checks a shared start and end coordinate only once.
 
 * `.rasterize_panel_grob()` passes fully populated output lists to grid without a second copy.

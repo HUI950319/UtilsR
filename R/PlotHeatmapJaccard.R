@@ -174,7 +174,8 @@ PlotHeatmapJaccard <- function(
   }
   features <- data[[name_col]]
   if (return_type == "data" && is.null(filename) && is.null(group_levels) &&
-      !is.object(group_values) && (is.integer(group_values) || is.logical(group_values)) &&
+      !is.object(group_values) && (is.integer(group_values) || is.logical(group_values) ||
+                                    is.character(group_values)) &&
       rlang::is_reference(group_values, features)) {
     overlap <- diag(1, n_ct)
     dimnames(overlap) <- list(ct_labels, ct_labels)

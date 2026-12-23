@@ -2188,3 +2188,16 @@ test_that("Ordered disjoint numeric Jaccard ranges need no interval reorder", {
   dimnames(expected) <- list(groups, groups)
   expect_identical(f(d, return_type = "data"), expected)
 })
+
+test_that("Recognise character self-membership in Jaccard matrices", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("two", NA, "one"), 500L)
+  d <- data.frame(g = x)
+  m <- f(d, "g", "g", return_type = "data")
+  expect_identical(unname(m), diag(2))
+  expect_identical(rownames(m), c("two", "one"))
+})
