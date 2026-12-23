@@ -4500,3 +4500,17 @@ test_that("Test text repetition before requesting dot run sizes", {
   d <- data.frame(id = sprintf("k%05d", 1800:1))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Inspect the dot factor level dictionary once for repeated keys", {
+  reads <- 0L
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(levels(only_key)))) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("unnecessary anyNA call")
+    }
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep(c("left", "right"), 700L)))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})

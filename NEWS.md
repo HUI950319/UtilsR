@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` reuses the missing-level check across factor grouping paths.
+
 * `.con_dot_counts()` skips run lookups for high-cardinality text.
 
 * `.con_dot_counts()` uses distinct calendar positions without a run dictionary.

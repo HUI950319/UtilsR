@@ -1106,14 +1106,15 @@ plt_con <- function(data,
   }
   ordinary_factor <- identical(class(only_key), "factor") ||
     identical(class(only_key), c("ordered", "factor"))
-  if (ordinary_factor && length(only_key) >= 1024L && nlevels(only_key) == 1L &&
-      !anyNA(levels(only_key)) && !anyNA(unclass(only_key))) {
+  complete_levels <- ordinary_factor && !anyNA(levels(only_key))
+  if (complete_levels && length(only_key) >= 1024L && nlevels(only_key) == 1L &&
+      !anyNA(unclass(only_key))) {
     counts <- as.data.frame(groups[1L, , drop = FALSE])
     counts$n <- length(only_key)
     rownames(counts) <- NULL
     return(counts)
   }
-  if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key))) {
+  if (complete_levels && length(only_key) >= 1024L) {
     codes <- unclass(only_key)
     if (isFALSE(is.unsorted(codes, strictly = TRUE))) {
       counts <- as.data.frame(groups)
@@ -1122,7 +1123,7 @@ plt_con <- function(data,
       return(counts)
     }
   }
-  if (ordinary_factor && length(only_key) >= 1024L && !anyNA(levels(only_key)) &&
+  if (complete_levels && length(only_key) >= 1024L &&
       "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     at <- seq.int(1L, length(codes) - 1L, length.out = 32L)
     if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L) {
@@ -1194,8 +1195,7 @@ plt_con <- function(data,
   }
   ordinary_key <- (!is.object(only_key) &&
     (is.numeric(only_key) || is.character(only_key) || is.logical(only_key))) ||
-    ((identical(class(only_key), "factor") || identical(class(only_key), c("ordered", "factor"))) &&
-     !anyNA(levels(only_key)))
+    complete_levels
   if (length(by) < 2L || nrow(counts) < 2L || (length(only_key) && ordinary_key)) {
     rownames(counts) <- NULL
     return(counts)
