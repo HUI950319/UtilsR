@@ -720,8 +720,9 @@ plt_alluvial <- function(
   if (length(show_label)) {
     style <- label_args$style
     all_labels <- length(show_label) == nrow(stat)
-    group_name <- if (n_groups == 1L) group_levels[1L] else
-      as.character(if (all_labels) stat$.group else stat$.group[show_label])
+    group_name <- if (n_groups == 1L) group_levels[1L] else if (all_labels) {
+      rep(group_levels, each = n_pairs)
+    } else as.character(stat$.group[show_label])
     format_labels <- function(values, formatter, accuracy) {
       if (length(values) > 1024L && isTRUE(values[[1L]] == values[[length(values)]] &&
           min(values) == max(values))) {

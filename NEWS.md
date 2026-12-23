@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` expands group names directly for fully annotated grids.
+
 * `plt_alluvial()` skips the final label check when the threshold excludes every group.
 
 * `plt_alluvial()` keeps group codes as a sequence for single-pair strata.

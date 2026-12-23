@@ -2487,3 +2487,16 @@ test_that("Omit alluvial annotation scans when no labels qualify", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", label_args = list(style = "name", min_pct = 0.99), fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Use declared group levels for complete alluvial annotations", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (is.factor(x) && length(x) == 6L) stop("unnecessary as.character call")
+    base::`as.character`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", label_args = list(style = "name"), fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
