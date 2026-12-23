@@ -687,7 +687,7 @@ plt_alluvial <- function(
   } else if (n_pairs == 1L) {
     rep.int(sum(stratum_counts), n_groups)
   } else if (n_strata <= nrow(plot_input) / 8L) {
-    totals <- rowSums(matrix(stratum_counts, nrow = n_pairs, ncol = n_groups))
+    totals <- .rowSums(stratum_counts, n_pairs, n_groups)
     rep.int(as.integer(totals), n_groups)
   } else rep.int(tabulate(pair_id, n_pairs), n_groups)
   stat <- data.frame(

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` computes pair totals directly from the existing stratum vector.
+
 * `plt_alluvial()` selects ordered facet pairs at run boundaries without hashing row codes again.
 
 * `plt_alluvial()` skips a string collision scan when distinct integer labels cannot collide.

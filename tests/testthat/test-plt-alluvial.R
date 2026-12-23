@@ -2396,3 +2396,16 @@ test_that("Reuse consecutive pair boundaries when extracting alluvial strata", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", facet = "panel", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Sum alluvial strata without copying them into a matrix", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("matrix" = function(x, ...) {
+    if (identical(substitute(x), quote(stratum_counts))) stop("unnecessary matrix call")
+    base::`matrix`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(1:5, 80), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
