@@ -359,6 +359,10 @@ PlotHeatmapJaccard <- function(
         return(c(values[[1L]], values[[length(values)]]))
       }
       n <- length(values)
+      if (is.logical(values) && n >= 1024L && !anyNA(values)) {
+        both <- if (values[[1L]]) !all(values) else any(values)
+        return(if (both) c(values[[1L]], !values[[1L]]) else values[1L])
+      }
       order_key <- values
       if (is.numeric(values)) {
         if (n >= 1024L && isTRUE(values[[1L]] == values[[n]] && min(values) == max(values)))

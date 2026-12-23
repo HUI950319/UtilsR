@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` uses logical reductions for long single-valued feature groups.
+
 * `PlotHeatmapJaccard()` returns a zero matrix before splitting an empty set of complete rows.
 
 * `PlotHeatmapJaccard()` defers the run-size helper lookup for high-cardinality text features.

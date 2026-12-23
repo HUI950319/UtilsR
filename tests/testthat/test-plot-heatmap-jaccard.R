@@ -2292,3 +2292,14 @@ test_that("Skip feature filtering for an empty Jaccard group selection", {
   expect_identical(unname(mat), matrix(0, 2, 2))
   expect_identical(rownames(mat), c("a", "b"))
 })
+
+test_that("Count constant logical Jaccard features without hashing", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:2, each = 1300L), gene = FALSE)
+  d$gene[25L] <- TRUE
+  expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
+})
