@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` checks ascending integer labels before coercion for small dictionaries as well.
+
 * `.make_break_labels()` avoids hashing formatted labels for strictly increasing integer thresholds of any length.
 
 * `.fct_num_cut()` skips endpoint bin searches for samples known to cross the first threshold.

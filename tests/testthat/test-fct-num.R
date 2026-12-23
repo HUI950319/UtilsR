@@ -1525,3 +1525,15 @@ test_that("Recognize distinct ordered integer cut labels for short dictionaries"
   b <- 1:200
   expect_identical(f(b), c("below_1", paste(1:199, 2:200, sep = "-"), "above_200"))
 })
+
+test_that("Reuse strictly ordered integer labels in small bin dictionaries", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- c(1, 4, 9, 128, NA_real_)
+  b <- 0:100
+  labels <- 1:100
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
