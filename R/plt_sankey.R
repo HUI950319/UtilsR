@@ -567,7 +567,9 @@ plt_sankey <- function(data,
       vapply(columns, stage_is_constant, logical(1L))
   }
   pattern <- if (fill_successors && (all_known_constant || all(constant))) {
-    unlist(lapply(columns, `[`, 1L), use.names = FALSE)
+    if (all(vapply(columns, is.integer, logical(1L)))) {
+      vapply(columns, `[[`, integer(1L), 1L, USE.NAMES = FALSE)
+    } else unlist(lapply(columns, `[`, 1L), use.names = FALSE)
   }
   same_columns <- shared_columns && !length(pattern)
   nodes <- if (length(pattern)) {

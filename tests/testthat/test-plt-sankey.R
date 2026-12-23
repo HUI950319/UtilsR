@@ -1970,3 +1970,12 @@ test_that("Index Sankey successor slots directly at their stage stride", {
   z <- f(d, names(d), letters)
   expect_identical(z$next_node, rep(c("c", "e", NA, "d", "f", NA), 600))
 })
+
+test_that("Extract the shared Sankey pattern without building a list of singletons", {
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list("unlist" = function(...) stop("unnecessary unlist call")), parent = environment(f))
+  d <- data.frame(a = rep.int(1L, 1024L), b = rep.int(2L, 1024L))
+  z <- f(d, names(d), c("x", "y"))
+  expect_identical(as.integer(z$node), rep(1:2, 1024))
+  expect_identical(z$next_node, rep(c("y", NA), 1024))
+})

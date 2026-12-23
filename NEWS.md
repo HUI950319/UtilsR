@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.sankey_path_rows()` collects the stage codes directly for repeated constant rows.
+
 * `.sankey_path_rows()` fills successor labels without a separate row offset vector.
 
 * `plt_upset()` preserves the natural order directly when no member is selected.
