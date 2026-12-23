@@ -4580,3 +4580,13 @@ test_that("Keep complete logical dot tallies without subsetting both counts", {
   d <- data.frame(x = rep(c(TRUE, FALSE), 600L))
   expect_identical(f(d, "x"), data.frame(x = c(TRUE, FALSE), n = c(600L, 600L)))
 })
+
+test_that("Walk packed dot grouping columns in descending index order", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_len(length(keys) - 1L)))) stop("unnecessary rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:3, 400)), b = rep(c(FALSE, TRUE), 600))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})

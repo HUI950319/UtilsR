@@ -1185,7 +1185,7 @@ plt_con <- function(data,
     if (slots <= .Machine$integer.max) {
       codes_for <- function(value) if (is.logical(value)) value + 1L else as.integer(value)
       cell <- codes_for(keys[[length(keys)]])
-      for (j in rev(seq_len(length(keys) - 1L)))
+      for (j in seq.int(length(keys) - 1L, 1L))
         cell <- codes_for(keys[[j]]) + sizes[[j]] * (cell - 1L)
       cell
     }
