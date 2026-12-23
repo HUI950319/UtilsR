@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` checks both endpoints before scanning a single reference level.
+
 * `.do_binary()` avoids allocating and updating a lookup vector for the original two-level order.
 
 * `.relevel_factor()` bypasses replication for one nonmissing sparse observation.

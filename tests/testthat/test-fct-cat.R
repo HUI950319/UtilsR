@@ -2521,3 +2521,13 @@ test_that("Use a constant binary lookup for a two-level reference in original or
   y <- f(x, 1L)
   expect_identical(y, ordered(c("a", NA, "Oth", "a"), levels = c("a", "Oth")))
 })
+
+test_that("Use a present final code to confirm a single binary level", {
+  f <- .do_binary
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(NA_character_, 4000L), "ref"))
+  expect_identical(f(x, 1L), x)
+})
