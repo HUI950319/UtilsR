@@ -1128,8 +1128,9 @@ plt_con <- function(data,
     if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L &&
         "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
-      first <- cumsum(sizes) - sizes + 1L
-      if (length(sizes) < length(codes) / 4L && !anyNA(codes[first]) && !anyDuplicated(codes[first])) {
+      first <- if (length(sizes) < length(codes) / 4L) cumsum(sizes) - sizes + 1L
+      observed <- if (length(first)) codes[first]
+      if (length(observed) && !anyNA(observed) && !anyDuplicated(observed)) {
         counts <- as.data.frame(groups[first, , drop = FALSE])
         counts$n <- sizes
         rownames(counts) <- NULL

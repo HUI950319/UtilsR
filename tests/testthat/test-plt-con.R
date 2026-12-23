@@ -4521,3 +4521,17 @@ test_that("Restrict factor dot run lookups to samples with repeated neighbours",
   d <- data.frame(x = factor(rep(c("a", "b"), 600L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Share sampled dot factor codes across validity and duplication checks", {
+  reads <- 0L
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(i), quote(first))) {
+      reads <<- reads + 1L
+      if (reads > 1L) stop("unnecessary second subset")
+    }
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = factor(rep(letters[3:1], each = 500L)))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})
