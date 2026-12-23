@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` uses distinct calendar positions without a run dictionary.
+
 * `.con_dot_breaks()` retains ordered unique break points without a separate hash table.
 
 * `.con_bar_range()` returns the observed range directly for singleton partitions.

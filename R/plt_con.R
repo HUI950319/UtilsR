@@ -1044,7 +1044,7 @@ plt_con <- function(data,
   cls <- class(only_key)
   time_key <- length(only_key) >= 1024L && is.null(dim(only_key)) &&
     (identical(cls, "Date") || identical(cls, c("POSIXct", "POSIXt")) || identical(cls, "difftime"))
-  if (time_key && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+  if (time_key) {
     raw <- unclass(only_key)
     n <- length(raw)
     decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
@@ -1056,7 +1056,7 @@ plt_con <- function(data,
       rownames(counts) <- NULL
       return(counts)
     }
-    if (isFALSE(is.unsorted(ordered))) {
+    if (isFALSE(is.unsorted(ordered)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
       counts <- as.data.frame(groups[cumsum(sizes) - sizes + 1L, , drop = FALSE])
       counts$n <- sizes

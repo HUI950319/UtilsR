@@ -4486,3 +4486,10 @@ test_that("Skip dot break hashing when every interval is distinct", {
   x <- c(1, 1 + .Machine$double.eps)
   expect_identical(.con_dot_breaks(x), x)
 })
+
+test_that("Check repeated dot calendar keys before resolving run support", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  d <- data.frame(day = as.Date("2025-02-01") + 1:1500)
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})
