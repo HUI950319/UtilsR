@@ -1887,3 +1887,16 @@ test_that("Generate logical combination bit offsets in descending order", {
   expect_identical(levels(y), c("FALSE & TRUE & FALSE", "TRUE & FALSE & TRUE"))
   expect_identical(as.integer(y), c(2L, 1L, NA_integer_, 2L))
 })
+
+test_that("Decode every logical combination without selecting occupied positions", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  a <- rep(c(FALSE, TRUE, FALSE, TRUE, NA), 600L)
+  b <- rep(c(FALSE, TRUE, TRUE, FALSE, TRUE), 600L)
+  y <- f(a, b)
+  expect_identical(levels(y), c("FALSE & FALSE", "FALSE & TRUE", "TRUE & FALSE", "TRUE & TRUE"))
+  expect_identical(as.integer(y), rep(c(1L, 4L, 2L, 3L, NA_integer_), 600L))
+})

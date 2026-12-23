@@ -248,7 +248,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     packed <- packed + 1L
     n_bins <- bitwShiftL(1L, length(args))
     present <- tabulate(packed, nbins = n_bins) > 0L
-    keys <- which(present) - 1L
+    keys <- if (all(present)) seq.int(0L, n_bins - 1L) else which(present) - 1L
     if (!length(keys)) return(structure(unname(packed), levels = character(), class = "factor"))
     fields <- lapply(seq.int(n_args - 1L, 0L), function(i) bitwAnd(keys, bitwShiftL(1L, i)) != 0L)
     labels <- do.call(paste, c(fields, list(sep = sep)))
