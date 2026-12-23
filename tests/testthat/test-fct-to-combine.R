@@ -1865,3 +1865,13 @@ test_that("Skip missing position checks when combining every frame column in ord
   expect_identical(as.character(z$a_b), c("3-a", "2-b", "1-c"))
   expect_identical(z[names(d)], d)
 })
+
+test_that("Bypass length range comparisons for a single combination input", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(lens))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c("z", "b", NA))
+  expect_identical(f(x), factor(c("z", "b", NA)))
+})
