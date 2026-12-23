@@ -698,7 +698,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   columns <- if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
   sizes <- vapply(columns, nlevels, integer(1L))
   smallest <- min(Inf, sizes)
-  if (!smallest) return(NULL)
+  if (!smallest || max(0L, sizes) > min(4096L, n / 4L)) return(NULL)
   key <- seq_along(columns)
   varying <- integer()
   slots <- 1

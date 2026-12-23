@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` rejects dimensions exceeding the cell budget before building any key lists.
+
 * `.factor_tally()` uses the known upper bound when the final row contains the highest level.
 
 * `.factor_tally()` avoids probing high bins when a known low code already exceeds the compact span.

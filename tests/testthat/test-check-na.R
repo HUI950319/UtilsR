@@ -2804,3 +2804,13 @@ test_that("Skip the maximum scan for sparse codes ending at the final level", {
   expect_identical(y$codes, 4999:5000)
   expect_identical(y$counts, c(900L, 900L))
 })
+
+test_that("Reject oversized factor dimensions before searching for aliases", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(columns))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(1:5000), b = factor(rep(1:2, 2500L)))
+  expect_null(f(d, names(d), "n"))
+})
