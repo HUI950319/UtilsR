@@ -4442,3 +4442,18 @@ test_that("Compute dot limits directly for native samples", {
   expect_identical(f(x), seq(1, 9, length.out = 15L))
   expect_identical(f(1:1), 1L)
 })
+
+test_that("Avoid an extra factor-level check while partitioning sparse bar groups", {
+  scans <- 0L
+  f <- .con_bar_range
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(levels(groups)))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("unnecessary duplicate lookup")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  g <- factor(rep(1:3, 420L), levels = 1:2000)
+  x <- seq_along(g)
+  expect_identical(f(x, g), .con_bar_range(x, g))
+})

@@ -1875,8 +1875,8 @@ plt_con <- function(data,
     return(range(c(0, values[[1L]])))
   }
   # A one-observation group has no SD interval; the observed values suffice.
-  if (!is.object(values) && ordinary_factor && nlevels(groups) >= length(groups) &&
-      !anyNA(levels(groups)) &&
+  plain_levels <- ordinary_factor && !anyNA(levels(groups))
+  if (!is.object(values) && plain_levels && nlevels(groups) >= length(groups) &&
       ((length(groups) >= 1024L && {
         codes <- unclass(groups)
         isFALSE(is.unsorted(codes, strictly = TRUE)) ||
@@ -1894,7 +1894,7 @@ plt_con <- function(data,
         isFALSE(is.unsorted(-groups, strictly = TRUE))))) {
     return(range(c(0, suppressWarnings(.con_finite_bounds(values))), finite = TRUE))
   }
-  partitions <- if (ordinary_factor && !anyNA(levels(groups))) {
+  partitions <- if (plain_levels) {
     missing <- anyNA(groups)
     codes <- if (!missing && length(groups) >= 1024L) unclass(groups)
     one_group <- !missing && (nlevels(groups) == 1L ||
