@@ -2249,3 +2249,13 @@ test_that("Defer Jaccard run support checks for mixed group order", {
   d <- data.frame(cell_type = rep(1:4, 400L), gene = rep(11:14, 400L))
   expect_identical(unname(f(d, return_type = "data")), diag(4))
 })
+
+test_that("Return Jaccard row blocks directly for complete ascending group runs", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(list(integer())))) stop("redundant rep call")
+    base::`rep`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:4, each = 300L), gene = 1:1200)
+  expect_identical(unname(f(d, return_type = "data")), diag(4))
+})

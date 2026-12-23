@@ -286,9 +286,12 @@ PlotHeatmapJaccard <- function(
                "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(ids)
       ends <- cumsum(sizes)
-      groups <- rep(list(integer()), n_ct)
-      groups[ids[ends]] <- Map(seq.int, ends - sizes + 1L, ends)
-      groups
+      blocks <- Map(seq.int, ends - sizes + 1L, ends)
+      if (length(sizes) == n_ct && ids[[1L]] == 1L) blocks else {
+        groups <- rep(list(integer()), n_ct)
+        groups[ids[ends]] <- blocks
+        groups
+      }
     } else split(rows, structure(ids, levels = as.character(seq_len(n_ct)), class = "factor"))
   } else NULL
   if (return_type == "data" && is.null(filename) && n_ct == 1L && !is.null(group_rows)) {
