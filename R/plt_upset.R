@@ -839,8 +839,8 @@ plt_upset <- function(data,
         right_end - right_start + 1 == length(right) &&
         isFALSE(is.unsorted(left, strictly = TRUE)) &&
         isFALSE(is.unsorted(right, strictly = TRUE))) {
-      codes[left] <- full_code + bits[[partial[[1L]]]]
-      codes[right] <- full_code + bits[[partial[[2L]]]]
+      if (left_start < lo || left_end > hi) codes[left] <- full_code + bits[[partial[[1L]]]]
+      if (right_start < lo || right_end > hi) codes[right] <- full_code + bits[[partial[[2L]]]]
       codes[seq.int(lo, hi)] <- full_code + sum(bits[partial])
       return(codes)
     }

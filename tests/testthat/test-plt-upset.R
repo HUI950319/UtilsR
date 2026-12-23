@@ -2321,3 +2321,13 @@ test_that("Bypass overlap processing for one partial UpSet membership", {
   expect_identical(f(list(1:5, 2:3, integer())), c(1L, 3L, 3L, 1L, 1L))
   expect_identical(f(list(integer()), 3L), integer(3))
 })
+
+test_that("Fill matching contiguous UpSet ranges in one pass", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+    if (identical(substitute(i), quote(left))) stop("unnecessary range assignment")
+    base::`[<-`(x, i, value)
+  }), parent = environment(f))
+  x <- 1001:4000
+  expect_identical(f(list(x, 1:4000), 5000L), rep(c(2L, 3L, 0L), c(1000, 3000, 1000)))
+})
