@@ -2295,3 +2295,16 @@ test_that("Hand complete raster output lists directly to grid", {
   expect_length(z$children, 2L)
   expect_identical(z$children[[2L]], g$children[[2L]])
 })
+
+test_that("Use a shared coordinate bound for uniform single-cell raster panels", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(to))) stop("unnecessary min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  left <- rep(2L, 48L)
+  gt <- list(layout = data.frame(l = left, r = left))
+  cells <- c(1, 2, 3)
+  read <- function(fn) fn(gt, seq_along(left), "width", NULL, "in", cells)
+  expect_identical(read(f), read(.resolve_panel_size))
+})

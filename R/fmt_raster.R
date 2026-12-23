@@ -677,7 +677,7 @@ fmt_raster <- function(
       to <- to[panel_index]
     }
     uniform <- n >= 8L && isTRUE(from[[1L]] == from[[n]] && to[[1L]] == to[[n]] &&
-      min(from) == max(from) && min(to) == max(to))
+      min(from) == max(from) && (identical(from, to) || min(to) == max(to)))
     if (uniform) {
       size <- if (from[1L] == to[1L]) cell_sizes[from[1L]] else sum(cell_sizes[from[1L]:to[1L]])
       sizes <- rep(size, n)
