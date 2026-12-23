@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` defers the run helper lookup until a numeric input is confirmed ordered.
+
 * `fct_to_combine.default()` uses an integer offset for contiguous observed levels even on short inputs.
 
 * `fct_to_combine.default()` avoids scanning a single-level input with a known final observation.

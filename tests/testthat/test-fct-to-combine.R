@@ -1932,3 +1932,13 @@ test_that("Remap short contiguous factor combinations by offset", {
   x <- ordered(c("d", "c", NA, "c"), levels = letters)
   expect_identical(f(x), factor(c("d", "c", NA, "c")))
 })
+
+test_that("Check single numeric combination order before loading run support", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 3, 2), 1000L)
+  expect_identical(f(x), factor(x))
+})
