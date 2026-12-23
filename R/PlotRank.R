@@ -655,7 +655,7 @@ PlotRank <- function(
           keys <- c(FALSE, TRUE, NA)
           first <- match(keys, grouping)
           found <- which(!is.na(first))
-          keys <- keys[found[order(first[found])]]
+          keys <- if (isFALSE(is.unsorted(first[found]))) keys[found] else keys[found[order(first[found])]]
           loc <- lapply(keys, function(key) which(if (is.na(key)) is.na(grouping) else grouping == key))
           list(key = keys, loc = loc)
         } else if (length(runs) && length(runs) <= 512L) {

@@ -1918,3 +1918,12 @@ test_that("Locate logical rank groups in a single match call", {
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Keep encounter order for already ordered logical rank keys", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("order" = function(...) stop("unnecessary order call")), parent = environment(f))
+  x <- rep(c(FALSE, TRUE, NA), 400L)
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})

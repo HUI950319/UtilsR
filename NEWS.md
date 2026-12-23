@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.pr_parse()` skips reordering logical keys already in observation order.
+
 * `.pr_parse()` locates missing and logical group keys together.
 
 * `.pr_parse()` checks numeric grouping order before requesting consecutive run support.
