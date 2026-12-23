@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` skips the final modulus after all lower dimensions have been decoded.
+
 * `fct_to_combine.default()` uses a descending index for compact tuple decoding without a reversal.
 
 * `fct_to_combine.default()` decodes every compact combination from consecutive keys when all bins occur.

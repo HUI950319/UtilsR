@@ -2061,3 +2061,15 @@ test_that("Decode compact factor dimensions in direct reverse order", {
   expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
   expect_identical(as.integer(y), rep(c(4L, 1L, 3L, 2L), 500L))
 })
+
+test_that("Read the leading component of a compact tuple from its remaining key", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("%%" = function(x, ...) {
+    if (identical(substitute(x), quote(key)) && identical(list(...)[[1L]], 3L)) stop("redundant %% call")
+    base::`%%`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1:3, 600L)
+  y <- f(x, rep(c(1L, 2L), 900L))
+  expect_identical(levels(y), paste(rep(1:3, each = 2L), 1:2, sep = " & "))
+  expect_identical(as.integer(y), rep(c(1L, 4L, 5L, 2L, 3L, 6L), 300L))
+})
