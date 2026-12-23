@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` shares the initial index across candidate and alias processing for varying columns.
+
 * `.factor_cell_counts()` rejects dimensions exceeding the cell budget before building any key lists.
 
 * `.factor_tally()` uses the known upper bound when the final row contains the highest level.

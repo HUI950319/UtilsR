@@ -702,7 +702,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   key <- seq_along(columns)
   varying <- integer()
   slots <- 1
-  candidates <- if (smallest > 1L) seq_along(sizes) else which(sizes > 1L)
+  candidates <- if (smallest > 1L) key else which(sizes > 1L)
   for (j in candidates) {
     same <- if (!length(varying)) 0L else if (length(varying) == 1L) {
       as.integer(rlang::is_reference(columns[[varying[[1L]]]], columns[[j]]))

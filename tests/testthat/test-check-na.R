@@ -2814,3 +2814,15 @@ test_that("Reject oversized factor dimensions before searching for aliases", {
   d <- data.frame(a = factor(1:5000), b = factor(rep(1:2, 2500L)))
   expect_null(f(d, names(d), "n"))
 })
+
+test_that("Reuse initial cell keys for an entirely varying factor frame", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:2, each = 2500L)), b = factor(rep(2:1, 2500L)))
+  z <- f(d, names(d), "n")
+  expect_identical(z$n, rep.int(1250L, 4L))
+  expect_identical(as.integer(z$b), c(1L, 2L, 1L, 2L))
+})
