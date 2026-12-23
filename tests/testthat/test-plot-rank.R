@@ -1871,3 +1871,13 @@ test_that("An isolated ascending rank cutoff uses its current index", {
   n <- 8L
   expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
 })
+
+test_that("Omit missing-index scans for complete rank matrices", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("unnecessary anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  m <- matrix(1:8, 4L, dimnames = list(NULL, c("a", "b")))
+  expect_identical(f(m, NULL, NULL, NULL, NULL), list(a = 1:4, b = 5:8))
+})
