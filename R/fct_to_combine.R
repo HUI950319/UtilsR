@@ -637,7 +637,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     result <- ord
   } else if (length(runs)) {
     result <- rep.int(ord, runs)
-  } else if (is.unsorted(ord)) {
+  } else if (length(ord) > 1L && is.unsorted(ord)) {
     positions <- integer(length(ord))
     positions[ord] <- seq_along(ord)
     result <- positions[ids]

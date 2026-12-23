@@ -2157,3 +2157,13 @@ test_that("Avoid a strict tuple scan when the first descending pair is tied", {
   expect_identical(as.integer(z), x)
   expect_identical(levels(z), paste(1:120, 1:120, sep = " & "))
 })
+
+test_that("Keep group codes directly for a single unordered tuple", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ord))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep("z", 12))
+  expect_identical(f(x, x), factor(rep("z & z", 12)))
+})

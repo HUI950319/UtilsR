@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` avoids checking the order of a one-key group permutation.
+
 * `fct_to_combine.default()` rejects a strictly descending sequence early when its first two codes match.
 
 * `fct_to_combine.default()` checks the endpoint direction before scanning for a strict increase.
