@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` skips endpoint bin searches for samples known to cross the first threshold.
+
 * `.fct_num_cut()` skips descending probes when the integer label span is too short for distinct values.
 
 * `.fct_num_cut()` compares extrema with the known interval boundaries without a second bin lookup.

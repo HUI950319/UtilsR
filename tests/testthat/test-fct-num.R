@@ -1503,3 +1503,15 @@ test_that("Use integer label span to rule out strict descending order", {
   labels <- rep(16:1, each = 16L)
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Rule out one shared bin when endpoints straddle the first cut", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+    if (identical(substitute(x), quote(x[c(1L, n)]))) stop("redundant .bincode call")
+    base::`.bincode`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 3, 2, 4), 450L)
+  b <- c(-Inf, 1, 3, Inf)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
