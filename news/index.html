@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code>.resolve_panel_size()</code> checks a shared start and end coordinate only once.</p></li>
+<ul><li><p><code>.fct_num_cut()</code> checks ascending integer labels before coercion for small dictionaries as well.</p></li>
+<li><p><code>.make_break_labels()</code> avoids hashing formatted labels for strictly increasing integer thresholds of any length.</p></li>
+<li><p><code>.fct_num_cut()</code> skips endpoint bin searches for samples known to cross the first threshold.</p></li>
+<li><p><code>.fct_num_cut()</code> skips descending probes when the integer label span is too short for distinct values.</p></li>
+<li><p><code>.fct_num_cut()</code> compares extrema with the known interval boundaries without a second bin lookup.</p></li>
+<li><p><code>.fct_num_cut()</code> avoids a maximum scan after a lower interior value rules out a constant input.</p></li>
+<li><p><code>.fct_num_cut()</code> checks each endpoint directly before classifying every value as outside the specified interval.</p></li>
+<li><p><code>.fct_num_cut()</code> returns a single nonmissing label without a duplicate search.</p></li>
+<li><p><code>.fct_num_cut()</code> treats the complete infinite span as covered while retaining missing values.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> rules out a constant integer sample from a distinct first pair even when the final row is missing.</p></li>
+<li><p><code>.ordered_type_seven()</code> returns an unnamed interpolated vector directly when no rank labels are present.</p></li>
+<li><p><code>.ordered_type_seven()</code> skips index construction when every fractional rank has identical neighbours.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> excludes trimmed missing edges from integer conversion and histogram validation.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> rejects an integer histogram immediately when the first observed value is fractional.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> reuses the trimmed source for compact integer bins between missing edges.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> avoids scanning integer bounds when the endpoint span already exceeds the histogram budget.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> uses native minimum and maximum for short samples with missing integer observations.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> avoids the ascending scan for reversed or tied break endpoints.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> handles two descending plain cut points without hashing or sorting them.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> uses an observed midpoint to avoid counting all missing values for long vectors with missing edges.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids hashing the output labels when only one wide combination occurs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids checking the order of a one-key group permutation.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> rejects a strictly descending sequence early when its first two codes match.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> checks the endpoint direction before scanning for a strict increase.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> counts the nonconstant positions without building the same mask twice.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> reuses a complete label vector for a single varying component.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> uses a shared key column directly when repeated dictionaries exceed compact capacity.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> uses the unit product of dictionary sizes to bypass a variable field scan.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> omits duplicate detection for one compact result label.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> skips the final modulus after all lower dimensions have been decoded.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> uses a descending index for compact tuple decoding without a reversal.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> decodes every compact combination from consecutive keys when all bins occur.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> tests two input references directly instead of building a one-item argument list.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> short-circuits the full presence scan when a classed final row is missing.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids expanding unit run lengths when each time point is unique.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids run helper discovery for unordered calendar fields.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids retrieving run support for unsorted numeric fields.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> reads ordered text representatives without computing a start index for every block.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> skips duplicate label checks for fewer than two observed factor levels.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> starts the additional bit loop only when at least three flags are present.</p></li>
+<li><p><code>.count_missing_values()</code> uses a scalar presence check on the final value and shares it with the all-missing path.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> defers the run helper lookup until a numeric input is confirmed ordered.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> uses an integer offset for contiguous observed levels even on short inputs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids scanning a single-level input with a known final observation.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids testing an already observed flag value across shared logical inputs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> uses consecutive bit patterns when every logical tuple occurs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> decodes logical tuple bits from a direct descending sequence.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> avoids calculating extrema for a single input length.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> uses guaranteed positions directly on validated complete data frames.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> returns an unchanged factor directly for a matched prefix on short ordinary label orders.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> uses strict descending order to establish uniqueness for long index permutations.</p></li>
+<li><p><code>.check_integer_index()</code> returns an empty index without evaluating missingness or integrality checks.</p></li>
+<li><p><code>.check_integer_index()</code> checks an individual double directly and preserves integer conversion.</p></li>
+<li><p><code>.as_factor()</code> avoids a missingness scan on grouped numeric keys with visibly reversed endpoints.</p></li>
+<li><p><code>.as_factor()</code> constructs compact gapped integer labels from occupied positions.</p></li>
+<li><p><code>.as_factor()</code> checks the minimum bin frequency before allocating a logical selector.</p></li>
+<li><p><code>.as_factor()</code> avoids two run index operations on ordered character categories.</p></li>
+<li><p><code>.as_factor()</code> uses the first known logical value to avoid one full level scan.</p></li>
+<li><p><code>.relevel_factor()</code> reuses integer row codes when the requested permutation fixes every observed level.</p></li>
+<li><p><code>.do_binary()</code> checks both endpoints before scanning a single reference level.</p></li>
+<li><p><code>.do_binary()</code> avoids allocating and updating a lookup vector for the original two-level order.</p></li>
+<li><p><code>.relevel_factor()</code> bypasses replication for one nonmissing sparse observation.</p></li>
+<li><p><code>.recode_factor()</code> reuses target positions on short ordered sequences of distinct sparse codes.</p></li>
+<li><p><code>.recode_factor()</code> keeps existing sparse row codes for an identity mapping of the occupied keys.</p></li>
+<li><p><code>.recode_factor()</code> uses consecutive target positions after filtering away unused levels in matching order.</p></li>
+<li><p><code>.recode_factor()</code> retains the unique level list directly when targets are already identical.</p></li>
+<li><p><code>.recode_factor()</code> maps an exact ordered selection without building the lookup table.</p></li>
+<li><p><code>.recode_factor()</code> avoids duplicate detection on fewer than two selected positions.</p></li>
+<li><p><code>.recode_factor()</code> uses a sole unadorned character selector directly.</p></li>
+<li><p><code>.is_special_value()</code> uses a final logical search when the first of two patterns matched no labels.</p></li>
+<li><p><code>.factor_cell_counts()</code> compares assigned aliases with the initial candidate index when all keys vary.</p></li>
+<li><p><code>.factor_cell_counts()</code> iterates dimensions in reverse without reversing an index vector.</p></li>
+<li><p><code>.factor_cell_counts()</code> uses the known positive row count for a single constant cell.</p></li>
+<li><p><code>.factor_cell_counts()</code> shares the initial index across candidate and alias processing for varying columns.</p></li>
+<li><p><code>.factor_cell_counts()</code> rejects dimensions exceeding the cell budget before building any key lists.</p></li>
+<li><p><code>.factor_tally()</code> uses the known upper bound when the final row contains the highest level.</p></li>
+<li><p><code>.factor_tally()</code> avoids probing high bins when a known low code already exceeds the compact span.</p></li>
+<li><p><code>.factor_tally()</code> defers descending order checks until the sampled rows indicate repeated runs.</p></li>
+<li><p><code>.factor_tally()</code> uses the known lower bound when the first row contains level one.</p></li>
+<li><p><code>.factor_tally()</code> avoids a row match and tabulation for a pair of observed sparse levels.</p></li>
+<li><p><code>.factor_tally()</code> avoids sorting or matching a single observed level mixed with missing codes.</p></li>
+<li><p><code>.factor_tally()</code> skips the missingness mask when the final code is present.</p></li>
+<li><p><code>.count_special_values()</code> reads marker labels at cumulative run ends without calculating start positions.</p></li>
+<li><p><code>.count_missing_values()</code> avoids a second missingness scan for long numeric or logical inputs ending in NA.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> computes one common score for equal-size sets sharing only one feature.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> uses an empty occupied vector immediately for globally unique features.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> writes a lone sparse overlap without building a grouping dictionary.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> does not rescan an empty set of higher multiplicities.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> avoids subsetting the starts again for presorted intervals.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> sums the original size vector for a complete numeric group collection.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> rules out equality without hashing when ordered integer features have disjoint endpoints.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> sets the occupied submatrix directly when every singleton is the same.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> keeps the numeric size vector returned by typed feature counting.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> uses cumulative counts to select representatives of repeated text sets.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> reads numeric features at run ends without two extra index vectors.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> uses logical reductions for long single-valued feature groups.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> returns a zero matrix before splitting an empty set of complete rows.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> defers the run-size helper lookup for high-cardinality text features.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> returns an atomic feature directly when a group contains at most one value.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> uses the range list directly when all groups occur in ascending order.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> avoids listing run helpers when the group order already needs a split.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> only constructs the ascending reference when row and group counts match.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> reuses the matched dictionary per observed group for already compact codes.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> checks missing codes only once for two references to one column.</p></li>
+<li><p><code><a href="../reference/PlotHeatmapJaccard.html">PlotHeatmapJaccard()</a></code> returns the membership diagonal directly when a plain character column plays both roles.</p></li>
+<li><p><code>.resolve_panel_size()</code> checks a shared start and end coordinate only once.</p></li>
 <li><p><code>.rasterize_panel_grob()</code> passes fully populated output lists to grid without a second copy.</p></li>
 <li><p><code>.rasterize_panel_grob()</code> checks the first and last geometry positions instead of scanning the entire run.</p></li>
 <li><p><code>.rasterize_panel_grob()</code> leaves a panel of grid and border children out of text detection.</p></li>

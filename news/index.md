@@ -2,6 +2,351 @@
 
 ## UtilsR 0.6.24
 
+- `.fct_num_cut()` checks ascending integer labels before coercion for
+  small dictionaries as well.
+
+- `.make_break_labels()` avoids hashing formatted labels for strictly
+  increasing integer thresholds of any length.
+
+- `.fct_num_cut()` skips endpoint bin searches for samples known to
+  cross the first threshold.
+
+- `.fct_num_cut()` skips descending probes when the integer label span
+  is too short for distinct values.
+
+- `.fct_num_cut()` compares extrema with the known interval boundaries
+  without a second bin lookup.
+
+- `.fct_num_cut()` avoids a maximum scan after a lower interior value
+  rules out a constant input.
+
+- `.fct_num_cut()` checks each endpoint directly before classifying
+  every value as outside the specified interval.
+
+- `.fct_num_cut()` returns a single nonmissing label without a duplicate
+  search.
+
+- `.fct_num_cut()` treats the complete infinite span as covered while
+  retaining missing values.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  rules out a constant integer sample from a distinct first pair even
+  when the final row is missing.
+
+- `.ordered_type_seven()` returns an unnamed interpolated vector
+  directly when no rank labels are present.
+
+- `.ordered_type_seven()` skips index construction when every fractional
+  rank has identical neighbours.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  excludes trimmed missing edges from integer conversion and histogram
+  validation.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  rejects an integer histogram immediately when the first observed value
+  is fractional.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  reuses the trimmed source for compact integer bins between missing
+  edges.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  avoids scanning integer bounds when the endpoint span already exceeds
+  the histogram budget.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  uses native minimum and maximum for short samples with missing integer
+  observations.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  avoids the ascending scan for reversed or tied break endpoints.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  handles two descending plain cut points without hashing or sorting
+  them.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  uses an observed midpoint to avoid counting all missing values for
+  long vectors with missing edges.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids hashing the output labels when only one wide combination
+  occurs.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids checking the order of a one-key group permutation.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  rejects a strictly descending sequence early when its first two codes
+  match.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  checks the endpoint direction before scanning for a strict increase.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  counts the nonconstant positions without building the same mask twice.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  reuses a complete label vector for a single varying component.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses a shared key column directly when repeated dictionaries exceed
+  compact capacity.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses the unit product of dictionary sizes to bypass a variable field
+  scan.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  omits duplicate detection for one compact result label.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  skips the final modulus after all lower dimensions have been decoded.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses a descending index for compact tuple decoding without a reversal.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  decodes every compact combination from consecutive keys when all bins
+  occur.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  tests two input references directly instead of building a one-item
+  argument list.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  short-circuits the full presence scan when a classed final row is
+  missing.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids expanding unit run lengths when each time point is unique.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids run helper discovery for unordered calendar fields.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids retrieving run support for unsorted numeric fields.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  reads ordered text representatives without computing a start index for
+  every block.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  skips duplicate label checks for fewer than two observed factor
+  levels.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  starts the additional bit loop only when at least three flags are
+  present.
+
+- `.count_missing_values()` uses a scalar presence check on the final
+  value and shares it with the all-missing path.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  defers the run helper lookup until a numeric input is confirmed
+  ordered.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses an integer offset for contiguous observed levels even on short
+  inputs.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids scanning a single-level input with a known final observation.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids testing an already observed flag value across shared logical
+  inputs.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses consecutive bit patterns when every logical tuple occurs.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  decodes logical tuple bits from a direct descending sequence.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  avoids calculating extrema for a single input length.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  uses guaranteed positions directly on validated complete data frames.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  returns an unchanged factor directly for a matched prefix on short
+  ordinary label orders.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  uses strict descending order to establish uniqueness for long index
+  permutations.
+
+- `.check_integer_index()` returns an empty index without evaluating
+  missingness or integrality checks.
+
+- `.check_integer_index()` checks an individual double directly and
+  preserves integer conversion.
+
+- `.as_factor()` avoids a missingness scan on grouped numeric keys with
+  visibly reversed endpoints.
+
+- `.as_factor()` constructs compact gapped integer labels from occupied
+  positions.
+
+- `.as_factor()` checks the minimum bin frequency before allocating a
+  logical selector.
+
+- `.as_factor()` avoids two run index operations on ordered character
+  categories.
+
+- `.as_factor()` uses the first known logical value to avoid one full
+  level scan.
+
+- `.relevel_factor()` reuses integer row codes when the requested
+  permutation fixes every observed level.
+
+- `.do_binary()` checks both endpoints before scanning a single
+  reference level.
+
+- `.do_binary()` avoids allocating and updating a lookup vector for the
+  original two-level order.
+
+- `.relevel_factor()` bypasses replication for one nonmissing sparse
+  observation.
+
+- `.recode_factor()` reuses target positions on short ordered sequences
+  of distinct sparse codes.
+
+- `.recode_factor()` keeps existing sparse row codes for an identity
+  mapping of the occupied keys.
+
+- `.recode_factor()` uses consecutive target positions after filtering
+  away unused levels in matching order.
+
+- `.recode_factor()` retains the unique level list directly when targets
+  are already identical.
+
+- `.recode_factor()` maps an exact ordered selection without building
+  the lookup table.
+
+- `.recode_factor()` avoids duplicate detection on fewer than two
+  selected positions.
+
+- `.recode_factor()` uses a sole unadorned character selector directly.
+
+- `.is_special_value()` uses a final logical search when the first of
+  two patterns matched no labels.
+
+- `.factor_cell_counts()` compares assigned aliases with the initial
+  candidate index when all keys vary.
+
+- `.factor_cell_counts()` iterates dimensions in reverse without
+  reversing an index vector.
+
+- `.factor_cell_counts()` uses the known positive row count for a single
+  constant cell.
+
+- `.factor_cell_counts()` shares the initial index across candidate and
+  alias processing for varying columns.
+
+- `.factor_cell_counts()` rejects dimensions exceeding the cell budget
+  before building any key lists.
+
+- `.factor_tally()` uses the known upper bound when the final row
+  contains the highest level.
+
+- `.factor_tally()` avoids probing high bins when a known low code
+  already exceeds the compact span.
+
+- `.factor_tally()` defers descending order checks until the sampled
+  rows indicate repeated runs.
+
+- `.factor_tally()` uses the known lower bound when the first row
+  contains level one.
+
+- `.factor_tally()` avoids a row match and tabulation for a pair of
+  observed sparse levels.
+
+- `.factor_tally()` avoids sorting or matching a single observed level
+  mixed with missing codes.
+
+- `.factor_tally()` skips the missingness mask when the final code is
+  present.
+
+- `.count_special_values()` reads marker labels at cumulative run ends
+  without calculating start positions.
+
+- `.count_missing_values()` avoids a second missingness scan for long
+  numeric or logical inputs ending in NA.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  computes one common score for equal-size sets sharing only one
+  feature.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  uses an empty occupied vector immediately for globally unique
+  features.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  writes a lone sparse overlap without building a grouping dictionary.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  does not rescan an empty set of higher multiplicities.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  avoids subsetting the starts again for presorted intervals.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  sums the original size vector for a complete numeric group collection.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  rules out equality without hashing when ordered integer features have
+  disjoint endpoints.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  sets the occupied submatrix directly when every singleton is the same.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  keeps the numeric size vector returned by typed feature counting.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  uses cumulative counts to select representatives of repeated text
+  sets.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  reads numeric features at run ends without two extra index vectors.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  uses logical reductions for long single-valued feature groups.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  returns a zero matrix before splitting an empty set of complete rows.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  defers the run-size helper lookup for high-cardinality text features.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  returns an atomic feature directly when a group contains at most one
+  value.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  uses the range list directly when all groups occur in ascending order.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  avoids listing run helpers when the group order already needs a split.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  only constructs the ascending reference when row and group counts
+  match.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  reuses the matched dictionary per observed group for already compact
+  codes.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  checks missing codes only once for two references to one column.
+
+- [`PlotHeatmapJaccard()`](https://hui950319.github.io/UtilsR/reference/PlotHeatmapJaccard.md)
+  returns the membership diagonal directly when a plain character column
+  plays both roles.
+
 - `.resolve_panel_size()` checks a shared start and end coordinate only
   once.
 
