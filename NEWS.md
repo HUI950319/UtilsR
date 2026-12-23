@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` compares extrema with the known interval boundaries without a second bin lookup.
+
 * `.fct_num_cut()` avoids a maximum scan after a lower interior value rules out a constant input.
 
 * `.fct_num_cut()` checks each endpoint directly before classifying every value as outside the specified interval.

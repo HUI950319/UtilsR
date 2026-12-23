@@ -1477,3 +1477,17 @@ test_that("Stop constant bin checks when the minimum differs from the first valu
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Reuse the endpoint bin for equal numeric cutoff bounds", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+    if (identical(substitute(x), quote(bounds))) stop("redundant .bincode call")
+    base::`.bincode`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(2.5, 3, 4), 600L)
+  b <- c(0, 2, 4, 6)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+  x[[200L]] <- 2
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

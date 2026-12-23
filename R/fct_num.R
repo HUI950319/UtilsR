@@ -427,9 +427,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           !is.na(x[[1L]]) && !is.na(x[[n]])) {
         end_codes <- .bincode(x[c(1L, n)], breaks, right = TRUE, include.lowest = TRUE)
         if (isTRUE(end_codes[[1L]] == end_codes[[2L]])) {
-          bounds <- c(min(x), max(x))
-          bound_codes <- .bincode(bounds, breaks, right = TRUE, include.lowest = TRUE)
-          if (isTRUE(bound_codes[[1L]] == bound_codes[[2L]])) code <- bound_codes[[1L]]
+          bin <- end_codes[[1L]]
+          inside <- if (bin == 1L) min(x) >= breaks[[1L]] else min(x) > breaks[[bin]]
+          if (isTRUE(inside) && isTRUE(max(x) <= breaks[[bin + 1L]])) code <- bin
         }
       }
       in_order <- !is.object(x) && is.null(code) && n >= 8192L && last >= 4L && last <= n / 64
