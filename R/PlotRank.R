@@ -334,7 +334,8 @@ PlotRank <- function(
     } else if (!is.object(scores) && n < length(scores)) {
       scores[order(scores, decreasing = TRUE, method = "radix")[seq_len(n)]]
     } else {
-      sort(scores, decreasing = TRUE)[seq_len(n)]
+      sorted <- sort(scores, decreasing = TRUE)
+      if (!is.object(scores) && n == length(scores)) sorted else sorted[seq_len(n)]
     }
     labels <- if (is.null(names(shown))) rep(NA_character_, n) else names(shown)
     if (clean_names && !is.null(names(shown))) {

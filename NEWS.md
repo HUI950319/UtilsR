@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotRank()` returns a fully sorted native score vector without slicing all rows again.
+
 * `.top_ascending_rows()` uses the first position when a boundary tie extends to the start.
 
 * `.top_ascending_rows()` recognises the full upper tie block without searching for its end.

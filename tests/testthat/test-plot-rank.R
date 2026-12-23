@@ -1983,3 +1983,14 @@ test_that("Recognise a rank cutoff tied from the start of an ascending series", 
   x <- c(rep.int(1L, 10000L), 2:10)
   expect_identical(f(x, 30L), head(order(x, decreasing = TRUE), 30L))
 })
+
+test_that("Keep complete native rank sorts without copying the entire result", {
+  f <- PlotRank
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sort(scores, decreasing = TRUE)))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  values <- setNames(c(2, 5, 3, 1, 2), letters[1:5])
+  run <- function(fn) fn(values, max_show = 5L, return_type = "data")
+  expect_identical(run(f), run(PlotRank))
+})
