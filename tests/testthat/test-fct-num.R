@@ -1167,3 +1167,13 @@ test_that("Validate a single floating cut point without two range scans", {
   x <- c(-Inf, 0, 0.125, 1, Inf, NA)
   expect_identical(f(x, breaks = 0.125), fct_num(x, breaks = 0.125))
 })
+
+test_that("Avoid ordering a one-element numeric break vector", {
+  f <- fct_num
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("unnecessary is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- 1:30
+  expect_identical(f(x, breaks = 5L, labels = c("lo", "hi")), fct_num(x, breaks = 5L, labels = c("lo", "hi")))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` bypasses sorting checks for a single native threshold.
+
 * `fct_num()` checks a single cut point directly for finiteness.
 
 * `plt_alluvial()` looks up facet gap heights using the existing codes.
