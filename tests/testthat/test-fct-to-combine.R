@@ -1853,3 +1853,15 @@ test_that("Construct reverse tuple run order directly from the group count", {
   x <- rep(120:1, each = 12)
   expect_identical(f(x, x), fct_to_combine(x, x))
 })
+
+test_that("Skip missing position checks when combining every frame column in order", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = 3:1, b = factor(letters[1:3]))
+  z <- f(d, names(d), sep = "-")
+  expect_identical(as.character(z$a_b), c("3-a", "2-b", "1-c"))
+  expect_identical(z[names(d)], d)
+})

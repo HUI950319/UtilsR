@@ -149,7 +149,7 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
   frame_names <- names(x)
   full_frame <- identical(vars, frame_names)
   positions <- if (full_frame) seq_along(vars) else match(vars, frame_names)
-  if (anyNA(positions)) {
+  if (!full_frame && anyNA(positions)) {
     miss <- vars[is.na(positions)]
     cli::cli_abort("Column{?s} {.val {miss}} not found in the data frame.")
   }
