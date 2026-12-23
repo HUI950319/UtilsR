@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` avoids hashing the output labels when only one wide combination occurs.
+
 * `fct_to_combine.default()` avoids checking the order of a one-key group permutation.
 
 * `fct_to_combine.default()` rejects a strictly descending sequence early when its first two codes match.

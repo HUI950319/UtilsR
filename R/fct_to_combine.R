@@ -626,7 +626,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     field <- if (ascending) codes[[i]] else codes[[i]][first]
     labels[field]
   }), list(sep = sep)))
-  if (anyDuplicated(lvls)) {
+  if (length(lvls) > 1L && anyDuplicated(lvls)) {
     cli::cli_abort(c(
       "Distinct combinations produce the same label.",
       "i" = "Choose a different {.arg sep} or relabel the inputs."

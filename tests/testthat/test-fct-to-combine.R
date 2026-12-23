@@ -2167,3 +2167,13 @@ test_that("Keep group codes directly for a single unordered tuple", {
   x <- factor(rep("z", 12))
   expect_identical(f(x, x), factor(rep("z & z", 12)))
 })
+
+test_that("Skip collision checks for a single wide tuple label", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(100L, 1500L), levels = 1:5000)
+  expect_identical(f(x, x), factor(rep("100 & 100", 1500L)))
+})
