@@ -2337,3 +2337,14 @@ test_that("Avoid duplicate size sorting for small UpSet memberships", {
   environment(f) <- list2env(list("duplicated" = function(...) stop("unnecessary duplicated call")), parent = environment(f))
   expect_identical(f(list(1:2, 1:3, 3:4)), c(3L, 3L, 6L, 4L))
 })
+
+test_that("Inspect only earlier candidates when merging equal UpSet sets", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("duplicated" = function(x, ..., fromLast = FALSE) {
+    if (!fromLast) stop("unnecessary forward duplicate scan")
+    base::duplicated(x, ..., fromLast = fromLast)
+  }), parent = environment(f))
+  x <- 1:1100
+  y <- 2:1101
+  expect_identical(f(list(x, y, x), 1102L), c(5L, rep.int(7L, 1099), 2L, 0L))
+})

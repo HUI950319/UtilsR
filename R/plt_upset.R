@@ -855,7 +855,7 @@ plt_upset <- function(data,
   } else large <- integer()
   if (length(large) >= 2L) {
     matching_sizes <- sizes[large]
-    for (i in large[duplicated(matching_sizes) | duplicated(matching_sizes, fromLast = TRUE)]) {
+    for (i in large[duplicated(matching_sizes, fromLast = TRUE)]) {
       if (bits[[i]] == 0L) next
       candidates <- large[large > i & bits[large] != 0L & matching_sizes == sizes[[i]]]
       if (!length(candidates)) next

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` visits only sets with a later match of the same size.
+
 * `.upset_row_codes()` skips size comparisons when fewer than two sets qualify for merging.
 
 * `.upset_row_codes()` avoids overwriting the contained interval when two dense sets overlap.
