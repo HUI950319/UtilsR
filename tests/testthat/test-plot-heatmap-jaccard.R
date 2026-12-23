@@ -2348,3 +2348,13 @@ test_that("Fill a single Jaccard singleton block without grouping its members", 
   m <- f(d, return_type = "data")
   expect_identical(unname(m), matrix(1, 24, 24))
 })
+
+test_that("Use sorted Jaccard set endpoints to reject unequal supports", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(other))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:6, each = 1100L), gene = 1:6600)
+  expect_identical(unname(f(d, return_type = "data")), diag(6))
+})

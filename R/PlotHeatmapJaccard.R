@@ -431,6 +431,12 @@ PlotHeatmapJaccard <- function(
       other <- top_sets[[i]]
       # Both sets already hold distinct members and have equal lengths.
       if (identical(first_set, other)) next
+      if (!typed_features && is.integer(first_set) && is.integer(other) && length(other) >= 1024L &&
+          isTRUE(first_set[[1L]] != other[[1L]]) && isFALSE(is.unsorted(first_set)) &&
+          isFALSE(is.unsorted(other))) {
+        equal_sets <- FALSE
+        break
+      }
       same <- if (typed_features) {
         !anyNA(vctrs::vec_match(other, first_set))
       } else is.atomic(first_set) && !anyNA(match(other, first_set))
