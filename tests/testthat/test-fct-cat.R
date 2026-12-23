@@ -2499,3 +2499,14 @@ test_that("Reuse short ordered sparse rows for nonidentity recodes", {
   expect_identical(levels(y), c("first", "rest"))
   expect_identical(as.integer(y), c(2L, 2L, 1L))
 })
+
+test_that("Use the new level positions directly for a single observed row", {
+  f <- .relevel_factor
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- ordered("b", levels = letters)
+  y <- f(x, rev(letters))
+  expect_identical(y, ordered("b", levels = rev(letters)))
+})

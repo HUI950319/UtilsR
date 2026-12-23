@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.relevel_factor()` bypasses replication for one nonmissing sparse observation.
+
 * `.recode_factor()` reuses target positions on short ordered sequences of distinct sparse codes.
 
 * `.recode_factor()` keeps existing sparse row codes for an identity mapping of the occupied keys.
