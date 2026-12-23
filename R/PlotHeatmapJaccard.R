@@ -348,6 +348,7 @@ PlotHeatmapJaccard <- function(
       } else feature_values[rows]
       if (typed_features) return(vctrs::vec_unique(values))
       values <- as.vector(values)
+      if (length(values) <= 1L && is.atomic(values)) return(values)
       if (is.logical(values) && length(values) >= 1024L &&
           isTRUE(values[[1L]] != values[[length(values)]])) {
         return(c(values[[1L]], values[[length(values)]]))

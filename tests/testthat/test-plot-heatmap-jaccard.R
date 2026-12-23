@@ -2259,3 +2259,14 @@ test_that("Return Jaccard row blocks directly for complete ascending group runs"
   d <- data.frame(cell_type = rep(1:4, each = 300L), gene = 1:1200)
   expect_identical(unname(f(d, return_type = "data")), diag(4))
 })
+
+test_that("Avoid feature deduplication for singleton Jaccard groups", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = 1:6, gene = letters[1:6])
+  m <- f(d, group_levels = 1:8, return_type = "data")
+  expect_identical(diag(unname(m)), c(rep(1, 6), 0, 0))
+})
