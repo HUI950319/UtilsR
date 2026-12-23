@@ -736,7 +736,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     counts <- tabulate(cells, nbins = slots)
   } else counts <- n
-  complete <- min(counts) > 0L
+  complete <- !length(varying) || min(counts) > 0L
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
   id <- if (length(varying) > 1L) kept - 1L else kept
   decoded <- vector("list", length(vars))

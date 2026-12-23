@@ -2826,3 +2826,15 @@ test_that("Reuse initial cell keys for an entirely varying factor frame", {
   expect_identical(z$n, rep.int(1250L, 4L))
   expect_identical(as.integer(z$b), c(1L, 2L, 1L, 2L))
 })
+
+test_that("Bypass minimum frequency calculation for constant cell keys", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep("a", 4096)), b = ordered(rep("b", 4096)))
+  z <- f(d, names(d), "n")
+  expect_identical(z$n, 4096L)
+  expect_identical(z$b, ordered("b"))
+})
