@@ -896,7 +896,9 @@ plt_con <- function(data,
         if (all(values == converted, na.rm = TRUE)) converted
       }
       if (!is.null(integers)) {
-        codes <- if (low == 1L) integers else integers - as.integer(low) + 1L
+        codes <- if (low == 1L) integers else if (low > -.Machine$integer.max) {
+          integers - (as.integer(low) - 1L)
+        } else integers - as.integer(low) + 1L
         totals <- cumsum(tabulate(codes, nbins = bins))
         observed <- totals[[length(totals)]]
         bounds <- .ordered_type_seven(observed, probs, function(i) low + findInterval(i - 1, totals))

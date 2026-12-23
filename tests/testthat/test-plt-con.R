@@ -4384,3 +4384,13 @@ test_that("Use a trailing missing observation when selecting quantile cleanup", 
   x <- c(seq_len(2048L), NA_integer_)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
+
+test_that("Count compact integer zoom values with one shifted index vector", {
+  f <- .con_quantile_limits
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(integers - as.integer(low)))) stop("unnecessary + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-6L, 0L, 3L, 1L, 10L), 1200L)
+  expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
+})
