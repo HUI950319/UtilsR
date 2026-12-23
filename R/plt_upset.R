@@ -871,7 +871,7 @@ plt_upset <- function(data,
     entries <- sets[partial]
     first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
     last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
-    by_start <- order(first)
+    by_start <- if (isFALSE(is.unsorted(first))) seq_along(first) else order(first)
     if (all(first[by_start[-1L]] > last[by_start[-length(last)]]) &&
         !any(vapply(entries, is.unsorted, logical(1L)))) {
       for (i in partial) codes[sets[[i]]] <- full_code + bits[[i]]

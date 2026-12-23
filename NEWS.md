@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` skips sorting disjoint memberships already in row order.
+
 * `.upset_row_codes()` keeps distinct sets with equal sizes out of code merging.
 
 * `.upset_row_codes()` visits only sets with a later match of the same size.

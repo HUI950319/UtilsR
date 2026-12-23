@@ -2357,3 +2357,12 @@ test_that("Leave distinct equal-size UpSet groups out of bit merging", {
   }), parent = environment(f))
   expect_identical(f(list(1:1500, 1501:3000, 3001:4500)), rep(c(1L, 2L, 4L), each = 1500L))
 })
+
+test_that("Use natural span order for sorted UpSet row assignments", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(first))) stop("unnecessary order call")
+    base::`order`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:2200, 2201:5000)), rep(c(1L, 2L), c(2200L, 2800L)))
+})
