@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ordered_type_seven()` returns an unnamed interpolated vector directly when no rank labels are present.
+
 * `.ordered_type_seven()` skips index construction when every fractional rank has identical neighbours.
 
 * `fct_num()` excludes trimmed missing edges from integer conversion and histogram validation.

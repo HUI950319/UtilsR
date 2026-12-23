@@ -368,7 +368,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     h <- index[interpolate] - lower[interpolate]
     values[interpolate] <- (1 - h) * current + h * next_values
   }
-  unname(values)
+  if (is.null(names(values))) values else unname(values)
 }
 
 # ---- Internal: avoid rematching already computed integer bin codes ----

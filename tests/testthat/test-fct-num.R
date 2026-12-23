@@ -1406,3 +1406,14 @@ test_that("Return tied type seven neighbours before allocating difference positi
   p <- c(0, 0.1, 0.5, 0.9, 1)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
+
+test_that("Keep unnamed interpolated quantile values in place", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- seq(1, 20, by = 1)
+  p <- c(0, 0.25, 0.5, 0.75, 1)
+  expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
+})
