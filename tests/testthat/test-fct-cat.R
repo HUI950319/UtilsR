@@ -2438,3 +2438,15 @@ test_that("Skip the duplicate table for singleton factor recodes", {
   expect_identical(levels(y), c("start", letters[-2L]))
   expect_identical(as.integer(y)[1:2], 2:1)
 })
+
+test_that("Reuse observed factor keys when a sparse recode follows their exact order", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
+  y <- f(x, list(low = "1", high = "2"))
+  expect_identical(levels(y), c("low", "high"))
+  expect_identical(as.integer(y), as.integer(x))
+})

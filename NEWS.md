@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` maps an exact ordered selection without building the lookup table.
+
 * `.recode_factor()` avoids duplicate detection on fewer than two selected positions.
 
 * `.recode_factor()` uses a sole unadorned character selector directly.

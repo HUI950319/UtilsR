@@ -355,7 +355,9 @@ fct_cat <- function(x, ...,
         drop_scores = !identical(unname(lvls[pos]), mapped))
       return(out)
     }
-    groups <- if (ascending && length(pos) == length(lvls)) observed else match(observed, pos)
+    groups <- if (ascending && length(pos) == length(lvls)) {
+      observed
+    } else if (identical(observed, pos)) seq_along(pos) else match(observed, pos)
     if (!anyNA(groups)) {
       target <- mapped[groups]
       new_levels <- unique(mapped)
