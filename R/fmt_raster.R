@@ -843,7 +843,8 @@ fmt_raster <- function(
   visible <- !vapply(children, inherits, logical(1), c("zeroGrob", "null"))
   all_visible <- all(visible)
   if (!all_visible) ordered <- ordered[visible]
-  vector_children <- grepl("^(grill|panel\\.border)", child_names[ordered])
+  vector_children <- grepl("^(grill|panel\\.border)",
+                           if (native_order && all_visible) child_names else child_names[ordered])
   other <- which(!vector_children)
   vector_children[other] <- vapply(ordered[other], function(i) {
     .is_text_grob(g$children[[i]], child_names[i])

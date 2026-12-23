@@ -2249,3 +2249,13 @@ test_that("Check viewport endpoints before scanning for constant raster coordina
   widths <- f(gt, 1:20, "width", NULL, "cm")
   expect_equal(widths, rep(c(3, 4), 10))
 })
+
+test_that("Use native child names directly for visible raster panels", {
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(child_names)) && identical(substitute(i), quote(ordered))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  g <- grid::grobTree(grid::textGrob("x", name = "title"), grid::textGrob("y", name = "axis"))
+  expect_identical(f(g, 1, 1, 72, "in", "transparent"), g)
+})
