@@ -2487,3 +2487,15 @@ test_that("Retain sparse row codes when a recode changes only the observed label
   expect_identical(as.integer(y), as.integer(x))
   expect_identical(levels(y), c("first", "second"))
 })
+
+test_that("Reuse short ordered sparse rows for nonidentity recodes", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(4, 5, 9), levels = 1:100)
+  y <- f(x, list(first = "9", rest = c("4", "5")))
+  expect_identical(levels(y), c("first", "rest"))
+  expect_identical(as.integer(y), c(2L, 2L, 1L))
+})
