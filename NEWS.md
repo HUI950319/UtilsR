@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.sankey_path_rows()` uses supplied stage counts to rule out a constant pattern once.
+
 * `plt_alluvial()` computes pair totals directly from the existing stratum vector.
 
 * `plt_alluvial()` selects ordered facet pairs at run boundaries without hashing row codes again.

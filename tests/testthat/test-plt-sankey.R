@@ -2086,3 +2086,14 @@ test_that("Enumerate Sankey palettes once up to the number of stages", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Reuse known Sankey stage variation in the constant pattern decision", {
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(constant)) && exists("shared_columns", parent.frame(), inherits = FALSE))
+      stop("unnecessary second check")
+    base::all(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = rep(1:2, 600), b = rep(3:4, 600), c = rep(5:6, 600))
+  expect_identical(f(d, names(d), letters, rep(2L, 3)), .sankey_path_rows(d, names(d), letters))
+})
