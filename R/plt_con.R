@@ -950,10 +950,10 @@ plt_con <- function(data,
     isFALSE(is.unsorted(ordered_values))
   run_sizes <- NULL
   if (!one_bin && !ordered) {
-    sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values) &&
-                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    sizes <- if (n >= 1024L && !is.object(values) && is.numeric(values)) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
-      if (sum(values[probe] == values[probe + 1L], na.rm = TRUE) >= 24L) {
+      if (sum(values[probe] == values[probe + 1L], na.rm = TRUE) >= 24L &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(values)
       }
     }

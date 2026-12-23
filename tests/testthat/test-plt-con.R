@@ -4404,3 +4404,11 @@ test_that("Sample fractional zoom values before allocating integer codes", {
   x <- rep(c(1.25, 5, 1, 2.5), 1200L)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
+
+test_that("Check dot run density before querying vector helpers", {
+  f <- .con_dot_bins
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  b <- c(0, 1, 2, 3)
+  expect_identical(f(x, b), .con_dot_bins(x, b))
+})
