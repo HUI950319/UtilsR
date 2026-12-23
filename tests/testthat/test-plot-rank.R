@@ -1973,3 +1973,13 @@ test_that("Recognise an ascending cutoff tied through the final score", {
   x <- c(1:9000, rep(9100L, 1100L))
   expect_identical(f(x, 120L), head(order(x, decreasing = TRUE), 120L))
 })
+
+test_that("Recognise a rank cutoff tied from the start of an ascending series", {
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list("floor" = function(x, ...) {
+    if (identical(substitute(x), quote((left + first) / 2))) stop("unnecessary floor call")
+    base::`floor`(x, ...)
+  }), parent = environment(f))
+  x <- c(rep.int(1L, 10000L), 2:10)
+  expect_identical(f(x, 30L), head(order(x, decreasing = TRUE), 30L))
+})

@@ -471,7 +471,9 @@ PlotRank <- function(
   cutoff <- scores[[pivot]]
   if (total >= 8192L) {
     first <- last <- pivot
-    if (pivot > 1L && scores[[pivot - 1L]] == cutoff) {
+    if (scores[[1L]] == cutoff) {
+      first <- 1L
+    } else if (pivot > 1L && scores[[pivot - 1L]] == cutoff) {
       left <- 0
       while (first - left > 1) {
         middle <- floor((left + first) / 2)
