@@ -2699,3 +2699,13 @@ test_that("Build the initial list of variable cell dimensions without a full mas
   d <- data.frame(a = factor(rep(1:2, 3000)), b = factor(rep(1:3, 2000)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Use a trailing missing number to bypass a redundant presence scan", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(1:5000, NA_integer_)), 1L)
+  expect_identical(f(c(rep(TRUE, 3000L), NA)), 1L)
+})
