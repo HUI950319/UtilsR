@@ -386,7 +386,7 @@ plt_sankey <- function(data,
     if (same_stage) {
       node_codes <- previous_node_codes
     } else if (!missing && length(observed) == level_count) {
-      node_codes <- if (reverse_levels && length(observed) > 1L) length(observed) - codes + 1L else codes
+      node_codes <- if (reverse_levels && length(observed) > 1L) (length(observed) + 1L) - codes else codes
     } else if (!missing && total >= 1024L && length(observed) == total &&
                (identical(codes, observed) ||
                 (codes[[1L]] == observed[[total]] && codes[[total]] == observed[[1L]] &&

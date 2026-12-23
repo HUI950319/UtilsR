@@ -2047,3 +2047,16 @@ test_that("Use a single offset for sparse increasing Sankey codes", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Build decreasing Sankey codes with one vector subtraction", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(length(observed) - codes))) stop("unnecessary + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})
