@@ -852,6 +852,8 @@ plt_upset <- function(data,
   }
   if (length(partial) >= 3L) {
     large <- partial[sizes[partial] >= 1024L]
+  } else large <- integer()
+  if (length(large) >= 2L) {
     matching_sizes <- sizes[large]
     for (i in large[duplicated(matching_sizes) | duplicated(matching_sizes, fromLast = TRUE)]) {
       if (bits[[i]] == 0L) next

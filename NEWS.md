@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` skips size comparisons when fewer than two sets qualify for merging.
+
 * `.upset_row_codes()` avoids overwriting the contained interval when two dense sets overlap.
 
 * `.upset_row_codes()` finishes single partial memberships after one direct assignment.

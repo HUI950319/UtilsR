@@ -2331,3 +2331,9 @@ test_that("Fill matching contiguous UpSet ranges in one pass", {
   x <- 1001:4000
   expect_identical(f(list(x, 1:4000), 5000L), rep(c(2L, 3L, 0L), c(1000, 3000, 1000)))
 })
+
+test_that("Avoid duplicate size sorting for small UpSet memberships", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("duplicated" = function(...) stop("unnecessary duplicated call")), parent = environment(f))
+  expect_identical(f(list(1:2, 1:3, 3:4)), c(3L, 3L, 6L, 4L))
+})
