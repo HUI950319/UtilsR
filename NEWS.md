@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.rasterize_panel_grob()` leaves a panel of grid and border children out of text detection.
+
 * `.rasterize_panel_grob()` uses native names directly when every panel child is visible.
 
 * `.resolve_panel_size()` excludes varying viewport bounds from constant-coordinate scans.

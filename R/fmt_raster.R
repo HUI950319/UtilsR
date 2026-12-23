@@ -846,9 +846,11 @@ fmt_raster <- function(
   vector_children <- grepl("^(grill|panel\\.border)",
                            if (native_order && all_visible) child_names else child_names[ordered])
   other <- which(!vector_children)
-  vector_children[other] <- vapply(ordered[other], function(i) {
-    .is_text_grob(g$children[[i]], child_names[i])
-  }, logical(1))
+  if (length(other)) {
+    vector_children[other] <- vapply(ordered[other], function(i) {
+      .is_text_grob(g$children[[i]], child_names[i])
+    }, logical(1))
+  }
   vector_only <- native_order && (all_visible || !background) && all(vector_children)
   if (!background && vector_only) return(g)
   # A panel background belongs below every run, including vector text.

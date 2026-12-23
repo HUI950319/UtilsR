@@ -2259,3 +2259,13 @@ test_that("Use native child names directly for visible raster panels", {
   g <- grid::grobTree(grid::textGrob("x", name = "title"), grid::textGrob("y", name = "axis"))
   expect_identical(f(g, 1, 1, 72, "in", "transparent"), g)
 })
+
+test_that("Omit text dispatch for panels containing only grid and border grobs", {
+  f <- .rasterize_panel_grob
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered[other]))) stop("unnecessary vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  g <- grid::grobTree(grid::rectGrob(name = "grill.box"), grid::rectGrob(name = "panel.border.2"))
+  expect_identical(f(g, 2, 2, 72, "in", "transparent"), g)
+})
