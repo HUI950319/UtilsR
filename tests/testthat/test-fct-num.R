@@ -1292,3 +1292,14 @@ test_that("Avoid duplicate searches when generating a single threshold label", {
   environment(f) <- list2env(list("anyDuplicated" = function(...) stop("unnecessary anyDuplicated call")), parent = environment(f))
   expect_identical(f(3.5), c("below_3.5", "above_3.5"))
 })
+
+test_that("Check the upper quantile endpoint before constructing an integer histogram", {
+  f <- fct_num
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("unnecessary as.integer call")
+    base::`as.integer`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-100, -50, -35, -98), 1200L)
+  x[[3L]] <- 1e-16
+  expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
+})

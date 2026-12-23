@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` skips integer histograms for fractional maxima even if a subtraction rounds the span.
+
 * `.make_break_labels()` formats a single threshold without building a duplicate dictionary.
 
 * `.fct_num_cut()` checks each extreme endpoint before scanning a whole outer bin.
