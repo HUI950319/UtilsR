@@ -1203,7 +1203,7 @@ plt_con <- function(data,
     } else {
       first <- if (n_keys == 1L) 1L else !duplicated(ids, nmax = n_keys)
       counts <- as.data.frame(groups[first, , drop = FALSE])
-      counts$n <- tabulate(ids, n_keys)
+      counts$n <- if (n_keys == 1L) length(ids) else tabulate(ids, n_keys)
     }
   }
   ordinary_key <- (!is.object(only_key) &&

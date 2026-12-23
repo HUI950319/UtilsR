@@ -4590,3 +4590,13 @@ test_that("Walk packed dot grouping columns in descending index order", {
   d <- data.frame(a = factor(rep(1:3, 400)), b = rep(c(FALSE, TRUE), 600))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Return a single dot group size without tabulating repeated identifiers", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (identical(substitute(x), quote(ids))) stop("unnecessary tabulate call")
+    base::`tabulate`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(3L, 20L))
+  expect_identical(f(d, "x"), data.frame(x = 3L, n = 20L))
+})

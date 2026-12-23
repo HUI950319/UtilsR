@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` uses the row count for a single grouped identifier.
+
 * `.con_dot_counts()` iterates through compact grouping keys in reverse without copying their positions.
 
 * `.con_dot_counts()` keeps both counts directly when both logical levels occur.
