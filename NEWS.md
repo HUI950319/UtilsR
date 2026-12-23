@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` avoids allocating and updating a lookup vector for the original two-level order.
+
 * `.relevel_factor()` bypasses replication for one nonmissing sparse observation.
 
 * `.recode_factor()` reuses target positions on short ordered sequences of distinct sparse codes.

@@ -2510,3 +2510,14 @@ test_that("Use the new level positions directly for a single observed row", {
   y <- f(x, rev(letters))
   expect_identical(y, ordered("b", levels = rev(letters)))
 })
+
+test_that("Use a constant binary lookup for a two-level reference in original order", {
+  f <- .do_binary
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(2L))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c("a", NA, "b", "a"))
+  y <- f(x, 1L)
+  expect_identical(y, ordered(c("a", NA, "Oth", "a"), levels = c("a", "Oth")))
+})
