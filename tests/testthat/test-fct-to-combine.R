@@ -2073,3 +2073,15 @@ test_that("Read the leading component of a compact tuple from its remaining key"
   expect_identical(levels(y), paste(rep(1:3, each = 2L), 1:2, sep = " & "))
   expect_identical(as.integer(y), rep(c(1L, 4L, 5L, 2L, 3L, 6L), 300L))
 })
+
+test_that("Skip label collision hashing for constant compact combinations", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- rep(12L, 2500L)
+  y <- f(x, rep("s", 2500L))
+  expect_identical(levels(y), "12 & s")
+  expect_identical(as.integer(y), rep.int(1L, 2500L))
+})
