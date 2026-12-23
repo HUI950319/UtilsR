@@ -272,7 +272,7 @@ PlotHeatmapJaccard <- function(
     }
     if (n_ct == 1L) {
       list(if (anyNA(ids)) rows[which(ids == 1L)] else rows)
-    } else if (n_ct >= 128L && identical(ids, seq_len(n_ct))) {
+    } else if (n_ct >= 128L && length(ids) == n_ct && identical(ids, seq_len(n_ct))) {
       as.list(rows)
     } else if (n_ct >= 128L && length(ids) == n_ct &&
                isTRUE(ids[[1L]] == n_ct && ids[[n_ct]] == 1L) &&

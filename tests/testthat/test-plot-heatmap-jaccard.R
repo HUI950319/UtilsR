@@ -2227,3 +2227,15 @@ test_that("Match sparse factor group codes without a second Jaccard lookup", {
   m <- f(d, group_levels = c("b", "a"), return_type = "data")
   expect_identical(unname(m), matrix(c(1, .5, .5, 1), 2))
 })
+
+test_that("Avoid testing ascending Jaccard identities for a different row count", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("identical" = function(x, ...) {
+    if (identical(substitute(x), quote(ids))) stop("redundant identical call")
+    base::`identical`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = 1:3, gene = c("x", "z", "x"))
+  m <- f(d, group_levels = 1:150, return_type = "data")
+  expect_identical(sum(m), 5)
+  expect_identical(dim(m), c(150L, 150L))
+})
