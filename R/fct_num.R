@@ -438,8 +438,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         ends <- findInterval(breaks[seq.int(2L, last - 1L)], x)
         rep.int(seq_len(last - 1L), diff(c(0L, ends, n)))
       } else if (length(reversed) && isFALSE(is.unsorted(reversed))) {
-        ends <- n - findInterval(-breaks[seq.int(2L, last - 1L)], reversed, left.open = TRUE)
-        rep.int(seq.int(last - 1L, 1L), rev(diff(c(0L, ends, n))))
+        ends <- findInterval(-breaks[seq.int(last - 1L, 2L)], reversed, left.open = TRUE)
+        rep.int(seq.int(last - 1L, 1L), diff(c(0L, ends, n)))
       } else {
         sizes <- if (!is.object(x) && n >= 1024L && last >= 17L) {
           at <- seq.int(1L, n - 1L, length.out = 32L)

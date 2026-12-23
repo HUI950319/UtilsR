@@ -1262,3 +1262,15 @@ test_that("Bypass ascending bin scans for an out-of-range decreasing sample", {
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Read descending interval counts in reverse cut order", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(diff(c(0L, ends, n))))) stop("unnecessary rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  x <- rep(3:0, each = 3000L)
+  b <- c(0, 1, 2, 3)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
