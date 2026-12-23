@@ -2474,3 +2474,16 @@ test_that("Use the group code sequence for one alluvial category pair", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Omit alluvial annotation scans when no labels qualify", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(stat$.label))) stop("unnecessary is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", label_args = list(style = "name", min_pct = 0.99), fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
