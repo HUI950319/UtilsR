@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.relevel_factor()` reuses integer row codes when the requested permutation fixes every observed level.
+
 * `.do_binary()` checks both endpoints before scanning a single reference level.
 
 * `.do_binary()` avoids allocating and updating a lookup vector for the original two-level order.

@@ -2531,3 +2531,16 @@ test_that("Use a present final code to confirm a single binary level", {
   x <- factor(c(rep(NA_character_, 4000L), "ref"))
   expect_identical(f(x, 1L), x)
 })
+
+test_that("Retain original rows when releveling only unused factor levels", {
+  f <- .relevel_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
+  p <- c(1:2, 5000:3)
+  y <- f(x, levels(x)[p], p)
+  expect_identical(levels(y), levels(x)[p])
+  expect_identical(as.integer(y), as.integer(x))
+})
