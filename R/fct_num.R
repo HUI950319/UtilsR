@@ -214,7 +214,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     integer_limits <- function() {
       if (has_na) c(min(x, na.rm = TRUE), max(x, na.rm = TRUE)) else range(x)
     }
-    if (!isTRUE(x[[1L]] != x[[length(x)]])) {
+    if (!isTRUE(x[[1L]] != x[[length(x)]]) &&
+        !(length(x) > 1L && isTRUE(x[[1L]] != x[[2L]]))) {
       integer_range <- integer_limits()
       if (integer_range[1L] == integer_range[2L]) {
         cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")

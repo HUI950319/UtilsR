@@ -1417,3 +1417,15 @@ test_that("Keep unnamed interpolated quantile values in place", {
   p <- c(0, 0.25, 0.5, 0.75, 1)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
+
+test_that("Use distinct initial integer observations to avoid premature quantile bounds", {
+  f <- fct_num
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:100, NA_integer_)
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

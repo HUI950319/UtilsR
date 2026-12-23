@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` rules out a constant integer sample from a distinct first pair even when the final row is missing.
+
 * `.ordered_type_seven()` returns an unnamed interpolated vector directly when no rank labels are present.
 
 * `.ordered_type_seven()` skips index construction when every fractional rank has identical neighbours.
