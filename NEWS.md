@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` computes one common score for equal-size sets sharing only one feature.
+
 * `PlotHeatmapJaccard()` uses an empty occupied vector immediately for globally unique features.
 
 * `PlotHeatmapJaccard()` writes a lone sparse overlap without building a grouping dictionary.

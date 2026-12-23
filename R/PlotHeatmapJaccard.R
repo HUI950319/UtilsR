@@ -578,6 +578,11 @@ PlotHeatmapJaccard <- function(
     member <- vapply(occupied, function(i) top_sets[[i]][[1L]], numeric(1L))
     for (block in split(occupied, member)) {
       sizes <- set_sizes[block]
+      if (length(block) > 1L && min(sizes) == max(sizes)) {
+        jmat[block, block] <- 1 / (2 * sizes[[1L]] - 1)
+        jmat[block + (block - 1) * n_ct] <- 1
+        next
+      }
       for (i in block) {
         jmat[block, i] <- 1 / (sizes + set_sizes[i] - 1)
         jmat[i, i] <- 1

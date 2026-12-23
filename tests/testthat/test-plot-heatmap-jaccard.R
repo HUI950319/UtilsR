@@ -2416,3 +2416,15 @@ test_that("Avoid scanning pruned Jaccard groups with no shared members", {
   m <- f(d, return_type = "data")
   expect_identical(unname(m), diag(9))
 })
+
+test_that("Fill equal-sized Jaccard single-member blocks in one operation", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:18, each = 2L), gene = as.vector(rbind(0L, 1:18)))
+  m <- f(d, return_type = "data")
+  expect_identical(diag(unname(m)), rep(1, 18))
+  expect_true(all(m[lower.tri(m)] == 1/3))
+})
