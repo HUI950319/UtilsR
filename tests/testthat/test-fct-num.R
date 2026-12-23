@@ -1230,3 +1230,11 @@ test_that("Read two-bin bounds directly without their labels", {
   b <- c(low = -Inf, mid = 3, top = Inf)
   expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
 })
+
+test_that("Preserve plain threshold codes without clearing absent names", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("unname" = function(...) stop("unnecessary unname call")), parent = environment(f))
+  x <- rep(c(-1L, NA, 1L), 500L)
+  b <- c(-Inf, 0, Inf)
+  expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
+})
