@@ -1963,3 +1963,13 @@ test_that("Probe descending rank factor codes before allocating a signed copy", 
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Recognise an ascending cutoff tied through the final score", {
+  f <- .top_ascending_rows
+  environment(f) <- list2env(list("floor" = function(x, ...) {
+    if (identical(substitute(x), quote((last + right) / 2))) stop("unnecessary floor call")
+    base::`floor`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:9000, rep(9100L, 1100L))
+  expect_identical(f(x, 120L), head(order(x, decreasing = TRUE), 120L))
+})
