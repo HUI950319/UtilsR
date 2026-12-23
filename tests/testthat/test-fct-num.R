@@ -1286,3 +1286,9 @@ test_that("Check extreme numeric bin endpoints before computing outer ranges", {
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Avoid duplicate searches when generating a single threshold label", {
+  f <- .make_break_labels
+  environment(f) <- list2env(list("anyDuplicated" = function(...) stop("unnecessary anyDuplicated call")), parent = environment(f))
+  expect_identical(f(3.5), c("below_3.5", "above_3.5"))
+})

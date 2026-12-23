@@ -479,7 +479,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   break_text <- as.character(breaks)
   distinct_integers <- n >= 1024L && is.integer(breaks) && !is.object(breaks) &&
     isFALSE(is.unsorted(breaks, strictly = TRUE))
-  if (!distinct_integers && anyDuplicated(break_text)) {
+  if (n > 1L && !distinct_integers && anyDuplicated(break_text)) {
     break_text <- sprintf("%.17g", breaks)
   }
   middle <- if (n >= 2L) paste0(break_text[-n], "-", break_text[-1L])
