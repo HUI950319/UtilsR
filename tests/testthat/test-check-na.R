@@ -2792,3 +2792,15 @@ test_that("Rule out high bin sampling from the first dense factor code", {
   expect_identical(y$codes, c(1L, 9800L))
   expect_identical(y$counts, c(6000L, 6000L))
 })
+
+test_that("Skip the maximum scan for sparse codes ending at the final level", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- structure(rep(c(4999L, 5000L), 900L), levels = as.character(1:5000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, 4999:5000)
+  expect_identical(y$counts, c(900L, 900L))
+})
