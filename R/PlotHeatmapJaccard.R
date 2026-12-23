@@ -374,11 +374,11 @@ PlotHeatmapJaccard <- function(
       }
       if (is.numeric(values) && n >= 1024L && isFALSE(is.unsorted(order_key))) {
         n <- length(values)
-        starts <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+        if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
-          cumsum(sizes) - sizes + 1L
-        } else c(1L, which(values[-1L] != values[-n]) + 1L)
-        return(values[starts])
+          return(values[cumsum(sizes)])
+        }
+        return(values[c(1L, which(values[-1L] != values[-n]) + 1L)])
       }
       if (is.character(values) && length(values) >= 1024L) {
         n <- length(values)

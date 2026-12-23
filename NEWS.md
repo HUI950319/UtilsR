@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` reads numeric features at run ends without two extra index vectors.
+
 * `PlotHeatmapJaccard()` uses logical reductions for long single-valued feature groups.
 
 * `PlotHeatmapJaccard()` returns a zero matrix before splitting an empty set of complete rows.

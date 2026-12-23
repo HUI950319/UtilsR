@@ -2303,3 +2303,14 @@ test_that("Count constant logical Jaccard features without hashing", {
   d$gene[25L] <- TRUE
   expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
 })
+
+test_that("Read sorted Jaccard feature runs at cumulative positions", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:2, each = 1200L), gene = rep(1:3, each = 800L))
+  m <- f(d, return_type = "data")
+  expect_identical(m[1, 2], 1/3)
+})
