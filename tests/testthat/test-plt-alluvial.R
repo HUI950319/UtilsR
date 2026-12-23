@@ -2448,3 +2448,16 @@ test_that("Use the retained row count for a single alluvial pair", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Use unreplicated pair codes in single group alluvial tables", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(facet_codes)) || identical(substitute(x), quote(category_codes))) stop("unnecessary rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(letters[1:4], 12L), g = "a")
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

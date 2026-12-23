@@ -691,9 +691,9 @@ plt_alluvial <- function(
     rep.int(as.integer(totals), n_groups)
   } else rep.int(tabulate(pair_id, n_pairs), n_groups)
   stat <- data.frame(
-    .facet = structure(rep.int(facet_codes, n_groups),
+    .facet = structure(if (n_groups == 1L) facet_codes else rep.int(facet_codes, n_groups),
                        levels = facet_levels, class = "factor"),
-    .cat_var = structure(rep.int(category_codes, n_groups),
+    .cat_var = structure(if (n_groups == 1L) category_codes else rep.int(category_codes, n_groups),
                          levels = cat_levels, class = "factor"),
     .group = structure(rep(seq_len(n_groups), each = n_pairs),
                        levels = group_levels, class = "factor"),

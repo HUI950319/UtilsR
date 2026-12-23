@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` uses category and facet codes directly for a single group.
+
 * `plt_alluvial()` takes the single pair total from the filtered data.
 
 * `plt_alluvial()` uses distinct sorted calendar keys without requiring run extraction.
