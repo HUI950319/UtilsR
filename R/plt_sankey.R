@@ -304,7 +304,8 @@ plt_sankey <- function(data,
   total <- nrow(data)
   label_style <- if (show_text == "none") "all" else show_text
   show_share <- label_style %in% c("all", "all_wrap", "pct")
-  need_shares <- show_share || label_args$min_pct > 0
+  filter_shares <- show_text != "none" && label_args$min_pct > 0
+  need_shares <- show_share || filter_shares
   offset <- 0L
   previous_stage <- previous_tally <- previous_missing <- NULL
   previous_labels <- previous_proportion <- previous_observed <- previous_node_codes <- NULL
@@ -375,7 +376,7 @@ plt_sankey <- function(data,
     }
     node_levels <- if (length(observed)) paste0(".sankey_", i, "_", seq_along(observed)) else character()
     node_labels[[i]] <- stats::setNames(labels, node_levels)
-    if (need_shares) node_pct[[i]] <- stats::setNames(proportion, node_levels)
+    if (filter_shares) node_pct[[i]] <- stats::setNames(proportion, node_levels)
     if (missing == total ||
         (!missing && length(observed) == 1L && (offset > 0L || level_count > 1L))) {
       data[[label_vars[i]]] <- rep.int(1L + offset, total)
@@ -420,7 +421,7 @@ plt_sankey <- function(data,
   }
   node_counts <- lengths(node_labels)
   node_labels <- unlist(node_labels)
-  node_pct <- unlist(node_pct)
+  if (filter_shares) node_pct <- unlist(node_pct)
 
   # Reshape globally indexed node codes directly into the shared factor.
   all_levels <- names(node_labels) %||% character()
@@ -484,7 +485,7 @@ plt_sankey <- function(data,
     plot <- plot + ggplot2::scale_x_discrete(labels = var_labels)
   }
 
-  eligible_labels <- if (show_text != "none" && label_args$min_pct > 0 &&
+  eligible_labels <- if (filter_shares &&
                          !isTRUE(min(node_pct) >= label_args$min_pct)) {
     node_pct >= label_args$min_pct
   }

@@ -1995,3 +1995,16 @@ test_that("Use shared text columns for two-stage Sankey paths", {
   expect_identical(z$node, rep(x, each = 2L))
   expect_identical(z$next_node, as.vector(rbind(x, NA_character_)))
 })
+
+test_that("Skip collecting Sankey node percentages when label filtering is off", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(node_pct))) stop("unnecessary unlist call")
+    base::`unlist`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})
