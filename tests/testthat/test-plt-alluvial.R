@@ -2422,3 +2422,16 @@ test_that("Check calendar completeness at the ends of alluvial runs", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Defer calendar run discovery until duplicate timestamps are found", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (exists("calendar", parent.frame(), inherits = FALSE)) stop("unnecessary getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = as.Date("2000-01-01") + 1:1050, g = factor("one"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

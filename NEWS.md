@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` uses distinct sorted calendar keys without requiring run extraction.
+
 * `plt_alluvial()` validates dates at existing run boundaries.
 
 * `.sankey_path_rows()` uses supplied stage counts to rule out a constant pattern once.

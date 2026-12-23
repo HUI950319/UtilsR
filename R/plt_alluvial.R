@@ -545,7 +545,7 @@ plt_alluvial <- function(
     }
     n <- length(value)
     calendar <- identical(class(value), "Date") || identical(class(value), c("POSIXct", "POSIXt"))
-    if (calendar && n >= 1024L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (calendar && n >= 1024L) {
       raw <- unclass(value)
       decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
         isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
@@ -555,7 +555,7 @@ plt_alluvial <- function(
         if (!anyNA(keys) && !anyDuplicated(keys)) {
           return(structure(seq_len(n), levels = keys, class = "factor"))
         }
-      } else if (isFALSE(is.unsorted(ordered))) {
+      } else if (isFALSE(is.unsorted(ordered)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
         keys <- as.character(value[cumsum(sizes)])
         if (!anyNA(keys) && !anyDuplicated(keys)) {
