@@ -892,8 +892,11 @@ plt_con <- function(data,
         (low > 0 || high < 0) && low >= -.Machine$integer.max && high <= .Machine$integer.max &&
         low == trunc(low) && high == trunc(high)
       ) {
-        converted <- as.integer(values)
-        if (all(values == converted, na.rm = TRUE)) converted
+        probe <- values[seq.int(1L, n, length.out = 32L)]
+        if (all(probe == trunc(probe), na.rm = TRUE)) {
+          converted <- as.integer(values)
+          if (all(values == converted, na.rm = TRUE)) converted
+        }
       }
       if (!is.null(integers)) {
         codes <- if (low == 1L) integers else if (low > -.Machine$integer.max) {

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_quantile_limits()` avoids allocating an integer histogram candidate for sampled fractional data.
+
 * `.con_quantile_limits()` uses a single translation for most compact integer histograms.
 
 * `.con_quantile_limits()` detects gaps at the edges before scanning all observations.

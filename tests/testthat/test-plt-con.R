@@ -4394,3 +4394,13 @@ test_that("Count compact integer zoom values with one shifted index vector", {
   x <- rep(c(-6L, 0L, 3L, 1L, 10L), 1200L)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
+
+test_that("Sample fractional zoom values before allocating integer codes", {
+  f <- .con_quantile_limits
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("unnecessary as.integer call")
+    base::`as.integer`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.25, 5, 1, 2.5), 1200L)
+  expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
+})
