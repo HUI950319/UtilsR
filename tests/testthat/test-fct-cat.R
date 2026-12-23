@@ -2615,3 +2615,15 @@ test_that("Accept an empty native index before range validation", {
   expect_identical(f(integer(), "index", 4L), integer())
   expect_identical(f(numeric(), "index", 4L), integer())
 })
+
+test_that("Validate a decreasing factor permutation without a duplicate table", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:512)
+  y <- f(x, 512:1)
+  expect_identical(levels(y), rev(levels(x)))
+  expect_identical(as.integer(y), 512:1)
+})

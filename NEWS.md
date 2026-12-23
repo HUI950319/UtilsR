@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` uses strict descending order to establish uniqueness for long index permutations.
+
 * `.check_integer_index()` returns an empty index without evaluating missingness or integrality checks.
 
 * `.check_integer_index()` checks an individual double directly and preserves integer conversion.
