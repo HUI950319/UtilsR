@@ -946,7 +946,8 @@ plt_con <- function(data,
     isFALSE(is.unsorted(-values[seq.int(1L, n, length.out = 32L)]))
   ordered_values <- if (descending) rev(values) else values
   ordered <- ordered_candidate &&
-    isTRUE(ordered_values[[1L]] >= breaks[[1L]] && ordered_values[[n]] <= breaks[[length(breaks)]]) &&
+    isTRUE(ordered_values[[1L]] <= ordered_values[[n]] &&
+      ordered_values[[1L]] >= breaks[[1L]] && ordered_values[[n]] <= breaks[[length(breaks)]]) &&
     isFALSE(is.unsorted(ordered_values))
   run_sizes <- NULL
   if (!one_bin && !ordered) {

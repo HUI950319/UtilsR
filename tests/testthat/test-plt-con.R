@@ -4423,3 +4423,14 @@ test_that("Classify repeated dot bins from the final value in each run", {
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
 })
+
+test_that("Rule out ascending dot scans when endpoints already decrease", {
+  f <- .con_dot_bins
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered_values))) stop("unnecessary is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(7, rep(1:3, 3000L), -2)
+  b <- c(0, 1, 2, 3)
+  expect_identical(f(x, b), .con_dot_bins(x, b))
+})
