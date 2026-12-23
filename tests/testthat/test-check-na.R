@@ -2720,3 +2720,15 @@ test_that("Count special text runs using cumulative ends", {
   expect_identical(f(x), 800)
   expect_identical(f(x, "a"), 400)
 })
+
+test_that("Check both sparse factor endpoints before allocating a missingness mask", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  x <- structure(c(NA_integer_, 2L, 3L, 2L), levels = as.character(1:5000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, 2:3)
+  expect_identical(y$counts, c(2L, 1L))
+})
