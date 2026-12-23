@@ -2230,3 +2230,18 @@ test_that("Count residual members from the two selected set lengths", {
   expect_identical(f(list(3:9, integer(), 4:7)), 2L)
   expect_identical(f(list(3:9, 3:9)), 1L)
 })
+
+test_that("Use the smaller sparse set for the remaining membership probes", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (length(x) > 10L) stop("unnecessary %in% call")
+    base::`%in%`(x, ...)
+  }), parent = environment(f))
+  x <- seq.int(1L, 1000L, by = 3L)
+  expect_identical(f(list(x, c(4L, 9L, 13L))), 3L)
+  large <- seq.int(1L, 120000L, by = 2L)
+  small <- seq.int(2L, 120000L, by = 41L)
+  expect_identical(f(list(large, small)), 3L)
+  expect_identical(f(list(small, large)), 3L)
+  expect_identical(f(list(large, large + 1L)), 2L)
+})

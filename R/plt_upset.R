@@ -724,7 +724,7 @@ plt_upset <- function(data,
           offset + n_small <= n_large && small[[n_small]] == large[[offset + n_small]] &&
           identical(small, large[seq.int(offset + 1L, length.out = n_small)])) {
         length(small)
-      } else if (length(large) >= 1024L && length(small) <= length(large) / 64) {
+      } else if (n_large >= 1024L) {
         at <- findInterval(small, large)
         if (at[[1L]] > 0L) {
           sum(large[at] == small)
@@ -733,7 +733,7 @@ plt_upset <- function(data,
           sum(large[at[present]] == small[present])
         }
       } else {
-        sum(left %in% right)
+        sum(small %in% large)
       }
     }
     return(as.integer(n_common > 0L) + (length(left) > n_common) + (length(right) > n_common))
