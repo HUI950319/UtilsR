@@ -1371,3 +1371,15 @@ test_that("Tabulate only the interior observed integer quantile sample", {
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Check the first fractional observation before probing a whole number histogram", {
+  f <- fct_num
+  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+    if (identical(substitute(x), quote(1L)) && identical(list(...)[[1L]], 6000L)) stop("redundant seq.int call")
+    base::`seq.int`(x, ...)
+  }), parent = environment(f))
+  x <- c(0.5, rep(0:10, length.out = 5998L), 9)
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

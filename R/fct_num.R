@@ -278,7 +278,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       if (is.finite(start) && is.finite(span) && start >= -.Machine$integer.max &&
           plain_range[[2L]] <= .Machine$integer.max && start == trunc(start) &&
           plain_range[[2L]] == trunc(plain_range[[2L]]) &&
-          span < 4096L && span < n / 8L) {
+          span < 4096L && span < n / 8L &&
+          !isTRUE(source[[1L]] != trunc(source[[1L]]))) {
         probe <- x[seq.int(1L, n, length.out = 32L)]
         if (all(probe == trunc(probe), na.rm = TRUE)) {
           integer_x <- as.integer(x)
