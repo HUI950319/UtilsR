@@ -2780,3 +2780,15 @@ test_that("Test dense factor repetition before probing descending order", {
   expect_identical(y$codes, 1:8192)
   expect_identical(y$counts, rep.int(2L, 8192L))
 })
+
+test_that("Rule out high bin sampling from the first dense factor code", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+    if (identical(substitute(x), quote(1L)) && identical(list(...)[[1L]], 12000L)) stop("redundant seq.int call")
+    base::`seq.int`(x, ...)
+  }), parent = environment(f))
+  x <- structure(rep(c(1L, 9800L), 6000L), levels = as.character(1:10000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, c(1L, 9800L))
+  expect_identical(y$counts, c(6000L, 6000L))
+})

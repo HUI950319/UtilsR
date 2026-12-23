@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` avoids probing high bins when a known low code already exceeds the compact span.
+
 * `.factor_tally()` defers descending order checks until the sampled rows indicate repeated runs.
 
 * `.factor_tally()` uses the known lower bound when the first row contains level one.
