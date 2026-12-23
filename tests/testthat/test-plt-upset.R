@@ -2210,3 +2210,13 @@ test_that("Presorted disjoint UpSet spans need no interval ordering pass", {
   expect_identical(f(sets), 30L)
   expect_identical(f(rev(sets)), .upset_observed_intersections(sets))
 })
+
+test_that("Reuse the positions of populated sets for UpSet intersection counts", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes > 0L))) stop("unnecessary sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(integer(), 2:6, 5:7)), 3L)
+  expect_identical(f(list(integer(), 1:2)), 1L)
+})

@@ -685,10 +685,10 @@ plt_upset <- function(data,
 
 .upset_observed_intersections <- function(sets) {
   sizes <- lengths(sets)
-  nonempty <- sum(sizes > 0L)
+  observed <- which(sizes > 0L)
+  nonempty <- length(observed)
   if (nonempty <= 1L) return(nonempty)
   if (nonempty == 2L) {
-    observed <- which(sizes > 0L)
     left <- sets[[observed[1L]]]
     right <- sets[[observed[2L]]]
     # Membership sets are ascending row indices.
@@ -739,7 +739,6 @@ plt_upset <- function(data,
     return(as.integer(n_common > 0L) + sum(sizes[observed] > n_common))
   }
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
-  observed <- which(sizes > 0L)
   starts <- vapply(sets[observed], function(rows) rows[[1L]], numeric(1L))
   ends <- last[observed]
   observed_sizes <- sizes[observed]

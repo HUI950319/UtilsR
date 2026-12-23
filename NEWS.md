@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` locates nonempty sets once when counting intersections.
+
 * `pr_spark()` avoids sorting a single observed category among unused factor levels.
 
 * `pr_spark()` avoids sorting and matching small samples when every whole-number bin has one value.
