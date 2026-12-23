@@ -755,6 +755,7 @@ plt_upset <- function(data,
     next_block <- c(gaps, nonempty)
     counts <- vapply(seq_along(next_block), function(i) {
       lower <- if (i == 1L) 1L else gaps[[i - 1L]] + 1L
+      if (lower == next_block[[i]]) return(1L)
       .upset_observed_intersections(sets[observed[by_start[lower:next_block[[i]]]]])
     }, integer(1L))
     return(sum(counts))

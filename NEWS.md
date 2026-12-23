@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` counts isolated sets directly alongside overlapping components.
+
 * `.upset_observed_intersections()` recognises identical dense sets by their endpoints and size.
 
 * `.upset_observed_intersections()` uses zero lookup indices to omit members before the first matching span.

@@ -2265,3 +2265,12 @@ test_that("Bypass repeated equality checks for identical dense spans", {
   x <- seq_len(4096L)
   expect_identical(f(list(x, as.double(x), integer(), x)), 1L)
 })
+
+test_that("Count singleton UpSet components without another intersection pass", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list(".upset_observed_intersections" = function(sets) {
+    if (length(sets) == 1L) stop("unnecessary recursion")
+    .upset_observed_intersections(sets)
+  }), parent = environment(f))
+  expect_identical(f(list(1:4, 8:11, 9:13, 99L)), 5L)
+})
