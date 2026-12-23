@@ -1977,3 +1977,15 @@ test_that("Collect combination text representatives at cumulative run ends", {
   expect_identical(levels(y), c("a & 1", "b & 1", "d & 1"))
   expect_identical(as.integer(y), rep(c(3L, 1L, 2L), each = 500L))
 })
+
+test_that("Defer numeric tuple run lookup until the key order is verified", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.5, 0.5, 2.5), 600L)
+  z <- f(x, rep("a", length(x)))
+  expect_identical(as.integer(z), rep(c(2L, 1L, 3L), 600L))
+  expect_identical(levels(z), c("0.5 & a", "1.5 & a", "2.5 & a"))
+})

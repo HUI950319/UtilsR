@@ -452,7 +452,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(list(codes = seq.int(n, 1L), labels = as.character(rev(v))))
     }
     if (!is.object(v) && is.numeric(v) && n >= 1024L &&
-        "vec_run_sizes" %in% getNamespaceExports("vctrs") && isFALSE(is.unsorted(ordered))) {
+        isFALSE(is.unsorted(ordered)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
       values <- v[cumsum(sizes)]
       if (descending) values <- rev(values)
