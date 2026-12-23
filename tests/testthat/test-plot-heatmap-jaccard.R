@@ -2404,3 +2404,15 @@ test_that("Skip grouping a single sparse Jaccard pair", {
   expect_identical(m[1, 24], 1/3)
   expect_identical(m[1, 2], 0)
 })
+
+test_that("Avoid scanning pruned Jaccard groups with no shared members", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+    if (identical(substitute(x), quote(set_sizes))) stop("redundant cumsum call")
+    base::`cumsum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:9, each = 10L), gene = letters[1L])
+  d$gene <- paste0("gene", 1:90)
+  m <- f(d, return_type = "data")
+  expect_identical(unname(m), diag(9))
+})

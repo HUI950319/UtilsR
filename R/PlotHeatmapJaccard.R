@@ -557,7 +557,9 @@ PlotHeatmapJaccard <- function(
         duplicated(membership) | duplicated(membership, fromLast = TRUE)
       }
     }
-    if (!is.null(first_at) || !all(shared)) {
+    if (is.null(first_at) && !any(shared)) {
+      occupied <- integer()
+    } else if (!is.null(first_at) || !all(shared)) {
       end <- cumsum(set_sizes)
       for (i in occupied) {
         rows <- seq.int(end[i] - set_sizes[i] + 1, end[i])
