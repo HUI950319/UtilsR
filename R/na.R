@@ -484,7 +484,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
           if (length(sizes) < n / 4L) {
-            keys <- x[cumsum(sizes) - sizes + 1L]
+            keys <- x[cumsum(sizes)]
             hit <- .is_special_value(keys, special)
             if (!any(hit)) return(0)
             if (all(hit)) return(n + 0)

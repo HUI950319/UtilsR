@@ -2709,3 +2709,14 @@ test_that("Use a trailing missing number to bypass a redundant presence scan", {
   expect_identical(f(c(1:5000, NA_integer_)), 1L)
   expect_identical(f(c(rep(TRUE, 3000L), NA)), 1L)
 })
+
+test_that("Count special text runs using cumulative ends", {
+  f <- .count_special_values
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("unknown", "a", NA, "unknown"), each = 400L)
+  expect_identical(f(x), 800)
+  expect_identical(f(x, "a"), 400)
+})

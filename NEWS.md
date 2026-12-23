@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.count_special_values()` reads marker labels at cumulative run ends without calculating start positions.
+
 * `.count_missing_values()` avoids a second missingness scan for long numeric or logical inputs ending in NA.
 
 * `PlotHeatmapJaccard()` computes one common score for equal-size sets sharing only one feature.
