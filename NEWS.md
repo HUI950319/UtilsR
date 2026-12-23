@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_sankey()` creates decreasing codes directly for sparse ordered stages.
+
 * `plt_sankey()` avoids storing a percentage lookup for unfiltered labels.
 
 * `.sankey_path_rows()` reuses a shared character stage for two-column transitions.

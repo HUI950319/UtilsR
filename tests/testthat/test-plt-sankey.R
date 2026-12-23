@@ -2008,3 +2008,16 @@ test_that("Skip collecting Sankey node percentages when label filtering is off",
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Reverse sparse Sankey ranks directly in run order", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(ranks))) stop("unnecessary rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(c(1L, 10L, 100L), each = 400L), levels = 1:5000), b = "x")
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})

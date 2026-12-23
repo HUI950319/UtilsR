@@ -403,8 +403,8 @@ plt_sankey <- function(data,
                 (isTRUE(codes[[1L]] > codes[[total]]) && isFALSE(is.unsorted(-codes))))) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
       ascending <- codes[[1L]] <= codes[[total]]
-      ranks <- seq_along(sizes)
-      node_codes <- rep.int(if (ascending == reverse_levels) rev(ranks) else ranks, sizes)
+      ranks <- if (ascending == reverse_levels) seq.int(length(sizes), 1L) else seq_along(sizes)
+      node_codes <- rep.int(ranks, sizes)
     } else if (level_count <= total && (!missing || length(observed) >= 1024L)) {
       lookup <- rep.int(NA_integer_, level_count)
       positions <- seq_along(observed)
