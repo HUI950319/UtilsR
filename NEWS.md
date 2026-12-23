@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` decodes every compact combination from consecutive keys when all bins occur.
+
 * `fct_to_combine.default()` tests two input references directly instead of building a one-item argument list.
 
 * `fct_to_combine.default()` short-circuits the full presence scan when a classed final row is missing.

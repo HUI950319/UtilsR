@@ -2037,3 +2037,15 @@ test_that("Compare two shared tuple inputs without slicing the argument list", {
   expect_identical(levels(y), c("y & y", "z & z"))
   expect_identical(as.integer(y), as.integer(x))
 })
+
+test_that("Use consecutive keys directly for fully occupied tuple dictionaries", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(2L, 1L, 2L, 1L), 500L)
+  y <- f(x, rep(c("b", "a", "a", "b"), 500L))
+  expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
+  expect_identical(as.integer(y), rep(c(4L, 1L, 3L, 2L), 500L))
+})

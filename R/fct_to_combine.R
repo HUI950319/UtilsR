@@ -534,7 +534,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       for (j in varying[-1L]) packed <- (packed - 1L) * sizes[j] + codes[[j]]
       counts <- if (space == 1L) group_n else tabulate(packed, nbins = space)
       present <- counts > 0L
-      key <- which(present) - 1L
+      key <- if (all(present)) seq.int(0L, length(present) - 1L) else which(present) - 1L
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
       prefix <- length(key) > 0L && key[[length(key)]] == length(key) - 1L
       fields <- vector("list", length(codes))
