@@ -2109,3 +2109,14 @@ test_that("Group large identical combination inputs by their common codes", {
   expect_identical(as.integer(z), x)
   expect_identical(levels(z), paste(1:120, 1:120, sep = " & "))
 })
+
+test_that("Reuse all labels of the sole varying compact dimension", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(index))) stop("redundant + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  z <- f(rep(1:3, 500L), rep("a", 1500L))
+  expect_identical(levels(z), paste(1:3, "a", sep = " & "))
+  expect_identical(as.integer(z), rep(1:3, 500L))
+})

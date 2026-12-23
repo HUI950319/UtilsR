@@ -545,8 +545,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
           fields[[j]] <- inputs[[j]]$labels
         } else {
           leading <- j == varying[[1L]]
-          index <- if (leading) key else key %% sizes[[j]]
-          fields[[j]] <- inputs[[j]]$labels[index + 1L]
+          if (length(varying) == 1L && length(key) == sizes[[j]]) {
+            fields[[j]] <- inputs[[j]]$labels
+          } else {
+            index <- if (leading) key else key %% sizes[[j]]
+            fields[[j]] <- inputs[[j]]$labels[index + 1L]
+          }
           if (!leading) key <- key %/% sizes[[j]]
         }
       }
