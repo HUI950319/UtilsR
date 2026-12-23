@@ -1429,3 +1429,15 @@ test_that("Use distinct initial integer observations to avoid premature quantile
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Assign the sole unbounded numeric interval without a bin search", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant .bincode call")
+    base::`.bincode`(x, ...)
+  }), parent = environment(f))
+  x <- c(-Inf, -2, 0, 1, Inf, NA_real_, NaN)
+  b <- c(-Inf, Inf)
+  labels <- "all"
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
