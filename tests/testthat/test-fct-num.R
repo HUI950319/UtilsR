@@ -1515,3 +1515,13 @@ test_that("Rule out one shared bin when endpoints straddle the first cut", {
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Recognize distinct ordered integer cut labels for short dictionaries", {
+  f <- .make_break_labels
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(break_text))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  b <- 1:200
+  expect_identical(f(b), c("below_1", paste(1:199, 2:200, sep = "-"), "above_200"))
+})

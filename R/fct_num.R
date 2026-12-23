@@ -485,7 +485,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
 .make_break_labels <- function(breaks) {
   n <- length(breaks)
   break_text <- as.character(breaks)
-  distinct_integers <- n >= 1024L && is.integer(breaks) && !is.object(breaks) &&
+  distinct_integers <- n > 1L && is.integer(breaks) && !is.object(breaks) &&
     isFALSE(is.unsorted(breaks, strictly = TRUE))
   if (n > 1L && !distinct_integers && anyDuplicated(break_text)) {
     break_text <- sprintf("%.17g", breaks)

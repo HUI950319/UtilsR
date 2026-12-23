@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.make_break_labels()` avoids hashing formatted labels for strictly increasing integer thresholds of any length.
+
 * `.fct_num_cut()` skips endpoint bin searches for samples known to cross the first threshold.
 
 * `.fct_num_cut()` skips descending probes when the integer label span is too short for distinct values.
