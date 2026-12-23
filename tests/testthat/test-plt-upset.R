@@ -794,7 +794,7 @@ test_that("UpSet combination enumeration batches the full set limit", {
   }, .package = "utils")
   result <- plt_upset(sets, output = "data")
   expect_identical(result, expected)
-  expect_identical(sizes, seq_len(n))
+  expect_identical(sizes, seq.int(2L, n))
   expect_length(levels(result$intersect_group), 65536L)
 })
 
@@ -2365,4 +2365,14 @@ test_that("Use natural span order for sorted UpSet row assignments", {
     base::`order`(x, ...)
   }), parent = environment(f))
   expect_identical(f(list(1:2200, 2201:5000)), rep(c(1L, 2L), c(2200L, 2800L)))
+})
+
+test_that("Build singleton UpSet combinations directly from set names", {
+  f <- plt_upset
+  environment(f) <- list2env(list(".colSums" = function(x, m, n, ...) {
+    if (m == 1L) stop("unnecessary singleton aggregation")
+    base::.colSums(x, m, n, ...)
+  }), parent = environment(f))
+  d <- list(A = 1:3, B = 2:4, C = 4:6)
+  expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
