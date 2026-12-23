@@ -2370,3 +2370,16 @@ test_that("Extract integer alluvial categories at cumulative counts", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Avoid rechecking integer alluvial labels for formatting collisions", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(value_levels))) stop("unnecessary anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(c(7L, 0L, -3L, 7L), 50L), g = factor(c("a", "b")))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

@@ -539,7 +539,7 @@ plt_alluvial <- function(
           value[!duplicated(codes, nmax = n_levels)]
       }
       value_levels <- as.character(keys)
-      if (anyDuplicated(value_levels))
+      if (!is.integer(value) && anyDuplicated(value_levels))
         value_levels <- make.unique(format(keys, digits = 17, trim = TRUE))
       return(structure(as.integer(codes), levels = unname(value_levels), class = "factor"))
     }
