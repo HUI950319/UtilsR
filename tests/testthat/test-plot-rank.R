@@ -1939,3 +1939,15 @@ test_that("Avoid unused row positions for missing logical rank groups", {
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Check opposite rank factor endpoints before scanning for constant groups", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("unnecessary min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("a", "b"), each = 700))
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})

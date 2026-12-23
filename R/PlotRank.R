@@ -688,7 +688,8 @@ PlotRank <- function(
         } else {
           raw_codes <- as.integer(grouping)
           first <- if (length(raw_codes) >= 1024L) raw_codes[[1L]]
-          if (length(first) && isTRUE(min(raw_codes) == first && max(raw_codes) == first)) {
+          if (length(first) && isTRUE(first == raw_codes[[length(raw_codes)]] &&
+              min(raw_codes) == first && max(raw_codes) == first)) {
             rows <- vector("list", length(grps))
             rows[[first]] <- seq_along(grouping)
             rows

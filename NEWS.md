@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.pr_parse()` rules out constant factor groups from differing endpoint codes.
+
 * `.pr_parse()` omits missing group locations that use the separate missing-label path.
 
 * `.pr_parse()` skips reordering logical keys already in observation order.
