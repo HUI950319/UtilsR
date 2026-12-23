@@ -417,7 +417,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
         if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L &&
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
-          keys <- if (length(sizes) < n / 4L) v[cumsum(sizes) - sizes + 1L]
+          keys <- if (length(sizes) < n / 4L) v[cumsum(sizes)]
           if (length(keys) && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
             if (is.unsorted(keys)) {
               ordered <- order(keys)

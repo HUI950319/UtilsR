@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` reads ordered text representatives without computing a start index for every block.
+
 * `fct_to_combine.default()` skips duplicate label checks for fewer than two observed factor levels.
 
 * `fct_to_combine.default()` starts the additional bit loop only when at least three flags are present.

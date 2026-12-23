@@ -1965,3 +1965,15 @@ test_that("Skip collision hashing for sparse factors with one used label", {
   x <- factor(c("b", NA, "b"), levels = letters)
   expect_identical(f(x), factor(c("b", NA, "b")))
 })
+
+test_that("Collect combination text representatives at cumulative run ends", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("d", "a", "b"), each = 500L)
+  y <- f(x, rep(1L, length(x)))
+  expect_identical(levels(y), c("a & 1", "b & 1", "d & 1"))
+  expect_identical(as.integer(y), rep(c(3L, 1L, 2L), each = 500L))
+})
