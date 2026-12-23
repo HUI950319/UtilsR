@@ -1395,3 +1395,14 @@ test_that("Convert only the trimmed double sample for compact quantile bins", {
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Return tied type seven neighbours before allocating difference positions", {
+  f <- .ordered_type_seven
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(unequal))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1:3, each = 4L)
+  p <- c(0, 0.1, 0.5, 0.9, 1)
+  expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
+})

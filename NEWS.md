@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ordered_type_seven()` skips index construction when every fractional rank has identical neighbours.
+
 * `fct_num()` excludes trimmed missing edges from integer conversion and histogram validation.
 
 * `fct_num()` rejects an integer histogram immediately when the first observed value is fractional.
