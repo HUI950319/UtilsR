@@ -4545,3 +4545,18 @@ test_that("Handle all missing logical dot groups as one observed key", {
   d <- data.frame(x = rep(NA, 1400L))
   expect_identical(f(d, "x"), data.frame(x = NA, n = 1400L))
 })
+
+test_that("Use a single lookup for early mixed logical dot representatives", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("unnecessary vapply call")
+    base::`vapply`(x, ...)
+  }, match = function(x, table, ...) {
+    if (length(x) == 3L && length(table) > 32L) stop("scanned all rows for early keys")
+    base::match(x, table, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(c(NA, TRUE, FALSE, NA), 400L))
+  expect_identical(f(d, "x"), data.frame(x = c(NA, TRUE, FALSE), n = c(800L, 400L, 400L)))
+  late <- data.frame(x = rep(c(TRUE, NA, FALSE), c(1200L, 1L, 3L)))
+  expect_identical(f(late, "x"), data.frame(x = c(TRUE, NA, FALSE), n = c(1200L, 1L, 3L)))
+})

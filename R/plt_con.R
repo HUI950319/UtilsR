@@ -1153,7 +1153,9 @@ plt_con <- function(data,
       }
       tally <- c(n - n_true - n_missing, n_true, n_missing)
       keys <- c(FALSE, TRUE, NA)[tally > 0L]
-      at <- vapply(keys, match, integer(1L), table = only_key)
+      at <- match(keys, only_key[seq_len(32L)])
+      missing <- is.na(at)
+      if (any(missing)) at[missing] <- match(keys[missing], only_key)
       order_at <- order(at)
       rows <- at[order_at]
       tally <- tally[tally > 0L][order_at]
