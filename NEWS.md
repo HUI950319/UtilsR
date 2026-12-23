@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` writes a lone sparse overlap without building a grouping dictionary.
+
 * `PlotHeatmapJaccard()` does not rescan an empty set of higher multiplicities.
 
 * `PlotHeatmapJaccard()` avoids subsetting the starts again for presorted intervals.

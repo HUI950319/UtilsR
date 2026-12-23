@@ -2392,3 +2392,15 @@ test_that("Bypass the pair expansion for features observed exactly twice", {
   expect_identical(m[1, 24], 1/3)
   expect_identical(m, t(m))
 })
+
+test_that("Skip grouping a single sparse Jaccard pair", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("attr" = function(x, ...) {
+    if (identical(substitute(x), quote(ids))) stop("redundant attr call")
+    base::`attr`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:24, each = 2L), gene = c(1:47, 1L))
+  m <- f(d, return_type = "data")
+  expect_identical(m[1, 24], 1/3)
+  expect_identical(m[1, 2], 0)
+})

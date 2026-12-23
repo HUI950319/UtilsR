@@ -518,6 +518,9 @@ PlotHeatmapJaccard <- function(
         counts <- tabulate(keys, nbins = slots)
         pairs <- which(counts > 0L)
         counts <- counts[pairs]
+      } else if (length(keys) == 1L) {
+        pairs <- keys
+        counts <- 1L
       } else {
         ids <- vctrs::vec_group_id(keys)
         distinct <- attr(ids, "n")
