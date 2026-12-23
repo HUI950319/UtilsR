@@ -2239,3 +2239,13 @@ test_that("Avoid testing ascending Jaccard identities for a different row count"
   expect_identical(sum(m), 5)
   expect_identical(dim(m), c(150L, 150L))
 })
+
+test_that("Defer Jaccard run support checks for mixed group order", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(x, "vctrs")) stop("redundant getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:4, 400L), gene = rep(11:14, 400L))
+  expect_identical(unname(f(d, return_type = "data")), diag(4))
+})

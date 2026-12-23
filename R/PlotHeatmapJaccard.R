@@ -279,11 +279,11 @@ PlotHeatmapJaccard <- function(
                identical(ids, seq.int(n_ct, 1L))) {
       as.list(rev(rows))
     } else if (complete && length(ids) >= 1024L && n_ct <= length(ids) / 4L &&
-               "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                (isFALSE(is.unsorted(ids)) ||
                 (isTRUE(ids[[1L]] > ids[[length(ids)]]) &&
                  isFALSE(is.unsorted(-ids[seq.int(1L, length(ids), length.out = 32L)])) &&
-                 isFALSE(is.unsorted(-ids))))) {
+                 isFALSE(is.unsorted(-ids)))) &&
+               "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(ids)
       ends <- cumsum(sizes)
       groups <- rep(list(integer()), n_ct)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` avoids listing run helpers when the group order already needs a split.
+
 * `PlotHeatmapJaccard()` only constructs the ascending reference when row and group counts match.
 
 * `PlotHeatmapJaccard()` reuses the matched dictionary per observed group for already compact codes.
