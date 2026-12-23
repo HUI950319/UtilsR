@@ -1989,3 +1989,15 @@ test_that("Defer numeric tuple run lookup until the key order is verified", {
   expect_identical(as.integer(z), rep(c(2L, 1L, 3L), 600L))
   expect_identical(levels(z), c("0.5 & a", "1.5 & a", "2.5 & a"))
 })
+
+test_that("Check timestamp tuple order before resolving run support", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + rep(c(2, 0, 1), 500)
+  y <- f(x, rep(1L, length(x)))
+  expect_identical(as.integer(y), rep(c(3L, 1L, 2L), 500L))
+  expect_identical(as.character(y), paste(x, 1L, sep = " & "))
+})

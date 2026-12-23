@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` avoids run helper discovery for unordered calendar fields.
+
 * `fct_to_combine.default()` avoids retrieving run support for unsorted numeric fields.
 
 * `fct_to_combine.default()` reads ordered text representatives without computing a start index for every block.

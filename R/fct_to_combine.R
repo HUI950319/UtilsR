@@ -459,12 +459,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
       positions <- if (descending) seq.int(length(sizes), 1L) else seq_along(sizes)
       return(list(codes = rep.int(positions, sizes), labels = as.character(values)))
     }
-    if (n >= 1024L && (identical(class(v), "Date") || identical(class(v), c("POSIXct", "POSIXt"))) &&
-        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (n >= 1024L && (identical(class(v), "Date") ||
+                       identical(class(v), c("POSIXct", "POSIXt")))) {
       time <- unclass(v)
       decreasing <- isTRUE(time[[1L]] > time[[n]]) &&
         isFALSE(is.unsorted(-time[seq.int(1L, n, length.out = 32L)]))
-      if (isFALSE(is.unsorted(if (decreasing) -time else time))) {
+      if (isFALSE(is.unsorted(if (decreasing) -time else time)) &&
+          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(time)
         keys <- v[cumsum(sizes)]
         positions <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
