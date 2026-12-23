@@ -2211,3 +2211,16 @@ test_that("Unordered spanning raster starts need only a short descending probe",
   expect_identical(f(table, seq_len(n), "width", NULL, "in", cells),
                    .resolve_panel_size(table, seq_len(n), "width", NULL, "in", cells))
 })
+
+test_that("Rule out distinct raster starts from equal extreme positions", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(first_cells))) stop("unnecessary is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  left <- rep(1L, 48L)
+  gt <- list(layout = data.frame(l = left, r = 2:49))
+  cells <- rep(2, 50L)
+  read <- function(fn) fn(gt, seq_along(left), "width", NULL, "in", cells)
+  expect_identical(read(f), read(.resolve_panel_size))
+})
