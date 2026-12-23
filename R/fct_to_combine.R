@@ -583,7 +583,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
   reversed <- !ascending && !is.null(packed_wide) && isTRUE(packed_wide[[1L]] > packed_wide[[group_n]]) &&
     isFALSE(is.unsorted(-packed_wide[seq.int(1L, group_n, length.out = 32L)]))
   ordered_codes <- if (reversed) -packed_wide else packed_wide
-  descending <- reversed && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))
+  descending <- reversed && isTRUE(ordered_codes[[1L]] < ordered_codes[[2L]]) &&
+    isFALSE(is.unsorted(ordered_codes, strictly = TRUE))
   ordered_tuples <- ascending || descending
   runs <- if (!ordered_tuples && !is.null(ordered_codes) && group_n >= 1024L &&
               isFALSE(is.unsorted(ordered_codes))) {

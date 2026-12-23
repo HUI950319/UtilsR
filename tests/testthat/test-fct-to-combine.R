@@ -2145,3 +2145,15 @@ test_that("Rule out strictly increasing tuple codes at reversed endpoints", {
   expect_identical(as.integer(y), x)
   expect_identical(levels(y), paste(1:2000, 1:2000, sep = " & "))
 })
+
+test_that("Avoid a strict tuple scan when the first descending pair is tied", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered_codes)) && isTRUE(list(...)$strictly)) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- rep(120:1, each = 12L)
+  z <- f(x, x)
+  expect_identical(as.integer(z), x)
+  expect_identical(levels(z), paste(1:120, 1:120, sep = " & "))
+})
