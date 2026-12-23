@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` avoids the ascending scan for reversed or tied break endpoints.
+
 * `fct_num()` handles two descending plain cut points without hashing or sorting them.
 
 * `fct_num()` uses an observed midpoint to avoid counting all missing values for long vectors with missing edges.

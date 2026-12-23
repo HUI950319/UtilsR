@@ -1325,3 +1325,13 @@ test_that("Reverse a pair of distinct numeric cut points without sorting", {
   y <- f(x, breaks = c(4, 2), labels = letters[1:3])
   expect_identical(y, cut(x, c(-Inf, 2, 4, Inf), labels = letters[1:3], include.lowest = TRUE))
 })
+
+test_that("Use the direction of numeric break endpoints before testing ascending order", {
+  f <- fct_num
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(-1, 1, 1100, 2050)
+  expect_identical(f(x, 2048:1), fct_num(x, 1:2048))
+})
