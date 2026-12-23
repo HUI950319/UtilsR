@@ -451,7 +451,7 @@ PlotHeatmapJaccard <- function(
     }
   }
   if (!typed_features && !is.object(feature_values) && is.numeric(feature_values) &&
-      length(occupied) > 4L && sum(set_sizes[occupied]) >= 2048L) {
+      length(occupied) > 4L && sum(set_sizes) >= 2048L) {
     limits <- vapply(top_sets[occupied], function(x) c(min(x), max(x)), numeric(2L))
     starts <- limits[1L, ]
     by_start <- if (isFALSE(is.unsorted(starts))) seq_along(starts) else order(starts)

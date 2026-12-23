@@ -2358,3 +2358,14 @@ test_that("Use sorted Jaccard set endpoints to reject unequal supports", {
   d <- data.frame(cell_type = rep(1:6, each = 1100L), gene = 1:6600)
   expect_identical(unname(f(d, return_type = "data")), diag(6))
 })
+
+test_that("Reuse Jaccard group sizes when all groups are occupied", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(set_sizes[occupied]))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:6, each = 401L), gene = 1:2406)
+  m <- f(d, group_levels = 1:8, return_type = "data")
+  expect_identical(sum(m), 6)
+})

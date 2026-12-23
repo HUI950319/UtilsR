@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` sums the original size vector for a complete numeric group collection.
+
 * `PlotHeatmapJaccard()` rules out equality without hashing when ordered integer features have disjoint endpoints.
 
 * `PlotHeatmapJaccard()` sets the occupied submatrix directly when every singleton is the same.
