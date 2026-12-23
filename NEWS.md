@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.check_integer_index()` checks an individual double directly and preserves integer conversion.
+
 * `.as_factor()` avoids a missingness scan on grouped numeric keys with visibly reversed endpoints.
 
 * `.as_factor()` constructs compact gapped integer labels from occupied positions.

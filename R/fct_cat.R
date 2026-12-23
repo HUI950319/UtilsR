@@ -745,6 +745,8 @@ fct_cat <- function(x, ...,
     return(if (is.null(attributes(x))) x else as.integer(x))
   }
   if (is.double(x) && !is.object(x) && is.null(dim(x)) && length(x) > 0L) {
+    if (length(x) == 1L && isTRUE(x >= 1 && x <= n_levels && x <= .Machine$integer.max &&
+                                  x == trunc(x))) return(as.integer(x))
     limits <- c(min(x), max(x))
     if (isTRUE(limits[1L] >= 1 && limits[2L] <= min(n_levels, .Machine$integer.max))) {
       indices <- as.integer(x)

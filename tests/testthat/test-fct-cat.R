@@ -2595,3 +2595,13 @@ test_that("Skip ordered category checks when a grouped numeric key begins with a
   x <- rep(c(3.25, 1.5, -2.5), 2000L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Validate a single double factor index without computing extrema", {
+  f <- .check_integer_index
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(named = 2), "index", 3L), 2L)
+  expect_identical(f(1, "index", 2L), 1L)
+})
