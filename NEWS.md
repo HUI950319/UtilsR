@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.con_dot_counts()` only reorders logical categories when their first appearances require it.
+
 * `.con_dot_counts()` locates observed logical categories and missing values together.
 
 * `.con_dot_counts()` counts missing-only logical inputs without sorting keys.

@@ -1156,9 +1156,13 @@ plt_con <- function(data,
       at <- match(keys, only_key[seq_len(32L)])
       missing <- is.na(at)
       if (any(missing)) at[missing] <- match(keys[missing], only_key)
-      order_at <- order(at)
-      rows <- at[order_at]
-      tally <- tally[tally > 0L][order_at]
+      tally <- tally[tally > 0L]
+      rows <- at
+      if (is.unsorted(at)) {
+        order_at <- order(at)
+        rows <- at[order_at]
+        tally <- tally[order_at]
+      }
     } else {
       first <- only_key[[1L]]
       n_false <- n - n_true

@@ -4560,3 +4560,13 @@ test_that("Use a single lookup for early mixed logical dot representatives", {
   late <- data.frame(x = rep(c(TRUE, NA, FALSE), c(1200L, 1L, 3L)))
   expect_identical(f(late, "x"), data.frame(x = c(TRUE, NA, FALSE), n = c(1200L, 1L, 3L)))
 })
+
+test_that("Avoid reordering logical dot counts already in key order", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("unnecessary order call")
+    base::`order`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(value = rep(c(FALSE, TRUE, NA), 400L))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})
