@@ -695,7 +695,10 @@ PlotRank <- function(
             rows
           } else {
             ordered_codes <- if (length(raw_codes) >= 1024L &&
-                isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]])) -raw_codes else raw_codes
+                isTRUE(raw_codes[[1L]] > raw_codes[[length(raw_codes)]]) &&
+                isFALSE(is.unsorted(-raw_codes[seq.int(1L, length(raw_codes), length.out = 32L)]))) {
+              -raw_codes
+            } else raw_codes
             if (length(raw_codes) >= 1024L && isFALSE(is.unsorted(ordered_codes, strictly = TRUE))) {
               rows <- vector("list", length(grps))
               rows[raw_codes] <- as.list(seq_along(raw_codes))

@@ -1951,3 +1951,15 @@ test_that("Check opposite rank factor endpoints before scanning for constant gro
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Probe descending rank factor codes before allocating a signed copy", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(raw_codes))) stop("unnecessary - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(3:1, 500L))
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})
