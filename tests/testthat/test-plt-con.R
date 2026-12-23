@@ -4514,3 +4514,10 @@ test_that("Inspect the dot factor level dictionary once for repeated keys", {
   d <- data.frame(x = factor(rep(c("left", "right"), 700L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
+
+test_that("Restrict factor dot run lookups to samples with repeated neighbours", {
+  f <- .con_dot_counts
+  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  d <- data.frame(x = factor(rep(c("a", "b"), 600L)))
+  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
+})

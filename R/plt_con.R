@@ -1123,10 +1123,10 @@ plt_con <- function(data,
       return(counts)
     }
   }
-  if (complete_levels && length(only_key) >= 1024L &&
-      "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+  if (complete_levels && length(only_key) >= 1024L) {
     at <- seq.int(1L, length(codes) - 1L, length.out = 32L)
-    if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L) {
+    if (sum(codes[at] == codes[at + 1L], na.rm = TRUE) >= 24L &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(codes)
       first <- cumsum(sizes) - sizes + 1L
       if (length(sizes) < length(codes) / 4L && !anyNA(codes[first]) && !anyDuplicated(codes[first])) {
