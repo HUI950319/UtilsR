@@ -609,10 +609,11 @@ plt_sankey <- function(data,
     labels
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))
-    offsets <- seq.int(0L, length(nodes) - length(columns), by = length(columns))
+    width <- length(columns)
     for (j in seq_len(length(columns) - 1L)) {
       codes <- columns[[j + 1L]]
-      labels[offsets + j] <- if (constant[[j + 1L]]) node_levels[[codes[[1L]]]] else node_levels[codes]
+      slots <- seq.int(j, length(nodes), by = width)
+      labels[slots] <- if (constant[[j + 1L]]) node_levels[[codes[[1L]]]] else node_levels[codes]
     }
     labels
   } else if (length(columns)) {

@@ -1959,3 +1959,14 @@ test_that("Constant indexed Sankey stages need no comparison of column reference
   expect_identical(f(d, names(d), names, node_counts = rep.int(1L, 3L)),
                    .sankey_path_rows(d, names(d), names, node_counts = rep.int(1L, 3L)))
 })
+
+test_that("Index Sankey successor slots directly at their stage stride", {
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(offsets))) stop("unnecessary + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = rep(1:2, 600), b = rep(3:4, 600), c = rep(5:6, 600))
+  z <- f(d, names(d), letters)
+  expect_identical(z$next_node, rep(c("c", "e", NA, "d", "f", NA), 600))
+})
