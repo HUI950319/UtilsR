@@ -409,7 +409,7 @@ plt_sankey <- function(data,
       lookup <- rep.int(NA_integer_, level_count)
       positions <- seq_along(observed)
       valid <- if (missing) positions[-length(positions)] else positions
-      lookup[observed[valid]] <- valid
+      lookup[if (missing) observed[valid] else observed] <- valid
       node_codes <- lookup[codes]
       if (missing) node_codes <- pmin.int(node_codes, length(observed), na.rm = TRUE)
     } else {

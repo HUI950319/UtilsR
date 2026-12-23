@@ -2021,3 +2021,16 @@ test_that("Reverse sparse Sankey ranks directly in run order", {
     theme_use = ggplot2::theme_void(), save = NULL))$data
   expect_identical(run(f), run(plt_sankey))
 })
+
+test_that("Use the full observed Sankey key vector for complete stages", {
+  f <- plt_sankey
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(observed)) && identical(substitute(i), quote(valid))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(rep(c(1L, 3L), 50), levels = 1:4), b = "x")
+  run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))$data
+  expect_identical(run(f), run(plt_sankey))
+})
