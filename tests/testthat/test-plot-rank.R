@@ -1906,3 +1906,15 @@ test_that("Only look up numeric rank runs for ordered groups", {
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
   expect_identical(run(f), run(.pr_parse))
 })
+
+test_that("Locate logical rank groups in a single match call", {
+  f <- .pr_parse
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("unnecessary vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(FALSE, TRUE, NA), 400L)
+  d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
+  run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
+  expect_identical(run(f), run(.pr_parse))
+})

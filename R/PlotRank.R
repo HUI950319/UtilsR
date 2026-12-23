@@ -653,7 +653,7 @@ PlotRank <- function(
           list(key = keys, loc = loc)
         } else if (plain_default && is.logical(grouping) && n >= 1024L && is.null(dim(grouping))) {
           keys <- c(FALSE, TRUE, NA)
-          first <- vapply(keys, match, integer(1L), table = grouping)
+          first <- match(keys, grouping)
           found <- which(!is.na(first))
           keys <- keys[found[order(first[found])]]
           loc <- lapply(keys, function(key) which(if (is.na(key)) is.na(grouping) else grouping == key))
