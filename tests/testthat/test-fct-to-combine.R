@@ -2085,3 +2085,15 @@ test_that("Skip label collision hashing for constant compact combinations", {
   expect_identical(levels(y), "12 & s")
   expect_identical(as.integer(y), rep.int(1L, 2500L))
 })
+
+test_that("Skip the variable field search for constant combination domains", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes > 1L))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(12L, 2500L)
+  y <- f(x, rep("s", 2500L))
+  expect_identical(levels(y), "12 & s")
+  expect_identical(as.integer(y), rep.int(1L, 2500L))
+})

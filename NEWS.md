@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` uses the unit product of dictionary sizes to bypass a variable field scan.
+
 * `fct_to_combine.default()` omits duplicate detection for one compact result label.
 
 * `fct_to_combine.default()` skips the final modulus after all lower dimensions have been decoded.
