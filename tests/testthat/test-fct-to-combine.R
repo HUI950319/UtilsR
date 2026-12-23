@@ -1900,3 +1900,15 @@ test_that("Decode every logical combination without selecting occupied positions
   expect_identical(levels(y), c("FALSE & FALSE", "FALSE & TRUE", "TRUE & FALSE", "TRUE & TRUE"))
   expect_identical(as.integer(y), rep(c(1L, 4L, 2L, 3L, NA_integer_), 600L))
 })
+
+test_that("Use known logical endpoints for shared tuple membership", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(flags))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(TRUE, NA, TRUE), 500L)
+  z <- f(x, x)
+  expect_identical(levels(z), "TRUE & TRUE")
+  expect_identical(is.na(z), is.na(x))
+})
