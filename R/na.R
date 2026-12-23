@@ -419,11 +419,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 .count_missing_values <- function(x) {
   if (!is.object(x) && !isS4(x)) {
     if (is.expression(x)) x <- as.list(x)
-    if (!(length(x) >= 1024L && (is.numeric(x) || is.logical(x)) &&
-          is.na(x[[length(x)]])) && !anyNA(x)) return(0L)
     n <- length(x)
-    if (n >= 1024L && (is.logical(x) || (is.numeric(x) && !is.complex(x))) &&
-        is.null(dim(x)) && is.na(x[[1L]]) && is.na(x[[n]]) &&
+    check_ends <- n >= 1024L && (is.logical(x) || is.numeric(x)) && is.null(dim(x))
+    missing_end <- check_ends && anyNA(x[[n]])
+    if (!missing_end && !anyNA(x)) return(0L)
+    if (missing_end && is.na(x[[1L]]) &&
         min(Inf, x, na.rm = TRUE) == Inf &&
         (is.integer(x) || is.logical(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) return(n)
     return(sum(is.na(x)))

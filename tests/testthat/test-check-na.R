@@ -2873,3 +2873,14 @@ test_that("Search an unmatched dictionary directly with the last custom pattern"
   x <- c("x", "missing", NA, "X", "b")
   expect_identical(f(x, c("^none$", "^x$")), c(TRUE, FALSE, FALSE, TRUE, FALSE))
 })
+
+test_that("Reuse the native missingness probe for long vector endpoints", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(x[[length(x)]])) || identical(substitute(x), quote(x[[n]]))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(seq_len(20000L)), 0L)
+  expect_identical(f(c(rep(0, 1023L), NA_real_)), 1L)
+  expect_identical(f(rep(NaN, 5000L)), 5000L)
+})
