@@ -2838,3 +2838,15 @@ test_that("Bypass minimum frequency calculation for constant cell keys", {
   expect_identical(z$n, 4096L)
   expect_identical(z$b, ordered("b"))
 })
+
+test_that("Decode factor cells with a direct reverse iterator", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(vars)))) stop("redundant rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:2, each = 2500L)), b = factor(rep(2:1, 2500L)))
+  z <- f(d, names(d), "n")
+  expect_identical(z$n, rep.int(1250L, 4L))
+  expect_identical(as.integer(z$b), c(1L, 2L, 1L, 2L))
+})

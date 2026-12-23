@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` iterates dimensions in reverse without reversing an index vector.
+
 * `.factor_cell_counts()` uses the known positive row count for a single constant cell.
 
 * `.factor_cell_counts()` shares the initial index across candidate and alias processing for varying columns.
