@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` computes start and end boundaries once per dense interval.
+
 * `.upset_observed_intersections()` counts isolated sets directly alongside overlapping components.
 
 * `.upset_observed_intersections()` recognises identical dense sets by their endpoints and size.

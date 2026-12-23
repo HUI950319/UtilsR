@@ -2274,3 +2274,12 @@ test_that("Count singleton UpSet components without another intersection pass", 
   }), parent = environment(f))
   expect_identical(f(list(1:4, 8:11, 9:13, 99L)), 5L)
 })
+
+test_that("Reuse dense span endpoints for the UpSet boundary sweep", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(ends[dense]))) stop("unnecessary as.double call")
+    base::`as.double`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:1000, 501:1500, c(1L, 1000L))), 5L)
+})
