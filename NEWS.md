@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` avoids scanning a single-level input with a known final observation.
+
 * `fct_to_combine.default()` avoids testing an already observed flag value across shared logical inputs.
 
 * `fct_to_combine.default()` uses consecutive bit patterns when every logical tuple occurs.

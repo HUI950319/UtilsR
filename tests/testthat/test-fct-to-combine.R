@@ -1912,3 +1912,13 @@ test_that("Use known logical endpoints for shared tuple membership", {
   expect_identical(levels(z), "TRUE & TRUE")
   expect_identical(is.na(z), is.na(x))
 })
+
+test_that("Use both endpoints to recognize an occupied singleton factor", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(2L))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(NA_character_, 2000L), "a"))
+  expect_identical(f(x), x)
+})
