@@ -454,9 +454,13 @@ PlotHeatmapJaccard <- function(
       length(occupied) > 4L && sum(set_sizes) >= 2048L) {
     limits <- vapply(top_sets[occupied], function(x) c(min(x), max(x)), numeric(2L))
     starts <- limits[1L, ]
-    by_start <- if (isFALSE(is.unsorted(starts))) seq_along(starts) else order(starts)
-    last <- length(by_start)
-    if (all(limits[2L, by_start[-last]] < starts[by_start[-1L]])) occupied <- integer()
+    upper <- limits[2L, ]
+    if (!isFALSE(is.unsorted(starts))) {
+      by_start <- order(starts)
+      starts <- starts[by_start]
+      upper <- upper[by_start]
+    }
+    if (all(upper[-length(upper)] < starts[-1L])) occupied <- integer()
   }
   first_at <- NULL
   sparse_pairs <- length(occupied) > 16L && !typed_features && is.atomic(feature_values)

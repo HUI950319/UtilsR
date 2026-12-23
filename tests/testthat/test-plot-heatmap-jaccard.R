@@ -2369,3 +2369,14 @@ test_that("Reuse Jaccard group sizes when all groups are occupied", {
   m <- f(d, group_levels = 1:8, return_type = "data")
   expect_identical(sum(m), 6)
 })
+
+test_that("Use native order when comparing sorted Jaccard range endpoints", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(starts))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:5, each = 512L), gene = 1:2560)
+  expect_identical(unname(f(d, return_type = "data")), diag(5))
+  expect_identical(unname(f(d, group_levels = 5:1, return_type = "data")), diag(5))
+})
