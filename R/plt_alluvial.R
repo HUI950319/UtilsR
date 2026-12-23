@@ -613,6 +613,7 @@ plt_alluvial <- function(
 
   # Count only observed facet/category pairs, keeping zero-count group strata.
   pair_columns <- c(".facet", ".cat_var")
+  pair_ends <- NULL
   multiple_facets <- length(facet_levels) > 1L
   one_category <- multiple_facets && length(cat_levels) == 1L
   shared_pairs <- multiple_facets && nrow(plot_input) >= 1024L &&
@@ -633,6 +634,7 @@ plt_alluvial <- function(
       sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(codes)
       } else diff(c(0L, which(diff(codes) != 0L), length(codes)))
+      if (length(sizes) < length(codes)) pair_ends <- cumsum(sizes)
       structure(rep.int(seq_along(sizes), sizes), n = length(sizes))
     } else vctrs::vec_group_id(codes)
   } else {
@@ -652,8 +654,9 @@ plt_alluvial <- function(
   } else if (shared_pairs) {
     facet_codes <- category_codes <- seq_len(n_pairs)
   } else if (multiple_facets) {
-    pairs <- if (unique_pairs) plot_input[pair_columns] else
-      plot_input[!duplicated(pair_id, nmax = n_pairs), pair_columns]
+    pairs <- if (unique_pairs) plot_input[pair_columns] else if (length(pair_ends)) {
+      plot_input[pair_ends, pair_columns]
+    } else plot_input[!duplicated(pair_id, nmax = n_pairs), pair_columns]
     facet_codes <- as.integer(pairs$.facet)
     category_codes <- as.integer(pairs$.cat_var)
     pair_order <- if (!isFALSE(is.unsorted(category_codes, strictly = TRUE))) {

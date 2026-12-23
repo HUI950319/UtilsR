@@ -2383,3 +2383,16 @@ test_that("Avoid rechecking integer alluvial labels for formatting collisions", 
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Reuse consecutive pair boundaries when extracting alluvial strata", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(pair_id))) stop("unnecessary duplicated call")
+    base::`duplicated`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(1:10, each = 120), g = c("a", "b"), panel = rep(1:2, each = 600))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", facet = "panel", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})

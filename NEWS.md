@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` selects ordered facet pairs at run boundaries without hashing row codes again.
+
 * `plt_alluvial()` skips a string collision scan when distinct integer labels cannot collide.
 
 * `plt_alluvial()` indexes consecutive integer categories directly at the end of each run.
