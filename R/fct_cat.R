@@ -736,6 +736,8 @@ fct_cat <- function(x, ...,
 }
 
 .check_integer_index <- function(x, arg_name, n_levels) {
+  if (!is.object(x) && !length(x) && is.null(dim(x)) &&
+      (is.integer(x) || is.double(x))) return(integer())
   if (is.integer(x) && !is.object(x) && is.null(attributes(x)) && length(x) == 1L &&
       isTRUE(x >= 1L && x <= n_levels)) {
     return(x)

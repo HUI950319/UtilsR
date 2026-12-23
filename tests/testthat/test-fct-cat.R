@@ -2605,3 +2605,13 @@ test_that("Validate a single double factor index without computing extrema", {
   expect_identical(f(c(named = 2), "index", 3L), 2L)
   expect_identical(f(1, "index", 2L), 1L)
 })
+
+test_that("Accept an empty native index before range validation", {
+  f <- .check_integer_index
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(integer(), "index", 4L), integer())
+  expect_identical(f(numeric(), "index", 4L), integer())
+})
