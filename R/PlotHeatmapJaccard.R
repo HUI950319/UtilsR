@@ -476,7 +476,7 @@ PlotHeatmapJaccard <- function(
     repeated <- which(first_at != seq_along(membership))
     first <- first_at[repeated]
     extra <- which(duplicated(first))
-    fourth <- extra[duplicated(first[extra])]
+    fourth <- if (length(extra)) extra[duplicated(first[extra])] else integer()
     higher_pairs <- list()
     rest <- fourth
     next_rows <- rest[duplicated(first[rest])]

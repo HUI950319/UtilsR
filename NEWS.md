@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` does not rescan an empty set of higher multiplicities.
+
 * `PlotHeatmapJaccard()` avoids subsetting the starts again for presorted intervals.
 
 * `PlotHeatmapJaccard()` sums the original size vector for a complete numeric group collection.

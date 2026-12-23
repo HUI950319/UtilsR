@@ -2380,3 +2380,15 @@ test_that("Use native order when comparing sorted Jaccard range endpoints", {
   expect_identical(unname(f(d, return_type = "data")), diag(5))
   expect_identical(unname(f(d, group_levels = 5:1, return_type = "data")), diag(5))
 })
+
+test_that("Bypass the pair expansion for features observed exactly twice", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(first[extra]))) stop("redundant duplicated call")
+    base::`duplicated`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:24, each = 2L), gene = c(1:47, 1L))
+  m <- f(d, return_type = "data")
+  expect_identical(m[1, 24], 1/3)
+  expect_identical(m, t(m))
+})
