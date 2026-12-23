@@ -2224,3 +2224,16 @@ test_that("Rule out distinct raster starts from equal extreme positions", {
   read <- function(fn) fn(gt, seq_along(left), "width", NULL, "in", cells)
   expect_identical(read(f), read(.resolve_panel_size))
 })
+
+test_that("Reuse the full raster span endpoints in exact panel sums", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if ((identical(substitute(x), quote(from)) || identical(substitute(x), quote(to))) && identical(substitute(i), quote(distinct))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  left <- seq_len(128L)
+  gt <- list(layout = data.frame(l = left, r = left + 2L))
+  cells <- rep(c(1L, 2L), 65L)
+  read <- function(fn) fn(gt, seq_along(left), "width", NULL, "in", cells)
+  expect_identical(read(f), read(.resolve_panel_size))
+})

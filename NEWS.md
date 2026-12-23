@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.resolve_panel_size()` reuses complete coordinate vectors for integer and uniform cell totals.
+
 * `.resolve_panel_size()` avoids testing ascending order for repeated starts with matching endpoints.
 
 * `.con_dot_counts()` builds text row positions only when the key compresses well.

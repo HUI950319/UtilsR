@@ -715,13 +715,18 @@ fmt_raster <- function(
       integral_cells <- !uniform_cells && length(bounds) &&
         bounds[[1L]] >= 0 && is.finite(bounds[[2L]]) && max_total <= 2^53 &&
         ((is.integer(cell_sizes) && !is.object(cell_sizes)) || all(cell_sizes == trunc(cell_sizes)))
+      if (uniform_cells || integral_cells) {
+        use_all <- all_spanning && !same_spans
+        left <- if (use_all) from else from[distinct]
+        right <- if (use_all) to else to[distinct]
+      }
       totals <- if (uniform_cells) {
-        as.double(cell_sizes[[1L]]) * (to[distinct] - from[distinct] + 1L)
+        as.double(cell_sizes[[1L]]) * (right - left + 1L)
       } else if (integral_cells) {
         cells <- if (is.integer(cell_sizes) && !is.object(cell_sizes) &&
                      max_total <= .Machine$integer.max) cell_sizes else as.double(cell_sizes)
         prefix <- c(0, cumsum(cells))
-        prefix[to[distinct] + 1L] - prefix[from[distinct]]
+        prefix[right + 1L] - prefix[left]
       } else vapply(distinct, function(i) {
         sum(cell_sizes[from[i]:to[i]])
       }, numeric(1L))
