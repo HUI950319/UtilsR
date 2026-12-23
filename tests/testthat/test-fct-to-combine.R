@@ -1955,3 +1955,13 @@ test_that("Pack a pair of logical columns without constructing a third index", {
   expect_identical(levels(y), c("FALSE & FALSE", "FALSE & TRUE", "TRUE & FALSE", "TRUE & TRUE"))
   expect_identical(as.integer(y), rep(c(1L, 4L, 2L, 3L, NA_integer_), 600L))
 })
+
+test_that("Skip collision hashing for sparse factors with one used label", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("b", NA, "b"), levels = letters)
+  expect_identical(f(x), factor(c("b", NA, "b")))
+})
