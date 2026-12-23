@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` reads scalar bounds without copying cut point names.
+
 * `.ordered_type_seven()` interpolates all fractional ranks directly when their neighbours differ.
 
 * `.ordered_type_seven()` returns unlabelled exact ranks without a names conversion.

@@ -381,7 +381,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       if (anyNA(x)) result[is.na(x)] <- NA_integer_
       result
     } else if (!is.object(x) && length(breaks) == 3L &&
-                 (covered || (breaks[1L] == -Inf && breaks[3L] == Inf))) {
+                 (covered || (breaks[[1L]] == -Inf && breaks[[3L]] == Inf))) {
       # When the endpoints cover the data, only the internal break matters.
       cutpoint <- breaks[[2L]]
       same_side <- length(x) >= 1024L && isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint))

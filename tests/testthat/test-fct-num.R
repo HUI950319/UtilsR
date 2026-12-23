@@ -1219,3 +1219,14 @@ test_that("Skip building interpolation positions for fully distinct quantile nei
   p <- seq(0, 1, length.out = 201L)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
+
+test_that("Read two-bin bounds directly without their labels", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c(1:5, NA_integer_)
+  b <- c(low = -Inf, mid = 3, top = Inf)
+  expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
+})
