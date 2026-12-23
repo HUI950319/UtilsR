@@ -1274,3 +1274,15 @@ test_that("Read descending interval counts in reverse cut order", {
   labels <- as.character(seq_len(length(b) - 1L))
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Check extreme numeric bin endpoints before computing outer ranges", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x[[1L]]))) stop("unnecessary max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-5, -4), 800L)
+  b <- c(-Inf, 0, 1, Inf)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

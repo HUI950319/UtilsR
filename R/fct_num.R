@@ -399,9 +399,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       last <- length(breaks)
       code <- if (!is.object(x) && n >= 1024L &&
                   breaks[[1L]] == -Inf && breaks[[last]] == Inf) {
-        if (isTRUE(max(x[[1L]], x[[n]]) <= breaks[[2L]]) &&
+        if (isTRUE(x[[1L]] <= breaks[[2L]] && x[[n]] <= breaks[[2L]]) &&
             isTRUE(max(x) <= breaks[[2L]])) 1L else
-          if (isTRUE(min(x[[1L]], x[[n]]) > breaks[[last - 1L]]) &&
+          if (isTRUE(x[[1L]] > breaks[[last - 1L]] && x[[n]] > breaks[[last - 1L]]) &&
               isTRUE(min(x) > breaks[[last - 1L]])) last - 1L
       }
       if (is.null(code) && !is.object(x) && is.numeric(x) && n >= 1024L && last == 2L &&

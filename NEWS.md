@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` checks each extreme endpoint before scanning a whole outer bin.
+
 * `.fct_num_cut()` reads descending counts directly with the original right-closed boundaries.
 
 * `.fct_num_cut()` rules out increasing order immediately when the first value exceeds the last.
