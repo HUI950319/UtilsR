@@ -182,7 +182,8 @@ PlotHeatmapJaccard <- function(
     return(overlap)
   }
   group_complete <- complete_values(group_values)
-  feature_complete <- complete_values(features)
+  feature_complete <- if (rlang::is_reference(features, group_values)) group_complete else
+    complete_values(features)
   complete <- group_complete && feature_complete
   non_missing <- if (complete) TRUE else if (group_complete) !is.na(features) else
     if (feature_complete) !is.na(group_values) else !is.na(group_values) & !is.na(features)

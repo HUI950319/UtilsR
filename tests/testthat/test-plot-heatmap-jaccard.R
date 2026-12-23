@@ -2201,3 +2201,17 @@ test_that("Recognise character self-membership in Jaccard matrices", {
   expect_identical(unname(m), diag(2))
   expect_identical(rownames(m), c("two", "one"))
 })
+
+test_that("Reuse completeness for shared Jaccard factor columns", {
+  f <- PlotHeatmapJaccard
+  scans <- 0L
+  environment(f) <- list2env(list(anyNA = function(x, ...) {
+    if (is.integer(x) && length(x) == 2400L) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant completeness check")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(rep(c("a", "b"), 1200L)))
+  expect_identical(unname(f(d, "g", "g", return_type = "data")), diag(2))
+})
