@@ -2427,3 +2427,14 @@ test_that("Read a single plain recode label vector without flattening a list", {
   expect_identical(levels(y), c("first", letters[4:26]))
   expect_identical(as.integer(y)[1:4], c(1L, 1L, 1L, 2L))
 })
+
+test_that("Skip the duplicate table for singleton factor recodes", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(pos))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  y <- f(factor(letters), list(start = "b"))
+  expect_identical(levels(y), c("start", letters[-2L]))
+  expect_identical(as.integer(y)[1:2], 2:1)
+})

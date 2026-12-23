@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` avoids duplicate detection on fewer than two selected positions.
+
 * `.recode_factor()` uses a sole unadorned character selector directly.
 
 * `.is_special_value()` uses a final logical search when the first of two patterns matched no labels.

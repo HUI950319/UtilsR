@@ -340,7 +340,7 @@ fct_cat <- function(x, ...,
     }
    }
   ascending <- length(pos) >= 128L && isFALSE(is.unsorted(pos, strictly = TRUE))
-  if (!ascending && anyDuplicated(pos)) {
+  if (length(pos) > 1L && !ascending && anyDuplicated(pos)) {
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }
 
