@@ -1922,3 +1922,13 @@ test_that("Use both endpoints to recognize an occupied singleton factor", {
   x <- factor(c(rep(NA_character_, 2000L), "a"))
   expect_identical(f(x), x)
 })
+
+test_that("Remap short contiguous factor combinations by offset", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c("d", "c", NA, "c"), levels = letters)
+  expect_identical(f(x), factor(c("d", "c", NA, "c")))
+})

@@ -314,7 +314,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
         codes
       } else if (length(observed) == n && identical(tally$row_codes, observed)) {
         seq_len(n)
-      } else if (n >= 1024L && length(observed) > 1L &&
+      } else if (length(observed) > 1L &&
                  observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
         tally$row_codes - (observed[[1L]] - 1L)
       } else {
