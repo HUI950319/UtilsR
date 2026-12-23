@@ -2850,3 +2850,16 @@ test_that("Decode factor cells with a direct reverse iterator", {
   expect_identical(z$n, rep.int(1250L, 4L))
   expect_identical(as.integer(z$b), c(1L, 2L, 1L, 2L))
 })
+
+test_that("Reuse the identity index when marking sparse cell aliases", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(key))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:2, 2500L))
+  d <- structure(list(a = x, b = x), class = "data.frame", row.names = 1:5000)
+  z <- f(d, names(d), "n")
+  expect_identical(z$n, c(2500L, 2500L))
+  expect_identical(z$a, z$b)
+})
