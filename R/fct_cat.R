@@ -643,7 +643,7 @@ fct_cat <- function(x, ...,
       if ((ascending || descending) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(sizes) < n / 4L) {
-          labels <- unname(x[cumsum(sizes) - sizes + 1L])
+          labels <- unname(x[cumsum(sizes)])
           if (!anyDuplicated(labels) && !any(Encoding(labels) == "bytes")) {
             ids <- if (descending) seq.int(length(sizes), 1L) else seq_along(sizes)
             if (descending) labels <- rev(labels)

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` avoids two run index operations on ordered character categories.
+
 * `.as_factor()` uses the first known logical value to avoid one full level scan.
 
 * `.relevel_factor()` reuses integer row codes when the requested permutation fixes every observed level.

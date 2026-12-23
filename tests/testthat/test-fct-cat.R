@@ -2554,3 +2554,14 @@ test_that("Establish a present logical level from equal nonmissing endpoints", {
   x <- rep(c(FALSE, NA, FALSE), 1000)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Read repeated character factor labels at cumulative run ends", {
+  f <- .as_factor
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("c", "b", "a"), each = 500L)
+  names(x) <- seq_along(x)
+  expect_identical(f(x), factor(x))
+})
