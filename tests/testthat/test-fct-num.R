@@ -1347,3 +1347,15 @@ test_that("Compute integer quantile limits without filtering short incomplete sa
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
   expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
 })
+
+test_that("Reject wide integer histograms from observed quantile endpoints", {
+  f <- fct_num
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant range call")
+    base::`range`(x, ...)
+  }), parent = environment(f))
+  x <- c(1L, 4000:1, 1:3000, 20000L)
+  y <- f(x, nbins = 4L)
+  cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
+  expect_identical(y, cut(x, cuts, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE))
+})

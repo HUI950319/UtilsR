@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` avoids scanning integer bounds when the endpoint span already exceeds the histogram budget.
+
 * `fct_num()` uses native minimum and maximum for short samples with missing integer observations.
 
 * `fct_num()` avoids the ascending scan for reversed or tied break endpoints.
