@@ -557,7 +557,7 @@ plt_sankey <- function(data,
   constant <- if (fill_successors && !is.null(node_counts)) node_counts == 1L
   all_known_constant <- !is.null(constant) && all(constant)
   shared_columns <- !all_known_constant && n >= 1024L &&
-    (fill_successors || length(columns) > 2L) &&
+    length(columns) >= 2L &&
     all(vapply(columns[-1L], rlang::is_reference, logical(1L), y = columns[[1L]]))
   if (fill_successors && is.null(constant)) {
     stage_is_constant <- function(codes) {
@@ -574,6 +574,11 @@ plt_sankey <- function(data,
   same_columns <- shared_columns && !length(pattern)
   nodes <- if (length(pattern)) {
     rep.int(pattern, n)
+  } else if (same_columns && two_stages && !indexed) {
+    column <- columns[[1L]]
+    values <- rbind(column, column, deparse.level = 0L)
+    dim(values) <- NULL
+    values
   } else if (same_columns) {
     rep(columns[[1L]], each = length(columns))
   } else if (length(columns) == 1L) unname(columns[[1L]]) else if (n == 1L && length(columns)) {

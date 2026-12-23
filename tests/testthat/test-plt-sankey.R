@@ -1979,3 +1979,19 @@ test_that("Extract the shared Sankey pattern without building a list of singleto
   expect_identical(as.integer(z$node), rep(1:2, 1024))
   expect_identical(z$next_node, rep(c("y", NA), 1024))
 })
+
+test_that("Use shared text columns for two-stage Sankey paths", {
+  f <- .sankey_path_rows
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(substitute(x), quote(rbind))) stop("unnecessary do.call call")
+    base::`do.call`(x, ...)
+  }, rep = function(x, ...) {
+    if (is.character(x)) stop("expanded text nodes one by one")
+    base::rep(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("a", "b", NA_character_, "d"), 300L)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  z <- f(d, names(d))
+  expect_identical(z$node, rep(x, each = 2L))
+  expect_identical(z$next_node, as.vector(rbind(x, NA_character_)))
+})
