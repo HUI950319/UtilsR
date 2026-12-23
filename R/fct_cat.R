@@ -276,6 +276,9 @@ fct_cat <- function(x, ...,
       permutation <- c(indices, which(remaining))
       return(.relevel_factor(x, cur[permutation], permutation))
     }
+    if (length(indices) < 128L && !is.object(new_order) && is.character(new_order) &&
+        identical(indices, seq_along(indices)) && identical(new_order, unname(cur[indices])) &&
+        is.null(names(cur))) return(x)
     if (anyDuplicated(if (!is.object(new_order) && is.character(new_order)) indices else new_order)) {
       cli::cli_abort("Reorder levels must not be duplicated.")
     }

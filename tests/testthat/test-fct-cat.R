@@ -2627,3 +2627,13 @@ test_that("Validate a decreasing factor permutation without a duplicate table", 
   expect_identical(levels(y), rev(levels(x)))
   expect_identical(as.integer(y), 512:1)
 })
+
+test_that("Keep short matched character prefixes in their current factor order", {
+  f <- fct_cat
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(TRUE))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c("d", "c", "b", "a"))
+  expect_identical(f(x, c("a", "b")), x)
+})

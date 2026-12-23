@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` returns an unchanged factor directly for a matched prefix on short ordinary label orders.
+
 * `fct_cat()` uses strict descending order to establish uniqueness for long index permutations.
 
 * `.check_integer_index()` returns an empty index without evaluating missingness or integrality checks.
