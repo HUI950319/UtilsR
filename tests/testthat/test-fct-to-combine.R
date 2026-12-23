@@ -2097,3 +2097,15 @@ test_that("Skip the variable field search for constant combination domains", {
   expect_identical(levels(y), "12 & s")
   expect_identical(as.integer(y), rep.int(1L, 2500L))
 })
+
+test_that("Group large identical combination inputs by their common codes", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("prod" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant prod call")
+    base::`prod`(x, ...)
+  }), parent = environment(f))
+  x <- rep(120:1, each = 12L)
+  z <- f(x, x)
+  expect_identical(as.integer(z), x)
+  expect_identical(levels(z), paste(1:120, 1:120, sep = " & "))
+})
