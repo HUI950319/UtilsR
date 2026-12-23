@@ -2314,3 +2314,15 @@ test_that("Read sorted Jaccard feature runs at cumulative positions", {
   m <- f(d, return_type = "data")
   expect_identical(m[1, 2], 1/3)
 })
+
+test_that("Extract compact Jaccard text runs without computing starts", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:2, each = 1500L), gene = rep(c("a", "b", "b"), 1000L))
+  d$gene <- sort(d$gene)
+  m <- f(d, return_type = "data")
+  expect_identical(m[1, 2], .5)
+})

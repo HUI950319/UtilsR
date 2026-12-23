@@ -386,7 +386,7 @@ PlotHeatmapJaccard <- function(
         if (sum(values[at] == values[at + 1L], na.rm = TRUE) >= 24L &&
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
-          if (length(sizes) < n / 4L) return(unique(values[cumsum(sizes) - sizes + 1L]))
+          if (length(sizes) < n / 4L) return(unique(values[cumsum(sizes)]))
         }
       }
       unique(values)
