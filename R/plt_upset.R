@@ -782,7 +782,8 @@ plt_upset <- function(data,
       marked <- tabulate(findInterval(sets[[observed[sparse]]], boundaries), nbins = length(codes))
       codes <- c(codes[marked < diff(boundaries)], codes[marked > 0L] + bits[sparse])
     }
-    return(length(unique(codes[codes > 0L])))
+    distinct <- unique(codes)
+    return(length(distinct) - as.integer(0L %in% distinct))
   }
   # UpSet needs only observed, nonempty patterns. Compact very sparse row
   # addresses before assigning codes, rather than allocating up to max(last).

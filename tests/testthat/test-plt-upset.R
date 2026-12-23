@@ -2283,3 +2283,13 @@ test_that("Reuse dense span endpoints for the UpSet boundary sweep", {
   }), parent = environment(f))
   expect_identical(f(list(1:1000, 501:1500, c(1L, 1000L))), 5L)
 })
+
+test_that("Count all positive UpSet patterns without a second code vector", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(codes)) && identical(substitute(i), quote(codes > 0L))) stop("unnecessary [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:10, 3:9, 5:12)), 5L)
+  expect_identical(f(list(2:11, 4:10, 6:13)), 5L)
+})
