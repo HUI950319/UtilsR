@@ -1303,3 +1303,14 @@ test_that("Check the upper quantile endpoint before constructing an integer hist
   x[[3L]] <- 1e-16
   expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
 })
+
+test_that("Check the middle observation before counting a numerically missing sample", {
+  f <- fct_num
+  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant .count_missing_values call")
+    .count_missing_values(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_real_, 1:2000, NA_real_)
+  y <- f(x, breaks = 1000, labels = c("a", "b"))
+  expect_identical(y, cut(x, c(-Inf, 1000, Inf), labels = c("a", "b"), include.lowest = TRUE))
+})

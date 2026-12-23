@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` uses an observed midpoint to avoid counting all missing values for long vectors with missing edges.
+
 * `fct_to_combine.default()` avoids hashing the output labels when only one wide combination occurs.
 
 * `fct_to_combine.default()` avoids checking the order of a one-key group permutation.
