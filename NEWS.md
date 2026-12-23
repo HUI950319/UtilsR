@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` applies the fallback quantile calculation to the already trimmed sample.
+
 * `fct_num()` identifies a missing edge without scanning the rest of the sample.
 
 * `fct_num()` bypasses sorting checks for a single native threshold.

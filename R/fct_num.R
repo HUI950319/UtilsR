@@ -300,7 +300,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       } else function(i) source[i]
       .ordered_type_seven(observed_n, probs, value_at)
     } else if (plain_x) {
-      stats::quantile(x, probs = probs, na.rm = has_na, names = FALSE)
+      stats::quantile(source, probs = probs, na.rm = has_na && length(source) == n, names = FALSE)
     } else {
       stats::quantile(x, probs = probs, na.rm = TRUE)
     }

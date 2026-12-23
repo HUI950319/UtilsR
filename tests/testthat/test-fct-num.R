@@ -1187,3 +1187,14 @@ test_that("Use missing endpoints before scanning numeric bin input", {
   x <- c(1:4096, NA_integer_)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
+
+test_that("Reuse trimmed quantile observations for unsorted samples", {
+  f <- fct_num
+  original <- stats::quantile
+  local_mocked_bindings(quantile = function(x, ...) {
+    if (anyNA(x)) stop("unnecessary missing rows")
+    original(x, ...)
+  }, .package = "stats")
+  x <- c(NA_real_, rep(c(2.4, 1.1, 6.8, 7.2), 300), NA_real_)
+  expect_identical(f(x, nbins = 2L), fct_num(x, breaks = 4.6, labels = c("low", "high")))
+})
