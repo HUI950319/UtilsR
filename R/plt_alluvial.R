@@ -790,7 +790,7 @@ plt_alluvial <- function(
     gap_codes <- seq.int(2L, length(all_group_levels), by = 2L)
     all_group_levels[group_codes] <- group_levels
     all_group_levels[gap_codes] <- gap_names
-    stat$.group <- structure(group_codes[as.integer(stat$.group)],
+    stat$.group <- structure(rep(group_codes, each = n_pairs),
                              levels = all_group_levels, class = "factor")
     gap_rows <- data.frame(
       .facet = rep.int(observed$.facet, n_gaps),

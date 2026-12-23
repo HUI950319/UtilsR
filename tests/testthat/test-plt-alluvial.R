@@ -2500,3 +2500,16 @@ test_that("Use declared group levels for complete alluvial annotations", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", label_args = list(style = "name"), fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Use known group blocks when interleaving alluvial gap levels", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+    if (identical(substitute(x), quote(stat$.group))) stop("unnecessary as.integer call")
+    base::`as.integer`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
