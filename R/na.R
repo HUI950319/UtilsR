@@ -548,7 +548,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         if (is.na(distinct)) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
         return(list(codes = distinct, counts = n, row_codes = row_codes))
       }
-      observed <- if (length(distinct) == 2L && !anyNA(distinct)) {
+      if (length(distinct) == 2L && anyNA(distinct)) {
+        code <- if (is.na(distinct[[1L]])) distinct[[2L]] else distinct[[1L]]
+        return(list(codes = code, counts = sum(row_codes == code, na.rm = TRUE),
+                    row_codes = row_codes))
+      }
+      observed <- if (length(distinct) == 2L) {
         if (distinct[[1L]] < distinct[[2L]]) distinct else rev(distinct)
       } else if (isFALSE(is.unsorted(distinct))) distinct else sort(distinct, na.last = NA)
       counts <- if (length(distinct) == length(row_codes)) rep.int(1L, length(observed)) else

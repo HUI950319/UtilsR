@@ -2732,3 +2732,15 @@ test_that("Check both sparse factor endpoints before allocating a missingness ma
   expect_identical(y$codes, 2:3)
   expect_identical(y$counts, c(2L, 1L))
 })
+
+test_that("Count a short sparse factor with one observed code and missing values directly", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- structure(rep(c(NA_integer_, 49L, 49L), 17L), levels = as.character(1:5000), class = "factor")
+  y <- f(x)
+  expect_identical(y$codes, 49L)
+  expect_identical(y$counts, 34L)
+})
