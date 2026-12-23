@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` reuses the matched dictionary per observed group for already compact codes.
+
 * `PlotHeatmapJaccard()` checks missing codes only once for two references to one column.
 
 * `PlotHeatmapJaccard()` returns the membership diagonal directly when a plain character column plays both roles.

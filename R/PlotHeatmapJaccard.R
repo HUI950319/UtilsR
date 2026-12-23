@@ -264,7 +264,8 @@ PlotHeatmapJaccard <- function(
       } else if (nlevels(keys) >= 1024L && nlevels(keys) > 4 * length(keys)) {
         tally <- .factor_tally(keys)
         matched <- match(levels(keys)[tally$codes], labels)
-        matched[match(tally$row_codes, tally$codes)]
+        if (identical(tally$codes, seq_along(tally$codes))) matched[tally$row_codes] else
+          matched[match(tally$row_codes, tally$codes)]
       } else match(levels(keys), labels)[as.integer(keys)]
     } else {
       match(keys, labels)

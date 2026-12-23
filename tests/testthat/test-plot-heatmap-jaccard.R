@@ -2215,3 +2215,15 @@ test_that("Reuse completeness for shared Jaccard factor columns", {
   d <- data.frame(g = factor(rep(c("a", "b"), 1200L)))
   expect_identical(unname(f(d, "g", "g", return_type = "data")), diag(2))
 })
+
+test_that("Match sparse factor group codes without a second Jaccard lookup", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "a", "b"), levels = c("a", "b", paste0("x", 1:2000)))
+  d <- data.frame(cell_type = x, gene = c(1L, 2L, 1L))
+  m <- f(d, group_levels = c("b", "a"), return_type = "data")
+  expect_identical(unname(m), matrix(c(1, .5, .5, 1), 2))
+})
