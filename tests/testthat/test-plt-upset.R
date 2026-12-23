@@ -2396,3 +2396,12 @@ test_that("Pass known UpSet set sizes to row coding", {
   d <- list(A = 1:3, B = 2:4, C = 4:6)
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
+
+test_that("Keep natural group order for empty UpSet results", {
+  f <- plt_upset
+  environment(f) <- list2env(list("setdiff" = function(...) stop("unnecessary setdiff call")), parent = environment(f))
+  d <- data.frame(A = c(FALSE, FALSE), B = c(FALSE, FALSE))
+  x <- f(d, vars = names(d), levels = TRUE, output = "data")$intersect_group
+  expect_identical(as.character(x), c("None", "None"))
+  expect_identical(levels(x), c("A", "B", "A/B", "None"))
+})

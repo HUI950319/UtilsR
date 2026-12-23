@@ -558,8 +558,10 @@ plt_upset <- function(data,
             c(observed, added)
           } else c(added, observed)
         }
-        first <- match(observed, codes)
-        group_names <- group_names[c(first, setdiff(seq_along(codes), first), length(group_names))]
+        if (length(observed)) {
+          first <- match(observed, codes)
+          group_names <- group_names[c(first, setdiff(seq_along(codes), first), length(group_names))]
+        }
         group_code <- if (region) match(region, observed) else length(group_names)
         membership <- rep.int(group_code, n)
         if (length(partial)) membership[set_list[[partial]]] <- match(added, observed)
