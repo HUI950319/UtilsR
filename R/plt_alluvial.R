@@ -531,7 +531,7 @@ plt_alluvial <- function(
                  isFALSE(is.unsorted(order_key))) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(value)
         codes <- rep.int(seq_along(sizes), sizes)
-        keys <- value[cumsum(sizes) - sizes + 1L]
+        keys <- value[if (is.integer(value)) cumsum(sizes) else cumsum(sizes) - sizes + 1L]
       } else {
         codes <- vctrs::vec_group_id(value)
         n_levels <- attr(codes, "n")

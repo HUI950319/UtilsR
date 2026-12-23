@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_alluvial()` indexes consecutive integer categories directly at the end of each run.
+
 * `plt_alluvial()` builds reverse run ranks directly for sparse factors.
 
 * `plt_alluvial()` reuses cumulative run lengths when formatting ordered dates.

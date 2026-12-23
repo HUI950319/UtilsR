@@ -2357,3 +2357,16 @@ test_that("Generate decreasing sparse alluvial ranks in the required order", {
   draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
   expect_identical(draw(f), draw(plt_alluvial))
 })
+
+test_that("Extract integer alluvial categories at cumulative counts", {
+  f <- plt_alluvial
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("unnecessary - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("ggalluvial")
+  d <- data.frame(cat = rep(1:30, each = 48L), g = c("a", "b"))
+  local_mocked_bindings(.save_sized = function(plot, ...) plot)
+  draw <- function(fn) suppressMessages(fn(d, "cat", "g", fmt_text = NULL, save = NULL))$data
+  expect_identical(draw(f), draw(plt_alluvial))
+})
