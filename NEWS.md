@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` short-circuits the full presence scan when a classed final row is missing.
+
 * `fct_to_combine.default()` avoids expanding unit run lengths when each time point is unique.
 
 * `fct_to_combine.default()` avoids run helper discovery for unordered calendar fields.

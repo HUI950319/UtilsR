@@ -2013,3 +2013,15 @@ test_that("Use direct sequence codes for distinct ordered time tuples", {
   expect_identical(as.integer(y), 1500:1)
   expect_identical(as.character(y), paste(x, 1L, sep = " & "))
 })
+
+test_that("Check known missingness before scanning the last classed combination row", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_rows))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2020-01-01") + c(1:1500, NA_integer_)
+  y <- f(x, seq_along(x))
+  expect_identical(is.na(y), is.na(x))
+  expect_identical(nlevels(y), 1500L)
+})
