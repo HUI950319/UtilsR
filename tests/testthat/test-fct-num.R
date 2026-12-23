@@ -1238,3 +1238,15 @@ test_that("Preserve plain threshold codes without clearing absent names", {
   b <- c(-Inf, 0, Inf)
   expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
 })
+
+test_that("Skip numeric endpoint classification for missing edge observations", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+    if (length(x) == 2L) stop("unnecessary .bincode call")
+    base::`.bincode`(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_real_, rep(1:3, 400L))
+  b <- c(0, 1, 2, 3)
+  labels <- as.character(seq_len(length(b) - 1L))
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
