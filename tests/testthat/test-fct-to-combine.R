@@ -2025,3 +2025,15 @@ test_that("Check known missingness before scanning the last classed combination 
   expect_identical(is.na(y), is.na(x))
   expect_identical(nlevels(y), 1500L)
 })
+
+test_that("Compare two shared tuple inputs without slicing the argument list", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(args[-1L]))) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c("z", "y", NA), 1000L))
+  y <- f(x, x)
+  expect_identical(levels(y), c("y & y", "z & z"))
+  expect_identical(as.integer(y), as.integer(x))
+})
