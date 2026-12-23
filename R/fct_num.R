@@ -155,6 +155,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     finite_breaks <- if (is.object(breaks)) {
       finite <- all(is.finite(breaks))
       !anyNA(breaks) && finite
+    } else if (length(breaks) == 1L) {
+      is.finite(breaks[[1L]])
     } else if (is.integer(breaks)) {
       !anyNA(breaks)
     } else {

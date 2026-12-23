@@ -1157,3 +1157,13 @@ test_that("Reject ascending integer label order at reversed endpoints", {
   x <- c(1L, 10L, 300L, NA_integer_)
   expect_identical(f(x, 0:300, 300:1), cut(x, 0:300, as.character(300:1), include.lowest = TRUE))
 })
+
+test_that("Validate a single floating cut point without two range scans", {
+  f <- fct_num
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("unnecessary min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(-Inf, 0, 0.125, 1, Inf, NA)
+  expect_identical(f(x, breaks = 0.125), fct_num(x, breaks = 0.125))
+})
