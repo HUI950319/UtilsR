@@ -4478,3 +4478,11 @@ test_that("Return the observed bar domain when all groups are singletons", {
   x <- c(-1, 2, 3)
   expect_identical(f(x, g), c(-1, 3))
 })
+
+test_that("Skip dot break hashing when every interval is distinct", {
+  f <- .con_dot_breaks
+  environment(f) <- list2env(list("unique" = function(...) stop("unnecessary unique call")), parent = environment(f))
+  expect_identical(f(0:14), 0:14)
+  x <- c(1, 1 + .Machine$double.eps)
+  expect_identical(.con_dot_breaks(x), x)
+})

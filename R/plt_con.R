@@ -927,7 +927,8 @@ plt_con <- function(data,
     c(min(values), max(values))
   } else range(values)
   if (limits[1L] == limits[2L]) return(limits[1L])
-  unique(seq(limits[1L], limits[2L], length.out = 15L))
+  points <- seq(limits[1L], limits[2L], length.out = 15L)
+  if (isFALSE(is.unsorted(points, strictly = TRUE))) points else unique(points)
 }
 
 .con_dot_bins <- function(values, breaks = .con_dot_breaks(values)) {
