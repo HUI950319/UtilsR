@@ -2386,3 +2386,13 @@ test_that("Build the full intersection label without a combination matrix", {
   d <- list(A = 1:3, B = 2:4, C = 4:6)
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
+
+test_that("Pass known UpSet set sizes to row coding", {
+  f <- plt_upset
+  environment(f) <- list2env(list(".upset_row_codes" = function(sets, n, sizes) {
+    if (missing(sizes)) stop("unnecessary membership recount")
+    .upset_row_codes(sets, n, sizes)
+  }), parent = environment(f))
+  d <- list(A = 1:3, B = 2:4, C = 4:6)
+  expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
+})

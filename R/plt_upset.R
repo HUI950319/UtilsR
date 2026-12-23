@@ -567,7 +567,7 @@ plt_upset <- function(data,
         return(data)
       }
     }
-    row_codes <- .upset_row_codes(set_list, nrow(data))
+    row_codes <- .upset_row_codes(set_list, nrow(data), sizes)
     row_keys <- row_codes + 1L
     counts <- tabulate(row_keys, nbins = length(group_names))
     region_order <- order(counts[codes + 1L], decreasing = TRUE, method = "radix")

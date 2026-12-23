@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` shares the known membership sizes with row coding.
+
 * `plt_upset()` joins all set labels directly for the full intersection.
 
 * `plt_upset()` uses existing set names and codes for singleton regions.
