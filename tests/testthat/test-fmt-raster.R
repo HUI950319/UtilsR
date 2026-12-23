@@ -2237,3 +2237,15 @@ test_that("Reuse the full raster span endpoints in exact panel sums", {
   read <- function(fn) fn(gt, seq_along(left), "width", NULL, "in", cells)
   expect_identical(read(f), read(.resolve_panel_size))
 })
+
+test_that("Check viewport endpoints before scanning for constant raster coordinates", {
+  f <- .resolve_panel_size
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(first)) || identical(substitute(x), quote(last))) stop("unnecessary min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  gt <- gtable::gtable(grid::unit(rep(1, 5), "cm"), grid::unit(1, "cm"))
+  gt$layout <- data.frame(l = rep(c(1L, 2L), 10), r = rep(c(3L, 5L), 10), t = 1L, b = 1L)
+  widths <- f(gt, 1:20, "width", NULL, "cm")
+  expect_equal(widths, rep(c(3, 4), 10))
+})

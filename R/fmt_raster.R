@@ -767,8 +767,8 @@ fmt_raster <- function(
          isFALSE(is.unsorted(-first[seq.int(1L, n, length.out = 16L)], strictly = TRUE)) &&
          isFALSE(is.unsorted(-first, strictly = TRUE))))
       ids <- if (n >= 16L && !distinct) {
-        key <- if (identical(first, last) || min(last) == max(last)) first else
-          if (min(first) == max(first)) last else
+        key <- if (identical(first, last) || (last[[1L]] == last[[n]] && min(last) == max(last))) first else
+          if (first[[1L]] == first[[n]] && min(first) == max(first)) last else
             vctrs::new_data_frame(list(first = first, last = last))
         vctrs::vec_group_id(key)
       }
