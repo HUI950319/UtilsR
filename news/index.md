@@ -2,6 +2,328 @@
 
 ## UtilsR 0.6.24
 
+- `.resolve_panel_size()` checks a shared start and end coordinate only
+  once.
+
+- `.rasterize_panel_grob()` passes fully populated output lists to grid
+  without a second copy.
+
+- `.rasterize_panel_grob()` checks the first and last geometry positions
+  instead of scanning the entire run.
+
+- `.rasterize_panel_grob()` leaves a panel of grid and border children
+  out of text detection.
+
+- `.rasterize_panel_grob()` uses native names directly when every panel
+  child is visible.
+
+- `.resolve_panel_size()` excludes varying viewport bounds from
+  constant-coordinate scans.
+
+- `.resolve_panel_size()` reuses complete coordinate vectors for integer
+  and uniform cell totals.
+
+- `.resolve_panel_size()` avoids testing ascending order for repeated
+  starts with matching endpoints.
+
+- `.con_dot_counts()` builds text row positions only when the key
+  compresses well.
+
+- [`PlotRank()`](https://hui950319.github.io/UtilsR/reference/PlotRank.md)
+  returns a fully sorted native score vector without slicing all rows
+  again.
+
+- `.top_ascending_rows()` uses the first position when a boundary tie
+  extends to the start.
+
+- `.top_ascending_rows()` recognises the full upper tie block without
+  searching for its end.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  samples descending factor order before negating an entire unsorted
+  column.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  rules out constant factor groups from differing endpoint codes.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  omits missing group locations that use the separate missing-label
+  path.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  skips reordering logical keys already in observation order.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  locates missing and logical group keys together.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  checks numeric grouping order before requesting consecutive run
+  support.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  reuses one missing-level mask when disambiguating factor labels.
+
+- [`.pr_parse()`](https://hui950319.github.io/UtilsR/reference/dot-pr_parse.md)
+  uses known column positions directly for complete matrix selections.
+
+- `.con_dot_counts()` uses the row count for a single grouped
+  identifier.
+
+- `.con_dot_counts()` iterates through compact grouping keys in reverse
+  without copying their positions.
+
+- `.con_dot_counts()` keeps both counts directly when both logical
+  levels occur.
+
+- `.con_dot_counts()` only reorders logical categories when their first
+  appearances require it.
+
+- `.con_dot_counts()` locates observed logical categories and missing
+  values together.
+
+- `.con_dot_counts()` counts missing-only logical inputs without sorting
+  keys.
+
+- `.con_dot_counts()` reads the representative codes once for repeated
+  factor keys.
+
+- `.con_dot_counts()` skips run discovery for alternating factor keys.
+
+- `.con_dot_counts()` reuses the missing-level check across factor
+  grouping paths.
+
+- `.con_dot_counts()` skips run lookups for high-cardinality text.
+
+- `.con_dot_counts()` uses distinct calendar positions without a run
+  dictionary.
+
+- `.con_dot_breaks()` retains ordered unique break points without a
+  separate hash table.
+
+- `.con_bar_range()` returns the observed range directly for singleton
+  partitions.
+
+- `.con_bar_range()` chooses the logical group check from the first
+  observation.
+
+- `.con_bar_range()` checks the factor dictionary once for unused or
+  missing levels.
+
+- `.con_dot_breaks()` avoids copying ordinary numeric values into a
+  range call.
+
+- `.con_dot_bins()` excludes reversed outlying endpoints before checking
+  order.
+
+- `.con_dot_bins()` uses the existing run boundaries to classify
+  repeated values.
+
+- `.con_dot_bins()` only queries run support for repeated observations.
+
+- `.con_quantile_limits()` avoids allocating an integer histogram
+  candidate for sampled fractional data.
+
+- `.con_quantile_limits()` uses a single translation for most compact
+  integer histograms.
+
+- `.con_quantile_limits()` detects gaps at the edges before scanning all
+  observations.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  skips integer histograms for fractional maxima even if a subtraction
+  rounds the span.
+
+- `.make_break_labels()` formats a single threshold without building a
+  duplicate dictionary.
+
+- `.fct_num_cut()` checks each extreme endpoint before scanning a whole
+  outer bin.
+
+- `.fct_num_cut()` reads descending counts directly with the original
+  right-closed boundaries.
+
+- `.fct_num_cut()` rules out increasing order immediately when the first
+  value exceeds the last.
+
+- `.fct_num_cut()` skips binning the two endpoints when either one is
+  missing.
+
+- `.fct_num_cut()` uses the threshold comparison directly for unnamed
+  numeric vectors.
+
+- `.fct_num_cut()` reads scalar bounds without copying cut point names.
+
+- `.ordered_type_seven()` interpolates all fractional ranks directly
+  when their neighbours differ.
+
+- `.ordered_type_seven()` returns unlabelled exact ranks without a names
+  conversion.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  applies the fallback quantile calculation to the already trimmed
+  sample.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  identifies a missing edge without scanning the rest of the sample.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  bypasses sorting checks for a single native threshold.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  checks a single cut point directly for finiteness.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  looks up facet gap heights using the existing codes.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  keeps the observed facet and category columns for one gap.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  uses the existing pair totals for the gap between two groups.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  expands gap-adjusted group codes without converting the original
+  factor.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  expands group names directly for fully annotated grids.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  skips the final label check when the threshold excludes every group.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  keeps group codes as a sequence for single-pair strata.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  uses category and facet codes directly for a single group.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  takes the single pair total from the filtered data.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  uses distinct sorted calendar keys without requiring run extraction.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  validates dates at existing run boundaries.
+
+- `.sankey_path_rows()` uses supplied stage counts to rule out a
+  constant pattern once.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  computes pair totals directly from the existing stratum vector.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  selects ordered facet pairs at run boundaries without hashing row
+  codes again.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  skips a string collision scan when distinct integer labels cannot
+  collide.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  indexes consecutive integer categories directly at the end of each
+  run.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  builds reverse run ranks directly for sparse factors.
+
+- [`plt_alluvial()`](https://hui950319.github.io/UtilsR/reference/plt_alluvial.md)
+  reuses cumulative run lengths when formatting ordered dates.
+
+- `.alluvial_calendar_runs()` checks repeated timestamps before querying
+  run support.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  builds only the distinct colour ramps needed across repeated cycles.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  uses the original ramp list for the first palette cycle.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  reverses complete stage codes in one arithmetic pass.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  reindexes contiguous increasing sparse stages with one subtraction.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  uses observed codes directly when building a lookup without missing
+  rows.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  creates decreasing codes directly for sparse ordered stages.
+
+- [`plt_sankey()`](https://hui950319.github.io/UtilsR/reference/plt_sankey.md)
+  avoids storing a percentage lookup for unfiltered labels.
+
+- `.sankey_path_rows()` reuses a shared character stage for two-column
+  transitions.
+
+- `.sankey_path_rows()` collects the stage codes directly for repeated
+  constant rows.
+
+- `.sankey_path_rows()` fills successor labels without a separate row
+  offset vector.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  preserves the natural order directly when no member is selected.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  shares the known membership sizes with row coding.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  joins all set labels directly for the full intersection.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses existing set names and codes for singleton regions.
+
+- `.upset_row_codes()` skips sorting disjoint memberships already in row
+  order.
+
+- `.upset_row_codes()` keeps distinct sets with equal sizes out of code
+  merging.
+
+- `.upset_row_codes()` visits only sets with a later match of the same
+  size.
+
+- `.upset_row_codes()` skips size comparisons when fewer than two sets
+  qualify for merging.
+
+- `.upset_row_codes()` avoids overwriting the contained interval when
+  two dense sets overlap.
+
+- `.upset_row_codes()` finishes single partial memberships after one
+  direct assignment.
+
+- `.upset_row_codes()` allocates zero codes directly for inputs without
+  a universal set.
+
+- `.upset_observed_intersections()` limits the row extent scan to
+  populated sets.
+
+- `.upset_observed_intersections()` counts distinct region codes before
+  excluding the empty region.
+
+- `.upset_observed_intersections()` computes start and end boundaries
+  once per dense interval.
+
+- `.upset_observed_intersections()` counts isolated sets directly
+  alongside overlapping components.
+
+- `.upset_observed_intersections()` recognises identical dense sets by
+  their endpoints and size.
+
+- `.upset_observed_intersections()` uses zero lookup indices to omit
+  members before the first matching span.
+
+- `.upset_observed_intersections()` reduces the size of temporary
+  membership results for unequal sparse inputs.
+
+- `.upset_observed_intersections()` uses the two selected member vectors
+  directly for overlap counts.
+
+- `.upset_observed_intersections()` locates nonempty sets once when
+  counting intersections.
+
 - [`pr_spark()`](https://hui950319.github.io/UtilsR/reference/pr_spark.md)
   avoids sorting a single observed category among unused factor levels.
 

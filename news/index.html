@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> avoids sorting a single observed category among unused factor levels.</p></li>
+<ul><li><p><code>.resolve_panel_size()</code> checks a shared start and end coordinate only once.</p></li>
+<li><p><code>.rasterize_panel_grob()</code> passes fully populated output lists to grid without a second copy.</p></li>
+<li><p><code>.rasterize_panel_grob()</code> checks the first and last geometry positions instead of scanning the entire run.</p></li>
+<li><p><code>.rasterize_panel_grob()</code> leaves a panel of grid and border children out of text detection.</p></li>
+<li><p><code>.rasterize_panel_grob()</code> uses native names directly when every panel child is visible.</p></li>
+<li><p><code>.resolve_panel_size()</code> excludes varying viewport bounds from constant-coordinate scans.</p></li>
+<li><p><code>.resolve_panel_size()</code> reuses complete coordinate vectors for integer and uniform cell totals.</p></li>
+<li><p><code>.resolve_panel_size()</code> avoids testing ascending order for repeated starts with matching endpoints.</p></li>
+<li><p><code>.con_dot_counts()</code> builds text row positions only when the key compresses well.</p></li>
+<li><p><code><a href="../reference/PlotRank.html">PlotRank()</a></code> returns a fully sorted native score vector without slicing all rows again.</p></li>
+<li><p><code>.top_ascending_rows()</code> uses the first position when a boundary tie extends to the start.</p></li>
+<li><p><code>.top_ascending_rows()</code> recognises the full upper tie block without searching for its end.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> samples descending factor order before negating an entire unsorted column.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> rules out constant factor groups from differing endpoint codes.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> omits missing group locations that use the separate missing-label path.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> skips reordering logical keys already in observation order.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> locates missing and logical group keys together.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> checks numeric grouping order before requesting consecutive run support.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> reuses one missing-level mask when disambiguating factor labels.</p></li>
+<li><p><code><a href="../reference/dot-pr_parse.html">.pr_parse()</a></code> uses known column positions directly for complete matrix selections.</p></li>
+<li><p><code>.con_dot_counts()</code> uses the row count for a single grouped identifier.</p></li>
+<li><p><code>.con_dot_counts()</code> iterates through compact grouping keys in reverse without copying their positions.</p></li>
+<li><p><code>.con_dot_counts()</code> keeps both counts directly when both logical levels occur.</p></li>
+<li><p><code>.con_dot_counts()</code> only reorders logical categories when their first appearances require it.</p></li>
+<li><p><code>.con_dot_counts()</code> locates observed logical categories and missing values together.</p></li>
+<li><p><code>.con_dot_counts()</code> counts missing-only logical inputs without sorting keys.</p></li>
+<li><p><code>.con_dot_counts()</code> reads the representative codes once for repeated factor keys.</p></li>
+<li><p><code>.con_dot_counts()</code> skips run discovery for alternating factor keys.</p></li>
+<li><p><code>.con_dot_counts()</code> reuses the missing-level check across factor grouping paths.</p></li>
+<li><p><code>.con_dot_counts()</code> skips run lookups for high-cardinality text.</p></li>
+<li><p><code>.con_dot_counts()</code> uses distinct calendar positions without a run dictionary.</p></li>
+<li><p><code>.con_dot_breaks()</code> retains ordered unique break points without a separate hash table.</p></li>
+<li><p><code>.con_bar_range()</code> returns the observed range directly for singleton partitions.</p></li>
+<li><p><code>.con_bar_range()</code> chooses the logical group check from the first observation.</p></li>
+<li><p><code>.con_bar_range()</code> checks the factor dictionary once for unused or missing levels.</p></li>
+<li><p><code>.con_dot_breaks()</code> avoids copying ordinary numeric values into a range call.</p></li>
+<li><p><code>.con_dot_bins()</code> excludes reversed outlying endpoints before checking order.</p></li>
+<li><p><code>.con_dot_bins()</code> uses the existing run boundaries to classify repeated values.</p></li>
+<li><p><code>.con_dot_bins()</code> only queries run support for repeated observations.</p></li>
+<li><p><code>.con_quantile_limits()</code> avoids allocating an integer histogram candidate for sampled fractional data.</p></li>
+<li><p><code>.con_quantile_limits()</code> uses a single translation for most compact integer histograms.</p></li>
+<li><p><code>.con_quantile_limits()</code> detects gaps at the edges before scanning all observations.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> skips integer histograms for fractional maxima even if a subtraction rounds the span.</p></li>
+<li><p><code>.make_break_labels()</code> formats a single threshold without building a duplicate dictionary.</p></li>
+<li><p><code>.fct_num_cut()</code> checks each extreme endpoint before scanning a whole outer bin.</p></li>
+<li><p><code>.fct_num_cut()</code> reads descending counts directly with the original right-closed boundaries.</p></li>
+<li><p><code>.fct_num_cut()</code> rules out increasing order immediately when the first value exceeds the last.</p></li>
+<li><p><code>.fct_num_cut()</code> skips binning the two endpoints when either one is missing.</p></li>
+<li><p><code>.fct_num_cut()</code> uses the threshold comparison directly for unnamed numeric vectors.</p></li>
+<li><p><code>.fct_num_cut()</code> reads scalar bounds without copying cut point names.</p></li>
+<li><p><code>.ordered_type_seven()</code> interpolates all fractional ranks directly when their neighbours differ.</p></li>
+<li><p><code>.ordered_type_seven()</code> returns unlabelled exact ranks without a names conversion.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> applies the fallback quantile calculation to the already trimmed sample.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> identifies a missing edge without scanning the rest of the sample.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> bypasses sorting checks for a single native threshold.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> checks a single cut point directly for finiteness.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> looks up facet gap heights using the existing codes.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> keeps the observed facet and category columns for one gap.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> uses the existing pair totals for the gap between two groups.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> expands gap-adjusted group codes without converting the original factor.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> expands group names directly for fully annotated grids.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> skips the final label check when the threshold excludes every group.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> keeps group codes as a sequence for single-pair strata.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> uses category and facet codes directly for a single group.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> takes the single pair total from the filtered data.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> uses distinct sorted calendar keys without requiring run extraction.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> validates dates at existing run boundaries.</p></li>
+<li><p><code>.sankey_path_rows()</code> uses supplied stage counts to rule out a constant pattern once.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> computes pair totals directly from the existing stratum vector.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> selects ordered facet pairs at run boundaries without hashing row codes again.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> skips a string collision scan when distinct integer labels cannot collide.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> indexes consecutive integer categories directly at the end of each run.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> builds reverse run ranks directly for sparse factors.</p></li>
+<li><p><code><a href="../reference/plt_alluvial.html">plt_alluvial()</a></code> reuses cumulative run lengths when formatting ordered dates.</p></li>
+<li><p><code>.alluvial_calendar_runs()</code> checks repeated timestamps before querying run support.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> builds only the distinct colour ramps needed across repeated cycles.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> uses the original ramp list for the first palette cycle.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> reverses complete stage codes in one arithmetic pass.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> reindexes contiguous increasing sparse stages with one subtraction.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> uses observed codes directly when building a lookup without missing rows.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> creates decreasing codes directly for sparse ordered stages.</p></li>
+<li><p><code><a href="../reference/plt_sankey.html">plt_sankey()</a></code> avoids storing a percentage lookup for unfiltered labels.</p></li>
+<li><p><code>.sankey_path_rows()</code> reuses a shared character stage for two-column transitions.</p></li>
+<li><p><code>.sankey_path_rows()</code> collects the stage codes directly for repeated constant rows.</p></li>
+<li><p><code>.sankey_path_rows()</code> fills successor labels without a separate row offset vector.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> preserves the natural order directly when no member is selected.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> shares the known membership sizes with row coding.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> joins all set labels directly for the full intersection.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses existing set names and codes for singleton regions.</p></li>
+<li><p><code>.upset_row_codes()</code> skips sorting disjoint memberships already in row order.</p></li>
+<li><p><code>.upset_row_codes()</code> keeps distinct sets with equal sizes out of code merging.</p></li>
+<li><p><code>.upset_row_codes()</code> visits only sets with a later match of the same size.</p></li>
+<li><p><code>.upset_row_codes()</code> skips size comparisons when fewer than two sets qualify for merging.</p></li>
+<li><p><code>.upset_row_codes()</code> avoids overwriting the contained interval when two dense sets overlap.</p></li>
+<li><p><code>.upset_row_codes()</code> finishes single partial memberships after one direct assignment.</p></li>
+<li><p><code>.upset_row_codes()</code> allocates zero codes directly for inputs without a universal set.</p></li>
+<li><p><code>.upset_observed_intersections()</code> limits the row extent scan to populated sets.</p></li>
+<li><p><code>.upset_observed_intersections()</code> counts distinct region codes before excluding the empty region.</p></li>
+<li><p><code>.upset_observed_intersections()</code> computes start and end boundaries once per dense interval.</p></li>
+<li><p><code>.upset_observed_intersections()</code> counts isolated sets directly alongside overlapping components.</p></li>
+<li><p><code>.upset_observed_intersections()</code> recognises identical dense sets by their endpoints and size.</p></li>
+<li><p><code>.upset_observed_intersections()</code> uses zero lookup indices to omit members before the first matching span.</p></li>
+<li><p><code>.upset_observed_intersections()</code> reduces the size of temporary membership results for unequal sparse inputs.</p></li>
+<li><p><code>.upset_observed_intersections()</code> uses the two selected member vectors directly for overlap counts.</p></li>
+<li><p><code>.upset_observed_intersections()</code> locates nonempty sets once when counting intersections.</p></li>
+<li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> avoids sorting a single observed category among unused factor levels.</p></li>
 <li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> avoids sorting and matching small samples when every whole-number bin has one value.</p></li>
 <li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> recognizes entirely missing integer and logical columns from the first extrema scan.</p></li>
 <li><p><code><a href="../reference/pr_spark.html">pr_spark()</a></code> uses sequential positions for explicit full-header requests.</p></li>
