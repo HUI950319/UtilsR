@@ -2270,3 +2270,13 @@ test_that("Avoid feature deduplication for singleton Jaccard groups", {
   m <- f(d, group_levels = 1:8, return_type = "data")
   expect_identical(diag(unname(m)), c(rep(1, 6), 0, 0))
 })
+
+test_that("Check repeated Jaccard text only after detecting adjacent matches", {
+  f <- PlotHeatmapJaccard
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(x, "vctrs") && exists("values", parent.frame(), inherits = FALSE)) stop("redundant getNamespaceExports call")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(cell_type = rep(1:2, 1200L), gene = paste0("n", 1:2400))
+  expect_identical(unname(f(d, return_type = "data")), diag(2))
+})

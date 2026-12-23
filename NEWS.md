@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `PlotHeatmapJaccard()` defers the run-size helper lookup for high-cardinality text features.
+
 * `PlotHeatmapJaccard()` returns an atomic feature directly when a group contains at most one value.
 
 * `PlotHeatmapJaccard()` uses the range list directly when all groups occur in ascending order.

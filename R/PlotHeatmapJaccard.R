@@ -371,11 +371,11 @@ PlotHeatmapJaccard <- function(
         } else c(1L, which(values[-1L] != values[-n]) + 1L)
         return(values[starts])
       }
-      if (is.character(values) && length(values) >= 1024L &&
-          "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+      if (is.character(values) && length(values) >= 1024L) {
         n <- length(values)
         at <- seq.int(1L, n - 1L, length.out = 32L)
-        if (sum(values[at] == values[at + 1L], na.rm = TRUE) >= 24L) {
+        if (sum(values[at] == values[at + 1L], na.rm = TRUE) >= 24L &&
+            "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(values)
           if (length(sizes) < n / 4L) return(unique(values[cumsum(sizes) - sizes + 1L]))
         }
