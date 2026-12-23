@@ -538,7 +538,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
       prefix <- length(key) > 0L && key[[length(key)]] == length(key) - 1L
       fields <- vector("list", length(codes))
-      for (j in rev(seq_along(codes))) {
+      for (j in seq.int(length(codes), 1L)) {
         if (sizes[[j]] == 1L) {
           fields[[j]] <- inputs[[j]]$labels
         } else {

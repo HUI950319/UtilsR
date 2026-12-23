@@ -2049,3 +2049,15 @@ test_that("Use consecutive keys directly for fully occupied tuple dictionaries",
   expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
   expect_identical(as.integer(y), rep(c(4L, 1L, 3L, 2L), 500L))
 })
+
+test_that("Decode compact factor dimensions in direct reverse order", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(codes)))) stop("redundant rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(2L, 1L, 2L, 1L), 500L)
+  y <- f(x, rep(c("b", "a", "a", "b"), 500L))
+  expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
+  expect_identical(as.integer(y), rep(c(4L, 1L, 3L, 2L), 500L))
+})
