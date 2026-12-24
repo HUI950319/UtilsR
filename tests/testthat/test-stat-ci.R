@@ -1097,3 +1097,13 @@ test_that("Avoid building an incomplete field mask for one shared numeric interv
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
+
+test_that("Recognize fully missing integer confidence fields from one bound", {
+  f <- stat_ci
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA_integer_, 2500L)
+  expect_identical(f(x, 1:2500), rep(NA_character_, 2500L))
+})
