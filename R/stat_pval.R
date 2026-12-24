@@ -218,18 +218,20 @@ stat_pval <- function(x,
       above <- input$power > cutoff$power
       equal_power <- which(input$power == cutoff$power)
       if (length(equal_power)) {
-        digits <- if (length(equal_power) == length(above)) input$digits else input$digits[equal_power]
+        full_power <- length(equal_power) == length(above)
+        digits <- if (full_power) input$digits else input$digits[equal_power]
         n_digits <- nchar(digits)
         cutoff_width <- nchar(cutoff$digits)
         if (all(n_digits == cutoff_width)) {
-          above[equal_power] <- digits > cutoff$digits
+          higher <- digits > cutoff$digits
         } else {
           width <- if (cutoff_width == 1L) n_digits else pmax(n_digits, cutoff_width)
           a <- if (all(width == n_digits)) digits else paste0(digits, strrep("0", width - n_digits))
           b <- if (all(width == cutoff_width)) cutoff$digits else
             paste0(cutoff$digits, strrep("0", width - cutoff_width))
-          above[equal_power] <- a > b
+          higher <- a > b
         }
+        if (full_power) above <- higher else above[equal_power] <- higher
       }
       if (!any(above)) next
       advance <- if (length(rows) == 1L || all(above)) rows else {

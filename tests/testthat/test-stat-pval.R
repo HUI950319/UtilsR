@@ -2809,3 +2809,13 @@ test_that("Skip the missing label mask for complete decimal endpoints", {
   }), parent = environment(f))
   expect_identical(f(c("0", "1", ".8")), c("<0.001***", "1.000", "0.800"))
 })
+
+test_that("Reuse complete comparison results for equal decimal powers", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+    if (identical(substitute(i), quote(equal_power))) stop("redundant [<- call")
+    base::`[<-`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("0.05", "0.050000000000000001", "5e-2")
+  expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
+})

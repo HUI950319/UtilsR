@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses the digit comparison vector directly when every exponent matches the cutoff.
+
 * `stat_pval()` avoids constructing a missingness mask for complete numeric text.
 
 * `stat_pval()` avoids a preliminary scan when the final normalized label is absent.
