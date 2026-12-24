@@ -305,6 +305,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
 
     # Format mixed precisions in one vectorized call.
+    if (!complete && !any_valid) return(x)
     template <- "%.*f %s%.*f%s%.*f%s"
     if (complete) {
       out <- .format_values(template, d, est, bp[1], d, lo, sep, d, hi, bp[2])

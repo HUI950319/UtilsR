@@ -1229,3 +1229,13 @@ test_that("Skip the upper sign scan when an interval field starts above zero", {
   x <- seq(1000, -999, length.out = 2000L)
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Return fully unparsed interval labels before constructing a format", {
+  f <- stat_ci
+  environment(f) <- list2env(list("names<-" = function(x, ...) {
+    if (identical(x, c(a = NA_character_, b = "", c = "   "))) stop("redundant names<- call")
+    base::`names<-`(x, ...)
+  }), parent = environment(f))
+  x <- c(a = NA_character_, b = "", c = "   ")
+  expect_identical(f(x), x)
+})
