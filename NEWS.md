@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` reuses the candidate text for all negative-zero matches including complete columns.
+
 * `stat_ci()` indexes the full argument list directly when every column participates in repeated runs.
 
 * `stat_ci()` uses the known positions to identify mixed constant and varying fields.

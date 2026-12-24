@@ -1199,3 +1199,13 @@ test_that("Skip reselecting every field for consecutive interval rows", {
   x <- rep(1:10, each = 400L)
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Remove rounded negative zeros on wholly matched candidates in one pass", {
+  f <- stat_ci
+  environment(f) <- list2env(list("gsub" = function(x, replacement, subject, ...) {
+    if (identical(substitute(subject), quote(text))) stop("redundant gsub call")
+    base::`gsub`(x, replacement, subject, ...)
+  }), parent = environment(f))
+  x <- c(-0.001, -0.002)
+  expect_identical(f(x, x), rep("0.0(0.0)", 2L))
+})

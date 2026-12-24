@@ -153,13 +153,14 @@ stat_ci <- function(x, y = NULL, z = NULL,
       candidates <- if (length(hit) == length(text)) text else text[hit]
       matches <- grep(pattern, candidates, perl = TRUE)
       if (!length(matches)) return(text)
-      if (length(hit) < length(text) && length(matches) == length(hit)) {
-        text[hit] <- gsub(pattern, "0", candidates, perl = TRUE)
-        return(text)
+      if (length(matches) == length(hit)) {
+        clean <- gsub(pattern, "0", candidates, perl = TRUE)
+        if (length(hit) == length(text)) return(clean)
+        text[hit] <- clean
+      } else {
+        at <- if (length(hit) == length(text)) matches else hit[matches]
+        text[at] <- gsub(pattern, "0", candidates[matches], perl = TRUE)
       }
-      hit <- if (length(hit) == length(text)) matches else hit[matches]
-      if (length(hit) == length(text)) return(gsub(pattern, "0", text, perl = TRUE))
-      if (length(hit)) text[hit] <- gsub(pattern, "0", text[hit], perl = TRUE)
     }
     text
   }
