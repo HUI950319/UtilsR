@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` avoids selecting every column twice when formatting an unordered interval dictionary.
+
 * `stat_ci()` leaves wholly unmatched character vectors untouched after diagnostics.
 
 * `stat_ci()` avoids testing an impossible strictly negative range after a known positive endpoint.

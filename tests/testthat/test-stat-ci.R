@@ -1239,3 +1239,13 @@ test_that("Return fully unparsed interval labels before constructing a format", 
   x <- c(a = NA_character_, b = "", c = "   ")
   expect_identical(f(x), x)
 })
+
+test_that("Gather repeated interval representatives directly from all numeric fields", {
+  f <- stat_ci
+  environment(f) <- list2env(list("lapply" = function(x, ...) {
+    if (identical(substitute(x), quote(args[varying]))) stop("redundant lapply call")
+    base::`lapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
+})

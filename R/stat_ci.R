@@ -235,7 +235,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
           count <- attr(ids, "n")
           if (count < n / 2) {
             first <- if (count == 1L) 1L else which(!duplicated(ids, nmax = count))
-            args[varying] <- lapply(args[varying], `[`, first)
+            if (length(varying) == length(args)) args <- lapply(args, `[`, first) else
+              args[varying] <- lapply(args[varying], `[`, first)
             text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
             return(if (count == 1L) rep.int(text, n) else text[ids])
           }
