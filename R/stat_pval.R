@@ -469,7 +469,9 @@ stat_pval <- function(x,
       if (length(bound_at)) observed_num[bound_at] <- FALSE
       format_at <- which(observed_num)
     } else {
-      format_at <- seq_along(x_num)[-bound_at]
+      format_at <- if (bound_at[[length(bound_at)]] == length(bound_at)) {
+        seq.int(length(bound_at) + 1L, length(x_num))
+      } else seq_along(x_num)[-bound_at]
     }
     format_x <- if (!length(format_at) && !is.object(x_num)) numeric() else x_num[format_at]
   } else {

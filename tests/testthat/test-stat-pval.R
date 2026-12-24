@@ -2839,3 +2839,12 @@ test_that("Use a missing final probability before scanning numeric rows", {
   x <- c(a = .01, b = NaN)
   expect_identical(f(x), c(a = "0.010**", b = NA))
 })
+
+test_that("Select a contiguous probability range after leading bounds", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(seq_along(x_num))) && !missing(i) && identical(substitute(i), quote(-bound_at))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(c("<.004", ">= .2", ".25", ".01")), c("<.004", ">= .2", "0.250", "0.010**"))
+})

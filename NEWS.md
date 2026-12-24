@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids building and subtracting a full index when bounds form a prefix.
+
 * `stat_pval()` avoids a completeness pass when the final unclassed probability is missing.
 
 * `stat_pval()` skips the run-order scan for nonconstant probabilities with equal endpoints.
