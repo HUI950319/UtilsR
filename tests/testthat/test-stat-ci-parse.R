@@ -3704,3 +3704,17 @@ test_that("Reuse both precision half widths across additive interval checks", {
   z <- f(e, e - 1, e + 1, u, FALSE, valid)
   expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Skip the upper ratio bound when every logarithmic gap is wide", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(relative))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  e <- seq_len(2000L)
+  n <- length(e)
+  u <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e / 2, e * 2, u, TRUE, valid)
+  expect_identical(z, .ci_scale(e, e / 2, e * 2, u, TRUE, valid))
+})

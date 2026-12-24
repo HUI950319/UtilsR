@@ -969,9 +969,10 @@ stat_ci_parse <- function(x,
     relative <- (a - b) / b
     if (length(relative)) {
       lower <- min(relative)
+      if (isTRUE(lower >= 0.5)) return(log(a) - log(b))
       upper <- max(relative)
       if (isTRUE(lower > -0.5 && upper < 0.5)) return(log1p(relative))
-      if (isTRUE(lower >= 0.5 || upper <= -0.5)) return(log(a) - log(b))
+      if (isTRUE(upper <= -0.5)) return(log(a) - log(b))
     }
     close <- abs(relative) < 0.5
     if (!any(close)) return(log(a) - log(b))
