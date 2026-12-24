@@ -1087,3 +1087,13 @@ test_that("Compare the first confidence field directly when dropping shared inpu
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
+
+test_that("Avoid building an incomplete field mask for one shared numeric interval", {
+  f <- stat_ci
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(inputs)) && length(x) == 1L) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` checks missingness directly on a single distinct native field.
+
 * `stat_ci()` compares the first two inputs directly before checking further aliases.
 
 * `palette_list` registers six more 11-colour diverging palettes, `blue_terracotta`, `indigo_coral`, `jade_indigo`, `slate_gold`, `navy_ochre` and `blue_jade`: two hues on one HCL lightness ladder over a near-white middle, chosen to stay apart from the palettes already registered and under red-green colour blindness; 278 palettes in all.

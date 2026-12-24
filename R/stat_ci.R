@@ -125,7 +125,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
       }
       if (!all(keep)) inputs <- inputs[keep]
     }
-    incomplete <- vapply(inputs, function(x) is.object(x) || anyNA(x), logical(1L))
+    incomplete <- if (length(inputs) == 1L && !is.object(inputs[[1L]])) {
+      anyNA(inputs[[1L]])
+    } else vapply(inputs, function(x) is.object(x) || anyNA(x), logical(1L))
     if (!any(incomplete)) return(TRUE)
     incomplete_inputs <- if (all(incomplete)) inputs else inputs[incomplete]
     if (length(inputs[[1L]]) >= 1024L && !any(vapply(inputs, is.object, logical(1))) &&
