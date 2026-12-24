@@ -3907,3 +3907,13 @@ test_that("Index partial confidence output once across styles and numeric fields
   x <- rep(c("1.00 (0.50, 1.50)", NA, "2.00 (1.50, 2.50)"), 800L)
   expect_identical(f(x, output = "ci_p", exp = FALSE), stat_ci_parse(x, output = "ci_p", exp = FALSE))
 })
+
+test_that("Keep captured interval precision separate from normalized separators", {
+  f <- .ci_extract
+
+  x <- c("2.0 (1.23,\u00a03)", "2 [1; 4.125]", "unknown")
+  out <- f(x)
+  expect_identical(out$digits, c(2, 3, 2))
+  expect_equal(out$unit[1L, ], c(0.1, 0.01, 1))
+  expect_identical(f(x[1L])$digits, 2)
+})

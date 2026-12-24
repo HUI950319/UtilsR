@@ -792,13 +792,10 @@ stat_ci_parse <- function(x,
     separators <- unname(styles[raw_separator])
     if (anyNA(separators)) {
       other <- if (length(separators) == 1L) 1L else which(is.na(separators))
-      if (length(other) == length(raw_separator)) {
-        tokens <- gsub(paste0(space, "+"), "", raw_separator, perl = TRUE)
-        separators <- unname(styles[tokens])
-      } else {
-        tokens <- gsub(paste0(space, "+"), "", raw_separator[other], perl = TRUE)
-        separators[other] <- styles[tokens]
-      }
+      all_other <- length(other) == length(raw_separator)
+      raw <- if (all_other) raw_separator else raw_separator[other]
+      keys <- gsub(paste0(space, "+"), "", raw, perl = TRUE)
+      if (all_other) separators <- unname(styles[keys]) else separators[other] <- styles[keys]
     }
     if (repeated) separators <- rep.int(separators, n_separators)
     separator <- restore(separators, NA_character_)
