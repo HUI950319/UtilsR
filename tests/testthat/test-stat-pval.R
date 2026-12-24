@@ -2653,3 +2653,12 @@ test_that("Bypass ordinary subnormal rounding positions on full carry", {
   x <- c("9.75e-324", "9.99e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Stop star annotation after map validation for empty inputs", {
+  f <- stat_pval
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(map))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(character(), numeric()), character())
+})

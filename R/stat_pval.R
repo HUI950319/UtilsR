@@ -135,7 +135,7 @@ stat_pval <- function(x,
   # --- Stars helper (shared) ---
   .add_stars <- function(pvals, map, endpoints = NULL, bounds = NULL, complete = FALSE) {
     .validate_signif_map(map)
-    if (!length(map)) return(NULL)
+    if (!length(map) || !length(pvals)) return(NULL)
     if (is.unsorted(map)) map <- sort(map)
     if (!is.object(pvals)) {
       lower <- if (is.null(bounds)) min(Inf, pvals, na.rm = TRUE) else bounds[[1L]]

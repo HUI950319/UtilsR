@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids the cutoff ordering scan for empty annotation vectors.
+
 * `.ci_extract()` retains numeric fields for precision inference when removing uncommon separator spacing.
 
 * `stat_ci_parse()` reuses selected integer positions while formatting incomplete confidence intervals.
