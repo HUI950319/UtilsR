@@ -3792,3 +3792,15 @@ test_that("Stop decimal precision checks on smaller interior widths", {
   expect_equal(f(x)$digits[[450L]], 0)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Avoid a repeated-unit comparison for fully shared interval tokens", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(common == common[[1L]]))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1500, 1:1500, 1:1500)
+  z <- f(x)
+  expect_identical(z$lower, as.double(1:1500))
+  expect_identical(z, .ci_extract(x))
+})
