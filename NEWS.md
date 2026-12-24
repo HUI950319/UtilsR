@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_scale()` computes each bound precision once for validity and additive asymmetry.
+
 * `.ci_scale()` uses existing integer group codes to expand grouped diagnostics without integer coercion.
 
 * `.ci_scale()` passes the complete interval component list directly when sampled units differ.

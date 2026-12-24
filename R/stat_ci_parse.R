@@ -919,14 +919,16 @@ stat_ci_parse <- function(x,
   }
   # Rounding moves each printed number by up to half its unit, no further
   half_estimate <- ue / 2
-  invalid <- valid & (lo >= hi | est < lo - (half_estimate + ul / 2) |
-                        est > hi + (half_estimate + uh / 2))
+  half_lower <- ul / 2
+  half_upper <- uh / 2
+  invalid <- valid & (lo >= hi | est < lo - (half_estimate + half_lower) |
+                        est > hi + (half_estimate + half_upper))
   ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
   if (!isTRUE(exp)) {
     # Compare the two half-widths before subtracting to preserve small differences.
     span <- hi - lo
     a_lin <- abs((hi - est) - (est - lo)) / span
-    r_lin <- (ul / 2 + uh / 2 + ue) / span
+    r_lin <- (half_lower + half_upper + ue) / span
     finite_widths <- length(span) >= 1024L
     if (finite_widths) for (x in list(span, a_lin, r_lin)) {
       if (!is.finite(min(x)) || !is.finite(max(x))) {
