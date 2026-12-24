@@ -3846,3 +3846,13 @@ test_that("Use the first sign to choose a null confidence range check", {
   x <- rep("-2.0 (-3.0, -1.0)", 2000L)
   expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
 })
+
+test_that("Stop a constant confidence statistic check at a smaller internal score", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(z))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("3 (2, 4)", "1 (0, 2)", "3 (2, 4)"), 600L)
+  expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+})

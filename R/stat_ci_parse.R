@@ -382,7 +382,7 @@ stat_ci_parse <- function(x,
       null <- if (away) integer() else which(e_s == 0)
       if (length(null)) z[null] <- 0
       repeated_z <- all_valid && length(z) >= 1024L &&
-        isTRUE(z[[1L]] == z[[length(z)]] && min(z) == max(z))
+        isTRUE(z[[1L]] == z[[length(z)]] && min(z) == z[[1L]] && max(z) == z[[1L]])
       if (repeated_z) z <- z[[1L]]
       pval <- 2 * pnorm(-abs(z))
       if (!all_valid) pval[!valid] <- NA_real_
