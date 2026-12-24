@@ -2730,3 +2730,13 @@ test_that("Skip splitting a single decimal tie into groups", {
   }), parent = environment(f))
   expect_identical(f(c(".05", ".321")), c("0.050*", "0.321"))
 })
+
+test_that("Resolve short decimal cutoffs before formatting longer candidates", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(substitute(x), quote("%.*g"))) stop("redundant sprintf call")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.05", "0.050000000000000001", "5e-2")
+  expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` tries a one-significant-digit cutoff before generating all longer representations.
+
 * `stat_pval()` uses a single tied row directly when resolving decimal endpoints.
 
 * `stat_pval()` avoids gathering the same threshold at every position for a one-entry map.

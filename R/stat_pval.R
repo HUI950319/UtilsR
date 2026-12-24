@@ -197,8 +197,12 @@ stat_pval <- function(x,
     }
     for (rows in tied_groups) {
       cut <- if (length(map) == 1L) map[[1L]] else map[[index[rows[1L]]]]
-      candidates <- sprintf("%.*g", 1:17, cut)
-      cutoff <- decimal(candidates[which(as.numeric(candidates) == cut)[1L]])
+      candidate <- sprintf("%.1g", cut)
+      if (!isTRUE(as.numeric(candidate) == cut)) {
+        candidates <- sprintf("%.*g", 2:17, cut)
+        candidate <- candidates[which(as.numeric(candidates) == cut)[1L]]
+      }
+      cutoff <- decimal(candidate)
       text <- if (length(rows) == length(endpoints)) endpoints else endpoints[rows]
       lookup <- NULL
       if (length(text) > 1L && identical(text[[1L]], text[[length(text)]]) &&
