@@ -3856,3 +3856,13 @@ test_that("Stop a constant confidence statistic check at a smaller internal scor
   x <- rep(c("3 (2, 4)", "1 (0, 2)", "3 (2, 4)"), 600L)
   expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
 })
+
+test_that("Use a scalar probability directly for repeated confidence tails", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf)) && length(list(...)[[1L]]) == 1L) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep("2.00 (1.50, 2.50)", 2000L)
+  expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+})
