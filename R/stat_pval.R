@@ -608,12 +608,12 @@ stat_pval <- function(x,
 
 # Subnormal decimal strings can lose their first significant digit in a double.
 .format_tiny_pvalues <- function(text, digits) {
+  if (!length(text)) return(character())
   parts <- .pvalue_decimal_parts(text)
   decimals <- nchar(sub("^[^.]*[.]?", "", parts$mantissa))
   coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
   widths <- nchar(coefficients)
   power <- parts$exponent - decimals + widths - 1L
-  if (!length(text)) return(character())
   rows <- which(nzchar(coefficients) & power >= -digits)
   if (length(rows) < length(text)) {
     bound <- paste0("<0.", strrep("0", digits - 1L), "1")

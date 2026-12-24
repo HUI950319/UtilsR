@@ -2918,3 +2918,12 @@ test_that("Validate a singleton significance map without reducing its range", {
   expect_error(f(c("*" = NA_real_)), "map_signif")
   expect_error(f(c("*" = -1)), "map_signif")
 })
+
+test_that("Return empty tiny P labels before parsing coefficients", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list(".pvalue_decimal_parts" = function(x, ...) {
+    if (identical(substitute(x), quote(text))) stop("redundant .pvalue_decimal_parts call")
+    .pvalue_decimal_parts(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(character(), 325L), character())
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.format_tiny_pvalues()` returns immediately on empty inputs.
+
 * `.validate_signif_map()` checks the single threshold directly when the map has one element.
 
 * `stat_pval()` uses all subnormal strings directly when they replace the entire formatted column.
