@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` updates the full significance index directly when every tied spelling is above its cutoff.
+
 * `.prepare_cat_data()` skips checking the sortedness of a known descending permutation.
 
 * `.prepare_cat_data()` constructs the descending row index directly for reversed groups.

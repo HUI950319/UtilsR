@@ -238,7 +238,8 @@ stat_pval <- function(x,
         if (!is.null(lookup)) above <- above[lookup]
         rows[above]
       }
-      if (length(advance)) index[advance] <- index[advance] + 1L
+      if (length(advance) == length(index)) index <- index + 1L else
+        if (length(advance)) index[advance] <- index[advance] + 1L
     }
     stars <- c(names(map), "")[index]
     if (!complete && anyNA(pvals)) stars[is.na(pvals)] <- ""

@@ -1217,8 +1217,9 @@ test_that("decimal significance rows are indexed once per cutoff", {
     if (identical(substitute(x), quote(rows)) && identical(substitute(i), quote(above))) calls <<- calls + 1L
     base::"["(x, i, ...)
   }), parent = environment(fn))
-  x <- c("0.049999999999999999", "0.050000000000000001")
-  expect_identical(fn(x), stat_pval(x))
+  # Include an exact cutoff so the tied group needs a partial row selection.
+  x <- c("0.049999999999999999", "0.050000000000000001", "0.05")
+  expect_identical(fn(x), c("0.050*", "0.050.", "0.050*"))
   expect_identical(calls, 1L)
 })
 
@@ -3020,4 +3021,14 @@ test_that("Retain ordinary increment positions when no subnormal digit carries",
   }), parent = environment(f))
   x <- c("2.88e-324", "3.55e-324", "6.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
+
+test_that("Advance all rounded cutoff indices without a full gather and scatter", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(advance))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c(".050000000000000001", "5.0000000000000001e-2")
+  expect_identical(f(x), c("0.050.", "0.050."))
 })
