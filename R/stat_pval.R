@@ -175,7 +175,7 @@ stat_pval <- function(x,
     }
     if (length(map) > 1L && anyDuplicated(map)) map <- map[!duplicated(map)]
     index <- findInterval(pvals, map, left.open = TRUE) + 1L
-    tied <- which(pvals == unname(map[index]))
+    tied <- if (length(map) == 1L) which(pvals == map[[1L]]) else which(pvals == unname(map[index]))
     decimal <- function(text) {
       parts <- .pvalue_decimal_parts(text)
       mantissa <- parts$mantissa

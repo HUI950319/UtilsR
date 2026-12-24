@@ -2711,3 +2711,13 @@ test_that("Skip duplicate detection for one decimal cutoff", {
   }), parent = environment(f))
   expect_identical(f(c("0.05", "0.2"), map_signif = c("*" = 0.05)), c("0.050*", "0.200"))
 })
+
+test_that("Compare decimal probabilities against a sole cutoff by recycling", {
+  f <- stat_pval
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(map[index]))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- c(".05", ".050000000000000001", ".2")
+  expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050", "0.200"))
+})
