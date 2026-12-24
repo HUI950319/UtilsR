@@ -376,8 +376,10 @@ stat_ci_parse <- function(x,
         value <- e_s / se
         if (adjust) value / ratio else value
       }
-      null <- if (length(e_s) > 1024L && isTRUE(min(e_s) > 0 || max(e_s) < 0)) integer() else
-        which(e_s == 0)
+      away <- length(e_s) > 1024L && if (isTRUE(e_s[[1L]] < 0)) {
+        isTRUE(max(e_s) < 0)
+      } else isTRUE(min(e_s) > 0)
+      null <- if (away) integer() else which(e_s == 0)
       if (length(null)) z[null] <- 0
       repeated_z <- all_valid && length(z) >= 1024L &&
         isTRUE(z[[1L]] == z[[length(z)]] && min(z) == max(z))

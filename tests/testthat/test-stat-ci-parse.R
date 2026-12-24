@@ -3836,3 +3836,13 @@ test_that("Avoid a minimum precision vector when every interval has decimals", {
   x <- rep(c("1.00 (0.50, 1.50)", NA, "2.00 (1.50, 2.50)"), 800L)
   expect_identical(f(x, level = 0.95, exp = FALSE), stat_ci_parse(x, level = 0.95, exp = FALSE))
 })
+
+test_that("Use the first sign to choose a null confidence range check", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(e_s))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep("-2.0 (-3.0, -1.0)", 2000L)
+  expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+})

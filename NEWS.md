@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids testing the positive range of a known negative estimate vector.
+
 * `stat_ci_parse()` retains inferred digits when the requested confidence level would not increase their precision.
 
 * `stat_ci_parse()` avoids computing a second precision bound for a single supplied or inferred digit count.
