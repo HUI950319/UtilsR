@@ -950,13 +950,19 @@ plt_cat <- function(data,
       stat_code <- stat_code[1L]
       group_code <- group_code[1L]
     } else if (bounded) {
-      cells <- if (dimensions[1L] == 1L) group_code else if (dimensions[2L] == 1L) stat_code else
-        stat_code + (group_code - 1L) * dimensions[1L]
-      all_counts <- tabulate(cells, nbins = slots)
-      present <- which(all_counts > 0L)
-      counts <- all_counts[present]
-      stat_code <- (present - 1L) %% dimensions[1L] + 1L
-      group_code <- (present - 1L) %/% dimensions[1L] + 1L
+      if (shared) {
+        all_counts <- tabulate(stat_code, nbins = dimensions[1L])
+        stat_code <- group_code <- which(all_counts > 0L)
+        counts <- all_counts[stat_code]
+      } else {
+        cells <- if (dimensions[1L] == 1L) group_code else if (dimensions[2L] == 1L) stat_code else
+          stat_code + (group_code - 1L) * dimensions[1L]
+        all_counts <- tabulate(cells, nbins = slots)
+        present <- which(all_counts > 0L)
+        counts <- all_counts[present]
+        stat_code <- (present - 1L) %% dimensions[1L] + 1L
+        group_code <- (present - 1L) %/% dimensions[1L] + 1L
+      }
     } else {
       sizes <- NULL
       ids <- if (dimensions[2L] == 1L) {

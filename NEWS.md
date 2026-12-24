@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.prepare_cat_data()` counts shared bounded axes in a single dimension before mapping diagonal cells.
+
 * `.prepare_cat_data()` avoids combining the group mask with a recycled true value when only groups are missing.
 
 * `.format_tiny_pvalues()` uses the full prefix and width vectors directly for increments without overflow.

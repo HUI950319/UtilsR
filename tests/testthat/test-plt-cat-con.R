@@ -3649,3 +3649,16 @@ test_that("Build the category keep mask from the sole incomplete group axis", {
   d <- data.frame(a = factor(c(2, 1, 2)), b = factor(c("A", NA, "B")))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
+
+test_that("Tabulate aliased bounded category axes on their diagonal", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (identical(substitute(x), quote(cells))) stop("redundant tabulate call")
+    base::`tabulate`(x, ...)
+  }), parent = environment(f))
+  d <- local({
+    x <- factor(rep(c("x", "z"), 2500L))
+    data.frame(a = x, b = x)
+  })
+  expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
+})
