@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` checks first and last values before probing ascending mixed-precision coordinates.
+
 * `stat_ci_parse()` avoids an ordered uniqueness scan for a repeated numeric field when its endpoints tie.
 
 * `stat_ci_parse()` checks the relevant rounded extremum first for all-negative interval fields.

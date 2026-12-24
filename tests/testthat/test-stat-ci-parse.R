@@ -3886,3 +3886,14 @@ test_that("Exclude strict order for repeated confidence values at equal endpoint
   x <- rep(c("3 (2, 4)", "1 (0, 2)", "3 (2, 4)"), 600L)
   expect_identical(f(x, exp = FALSE, digits = 2L), stat_ci_parse(x, exp = FALSE, digits = 2L))
 })
+
+test_that("Skip an increasing scan for decreasing mixed-precision intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf(ifelse((1:1500) %% 2L == 0L, "%.1f (%.1f, %.1f)", "%.2f (%.2f, %.2f)"),
+               1500:1, 1499:0, 1501:2)
+  expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
+})

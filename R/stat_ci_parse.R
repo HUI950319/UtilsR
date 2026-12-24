@@ -477,7 +477,7 @@ stat_ci_parse <- function(x,
         rendered <- .format_once(rep.int(v[[1L]], length(places)), places)
         return(if (length(places) == 1L) rep.int(rendered, n) else rendered[match(d, places)])
       }
-      if (isFALSE(is.unsorted(v, strictly = TRUE)) ||
+      if ((isTRUE(v[[1L]] < v[[n]]) && isFALSE(is.unsorted(v, strictly = TRUE))) ||
           (isTRUE(v[[1L]] > v[[n]]) &&
            isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
            isFALSE(is.unsorted(-v, strictly = TRUE)))) return(.format_once(v, d))
