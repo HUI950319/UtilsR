@@ -2877,3 +2877,13 @@ test_that("Read decimal step ties directly from complete token vectors", {
   x <- c(".001", "1e-3", "0.00099999999999999999")
   expect_identical(f(x, mode = "pvalue"), c("0.001", "0.001", "<0.001"))
 })
+
+test_that("Keep decimal censoring positions when the numeric pass found none", {
+  f <- stat_pval
+  environment(f) <- list2env(list("c" = function(x, ...) {
+    if (identical(substitute(x), quote(below))) stop("redundant c call")
+    base::`c`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.00099999999999999999", ".001", ".1")
+  expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.100"))
+})
