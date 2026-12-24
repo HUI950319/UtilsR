@@ -3554,3 +3554,15 @@ test_that("Defer Unicode punctuation patterns for ordinary ASCII intervals", {
   expect_identical(z$estimate, as.double(1:1500))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Use mismatched interval endpoints to bypass both match extrema", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(matched))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(sprintf("%d (0, 2000)", 1:1300), "invalid")
+  z <- f(x)
+  expect_identical(z$valid, c(rep(TRUE, 1300L), FALSE))
+  expect_identical(z$estimate, c(1:1300, NA_real_))
+})
