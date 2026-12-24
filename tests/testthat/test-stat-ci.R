@@ -1189,3 +1189,13 @@ test_that("Reuse changing interval positions when choosing dictionary fields", {
   x <- rep(1:3, 600L)
   expect_identical(f(x, rep(0, length(x))), sprintf("%.1f(0.0)", x))
 })
+
+test_that("Skip reselecting every field for consecutive interval rows", {
+  f <- stat_ci
+  environment(f) <- list2env(list("lapply" = function(x, ...) {
+    if (identical(substitute(x), quote(args[varying]))) stop("redundant lapply call")
+    base::`lapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1:10, each = 400L)
+  expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
+})

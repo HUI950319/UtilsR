@@ -225,7 +225,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(keys)
             if (length(sizes) < n / 4L) {
               first <- cumsum(sizes)
-              args[varying] <- lapply(args[varying], `[`, first)
+              if (length(varying) == length(args)) args <- lapply(args, `[`, first) else
+                args[varying] <- lapply(args[varying], `[`, first)
               return(rep.int(.drop_signed_zero(do.call(sprintf, c(list(fmt), args))), sizes))
             }
           }

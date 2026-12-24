@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` indexes the full argument list directly when every column participates in repeated runs.
+
 * `stat_ci()` uses the known positions to identify mixed constant and varying fields.
 
 * `stat_ci()` reuses the varying field list for grouping after converting constants to scalars.
