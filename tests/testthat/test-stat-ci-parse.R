@@ -3768,3 +3768,15 @@ test_that("Choose the decimal location scan from the first interval token", {
   expect_identical(z$estimate, as.double(1:1500))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Skip absent-dot checks after finding a decimal in the leading token", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- c("1.00 (0.9, 1.1)", "2 (1, 3)")
+  z <- f(x)
+  expect_equal(z$digits, c(2, 0))
+  expect_identical(z, .ci_extract(x))
+})

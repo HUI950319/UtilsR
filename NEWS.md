@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` uses an observed decimal point to rule out integer-only fields.
+
 * `.ci_extract()` tests the integer-only case first when a captured field begins without decimals.
 
 * `.ci_extract()` keeps the first token list for precision detection when no field overflowed.
