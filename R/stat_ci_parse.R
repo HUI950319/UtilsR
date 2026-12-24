@@ -752,7 +752,7 @@ stat_ci_parse <- function(x,
   if (!all(ok)) {
     if (!any(ok)) return(empty_match())
     if (length(ok) >= 1024L) ok <- which(ok)
-    hit <- hit[ok]
+    hit <- if (length(hit) == n && is.integer(ok)) ok else hit[ok]
     if (need_style || need_unit || need_digits) g <- lapply(g, "[", ok)
     values <- lapply(values, "[", ok)
     has_trailing <- has_trailing[ok]

@@ -3729,3 +3729,16 @@ test_that("Check one captured confidence number for finiteness only once", {
   expect_identical(z$estimate, 1.25)
   expect_identical(z$valid, TRUE)
 })
+
+test_that("Use complete interval match positions directly after overflow rejection", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(ok))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (0, 9999)", 1:1500)
+  x[[500L]] <- "1e999 (0, 1)"
+  z <- f(x)
+  expect_identical(which(!z$valid), 500L)
+  expect_identical(z, .ci_extract(x))
+})
