@@ -481,7 +481,8 @@ stat_pval <- function(x,
   # A validated plain probability needs at most two, including signed zero.
   if (d > 7881L && (mode == "plain" || is.object(format_x) ||
                      (d == 8190L && !isTRUE(p_bounds[[1L]] > 0)))) {
-    widths <- nchar(sprintf("%.0f", trunc(format_x[is.finite(format_x)])))
+    finite <- if (mode != "plain" && !is.object(format_x)) format_x else format_x[is.finite(format_x)]
+    widths <- nchar(sprintf("%.0f", trunc(finite)))
     if (any(widths + 1L + d > 8192L)) {
       cli::cli_abort("{.arg digits} exceeds the 8192-byte limit for a formatted number in {.arg x}.")
     }

@@ -2848,3 +2848,13 @@ test_that("Select a contiguous probability range after leading bounds", {
   }), parent = environment(f))
   expect_identical(f(c("<.004", ">= .2", ".25", ".01")), c("<.004", ">= .2", "0.250", "0.010**"))
 })
+
+test_that("Reuse validated probabilities for high precision width checks", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(format_x)) && !missing(i) && identical(substitute(i), quote(is.finite(format_x)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  out <- f(c(0, 1), digits = 8190L, mode = "pvalue")
+  expect_identical(nchar(out), c(8193L, 8192L))
+})
