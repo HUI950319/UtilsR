@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` rules out a uniform precision without a maximum scan when a smaller count is observed.
+
 * `.ci_extract()` uses an observed decimal point to rule out integer-only fields.
 
 * `.ci_extract()` tests the integer-only case first when a captured field begins without decimals.

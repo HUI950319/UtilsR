@@ -3780,3 +3780,15 @@ test_that("Skip absent-dot checks after finding a decimal in the leading token",
   expect_equal(z$digits, c(2, 0))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Stop decimal precision checks on smaller interior widths", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(values)) && x[[1L]] == 2) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.00 (0, 4000)", 1:1500)
+  x[[450L]] <- "450 (0, 4000)"
+  expect_equal(f(x)$digits[[450L]], 0)
+  expect_identical(f(x), .ci_extract(x))
+})
