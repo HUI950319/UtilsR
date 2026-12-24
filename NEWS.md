@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` removes duplicate dictionary fields with a direct reference comparison.
+
 * `stat_ci()` bypasses ascending checks on decreasing or tied interval endpoints.
 
 * `stat_ci()` skips the maximum scan when the minimum already rules out constancy.

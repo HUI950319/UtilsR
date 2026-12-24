@@ -1157,3 +1157,13 @@ test_that("Use interval endpoints to exclude a strictly increasing field", {
   x <- 2000:1
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Compare interval dictionary keys directly for a two-field display", {
+  f <- stat_ci
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(key_args[seq_len(i - 1L)]))) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
+})

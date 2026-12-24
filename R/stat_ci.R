@@ -204,8 +204,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
         key_args <- if (any(constant)) args[varying] else fields
         keep <- rep.int(TRUE, length(key_args))
         for (i in seq_along(key_args)[-1L]) {
-          keep[[i]] <- !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,
-                                   logical(1L), y = key_args[[i]]))
+          keep[[i]] <- if (i == 2L) !rlang::is_reference(key_args[[1L]], key_args[[2L]]) else
+            !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,
+                        logical(1L), y = key_args[[i]]))
         }
         if (!all(keep)) key_args <- key_args[keep]
         one_field <- length(key_args) == 1L
