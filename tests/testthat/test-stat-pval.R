@@ -2947,3 +2947,13 @@ test_that("Use rounding positions directly when every tiny coefficient is cut", 
   x <- c("2.61e-324", "3.49e-324", "7.88e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Reuse retained widths for a complete set of half-step ties", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(places)) && !missing(i) && identical(substitute(i), quote(tied))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("2.50e-324", "3.5e-324", "8.51e-324", "1e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

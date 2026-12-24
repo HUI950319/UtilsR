@@ -651,7 +651,7 @@ stat_pval <- function(x,
     if (length(ties)) {
       all_tied <- length(ties) == length(cut)
       tied <- if (all_tied) cut else cut[ties]
-      last_kept <- places[tied]
+      last_kept <- if (all_tied) keep else places[tied]
       odd <- substring(head[tied], last_kept, last_kept) %in% c("1", "3", "5", "7", "9")
       tails <- if (all_tied) discarded else discarded[ties]
       increment <- c(increment, tied[odd | grepl("[1-9]", substring(tails, 2L))])

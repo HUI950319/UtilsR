@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.format_tiny_pvalues()` reuses retained digit counts when all rounded coefficients are at half steps.
+
 * `.format_tiny_pvalues()` uses the next-digit positions directly when every coefficient was shortened.
 
 * `.format_tiny_pvalues()` assigns shortened coefficients and widths directly when every value requires rounding.
