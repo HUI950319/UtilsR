@@ -3506,3 +3506,15 @@ test_that("Recognize constant interval strings at the exact sampling threshold",
   x <- rep.int("1.2 (1.0, 1.4)", 1024L)
   expect_identical(f(x)$estimate, rep.int(1.2, 1024L))
 })
+
+test_that("Use the existing ASCII scan for repeated interval blocks", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("._pr_shared_encoding" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant ._pr_shared_encoding call")
+    ._pr_shared_encoding(x, ...)
+  }), parent = environment(f))
+  x <- rep(rep(c("1.0 (0.5, 1.5)", "2.0 [1, 3]"), each = 32L), 80L)
+  z <- f(x)
+  expect_identical(z$estimate, rep(rep(c(1, 2), each = 32L), 80L))
+  expect_identical(z, .ci_extract(x))
+})

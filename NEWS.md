@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` omits a second encoding vector when all repeated input blocks are ASCII.
+
 * `.ci_extract()` checks for constant native text at the first size that uses byte scanning.
 
 * `.ci_unparsed_count()` reuses a byte scan to count nonblank invalid ASCII labels without two encoding vectors.
