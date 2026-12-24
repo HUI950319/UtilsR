@@ -4,16 +4,16 @@
 \alias{palette_list}
 \title{Built-in Palette Collection}
 \format{
-A named list of 272 character vectors.
+A named list of 278 character vectors.
 }
 \description{
-A named list of 272 colour palettes from RColorBrewer, ggsci, viridis,
+A named list of 278 colour palettes from RColorBrewer, ggsci, viridis,
 rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 Each element is a character vector of hex colours with a \code{"type"}
 attribute (\code{"discrete"} or \code{"continuous"}).
 }
 \details{
-The UtilsR built-in palettes include twelve fixed 11-colour diverging
+The UtilsR built-in palettes include eighteen fixed 11-colour diverging
   palettes of type \code{"continuous"}. Each runs from its cool end to its
   warm end with a near-white sixth colour; RColorBrewer's diverging palettes
   start at the warm end instead. Their sources:
@@ -34,6 +34,11 @@ The UtilsR built-in palettes include twelve fixed 11-colour diverging
     \item{\code{blue_amber}, \code{blue_burgundy}}{hand-picked single-hue
       ramps joined over \code{"#F7F7F7"}: the same blue side with an amber
       or a burgundy side.}
+    \item{\code{blue_terracotta}, \code{indigo_coral}, \code{jade_indigo},
+      \code{slate_gold}, \code{navy_ochre}, \code{blue_jade}}{two hues on
+      one HCL lightness ladder (28, 42, 56, 78, 92) joined over
+      \code{"#F7F7F7"}; colours 3 and 9 keep a contrast of at least 3 with
+      white and stay apart under red-green colour blindness.}
   }
 }
 \examples{

@@ -5,7 +5,7 @@
 # Architecture (3 layers):
 #
 #   L0  palette data (plain objects, not functions)
-#         palette_list  -- 272 named palettes, each with a "type" attribute
+#         palette_list  -- 278 named palettes, each with a "type" attribute
 #         pal_lancet / pal_bar / pal_paraSC / pal_other / pal_heat
 #
 #   L1  lookup + extraction                         -- public API
@@ -35,12 +35,12 @@
 
 #' Built-in Palette Collection
 #'
-#' A named list of 272 colour palettes from RColorBrewer, ggsci, viridis,
+#' A named list of 278 colour palettes from RColorBrewer, ggsci, viridis,
 #' rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 #' Each element is a character vector of hex colours with a \code{"type"}
 #' attribute (\code{"discrete"} or \code{"continuous"}).
 #'
-#' @details The UtilsR built-in palettes include twelve fixed 11-colour diverging
+#' @details The UtilsR built-in palettes include eighteen fixed 11-colour diverging
 #'   palettes of type \code{"continuous"}. Each runs from its cool end to its
 #'   warm end with a near-white sixth colour; RColorBrewer's diverging palettes
 #'   start at the warm end instead. Their sources:
@@ -61,9 +61,14 @@
 #'     \item{\code{blue_amber}, \code{blue_burgundy}}{hand-picked single-hue
 #'       ramps joined over \code{"#F7F7F7"}: the same blue side with an amber
 #'       or a burgundy side.}
+#'     \item{\code{blue_terracotta}, \code{indigo_coral}, \code{jade_indigo},
+#'       \code{slate_gold}, \code{navy_ochre}, \code{blue_jade}}{two hues on
+#'       one HCL lightness ladder (28, 42, 56, 78, 92) joined over
+#'       \code{"#F7F7F7"}; colours 3 and 9 keep a contrast of at least 3 with
+#'       white and stay apart under red-green colour blindness.}
 #'   }
 #'
-#' @format A named list of 272 character vectors.
+#' @format A named list of 278 character vectors.
 #' @examples
 #' length(palette_list)
 #' names(palette_list)[1:10]
@@ -313,7 +318,7 @@ pal_heat <- list(
 
 #' List Registered Palettes
 #'
-#' Browse palettes from the built-in collection (272 palettes from
+#' Browse palettes from the built-in collection (278 palettes from
 #' RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 #' colorspace, and UtilsR built-in). Use \code{pattern} to filter.
 #' Prints palette headings and optional swatches in the console. For a gt table
@@ -401,7 +406,7 @@ pal_list <- function(pattern = NULL, type = c("all", "discrete", "continuous"),
 
 #' Get Colours from a Named Palette
 #'
-#' Retrieve colours from the built-in palette collection (272 palettes).
+#' Retrieve colours from the built-in palette collection (278 palettes).
 #' Supports discrete mapping (factor/character input) and continuous
 #' interpolation (numeric input or \code{n} parameter).
 #'

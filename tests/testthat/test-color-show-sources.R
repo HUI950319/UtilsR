@@ -349,7 +349,25 @@ test_that("palette_list registers eleven-colour diverging palettes by name", {
                    "#8D4103"),
     blue_burgundy = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
                       "#F7F7F7", "#F9DCE6", "#F2A9BF", "#C94A6E", "#A33054",
-                      "#7B1539")
+                      "#7B1539"),
+    blue_terracotta = c("#004888", "#006ABA", "#008DDC", "#9FC4F2", "#DDE9FB",
+                        "#F7F7F7", "#FEE2DB", "#F4B19B", "#D1692C", "#A84500",
+                        "#772A00"),
+    indigo_coral = c("#4F2D8C", "#724CBF", "#9473E0", "#C7B9F4", "#EAE5FB",
+                     "#F7F7F7", "#FFE0DF", "#FFAAA7", "#E35850", "#B92F23",
+                     "#841507"),
+    jade_indigo = c("#005135", "#007652", "#009A76", "#93CDB8", "#D9EDE5",
+                    "#F7F7F7", "#EAE5FB", "#C7B9F4", "#9473E0", "#724CBF",
+                    "#4F2D8C"),
+    slate_gold = c("#2D4459", "#4A6680", "#6F89A3", "#B5C2D1", "#E4E9EE",
+                   "#F7F7F7", "#F0E7D5", "#D4BF88", "#A48400", "#7F6100",
+                   "#574000"),
+    navy_ochre = c("#303D7F", "#4E5DAF", "#7480D1", "#B9BEEC", "#E5E7F8",
+                   "#F7F7F7", "#F6E5D7", "#E3B98E", "#B97A00", "#925700",
+                   "#663800"),
+    blue_jade = c("#004888", "#006ABA", "#008DDC", "#9FC4F2", "#DDE9FB",
+                  "#F7F7F7", "#D9EDE5", "#93CDB8", "#009A76", "#007652",
+                  "#005135")
   )
   for (nm in names(expected)) {
     expect_identical(attr(palette_list[[nm]], "type"), "continuous", info = nm)
@@ -3838,7 +3856,8 @@ test_that("Uniform translucent previews retain the text contrast per tile", {
 test_that("Registered diverging palette names are retrieved through one exact lookup", {
   keys <- c("Vik", "Cork", "Purple-Brown", "Green-Brown", "teal_pink", "purple_gold",
             "green_orange", "nejm_div", "jama_div", "npg_teal_div",
-            "blue_amber", "blue_burgundy")
+            "blue_amber", "blue_burgundy", "blue_terracotta", "indigo_coral",
+            "jade_indigo", "slate_gold", "navy_ochre", "blue_jade")
   f <- pal_get
   environment(f) <- list2env(list("%in%" = function(x, table) {
     if (identical(substitute(table), quote(names(pals)))) stop("tested palette membership before lookup")
@@ -3865,10 +3884,11 @@ test_that("Palette table swatches retain markup and alpha without per-colour cal
 })
 
 test_that("Palette pattern and type filters preserve registry order", {
-  pattern <- "^(Vik|Cork|Purple-Brown|Green-Brown|teal_pink|purple_gold|green_orange|nejm_div|jama_div|npg_teal_div|blue_amber|blue_burgundy|Paired)$"
+  pattern <- "^(Vik|Cork|Purple-Brown|Green-Brown|teal_pink|purple_gold|green_orange|nejm_div|jama_div|npg_teal_div|blue_amber|blue_burgundy|"
+  pattern <- paste0(pattern, "blue_terracotta|indigo_coral|jade_indigo|slate_gold|navy_ochre|blue_jade|Paired)$")
   f <- pal_show
   environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
-    if (identical(substitute(X), quote(pals)) && length(X) > 13L)
+    if (identical(substitute(X), quote(pals)) && length(X) > 19L)
       stop("inspected palette types before filtering names")
     base::vapply(X, FUN, FUN.VALUE, ...)
   }), parent = environment(f))

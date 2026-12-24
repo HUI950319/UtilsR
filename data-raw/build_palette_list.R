@@ -307,6 +307,11 @@ for (nm in names(builtin)) {
 #   b = "#BC3C29"; JAMA "#00A1D5", "#DF8F44"; NPG "#00A087", "#E64B35".
 # - blue_amber, blue_burgundy: hand-picked single-hue ramps (blue #184D8D-#D3ECFA,
 #   amber #8D4103-#FCEAD1, burgundy #7B1539-#F9DCE6) joined over "#F7F7F7".
+# - blue_terracotta, indigo_coral, jade_indigo, slate_gold, navy_ochre, blue_jade:
+#   colorspace::hex(polarLUV(L = c(28, 42, 56, 78, 92), C = c * c(.75, 1, 1, .55, .2),
+#   H = h), fixup = TRUE) per side, joined over "#F7F7F7", with (h, c) blue (245, 85),
+#   terracotta (28, 95), indigo (275, 85), coral (14, 110), jade (160, 55),
+#   slate (240, 28), gold (68, 80), navy (262, 70), ochre (50, 85).
 diverging11 <- list(
   Vik = c("#002E60", "#005488", "#2D7CAD", "#7CA4C9", "#B8CCE3", "#F1F1F1",
           "#DBC7B1", "#BB9B70", "#966F1E", "#6C4500", "#3E2000"),
@@ -341,7 +346,25 @@ diverging11 <- list(
                  "#8D4103"),
   blue_burgundy = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
                     "#F7F7F7", "#F9DCE6", "#F2A9BF", "#C94A6E", "#A33054",
-                    "#7B1539")
+                    "#7B1539"),
+  blue_terracotta = c("#004888", "#006ABA", "#008DDC", "#9FC4F2", "#DDE9FB",
+                      "#F7F7F7", "#FEE2DB", "#F4B19B", "#D1692C", "#A84500",
+                      "#772A00"),
+  indigo_coral = c("#4F2D8C", "#724CBF", "#9473E0", "#C7B9F4", "#EAE5FB",
+                   "#F7F7F7", "#FFE0DF", "#FFAAA7", "#E35850", "#B92F23",
+                   "#841507"),
+  jade_indigo = c("#005135", "#007652", "#009A76", "#93CDB8", "#D9EDE5",
+                  "#F7F7F7", "#EAE5FB", "#C7B9F4", "#9473E0", "#724CBF",
+                  "#4F2D8C"),
+  slate_gold = c("#2D4459", "#4A6680", "#6F89A3", "#B5C2D1", "#E4E9EE",
+                 "#F7F7F7", "#F0E7D5", "#D4BF88", "#A48400", "#7F6100",
+                 "#574000"),
+  navy_ochre = c("#303D7F", "#4E5DAF", "#7480D1", "#B9BEEC", "#E5E7F8",
+                 "#F7F7F7", "#F6E5D7", "#E3B98E", "#B97A00", "#925700",
+                 "#663800"),
+  blue_jade = c("#004888", "#006ABA", "#008DDC", "#9FC4F2", "#DDE9FB",
+                "#F7F7F7", "#D9EDE5", "#93CDB8", "#009A76", "#007652",
+                "#005135")
 )
 clash <- names(diverging11)[tolower(names(diverging11)) %in% tolower(names(palette_list))]
 if (length(clash)) {
