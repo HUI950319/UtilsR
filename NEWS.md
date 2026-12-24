@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_unparsed_count()` checks one known nonempty endpoint before gathering invalid interval strings.
+
 * `stat_ci()` avoids selecting every column twice when formatting an unordered interval dictionary.
 
 * `stat_ci()` leaves wholly unmatched character vectors untouched after diagnostics.

@@ -544,7 +544,7 @@ stat_ci_parse <- function(x,
         grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(text == first))) {
       return(if (nzchar(trimws(first))) n else 0L)
     }
-    if (!any(nzchar(text[c(1L, n)], keepNA = TRUE), na.rm = TRUE) &&
+    if (!isTRUE(nzchar(first, keepNA = TRUE)) && !isTRUE(nzchar(text[[n]], keepNA = TRUE)) &&
         !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
   }
   bad <- !validEnc(text) | Encoding(text) == "bytes"

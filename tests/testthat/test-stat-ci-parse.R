@@ -3476,3 +3476,13 @@ test_that("Avoid rebuilding completely absent trailing interval flags", {
   x <- sprintf("invalid%d", 1:1300)
   expect_identical(f(x), .ci_extract(x))
 })
+
+test_that("Use the first nonempty invalid interval to skip the blank endpoint probe", {
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(text)) && identical(substitute(i), quote(c(1L, n)))) stop("redundant [ call")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("bad", " ", NA_character_), 500L)
+  expect_identical(f(x), 500L)
+})
