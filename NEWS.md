@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.format_tiny_pvalues()` reads the retained positions just once when carrying into a new decimal place.
+
 * `.format_tiny_pvalues()` reuses the increment positions when every increment overflows its retained digits.
 
 * `.format_tiny_pvalues()` skips copying retained strings when all positions increment in natural order.

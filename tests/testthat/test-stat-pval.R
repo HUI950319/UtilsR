@@ -2997,3 +2997,17 @@ test_that("Use all increment positions directly for full decimal carries", {
   x <- c("9.75e-324", "9.99e-324", "3.3e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Share subnormal carry widths across prefix and size updates", {
+  f <- .format_tiny_pvalues
+  scans <- 0L
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(places)) && identical(substitute(i), quote(moved))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant carry width selection")
+    }
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("9.75e-324", "3.99e-324", "1.3e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})

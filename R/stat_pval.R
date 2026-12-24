@@ -670,8 +670,9 @@ stat_pval <- function(x,
     carry <- last == 0L
     if (any(carry)) {
       moved <- if (all(carry)) increment else increment[carry]
-      head[moved] <- paste0("1", strrep("0", places[moved]))
-      width[moved] <- places[moved] + 1L
+      moved_places <- places[moved]
+      head[moved] <- paste0("1", strrep("0", moved_places))
+      width[moved] <- moved_places + 1L
     }
     at <- if (!all(carry)) which(!carry)
     if (length(at)) {
