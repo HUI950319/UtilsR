@@ -1009,7 +1009,7 @@ plt_cat <- function(data,
           first <- if (distinct == 1L) 1L else !duplicated(ids, nmax = distinct)
           stat_code <- stat_code[first]
           group_code <- group_code[first]
-          counts <- tabulate(ids, distinct)
+          counts <- if (distinct == 1L) length(ids) else tabulate(ids, distinct)
         }
       }
     }
