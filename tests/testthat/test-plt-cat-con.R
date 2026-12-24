@@ -3748,3 +3748,14 @@ test_that("Reuse known descending order for reversed categorical permutations", 
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
+
+test_that("Avoid normalizing missing logical memberships for complete selections", {
+  f <- .cat_set_members
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(found))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  v <- rep(c(NA, FALSE, TRUE), 400L)
+  expect_identical(f(v, c("FALSE", "TRUE")), !is.na(v))
+  expect_identical(f(v, "unused"), rep(FALSE, length(v)))
+})

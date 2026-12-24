@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_set_members()` skips missing-value scans when both or neither logical values are selected.
+
 * `stat_pval()` updates the full significance index directly when every tied spelling is above its cutoff.
 
 * `.prepare_cat_data()` skips checking the sortedness of a known descending permutation.
