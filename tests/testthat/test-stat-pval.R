@@ -2681,3 +2681,14 @@ test_that("Assign the strongest significance band directly from the upper bound"
   }), parent = environment(f))
   expect_identical(f(rep("A", 1500L), rep(0.001, 1500L)), rep("A***", 1500L))
 })
+
+test_that("Use a missing last probability to avoid a completeness scan", {
+  f <- stat_pval
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(pvals))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- rep("A", 1500L)
+  p <- c(rep(0.04, 1499L), NA)
+  expect_identical(f(x, p), c(rep("A*", 1499L), "A"))
+})
