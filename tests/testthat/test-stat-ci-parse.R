@@ -3661,3 +3661,17 @@ test_that("Compare complete adjacent confidence samples without two missing mask
   z <- f(e, e - 1, e + 1, u, FALSE, valid)
   expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Reuse all independent fields for confidence run comparisons", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(parts)) && !missing(i) && identical(substitute(i), quote(names(sampled)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  e <- rep(c(2, 4, 6), each = 1200L)
+  n <- length(e)
+  u <- matrix(rep(c(0.01, 0.1, 0.001), each = n), n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e - 1, e + 1, u, FALSE, valid)
+  expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

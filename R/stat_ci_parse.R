@@ -889,7 +889,8 @@ stat_ci_parse <- function(x,
     if (sample_count < 64L) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
       next_probe <- probe + 1L
-      equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
+      components <- if (length(sampled) == length(parts)) parts else parts[names(sampled)]
+      equal <- Reduce(`&`, lapply(components, function(x) {
         a <- x[probe]
         b <- x[next_probe]
         if (!anyNA(a) && !anyNA(b)) a == b else a == b | (is.na(a) & is.na(b))

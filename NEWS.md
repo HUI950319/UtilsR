@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_scale()` passes the complete interval component list directly when sampled units differ.
+
 * `.ci_scale()` avoids constructing missingness masks on fully observed neighbour samples.
 
 * `.ci_scale()` computes neighbouring positions once for the whole confidence sample.
