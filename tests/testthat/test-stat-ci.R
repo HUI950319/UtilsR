@@ -1107,3 +1107,13 @@ test_that("Recognize fully missing integer confidence fields from one bound", {
   x <- rep(NA_integer_, 2500L)
   expect_identical(f(x, 1:2500), rep(NA_character_, 2500L))
 })
+
+test_that("Skip the remaining missingness loop for a lone incomplete interval column", {
+  f <- stat_ci
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(incomplete_inputs))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3, NA_real_), 800L)
+  expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
+})
