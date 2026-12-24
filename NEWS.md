@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_unparsed_count()` reuses a byte scan to count nonblank invalid ASCII labels without two encoding vectors.
+
 * `.ci_unparsed_count()` checks one known nonempty endpoint before gathering invalid interval strings.
 
 * `stat_ci()` avoids selecting every column twice when formatting an unordered interval dictionary.

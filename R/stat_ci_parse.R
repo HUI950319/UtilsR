@@ -547,6 +547,10 @@ stat_ci_parse <- function(x,
     if (!isTRUE(nzchar(first, keepNA = TRUE)) && !isTRUE(nzchar(text[[n]], keepNA = TRUE)) &&
         !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
   }
+  if (n >= 1024L && !is.object(text) &&
+      !length(grep("[\\x80-\\xff]", text, perl = TRUE, useBytes = TRUE))) {
+    return(sum(grepl("[^\\h\\v]", text, perl = TRUE)))
+  }
   bad <- !validEnc(text) | Encoding(text) == "bytes"
   if (!any(bad)) return(sum(grepl("[^\\h\\v]", text, perl = TRUE)))
   if (all(bad)) return(n)

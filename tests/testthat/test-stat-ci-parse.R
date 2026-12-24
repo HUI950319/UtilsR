@@ -3486,3 +3486,13 @@ test_that("Use the first nonempty invalid interval to skip the blank endpoint pr
   x <- rep(c("bad", " ", NA_character_), 500L)
   expect_identical(f(x), 500L)
 })
+
+test_that("Skip full encoding metadata for failed ASCII interval labels", {
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list("validEnc" = function(x, ...) {
+    if (identical(substitute(x), quote(text))) stop("redundant validEnc call")
+    base::`validEnc`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("\t", "bad", "?", NA_character_), 500L)
+  expect_identical(f(x), 1000L)
+})
