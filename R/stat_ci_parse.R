@@ -634,9 +634,11 @@ stat_ci_parse <- function(x,
     x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
   }
   translated_chars <- "\u2212\uff08\uff09\uff0c\uff1b\uff5e"
-  translation_pattern <- paste0("[", translated_chars, "]")
+  if (n < 1024L || length(rows)) {
+    translation_pattern <- paste0("[", translated_chars, "]")
+    unicode_pattern <- paste0("[", translated_chars, "\u2013\u2014]")
+  }
   dash_pattern <- "[\u2013\u2014]"
-  unicode_pattern <- paste0("[", translated_chars, "\u2013\u2014]")
   candidates <- if (n >= 1024L && !length(rows)) rows else if (n >= 1024L &&
                     sum(grepl(unicode_pattern, x[seq.int(1L, n, length.out = 64L)],
                               perl = TRUE)) < 16L) {

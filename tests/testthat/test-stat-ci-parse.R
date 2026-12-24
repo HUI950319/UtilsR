@@ -3542,3 +3542,15 @@ test_that("Fill missing confidence interval units without replicating a missing 
   expect_identical(z$unit, matrix(NA_real_, length(x), 3L))
   expect_identical(z$valid, rep(FALSE, length(x)))
 })
+
+test_that("Defer Unicode punctuation patterns for ordinary ASCII intervals", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote("["))) stop("redundant paste0 call")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1500, 0:1499, 2:1501)
+  z <- f(x)
+  expect_identical(z$estimate, as.double(1:1500))
+  expect_identical(z, .ci_extract(x))
+})
