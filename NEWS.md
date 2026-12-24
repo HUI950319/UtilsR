@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.prepare_cat_data()` skips checking the sortedness of a known descending permutation.
+
 * `.prepare_cat_data()` constructs the descending row index directly for reversed groups.
 
 * `.prepare_cat_data()` avoids tabulating repeated identifiers when a single sparse cell is observed.

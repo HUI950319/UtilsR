@@ -3738,3 +3738,13 @@ test_that("Generate reversed categorical positions in descending order", {
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
+
+test_that("Reuse known descending order for reversed categorical permutations", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(order_at))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
+  expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
+})

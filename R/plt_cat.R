@@ -1020,7 +1020,7 @@ plt_cat <- function(data,
     } else if (dimensions[2L] == 1L) {
       if (is.unsorted(stat_code)) order(stat_code)
     } else order(group_code, stat_code)
-    if (!is.null(order_at) && is.unsorted(order_at)) {
+    if (!is.null(order_at) && (reversed_cells || is.unsorted(order_at))) {
       stat_code <- stat_code[order_at]
       group_code <- group_code[order_at]
       counts <- counts[order_at]
