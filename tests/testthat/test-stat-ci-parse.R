@@ -3566,3 +3566,15 @@ test_that("Use mismatched interval endpoints to bypass both match extrema", {
   expect_identical(z$valid, c(rep(TRUE, 1300L), FALSE))
   expect_identical(z$estimate, c(1:1300, NA_real_))
 })
+
+test_that("Decode a single shared interval token without a uniqueness table", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(use))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1500, 1:1500, 1:1500)
+  z <- f(x)
+  expect_identical(z$lower, as.double(1:1500))
+  expect_identical(z, .ci_extract(x))
+})
