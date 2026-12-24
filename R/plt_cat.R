@@ -975,7 +975,8 @@ plt_cat <- function(data,
         n <- length(cells)
         decreasing <- n >= 1024L && cells[[1L]] > cells[[n]] &&
           isFALSE(is.unsorted(-cells[seq.int(1L, n, length.out = 32L)]))
-        ordered_cells <- n >= 128L && isFALSE(is.unsorted(cells, strictly = TRUE))
+        ordered_cells <- n >= 128L && cells[[1L]] < cells[[n]] &&
+          isFALSE(is.unsorted(cells, strictly = TRUE))
         signed_cells <- if (decreasing) -cells else cells
         descending_cells <- decreasing && isFALSE(is.unsorted(signed_cells, strictly = TRUE))
         if (ordered_cells || descending_cells) {

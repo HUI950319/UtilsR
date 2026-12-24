@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.prepare_cat_data()` skips increasing-order checks on non-increasing endpoints.
+
 * `.prepare_cat_data()` computes occupied zero-based cell positions once for both categorical axes.
 
 * `.prepare_cat_data()` returns the dense tally directly when no cells are empty.

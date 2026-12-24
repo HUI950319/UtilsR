@@ -3688,3 +3688,13 @@ test_that("Decode categorical grid rows and columns from a common offset", {
                   b = factor(rep(c("l", "l", "r", "r"), 1500L)))
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
+
+test_that("Check endpoint order before scanning for increasing category cells", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(cells))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
+  expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
+})
