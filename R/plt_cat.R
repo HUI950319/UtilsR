@@ -1014,7 +1014,7 @@ plt_cat <- function(data,
       }
     }
     order_at <- if (bounded || ordered_cells) NULL else if (reversed_cells) {
-      rev(seq_along(stat_code))
+      seq.int(length(stat_code), 1L)
     } else if (dimensions[1L] == 1L) {
       if (is.unsorted(group_code)) order(group_code)
     } else if (dimensions[2L] == 1L) {

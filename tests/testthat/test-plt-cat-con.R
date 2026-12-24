@@ -3728,3 +3728,13 @@ test_that("Use the known row count for one occupied categorical cell", {
   d <- data.frame(a = factor(c("a", "a", "a")), b = factor(c("b", "b", "b"), levels = c("a", "b")))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
+
+test_that("Generate reversed categorical positions in descending order", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(stat_code)))) stop("redundant rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
+  expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
+})
