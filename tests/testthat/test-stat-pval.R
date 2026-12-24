@@ -2721,3 +2721,12 @@ test_that("Compare decimal probabilities against a sole cutoff by recycling", {
   x <- c(".05", ".050000000000000001", ".2")
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050", "0.200"))
 })
+
+test_that("Skip splitting a single decimal tie into groups", {
+  f <- stat_pval
+  environment(f) <- list2env(list("split" = function(x, ...) {
+    if (identical(substitute(x), quote(tied))) stop("redundant split call")
+    base::`split`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(".05", ".321")), c("0.050*", "0.321"))
+})
