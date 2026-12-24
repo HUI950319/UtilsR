@@ -861,7 +861,7 @@ stat_ci_parse <- function(x,
   ue <- unit[, 1L]; ul <- unit[, 2L]; uh <- unit[, 3L]
   if (n > 1024L && is.null(names(est)) && is.null(names(lo)) &&
       is.null(names(hi)) && is.null(names(valid)) && is.null(rownames(unit)) &&
-      !isFALSE(is.unsorted(est, strictly = TRUE)) &&
+      !(isTRUE(est[[1L]] < est[[n]]) && isFALSE(is.unsorted(est, strictly = TRUE))) &&
       !(isTRUE(est[[1L]] > est[[n]]) &&
         isFALSE(is.unsorted(-est[seq.int(1L, n, length.out = 32L)], strictly = TRUE)) &&
         isFALSE(is.unsorted(-est, strictly = TRUE)))) {

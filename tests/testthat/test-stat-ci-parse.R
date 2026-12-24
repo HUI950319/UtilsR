@@ -3590,3 +3590,17 @@ test_that("Reuse token positions for shared lower and upper interval limits", {
   expect_identical(z$lower, z$upper)
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Rule out a strict increase from confidence estimate endpoints", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(est))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  e <- seq(2000, 1)
+  n <- length(e)
+  u <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e - 1, e + 1, u, FALSE, valid)
+  expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

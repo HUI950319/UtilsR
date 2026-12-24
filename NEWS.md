@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_scale()` uses the first and last estimates before scanning for increasing order.
+
 * `.ci_extract()` reuses existing token positions when the first two captured fields are distinct.
 
 * `.ci_extract()` uses the single captured column directly when both bounds equal the estimates.
