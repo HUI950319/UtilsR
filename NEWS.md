@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.format_tiny_pvalues()` assigns shortened coefficients and widths directly when every value requires rounding.
+
 * `.format_tiny_pvalues()` returns immediately on empty inputs.
 
 * `.validate_signif_map()` checks the single threshold directly when the map has one element.

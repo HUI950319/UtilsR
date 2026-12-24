@@ -635,8 +635,14 @@ stat_pval <- function(x,
     complete_cut <- length(cut) == length(coefficient)
     selected <- if (complete_cut) coefficient else coefficient[cut]
     keep <- if (complete_cut) places else places[cut]
-    head[cut] <- substring(selected, 1L, keep)
-    width[cut] <- keep
+    retained <- substring(selected, 1L, keep)
+    if (complete_cut) {
+      head <- retained
+      width <- keep
+    } else {
+      head[cut] <- retained
+      width[cut] <- keep
+    }
     discarded <- substring(selected, keep + 1L)
     next_digit <- substr(discarded, 1L, 1L)
     increment <- cut[which(next_digit > "5")]
