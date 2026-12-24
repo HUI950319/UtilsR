@@ -119,7 +119,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       for (i in seq_along(inputs)[-1L]) {
         value <- inputs[[i]]
         if (!is.object(value)) {
-          keep[[i]] <- !any(vapply(inputs[seq_len(i - 1L)], rlang::is_reference, logical(1L), y = value))
+          keep[[i]] <- if (i == 2L) !rlang::is_reference(inputs[[1L]], value) else
+            !any(vapply(inputs[seq_len(i - 1L)], rlang::is_reference, logical(1L), y = value))
         }
       }
       if (!all(keep)) inputs <- inputs[keep]

@@ -1077,3 +1077,13 @@ test_that("Reuse prepared confidence fields as complete grouping keys", {
   x <- rep(c(1:800, 0), 2)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
+
+test_that("Compare the first confidence field directly when dropping shared inputs", {
+  f <- stat_ci
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(inputs[seq_len(i - 1L)])) && length(x) == 1L) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
+})

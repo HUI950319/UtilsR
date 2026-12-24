@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` compares the first two inputs directly before checking further aliases.
+
 * `palette_list` registers six more 11-colour diverging palettes, `blue_terracotta`, `indigo_coral`, `jade_indigo`, `slate_gold`, `navy_ochre` and `blue_jade`: two hues on one HCL lightness ladder over a near-white middle, chosen to stay apart from the palettes already registered and under red-green colour blindness; 278 palettes in all.
 
 * `palette_list` registers two more 11-colour diverging palettes, `blue_amber` and `blue_burgundy` (one blue side with an amber or a burgundy side, near-white in the middle, cool colours first), so `pal_get("blue_amber")` works by name; 272 palettes in all.
