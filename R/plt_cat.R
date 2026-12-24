@@ -935,8 +935,8 @@ plt_cat <- function(data,
     if (shared && stat_missing) {
       stat_code <- group_code <- stat_code[!is.na(stat_code)]
     } else if (stat_missing || group_missing) {
-      keep <- if (stat_missing) !is.na(stat_code) else TRUE
-      if (group_missing) keep <- keep & !is.na(group_code)
+      keep <- if (!stat_missing) !is.na(group_code) else if (!group_missing) !is.na(stat_code) else
+        !is.na(stat_code) & !is.na(group_code)
       stat_code <- stat_code[keep]
       group_code <- group_code[keep]
     }

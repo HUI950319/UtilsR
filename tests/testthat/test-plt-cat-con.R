@@ -3639,3 +3639,13 @@ test_that("Singleton background groups need no uniform fill range check", {
   out <- f(d, "g", "bg", .2, axis_levels = levels(d$g))
   expect_identical(out$data, .build_bg_layer(d, "g", "bg", .2, axis_levels = levels(d$g))$data)
 })
+
+test_that("Build the category keep mask from the sole incomplete group axis", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("&" = function(x, ...) {
+    if (identical(substitute(x), quote(keep))) stop("redundant & call")
+    base::`&`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(c(2, 1, 2)), b = factor(c("A", NA, "B")))
+  expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
+})
