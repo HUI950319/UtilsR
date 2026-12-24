@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` reuses a single tie position when its printed value exceeds the cutoff.
+
 * `stat_pval()` uses existing coefficient widths for one-digit thresholds.
 
 * `stat_pval()` assigns the zero sentinel without selecting both branches of a vectorized conditional.

@@ -2761,3 +2761,12 @@ test_that("Avoid parallel maxima for one-digit significance cutoffs", {
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
+
+test_that("Advance a lone decimal tie without filtering its row", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(above))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(".050000000000000001", ".12")), c("0.050.", "0.120"))
+})

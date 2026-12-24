@@ -232,7 +232,7 @@ stat_pval <- function(x,
         }
       }
       if (!any(above)) next
-      advance <- if (length(rows) > 1L && all(above)) rows else {
+      advance <- if (length(rows) == 1L || all(above)) rows else {
         if (!is.null(lookup)) above <- above[lookup]
         rows[above]
       }
