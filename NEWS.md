@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses the complete visible index for all-tiny columns containing bounds or missing values.
+
 * `stat_pval()` uses newly identified sub-step positions directly when there are no earlier positions.
 
 * `stat_pval()` avoids copying all labels when every probability rounds to the decimal step.

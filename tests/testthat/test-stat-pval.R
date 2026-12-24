@@ -2887,3 +2887,13 @@ test_that("Keep decimal censoring positions when the numeric pass found none", {
   x <- c("0.00099999999999999999", ".001", ".1")
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.100"))
 })
+
+test_that("Retain all visible positions for selective tiny probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(format_at)) && !missing(i) && identical(substitute(i), quote(tiny))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1e-318", NA, "<.01", "2e-317")
+  expect_identical(f(x, digits = 320L, mode = "pvalue"), stat_pval(x, digits = 320L, mode = "pvalue"))
+})

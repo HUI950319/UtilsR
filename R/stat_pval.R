@@ -553,7 +553,7 @@ stat_pval <- function(x,
       (is.null(numeric_bounds) || numeric_bounds[[1L]] <= .Machine$double.xmin)) {
     tiny <- which(format_x <= .Machine$double.xmin)
     if (length(tiny)) {
-      tokens <- if (selective) values[format_at[tiny]] else
+      tokens <- if (selective) values[if (length(tiny) == length(format_at)) format_at else format_at[tiny]] else
         if (length(tiny) == length(values)) values else values[tiny]
       out[tiny] <- .format_tiny_pvalues(tokens, d)
     }
