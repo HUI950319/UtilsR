@@ -3769,3 +3769,14 @@ test_that("Stop uniform category membership checks at lower interior codes", {
   v <- factor(rep(c("b", "a", "b"), 450L))
   expect_identical(f(v, "a"), rep(c(FALSE, TRUE, FALSE), 450L))
 })
+
+test_that("Use sparse ordered membership flags without another missing scan", {
+  f <- .cat_set_members
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(found))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  v <- factor(seq_len(1200L), levels = seq_len(3000L))
+  names(v) <- paste0("r", seq_along(v))
+  expect_identical(f(v, c("1", "9")), stats::setNames(seq_len(1200L) %in% c(1L, 9L), names(v)))
+})

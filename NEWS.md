@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.cat_set_members()` returns ordered factor membership directly after checking the observed levels.
+
 * `.cat_set_members()` uses the first factor code to stop uniform checks after a smaller interior value.
 
 * `.cat_set_members()` skips missing-value scans when both or neither logical values are selected.
