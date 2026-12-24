@@ -3826,3 +3826,13 @@ test_that("Reuse the bound for a scalar confidence precision", {
   x <- rep("2.00 (1.50, 2.50)", 2000L)
   expect_identical(f(x, output = "ci", exp = FALSE, digits = 3L), stat_ci_parse(x, output = "ci", exp = FALSE, digits = 3L))
 })
+
+test_that("Avoid a minimum precision vector when every interval has decimals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("pmax" = function(x, ...) {
+    if (identical(substitute(x), quote(d))) stop("redundant pmax call")
+    base::`pmax`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.50, 1.50)", NA, "2.00 (1.50, 2.50)"), 800L)
+  expect_identical(f(x, level = 0.95, exp = FALSE), stat_ci_parse(x, level = 0.95, exp = FALSE))
+})
