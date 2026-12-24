@@ -527,7 +527,7 @@ stat_pval <- function(x,
           if (step == 0) which(magnitude == 0) else which(magnitude < step)
       } else {
         maybe_zero <- which(magnitude <= cutoff)
-        zero <- maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
+        zero <- if (length(maybe_zero)) maybe_zero[grepl("^-?0\\.0*$", out[maybe_zero])]
         c(zero, which(magnitude < step))
       }
       tied <- if (is.character(x) && step > 0) which(magnitude == step)

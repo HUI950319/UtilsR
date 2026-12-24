@@ -2858,3 +2858,12 @@ test_that("Reuse validated probabilities for high precision width checks", {
   out <- f(c(0, 1), digits = 8190L, mode = "pvalue")
   expect_identical(nchar(out), c(8193L, 8192L))
 })
+
+test_that("Skip empty zero-label matching on classed probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("grepl" = function(x, y, ...) {
+    if (identical(substitute(y), quote(out[maybe_zero]))) stop("redundant grepl call")
+    base::grepl(x, y, ...)
+  }), parent = environment(f))
+  expect_identical(f(I(c(.01, .2))), c("0.010**", "0.200"))
+})

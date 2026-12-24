@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids matching a zero pattern when no classed probability is near zero.
+
 * `stat_pval()` skips a second finite-row selection on validated probabilities at the format width limit.
 
 * `stat_pval()` avoids building and subtracting a full index when bounds form a prefix.
