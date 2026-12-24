@@ -882,7 +882,7 @@ stat_ci_parse <- function(x,
     sampled <- lapply(parts, "[", sample)
     lower_alias <- identical(sampled$ul, sampled$ue)
     upper_alias <- identical(sampled$uh, sampled$ue)
-    upper_lower_alias <- identical(sampled$uh, sampled$ul)
+    upper_lower_alias <- if (upper_alias) lower_alias else identical(sampled$uh, sampled$ul)
     if (lower_alias) sampled$ul <- NULL
     if (upper_alias || upper_lower_alias) sampled$uh <- NULL
     sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(sampled))

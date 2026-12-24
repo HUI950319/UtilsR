@@ -3618,3 +3618,17 @@ test_that("End the uniform confidence scale probe at a lower internal value", {
   z <- f(e, e - 1, e + 1, u, FALSE, valid)
   expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Skip the third sample comparison for identical rounding units", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("identical" = function(x, y, ...) {
+    if (base::identical(substitute(x), quote(sampled$uh)) && base::identical(substitute(y), quote(sampled$ul))) stop("redundant identical call")
+    base::identical(x, y, ...)
+  }), parent = environment(f))
+  e <- rep(c(2, 4, 6), 1000L)
+  n <- length(e)
+  u <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e - 1, e + 1, u, FALSE, valid)
+  expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

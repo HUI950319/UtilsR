@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_scale()` does not compare the upper and lower unit samples when both already match the centre.
+
 * `.ci_scale()` avoids an upper bound scan once an internal value disproves a uniform interval.
 
 * `.ci_scale()` uses the first and last estimates before scanning for increasing order.
