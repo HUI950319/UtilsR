@@ -2692,3 +2692,13 @@ test_that("Use a missing last probability to avoid a completeness scan", {
   p <- c(rep(0.04, 1499L), NA)
   expect_identical(f(x, p), c(rep("A*", 1499L), "A"))
 })
+
+test_that("Visit classed annotation cutoffs in descending order directly", {
+  f <- stat_pval
+  environment(f) <- list2env(list("rev" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(map)))) stop("redundant rev call")
+    base::`rev`(x, ...)
+  }), parent = environment(f))
+  p <- structure(c(0.01, 0.2, NA), class = "probability")
+  expect_identical(f(c("A", "B", "C"), p), c("A**", "B", "C"))
+})

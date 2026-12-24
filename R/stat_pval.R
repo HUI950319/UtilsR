@@ -170,7 +170,7 @@ stat_pval <- function(x,
     if (is.null(endpoints)) {
       out <- rep("", length(pvals))
       observed <- !is.na(pvals)
-      for (i in rev(seq_along(map))) out[observed & pvals <= map[[i]]] <- names(map)[[i]]
+      for (i in seq.int(length(map), 1L)) out[observed & pvals <= map[[i]]] <- names(map)[[i]]
       return(out)
     }
     if (anyDuplicated(map)) map <- map[!duplicated(map)]

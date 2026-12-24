@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` iterates over significance thresholds in reverse order without reversing an index vector.
+
 * `stat_pval()` skips a second missingness check when a uniform annotation band ends with a missing value.
 
 * `stat_pval()` skips interval lookup for large columns entirely in the first band.
