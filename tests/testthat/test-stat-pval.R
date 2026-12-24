@@ -2937,3 +2937,13 @@ test_that("Build all retained subnormal digits directly on complete cuts", {
   x <- c("2.51e-324", "3.59e-324", "7.01e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Use rounding positions directly when every tiny coefficient is cut", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(cut)) && !missing(i) && identical(substitute(i), quote(which(next_digit > "5")))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("2.61e-324", "3.49e-324", "7.88e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
