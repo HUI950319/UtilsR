@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses an observed endpoint to rule out an entirely missing result.
+
 * `stat_ci()` avoids allocating an empty sequence for a single incomplete input.
 
 * `stat_ci()` avoids an upper scan when a native integer field has no observed lower bound.

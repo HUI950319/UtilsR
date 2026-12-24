@@ -1117,3 +1117,13 @@ test_that("Skip the remaining missingness loop for a lone incomplete interval co
   x <- rep(c(1, 2, 3, NA_real_), 800L)
   expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
 })
+
+test_that("Check numeric interval edges before scanning the whole missing mask", {
+  f <- stat_ci
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(missing))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3, NA_real_), 800L)
+  expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
+})

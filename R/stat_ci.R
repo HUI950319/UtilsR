@@ -143,7 +143,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       if (!is.object(values) && (all(missing) || rlang::is_reference(values, first))) next
       missing <- missing | is.na(values)
     }
-    if (length(missing) && !is.object(missing) && all(missing)) FALSE else !missing
+    if (length(missing) && !is.object(missing) && isTRUE(missing[[1L]]) &&
+        isTRUE(missing[[length(missing)]]) && all(missing)) FALSE else !missing
   }
   .drop_signed_zero <- function(text) {
     pattern <- "-0(?=(?:\\.0+)?(?:[^0-9.]|$))"
