@@ -1219,3 +1219,13 @@ test_that("Exclude negative zero directly for complete integer interval fields",
   x <- -1000:999
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Skip the upper sign scan when an interval field starts above zero", {
+  f <- stat_ci
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 2000L) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- seq(1000, -999, length.out = 2000L)
+  expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
+})
