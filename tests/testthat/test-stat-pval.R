@@ -2740,3 +2740,14 @@ test_that("Resolve short decimal cutoffs before formatting longer candidates", {
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
+
+test_that("Set zero powers directly when decoding star cutoff ties", {
+  f <- stat_pval
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(coefficient == ""))) stop("redundant ifelse call")
+    base::`ifelse`(x, ...)
+  }), parent = environment(f))
+  x <- c("0", "1e-500", "0.05", "0.050000000000000001")
+  expect_identical(f(x, map_signif = c("z" = 0, "*" = 0.05)),
+                   c("<0.001z", "<0.001*", "0.050*", "0.050"))
+})

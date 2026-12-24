@@ -188,8 +188,9 @@ stat_pval <- function(x,
         if (length(dotted)) places[dotted] <- nchar(sub("^.*[.]", "", mantissa[dotted]))
       }
       coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
-      list(power = ifelse(coefficient == "", -Inf, exponent - places + nchar(coefficient) - 1L),
-           digits = sub("0+$", "", coefficient))
+      power <- exponent - places + nchar(coefficient) - 1L
+      power[coefficient == ""] <- -Inf
+      list(power = power, digits = sub("0+$", "", coefficient))
     }
     tied_groups <- if (length(tied)) {
       if (length(map) == 1L || length(tied) == 1L) list(tied) else
