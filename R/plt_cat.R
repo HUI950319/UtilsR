@@ -959,7 +959,7 @@ plt_cat <- function(data,
           stat_code + (group_code - 1L) * dimensions[1L]
         all_counts <- tabulate(cells, nbins = slots)
         present <- which(all_counts > 0L)
-        counts <- all_counts[present]
+        counts <- if (length(present) == slots) all_counts else all_counts[present]
         stat_code <- (present - 1L) %% dimensions[1L] + 1L
         group_code <- (present - 1L) %/% dimensions[1L] + 1L
       }

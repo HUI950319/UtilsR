@@ -3662,3 +3662,14 @@ test_that("Tabulate aliased bounded category axes on their diagonal", {
   })
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
+
+test_that("Retain the count vector for a fully populated categorical grid", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(all_counts)) && !missing(i) && identical(substitute(i), quote(present))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(c("A", "B"), 3000L)),
+                  b = factor(rep(c("l", "l", "r", "r"), 1500L)))
+  expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
+})
