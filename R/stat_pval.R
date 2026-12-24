@@ -303,7 +303,7 @@ stat_pval <- function(x,
         getExportedValue("vctrs", "vec_run_sizes")(x)
       }
     }
-    heads <- if (length(sizes) && length(sizes) < n / 4L) x[cumsum(sizes) - sizes + 1L]
+    heads <- if (length(sizes) && length(sizes) < n / 4L) x[cumsum(sizes)]
     keys <- if (constant) first else unique(if (length(heads)) heads else x)
     if (length(keys) < n / 2L) {
       formatted <- stat_pval(keys, digits = d, mode = mode, map_signif = map_signif)

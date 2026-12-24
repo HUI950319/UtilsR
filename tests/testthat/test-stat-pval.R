@@ -2781,3 +2781,13 @@ test_that("Reject observed central annotation probabilities before missing count
   p[[1024L]] <- TRUE
   expect_error(f(rep("A", 2048L), p), "must be numeric")
 })
+
+test_that("Read probability text run representatives at cumulative endpoints", {
+  f <- stat_pval
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(".01", "0.030", "0.01", NA), each = 600L)
+  expect_identical(f(x), rep(c("0.010**", "0.030*", "0.010**", NA), each = 600L))
+})
