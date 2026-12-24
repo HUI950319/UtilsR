@@ -559,7 +559,7 @@ stat_ci_parse <- function(x,
 
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
   n <- length(x)
-  first <- if (n > 1024L && is.null(attributes(x))) x[[1L]]
+  first <- if (n >= 1024L && is.null(attributes(x))) x[[1L]]
   uniform_ascii <- !is.null(first) && if (is.na(first)) {
     is.na(x[[n]]) && all(is.na(x))
   } else {
@@ -573,7 +573,7 @@ stat_ci_parse <- function(x,
     bad <- !validEnc(text) | Encoding(text) == "bytes"
     if (any(bad)) x[if (all(bad)) rows else rows[bad]] <- NA_character_
   }
-  if (n > 1024L) {
+  if (uniform_ascii || n > 1024L) {
     probe <- if (uniform_ascii) first else unique(x[seq.int(1L, n, length.out = 1024L)])
     sizes <- if (length(probe) > 1L && length(probe) <= 32L &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {

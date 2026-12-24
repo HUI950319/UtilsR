@@ -3496,3 +3496,13 @@ test_that("Skip full encoding metadata for failed ASCII interval labels", {
   x <- rep(c("\t", "bad", "?", NA_character_), 500L)
   expect_identical(f(x), 1000L)
 })
+
+test_that("Recognize constant interval strings at the exact sampling threshold", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("grep" = function(x, ...) {
+    if (identical(substitute(x), quote("[\\x80-\\xff]"))) stop("redundant grep call")
+    base::`grep`(x, ...)
+  }), parent = environment(f))
+  x <- rep.int("1.2 (1.0, 1.4)", 1024L)
+  expect_identical(f(x)$estimate, rep.int(1.2, 1024L))
+})
