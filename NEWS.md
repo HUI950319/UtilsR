@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` uses the known positions to identify mixed constant and varying fields.
+
 * `stat_ci()` reuses the varying field list for grouping after converting constants to scalars.
 
 * `stat_ci()` removes duplicate dictionary fields with a direct reference comparison.

@@ -1179,3 +1179,13 @@ test_that("Reuse probed interval fields after extracting constant arguments", {
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, rep(0, 2400L)), sprintf("%.1f(0.0)", x))
 })
+
+test_that("Reuse changing interval positions when choosing dictionary fields", {
+  f <- stat_ci
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(constant)) && exists("probes", envir = parent.frame(), inherits = FALSE)) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1:3, 600L)
+  expect_identical(f(x, rep(0, length(x))), sprintf("%.1f(0.0)", x))
+})

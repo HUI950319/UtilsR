@@ -196,7 +196,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
       if (!distinct_rows) {
-        if (any(constant)) {
+        if (length(changing) != length(varying)) {
           fixed <- varying[constant]
           args[fixed] <- lapply(args[fixed], `[[`, 1L)
           varying <- changing
