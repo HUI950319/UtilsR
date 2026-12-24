@@ -1147,3 +1147,13 @@ test_that("Reject a constant interval column as soon as a smaller value is found
   x <- rep(c(3, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("3.0(3.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
+
+test_that("Use interval endpoints to exclude a strictly increasing field", {
+  f <- stat_ci
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- 2000:1
+  expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
+})

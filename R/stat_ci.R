@@ -185,7 +185,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       changing <- if (any(constant)) varying[!constant] else varying
       probes <- if (length(changing) == length(args)) args else args[changing]
       for (x in probes) {
-        if (is.numeric(x) && (isFALSE(is.unsorted(x, strictly = TRUE)) ||
+        if (is.numeric(x) && ((isTRUE(x[[1L]] < x[[length(x)]]) &&
+                               isFALSE(is.unsorted(x, strictly = TRUE))) ||
             (isTRUE(x[[1L]] > x[[length(x)]]) &&
              isFALSE(is.unsorted(-x[seq.int(1L, length(x), length.out = 32L)],
                                  strictly = TRUE)) &&

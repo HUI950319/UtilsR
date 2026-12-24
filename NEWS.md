@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` bypasses ascending checks on decreasing or tied interval endpoints.
+
 * `stat_ci()` skips the maximum scan when the minimum already rules out constancy.
 
 * `stat_ci()` builds a scalar argument list directly for an entirely constant interval.
