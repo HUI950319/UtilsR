@@ -555,7 +555,8 @@ stat_pval <- function(x,
     if (length(tiny)) {
       tokens <- if (selective) values[if (length(tiny) == length(format_at)) format_at else format_at[tiny]] else
         if (length(tiny) == length(values)) values else values[tiny]
-      out[tiny] <- .format_tiny_pvalues(tokens, d)
+      labels <- .format_tiny_pvalues(tokens, d)
+      if (length(tiny) == length(out)) out <- labels else out[tiny] <- labels
     }
   }
   if (mode == "stars") {

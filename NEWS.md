@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses all subnormal strings directly when they replace the entire formatted column.
+
 * `stat_pval()` uses the complete visible index for all-tiny columns containing bounds or missing values.
 
 * `stat_pval()` uses newly identified sub-step positions directly when there are no earlier positions.

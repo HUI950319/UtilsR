@@ -2897,3 +2897,13 @@ test_that("Retain all visible positions for selective tiny probabilities", {
   x <- c("1e-318", NA, "<.01", "2e-317")
   expect_identical(f(x, digits = 320L, mode = "pvalue"), stat_pval(x, digits = 320L, mode = "pvalue"))
 })
+
+test_that("Return complete tiny probability labels without scattering them", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+    if (identical(substitute(i), quote(tiny))) stop("redundant [<- call")
+    base::`[<-`(x, i, ...)
+  }), parent = environment(f))
+  x <- c(a = "1e-315", b = "3e-321")
+  expect_identical(f(x, digits = 321L, mode = "pvalue"), stat_pval(x, digits = 321L, mode = "pvalue"))
+})
