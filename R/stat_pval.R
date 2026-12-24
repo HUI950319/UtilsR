@@ -173,7 +173,7 @@ stat_pval <- function(x,
       for (i in seq.int(length(map), 1L)) out[observed & pvals <= map[[i]]] <- names(map)[[i]]
       return(out)
     }
-    if (anyDuplicated(map)) map <- map[!duplicated(map)]
+    if (length(map) > 1L && anyDuplicated(map)) map <- map[!duplicated(map)]
     index <- findInterval(pvals, map, left.open = TRUE) + 1L
     tied <- which(pvals == unname(map[index]))
     decimal <- function(text) {

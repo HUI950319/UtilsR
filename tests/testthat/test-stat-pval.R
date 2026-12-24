@@ -2702,3 +2702,12 @@ test_that("Visit classed annotation cutoffs in descending order directly", {
   p <- structure(c(0.01, 0.2, NA), class = "probability")
   expect_identical(f(c("A", "B", "C"), p), c("A**", "B", "C"))
 })
+
+test_that("Skip duplicate detection for one decimal cutoff", {
+  f <- stat_pval
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(map))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c("0.05", "0.2"), map_signif = c("*" = 0.05)), c("0.050*", "0.200"))
+})

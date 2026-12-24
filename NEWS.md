@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids duplicate lookup on singleton cutoff maps.
+
 * `stat_pval()` iterates over significance thresholds in reverse order without reversing an index vector.
 
 * `stat_pval()` skips a second missingness check when a uniform annotation band ends with a missing value.
