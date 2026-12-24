@@ -2907,3 +2907,14 @@ test_that("Return complete tiny probability labels without scattering them", {
   x <- c(a = "1e-315", b = "3e-321")
   expect_identical(f(x, digits = 321L, mode = "pvalue"), stat_pval(x, digits = 321L, mode = "pvalue"))
 })
+
+test_that("Validate a singleton significance map without reducing its range", {
+  f <- .validate_signif_map
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(map))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  expect_null(f(c("*" = 1)))
+  expect_error(f(c("*" = NA_real_)), "map_signif")
+  expect_error(f(c("*" = -1)), "map_signif")
+})
