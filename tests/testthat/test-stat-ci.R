@@ -1167,3 +1167,15 @@ test_that("Compare interval dictionary keys directly for a two-field display", {
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
+
+test_that("Reuse probed interval fields after extracting constant arguments", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (!exists("first", envir = parent.frame(), inherits = FALSE) &&
+        length(x) == 2L && length(x[[2L]]) == 1L &&
+        identical(substitute(x), quote(args)) && identical(substitute(i), quote(varying))) stop("redundant [ call")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c(1, 2, 3), 800L)
+  expect_identical(f(x, rep(0, 2400L)), sprintf("%.1f(0.0)", x))
+})

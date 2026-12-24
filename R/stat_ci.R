@@ -201,7 +201,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
           args[fixed] <- lapply(args[fixed], `[[`, 1L)
           varying <- changing
         }
-        key_args <- if (any(constant)) args[varying] else fields
+        key_args <- probes
         keep <- rep.int(TRUE, length(key_args))
         for (i in seq_along(key_args)[-1L]) {
           keep[[i]] <- if (i == 2L) !rlang::is_reference(key_args[[1L]], key_args[[2L]]) else
