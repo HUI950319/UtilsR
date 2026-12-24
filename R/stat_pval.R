@@ -366,7 +366,8 @@ stat_pval <- function(x,
       }
     }
     edge <- if (is.null(validated_bounds)) {
-      which(!is.na(values) & (is.na(x_num) | x_num %in% c(0, 1)))
+      endpoints <- is.na(x_num) | x_num %in% c(0, 1)
+      if (anyNA(values)) which(!is.na(values) & endpoints) else which(endpoints)
     }
     if (length(edge)) {
       # Inspect decimal text where rounding or parser overflow can hide values.

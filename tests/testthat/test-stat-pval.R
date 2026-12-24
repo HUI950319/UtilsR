@@ -2800,3 +2800,12 @@ test_that("Use a trailing absent P label before scanning for missing text", {
   }), parent = environment(f))
   expect_identical(f(c(".05", "<.01", NA)), c("0.050*", "<.01", NA))
 })
+
+test_that("Skip the missing label mask for complete decimal endpoints", {
+  f <- stat_pval
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c("0", "1", ".8")), c("<0.001***", "1.000", "0.800"))
+})
