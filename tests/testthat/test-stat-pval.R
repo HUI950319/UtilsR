@@ -2867,3 +2867,13 @@ test_that("Skip empty zero-label matching on classed probabilities", {
   }), parent = environment(f))
   expect_identical(f(I(c(.01, .2))), c("0.010**", "0.200"))
 })
+
+test_that("Read decimal step ties directly from complete token vectors", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(if (selective) format_at[tied] else tied))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c(".001", "1e-3", "0.00099999999999999999")
+  expect_identical(f(x, mode = "pvalue"), c("0.001", "0.001", "<0.001"))
+})
