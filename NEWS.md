@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.format_tiny_pvalues()` skips copying retained strings when all positions increment in natural order.
+
 * `.format_tiny_pvalues()` rounds up odd half steps without scanning the rest of each coefficient.
 
 * `.format_tiny_pvalues()` skips a second full selection of the retained strings for half steps.

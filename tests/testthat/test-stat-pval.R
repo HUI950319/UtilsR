@@ -2977,3 +2977,13 @@ test_that("Skip tail searches for half steps with odd retained digits", {
   x <- c("3.5e-324", "7.500e-324", "1.501e-324", "8.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Reuse coefficient order for complete non-tied rounding increments", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(head)) && !missing(i) && identical(substitute(i), quote(increment))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1.99e-324", "3.85e-324", "9.9e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
