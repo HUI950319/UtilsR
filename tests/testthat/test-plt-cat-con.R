@@ -3698,3 +3698,13 @@ test_that("Check endpoint order before scanning for increasing category cells", 
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
+
+test_that("Count strictly ordered categorical cells without synthetic identifiers", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("structure" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(cells)))) stop("redundant structure call")
+    base::`structure`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:600, 2L)), b = factor(rep(1:2, each = 600L)))
+  expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
+})

@@ -981,7 +981,7 @@ plt_cat <- function(data,
         descending_cells <- decreasing && isFALSE(is.unsorted(signed_cells, strictly = TRUE))
         if (ordered_cells || descending_cells) {
           reversed_cells <- descending_cells
-          structure(seq_along(cells), n = n)
+          NULL
         } else if (n >= 1024L &&
                    "vec_run_sizes" %in% getNamespaceExports("vctrs") &&
                    isFALSE(is.unsorted(signed_cells))) {
@@ -994,7 +994,9 @@ plt_cat <- function(data,
       } else {
         vctrs::vec_group_id(data.frame(stat_code, group_code))
       }
-      if (length(sizes)) {
+      if (ordered_cells || (reversed_cells && !length(sizes))) {
+        counts <- rep.int(1L, length(stat_code))
+      } else if (length(sizes)) {
         first <- cumsum(sizes) - sizes + 1L
         stat_code <- stat_code[first]
         group_code <- group_code[first]
