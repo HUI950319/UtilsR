@@ -668,19 +668,28 @@ stat_pval <- function(x,
     prefix <- sub("9+$", "", if (ordered) head else head[increment])
     last <- nchar(prefix)
     carry <- last == 0L
-    if (any(carry)) {
-      moved <- if (all(carry)) increment else increment[carry]
+    has_carry <- any(carry)
+    full_carry <- has_carry && all(carry)
+    if (has_carry) {
+      moved <- if (full_carry) increment else increment[carry]
       moved_places <- places[moved]
       head[moved] <- paste0("1", strrep("0", moved_places))
       width[moved] <- moved_places + 1L
     }
-    at <- if (!all(carry)) which(!carry)
-    if (length(at)) {
-      final <- last[at]
-      value <- prefix[at]
-      head[increment[at]] <- paste0(
+    if (!full_carry) {
+      if (has_carry) {
+        at <- which(!carry)
+        final <- last[at]
+        value <- prefix[at]
+        target <- increment[at]
+      } else {
+        final <- last
+        value <- prefix
+        target <- increment
+      }
+      head[target] <- paste0(
         substring(value, 1L, final - 1L), as.integer(substring(value, final, final)) + 1L,
-        strrep("0", places[increment[at]] - final)
+        strrep("0", places[target] - final)
       )
     }
   }
