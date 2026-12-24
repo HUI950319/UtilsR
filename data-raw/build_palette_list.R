@@ -305,6 +305,8 @@ for (nm in names(builtin)) {
 #   grDevices::colorRampPalette(c(colorspace::darken(a, 0.45), a, "#F7F7F7", b,
 #   colorspace::darken(b, 0.45)), space = "Lab")(11), with NEJM a = "#0072B5",
 #   b = "#BC3C29"; JAMA "#00A1D5", "#DF8F44"; NPG "#00A087", "#E64B35".
+# - blue_amber, blue_burgundy: hand-picked single-hue ramps (blue #184D8D-#D3ECFA,
+#   amber #8D4103-#FCEAD1, burgundy #7B1539-#F9DCE6) joined over "#F7F7F7".
 diverging11 <- list(
   Vik = c("#002E60", "#005488", "#2D7CAD", "#7CA4C9", "#B8CCE3", "#F1F1F1",
           "#DBC7B1", "#BB9B70", "#966F1E", "#6C4500", "#3E2000"),
@@ -333,7 +335,13 @@ diverging11 <- list(
                "#7E4801"),
   npg_teal_div = c("#005747", "#007360", "#009079", "#54B19C", "#A9D4C8",
                    "#F7F7F7", "#FBB5A5", "#F07159", "#D2422C", "#AB311D",
-                   "#85200D")
+                   "#85200D"),
+  blue_amber = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
+                 "#F7F7F7", "#FCEAD1", "#F8CB8B", "#E0831C", "#B7620F",
+                 "#8D4103"),
+  blue_burgundy = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
+                    "#F7F7F7", "#F9DCE6", "#F2A9BF", "#C94A6E", "#A33054",
+                    "#7B1539")
 )
 clash <- names(diverging11)[tolower(names(diverging11)) %in% tolower(names(palette_list))]
 if (length(clash)) {

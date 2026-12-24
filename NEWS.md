@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `palette_list` registers two more 11-colour diverging palettes, `blue_amber` and `blue_burgundy` (one blue side with an amber or a burgundy side, near-white in the middle, cool colours first), so `pal_get("blue_amber")` works by name; 272 palettes in all.
+
 * `.fct_num_cut()` checks ascending integer labels before coercion for small dictionaries as well.
 
 * `.make_break_labels()` avoids hashing formatted labels for strictly increasing integer thresholds of any length.

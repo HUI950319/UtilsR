@@ -4,16 +4,16 @@
 \alias{palette_list}
 \title{Built-in Palette Collection}
 \format{
-A named list of 270 character vectors.
+A named list of 272 character vectors.
 }
 \description{
-A named list of 270 colour palettes from RColorBrewer, ggsci, viridis,
+A named list of 272 colour palettes from RColorBrewer, ggsci, viridis,
 rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 Each element is a character vector of hex colours with a \code{"type"}
 attribute (\code{"discrete"} or \code{"continuous"}).
 }
 \details{
-The UtilsR built-in palettes include ten fixed 11-colour diverging
+The UtilsR built-in palettes include twelve fixed 11-colour diverging
   palettes of type \code{"continuous"}. Each runs from its cool end to its
   warm end with a near-white sixth colour; RColorBrewer's diverging palettes
   start at the warm end instead. Their sources:
@@ -31,6 +31,9 @@ The UtilsR built-in palettes include ten fixed 11-colour diverging
       "#F7F7F7", b, colorspace::darken(b, 0.45)), space = "Lab")(11)}:
       NEJM \code{"#0072B5"} and \code{"#BC3C29"}, JAMA \code{"#00A1D5"}
       and \code{"#DF8F44"}, NPG \code{"#00A087"} and \code{"#E64B35"}.}
+    \item{\code{blue_amber}, \code{blue_burgundy}}{hand-picked single-hue
+      ramps joined over \code{"#F7F7F7"}: the same blue side with an amber
+      or a burgundy side.}
   }
 }
 \examples{

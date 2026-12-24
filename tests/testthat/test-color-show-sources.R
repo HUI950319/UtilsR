@@ -343,7 +343,13 @@ test_that("palette_list registers eleven-colour diverging palettes by name", {
                  "#7E4801"),
     npg_teal_div = c("#005747", "#007360", "#009079", "#54B19C", "#A9D4C8",
                      "#F7F7F7", "#FBB5A5", "#F07159", "#D2422C", "#AB311D",
-                     "#85200D")
+                     "#85200D"),
+    blue_amber = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
+                   "#F7F7F7", "#FCEAD1", "#F8CB8B", "#E0831C", "#B7620F",
+                   "#8D4103"),
+    blue_burgundy = c("#184D8D", "#3070B5", "#4891DA", "#91CEF4", "#D3ECFA",
+                      "#F7F7F7", "#F9DCE6", "#F2A9BF", "#C94A6E", "#A33054",
+                      "#7B1539")
   )
   for (nm in names(expected)) {
     expect_identical(attr(palette_list[[nm]], "type"), "continuous", info = nm)
@@ -3831,7 +3837,8 @@ test_that("Uniform translucent previews retain the text contrast per tile", {
 
 test_that("Registered diverging palette names are retrieved through one exact lookup", {
   keys <- c("Vik", "Cork", "Purple-Brown", "Green-Brown", "teal_pink", "purple_gold",
-            "green_orange", "nejm_div", "jama_div", "npg_teal_div")
+            "green_orange", "nejm_div", "jama_div", "npg_teal_div",
+            "blue_amber", "blue_burgundy")
   f <- pal_get
   environment(f) <- list2env(list("%in%" = function(x, table) {
     if (identical(substitute(table), quote(names(pals)))) stop("tested palette membership before lookup")
@@ -3858,10 +3865,10 @@ test_that("Palette table swatches retain markup and alpha without per-colour cal
 })
 
 test_that("Palette pattern and type filters preserve registry order", {
-  pattern <- "^(Vik|Cork|Purple-Brown|Green-Brown|teal_pink|purple_gold|green_orange|nejm_div|jama_div|npg_teal_div|Paired)$"
+  pattern <- "^(Vik|Cork|Purple-Brown|Green-Brown|teal_pink|purple_gold|green_orange|nejm_div|jama_div|npg_teal_div|blue_amber|blue_burgundy|Paired)$"
   f <- pal_show
   environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
-    if (identical(substitute(X), quote(pals)) && length(X) > 11L)
+    if (identical(substitute(X), quote(pals)) && length(X) > 13L)
       stop("inspected palette types before filtering names")
     base::vapply(X, FUN, FUN.VALUE, ...)
   }), parent = environment(f))

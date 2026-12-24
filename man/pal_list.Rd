@@ -25,7 +25,7 @@ Invisibly returns a named list of matching palettes. If no palettes
   match, the function emits a message and returns an empty list invisibly.
 }
 \description{
-Browse palettes from the built-in collection (270 palettes from
+Browse palettes from the built-in collection (272 palettes from
 RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 colorspace, and UtilsR built-in). Use \code{pattern} to filter.
 Prints palette headings and optional swatches in the console. For a gt table
