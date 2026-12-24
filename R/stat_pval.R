@@ -247,7 +247,8 @@ stat_pval <- function(x,
   if (!is.null(add_star_p)) {
     if (is.logical(add_star_p)) {
       missing <- if (!is.object(add_star_p) && length(add_star_p) >= 1024L) {
-      is.na(add_star_p[[1L]]) && is.na(add_star_p[[length(add_star_p)]]) &&
+        is.na(add_star_p[[1L]]) && is.na(add_star_p[[length(add_star_p)]]) &&
+          is.na(add_star_p[[length(add_star_p) %/% 2L]]) &&
           .count_missing_values(add_star_p) == length(add_star_p)
       } else all(is.na(add_star_p))
       if (missing) add_star_p <- as.double(add_star_p)

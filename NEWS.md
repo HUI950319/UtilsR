@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` checks a middle logical value before counting missing annotation probabilities.
+
 * `stat_pval()` reuses a single tie position when its printed value exceeds the cutoff.
 
 * `stat_pval()` uses existing coefficient widths for one-digit thresholds.

@@ -2770,3 +2770,14 @@ test_that("Advance a lone decimal tie without filtering its row", {
   }), parent = environment(f))
   expect_identical(f(c(".050000000000000001", ".12")), c("0.050.", "0.120"))
 })
+
+test_that("Reject observed central annotation probabilities before missing counts", {
+  f <- stat_pval
+  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+    if (identical(substitute(x), quote(add_star_p))) stop("redundant .count_missing_values call")
+    .count_missing_values(x, ...)
+  }), parent = environment(f))
+  p <- rep(NA, 2048L)
+  p[[1024L]] <- TRUE
+  expect_error(f(rep("A", 2048L), p), "must be numeric")
+})
