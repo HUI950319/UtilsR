@@ -892,7 +892,7 @@ stat_ci_parse <- function(x,
       equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
         a <- x[probe]
         b <- x[next_probe]
-        a == b | (is.na(a) & is.na(b))
+        if (!anyNA(a) && !anyNA(b)) a == b else a == b | (is.na(a) & is.na(b))
       }))
       if (sum(equal, na.rm = TRUE) >= 24L &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {

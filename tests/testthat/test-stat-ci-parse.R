@@ -3647,3 +3647,17 @@ test_that("Share adjacent confidence sample indices across rounding and estimate
   z <- f(e, e - 1, e + 1, u, FALSE, valid)
   expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Compare complete adjacent confidence samples without two missing masks", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(a))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  e <- rep(c(2, 4, 6), each = 1200L)
+  n <- length(e)
+  u <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e - 1, e + 1, u, FALSE, valid)
+  expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})
