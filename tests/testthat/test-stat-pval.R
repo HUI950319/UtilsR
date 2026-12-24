@@ -2829,3 +2829,13 @@ test_that("Rule out ordered numeric runs at matching nonconstant endpoints", {
   x <- rep(c(.2, .05, .2), 600L)
   expect_identical(f(x), rep(c("0.200", "0.050*", "0.200"), 600L))
 })
+
+test_that("Use a missing final probability before scanning numeric rows", {
+  f <- stat_pval
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x_num))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(a = .01, b = NaN)
+  expect_identical(f(x), c(a = "0.010**", b = NA))
+})

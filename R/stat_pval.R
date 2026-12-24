@@ -460,7 +460,8 @@ stat_pval <- function(x,
   }
 
   # Only subset when some values do not need numeric formatting.
-  missing_num <- is.null(validated_bounds) && anyNA(x_num)
+  missing_num <- is.null(validated_bounds) &&
+    ((!is.object(x_num) && is.na(x_num[[length(x_num)]])) || anyNA(x_num))
   selective <- missing_num || length(bound_at) > 0L
   if (selective) {
     if (missing_num) {
