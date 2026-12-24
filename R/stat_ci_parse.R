@@ -868,7 +868,8 @@ stat_ci_parse <- function(x,
     parts <- list(est = est, lo = lo, hi = hi, ue = ue, ul = ul, uh = uh, valid = valid)
     uniform <- TRUE
     for (value in parts) {
-      if (!isTRUE(value[[1L]] == value[[n]] && min(value) == max(value))) {
+      if (!isTRUE(value[[1L]] == value[[n]] &&
+                  min(value) == value[[1L]] && max(value) == value[[1L]])) {
         uniform <- FALSE
         break
       }
