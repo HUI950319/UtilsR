@@ -3759,3 +3759,13 @@ test_that("Avoid normalizing missing logical memberships for complete selections
   expect_identical(f(v, c("FALSE", "TRUE")), !is.na(v))
   expect_identical(f(v, "unused"), rep(FALSE, length(v)))
 })
+
+test_that("Stop uniform category membership checks at lower interior codes", {
+  f <- .cat_set_members
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  v <- factor(rep(c("b", "a", "b"), 450L))
+  expect_identical(f(v, "a"), rep(c(FALSE, TRUE, FALSE), 450L))
+})

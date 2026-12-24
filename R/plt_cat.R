@@ -1385,7 +1385,8 @@ plt_cat <- function(data,
       identical(class(values), c("ordered", "factor"))) {
     codes <- as.integer(values)
     n <- length(codes)
-    if (n >= 1024L && isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))) {
+    if (n >= 1024L && isTRUE(codes[[1L]] == codes[[n]] &&
+                             min(codes) == codes[[1L]] && max(codes) == codes[[1L]])) {
       found <- rep.int(levels(values)[codes[[1L]]] %in% selected, n)
       names(found) <- names(values)
       return(found)
