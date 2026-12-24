@@ -2967,3 +2967,13 @@ test_that("Compare complete retained digits directly for half steps", {
   x <- c("2.50e-324", "3.5e-324", "8.51e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
+
+test_that("Skip tail searches for half steps with odd retained digits", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("grepl" = function(x, ...) {
+    if (identical(substitute(x), quote("[1-9]"))) stop("redundant grepl call")
+    base::`grepl`(x, ...)
+  }), parent = environment(f))
+  x <- c("3.5e-324", "7.500e-324", "1.501e-324", "8.1e-324")
+  expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
+})
