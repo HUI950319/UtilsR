@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` uses existing coefficient widths for one-digit thresholds.
+
 * `stat_pval()` assigns the zero sentinel without selecting both branches of a vectorized conditional.
 
 * `stat_pval()` tries a one-significant-digit cutoff before generating all longer representations.

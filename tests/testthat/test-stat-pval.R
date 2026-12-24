@@ -2751,3 +2751,13 @@ test_that("Set zero powers directly when decoding star cutoff ties", {
   expect_identical(f(x, map_signif = c("z" = 0, "*" = 0.05)),
                    c("<0.001z", "<0.001*", "0.050*", "0.050"))
 })
+
+test_that("Avoid parallel maxima for one-digit significance cutoffs", {
+  f <- stat_pval
+  environment(f) <- list2env(list("pmax" = function(x, ...) {
+    if (identical(substitute(x), quote(n_digits))) stop("redundant pmax call")
+    base::`pmax`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.05", "0.050000000000000001", "5e-2")
+  expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
+})
