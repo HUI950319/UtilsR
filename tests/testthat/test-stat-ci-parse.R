@@ -3816,3 +3816,13 @@ test_that("Keep an absent trailing-text mask when restoring partial intervals", 
   expect_identical(z$trailing, rep(FALSE, 4L))
   expect_identical(z$valid, c(TRUE, FALSE, FALSE, TRUE))
 })
+
+test_that("Reuse the bound for a scalar confidence precision", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(d))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep("2.00 (1.50, 2.50)", 2000L)
+  expect_identical(f(x, output = "ci", exp = FALSE, digits = 3L), stat_ci_parse(x, output = "ci", exp = FALSE, digits = 3L))
+})

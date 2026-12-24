@@ -397,7 +397,7 @@ stat_ci_parse <- function(x,
   # --- Rebuild the CI string in its original bracket/separator style ---
   if (!all_valid && is.null(digits)) d[!valid] <- 0L
   upper_digits <- max(d)
-  lower_digits <- min(d)
+  lower_digits <- if (length(d) == 1L) upper_digits else min(d)
   if (is.na(upper_digits) || upper_digits > 8190L || lower_digits < 0) {
     cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
   }

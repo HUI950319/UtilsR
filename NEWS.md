@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids computing a second precision bound for a single supplied or inferred digit count.
+
 * `.ci_extract()` returns a single false vector when no parsed row has trailing text.
 
 * `.ci_extract()` uses a single precision directly when three fields share one token column.
