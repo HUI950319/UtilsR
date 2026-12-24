@@ -457,7 +457,8 @@ stat_ci_parse <- function(x,
       decreasing <- isTRUE(v[[1L]] > v[[n]]) &&
         isFALSE(is.unsorted(-v[seq.int(1L, n, length.out = 32L)]))
       ordered <- if (decreasing) -v else v
-      if (!isFALSE(is.unsorted(ordered, strictly = TRUE)) && .pal_use_unique(v)) {
+      if ((isTRUE(v[[1L]] == v[[n]]) || !isFALSE(is.unsorted(ordered, strictly = TRUE))) &&
+          .pal_use_unique(v)) {
         if (isFALSE(is.unsorted(ordered)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
           if (length(sizes) < n / 2L) {

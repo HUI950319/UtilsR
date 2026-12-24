@@ -3876,3 +3876,13 @@ test_that("Choose a rounded confidence zero check by endpoint sign", {
   x <- rep("-2.0 (-3.0, -1.0)", 2000L)
   expect_identical(f(x, exp = FALSE, digits = 2L), stat_ci_parse(x, exp = FALSE, digits = 2L))
 })
+
+test_that("Exclude strict order for repeated confidence values at equal endpoints", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered)) && isTRUE(list(...)$strictly)) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("3 (2, 4)", "1 (0, 2)", "3 (2, 4)"), 600L)
+  expect_identical(f(x, exp = FALSE, digits = 2L), stat_ci_parse(x, exp = FALSE, digits = 2L))
+})

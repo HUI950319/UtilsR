@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` avoids an ordered uniqueness scan for a repeated numeric field when its endpoints tie.
+
 * `stat_ci_parse()` checks the relevant rounded extremum first for all-negative interval fields.
 
 * `stat_ci_parse()` avoids scanning a one-element tail after reducing a constant test statistic.
