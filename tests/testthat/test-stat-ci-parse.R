@@ -3866,3 +3866,13 @@ test_that("Use a scalar probability directly for repeated confidence tails", {
   x <- rep("2.00 (1.50, 2.50)", 2000L)
   expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
 })
+
+test_that("Choose a rounded confidence zero check by endpoint sign", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == 1L && x[[1L]] < 0) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep("-2.0 (-3.0, -1.0)", 2000L)
+  expect_identical(f(x, exp = FALSE, digits = 2L), stat_ci_parse(x, exp = FALSE, digits = 2L))
+})

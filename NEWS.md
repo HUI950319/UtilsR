@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` checks the relevant rounded extremum first for all-negative interval fields.
+
 * `stat_ci_parse()` avoids scanning a one-element tail after reducing a constant test statistic.
 
 * `stat_ci_parse()` avoids scanning the maximum of a statistic when a smaller score rules out constancy.

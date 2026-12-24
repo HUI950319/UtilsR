@@ -440,7 +440,8 @@ stat_ci_parse <- function(x,
   }
   .format_once <- function(v, d) {
     v <- round(v, d)
-    if (length(v) && !isTRUE(min(v) > 0 || max(v) < 0)) {
+    away <- length(v) && if (isTRUE(v[[1L]] < 0)) isTRUE(max(v) < 0) else isTRUE(min(v) > 0)
+    if (length(v) && !away) {
       zero <- which(v == 0)
       if (length(zero)) v[zero] <- 0    # -0 would print as "-0.00"
     }
