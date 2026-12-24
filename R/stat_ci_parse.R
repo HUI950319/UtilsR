@@ -888,9 +888,10 @@ stat_ci_parse <- function(x,
     sample_count <- vctrs::vec_unique_count(vctrs::new_data_frame(sampled))
     if (sample_count < 64L) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
+      next_probe <- probe + 1L
       equal <- Reduce(`&`, lapply(parts[names(sampled)], function(x) {
         a <- x[probe]
-        b <- x[probe + 1L]
+        b <- x[next_probe]
         a == b | (is.na(a) & is.na(b))
       }))
       if (sum(equal, na.rm = TRUE) >= 24L &&

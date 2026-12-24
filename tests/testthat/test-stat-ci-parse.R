@@ -3632,3 +3632,18 @@ test_that("Skip the third sample comparison for identical rounding units", {
   z <- f(e, e - 1, e + 1, u, FALSE, valid)
   expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Share adjacent confidence sample indices across rounding and estimate fields", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("+" = function(x, ...) {
+    if (identical(substitute(x), quote(probe)) && { seen <<- seen + 1L; seen > 1L }) stop("redundant + call")
+    base::`+`(x, ...)
+  }), parent = environment(f))
+  seen <- 0L
+  e <- rep(c(2, 4, 6), each = 1200L)
+  n <- length(e)
+  u <- matrix(0.01, n, 3L)
+  valid <- rep(TRUE, n)
+  z <- f(e, e - 1, e + 1, u, FALSE, valid)
+  expect_identical(z, .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})
