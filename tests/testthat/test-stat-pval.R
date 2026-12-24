@@ -2672,3 +2672,12 @@ test_that("Skip ordering a lone significance threshold", {
   x <- c(0.01, 0.6, NA_real_)
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.010*", "0.600", NA))
 })
+
+test_that("Assign the strongest significance band directly from the upper bound", {
+  f <- stat_pval
+  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+    if (identical(substitute(x), quote(c(lower, upper)))) stop("redundant findInterval call")
+    base::`findInterval`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(rep("A", 1500L), rep(0.001, 1500L)), rep("A***", 1500L))
+})

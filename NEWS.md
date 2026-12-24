@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` skips interval lookup for large columns entirely in the first band.
+
 * `stat_pval()` avoids the ordering check for a single significance cutoff.
 
 * `stat_pval()` avoids the cutoff ordering scan for empty annotation vectors.
