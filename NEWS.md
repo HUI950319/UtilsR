@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` avoids duplicate extrema when decoding a single interval.
+
 * `.ci_scale()` uses the lower bound alone for uniformly large positive relative differences.
 
 * `.ci_scale()` computes each bound precision once for validity and additive asymmetry.

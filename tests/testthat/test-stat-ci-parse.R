@@ -3718,3 +3718,14 @@ test_that("Skip the upper ratio bound when every logarithmic gap is wide", {
   z <- f(e, e / 2, e * 2, u, TRUE, valid)
   expect_identical(z, .ci_scale(e, e / 2, e * 2, u, TRUE, valid))
 })
+
+test_that("Check one captured confidence number for finiteness only once", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  z <- f("1.25 (1.00, 1.50)")
+  expect_identical(z$estimate, 1.25)
+  expect_identical(z$valid, TRUE)
+})
