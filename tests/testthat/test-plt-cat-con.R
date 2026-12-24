@@ -3673,3 +3673,18 @@ test_that("Retain the count vector for a fully populated categorical grid", {
                   b = factor(rep(c("l", "l", "r", "r"), 1500L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
+
+test_that("Decode categorical grid rows and columns from a common offset", {
+  f <- .prepare_cat_data
+  scans <- 0L
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant offset calculation")
+    }
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(c("A", "B"), 3000L)),
+                  b = factor(rep(c("l", "l", "r", "r"), 1500L)))
+  expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
+})

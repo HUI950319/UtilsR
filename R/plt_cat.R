@@ -960,8 +960,9 @@ plt_cat <- function(data,
         all_counts <- tabulate(cells, nbins = slots)
         present <- which(all_counts > 0L)
         counts <- if (length(present) == slots) all_counts else all_counts[present]
-        stat_code <- (present - 1L) %% dimensions[1L] + 1L
-        group_code <- (present - 1L) %/% dimensions[1L] + 1L
+        offset <- present - 1L
+        stat_code <- offset %% dimensions[1L] + 1L
+        group_code <- offset %/% dimensions[1L] + 1L
       }
     } else {
       sizes <- NULL
