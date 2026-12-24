@@ -997,9 +997,9 @@ plt_cat <- function(data,
       if (ordered_cells || (reversed_cells && !length(sizes))) {
         counts <- rep.int(1L, length(stat_code))
       } else if (length(sizes)) {
-        first <- cumsum(sizes) - sizes + 1L
-        stat_code <- stat_code[first]
-        group_code <- group_code[first]
+        ends <- cumsum(sizes)
+        stat_code <- stat_code[ends]
+        group_code <- group_code[ends]
         counts <- sizes
       } else {
         distinct <- attr(ids, "n")

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.prepare_cat_data()` reads categories at cumulative run ends when counting adjacent identical cells.
+
 * `.prepare_cat_data()` creates unit counts directly for strictly ordered cells.
 
 * `.prepare_cat_data()` skips increasing-order checks on non-increasing endpoints.

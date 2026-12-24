@@ -3708,3 +3708,13 @@ test_that("Count strictly ordered categorical cells without synthetic identifier
   d <- data.frame(a = factor(rep(1:600, 2L)), b = factor(rep(1:2, each = 600L)))
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
+
+test_that("Select cumulative category run endpoints without index arithmetic", {
+  f <- .prepare_cat_data
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
+  expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
+})
