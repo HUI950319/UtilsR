@@ -3742,3 +3742,17 @@ test_that("Use complete interval match positions directly after overflow rejecti
   expect_identical(which(!z$valid), 500L)
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Reuse extracted numeric tokens when all interval fields are finite", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(g)) && !missing(i) && identical(substitute(i), quote(c(1L, 3L, 5L))) &&
+        { copies <<- copies + 1L; copies > 1L }) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  copies <- 0L
+  x <- sprintf("%d (%d, %d)", 1:1500, 0:1499, 2:1501)
+  z <- f(x)
+  expect_identical(z$estimate, as.double(1:1500))
+  expect_identical(z, .ci_extract(x))
+})
