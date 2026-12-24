@@ -3897,3 +3897,13 @@ test_that("Skip an increasing scan for decreasing mixed-precision intervals", {
                1500:1, 1499:0, 1501:2)
   expect_identical(f(x, exp = FALSE), stat_ci_parse(x, exp = FALSE))
 })
+
+test_that("Index partial confidence output once across styles and numeric fields", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(est)) && !missing(i) && identical(substitute(i), quote(valid)) && is.logical(i)) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.50, 1.50)", NA, "2.00 (1.50, 2.50)"), 800L)
+  expect_identical(f(x, output = "ci_p", exp = FALSE), stat_ci_parse(x, output = "ci_p", exp = FALSE))
+})

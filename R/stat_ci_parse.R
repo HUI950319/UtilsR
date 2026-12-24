@@ -496,6 +496,7 @@ stat_ci_parse <- function(x,
     .format_once(v, d)
   }
   ci_str <- x
+  if (!all_valid && length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
   precision <- if (length(d) == 1L || all_valid) d else d[valid]
   if (length(precision) > 1L && precision[[1L]] == precision[[length(precision)]] &&
       (if (all_valid) lower_digits == upper_digits else min(precision) == max(precision))) {

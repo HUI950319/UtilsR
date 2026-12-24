@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` reuses selected integer positions while formatting incomplete confidence intervals.
+
 * `stat_ci_parse()` checks first and last values before probing ascending mixed-precision coordinates.
 
 * `stat_ci_parse()` avoids an ordered uniqueness scan for a repeated numeric field when its endpoints tie.
