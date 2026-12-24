@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` avoids a preliminary scan when the final normalized label is absent.
+
 * `stat_pval()` uses cumulative positions directly to select one spelling per run.
 
 * `stat_pval()` checks a middle logical value before counting missing annotation probabilities.

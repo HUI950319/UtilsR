@@ -325,7 +325,8 @@ stat_pval <- function(x,
     number <- "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
     prefix <- "(?:[<>]=?|[\u2264\u2265])[\\h\\v]*"
     normalized <- .normalize_pvalue_exponent(text, validated = TRUE)
-    present <- if (anyNA(normalized)) which(!is.na(normalized))
+    present <- if ((length(normalized) && is.na(normalized[[length(normalized)]])) ||
+                   anyNA(normalized)) which(!is.na(normalized))
     observed <- if (is.null(present)) normalized else normalized[present]
     accepted <- paste0("^(?:", number, "|[+-]?Inf(?:inity)?|NaN|NA|", prefix, number, ")$")
     if (!all(grepl(accepted, observed, perl = TRUE))) {

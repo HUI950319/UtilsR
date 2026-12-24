@@ -2791,3 +2791,12 @@ test_that("Read probability text run representatives at cumulative endpoints", {
   x <- rep(c(".01", "0.030", "0.01", NA), each = 600L)
   expect_identical(f(x), rep(c("0.010**", "0.030*", "0.010**", NA), each = 600L))
 })
+
+test_that("Use a trailing absent P label before scanning for missing text", {
+  f <- stat_pval
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(normalized))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(".05", "<.01", NA)), c("0.050*", "<.01", NA))
+})
