@@ -50,7 +50,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code>.fct_num_cut()</code> checks ascending integer labels before coercion for small dictionaries as well.</p></li>
+<ul><li><p><code>palette_list</code> registers six more 11-colour diverging palettes, <code>blue_terracotta</code>, <code>indigo_coral</code>, <code>jade_indigo</code>, <code>slate_gold</code>, <code>navy_ochre</code> and <code>blue_jade</code>: two hues on one HCL lightness ladder over a near-white middle, chosen to stay apart from the palettes already registered and under red-green colour blindness; 278 palettes in all.</p></li>
+<li><p><code>palette_list</code> registers two more 11-colour diverging palettes, <code>blue_amber</code> and <code>blue_burgundy</code> (one blue side with an amber or a burgundy side, near-white in the middle, cool colours first), so <code>pal_get("blue_amber")</code> works by name; 272 palettes in all.</p></li>
+<li><p><code>.fct_num_cut()</code> checks ascending integer labels before coercion for small dictionaries as well.</p></li>
 <li><p><code>.make_break_labels()</code> avoids hashing formatted labels for strictly increasing integer thresholds of any length.</p></li>
 <li><p><code>.fct_num_cut()</code> skips endpoint bin searches for samples known to cross the first threshold.</p></li>
 <li><p><code>.fct_num_cut()</code> skips descending probes when the integer label span is too short for distinct values.</p></li>

@@ -1,6 +1,6 @@
 # List Registered Palettes
 
-Browse palettes from the built-in collection (270 palettes from
+Browse palettes from the built-in collection (278 palettes from
 RColorBrewer, ggsci, viridis, rcartocolor, nord, dichromat, pals,
 colorspace, and UtilsR built-in). Use `pattern` to filter. Prints
 palette headings and optional swatches in the console. For a gt table or

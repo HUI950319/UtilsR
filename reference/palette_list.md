@@ -1,17 +1,17 @@
 # Built-in Palette Collection
 
-A named list of 270 colour palettes from RColorBrewer, ggsci, viridis,
+A named list of 278 colour palettes from RColorBrewer, ggsci, viridis,
 rcartocolor, nord, dichromat, pals, colorspace, and UtilsR built-in.
 Each element is a character vector of hex colours with a `"type"`
 attribute (`"discrete"` or `"continuous"`).
 
 ## Format
 
-A named list of 270 character vectors.
+A named list of 278 character vectors.
 
 ## Details
 
-The UtilsR built-in palettes include ten fixed 11-colour diverging
+The UtilsR built-in palettes include eighteen fixed 11-colour diverging
 palettes of type `"continuous"`. Each runs from its cool end to its warm
 end with a near-white sixth colour; RColorBrewer's diverging palettes
 start at the warm end instead. Their sources:
@@ -34,11 +34,23 @@ start at the warm end instead. Their sources:
   NEJM `"#0072B5"` and `"#BC3C29"`, JAMA `"#00A1D5"` and `"#DF8F44"`,
   NPG `"#00A087"` and `"#E64B35"`.
 
+- `blue_amber`, `blue_burgundy`:
+
+  hand-picked single-hue ramps joined over `"#F7F7F7"`: the same blue
+  side with an amber or a burgundy side.
+
+- `blue_terracotta`, `indigo_coral`, `jade_indigo`, `slate_gold`,
+  `navy_ochre`, `blue_jade`:
+
+  two hues on one HCL lightness ladder (28, 42, 56, 78, 92) joined over
+  `"#F7F7F7"`; colours 3 and 9 keep a contrast of at least 3 with white
+  and stay apart under red-green colour blindness.
+
 ## Examples
 
 ``` r
 length(palette_list)
-#> [1] 270
+#> [1] 278
 names(palette_list)[1:10]
 #>  [1] "BrBG"     "PiYG"     "PRGn"     "PuOr"     "RdBu"     "RdGy"    
 #>  [7] "RdYlBu"   "RdYlGn"   "Spectral" "Accent"  
