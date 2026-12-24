@@ -737,7 +737,7 @@ stat_ci_parse <- function(x,
   }
   distinct <- identical(use, 1:3)
   token_columns <- if (distinct) use else if (use[[2L]] == 1L && use[[3L]] == 1L) 1L else unique(use)
-  token_index <- if (distinct) use else match(use, token_columns)
+  token_index <- if (use[[2L]] == 1L && use[[3L]] == 3L) c(1L, 1L, 2L) else use
   decoded <- lapply(if (distinct) tokens else tokens[token_columns], .parse_decimal_tokens)
   finite <- vapply(decoded, function(v) is.finite(min(v)) && is.finite(max(v)), logical(1))
   ok <- TRUE

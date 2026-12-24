@@ -3578,3 +3578,15 @@ test_that("Decode a single shared interval token without a uniqueness table", {
   expect_identical(z$lower, as.double(1:1500))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Reuse token positions for shared lower and upper interval limits", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(use))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (0, 0)", 1:1500)
+  z <- f(x)
+  expect_identical(z$lower, z$upper)
+  expect_identical(z, .ci_extract(x))
+})
