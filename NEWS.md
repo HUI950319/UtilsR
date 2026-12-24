@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` skips the run-order scan for nonconstant probabilities with equal endpoints.
+
 * `stat_pval()` uses the digit comparison vector directly when every exponent matches the cutoff.
 
 * `stat_pval()` avoids constructing a missingness mask for complete numeric text.

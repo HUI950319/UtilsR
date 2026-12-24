@@ -2819,3 +2819,13 @@ test_that("Reuse complete comparison results for equal decimal powers", {
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
+
+test_that("Rule out ordered numeric runs at matching nonconstant endpoints", {
+  f <- stat_pval
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(if (decreasing) -x_num else x_num))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(.2, .05, .2), 600L)
+  expect_identical(f(x), rep(c("0.200", "0.050*", "0.200"), 600L))
+})
