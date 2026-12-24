@@ -581,7 +581,10 @@ stat_ci_parse <- function(x,
     }
     heads <- if (length(sizes) && (length(sizes) <= 64L ||
         (length(sizes) < n / 4L && is.null(attributes(x)) &&
-         (!length(rows) || ._pr_shared_encoding(x))))) x[cumsum(sizes) - sizes + 1L]
+         (!length(rows) || ._pr_shared_encoding(x))))) {
+      ends <- cumsum(sizes)
+      x[if (!length(rows)) ends else ends - sizes + 1L]
+    }
     keys <- if (length(heads)) unique(heads)
     if (!length(keys)) {
       constant <- uniform_ascii || (length(probe) == 1L &&

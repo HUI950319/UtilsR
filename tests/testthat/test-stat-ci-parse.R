@@ -3518,3 +3518,15 @@ test_that("Use the existing ASCII scan for repeated interval blocks", {
   expect_identical(z$estimate, rep(rep(c(1, 2), each = 32L), 80L))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Read interval run representatives at cumulative positions for ASCII input", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- rep(rep(c("1.0 (0.5, 1.5)", "2.0 [1, 3]"), each = 32L), 80L)
+  z <- f(x)
+  expect_identical(z$estimate, rep(rep(c(1, 2), each = 32L), 80L))
+  expect_identical(z, .ci_extract(x))
+})

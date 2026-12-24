@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` uses run ends directly for ASCII strings and preserves the first encoding of other runs.
+
 * `.ci_extract()` omits a second encoding vector when all repeated input blocks are ASCII.
 
 * `.ci_extract()` checks for constant native text at the first size that uses byte scanning.
