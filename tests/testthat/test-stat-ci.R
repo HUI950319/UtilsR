@@ -1209,3 +1209,13 @@ test_that("Remove rounded negative zeros on wholly matched candidates in one pas
   x <- c(-0.001, -0.002)
   expect_identical(f(x, x), rep("0.0(0.0)", 2L))
 })
+
+test_that("Exclude negative zero directly for complete integer interval fields", {
+  f <- stat_ci
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 2000L) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- -1000:999
+  expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
+})
