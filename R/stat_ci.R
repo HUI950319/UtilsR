@@ -175,7 +175,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
         is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) && isTRUE(min(x) == max(x))
       }, logical(1L))
       if (all(constant)) {
-        args[varying] <- lapply(fields, `[`, 1L)
+        if (length(varying) == length(args)) args <- lapply(fields, `[[`, 1L) else
+          args[varying] <- lapply(fields, `[`, 1L)
         text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
         return(rep.int(text, n))
       }

@@ -1127,3 +1127,13 @@ test_that("Check numeric interval edges before scanning the whole missing mask",
   x <- rep(c(1, 2, 3, NA_real_), 800L)
   expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
 })
+
+test_that("Collapse fully constant interval fields without selecting every argument", {
+  f <- stat_ci
+  environment(f) <- list2env(list("lapply" = function(x, ...) {
+    if (identical(substitute(x), quote(fields)) && identical(list(...)[[1L]], `[`)) stop("redundant lapply call")
+    base::`lapply`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1.1, 1800L)
+  expect_identical(f(x, x, x, sep = " to "), rep("1.10 (1.10 to 1.10)", 1800L))
+})
