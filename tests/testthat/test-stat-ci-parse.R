@@ -3530,3 +3530,15 @@ test_that("Read interval run representatives at cumulative positions for ASCII i
   expect_identical(z$estimate, rep(rep(c(1, 2), each = 32L), 80L))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Fill missing confidence interval units without replicating a missing row", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("redundant rep call")
+    base::`rep`(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA_character_, 2600L)
+  z <- f(x)
+  expect_identical(z$unit, matrix(NA_real_, length(x), 3L))
+  expect_identical(z$valid, rep(FALSE, length(x)))
+})

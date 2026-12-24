@@ -600,7 +600,9 @@ stat_ci_parse <- function(x,
         return(lapply(parsed, function(value) {
           if (is.null(value)) return(NULL)
           if (!is.matrix(value)) return(rep.int(value, n))
-        if (isTRUE(all(value == value[[1L]]))) return(matrix(value[[1L]], n, ncol(value)))
+          if (isTRUE(all(value == value[[1L]])) || all(is.na(value))) {
+            return(matrix(value[[1L]], n, ncol(value)))
+          }
         expanded <- rep(value, each = n)
         dim(expanded) <- c(n, ncol(value))
         expanded

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` fills the missing unit matrix with a scalar for an entirely missing input.
+
 * `.ci_extract()` uses run ends directly for ASCII strings and preserves the first encoding of other runs.
 
 * `.ci_extract()` omits a second encoding vector when all repeated input blocks are ASCII.
