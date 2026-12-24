@@ -3756,3 +3756,15 @@ test_that("Reuse extracted numeric tokens when all interval fields are finite", 
   expect_identical(z$estimate, as.double(1:1500))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Choose the decimal location scan from the first interval token", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(at))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1500, 0:1499, 2:1501)
+  z <- f(x)
+  expect_identical(z$estimate, as.double(1:1500))
+  expect_identical(z, .ci_extract(x))
+})

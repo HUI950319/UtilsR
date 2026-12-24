@@ -803,7 +803,7 @@ stat_ci_parse <- function(x,
       s <- parts$mantissa
       ex <- parts$exponent
       at <- regexpr(".", s, fixed = TRUE)
-      if (isTRUE(min(at) > 0L)) {
+      if (at[[1L]] > 0L && isTRUE(min(at) > 0L)) {
         return(nchar(s, type = "bytes") - as.integer(at) - ex + 0)
       }
       if (max(at) < 1L) return(-ex + 0)
