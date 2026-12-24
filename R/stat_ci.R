@@ -172,7 +172,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       varying <- which(lens == n)
       fields <- if (length(varying) == length(args)) args else args[varying]
       constant <- vapply(fields, function(x) {
-        is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) && isTRUE(min(x) == max(x))
+        is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) &&
+          isTRUE(min(x) == x[[1L]] && max(x) == x[[1L]])
       }, logical(1L))
       if (all(constant)) {
         if (length(varying) == length(args)) args <- lapply(fields, `[[`, 1L) else

@@ -1137,3 +1137,13 @@ test_that("Collapse fully constant interval fields without selecting every argum
   x <- rep(1.1, 1800L)
   expect_identical(f(x, x, x, sep = " to "), rep("1.10 (1.10 to 1.10)", 1800L))
 })
+
+test_that("Reject a constant interval column as soon as a smaller value is found", {
+  f <- stat_ci
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 2400L) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(3, 2, 3), 800L)
+  expect_identical(f(x, x), rep(c("3.0(3.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
+})
