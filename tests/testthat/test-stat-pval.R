@@ -2662,3 +2662,13 @@ test_that("Stop star annotation after map validation for empty inputs", {
   }), parent = environment(f))
   expect_identical(f(character(), numeric()), character())
 })
+
+test_that("Skip ordering a lone significance threshold", {
+  f <- stat_pval
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(map))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(0.01, 0.6, NA_real_)
+  expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.010*", "0.600", NA))
+})
