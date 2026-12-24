@@ -850,7 +850,7 @@ stat_ci_parse <- function(x,
     }
   }
 
-  trailing <- restore(has_trailing, FALSE)
+  trailing <- if (!complete && !length(extra)) rep.int(FALSE, n) else restore(has_trailing, FALSE)
   valid <- rep.int(complete, n)
   if (!complete) valid[hit] <- TRUE
   list(estimate = est, lower = lo, upper = hi, digits = d,

@@ -3804,3 +3804,15 @@ test_that("Avoid a repeated-unit comparison for fully shared interval tokens", {
   expect_identical(z$lower, as.double(1:1500))
   expect_identical(z, .ci_extract(x))
 })
+
+test_that("Keep an absent trailing-text mask when restoring partial intervals", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(missing)) && isFALSE(x)) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2)", "n/a", NA, "2 [1, 3]")
+  z <- f(x)
+  expect_identical(z$trailing, rep(FALSE, 4L))
+  expect_identical(z$valid, c(TRUE, FALSE, FALSE, TRUE))
+})

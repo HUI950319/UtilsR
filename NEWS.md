@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.ci_extract()` returns a single false vector when no parsed row has trailing text.
+
 * `.ci_extract()` uses a single precision directly when three fields share one token column.
 
 * `.ci_extract()` rules out a uniform precision without a maximum scan when a smaller count is observed.
