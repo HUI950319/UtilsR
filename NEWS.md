@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` classifies requested true and false values once for all logical columns.
+
 * `plt_upset()` avoids scanning time class names when the selector has no class.
 
 * `plt_upset()` uses already validated column names for complete selections.

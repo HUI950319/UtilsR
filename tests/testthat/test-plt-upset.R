@@ -2659,3 +2659,18 @@ test_that("Skip time-class filtering for unclassed UpSet selectors", {
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Share logical UpSet selector flags across columns", {
+  f <- plt_upset
+  scans <- 0L
+  environment(f) <- list2env(list("%in%" = function(x, table) {
+    if (identical(substitute(table), quote(value_levels)) && identical(x, TRUE)) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant logical selection")
+    }
+    base::`%in%`(x, table)
+  }), parent = environment(f))
+  d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, TRUE, TRUE))
+  run <- function(fn) fn(d, vars = names(d), levels = c(TRUE, NA), output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

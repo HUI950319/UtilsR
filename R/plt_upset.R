@@ -449,14 +449,16 @@ plt_upset <- function(data,
     time_classes <- if (is.object(value_levels)) {
       time_classes[vapply(time_classes, function(cls) inherits(value_levels, cls), logical(1))]
     } else character()
+    logical_selector <- is.logical(value_levels) && !is.object(value_levels)
+    if (logical_selector) {
+      has_false <- FALSE %in% value_levels
+      has_true <- TRUE %in% value_levels
+    }
     member_rows <- function(values) {
       if (!length(value_levels)) {
         return(if (missing_levels) which(is.na(values)) else integer())
       }
-      if (is.logical(values) && !is.object(values) && is.logical(value_levels) &&
-          !is.object(value_levels)) {
-        has_false <- FALSE %in% value_levels
-        has_true <- TRUE %in% value_levels
+      if (is.logical(values) && !is.object(values) && logical_selector) {
         if (has_false && has_true) {
           if (missing_levels || !anyNA(values)) return(seq_along(values))
           return(which(!is.na(values)))
