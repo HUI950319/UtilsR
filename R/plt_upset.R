@@ -464,7 +464,7 @@ plt_upset <- function(data,
           return(which(!is.na(values)))
         }
         selected <- if (has_true) values else !values
-        return(which(if (missing_levels) selected | is.na(values) else selected))
+        return(which(if (missing_levels && anyNA(values)) selected | is.na(values) else selected))
       }
       selected <- if (inherits(values, time_classes)) {
         if (inherits(values, c("Period", "Interval"))) {

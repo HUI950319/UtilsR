@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` uses existing logical membership directly for complete values even when missing levels are requested.
+
 * `plt_upset()` classifies requested true and false values once for all logical columns.
 
 * `plt_upset()` avoids scanning time class names when the selector has no class.
