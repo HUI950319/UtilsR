@@ -3038,3 +3038,13 @@ test_that("Stop all-missing dense factor checks on an observed middle code", {
   x <- factor(c(NA, rep(2L, 2048L), NA), levels = seq_len(3L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Rule out dense factor uniformity from the middle observation", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(1L, 500L), rep(2L, 1000L), rep(1L, 500L)), levels = seq_len(5L))
+  expect_identical(f(x), .factor_tally(x))
+})

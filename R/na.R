@@ -634,7 +634,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         max(0L, row_codes, na.rm = TRUE) == 0L) {
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }
-    if (isTRUE(first == row_codes[[n]] && first >= 1L && first <= k &&
+    if (isTRUE(first == row_codes[[n]] && first == row_codes[[n %/% 2L]] &&
+               first >= 1L && first <= k &&
                min(row_codes) == first && max(row_codes) == first)) {
       return(list(codes = first, counts = n, row_codes = row_codes))
     }
