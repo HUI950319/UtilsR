@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` bypasses the factor backup decision for unclassed frames.
+
 * `impute_na_knn()` skips time-column summary checks if no predictor is classed.
 
 * `impute_na_knn()` reuses the dependency checks for integer64 and labelled column backups.

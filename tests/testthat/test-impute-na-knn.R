@@ -2148,3 +2148,14 @@ test_that("Avoid calendar coverage scans on native KNN data", {
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Avoid reducing an empty factor flag set for plain KNN inputs", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(factor_na))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})
