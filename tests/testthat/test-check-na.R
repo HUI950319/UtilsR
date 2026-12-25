@@ -3220,3 +3220,17 @@ test_that("Reuse known zero special percentages without recomputation", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Derive marked column totals from a uniform dictionary count", {
+  f <- check_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(res_na$special_count > 0))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", NA), b = c("yes", "NA"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    list(out[["_data"]], out[["_source_notes"]], out[["_heading"]])
+  }
+  expect_identical(report(f), report(check_na))
+})

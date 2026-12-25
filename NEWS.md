@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses the number of selected variables when each has the same positive marker total.
+
 * `check_na()` uses the zero counts directly when all columns have no special values.
 
 * `check_na()` avoids sorting short filtered reports when all their counts agree.
