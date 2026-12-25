@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` places a single shaded row in its known severity band.
+
 * `check_na()` uses the scalar percentage directly for summary and single-column labels.
 
 * `check_na()` uses the selection size when every selected variable must have missing rows.

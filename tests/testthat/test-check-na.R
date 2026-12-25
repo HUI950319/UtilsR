@@ -3262,3 +3262,17 @@ test_that("Avoid range reductions on single report percentages", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Skip splitting one highlighted quality row into groups", {
+  f <- check_na
+  environment(f) <- list2env(list("split" = function(x, ...) {
+    if (identical(substitute(x), quote(rows))) stop("redundant split call")
+    base::`split`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, 1:9), y = 1:10)
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    list(out[["_data"]], out[["_styles"]][c("locname", "rownum", "colname")], out[["_heading"]])
+  }
+  expect_identical(report(f), report(check_na))
+})
