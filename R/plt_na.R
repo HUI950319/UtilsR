@@ -226,6 +226,7 @@ plt_na <- function(
     mapped <- if (identical(names(name.map), x)) unname(name.map) else unname(name.map[x])
     if (anyNA(mapped)) {
       missing <- is.na(mapped)
+      if (is.null(attributes(mapped)) && all(missing)) return(x)
       mapped[missing] <- x[missing]
     }
     mapped

@@ -1462,3 +1462,19 @@ test_that("Avoid testing an entire time column with a present midpoint for empti
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Keep original labels when a missingness map has no replacements", {
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(missing))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "both", name.map = c(other = "OTHER"))
+  }
+  expect_identical(run(f), run(plt_na))
+})
