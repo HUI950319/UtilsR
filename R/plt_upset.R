@@ -424,7 +424,7 @@ plt_upset <- function(data,
     }
     selected <- if (inherits(data, "data.table")) {
       stats::setNames(lapply(vars, function(v) data[[v]]), vars)
-    } else data[vars]
+    } else if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
     supported <- vapply(selected, function(x) {
       is.null(dim(x)) && (!is.list(x) || inherits(x, "POSIXlt")) && !is.expression(x)
     }, logical(1))

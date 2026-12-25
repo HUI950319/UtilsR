@@ -2626,3 +2626,14 @@ test_that("Compare adjacent disjoint ranges directly in natural order", {
   sets <- list(1:2000, 2001:4100, 4101:6500)
   expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
 })
+
+test_that("Reuse a complete UpSet input frame for set selection", {
+  f <- plt_upset
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(data)) && !missing(i) && identical(substitute(i), quote(vars))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, TRUE, TRUE))
+  run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
+  expect_identical(run(f), run(plt_upset))
+})
