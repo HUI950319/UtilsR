@@ -3192,3 +3192,17 @@ test_that("Stop missing-count uniformity checks at a smaller interior total", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Use the natural report order for tied filtered columns", {
+  f <- check_na
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("redundant order call")
+    base::`order`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

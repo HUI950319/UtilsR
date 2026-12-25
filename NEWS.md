@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` avoids sorting short filtered reports when all their counts agree.
+
 * `check_na()` avoids a second reduction on differing missing counts with matching endpoints.
 
 * `check_na()` stops testing uniform marker counts when the minimum differs from the first count.
