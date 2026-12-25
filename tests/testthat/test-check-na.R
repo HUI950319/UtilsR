@@ -3100,3 +3100,13 @@ test_that("Compare the last varying factor directly for adjacent aliases", {
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = x, c = x)
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Skip alias discovery after retaining every nonconstant cell key", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("!=" = function(x, ...) {
+    if (identical(substitute(x), quote(key))) stop("redundant != call")
+    base::`!=`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1L, 6000L)), b = factor(rep(1:2, 3000L)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` uses the candidate count when constant dimensions accompany independent factors.
+
 * `.factor_cell_counts()` reuses the last packed key without searching all earlier columns for an adjacent alias.
 
 * `.factor_cell_counts()` uses the maximum level count to skip searching constant dimensions.

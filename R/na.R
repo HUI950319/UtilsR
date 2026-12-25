@@ -730,7 +730,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
   }
   previous <- NULL
-  aliases <- if (!length(varying) || length(varying) == length(key)) integer() else
+  aliases <- if (length(varying) == length(candidates)) integer() else
     which(key != if (smallest > 1L) candidates else seq_along(key))
   for (x in if (length(aliases)) columns[-aliases] else columns) {
     if (rlang::is_reference(x, previous)) next
