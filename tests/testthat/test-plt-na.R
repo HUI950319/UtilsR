@@ -1302,3 +1302,19 @@ test_that("Opposing summary count endpoints avoid a signed order allocation", {
   run <- function(fn) fn(d, output = "percentage", sort = "desc")$data
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Stop empty-factor checks at an observed interior category", {
+  f <- plt_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(c(NA, rep(1L, 1200L), NA)))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

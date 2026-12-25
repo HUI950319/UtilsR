@@ -131,7 +131,8 @@ plt_na <- function(
     codes <- if (ordinary_factor && nlevels(x) > 0L) unclass(x)
     all_missing_factor <- ordinary_factor && (is.null(codes) ||
       (length(x) >= 1024L && is.na(codes[[1L]]) &&
-       is.na(codes[[length(x)]]) && max(0L, codes, na.rm = TRUE) == 0L))
+       is.na(codes[[length(x)]]) && is.na(codes[[length(x) %/% 2L]]) &&
+       max(0L, codes, na.rm = TRUE) == 0L))
     if (all_missing_factor) {
       if (!keep_masks) return(length(x))
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))
