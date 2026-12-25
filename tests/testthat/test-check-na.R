@@ -2938,3 +2938,14 @@ test_that("Reuse the first custom marker match summary", {
   patterns <- c("one", "two")
   expect_identical(f(x, patterns), .is_special_value(x, patterns))
 })
+
+test_that("Avoid an all hit reduction when the first pattern missed everything", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(hit))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("y", "z", "ok"), 512L)
+  patterns <- c("^x$", "^y$", "^z$")
+  expect_identical(f(x, patterns), .is_special_value(x, patterns))
+})
