@@ -2723,3 +2723,14 @@ test_that("Reuse negated UpSet codes for descending sparse factor runs", {
   run <- function(fn) fn(d, vars = names(d), levels = "1", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Bypass missing flag repairs for fully selected factor levels", {
+  f <- plt_upset
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(selected))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(c("Y","Y",NA)), b = factor(c("Y", NA, "Y")))
+  run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

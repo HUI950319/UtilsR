@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` returns an already complete logical mask when every factor level matches.
+
 * `plt_upset()` retains the chosen direction for strict and repeated sparse code checks.
 
 * `plt_upset()` returns membership flags directly for a sparse observed-level dictionary.
