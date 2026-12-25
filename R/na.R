@@ -202,11 +202,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         }
         if (is.null(tally)) tally <- .factor_tally(x)
         hit <- if (length(tally$codes) == length(lvls)) previous_hits else previous_hits[tally$codes]
-      if (all(hit)) {
-        total <- sum(tally$counts)
-        return(c(length(x) - total, total))
-      }
-      sum(tally$counts[hit])
+        if (all(hit)) {
+          total <- sum(tally$counts)
+          return(c(length(x) - total, total))
+        }
+        if (any(hit)) sum(tally$counts[hit]) else 0
       } else .count_special_values(x, special, tally = tally)
       c(length(x) - sum(tally$counts), markers)
     }

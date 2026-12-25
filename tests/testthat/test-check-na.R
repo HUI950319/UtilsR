@@ -3150,3 +3150,17 @@ test_that("Use scalar factor codes when the grid has no varying dimension", {
   d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Skip empty cached factor marker selections in quality summaries", {
+  f <- check_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(tally$counts)) && !missing(i) && identical(substitute(i), quote(hit))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- as.data.frame(stats::setNames(rep(list(factor(c("a", "b", NA))), 8L), letters[1:8]))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

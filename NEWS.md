@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses observed frequencies directly when none of the cached factor levels is a marker.
+
 * `.factor_cell_counts()` decodes constant factor columns from one shared scalar code.
 
 * `.factor_cell_counts()` avoids scanning all bins for a positive minimum after seeing an empty first bin.
