@@ -1398,3 +1398,19 @@ test_that("Exclude partial character masks from complete-mask reductions", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Use the known mask size for short fully missing columns", {
+  f <- plt_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(mask))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(NA, 6L), y = rep(NA_real_, 6L))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

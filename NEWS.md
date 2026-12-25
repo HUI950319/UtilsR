@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` applies the already known all-missing row count before summing short masks.
+
 * `plt_na()` uses a present middle row to avoid a full logical reduction.
 
 * `plt_na()` skips a second extrema check when integer calendar storage has no observed values.
