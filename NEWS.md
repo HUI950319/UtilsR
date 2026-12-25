@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` avoids a sortedness scan for varying sparse codes with equal endpoints.
+
 * `.factor_tally()` uses a trailing first-level code to skip the lower range scan.
 
 * `.factor_tally()` uses a leading maximum code to avoid a full range scan for unordered sparse levels.

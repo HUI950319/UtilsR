@@ -3018,3 +3018,13 @@ test_that("Use a final first-level code to bound a sparse factor range", {
   x <- factor(rep(c(3L, 9L, 1L), 400L), levels = seq_len(5000L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Reject sorted sparse spans when their endpoints agree", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered_codes))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(2L, 4200L, 2L), 400L), levels = seq_len(9000L))
+  expect_identical(f(x), .factor_tally(x))
+})

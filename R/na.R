@@ -589,7 +589,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       codes <- if (first == 1L) used else first - 1L + used
       return(list(codes = codes, counts = counts[used], row_codes = row_codes))
     }
-    if (isFALSE(is.unsorted(ordered_codes)) && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
+    if (isTRUE(row_codes[[1L]] != row_codes[[n]]) && isFALSE(is.unsorted(ordered_codes)) &&
+        "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       counts <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
       observed <- row_codes[cumsum(counts)]
       if (decreasing) {
