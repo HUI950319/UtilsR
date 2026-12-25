@@ -291,7 +291,9 @@ plt_na <- function(
   }
 
   .plt_na_plot(
-    missing_data = if (keep_masks) vctrs::new_data_frame(missing_data[missing_at], n = nrow(df)),
+    missing_data = if (keep_masks) vctrs::new_data_frame(
+      if (all_selected) missing_data else missing_data[missing_at], n = nrow(df)
+    ),
     missing_summary = missing_summary,
     missing_vars = missing_vars,
     variable_levels = variable_levels,
