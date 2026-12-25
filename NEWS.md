@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` reuses the last packed key without searching all earlier columns for an adjacent alias.
+
 * `.factor_cell_counts()` uses the maximum level count to skip searching constant dimensions.
 
 * `.factor_cell_counts()` avoids a maximum reduction when the minimum already describes the sole factor.

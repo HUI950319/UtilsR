@@ -3089,3 +3089,14 @@ test_that("Bypass varying dimension searches for constant factor grids", {
   d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Compare the last varying factor directly for adjacent aliases", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(columns)) && !missing(i) && identical(substitute(i), quote(varying))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(1:3, 2000L))
+  d <- data.frame(a = factor(rep(1:2, 3000L)), b = x, c = x)
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
