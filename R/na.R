@@ -435,10 +435,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (is.expression(x)) x <- as.list(x)
     n <- length(x)
     check_ends <- n >= 1024L && (is.logical(x) || is.numeric(x)) && is.null(dim(x))
-    missing_end <- check_ends && anyNA(x[[n]])
-    missing_start <- check_ends && anyNA(x[[1L]])
-    if (!missing_end && !missing_start && !anyNA(x)) return(0L)
-    if (missing_end && missing_start && is.na(x[[n %/% 2L]]) &&
+    probe <- if (check_ends) x[c(1L, n %/% 2L, n)]
+    sampled_missing <- check_ends && anyNA(probe)
+    if (!sampled_missing && !anyNA(x)) return(0L)
+    if (sampled_missing && all(is.na(probe)) &&
         min(Inf, x, na.rm = TRUE) == Inf &&
         (is.integer(x) || is.logical(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) return(n)
     return(sum(is.na(x)))

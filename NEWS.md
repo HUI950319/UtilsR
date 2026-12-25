@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.count_missing_values()` combines three boundary probes and skips a full presence scan on an observed interior gap.
+
 * `.upset_observed_intersections()` keeps the bit vector in its original order when every span is dense.
 
 * `.upset_observed_intersections()` omits redundant sentinel boundaries when all intervals are continuous.

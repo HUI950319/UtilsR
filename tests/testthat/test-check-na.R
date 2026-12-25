@@ -3315,3 +3315,14 @@ test_that("Reuse a scalar missingness probe for the leading numeric value", {
   expect_identical(f(c(NA, rep(2L, 4095L))), 1L)
   expect_identical(f(rep(NA_real_, 4096L)), 4096L)
 })
+
+test_that("Probe both endpoints and the middle of a missingness column together", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- numeric(4096L)
+  x[[2048L]] <- NA
+  expect_identical(f(x), 1L)
+})
