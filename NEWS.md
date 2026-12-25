@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` avoids scanning for collisions when one display name is present.
+
 * `plt_na()` orders a pair of unequal counts without a general sort.
 
 * `plt_na()` avoids minimum and maximum reductions when the plot shows one column.

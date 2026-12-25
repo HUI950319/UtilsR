@@ -1542,3 +1542,19 @@ test_that("Order two missingness bars by a direct comparison", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Skip duplicate label checks for a single missing variable", {
+  f <- plt_na
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(display_labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(1, NA, 2))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "both", name.map = c(x = "X"))
+  }
+  expect_identical(run(f), run(plt_na))
+})
