@@ -552,8 +552,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       distinct <- unique(row_codes)
       if (length(distinct) == 2L && anyNA(distinct)) {
         code <- if (is.na(distinct[[1L]])) distinct[[2L]] else distinct[[1L]]
-        return(list(codes = code, counts = sum(row_codes == code, na.rm = TRUE),
-                    row_codes = row_codes))
+        count <- if (code == 1L) tabulate(row_codes, nbins = 1L) else sum(row_codes == code, na.rm = TRUE)
+        return(list(codes = code, counts = count, row_codes = row_codes))
       }
       observed <- if (length(distinct) == 2L) {
         if (distinct[[1L]] < distinct[[2L]]) distinct else rev(distinct)

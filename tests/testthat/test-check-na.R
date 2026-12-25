@@ -2988,3 +2988,13 @@ test_that("Recognize constant short sparse factors before hashing codes", {
   x <- factor(rep(23L, 500L), levels = seq_len(2500L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Count a lone sparse first level with missing rows by tabulation", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("==" = function(x, y) {
+    if (identical(substitute(x), quote(row_codes)) && identical(substitute(y), quote(code))) stop("redundant == call")
+    base::`==`(x, y)
+  }), parent = environment(f))
+  x <- factor(rep(c(1L, NA), 127L), levels = seq_len(500L))
+  expect_identical(f(x), .factor_tally(x))
+})
