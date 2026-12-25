@@ -2696,3 +2696,14 @@ test_that("Use plain nonmissing UpSet matches directly when gaps are excluded", 
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Reuse sparse UpSet selection flags that already exclude missing codes", {
+  f <- plt_upset
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(selected))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(c(1L, NA, 3L), levels = 1:12), b = factor(c(1L, 2L, 1L), levels = 1:12))
+  run <- function(fn) fn(d, vars = names(d), levels = "1", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

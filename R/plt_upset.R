@@ -264,8 +264,8 @@ plt_upset <- function(data,
         }
         observed <- if (ordered) codes else if (length(runs)) codes[cumsum(runs)] else unique(codes)
         members <- base::levels(values)[observed] %in% query
-        if (ordered) members else if (length(runs)) rep.int(members, runs) else
-          if (length(observed) == 1L) rep.int(members, length(codes)) else members[match(codes, observed)]
+        return(if (ordered) members else if (length(runs)) rep.int(members, runs) else
+          if (length(observed) == 1L) rep.int(members, length(codes)) else members[match(codes, observed)])
       } else {
         selected_levels <- base::levels(values) %in% query
         if (all(selected_levels)) {
