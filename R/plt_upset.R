@@ -788,7 +788,7 @@ plt_upset <- function(data,
     delta <- integer(length(boundaries))
     begin <- match(begin_at, boundaries)
     end <- match(end_at, boundaries)
-    dense_bits <- bits[dense]
+    dense_bits <- if (one_sparse) bits[dense] else bits
     for (i in seq_along(begin)) {
       delta[begin[[i]]] <- delta[begin[[i]]] + dense_bits[[i]]
       delta[end[[i]]] <- delta[end[[i]]] - dense_bits[[i]]

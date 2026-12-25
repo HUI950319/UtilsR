@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` keeps the bit vector in its original order when every span is dense.
+
 * `.upset_observed_intersections()` omits redundant sentinel boundaries when all intervals are continuous.
 
 * `.upset_observed_intersections()` uses existing boundary positions for a fully dense sweep.
