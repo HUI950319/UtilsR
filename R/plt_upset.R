@@ -859,7 +859,9 @@ plt_upset <- function(data,
         isFALSE(is.unsorted(right, strictly = TRUE))) {
       if (left_start < lo || left_end > hi) codes[left] <- full_code + bits[[partial[[1L]]]]
       if (right_start < lo || right_end > hi) codes[right] <- full_code + bits[[partial[[2L]]]]
-      codes[seq.int(lo, hi)] <- full_code + sum(bits[partial])
+      overlap <- if (left_start == lo && left_end == hi) left else
+        if (right_start == lo && right_end == hi) right else seq.int(lo, hi)
+      codes[overlap] <- full_code + sum(bits[partial])
       return(codes)
     }
   }

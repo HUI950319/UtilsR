@@ -2547,3 +2547,13 @@ test_that("Avoid summing a pair of partial set sizes twice", {
   sets <- list(1:2000, 2501:5100)
   expect_identical(f(sets, 5500L), .upset_row_codes(sets, 5500L))
 })
+
+test_that("Use existing UpSet member rows for a contained intersection", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+    if (identical(substitute(x), quote(lo))) stop("redundant seq.int call")
+    base::`seq.int`(x, ...)
+  }), parent = environment(f))
+  sets <- list(1:4000, 1001:3500)
+  expect_identical(f(sets, 4500L), .upset_row_codes(sets, 4500L))
+})
