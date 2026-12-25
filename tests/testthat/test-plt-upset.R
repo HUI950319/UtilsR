@@ -2685,3 +2685,14 @@ test_that("Avoid building logical missing flags for complete UpSet members", {
   run <- function(fn) fn(d, vars = names(d), levels = c(TRUE, NA), output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Use plain nonmissing UpSet matches directly when gaps are excluded", {
+  f <- plt_upset
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(values))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
+  run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

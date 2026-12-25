@@ -478,6 +478,8 @@ plt_upset <- function(data,
           time_numeric(values) %in% time_level_keys
         }
       } else member_in(values, value_levels)
+      if (!missing_levels && !is.object(value_levels) && is.null(attributes(values)) &&
+          is.atomic(values) && typeof(values) == typeof(value_levels)) return(which(selected))
       native_time_na <- if (is.object(values)) .native_time_na(values)
       if (isFALSE(native_time_na) ||
           (is.atomic(values) && !is.object(values) && !anyNA(values))) return(which(selected))
