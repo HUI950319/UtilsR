@@ -2648,3 +2648,14 @@ test_that("Check missing UpSet variables only for partial selections", {
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Skip time-class filtering for unclassed UpSet selectors", {
+  f <- plt_upset
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(time_classes))) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
+  run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` avoids scanning time class names when the selector has no class.
+
 * `plt_upset()` uses already validated column names for complete selections.
 
 * `plt_upset()` avoids reselecting a plain data frame when every column is requested in order.

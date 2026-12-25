@@ -446,8 +446,9 @@ plt_upset <- function(data,
     value_levels <- if (!is.object(levels) && !missing_levels) levels else levels[!is.na(levels)]
     time_level_keys <- NULL
     time_classes <- c("Date", "POSIXt", "difftime", "Duration", "Period", "Interval")
-    time_classes <- time_classes[vapply(time_classes, function(cls) inherits(value_levels, cls),
-                                       logical(1))]
+    time_classes <- if (is.object(value_levels)) {
+      time_classes[vapply(time_classes, function(cls) inherits(value_levels, cls), logical(1))]
+    } else character()
     member_rows <- function(values) {
       if (!length(value_levels)) {
         return(if (missing_levels) which(is.na(values)) else integer())
