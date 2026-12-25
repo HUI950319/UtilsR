@@ -2116,3 +2116,13 @@ test_that("Reuse the negative factor dictionary check in KNN donor validation", 
   is.na(a)[[1L]] <- TRUE
   expect_error(f(data.frame(a, b = 1:3), k = 3L, verbose = FALSE), "Not enough observed donors")
 })
+
+test_that("Use full KNN donor details when every target is deficient", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(donor_counts)) && !missing(i) && identical(substitute(i), quote(insufficient))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1, NA, NA), b = c(3, 2, NA))
+  expect_error(f(d, k = 3L, verbose = FALSE), "a \\(1\\), b \\(2\\)")
+})

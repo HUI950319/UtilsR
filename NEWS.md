@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses the named count vector if every imputation target lacks adequate donors.
+
 * `impute_na_knn()` reuses the explicit missing-level decision when recording factor donor positions.
 
 * `impute_na_knn()` uses an existing time mask to select restoration rows without a second class lookup.

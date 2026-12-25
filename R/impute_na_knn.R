@@ -209,14 +209,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
   }, integer(1))
   insufficient <- donor_counts < k
   if (any(insufficient)) {
-    details <- paste(
-      sprintf(
-        "%s (%d)",
-        names(donor_counts)[insufficient],
-        donor_counts[insufficient]
-      ),
-      collapse = ", "
-    )
+    short <- if (all(insufficient)) donor_counts else donor_counts[insufficient]
+    details <- paste(sprintf("%s (%d)", names(short), short), collapse = ", ")
     cli::cli_abort(c(
       "Not enough observed donors for {.code k = {as.integer(k)}}.",
       "x" = "Insufficient donors: {details}.",
