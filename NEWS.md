@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` reuses the original ends when starting positions are already sorted.
+
 * `.upset_observed_intersections()` treats spans with the same starting row as one connected block.
 
 * `.upset_observed_intersections()` avoids selecting the full size vector for all-populated intersections.

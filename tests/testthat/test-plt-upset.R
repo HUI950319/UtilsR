@@ -2465,3 +2465,12 @@ test_that("Skip cumulative endpoint scans for sets with a shared start", {
   s <- list(1:200, 1:100, 1:900)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Use ordered endpoints directly when scanning for UpSet span gaps", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(ends)) && !missing(i) && identical(substitute(i), quote(by_start))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:100, 201:300, 401:500)), 3L)
+})
