@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` avoids selecting the full size vector for all-populated intersections.
+
 * `.upset_observed_intersections()` uses the full vector of final row numbers for populated sets.
 
 * `.upset_observed_intersections()` uses every set directly when none are empty.
