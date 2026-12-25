@@ -2596,3 +2596,13 @@ test_that("Retain complete sets of matching UpSet candidates", {
   sets <- list(1:1400, 1:1400, 1:1400, 1:500)
   expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
 })
+
+test_that("Avoid rewriting partial membership positions when no bits merge", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(partial)) && !missing(i) && identical(substitute(i), quote(bits[partial] != 0L))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(1:1800, 500:2299, 1801:3600)
+  expect_identical(f(sets, 4000L), .upset_row_codes(sets, 4000L))
+})
