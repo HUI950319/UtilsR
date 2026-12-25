@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` avoids composing alphabetical positions with a full identity index.
+
 * `plt_na()` retains a lone column count directly when the variable is incomplete.
 
 * `plt_na()` returns the source names when every looked-up label is absent.

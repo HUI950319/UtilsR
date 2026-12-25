@@ -1494,3 +1494,19 @@ test_that("Reuse single-column missing counts without subsetting", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Apply the missing name permutation directly to complete selections", {
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(missing_at)) && !missing(i) && identical(substitute(i), quote(order(missing_vars, method = "radix")))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "both")
+  }
+  expect_identical(run(f), run(plt_na))
+})

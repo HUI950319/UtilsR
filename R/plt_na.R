@@ -240,9 +240,12 @@ plt_na <- function(
     return(NULL)
   }
 
-  counts <- if (length(missing_counts) == 1L) missing_counts else
-    missing_counts[if (length(missing_at) == 1L) missing_at else
-      missing_at[order(missing_vars, method = "radix")]]
+  counts <- if (length(missing_counts) == 1L) missing_counts else if (length(missing_at) == 1L) {
+    missing_counts[missing_at]
+  } else {
+    by_name <- order(missing_vars, method = "radix")
+    missing_counts[if (all_selected) by_name else missing_at[by_name]]
+  }
   count_bounds <- c(min(counts), max(counts))
   descending <- identical(sort, "desc")
   ordered <- count_bounds[1L] == count_bounds[2L] ||
