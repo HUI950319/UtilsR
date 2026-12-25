@@ -2405,3 +2405,13 @@ test_that("Keep natural group order for empty UpSet results", {
   expect_identical(as.character(x), c("None", "None"))
   expect_identical(levels(x), c("A", "B", "A/B", "None"))
 })
+
+test_that("Count partially enclosed UpSet ranges from one open end", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("diff" = function(x, ...) {
+    if (identical(substitute(x), quote(findInterval(c(as.double(lo) - 1, hi), sparse)))) stop("redundant diff call")
+    base::`diff`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:40, c(10L, 32L, 80L))), 3L)
+  expect_identical(f(list(c(1L, 8L, 32L), 5:40)), 3L)
+})

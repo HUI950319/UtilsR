@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` locates only the uncovered edge when a dense range contains one sparse endpoint.
+
 * `plt_na()` expands a single present and missing pair for columns with the same count.
 
 * `plt_na()` avoids building a second permutation for reversed pairs of bars.
