@@ -2557,3 +2557,12 @@ test_that("Use existing UpSet member rows for a contained intersection", {
   sets <- list(1:4000, 1001:3500)
   expect_identical(f(sets, 4500L), .upset_row_codes(sets, 4500L))
 })
+
+test_that("Compare equal-sized UpSet pairs without an intermediate list", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(sets[partial[-1L]]))) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(c(1L, 3L), c(1L, 3L)), 4L), c(3L, 0L, 3L, 0L))
+})
