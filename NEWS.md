@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` decodes constant factor columns from one shared scalar code.
+
 * `.factor_cell_counts()` avoids scanning all bins for a positive minimum after seeing an empty first bin.
 
 * `.factor_cell_counts()` combines the two leading factors directly before iterating over any remaining dimensions.

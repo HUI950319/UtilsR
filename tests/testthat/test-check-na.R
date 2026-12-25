@@ -3140,3 +3140,13 @@ test_that("Recognize empty initial frequency bins before reducing counts", {
   d <- data.frame(a = factor(rep(2:3, 2500L), levels = 1:4))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Use scalar factor codes when the grid has no varying dimension", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(1L))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
