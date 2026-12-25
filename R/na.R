@@ -742,8 +742,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (length(varying)) {
     cells <- columns[[varying[[1L]]]]
     if (length(varying) > 1L) {
-      cells <- as.integer(cells)
-      for (j in varying[-1L]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+      second <- varying[[2L]]
+      cells <- (as.integer(cells) - 1L) * sizes[[second]] + as.integer(columns[[second]])
+      if (length(varying) > 2L) {
+        for (j in varying[-(1:2)]) cells <- (cells - 1L) * sizes[[j]] + as.integer(columns[[j]])
+      }
     }
     counts <- tabulate(cells, nbins = slots)
   } else counts <- n
