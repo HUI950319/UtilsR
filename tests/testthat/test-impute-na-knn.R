@@ -2071,3 +2071,13 @@ test_that("Return complete KNN class maps without indexed replacement", {
   d <- data.frame(a = factor(1:6), day = as.Date("2020-01-01") + 1:6)
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Skip optional class checks for ordinary KNN frames", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (as.character(substitute(x))[1L] %in% c("time_methods", "labelled_cols", "integer64_cols")) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = 1:20, y = as.double(1:20))
+  expect_identical(f(d, verbose = FALSE), d)
+})

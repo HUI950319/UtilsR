@@ -120,15 +120,15 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     result
   }
   integer64_cols <- has_class("integer64")
-  if (any(integer64_cols) && !requireNamespace("bit64", quietly = TRUE)) {
+  if (length(classed_indices) && any(integer64_cols) && !requireNamespace("bit64", quietly = TRUE)) {
     cli::cli_abort("Inspecting integer64 columns requires package {.pkg bit64}.")
   }
   time_methods <- has_class(c("Duration", "Period", "Interval"))
-  if (any(time_methods) && !requireNamespace("lubridate", quietly = TRUE)) {
+  if (length(classed_indices) && any(time_methods) && !requireNamespace("lubridate", quietly = TRUE)) {
     cli::cli_abort("Inspecting time-span columns requires package {.pkg lubridate}.")
   }
   labelled_cols <- has_class("haven_labelled")
-  if (any(labelled_cols) && !requireNamespace("haven", quietly = TRUE)) {
+  if (length(classed_indices) && any(labelled_cols) && !requireNamespace("haven", quietly = TRUE)) {
     cli::cli_abort("Inspecting labelled columns requires package {.pkg haven}.")
   }
   previous <- NULL
