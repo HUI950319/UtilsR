@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` checks an interior number before reducing an entire candidate missing column.
+
 * `plt_na()` skips the all-missing range scan for factors with an observed midpoint.
 
 * `check_na()` uses zero directly in the footer when the report has no special values.

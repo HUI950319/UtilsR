@@ -140,7 +140,7 @@ plt_na <- function(
     }
     if (keep_masks && is.null(attributes(x)) &&
         (is.logical(x) || is.integer(x) || is.double(x)) && length(x) >= 1024L &&
-        is.na(x[[1L]]) && is.na(x[[length(x)]]) &&
+        is.na(x[[1L]]) && is.na(x[[length(x)]]) && is.na(x[[length(x) %/% 2L]]) &&
         min(Inf, x, na.rm = TRUE) == Inf &&
         (is.integer(x) || is.logical(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) {
       if (is.null(all_missing_mask)) all_missing_mask <<- rep.int(TRUE, length(x))

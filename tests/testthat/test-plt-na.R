@@ -1318,3 +1318,19 @@ test_that("Stop empty-factor checks at an observed interior category", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Reject a fully missing numerical mask from its midpoint", {
+  f <- plt_na
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, rep(3, 1200L), NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})
