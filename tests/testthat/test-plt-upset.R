@@ -2576,3 +2576,13 @@ test_that("Avoid duplicate searches for two distinct large set sizes", {
   sets <- list(1:1800, 10:2300, 11:20)
   expect_identical(f(sets, 3000L), .upset_row_codes(sets, 3000L))
 })
+
+test_that("Compare single UpSet merge candidates directly", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sets)) && !missing(i) && identical(substitute(i), quote(candidates))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(1:1400, 1:1400, 1:800)
+  expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
+})

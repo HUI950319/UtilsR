@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` compares a lone duplicate-size candidate without mapping a list.
+
 * `.upset_row_codes()` skips the duplicate-size pass when the only two large memberships have different lengths.
 
 * `.upset_row_codes()` checks the two member vectors directly for a pair of equal-sized sets.
