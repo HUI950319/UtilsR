@@ -2637,3 +2637,14 @@ test_that("Reuse a complete UpSet input frame for set selection", {
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Check missing UpSet variables only for partial selections", {
+  f <- plt_upset
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(vars)) && !missing(i) && identical(substitute(i), quote(!vars %in% names(data)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
+  run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

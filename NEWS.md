@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` uses already validated column names for complete selections.
+
 * `plt_upset()` avoids reselecting a plain data frame when every column is requested in order.
 
 * `.upset_row_codes()` skips constructing an ordering permutation for sorted start positions.
