@@ -2415,3 +2415,13 @@ test_that("Count partially enclosed UpSet ranges from one open end", {
   expect_identical(f(list(1:40, c(10L, 32L, 80L))), 3L)
   expect_identical(f(list(c(1L, 8L, 32L), 5:40)), 3L)
 })
+
+test_that("Handle short aligned UpSet subsets at either outer edge", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(small))) stop("redundant %in% call")
+    base::`%in%`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(c(1L, 4L), c(1L, 4L, 10L))), 2L)
+  expect_identical(f(list(c(4L, 10L), c(1L, 4L, 10L))), 2L)
+})

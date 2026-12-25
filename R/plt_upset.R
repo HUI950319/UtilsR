@@ -727,7 +727,7 @@ plt_upset <- function(data,
           if (n_small >= 1024L && small[[1L]] > large[[1L]] && small[[n_small]] < large[[n_large]]) {
             findInterval(small[[1L]], large) - 1L
           }
-      if (n_small >= 1024L && !is.null(offset) && offset >= 0L &&
+      if (!is.null(offset) && offset >= 0L &&
           offset + n_small <= n_large && small[[n_small]] == large[[offset + n_small]] &&
           identical(small, large[seq.int(offset + 1L, length.out = n_small)])) {
         length(small)
