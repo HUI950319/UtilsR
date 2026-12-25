@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses zero directly in the footer when the report has no special values.
+
 * `check_na()` uses zero directly when the report has no missing variables.
 
 * `check_na()` places a single shaded row in its known severity band.
