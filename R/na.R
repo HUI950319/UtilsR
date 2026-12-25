@@ -630,7 +630,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (n >= 1024L) {
     first <- row_codes[[1L]]
-    if (is.na(first) && is.na(row_codes[[n]]) &&
+    if (is.na(first) && is.na(row_codes[[n]]) && is.na(row_codes[[n %/% 2L]]) &&
         max(0L, row_codes, na.rm = TRUE) == 0L) {
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }

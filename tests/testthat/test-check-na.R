@@ -3028,3 +3028,13 @@ test_that("Reject sorted sparse spans when their endpoints agree", {
   x <- factor(rep(c(2L, 4200L, 2L), 400L), levels = seq_len(9000L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Stop all-missing dense factor checks on an observed middle code", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(NA, rep(2L, 2048L), NA), levels = seq_len(3L))
+  expect_identical(f(x), .factor_tally(x))
+})

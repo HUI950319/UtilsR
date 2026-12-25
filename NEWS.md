@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` avoids checking an entire dense range for missing codes when its midpoint is observed.
+
 * `.factor_tally()` avoids a sortedness scan for varying sparse codes with equal endpoints.
 
 * `.factor_tally()` uses a trailing first-level code to skip the lower range scan.
