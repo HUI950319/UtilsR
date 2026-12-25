@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` gathers absent variable names only when the selected subset includes an unknown column.
+
 * `impute_na_knn()` bypasses the factor backup decision for unclassed frames.
 
 * `impute_na_knn()` skips time-column summary checks if no predictor is classed.

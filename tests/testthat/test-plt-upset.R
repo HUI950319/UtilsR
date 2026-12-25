@@ -1054,6 +1054,7 @@ test_that("factor UpSet lists share one coded lookup", {
 
 test_that("UpSet validation selects columns once for dimensional and class checks", {
   d <- data.frame(a = rep(c(TRUE, FALSE, NA), 60L), b = rep(c(FALSE, TRUE), 90L))
+  d$unused <- 1L
   fn <- plt_upset
   env <- new.env(parent = environment(fn))
   selects <- 0L
@@ -2777,4 +2778,17 @@ test_that("Assign the sole universal UpSet region without a name lookup", {
   d <- data.frame(a = rep(TRUE, 4L), b = rep(FALSE, 4L))
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
+})
+
+test_that("Skip empty UpSet variable subsets after successful name validation", {
+  f <- plt_upset
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(vars)) && !missing(i) && identical(substitute(i), quote(!vars %in% names(data)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(TRUE, FALSE), b = c(FALSE, TRUE), extra = 1:2)
+  vars <- c("a", "b")
+  expect_identical(f(d, vars, levels = TRUE, output = "data"),
+                   plt_upset(d, vars, levels = TRUE, output = "data"))
+  expect_error(f(d, c("a", "unknown"), output = "data"), "not found")
 })

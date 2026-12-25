@@ -419,9 +419,12 @@ plt_upset <- function(data,
       cli::cli_abort("{.arg vars} must contain unique, non-missing, non-empty column names.")
     }
     check_set_count(length(vars))
-    missing_vars <- if (!identical(vars, names(data))) vars[!vars %in% names(data)]
-    if (length(missing_vars) > 0) {
-      cli::cli_abort("Variable{?s} not found: {.val {missing_vars}}")
+    if (!identical(vars, names(data))) {
+      present <- vars %in% names(data)
+      if (!all(present)) {
+        missing_vars <- vars[!present]
+        cli::cli_abort("Variable{?s} not found: {.val {missing_vars}}")
+      }
     }
     selected <- if (inherits(data, "data.table")) {
       stats::setNames(lapply(vars, function(v) data[[v]]), vars)
