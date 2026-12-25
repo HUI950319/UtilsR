@@ -2756,3 +2756,14 @@ test_that("Read aligned UpSet display labels without matching names", {
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data", set.labels = c(a = "First", b = "Second"))
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Use occupied UpSet regions directly for a lone partial set", {
+  f <- plt_upset
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(added))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(TRUE, FALSE, TRUE), b = rep(FALSE, 3L))
+  run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

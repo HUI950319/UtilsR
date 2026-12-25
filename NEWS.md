@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` avoids matching a single observed combination back to itself.
+
 * `plt_upset()` keeps already aligned label mappings in source order.
 
 * `plt_upset()` builds an all-false result when the dictionary contains no requested levels.

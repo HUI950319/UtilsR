@@ -573,7 +573,7 @@ plt_upset <- function(data,
         }
         group_code <- if (region) match(region, observed) else length(group_names)
         membership <- rep.int(group_code, n)
-        if (length(partial)) membership[set_list[[partial]]] <- match(added, observed)
+        if (length(partial)) membership[set_list[[partial]]] <- if (region) match(added, observed) else 1L
         data$intersect_group <- structure(membership, levels = group_names, class = "factor")
         return(data)
       }
