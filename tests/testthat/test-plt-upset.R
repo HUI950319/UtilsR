@@ -2745,3 +2745,14 @@ test_that("Avoid gathering unselected factor levels for empty UpSet matches", {
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Read aligned UpSet display labels without matching names", {
+  f <- plt_upset
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(display_names))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, TRUE, TRUE))
+  run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data", set.labels = c(a = "First", b = "Second"))
+  expect_identical(run(f), run(plt_upset))
+})

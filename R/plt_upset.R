@@ -526,7 +526,10 @@ plt_upset <- function(data,
 
   # Keep unique internal set keys separate from labels used for display.
   display_names <- names(set_list)
-  if (!is.null(set.labels)) {
+  if (!is.null(set.labels) && identical(display_names, names(set.labels)) &&
+      identical(names(attributes(set.labels)), "names")) {
+    display_names <- unname(set.labels)
+  } else if (!is.null(set.labels)) {
     replacements <- match(display_names, names(set.labels))
     mapped <- which(!is.na(replacements))
     if (length(mapped)) display_names[mapped] <- set.labels[replacements[mapped]]
