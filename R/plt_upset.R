@@ -750,14 +750,19 @@ plt_upset <- function(data,
   starts <- vapply(if (complete) sets else sets[observed], function(rows) rows[[1L]], numeric(1L))
   ends <- if (complete) last else last[observed]
   observed_sizes <- if (complete) sizes else sizes[observed]
-  if (all(starts == starts[[1L]]) && all(ends == ends[[1L]]) &&
+  common_start <- all(starts == starts[[1L]])
+  if (common_start && all(ends == ends[[1L]]) &&
       all(observed_sizes == observed_sizes[[1L]])) {
     if (observed_sizes[[1L]] == ends[[1L]] - starts[[1L]] + 1) return(1L)
     reference <- sets[[observed[1L]]]
     if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
   }
-  by_start <- if (isFALSE(is.unsorted(starts))) seq_along(starts) else order(starts)
-  gaps <- which(cummax(ends[by_start])[-nonempty] < starts[by_start[-1L]])
+  if (common_start) {
+    gaps <- integer()
+  } else {
+    by_start <- if (isFALSE(is.unsorted(starts))) seq_along(starts) else order(starts)
+    gaps <- which(cummax(ends[by_start])[-nonempty] < starts[by_start[-1L]])
+  }
   if (length(gaps) == nonempty - 1L) return(nonempty)
   if (length(gaps)) {
     next_block <- c(gaps, nonempty)

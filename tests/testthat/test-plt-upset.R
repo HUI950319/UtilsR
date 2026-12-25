@@ -2455,3 +2455,13 @@ test_that("Use supplied membership sizes directly across a complete UpSet list",
   s <- list(1:1000, 501:1500, c(1L, 1000L))
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Skip cumulative endpoint scans for sets with a shared start", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("cummax" = function(x, ...) {
+    if (identical(substitute(x), quote(ends[by_start]))) stop("redundant cummax call")
+    base::`cummax`(x, ...)
+  }), parent = environment(f))
+  s <- list(1:200, 1:100, 1:900)
+  expect_identical(f(s), .upset_observed_intersections(s))
+})
