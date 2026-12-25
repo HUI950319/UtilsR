@@ -834,9 +834,9 @@ plt_upset <- function(data,
   bits <- bitwShiftL(1L, seq_along(sets) - 1L)
   # Each membership contains distinct row IDs, including after compaction.
   full <- sizes == n
+  if (all(full)) return(rep.int(sum(bits), n))
   full_code <- if (any(full)) sum(bits[full]) else 0L
   codes <- if (full_code) rep.int(full_code, n) else integer(n)
-  if (all(full)) return(codes)
   partial <- which(!full & sizes > 0L)
   if (length(partial) <= 1L) {
     if (length(partial)) codes[sets[[partial]]] <- full_code + bits[[partial]]

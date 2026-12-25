@@ -2514,3 +2514,12 @@ test_that("Reuse all dense intersection bits during an UpSet sweep", {
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Return full UpSet bitsets without gathering a full logical selection", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(bits)) && !missing(i) && identical(substitute(i), quote(full))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(list(1:10, 1:10, 1:10)), rep.int(7L, 10L))
+})
