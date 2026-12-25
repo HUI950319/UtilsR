@@ -2958,3 +2958,13 @@ test_that("Use a full dictionary hit vector when a later marker covers all rows"
   }), parent = environment(f))
   expect_identical(f(c("a", "b", NA), c("x", "[ab]", "y")), c(TRUE, TRUE, FALSE))
 })
+
+test_that("Use a missing trailing code to count a single factor level directly", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(1L, 2048L), NA), levels = seq_len(1L))
+  expect_identical(f(x), .factor_tally(x))
+})

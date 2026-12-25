@@ -519,7 +519,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   row_codes <- as.integer(x)
   if (!k) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
   if (k == 1L) {
-    count <- if (anyNA(row_codes)) tabulate(row_codes, nbins = 1L) else length(row_codes)
+    count <- if (is.na(row_codes[[length(row_codes)]]) || anyNA(row_codes)) {
+      tabulate(row_codes, nbins = 1L)
+    } else length(row_codes)
     return(list(codes = if (count) 1L else integer(),
                 counts = if (count) count else integer(), row_codes = row_codes))
   }
