@@ -779,7 +779,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (length(special) == 1L) {
       return(grepl(paste0("(*UCP)", special[[1L]]), u, ignore.case = TRUE, perl = TRUE))
     }
-    present <- if (anyNA(u)) which(!is.na(u))
+    present <- if ((!is.object(u) && is.na(u[[length(u)]])) || anyNA(u)) which(!is.na(u))
     values <- if (is.null(present)) u else u[present]
     if (!length(values)) return(logical(length(u)))
     hit <- grepl(paste0("(*UCP)", special[[1L]]), values, ignore.case = TRUE, perl = TRUE)

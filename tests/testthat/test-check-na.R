@@ -2914,3 +2914,12 @@ test_that("Skip whitespace matching for an entirely absent custom dictionary", {
   }), parent = environment(f))
   expect_identical(f(rep(NA_character_, 2048L), c("NA", "N/A")), logical(2048L))
 })
+
+test_that("Use a known trailing gap to select present marker strings", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(u))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c("red", "na", NA), c("na", "blue")), c(FALSE, TRUE, FALSE))
+})
