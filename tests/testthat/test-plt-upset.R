@@ -2474,3 +2474,13 @@ test_that("Use ordered endpoints directly when scanning for UpSet span gaps", {
   }), parent = environment(f))
   expect_identical(f(list(1:100, 201:300, 401:500)), 3L)
 })
+
+test_that("Read a lone sparse membership size from the occupied subset", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sizes)) && !missing(i) && identical(substitute(i), quote(observed[sparse]))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  s <- list(1:1000, 501:1500, c(1L, 1000L))
+  expect_identical(f(s), .upset_observed_intersections(s))
+})

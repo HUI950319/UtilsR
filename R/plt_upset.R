@@ -777,7 +777,7 @@ plt_upset <- function(data,
   }
   dense <- observed_sizes == ends - starts + 1L
   sparse <- which(!dense)
-  one_sparse <- length(sparse) == 1L && sizes[observed[sparse]] <= max(ends) / 16
+  one_sparse <- length(sparse) == 1L && observed_sizes[[sparse]] <= max(ends) / 16
   if (!length(sparse) || one_sparse) {
     # Membership in a dense set changes at its start and just beyond its end.
     begin_at <- starts[dense]
