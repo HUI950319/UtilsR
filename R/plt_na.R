@@ -246,7 +246,8 @@ plt_na <- function(
     by_name <- order(missing_vars, method = "radix")
     missing_counts[if (all_selected) by_name else missing_at[by_name]]
   }
-  count_bounds <- c(min(counts), max(counts))
+  count_bounds <- if (length(counts) == 1L) rep.int(counts[[1L]], 2L) else
+    c(min(counts), max(counts))
   descending <- identical(sort, "desc")
   ordered <- count_bounds[1L] == count_bounds[2L] ||
     (length(counts) >= 32L &&

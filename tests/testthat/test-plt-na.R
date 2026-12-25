@@ -1510,3 +1510,19 @@ test_that("Apply the missing name permutation directly to complete selections", 
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Read a single missingness count directly as both bounds", {
+  f <- plt_na
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(1, NA, 2), y = 1:3)
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "percentage")
+  }
+  expect_identical(run(f), run(plt_na))
+})
