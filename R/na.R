@@ -229,7 +229,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
                                      max(special_count) == special_count[[1L]])
   rows <- if (show_all) {
     same <- same_special && missing_count[[1L]] == missing_count[[length(missing_count)]] &&
-      min(missing_count) == max(missing_count)
+      min(missing_count) == missing_count[[1L]] && max(missing_count) == missing_count[[1L]]
     descending <- !same && length(missing_count) >= 32L &&
       missing_count[[1L]] >= missing_count[[length(missing_count)]] &&
       isFALSE(is.unsorted(-missing_count, strictly = !same_special))

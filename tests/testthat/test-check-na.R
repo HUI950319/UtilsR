@@ -3178,3 +3178,17 @@ test_that("Reject tied special counts after finding a smaller interior count", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Stop missing-count uniformity checks at a smaller interior total", {
+  f <- check_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_count))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
