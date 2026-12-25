@@ -2523,3 +2523,13 @@ test_that("Return full UpSet bitsets without gathering a full logical selection"
   }), parent = environment(f))
   expect_identical(f(list(1:10, 1:10, 1:10)), rep.int(7L, 10L))
 })
+
+test_that("Skip complementing universal memberships when none exist", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("!" = function(x, ...) {
+    if (identical(substitute(x), quote(full))) stop("redundant ! call")
+    base::`!`(x, ...)
+  }), parent = environment(f))
+  sets <- list(1:3, 5:7, integer())
+  expect_identical(f(sets, 8L), .upset_row_codes(sets, 8L))
+})
