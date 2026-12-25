@@ -289,7 +289,7 @@ plt_na <- function(
       inverse
     } else ordering
     tibble::tibble(
-      name = names(counts)[columns],
+      name = if (length(columns) == length(counts)) names(counts) else names(counts)[columns],
       isna = isna,
       num = numbers,
       total = n_rows,

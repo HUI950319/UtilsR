@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` uses ordered count names directly for wholly missing columns.
+
 * `plt_na()` avoids scanning for collisions when one display name is present.
 
 * `plt_na()` orders a pair of unequal counts without a general sort.
