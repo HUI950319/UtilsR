@@ -893,7 +893,7 @@ plt_upset <- function(data,
     if (any(bits == 0L)) partial <- partial[bits[partial] != 0L]
   }
   if (large_pair || (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L)) {
-    entries <- sets[partial]
+    entries <- if (length(partial) == length(sets)) sets else sets[partial]
     first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
     last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
     by_start <- if (isFALSE(is.unsorted(first))) seq_along(first) else order(first)

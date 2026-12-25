@@ -2606,3 +2606,13 @@ test_that("Avoid rewriting partial membership positions when no bits merge", {
   sets <- list(1:1800, 500:2299, 1801:3600)
   expect_identical(f(sets, 4000L), .upset_row_codes(sets, 4000L))
 })
+
+test_that("Use the original list to check spans across all partial memberships", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(sets)) && !missing(i) && identical(substitute(i), quote(partial))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(1:2000, 2001:4100, 4101:6500)
+  expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
+})
