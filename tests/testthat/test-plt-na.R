@@ -1446,3 +1446,19 @@ test_that("Pass complete missingness mask lists directly to the matrix plot", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Avoid testing an entire time column with a present midpoint for emptiness", {
+  f <- plt_na
+  environment(f) <- list2env(list("min" = function(x, y, ...) {
+    if (identical(substitute(x), quote(Inf)) && identical(substitute(y), quote(raw))) stop("redundant min call")
+    if (missing(y)) base::min(x, ...) else base::min(x, y, ...)
+  }), parent = environment(f))
+  d <- data.frame(blank = rep(NA, 1202L), day = structure(c(NA, rep(12, 1200L), NA), class = "Date"))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` checks stored middle time values before testing for a reusable empty mask.
+
 * `.count_missing_values()` uses the same scalar presence primitive at both ends without constructing a leading mask.
 
 * `plt_na()` avoids gathering every retained mask into a second list.
