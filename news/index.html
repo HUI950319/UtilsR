@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code>palette_list</code> registers six more 11-colour diverging palettes, <code>blue_terracotta</code>, <code>indigo_coral</code>, <code>jade_indigo</code>, <code>slate_gold</code>, <code>navy_ochre</code> and <code>blue_jade</code>: two hues on one HCL lightness ladder over a near-white middle, chosen to stay apart from the palettes already registered and under red-green colour blindness; 278 palettes in all.</p></li>
+<ul><li><p><code>.cat_set_members()</code> returns ordered factor membership directly after checking the observed levels.</p></li>
+<li><p><code>.cat_set_members()</code> uses the first factor code to stop uniform checks after a smaller interior value.</p></li>
+<li><p><code>.cat_set_members()</code> skips missing-value scans when both or neither logical values are selected.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> updates the full significance index directly when every tied spelling is above its cutoff.</p></li>
+<li><p><code>.prepare_cat_data()</code> skips checking the sortedness of a known descending permutation.</p></li>
+<li><p><code>.prepare_cat_data()</code> constructs the descending row index directly for reversed groups.</p></li>
+<li><p><code>.prepare_cat_data()</code> avoids tabulating repeated identifiers when a single sparse cell is observed.</p></li>
+<li><p><code>.prepare_cat_data()</code> reads categories at cumulative run ends when counting adjacent identical cells.</p></li>
+<li><p><code>.prepare_cat_data()</code> creates unit counts directly for strictly ordered cells.</p></li>
+<li><p><code>.prepare_cat_data()</code> skips increasing-order checks on non-increasing endpoints.</p></li>
+<li><p><code>.prepare_cat_data()</code> computes occupied zero-based cell positions once for both categorical axes.</p></li>
+<li><p><code>.prepare_cat_data()</code> returns the dense tally directly when no cells are empty.</p></li>
+<li><p><code>.prepare_cat_data()</code> counts shared bounded axes in a single dimension before mapping diagonal cells.</p></li>
+<li><p><code>.prepare_cat_data()</code> avoids combining the group mask with a recycled true value when only groups are missing.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> uses the full prefix and width vectors directly for increments without overflow.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> reads the retained positions just once when carrying into a new decimal place.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> reuses the increment positions when every increment overflows its retained digits.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> skips copying retained strings when all positions increment in natural order.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> rounds up odd half steps without scanning the rest of each coefficient.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> skips a second full selection of the retained strings for half steps.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> reuses retained digit counts when all rounded coefficients are at half steps.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> uses the next-digit positions directly when every coefficient was shortened.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> assigns shortened coefficients and widths directly when every value requires rounding.</p></li>
+<li><p><code>.format_tiny_pvalues()</code> returns immediately on empty inputs.</p></li>
+<li><p><code>.validate_signif_map()</code> checks the single threshold directly when the map has one element.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses all subnormal strings directly when they replace the entire formatted column.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses the complete visible index for all-tiny columns containing bounds or missing values.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses newly identified sub-step positions directly when there are no earlier positions.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids copying all labels when every probability rounds to the decimal step.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids matching a zero pattern when no classed probability is near zero.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> skips a second finite-row selection on validated probabilities at the format width limit.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids building and subtracting a full index when bounds form a prefix.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids a completeness pass when the final unclassed probability is missing.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> skips the run-order scan for nonconstant probabilities with equal endpoints.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses the digit comparison vector directly when every exponent matches the cutoff.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids constructing a missingness mask for complete numeric text.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids a preliminary scan when the final normalized label is absent.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses cumulative positions directly to select one spelling per run.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> checks a middle logical value before counting missing annotation probabilities.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> reuses a single tie position when its printed value exceeds the cutoff.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses existing coefficient widths for one-digit thresholds.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> assigns the zero sentinel without selecting both branches of a vectorized conditional.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> tries a one-significant-digit cutoff before generating all longer representations.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> uses a single tied row directly when resolving decimal endpoints.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids gathering the same threshold at every position for a one-entry map.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids duplicate lookup on singleton cutoff maps.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> iterates over significance thresholds in reverse order without reversing an index vector.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> skips a second missingness check when a uniform annotation band ends with a missing value.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> skips interval lookup for large columns entirely in the first band.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids the ordering check for a single significance cutoff.</p></li>
+<li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> avoids the cutoff ordering scan for empty annotation vectors.</p></li>
+<li><p><code>.ci_extract()</code> retains numeric fields for precision inference when removing uncommon separator spacing.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> reuses selected integer positions while formatting incomplete confidence intervals.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> checks first and last values before probing ascending mixed-precision coordinates.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids an ordered uniqueness scan for a repeated numeric field when its endpoints tie.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> checks the relevant rounded extremum first for all-negative interval fields.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids scanning a one-element tail after reducing a constant test statistic.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids scanning the maximum of a statistic when a smaller score rules out constancy.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids testing the positive range of a known negative estimate vector.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> retains inferred digits when the requested confidence level would not increase their precision.</p></li>
+<li><p><code><a href="../reference/stat_ci_parse.html">stat_ci_parse()</a></code> avoids computing a second precision bound for a single supplied or inferred digit count.</p></li>
+<li><p><code>.ci_extract()</code> returns a single false vector when no parsed row has trailing text.</p></li>
+<li><p><code>.ci_extract()</code> uses a single precision directly when three fields share one token column.</p></li>
+<li><p><code>.ci_extract()</code> rules out a uniform precision without a maximum scan when a smaller count is observed.</p></li>
+<li><p><code>.ci_extract()</code> uses an observed decimal point to rule out integer-only fields.</p></li>
+<li><p><code>.ci_extract()</code> tests the integer-only case first when a captured field begins without decimals.</p></li>
+<li><p><code>.ci_extract()</code> keeps the first token list for precision detection when no field overflowed.</p></li>
+<li><p><code>.ci_extract()</code> uses the finite positions directly when all input strings matched before numeric validation.</p></li>
+<li><p><code>.ci_extract()</code> avoids duplicate extrema when decoding a single interval.</p></li>
+<li><p><code>.ci_scale()</code> uses the lower bound alone for uniformly large positive relative differences.</p></li>
+<li><p><code>.ci_scale()</code> computes each bound precision once for validity and additive asymmetry.</p></li>
+<li><p><code>.ci_scale()</code> uses existing integer group codes to expand grouped diagnostics without integer coercion.</p></li>
+<li><p><code>.ci_scale()</code> passes the complete interval component list directly when sampled units differ.</p></li>
+<li><p><code>.ci_scale()</code> avoids constructing missingness masks on fully observed neighbour samples.</p></li>
+<li><p><code>.ci_scale()</code> computes neighbouring positions once for the whole confidence sample.</p></li>
+<li><p><code>.ci_scale()</code> does not compare the upper and lower unit samples when both already match the centre.</p></li>
+<li><p><code>.ci_scale()</code> avoids an upper bound scan once an internal value disproves a uniform interval.</p></li>
+<li><p><code>.ci_scale()</code> uses the first and last estimates before scanning for increasing order.</p></li>
+<li><p><code>.ci_extract()</code> reuses existing token positions when the first two captured fields are distinct.</p></li>
+<li><p><code>.ci_extract()</code> uses the single captured column directly when both bounds equal the estimates.</p></li>
+<li><p><code>.ci_extract()</code> collects matching rows directly if the outer results already prove mixed validity.</p></li>
+<li><p><code>.ci_extract()</code> builds translation patterns only when a Unicode candidate can be present.</p></li>
+<li><p><code>.ci_extract()</code> fills the missing unit matrix with a scalar for an entirely missing input.</p></li>
+<li><p><code>.ci_extract()</code> uses run ends directly for ASCII strings and preserves the first encoding of other runs.</p></li>
+<li><p><code>.ci_extract()</code> omits a second encoding vector when all repeated input blocks are ASCII.</p></li>
+<li><p><code>.ci_extract()</code> checks for constant native text at the first size that uses byte scanning.</p></li>
+<li><p><code>.ci_unparsed_count()</code> reuses a byte scan to count nonblank invalid ASCII labels without two encoding vectors.</p></li>
+<li><p><code>.ci_unparsed_count()</code> checks one known nonempty endpoint before gathering invalid interval strings.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> avoids selecting every column twice when formatting an unordered interval dictionary.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> leaves wholly unmatched character vectors untouched after diagnostics.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> avoids testing an impossible strictly negative range after a known positive endpoint.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> uses exact integer storage to rule out rounded negative zero at any sign.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> reuses the candidate text for all negative-zero matches including complete columns.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> indexes the full argument list directly when every column participates in repeated runs.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> uses the known positions to identify mixed constant and varying fields.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> reuses the varying field list for grouping after converting constants to scalars.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> removes duplicate dictionary fields with a direct reference comparison.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> bypasses ascending checks on decreasing or tied interval endpoints.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> skips the maximum scan when the minimum already rules out constancy.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> builds a scalar argument list directly for an entirely constant interval.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> uses an observed endpoint to rule out an entirely missing result.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> avoids allocating an empty sequence for a single incomplete input.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> avoids an upper scan when a native integer field has no observed lower bound.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> checks missingness directly on a single distinct native field.</p></li>
+<li><p><code><a href="../reference/stat_ci.html">stat_ci()</a></code> compares the first two inputs directly before checking further aliases.</p></li>
+<li><p><code>palette_list</code> registers six more 11-colour diverging palettes, <code>blue_terracotta</code>, <code>indigo_coral</code>, <code>jade_indigo</code>, <code>slate_gold</code>, <code>navy_ochre</code> and <code>blue_jade</code>: two hues on one HCL lightness ladder over a near-white middle, chosen to stay apart from the palettes already registered and under red-green colour blindness; 278 palettes in all.</p></li>
 <li><p><code>palette_list</code> registers two more 11-colour diverging palettes, <code>blue_amber</code> and <code>blue_burgundy</code> (one blue side with an amber or a burgundy side, near-white in the middle, cool colours first), so <code>pal_get("blue_amber")</code> works by name; 272 palettes in all.</p></li>
 <li><p><code>.fct_num_cut()</code> checks ascending integer labels before coercion for small dictionaries as well.</p></li>
 <li><p><code>.make_break_labels()</code> avoids hashing formatted labels for strictly increasing integer thresholds of any length.</p></li>

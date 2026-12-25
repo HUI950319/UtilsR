@@ -2,6 +2,357 @@
 
 ## UtilsR 0.6.24
 
+- `.cat_set_members()` returns ordered factor membership directly after
+  checking the observed levels.
+
+- `.cat_set_members()` uses the first factor code to stop uniform checks
+  after a smaller interior value.
+
+- `.cat_set_members()` skips missing-value scans when both or neither
+  logical values are selected.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  updates the full significance index directly when every tied spelling
+  is above its cutoff.
+
+- `.prepare_cat_data()` skips checking the sortedness of a known
+  descending permutation.
+
+- `.prepare_cat_data()` constructs the descending row index directly for
+  reversed groups.
+
+- `.prepare_cat_data()` avoids tabulating repeated identifiers when a
+  single sparse cell is observed.
+
+- `.prepare_cat_data()` reads categories at cumulative run ends when
+  counting adjacent identical cells.
+
+- `.prepare_cat_data()` creates unit counts directly for strictly
+  ordered cells.
+
+- `.prepare_cat_data()` skips increasing-order checks on non-increasing
+  endpoints.
+
+- `.prepare_cat_data()` computes occupied zero-based cell positions once
+  for both categorical axes.
+
+- `.prepare_cat_data()` returns the dense tally directly when no cells
+  are empty.
+
+- `.prepare_cat_data()` counts shared bounded axes in a single dimension
+  before mapping diagonal cells.
+
+- `.prepare_cat_data()` avoids combining the group mask with a recycled
+  true value when only groups are missing.
+
+- `.format_tiny_pvalues()` uses the full prefix and width vectors
+  directly for increments without overflow.
+
+- `.format_tiny_pvalues()` reads the retained positions just once when
+  carrying into a new decimal place.
+
+- `.format_tiny_pvalues()` reuses the increment positions when every
+  increment overflows its retained digits.
+
+- `.format_tiny_pvalues()` skips copying retained strings when all
+  positions increment in natural order.
+
+- `.format_tiny_pvalues()` rounds up odd half steps without scanning the
+  rest of each coefficient.
+
+- `.format_tiny_pvalues()` skips a second full selection of the retained
+  strings for half steps.
+
+- `.format_tiny_pvalues()` reuses retained digit counts when all rounded
+  coefficients are at half steps.
+
+- `.format_tiny_pvalues()` uses the next-digit positions directly when
+  every coefficient was shortened.
+
+- `.format_tiny_pvalues()` assigns shortened coefficients and widths
+  directly when every value requires rounding.
+
+- `.format_tiny_pvalues()` returns immediately on empty inputs.
+
+- `.validate_signif_map()` checks the single threshold directly when the
+  map has one element.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses all subnormal strings directly when they replace the entire
+  formatted column.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses the complete visible index for all-tiny columns containing bounds
+  or missing values.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses newly identified sub-step positions directly when there are no
+  earlier positions.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids copying all labels when every probability rounds to the decimal
+  step.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids matching a zero pattern when no classed probability is near
+  zero.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips a second finite-row selection on validated probabilities at the
+  format width limit.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids building and subtracting a full index when bounds form a
+  prefix.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids a completeness pass when the final unclassed probability is
+  missing.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips the run-order scan for nonconstant probabilities with equal
+  endpoints.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses the digit comparison vector directly when every exponent matches
+  the cutoff.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids constructing a missingness mask for complete numeric text.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids a preliminary scan when the final normalized label is absent.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses cumulative positions directly to select one spelling per run.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  checks a middle logical value before counting missing annotation
+  probabilities.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  reuses a single tie position when its printed value exceeds the
+  cutoff.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses existing coefficient widths for one-digit thresholds.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  assigns the zero sentinel without selecting both branches of a
+  vectorized conditional.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  tries a one-significant-digit cutoff before generating all longer
+  representations.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  uses a single tied row directly when resolving decimal endpoints.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids gathering the same threshold at every position for a one-entry
+  map.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids duplicate lookup on singleton cutoff maps.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  iterates over significance thresholds in reverse order without
+  reversing an index vector.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips a second missingness check when a uniform annotation band ends
+  with a missing value.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  skips interval lookup for large columns entirely in the first band.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids the ordering check for a single significance cutoff.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  avoids the cutoff ordering scan for empty annotation vectors.
+
+- `.ci_extract()` retains numeric fields for precision inference when
+  removing uncommon separator spacing.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  reuses selected integer positions while formatting incomplete
+  confidence intervals.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  checks first and last values before probing ascending mixed-precision
+  coordinates.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids an ordered uniqueness scan for a repeated numeric field when
+  its endpoints tie.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  checks the relevant rounded extremum first for all-negative interval
+  fields.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids scanning a one-element tail after reducing a constant test
+  statistic.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids scanning the maximum of a statistic when a smaller score rules
+  out constancy.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids testing the positive range of a known negative estimate vector.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  retains inferred digits when the requested confidence level would not
+  increase their precision.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  avoids computing a second precision bound for a single supplied or
+  inferred digit count.
+
+- `.ci_extract()` returns a single false vector when no parsed row has
+  trailing text.
+
+- `.ci_extract()` uses a single precision directly when three fields
+  share one token column.
+
+- `.ci_extract()` rules out a uniform precision without a maximum scan
+  when a smaller count is observed.
+
+- `.ci_extract()` uses an observed decimal point to rule out
+  integer-only fields.
+
+- `.ci_extract()` tests the integer-only case first when a captured
+  field begins without decimals.
+
+- `.ci_extract()` keeps the first token list for precision detection
+  when no field overflowed.
+
+- `.ci_extract()` uses the finite positions directly when all input
+  strings matched before numeric validation.
+
+- `.ci_extract()` avoids duplicate extrema when decoding a single
+  interval.
+
+- `.ci_scale()` uses the lower bound alone for uniformly large positive
+  relative differences.
+
+- `.ci_scale()` computes each bound precision once for validity and
+  additive asymmetry.
+
+- `.ci_scale()` uses existing integer group codes to expand grouped
+  diagnostics without integer coercion.
+
+- `.ci_scale()` passes the complete interval component list directly
+  when sampled units differ.
+
+- `.ci_scale()` avoids constructing missingness masks on fully observed
+  neighbour samples.
+
+- `.ci_scale()` computes neighbouring positions once for the whole
+  confidence sample.
+
+- `.ci_scale()` does not compare the upper and lower unit samples when
+  both already match the centre.
+
+- `.ci_scale()` avoids an upper bound scan once an internal value
+  disproves a uniform interval.
+
+- `.ci_scale()` uses the first and last estimates before scanning for
+  increasing order.
+
+- `.ci_extract()` reuses existing token positions when the first two
+  captured fields are distinct.
+
+- `.ci_extract()` uses the single captured column directly when both
+  bounds equal the estimates.
+
+- `.ci_extract()` collects matching rows directly if the outer results
+  already prove mixed validity.
+
+- `.ci_extract()` builds translation patterns only when a Unicode
+  candidate can be present.
+
+- `.ci_extract()` fills the missing unit matrix with a scalar for an
+  entirely missing input.
+
+- `.ci_extract()` uses run ends directly for ASCII strings and preserves
+  the first encoding of other runs.
+
+- `.ci_extract()` omits a second encoding vector when all repeated input
+  blocks are ASCII.
+
+- `.ci_extract()` checks for constant native text at the first size that
+  uses byte scanning.
+
+- `.ci_unparsed_count()` reuses a byte scan to count nonblank invalid
+  ASCII labels without two encoding vectors.
+
+- `.ci_unparsed_count()` checks one known nonempty endpoint before
+  gathering invalid interval strings.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  avoids selecting every column twice when formatting an unordered
+  interval dictionary.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  leaves wholly unmatched character vectors untouched after diagnostics.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  avoids testing an impossible strictly negative range after a known
+  positive endpoint.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  uses exact integer storage to rule out rounded negative zero at any
+  sign.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  reuses the candidate text for all negative-zero matches including
+  complete columns.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  indexes the full argument list directly when every column participates
+  in repeated runs.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  uses the known positions to identify mixed constant and varying
+  fields.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  reuses the varying field list for grouping after converting constants
+  to scalars.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  removes duplicate dictionary fields with a direct reference
+  comparison.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  bypasses ascending checks on decreasing or tied interval endpoints.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  skips the maximum scan when the minimum already rules out constancy.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  builds a scalar argument list directly for an entirely constant
+  interval.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  uses an observed endpoint to rule out an entirely missing result.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  avoids allocating an empty sequence for a single incomplete input.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  avoids an upper scan when a native integer field has no observed lower
+  bound.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  checks missingness directly on a single distinct native field.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  compares the first two inputs directly before checking further
+  aliases.
+
 - `palette_list` registers six more 11-colour diverging palettes,
   `blue_terracotta`, `indigo_coral`, `jade_indigo`, `slate_gold`,
   `navy_ochre` and `blue_jade`: two hues on one HCL lightness ladder
