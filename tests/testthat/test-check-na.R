@@ -3069,3 +3069,13 @@ test_that("Count a first-level pair without a full logical comparison", {
   x <- factor(rep(c(9L, 1L), 144L), levels = seq_len(600L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Validate a single frequency axis from its known size", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(1:3, 2000L)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})
