@@ -748,7 +748,7 @@ plt_upset <- function(data,
   last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
   complete <- nonempty == length(sets)
   starts <- vapply(if (complete) sets else sets[observed], function(rows) rows[[1L]], numeric(1L))
-  ends <- last[observed]
+  ends <- if (complete) last else last[observed]
   observed_sizes <- sizes[observed]
   if (all(starts == starts[[1L]]) && all(ends == ends[[1L]]) &&
       all(observed_sizes == observed_sizes[[1L]])) {

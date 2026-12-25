@@ -2435,3 +2435,13 @@ test_that("Inspect complete UpSet lists without reselecting all entries", {
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Preserve all populated UpSet endpoints without an index copy", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(last)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  s <- list(1:1000, 501:1500, 701:1800)
+  expect_identical(f(s), .upset_observed_intersections(s))
+})
