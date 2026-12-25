@@ -3079,3 +3079,13 @@ test_that("Validate a single frequency axis from its known size", {
   d <- data.frame(a = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Bypass varying dimension searches for constant factor grids", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes > 1L))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

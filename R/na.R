@@ -705,11 +705,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   columns <- if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
   sizes <- vapply(columns, nlevels, integer(1L))
   smallest <- min(Inf, sizes)
-  if (!smallest || (if (length(sizes) == 1L) smallest else max(0L, sizes)) > min(4096L, n / 4L)) return(NULL)
+  largest <- if (length(sizes) == 1L) smallest else max(0L, sizes)
+  if (!smallest || largest > min(4096L, n / 4L)) return(NULL)
   key <- seq_along(columns)
   varying <- integer()
   slots <- 1
-  candidates <- if (smallest > 1L) key else which(sizes > 1L)
+  candidates <- if (smallest > 1L) key else if (largest < 2L) integer() else which(sizes > 1L)
   for (j in candidates) {
     same <- if (!length(varying)) 0L else if (length(varying) == 1L) {
       as.integer(rlang::is_reference(columns[[varying[[1L]]]], columns[[j]]))

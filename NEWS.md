@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` uses the maximum level count to skip searching constant dimensions.
+
 * `.factor_cell_counts()` avoids a maximum reduction when the minimum already describes the sole factor.
 
 * `.factor_tally()` uses one tally bin to count the lower member of a short sparse pair starting at level one.
