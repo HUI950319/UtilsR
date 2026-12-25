@@ -2484,3 +2484,13 @@ test_that("Read a lone sparse membership size from the occupied subset", {
   s <- list(1:1000, 501:1500, c(1L, 1000L))
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Take dense UpSet sweep coordinates without filtering all spans", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(starts)) && !missing(i) && identical(substitute(i), quote(dense))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  s <- list(1:1000, 501:1500, 701:1800)
+  expect_identical(f(s), .upset_observed_intersections(s))
+})

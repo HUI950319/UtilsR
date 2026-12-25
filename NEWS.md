@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_observed_intersections()` uses existing boundary positions for a fully dense sweep.
+
 * `.upset_observed_intersections()` compares the sparse size without mapping positions back to the full list.
 
 * `.upset_observed_intersections()` reuses the original ends when starting positions are already sorted.
