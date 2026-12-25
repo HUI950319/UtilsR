@@ -2998,3 +2998,13 @@ test_that("Count a lone sparse first level with missing rows by tabulation", {
   x <- factor(rep(c(1L, NA), 127L), levels = seq_len(500L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Read the maximum sparse level from a leading final code", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(5000L, 4998L, 4999L), 400L), levels = seq_len(5000L))
+  expect_identical(f(x), .factor_tally(x))
+})

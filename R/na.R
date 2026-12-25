@@ -566,7 +566,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       } else tabulate(match(row_codes, observed), nbins = length(observed))
       return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
-    last <- if (isTRUE(row_codes[[n]] == k)) k else max(0L, row_codes, na.rm = TRUE)
+    last <- if (isTRUE(row_codes[[n]] == k) || isTRUE(row_codes[[1L]] == k)) k else
+      max(0L, row_codes, na.rm = TRUE)
     if (!last) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     first <- if (isTRUE(row_codes[[1L]] == 1L)) 1L else min(last, row_codes, na.rm = TRUE)
     span <- last - first + 1L
