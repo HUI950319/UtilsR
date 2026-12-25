@@ -2707,3 +2707,19 @@ test_that("Reuse sparse UpSet selection flags that already exclude missing codes
   run <- function(fn) fn(d, vars = names(d), levels = "1", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Reuse negated UpSet codes for descending sparse factor runs", {
+  f <- plt_upset
+  scans <- 0L
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(codes)) && !...length()) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant descending code allocation")
+    }
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(600:1, each = 2L), levels = 1:2000),
+                  b = rep(c("1", "3"), 600L))
+  run <- function(fn) fn(d, vars = names(d), levels = "1", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})

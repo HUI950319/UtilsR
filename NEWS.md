@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` retains the chosen direction for strict and repeated sparse code checks.
+
 * `plt_upset()` returns membership flags directly for a sparse observed-level dictionary.
 
 * `plt_upset()` uses matches for unclassed values and selectors with the same storage type directly when missing selectors are excluded.
