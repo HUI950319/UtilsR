@@ -254,7 +254,9 @@ plt_na <- function(
        (if (descending) counts[[1L]] >= counts[[length(counts)]] else
          counts[[1L]] <= counts[[length(counts)]]) &&
        !is.unsorted(if (descending) -counts else counts))
-  ordering <- if (ordered) seq_along(counts) else order(counts, decreasing = descending)
+  ordering <- if (ordered) seq_along(counts) else if (length(counts) == 2L) {
+    if ((counts[[1L]] > counts[[2L]]) == descending) 1:2 else 2:1
+  } else order(counts, decreasing = descending)
   ordered_names <- if (ordered) names(counts) else names(counts)[ordering]
   display_labels <- map_name(ordered_names)
   variable_levels <- if (!is.null(name.map) && anyDuplicated(display_labels)) {

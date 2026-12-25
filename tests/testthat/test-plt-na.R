@@ -1526,3 +1526,19 @@ test_that("Read a single missingness count directly as both bounds", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Order two missingness bars by a direct comparison", {
+  f <- plt_na
+  environment(f) <- list2env(list("order" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("redundant order call")
+    base::`order`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "percentage", sort = "asc")
+  }
+  expect_identical(run(f), run(plt_na))
+})
