@@ -3048,3 +3048,14 @@ test_that("Rule out dense factor uniformity from the middle observation", {
   x <- factor(c(rep(1L, 500L), rep(2L, 1000L), rep(1L, 500L)), levels = seq_len(5L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Return the typed empty tally for zero-row factors", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(integer(), levels = seq_len(32L))
+  expect_identical(f(x), list(codes = integer(), counts = integer(), row_codes = integer()))
+  expect_identical(f(factor(integer(), levels = 1L)), f(x))
+})
