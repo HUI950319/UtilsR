@@ -1350,3 +1350,19 @@ test_that("Reuse missing boundary codes when inspecting factor masks", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Use a missing last native observation to skip a full presence check", {
+  f <- plt_na
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(rep("present", 1400L), NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

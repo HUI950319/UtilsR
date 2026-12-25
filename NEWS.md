@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` avoids scanning complete prefixes of ordinary numeric and text columns with a final gap.
+
 * `plt_na()` uses a missing final factor code before scanning for gaps.
 
 * `plt_na()` checks an interior number before reducing an entire candidate missing column.
