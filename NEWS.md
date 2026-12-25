@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.count_missing_values()` uses the same scalar presence primitive at both ends without constructing a leading mask.
+
 * `plt_na()` avoids gathering every retained mask into a second list.
 
 * `plt_na()` uses the original names when every variable contains gaps.

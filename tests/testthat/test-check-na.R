@@ -3304,3 +3304,14 @@ test_that("Skip summing unmarked columns in quality report footnotes", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse a scalar missingness probe for the leading numeric value", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(x[[1L]]))) stop("redundant is.na call")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(seq_len(4096L)), 0L)
+  expect_identical(f(c(NA, rep(2L, 4095L))), 1L)
+  expect_identical(f(rep(NA_real_, 4096L)), 4096L)
+})
