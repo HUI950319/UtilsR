@@ -272,7 +272,9 @@ plt_na <- function(
       columns <- seq_along(counts)
       isna <- rep.int(TRUE, length(counts))
     } else {
-      numbers <- as.vector(rbind(n_rows - counts, counts))
+      numbers <- if (count_bounds[1L] == count_bounds[2L] && length(counts) > 1L) {
+        rep.int(c(n_rows - counts[[1L]], counts[[1L]]), length(counts))
+      } else as.vector(rbind(n_rows - counts, counts))
       if (count_bounds[2L] < n_rows) {
         columns <- rep(seq_along(counts), each = 2L)
         isna <- rep.int(c(FALSE, TRUE), length(counts))

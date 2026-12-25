@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` expands a single present and missing pair for columns with the same count.
+
 * `plt_na()` avoids building a second permutation for reversed pairs of bars.
 
 * `plt_na()` uses the existing ordering codes directly for all-missing summaries.

@@ -1606,3 +1606,19 @@ test_that("Use the self-inverse two-bar permutation in missingness summaries", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Assemble equal missingness pairs from a single count", {
+  f <- plt_na
+  environment(f) <- list2env(list("rbind" = function(x, ...) {
+    if (identical(substitute(x), quote(n_rows - counts))) stop("redundant rbind call")
+    base::`rbind`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, 2, 3), y = c(0, NA, 1), z = c(0, 1, NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "percentage")
+  }
+  expect_identical(run(f), run(plt_na))
+})
