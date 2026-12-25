@@ -726,7 +726,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     } else {
       slots <- slots * sizes[[j]]
       if (slots > 4096L || slots > n / 4L) return(NULL)
-      varying <- c(varying, j)
+      varying <- if (length(varying)) c(varying, j) else j
     }
   }
   previous <- NULL
