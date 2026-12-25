@@ -2566,3 +2566,13 @@ test_that("Compare equal-sized UpSet pairs without an intermediate list", {
   }), parent = environment(f))
   expect_identical(f(list(c(1L, 3L), c(1L, 3L)), 4L), c(3L, 0L, 3L, 0L))
 })
+
+test_that("Avoid duplicate searches for two distinct large set sizes", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(matching_sizes))) stop("redundant duplicated call")
+    base::`duplicated`(x, ...)
+  }), parent = environment(f))
+  sets <- list(1:1800, 10:2300, 11:20)
+  expect_identical(f(sets, 3000L), .upset_row_codes(sets, 3000L))
+})
