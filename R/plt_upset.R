@@ -886,7 +886,7 @@ plt_upset <- function(data,
       equal <- if (length(candidates) == 1L) identical(sets[[candidates]], sets[[i]]) else
         vapply(sets[candidates], identical, logical(1L), y = sets[[i]])
       if (!any(equal)) next
-      same <- candidates[equal]
+      same <- if (all(equal)) candidates else candidates[equal]
       bits[[i]] <- bits[[i]] + sum(bits[same])
       bits[same] <- 0L
     }

@@ -2586,3 +2586,13 @@ test_that("Compare single UpSet merge candidates directly", {
   sets <- list(1:1400, 1:1400, 1:800)
   expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
 })
+
+test_that("Retain complete sets of matching UpSet candidates", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(candidates)) && !missing(i) && identical(substitute(i), quote(equal))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(1:1400, 1:1400, 1:1400, 1:500)
+  expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
+})
