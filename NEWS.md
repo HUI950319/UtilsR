@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses the scalar percentage directly for summary and single-column labels.
+
 * `check_na()` uses the selection size when every selected variable must have missing rows.
 
 * `check_na()` uses the number of selected variables when each has the same positive marker total.

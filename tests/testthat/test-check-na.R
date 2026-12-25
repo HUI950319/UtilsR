@@ -3248,3 +3248,17 @@ test_that("Derive missing column totals from an unmarked filter", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Avoid range reductions on single report percentages", {
+  f <- check_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 1L) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, 1:9))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})

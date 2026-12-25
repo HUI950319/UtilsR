@@ -283,8 +283,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   format_pct <- function(x, digits) {
     fmt <- paste0("%.", digits, "f%%")
     cutoff <- 10^(-digits)
-    upper <- max(x)
-    lower <- min(x)
+    upper <- if (length(x) == 1L) x else max(x)
+    lower <- if (length(x) == 1L) upper else min(x)
     if (length(x) > 1L && upper == lower) {
       text <- if (upper > 0 && upper < cutoff) paste0("<", sprintf(fmt, cutoff)) else
         sprintf(fmt, upper)
