@@ -1414,3 +1414,19 @@ test_that("Use the known mask size for short fully missing columns", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Select all missing variable names without copying them by position", {
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(names(missing_counts))) && !missing(i) && identical(substitute(i), quote(missing_at))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, 1, NA), y = c(1, NA, 1))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

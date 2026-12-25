@@ -232,7 +232,8 @@ plt_na <- function(
   }
 
   missing_at <- which(missing_counts > 0L)
-  missing_vars <- names(missing_counts)[missing_at]
+  all_selected <- length(missing_at) == length(missing_counts)
+  missing_vars <- if (all_selected) names(missing_counts) else names(missing_counts)[missing_at]
   if (length(missing_vars) == 0L) {
     warning("No missing values found in the dataset.", call. = FALSE)
     return(NULL)
