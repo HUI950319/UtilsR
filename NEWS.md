@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` checks a trailing atomic value before scanning for missing predictor rows.
+
 * `impute_na_knn()` avoids three optional-package flag reductions on unclassed columns.
 
 * `impute_na_knn()` uses class flags directly when every column has a class.

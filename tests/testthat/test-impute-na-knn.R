@@ -2081,3 +2081,13 @@ test_that("Skip optional class checks for ordinary KNN frames", {
   d <- data.frame(x = 1:20, y = as.double(1:20))
   expect_identical(f(d, verbose = FALSE), d)
 })
+
+test_that("Use known trailing gaps when scanning ordinary KNN inputs", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 1500L && is.na(x[[1500L]])) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(1:1499, NA), b = seq_len(1500L))
+  expect_error(f(d, k = 1500L, verbose = FALSE), "Not enough observed donors")
+})
