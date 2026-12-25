@@ -569,7 +569,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     last <- if (isTRUE(row_codes[[n]] == k) || isTRUE(row_codes[[1L]] == k)) k else
       max(0L, row_codes, na.rm = TRUE)
     if (!last) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
-    first <- if (isTRUE(row_codes[[1L]] == 1L)) 1L else min(last, row_codes, na.rm = TRUE)
+    first <- if (isTRUE(row_codes[[1L]] == 1L) || isTRUE(row_codes[[n]] == 1L)) 1L else
+      min(last, row_codes, na.rm = TRUE)
     span <- last - first + 1L
     if (span == 1L) {
       count <- length(row_codes)

@@ -3008,3 +3008,13 @@ test_that("Read the maximum sparse level from a leading final code", {
   x <- factor(rep(c(5000L, 4998L, 4999L), 400L), levels = seq_len(5000L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Use a final first-level code to bound a sparse factor range", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(last))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(3L, 9L, 1L), 400L), levels = seq_len(5000L))
+  expect_identical(f(x), .factor_tally(x))
+})
