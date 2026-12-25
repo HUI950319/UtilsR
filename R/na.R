@@ -422,7 +422,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     n <- length(x)
     check_ends <- n >= 1024L && (is.logical(x) || is.numeric(x)) && is.null(dim(x))
     missing_end <- check_ends && anyNA(x[[n]])
-    if (!missing_end && !anyNA(x)) return(0L)
+    if (!missing_end && !(check_ends && is.na(x[[1L]])) && !anyNA(x)) return(0L)
     if (missing_end && is.na(x[[1L]]) &&
         min(Inf, x, na.rm = TRUE) == Inf &&
         (is.integer(x) || is.logical(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) return(n)

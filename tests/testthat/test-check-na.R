@@ -2884,3 +2884,13 @@ test_that("Reuse the native missingness probe for long vector endpoints", {
   expect_identical(f(c(rep(0, 1023L), NA_real_)), 1L)
   expect_identical(f(rep(NaN, 5000L)), 5000L)
 })
+
+test_that("Detect leading gaps before scanning long numeric columns", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(NaN, rep(2, 2047L))
+  expect_identical(f(x), 1L)
+})
