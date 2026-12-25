@@ -1382,3 +1382,19 @@ test_that("Certify missing integer dates with a single bound", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Exclude partial character masks from complete-mask reductions", {
+  f <- plt_na
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(mask))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(NA, rep("alpha", 1500L), NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})
