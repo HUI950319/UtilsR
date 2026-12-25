@@ -3130,3 +3130,13 @@ test_that("Pack a pair of factor dimensions without creating an iterator", {
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Recognize empty initial frequency bins before reducing counts", {
+  f <- .factor_cell_counts
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(counts))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(rep(2:3, 2500L), levels = 1:4))
+  expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
+})

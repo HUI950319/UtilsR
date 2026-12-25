@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_cell_counts()` avoids scanning all bins for a positive minimum after seeing an empty first bin.
+
 * `.factor_cell_counts()` combines the two leading factors directly before iterating over any remaining dimensions.
 
 * `.factor_cell_counts()` starts the varying-key vector directly from its first column.
