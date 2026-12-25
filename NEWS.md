@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses donor counts for plain columns when wholly absent rows have been filtered.
+
 * `plt_upset()` gathers absent variable names only when the selected subset includes an unknown column.
 
 * `impute_na_knn()` bypasses the factor backup decision for unclassed frames.

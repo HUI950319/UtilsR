@@ -2159,3 +2159,17 @@ test_that("Avoid reducing an empty factor flag set for plain KNN inputs", {
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Use native donor counts directly for filtered KNN rows", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_cols | converted_columns | classed))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(x = c(NA_real_, NA_real_, 3:30), y = c(NA, 1:29))
+  run <- function(fn) suppressWarnings(fn(d, k = 1L, verbose = FALSE))
+  out <- run(f)
+  expect_identical(out, run(impute_na_knn))
+  expect_true(all(is.na(out[1L, ])))
+})

@@ -458,6 +458,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     data_for_impute[observed_rows, , drop = FALSE]
   missing_backend <- if (all_observed && !converted) {
     if (all_incomplete) seq_along(missing_cols) else which(missing_cols)
+  } else if (!length(classed_indices)) {
+    which(donor_counts < nrow(backend_data))
   } else {
     candidates <- which(missing_cols | converted_columns | classed)
     native <- !classed[candidates]
