@@ -225,7 +225,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     special_count <- counts[2L, ]
   }
   same_special <- skip_special || (special_count[[1L]] == special_count[[length(special_count)]] &&
-                                     min(special_count) == max(special_count))
+                                     min(special_count) == special_count[[1L]] &&
+                                     max(special_count) == special_count[[1L]])
   rows <- if (show_all) {
     same <- same_special && missing_count[[1L]] == missing_count[[length(missing_count)]] &&
       min(missing_count) == max(missing_count)

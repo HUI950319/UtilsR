@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` stops testing uniform marker counts when the minimum differs from the first count.
+
 * `check_na()` uses observed frequencies directly when none of the cached factor levels is a marker.
 
 * `.factor_cell_counts()` decodes constant factor columns from one shared scalar code.

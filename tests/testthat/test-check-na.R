@@ -3164,3 +3164,17 @@ test_that("Skip empty cached factor marker selections in quality summaries", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reject tied special counts after finding a smaller interior count", {
+  f <- check_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(special_count))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", "ok"), b = c("yes", "no"), c = c("NA", "yes"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
