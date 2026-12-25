@@ -2894,3 +2894,14 @@ test_that("Detect leading gaps before scanning long numeric columns", {
   x <- c(NaN, rep(2, 2047L))
   expect_identical(f(x), 1L)
 })
+
+test_that("Exclude observed interior values from all missing range checks", {
+  f <- .count_missing_values
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA_real_, 2048L)
+  x[[1024L]] <- 0
+  expect_identical(f(x), 2047L)
+})

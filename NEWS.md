@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.count_missing_values()` checks the middle of a long column before reducing its range.
+
 * `.count_missing_values()` uses a missing leading value to avoid a second presence test.
 
 * `.cat_set_members()` returns ordered factor membership directly after checking the observed levels.
