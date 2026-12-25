@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` uses the existing ordering codes directly for all-missing summaries.
+
 * `plt_na()` uses ordered count names directly for wholly missing columns.
 
 * `plt_na()` avoids scanning for collisions when one display name is present.

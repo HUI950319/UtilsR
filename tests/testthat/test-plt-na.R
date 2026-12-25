@@ -1574,3 +1574,19 @@ test_that("Keep complete missing column names in summary order", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Reuse summary label codes for wholly missing variables", {
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(codes)) && !missing(i) && identical(substitute(i), quote(columns))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = rep(NA, 8L), y = rep(NA_integer_, 8L))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "both_reverse")
+  }
+  expect_identical(run(f), run(plt_na))
+})

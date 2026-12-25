@@ -294,7 +294,8 @@ plt_na <- function(
       num = numbers,
       total = n_rows,
       pct = numbers / n_rows * 100,
-      label = structure(codes[columns], levels = variable_levels, class = "factor")
+      label = structure(if (length(columns) == length(codes)) codes else codes[columns],
+                        levels = variable_levels, class = "factor")
     )
   }
 
