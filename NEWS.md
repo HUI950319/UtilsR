@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` returns the lone observed code with its unit count.
+
 * `.factor_tally()` skips a separate missingness check for single-level factors ending in a gap.
 
 * `.is_special_value()` avoids scattering every match when a later pattern covers the complete dictionary.

@@ -2968,3 +2968,13 @@ test_that("Use a missing trailing code to count a single factor level directly",
   x <- factor(c(rep(1L, 2048L), NA), levels = seq_len(1L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Read a single observed sparse factor code without sorting", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(7L, levels = seq_len(40L))
+  expect_identical(f(x), .factor_tally(x))
+})

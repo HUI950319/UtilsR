@@ -531,8 +531,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }
     n <- length(row_codes)
-    if ((n < 2L || isTRUE(row_codes[[1L]] < row_codes[[n]])) &&
-        isFALSE(is.unsorted(row_codes, strictly = TRUE))) {
+    if (n == 1L || (isTRUE(row_codes[[1L]] < row_codes[[n]]) &&
+                    isFALSE(is.unsorted(row_codes, strictly = TRUE)))) {
       return(list(codes = row_codes, counts = rep.int(1L, n), row_codes = row_codes))
     }
     decreasing <- n >= 1024L && isTRUE(row_codes[[1L]] > row_codes[[n]]) &&
