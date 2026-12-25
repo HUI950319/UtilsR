@@ -2905,3 +2905,12 @@ test_that("Exclude observed interior values from all missing range checks", {
   x[[1024L]] <- 0
   expect_identical(f(x), 2047L)
 })
+
+test_that("Skip whitespace matching for an entirely absent custom dictionary", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("grep" = function(x, ...) {
+    if (identical(substitute(x), quote(changed_space))) stop("redundant grep call")
+    base::`grep`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(rep(NA_character_, 2048L), c("NA", "N/A")), logical(2048L))
+})

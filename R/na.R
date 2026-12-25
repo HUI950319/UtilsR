@@ -758,6 +758,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
 # .count_special_values(); lv() also highlights its table levels with it.
 .is_special_value <- function(u, special = NULL) {
   if (!length(u) || (!is.null(special) && !length(special))) return(logical(length(u)))
+  if (length(u) >= 1024L && !is.object(u) && is.na(u[[1L]]) &&
+      is.na(u[[length(u)]]) && all(is.na(u))) return(logical(length(u)))
   # Normalize only values holding whitespace and match caselessly, so values
   # such as identifiers are not copied, lowercased or trimmed with TRE.
   changed_space <- "^[\\h\\v]|[\\h\\v]\\z|[\\h\\v]{2}|(?! )[\\h\\v]"

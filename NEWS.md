@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.is_special_value()` returns false flags for all-missing plain text before running regular expressions.
+
 * `.count_missing_values()` checks the middle of a long column before reducing its range.
 
 * `.count_missing_values()` uses a missing leading value to avoid a second presence test.
