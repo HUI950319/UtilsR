@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` uses a missing final factor code before scanning for gaps.
+
 * `plt_na()` checks an interior number before reducing an entire candidate missing column.
 
 * `plt_na()` skips the all-missing range scan for factors with an observed midpoint.

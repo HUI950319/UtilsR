@@ -1334,3 +1334,19 @@ test_that("Reject a fully missing numerical mask from its midpoint", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Reuse missing boundary codes when inspecting factor masks", {
+  f <- plt_na
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(g = factor(c(rep('a', 2048L), NA)))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

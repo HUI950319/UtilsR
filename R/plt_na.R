@@ -155,7 +155,7 @@ plt_na <- function(
       if (!is.null(time_count)) return(time_count)
     }
     known_missing <- if (ordinary_factor) {
-      anyNA(codes)
+      is.na(codes[[length(codes)]]) || anyNA(codes)
     } else if (!is.object(x) && is.atomic(x) && !is.expression(x)) {
       anyNA(x)
     } else if (keep_masks) .native_time_na(x)
