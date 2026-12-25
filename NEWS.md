@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` retains a lone column count directly when the variable is incomplete.
+
 * `plt_na()` returns the source names when every looked-up label is absent.
 
 * `plt_na()` checks stored middle time values before testing for a reusable empty mask.

@@ -1478,3 +1478,19 @@ test_that("Keep original labels when a missingness map has no replacements", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Reuse single-column missing counts without subsetting", {
+  f <- plt_na
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(missing_counts))) stop("redundant [ call")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(x = c(1, NA, 2))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "percentage")
+  }
+  expect_identical(run(f), run(plt_na))
+})
