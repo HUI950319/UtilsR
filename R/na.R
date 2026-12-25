@@ -384,7 +384,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     gt_table <- fill_cells(gt_table, special_rows[[i]], "special_combined", special_fills[i])
   }
 
-  total_missing <- sum(res_na$missing_count)
+  total_missing <- if (total_missing_vars) sum(res_na$missing_count) else 0
   total_special <- sum(res_na$special_count)
   n_points <- as.double(n_total) * ncol(data)
   overall_missing_pct <- (total_missing / n_points) * 100

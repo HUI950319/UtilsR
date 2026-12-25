@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `check_na()` uses zero directly when the report has no missing variables.
+
 * `check_na()` places a single shaded row in its known severity band.
 
 * `check_na()` uses the scalar percentage directly for summary and single-column labels.

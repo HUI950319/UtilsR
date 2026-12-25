@@ -3276,3 +3276,17 @@ test_that("Skip splitting one highlighted quality row into groups", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Skip report column sums after establishing zero missingness", {
+  f <- check_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(res_na$missing_count))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c("unknown", "ok"), b = c("yes", "no"), c = c("NA", "yes"))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    list(out[["_data"]], out[["_source_notes"]], out[["_heading"]])
+  }
+  expect_identical(report(f), report(check_na))
+})
