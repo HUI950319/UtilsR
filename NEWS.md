@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` keeps the pair size for the later disjointness check.
+
 * `.upset_row_codes()` finds nonempty rows directly when there are no universal memberships.
 
 * `.upset_row_codes()` sums the bit vector directly when every set covers every row.

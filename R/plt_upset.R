@@ -842,7 +842,9 @@ plt_upset <- function(data,
     if (length(partial)) codes[sets[[partial]]] <- full_code + bits[[partial]]
     return(codes)
   }
-  if (length(partial) == 2L && sum(sizes[partial]) >= 4096L) {
+  pair <- length(partial) == 2L
+  large_pair <- pair && sum(sizes[partial]) >= 4096L
+  if (large_pair) {
     left <- sets[[partial[[1L]]]]
     right <- sets[[partial[[2L]]]]
     left_start <- left[[1L]]
@@ -883,7 +885,7 @@ plt_upset <- function(data,
     }
     partial <- partial[bits[partial] != 0L]
   }
-  if (length(partial) > 1L && sum(sizes[partial]) >= 4096L) {
+  if (large_pair || (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L)) {
     entries <- sets[partial]
     first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
     last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))

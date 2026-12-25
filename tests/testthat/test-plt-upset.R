@@ -2533,3 +2533,17 @@ test_that("Skip complementing universal memberships when none exist", {
   sets <- list(1:3, 5:7, integer())
   expect_identical(f(sets, 8L), .upset_row_codes(sets, 8L))
 })
+
+test_that("Avoid summing a pair of partial set sizes twice", {
+  f <- .upset_row_codes
+  scans <- 0L
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes[partial]))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant pair size scan")
+    }
+    base::sum(x, ...)
+  }), parent = environment(f))
+  sets <- list(1:2000, 2501:5100)
+  expect_identical(f(sets, 5500L), .upset_row_codes(sets, 5500L))
+})
