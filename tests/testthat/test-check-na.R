@@ -3059,3 +3059,13 @@ test_that("Return the typed empty tally for zero-row factors", {
   expect_identical(f(x), list(codes = integer(), counts = integer(), row_codes = integer()))
   expect_identical(f(factor(integer(), levels = 1L)), f(x))
 })
+
+test_that("Count a first-level pair without a full logical comparison", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes == observed[[1L]]))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(c(9L, 1L), 144L), levels = seq_len(600L))
+  expect_identical(f(x), .factor_tally(x))
+})

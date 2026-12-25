@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` uses one tally bin to count the lower member of a short sparse pair starting at level one.
+
 * `.factor_tally()` returns typed empty codes and counts before checking the order of an empty factor.
 
 * `.factor_tally()` checks the middle code before reducing a possibly constant dense column.
