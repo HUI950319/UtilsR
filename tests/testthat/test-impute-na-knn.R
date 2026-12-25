@@ -2091,3 +2091,13 @@ test_that("Use known trailing gaps when scanning ordinary KNN inputs", {
   d <- data.frame(a = c(1:1499, NA), b = seq_len(1500L))
   expect_error(f(d, k = 1500L, verbose = FALSE), "Not enough observed donors")
 })
+
+test_that("Reuse native temporal recognition for KNN row restoration", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("inherits" = function(x, what, ...) {
+    if (identical(substitute(x), quote(x)) && identical(what, c("Date", "POSIXt", "difftime", "Duration"))) stop("redundant inherits call")
+    base::inherits(x, what, ...)
+  }), parent = environment(f))
+  d <- data.frame(date = as.Date("2021-01-01") + c(1, NA, 3), x = 1:3)
+  expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
+})
