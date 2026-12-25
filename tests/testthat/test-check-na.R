@@ -3234,3 +3234,17 @@ test_that("Derive marked column totals from a uniform dictionary count", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Derive missing column totals from an unmarked filter", {
+  f <- check_na
+  environment(f) <- list2env(list("sum" = function(x, ...) {
+    if (identical(substitute(x), quote(res_na$missing_count > 0))) stop("redundant sum call")
+    base::`sum`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d)))
+    list(out[["_data"]], out[["_source_notes"]], out[["_heading"]])
+  }
+  expect_identical(report(f), report(check_na))
+})
