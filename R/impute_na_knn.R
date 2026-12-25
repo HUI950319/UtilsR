@@ -112,10 +112,11 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
       data_for_impute[classed_indices]
   }
   has_class <- function(what) {
+    if (!length(classed_indices)) return(classed)
+    flags <- vapply(classed_data, inherits, logical(1), what = what)
+    if (length(flags) == length(classed)) return(flags)
     result <- classed
-    if (length(classed_indices)) {
-      result[classed_indices] <- vapply(classed_data, inherits, logical(1), what = what)
-    }
+    result[classed_indices] <- flags
     result
   }
   integer64_cols <- has_class("integer64")

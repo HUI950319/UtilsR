@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` uses class flags directly when every column has a class.
+
 * `plt_upset()` uses the first region index directly when every membership is constant.
 
 * `plt_upset()` avoids matching a single observed combination back to itself.

@@ -2061,3 +2061,13 @@ test_that("Reuse a full KNN result for the remaining missing value check", {
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Return complete KNN class maps without indexed replacement", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+    if (identical(substitute(i), quote(classed_indices))) stop("redundant [<- call")
+    base::`[<-`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(1:6), day = as.Date("2020-01-01") + 1:6)
+  expect_identical(f(d, verbose = FALSE), d)
+})
