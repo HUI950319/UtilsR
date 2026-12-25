@@ -3206,3 +3206,17 @@ test_that("Use the natural report order for tied filtered columns", {
   }
   expect_identical(report(f), report(check_na))
 })
+
+test_that("Reuse known zero special percentages without recomputation", {
+  f <- check_na
+  environment(f) <- list2env(list("/" = function(x, ...) {
+    if (identical(substitute(x), quote(special_count))) stop("redundant / call")
+    base::`/`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
+  report <- function(fn) {
+    invisible(capture.output(out <- fn(d, show_all = TRUE)))
+    out[["_data"]]
+  }
+  expect_identical(report(f), report(check_na))
+})
