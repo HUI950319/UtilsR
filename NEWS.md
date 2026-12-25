@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_upset()` uses the first region index directly when every membership is constant.
+
 * `plt_upset()` avoids matching a single observed combination back to itself.
 
 * `plt_upset()` keeps already aligned label mappings in source order.

@@ -2767,3 +2767,14 @@ test_that("Use occupied UpSet regions directly for a lone partial set", {
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Assign the sole universal UpSet region without a name lookup", {
+  f <- plt_upset
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(region))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = rep(TRUE, 4L), b = rep(FALSE, 4L))
+  run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
+  expect_identical(run(f), run(plt_upset))
+})
