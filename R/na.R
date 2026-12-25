@@ -783,10 +783,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     values <- if (is.null(present)) u else u[present]
     if (!length(values)) return(logical(length(u)))
     hit <- grepl(paste0("(*UCP)", special[[1L]]), values, ignore.case = TRUE, perl = TRUE)
-    if (length(special) == 2L && !any(hit)) {
+    first_hit <- any(hit)
+    if (length(special) == 2L && !first_hit) {
       hit <- grepl(paste0("(*UCP)", special[[2L]]), values, ignore.case = TRUE, perl = TRUE)
     } else if (!all(hit)) {
-      remaining <- if (any(hit)) which(!hit) else seq_along(values)
+      remaining <- if (first_hit) which(!hit) else seq_along(values)
       # Reuse the unmatched strings until a pattern actually removes rows.
       remaining_values <- if (length(remaining) == length(values)) values else values[remaining]
       n_patterns <- length(special)

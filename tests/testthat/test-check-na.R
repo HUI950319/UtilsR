@@ -2923,3 +2923,18 @@ test_that("Use a known trailing gap to select present marker strings", {
   }), parent = environment(f))
   expect_identical(f(c("red", "na", NA), c("na", "blue")), c(FALSE, TRUE, FALSE))
 })
+
+test_that("Reuse the first custom marker match summary", {
+  f <- .is_special_value
+  scans <- 0L
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(hit))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant first pattern check")
+    }
+    base::any(x, ...)
+  }), parent = environment(f))
+  x <- c("one", "two", "other")
+  patterns <- c("one", "two")
+  expect_identical(f(x, patterns), .is_special_value(x, patterns))
+})

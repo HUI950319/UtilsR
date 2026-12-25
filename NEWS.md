@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.is_special_value()` evaluates the presence of first-pattern matches just once.
+
 * `.is_special_value()` avoids a preliminary presence scan for dictionaries ending in a missing value.
 
 * `.is_special_value()` returns false flags for all-missing plain text before running regular expressions.
