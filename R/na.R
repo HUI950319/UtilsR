@@ -797,7 +797,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
                         ignore.case = TRUE, perl = TRUE)
         if (length(matched)) {
           if (length(matched) == length(remaining)) {
-            hit[remaining] <- TRUE
+            if (length(remaining) == length(values)) hit <- rep.int(TRUE, length(values)) else
+              hit[remaining] <- TRUE
             break
           }
           at <- if (length(remaining) == length(values)) matched else remaining[matched]

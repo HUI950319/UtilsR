@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.is_special_value()` avoids scattering every match when a later pattern covers the complete dictionary.
+
 * `.is_special_value()` skips testing for complete coverage after an empty first match.
 
 * `.is_special_value()` evaluates the presence of first-pattern matches just once.

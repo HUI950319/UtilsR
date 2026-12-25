@@ -2949,3 +2949,12 @@ test_that("Avoid an all hit reduction when the first pattern missed everything",
   patterns <- c("^x$", "^y$", "^z$")
   expect_identical(f(x, patterns), .is_special_value(x, patterns))
 })
+
+test_that("Use a full dictionary hit vector when a later marker covers all rows", {
+  f <- .is_special_value
+  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+    if (identical(substitute(i), quote(remaining))) stop("redundant [<- call")
+    base::`[<-`(x, i, ...)
+  }), parent = environment(f))
+  expect_identical(f(c("a", "b", NA), c("x", "[ab]", "y")), c(TRUE, TRUE, FALSE))
+})
