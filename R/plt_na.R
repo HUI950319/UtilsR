@@ -283,7 +283,7 @@ plt_na <- function(
         isna <- included %% 2L == 0L
       }
     }
-    codes <- if (!ordered && is.unsorted(ordering)) {
+    codes <- if (!ordered && length(ordering) > 2L && is.unsorted(ordering)) {
       inverse <- integer(length(ordering))
       inverse[ordering] <- seq_along(ordering)
       inverse

@@ -1590,3 +1590,19 @@ test_that("Reuse summary label codes for wholly missing variables", {
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Use the self-inverse two-bar permutation in missingness summaries", {
+  f <- plt_na
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordering))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "percentage", sort = "asc")
+  }
+  expect_identical(run(f), run(plt_na))
+})
