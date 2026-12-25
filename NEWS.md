@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.factor_tally()` avoids hashing short repeated codes when both endpoints and all interior codes agree.
+
 * `.factor_tally()` returns the lone observed code with its unit count.
 
 * `.factor_tally()` skips a separate missingness check for single-level factors ending in a gap.

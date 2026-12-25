@@ -545,11 +545,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = codes, counts = rep.int(1L, n), row_codes = row_codes))
     }
     if (n < 1024L) {
-      distinct <- unique(row_codes)
-      if (length(distinct) == 1L) {
-        if (is.na(distinct)) return(list(codes = integer(), counts = integer(), row_codes = row_codes))
-        return(list(codes = distinct, counts = n, row_codes = row_codes))
+      first <- row_codes[[1L]]
+      if (isTRUE(first == row_codes[[n]] && all(row_codes == first))) {
+        return(list(codes = first, counts = n, row_codes = row_codes))
       }
+      distinct <- unique(row_codes)
       if (length(distinct) == 2L && anyNA(distinct)) {
         code <- if (is.na(distinct[[1L]])) distinct[[2L]] else distinct[[1L]]
         return(list(codes = code, counts = sum(row_codes == code, na.rm = TRUE),

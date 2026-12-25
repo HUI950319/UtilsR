@@ -2978,3 +2978,13 @@ test_that("Read a single observed sparse factor code without sorting", {
   x <- factor(7L, levels = seq_len(40L))
   expect_identical(f(x), .factor_tally(x))
 })
+
+test_that("Recognize constant short sparse factors before hashing codes", {
+  f <- .factor_tally
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(row_codes))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(23L, 500L), levels = seq_len(2500L))
+  expect_identical(f(x), .factor_tally(x))
+})
