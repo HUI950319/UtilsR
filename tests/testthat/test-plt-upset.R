@@ -2494,3 +2494,13 @@ test_that("Take dense UpSet sweep coordinates without filtering all spans", {
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
+
+test_that("Use only observed edges for fully dense UpSet sweeps", {
+  f <- .upset_observed_intersections
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(ends))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  s <- list(11:1000, 501:1500, 701:1800)
+  expect_identical(f(s), .upset_observed_intersections(s))
+})

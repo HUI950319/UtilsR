@@ -782,7 +782,8 @@ plt_upset <- function(data,
     # Membership in a dense set changes at its start and just beyond its end.
     begin_at <- if (one_sparse) starts[dense] else starts
     end_at <- (if (one_sparse) ends[dense] else ends) + 1
-    boundaries <- sort(unique(c(1, begin_at, end_at, max(ends) + 1)))
+    boundaries <- if (one_sparse) sort(unique(c(1, begin_at, end_at, max(ends) + 1))) else
+      sort(unique(c(begin_at, end_at)))
     bits <- bitwShiftL(1L, observed - 1L)
     delta <- integer(length(boundaries))
     begin <- match(begin_at, boundaries)
