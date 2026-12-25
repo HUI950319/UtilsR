@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `impute_na_knn()` reuses the dependency checks for integer64 and labelled column backups.
+
 * `impute_na_knn()` reuses the named count vector if every imputation target lacks adequate donors.
 
 * `impute_na_knn()` reuses the explicit missing-level decision when recording factor donor positions.

@@ -2126,3 +2126,14 @@ test_that("Use full KNN donor details when every target is deficient", {
   d <- data.frame(a = c(1, NA, NA), b = c(3, 2, NA))
   expect_error(f(d, k = 3L, verbose = FALSE), "a \\(1\\), b \\(2\\)")
 })
+
+test_that("Reuse KNN special storage flags when saving source columns", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(integer64_cols)) || identical(substitute(x), quote(labelled_cols))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

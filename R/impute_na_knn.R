@@ -120,7 +120,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     result
   }
   integer64_cols <- has_class("integer64")
-  if (length(classed_indices) && any(integer64_cols) && !requireNamespace("bit64", quietly = TRUE)) {
+  has_integer64 <- length(classed_indices) && any(integer64_cols)
+  if (has_integer64 && !requireNamespace("bit64", quietly = TRUE)) {
     cli::cli_abort("Inspecting integer64 columns requires package {.pkg bit64}.")
   }
   time_methods <- has_class(c("Duration", "Period", "Interval"))
@@ -128,7 +129,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     cli::cli_abort("Inspecting time-span columns requires package {.pkg lubridate}.")
   }
   labelled_cols <- has_class("haven_labelled")
-  if (length(classed_indices) && any(labelled_cols) && !requireNamespace("haven", quietly = TRUE)) {
+  has_labelled <- length(classed_indices) && any(labelled_cols)
+  if (has_labelled && !requireNamespace("haven", quietly = TRUE)) {
     cli::cli_abort("Inspecting labelled columns requires package {.pkg haven}.")
   }
   previous <- NULL
@@ -225,8 +227,8 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     ))
   }
 
-  labelled_original <- if (any(labelled_cols)) data_for_impute[labelled_cols]
-  integer64_original <- if (any(integer64_cols)) data_for_impute[integer64_cols]
+  labelled_original <- if (has_labelled) data_for_impute[labelled_cols]
+  integer64_original <- if (has_integer64) data_for_impute[integer64_cols]
   if (length(integer64_original)) {
     limit <- bit64::as.integer64("9007199254740992")
     lower_limit <- -limit
