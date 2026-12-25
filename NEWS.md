@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.upset_row_codes()` skips constructing an ordering permutation for sorted start positions.
+
 * `.upset_row_codes()` reuses the full list when all sets are candidates for disjoint placement.
 
 * `.upset_row_codes()` keeps all existing partial set positions when their bits are unchanged.

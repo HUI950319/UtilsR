@@ -2616,3 +2616,13 @@ test_that("Use the original list to check spans across all partial memberships",
   sets <- list(1:2000, 2001:4100, 4101:6500)
   expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
 })
+
+test_that("Compare adjacent disjoint ranges directly in natural order", {
+  f <- .upset_row_codes
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(first)) && !missing(i) && identical(substitute(i), quote(by_start[-1L]))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  sets <- list(1:2000, 2001:4100, 4101:6500)
+  expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
+})
