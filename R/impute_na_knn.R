@@ -195,7 +195,7 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
     native_time <- !is.null(missing)
     if (!native_time) missing <- is.na(x)
     if (native_time || labelled_cols[[var]] || integer64_cols[[var]] ||
-        (native_factor && anyNA(levels(x))) ||
+        native_factor ||
         inherits(x, c("Date", "POSIXt", "difftime", "Duration"))) {
       rows <- which(missing)
       restore_rows[[var]] <<- rows

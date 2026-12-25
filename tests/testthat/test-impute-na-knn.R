@@ -2101,3 +2101,18 @@ test_that("Reuse native temporal recognition for KNN row restoration", {
   d <- data.frame(date = as.Date("2021-01-01") + c(1, NA, 3), x = 1:3)
   expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
 })
+
+test_that("Reuse the negative factor dictionary check in KNN donor validation", {
+  f <- impute_na_knn
+  scans <- 0L
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(levels(x)))) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("redundant factor dictionary validation")
+    }
+    base::anyNA(x, ...)
+  }), parent = environment(f))
+  a <- factor(c("x", NA, "y"), exclude = NULL)
+  is.na(a)[[1L]] <- TRUE
+  expect_error(f(data.frame(a, b = 1:3), k = 3L, verbose = FALSE), "Not enough observed donors")
+})
