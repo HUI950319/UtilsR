@@ -269,6 +269,8 @@ plt_upset <- function(data,
         selected_levels <- base::levels(values) %in% query
         if (all(selected_levels)) {
           return(if (NA_character_ %in% query) rep.int(TRUE, length(codes)) else !is.na(codes))
+        } else if (!any(selected_levels) && !(NA_character_ %in% query)) {
+          return(logical(length(codes)))
         } else selected_levels[codes]
       }
       if (anyNA(selected)) selected[is.na(selected)] <- NA_character_ %in% query

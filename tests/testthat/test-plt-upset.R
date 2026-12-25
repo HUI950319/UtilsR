@@ -2734,3 +2734,14 @@ test_that("Bypass missing flag repairs for fully selected factor levels", {
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
+
+test_that("Avoid gathering unselected factor levels for empty UpSet matches", {
+  f <- plt_upset
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(selected_levels)) && !missing(i) && identical(substitute(i), quote(codes))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  d <- data.frame(a = factor(c("x","z",NA)), b = factor(c("a", "b", "a")))
+  run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
+  expect_identical(run(f), run(plt_upset))
+})
