@@ -2137,3 +2137,14 @@ test_that("Reuse KNN special storage flags when saving source columns", {
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
+
+test_that("Avoid calendar coverage scans on native KNN data", {
+  f <- impute_na_knn
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(time_cols))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  skip_if_not_installed("VIM")
+  d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
+  expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
+})

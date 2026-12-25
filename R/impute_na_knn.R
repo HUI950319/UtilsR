@@ -259,7 +259,9 @@ impute_na_knn <- function(data, k = 5, verbose = TRUE) {
                                      what = time_classes)
     flags
   }
-  time_original <- if (all(time_cols)) data_for_impute else if (any(time_cols)) data_for_impute[time_cols]
+  time_original <- if (length(classed_indices)) {
+    if (all(time_cols)) data_for_impute else if (any(time_cols)) data_for_impute[time_cols]
+  }
   native_complete_time <- FALSE
   for (var_name in names(time_original)) {
     x <- time_original[[var_name]]
