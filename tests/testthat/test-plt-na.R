@@ -1366,3 +1366,19 @@ test_that("Use a missing last native observation to skip a full presence check",
   }
   expect_identical(run(f), run(plt_na))
 })
+
+test_that("Certify missing integer dates with a single bound", {
+  f <- plt_na
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  d <- data.frame(blank = rep(NA, 1600L), day = structure(rep(NA_integer_, 1600L), class = "Date"))
+  run <- function(fun) {
+    environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+      list(missing_data, missing_summary, ...)
+    }), parent = environment(fun))
+    fun(d, output = "matrix")
+  }
+  expect_identical(run(f), run(plt_na))
+})

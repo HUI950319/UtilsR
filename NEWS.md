@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `plt_na()` skips a second extrema check when integer calendar storage has no observed values.
+
 * `plt_na()` avoids scanning complete prefixes of ordinary numeric and text columns with a final gap.
 
 * `plt_na()` uses a missing final factor code before scanning for gaps.

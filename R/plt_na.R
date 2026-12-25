@@ -165,7 +165,8 @@ plt_na <- function(
         is.null(names(x)) && is.null(dim(x))) {
       raw <- unclass(x)
       if (is.na(raw[[1L]]) && is.na(raw[[length(raw)]]) &&
-          min(Inf, raw, na.rm = TRUE) == Inf && max(-Inf, raw, na.rm = TRUE) == -Inf) {
+          min(Inf, raw, na.rm = TRUE) == Inf &&
+          (is.integer(raw) || max(-Inf, raw, na.rm = TRUE) == -Inf)) {
         return(all_missing_mask)
       }
     }
