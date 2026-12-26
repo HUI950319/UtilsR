@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Skip the reorder identity sequence when the first index moves.
+
 * `fct_cat()` Reuse a complete short level order for the identity check.
 
 * `fct_cat()` Classify a single reorder vector without a list traversal.

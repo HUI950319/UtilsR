@@ -2707,3 +2707,13 @@ test_that("Reuse a complete short level order for the identity check", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, c("a", "b", "c")), fct_cat(x, c("a", "b", "c")))
 })
+
+test_that("Skip the reorder identity sequence when the first index moves", {
+  f <- fct_cat
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L), levels = seq_len(2048L))
+  expect_identical(f(x, 2048:1), fct_cat(x, 2048:1))
+})
