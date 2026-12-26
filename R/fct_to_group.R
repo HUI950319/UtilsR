@@ -93,8 +93,8 @@ fct_to_group <- function(x, g_lis,
 
   # Auto-name unnamed elements; user names take precedence
   if (length(unnamed) && !is.null(group_indices) && identical(group_size, 0L)) {
-    empty_names <- rep.int(paste0(name_prefix, ""), length(unnamed))
-    if (is.null(cur_names)) cur_names <- empty_names else cur_names[unnamed] <- empty_names
+    if (is.null(cur_names)) cur_names <- rep.int(paste0(name_prefix, ""), length(unnamed)) else
+      cur_names[unnamed] <- paste0(name_prefix, "")
   } else if (length(unnamed) && !is.null(group_indices) && identical(group_size, 1L)) {
     if (length(unnamed) == length(sizes)) {
       cur_names <- paste0(name_prefix, group_indices)

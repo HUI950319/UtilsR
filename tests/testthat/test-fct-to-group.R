@@ -437,3 +437,14 @@ test_that("Read group sizes without copying names into the width vector", {
   groups <- stats::setNames(as.list(1:1024), paste0("C", 1:1024))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Build a single caption for wholly empty named gaps", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(paste0(name_prefix, "")))) stop("redundant rep.int call")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- stats::setNames(rep(list(integer()), 1024L), rep(c("A", ""), 512L))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
