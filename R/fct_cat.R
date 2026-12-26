@@ -660,7 +660,8 @@ fct_cat <- function(x, ...,
         return(structure(rep.int(NA_integer_, n), names = names(x), levels = character(),
                          class = "factor"))
       }
-      if (identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) &&
+      if (identical(first, x[[n]]) && identical(first, x[[n %/% 2L]]) &&
+          grepl("^[ -~]*$", first, useBytes = TRUE) &&
           isTRUE(all(x == first))) {
         return(structure(rep.int(1L, n), names = names(x), levels = first, class = "factor"))
       }

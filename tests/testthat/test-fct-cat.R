@@ -2977,3 +2977,13 @@ test_that("Skip a full character missing mask for an observed middle label", {
   x <- c(NA, rep("b", 3000L), NA)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Reject constant category text before allocating a whole equality vector", {
+  f <- .as_factor
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(x == first))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c("a", rep("b", 3000L), "a")
+  expect_identical(f(x), factor(x))
+})
