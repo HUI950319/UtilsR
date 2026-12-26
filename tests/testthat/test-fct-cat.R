@@ -3047,3 +3047,13 @@ test_that("Skip duplicate label hashing for a single distinct numeric value", {
   x <- c(2, 2, NA_real_)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Skip strict date order scans when endpoint instants coincide", {
+  f <- .as_factor
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered)) && isTRUE(list(...)[["strictly"]])) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2024-01-01") + rep_len(c(0, 1, 0), 3000L)
+  expect_identical(f(x), factor(x))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Skip strict date order scans when endpoint instants coincide.
+
 * `.as_factor()` Skip duplicate label hashing for a single distinct numeric value.
 
 * `.as_factor()` Avoid whole-vector truncation for fractional interior observations.

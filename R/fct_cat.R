@@ -617,7 +617,7 @@ fct_cat <- function(x, ...,
       decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
         isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
       ordered <- if (decreasing) -raw else raw
-      if (isFALSE(is.unsorted(ordered, strictly = TRUE))) {
+      if (isTRUE(ordered[[1L]] < ordered[[n]]) && isFALSE(is.unsorted(ordered, strictly = TRUE))) {
         labels <- as.character(if (decreasing) rev(x) else x)
         if (!anyNA(labels) && !anyDuplicated(labels)) {
           ids <- if (decreasing) seq.int(n, 1L) else seq_len(n)
