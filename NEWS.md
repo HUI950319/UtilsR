@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Check for equal label endpoints before a long ascending character scan.
+
 * `.fct_num_cut()` Rule out impossible integer label spans before checking strict order.
 
 * `.fct_num_cut()` Exclude nonconstant runs with matching endpoints from ascending bin scans.
