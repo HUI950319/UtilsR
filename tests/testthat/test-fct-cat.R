@@ -2787,3 +2787,13 @@ test_that("Use the supplied label for a single singleton recode", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
 })
+
+test_that("Use observed codes for short complete increasing sparse recodes", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("match" = function(x, ...) {
+    if (identical(substitute(x), quote(observed))) stop("redundant match call")
+    base::`match`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), levels = letters)
+  expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
+})

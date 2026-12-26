@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` Use observed codes for short complete increasing sparse recodes.
+
 * `.recode_factor()` Use the supplied label for a single singleton recode.
 
 * `.recode_factor()` Locate a multiple recode from the first width before reducing all sizes.
