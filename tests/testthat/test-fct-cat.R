@@ -2647,3 +2647,13 @@ test_that("Keep one validated group vector instead of flattening it again", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(first = 1:2), checked_indices = TRUE), .recode_factor(x, list(first = 1:2), checked_indices = TRUE))
 })
+
+test_that("Avoid hashing a single replacement level", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(new_labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- ordered(c("a", NA))
+  expect_identical(f(x, new_labels = "only"), fct_cat(x, new_labels = "only"))
+})

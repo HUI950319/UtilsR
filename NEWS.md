@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Avoid hashing a single replacement level.
+
 * `.recode_factor()` Keep one validated group vector instead of flattening it again.
 
 * `.fct_num_cut()` Use known repeated label endpoints to avoid duplicate hashing.
