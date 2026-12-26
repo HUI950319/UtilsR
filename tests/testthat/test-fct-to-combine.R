@@ -2297,3 +2297,13 @@ test_that("Reuse unlabelled packed codes for entirely missing tuples", {
   x <- rep(NA, 1024L)
   expect_identical(f(x, rep(TRUE, 1024L)), fct_to_combine.default(x, rep(TRUE, 1024L)))
 })
+
+test_that("Reuse prefix tuple codes with no row names", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(packed))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(FALSE, TRUE), 2048L)
+  expect_identical(f(rep(FALSE, length(x)), x), fct_to_combine.default(rep(FALSE, length(x)), x))
+})

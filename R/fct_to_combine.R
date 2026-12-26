@@ -265,7 +265,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
     fields <- lapply(seq.int(n_args - 1L, 0L), function(i) bitwAnd(keys, bitwShiftL(1L, i)) != 0L)
     labels <- do.call(paste, c(fields, list(sep = sep)))
-    codes <- if (keys[[length(keys)]] == length(keys) - 1L) unname(packed) else cumsum(present)[packed]
+    codes <- if (keys[[length(keys)]] == length(keys) - 1L) {
+      if (is.null(names(packed))) packed else unname(packed)
+    } else cumsum(present)[packed]
     return(structure(codes, levels = labels, class = "factor"))
   }
   if (length(args) == 1L) {

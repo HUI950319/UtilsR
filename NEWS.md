@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Reuse prefix tuple codes with no row names.
+
 * `fct_to_combine.default()` Reuse unlabelled packed codes for entirely missing tuples.
 
 * `fct_to_combine.default()` Keep plain shared flag codes without an unname pass.
