@@ -175,7 +175,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         if (!is.object(breaks) && n_breaks >= 1024L && breaks[[1L]] > breaks[[n_breaks]] &&
                       isFALSE(is.unsorted(rev(breaks[seq.int(1L, n_breaks, length.out = 32L)]),
                                           strictly = TRUE))) rev(breaks)
-      if (length(reversed) && isFALSE(is.unsorted(reversed, strictly = TRUE))) {
+      if (length(reversed) && (n_breaks == 2L || isFALSE(is.unsorted(reversed, strictly = TRUE)))) {
         breaks <- reversed
       } else {
         if (anyDuplicated(breaks)) {

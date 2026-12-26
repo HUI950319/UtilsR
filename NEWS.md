@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` Reuse the strict descending comparison for reversed break pairs.
+
 * `fct_num()` Check finite pairs of fixed breaks without computing extrema.
 
 * `impute_na_knn()` reuses donor counts for plain columns when wholly absent rows have been filtered.

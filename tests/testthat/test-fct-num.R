@@ -1548,3 +1548,13 @@ test_that("Check finite pairs of fixed breaks without computing extrema", {
   expect_identical(f(x, breaks = c(1, 3)), fct_num(x, breaks = c(1, 3)))
   expect_error(f(x, breaks = c(1, Inf)), "finite")
 })
+
+test_that("Reuse the strict descending comparison for reversed break pairs", {
+  f <- fct_num
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(reversed))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(-Inf, 1, 2, 4, Inf)
+  expect_identical(f(x, breaks = c(3, 1)), fct_num(x, breaks = c(3, 1)))
+})
