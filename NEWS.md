@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` Filter sparse singleton references without set subtraction.
+
 * `.do_binary()` Retain both binary labels when a short tally has no empty cell.
 
 * `.do_binary()` Detect both binary outcomes from an interior code when endpoints agree.

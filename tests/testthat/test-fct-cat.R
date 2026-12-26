@@ -2937,3 +2937,13 @@ test_that("Retain both binary labels when a short tally has no empty cell", {
   x <- ordered(c("a", "b", NA))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Filter sparse singleton references without set subtraction", {
+  f <- .do_binary
+  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+    if (identical(substitute(x), quote(candidate_codes))) stop("redundant setdiff call")
+    base::`setdiff`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b"), levels = letters)
+  expect_identical(f(x, 20L), .do_binary(x, 20L))
+})
