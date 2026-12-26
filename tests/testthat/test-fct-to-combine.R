@@ -2237,3 +2237,13 @@ test_that("Compare the two combination lengths directly", {
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, !x), fct_to_combine.default(x, !x))
 })
+
+test_that("Select the logical packing path without temporary argument ranges", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(n_args))) stop("redundant %in% call")
+    base::`%in%`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(TRUE, FALSE, NA), 3000L)
+  expect_identical(f(x, !x), fct_to_combine.default(x, !x))
+})

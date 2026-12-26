@@ -234,7 +234,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
 
   n <- lens[[1L]]
   n_args <- length(args)
-  if ((n_args %in% 2:4 || (n_args %in% 5:8 && n >= 1024L)) &&
+  if ((n_args >= 2L && (n_args <= 4L || (n_args <= 8L && n >= 1024L))) &&
       all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
     # Missing flag values propagate through the tuple code.
     shared_flags <- n >= 1024L && if (n_args == 2L) identical(args[[1L]], args[[2L]]) else
