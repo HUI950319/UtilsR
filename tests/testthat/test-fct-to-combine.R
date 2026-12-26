@@ -2468,3 +2468,13 @@ test_that("Bypass the packed dimension loop for constant or single varying field
   x <- rep_len(c(1L, 2L, 4L), 6000L)
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })
+
+test_that("Use the sole compact tuple key without an occupancy reduction", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(present))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- rep(1L, 6000L)
+  expect_identical(f(x, x), fct_to_combine.default(x, x))
+})
