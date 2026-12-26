@@ -2957,3 +2957,13 @@ test_that("Use boolean labels directly for complete logical domains", {
   x <- c(a = TRUE, b = FALSE, d = NA)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Use a present final logical value after a missing first observation", {
+  f <- .as_factor
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- c(rep(NA, 4096L), TRUE)
+  expect_identical(f(x), factor(x))
+})
