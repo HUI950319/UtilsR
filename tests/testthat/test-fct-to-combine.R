@@ -2488,3 +2488,13 @@ test_that("Reuse plain prefix codes for compact factor tuples", {
   x <- factor(rep_len(1:3, 3000L))
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })
+
+test_that("Skip the wide packing loop for a single varying component", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(varying)) && !missing(i) && identical(substitute(i), quote(-1L))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(1:5000)
+  expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
+})

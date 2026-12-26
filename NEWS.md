@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Skip the wide packing loop for a single varying component.
+
 * `fct_to_combine.default()` Reuse plain prefix codes for compact factor tuples.
 
 * `fct_to_combine.default()` Use the sole compact tuple key without an occupancy reduction.
