@@ -1713,3 +1713,15 @@ test_that("Exclude nonconstant runs with matching endpoints from ascending bin s
   labels <- letters[1:3]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Rule out impossible integer label spans before checking strict order", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- 1:3
+  b <- 0:4
+  labels <- c(1L, 2L, 2L, 3L)
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
