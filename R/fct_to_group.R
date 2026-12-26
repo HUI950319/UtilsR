@@ -74,7 +74,9 @@ fct_to_group <- function(x, g_lis,
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
     sizes <- lengths(g_lis)
     max_size <- max(sizes)
-    if (min(sizes) == max_size) group_size <- sizes[[1L]]
+    if (sizes[[1L]] == sizes[[length(sizes)]] && min(sizes) == max_size) {
+      group_size <- sizes[[1L]]
+    }
     if (identical(group_size, 1L)) {
       group_indices <- .check_integer_index(unlist(g_lis, use.names = FALSE), "g_lis", nlevels(x))
     } else {

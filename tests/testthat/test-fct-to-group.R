@@ -415,3 +415,14 @@ test_that("Skip singleton selection for wholly multi-index group names", {
   g <- list(c(7L, 1L), 3:5)
   expect_identical(levels(f(x, g))[1:2], c("g7/1", "g3/4/5"))
 })
+
+test_that("Detect unequal grouping widths from their endpoints before reducing sizes", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- c(as.list(1:1023), list(1024:1025))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
