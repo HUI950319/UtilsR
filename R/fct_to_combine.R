@@ -423,7 +423,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.character(v) && !is.object(v) && (early_filter || !anyNA(v))) {
       if (length(v) >= 1024L) {
         label <- v[[1L]]
-        if (identical(label, v[[length(v)]]) && grepl("^[ -~]*$", label, useBytes = TRUE) &&
+        if (identical(label, v[[n]]) && identical(label, v[[n %/% 2L]]) &&
+            grepl("^[ -~]*$", label, useBytes = TRUE) &&
             all(v == label)) {
           return(list(codes = rep.int(1L, length(v)), labels = label))
         }

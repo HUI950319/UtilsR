@@ -2407,3 +2407,13 @@ test_that("Disqualify fractional trailing tuple keys before collecting integer b
   x <- c(1:2000, 3.5)
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
+
+test_that("Test the middle character key before making a constant tuple mask", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(v == label))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c("a", rep("Z", 4096L), "a")
+  expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
+})

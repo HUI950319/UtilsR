@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Test the middle character key before making a constant tuple mask.
+
 * `fct_to_combine.default()` Disqualify fractional trailing tuple keys before collecting integer bounds.
 
 * `fct_to_combine.default()` Reject a constant numeric tuple component from its midpoint.
