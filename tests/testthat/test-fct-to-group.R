@@ -470,3 +470,14 @@ test_that("Skip pair positions when unnamed mixed groups are all singletons", {
   groups <- stats::setNames(c(as.list(1:1023), list(1024:1025)), c(rep("", 1023L), "pair"))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Compute consecutive paired group offsets as an integer sequence", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("-" = function(x, ...) {
+    if (identical(substitute(x), quote(unnamed))) stop("redundant - call")
+    base::`-`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- split(1:2048, rep(1:1024, each = 2L)) |> unname()
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
