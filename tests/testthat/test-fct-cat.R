@@ -2797,3 +2797,13 @@ test_that("Use observed codes for short complete increasing sparse recodes", {
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
 })
+
+test_that("Avoid scanning known complete sparse recode positions for gaps", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(groups))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), levels = letters)
+  expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
+})

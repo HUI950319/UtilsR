@@ -377,7 +377,7 @@ fct_cat <- function(x, ...,
     groups <- if (length(pos) == length(lvls) && (ascending || identical(pos, seq_along(lvls)))) {
       observed
     } else if (identical(observed, pos)) seq_along(pos) else match(observed, pos)
-    if (!anyNA(groups)) {
+    if (rlang::is_reference(groups, observed) || !anyNA(groups)) {
       target <- mapped[groups]
       new_levels <- unique(mapped)
     } else {
