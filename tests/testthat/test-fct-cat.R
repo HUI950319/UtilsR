@@ -2847,3 +2847,13 @@ test_that("Reuse the known trailing gap when collapsing a complete recode", {
   x <- factor(c(rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
+
+test_that("Keep the single label when a dense recode merges the whole dictionary", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(if (min(sizes) > 0L) names(newlevels) else names(newlevels)[sizes > 0L]))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep_len(letters[1:3], 3000L))
+  expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
+})

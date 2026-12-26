@@ -420,7 +420,9 @@ fct_cat <- function(x, ...,
     target
   }
   new_levels <- if (length(pos) == length(lvls)) {
-    if (length(mapped) > length(sizes)) {
+    if (length(sizes) == 1L && length(mapped)) {
+      names(newlevels)
+    } else if (length(mapped) > length(sizes)) {
       unique(if (min(sizes) > 0L) names(newlevels) else names(newlevels)[sizes > 0L])
     } else unique(mapped)
   } else {
