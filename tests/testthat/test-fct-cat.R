@@ -2717,3 +2717,13 @@ test_that("Skip the reorder identity sequence when the first index moves", {
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, 2048:1), fct_cat(x, 2048:1))
 })
+
+test_that("Check strictly increasing numeric orders without duplicate hashing", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L), levels = seq_len(2048L))
+  expect_identical(f(x, 2:1024), fct_cat(x, 2:1024))
+})
