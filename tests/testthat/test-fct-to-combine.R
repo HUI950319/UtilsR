@@ -2177,3 +2177,13 @@ test_that("Skip collision checks for a single wide tuple label", {
   x <- factor(rep(100L, 1500L), levels = 1:5000)
   expect_identical(f(x, x), factor(rep("100 & 100", 1500L)))
 })
+
+test_that("Keep unnamed combination selectors in their original vector", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(vars))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
+  expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
+})

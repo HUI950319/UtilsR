@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.data.frame()` Keep unnamed combination selectors in their original vector.
+
 * `fct_num()` Exclude wide integer histograms using a distant middle observation.
 
 * `fct_num()` Use the final pair to prove variation in incomplete integer quantiles.
