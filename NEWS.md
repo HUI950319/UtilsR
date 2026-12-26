@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` Test position endpoints before scanning a long ascending recode.
+
 * `fct_cat()` Skip duplicate lookups for single character level moves.
 
 * `fct_cat()` Skip the duplicate table for a scalar numeric level move.

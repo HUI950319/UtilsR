@@ -352,7 +352,8 @@ fct_cat <- function(x, ...,
       cli::cli_abort("Level{?s} not found: {.val {bad}}.")
     }
    }
-  ascending <- length(pos) >= 128L && isFALSE(is.unsorted(pos, strictly = TRUE))
+  ascending <- length(pos) >= 128L && pos[[length(pos)]] - pos[[1L]] >= length(pos) - 1L &&
+    isFALSE(is.unsorted(pos, strictly = TRUE))
   if (length(pos) > 1L && !ascending && anyDuplicated(pos)) {
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }

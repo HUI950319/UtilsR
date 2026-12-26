@@ -2747,3 +2747,13 @@ test_that("Skip duplicate lookups for single character level moves", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, "b"), fct_cat(x, "b"))
 })
+
+test_that("Test position endpoints before scanning a long ascending recode", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(pos))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L), levels = seq_len(2048L))
+  expect_identical(f(x, list(rev = 2048:1), checked_indices = TRUE), .recode_factor(x, list(rev = 2048:1), checked_indices = TRUE))
+})
