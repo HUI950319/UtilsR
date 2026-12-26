@@ -2437,3 +2437,14 @@ test_that("Use endpoint order to bypass ascending numeric tuple scans", {
   x <- 6000:1
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
+
+test_that("Return missing factor codes before selecting an empty label dictionary", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(all_levels)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_character_, 1024L), levels = letters)
+  expect_identical(f(x), fct_to_combine.default(x))
+  expect_identical(f(x), factor(rep(NA_character_, 1024L)))
+})

@@ -314,6 +314,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       tally <- .factor_tally(x)
       observed <- tally$codes
+      if (!length(observed)) return(structure(tally$row_codes, levels = character(), class = "factor"))
       all_levels <- levels(x)
       lvls <- if (length(observed) == length(all_levels)) all_levels else all_levels[observed]
       if (is.na(lvls[[length(lvls)]]) || anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
@@ -323,7 +324,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
           "i" = "Choose a different {.arg sep} or relabel the inputs."
         ))
       }
-      codes <- if (length(observed) == n_levels || !length(observed) ||
+      codes <- if (length(observed) == n_levels ||
                    observed[[length(observed)]] == length(observed)) {
         tally$row_codes
       } else if (length(observed) == 1L) {
