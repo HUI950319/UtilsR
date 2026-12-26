@@ -2757,3 +2757,13 @@ test_that("Test position endpoints before scanning a long ascending recode", {
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, list(rev = 2048:1), checked_indices = TRUE), .recode_factor(x, list(rev = 2048:1), checked_indices = TRUE))
 })
+
+test_that("Accept strictly descending recode positions without a duplicate table", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(pos))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L), levels = seq_len(2048L))
+  expect_identical(f(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE), .recode_factor(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE))
+})
