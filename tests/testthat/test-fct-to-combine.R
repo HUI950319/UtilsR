@@ -2287,3 +2287,13 @@ test_that("Keep plain shared flag codes without an unname pass", {
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
+
+test_that("Reuse unlabelled packed codes for entirely missing tuples", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(packed))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA, 1024L)
+  expect_identical(f(x, rep(TRUE, 1024L)), fct_to_combine.default(x, rep(TRUE, 1024L)))
+})
