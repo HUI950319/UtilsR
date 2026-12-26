@@ -2448,3 +2448,13 @@ test_that("Return missing factor codes before selecting an empty label dictionar
   expect_identical(f(x), fct_to_combine.default(x))
   expect_identical(f(x), factor(rep(NA_character_, 1024L)))
 })
+
+test_that("Use each individual timestamp directly for distinct time runs", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant cumsum call")
+    base::`cumsum`(x, ...)
+  }), parent = environment(f))
+  x <- as.Date("2025-01-01") + 1:1500
+  expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
+})

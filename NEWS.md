@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Use each individual timestamp directly for distinct time runs.
+
 * `fct_to_combine.default()` Return missing factor codes before selecting an empty label dictionary.
 
 * `fct_to_combine.default()` Use endpoint order to bypass ascending numeric tuple scans.

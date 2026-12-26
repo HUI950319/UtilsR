@@ -488,7 +488,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       if (isFALSE(is.unsorted(if (decreasing) -time else time)) &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(time)
-        keys <- v[cumsum(sizes)]
+        keys <- if (length(sizes) == n) v else v[cumsum(sizes)]
         positions <- if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes)
         if (decreasing) keys <- rev(keys)
         codes <- if (length(sizes) == n) positions else rep.int(positions, sizes)
