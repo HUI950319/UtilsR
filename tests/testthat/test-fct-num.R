@@ -1577,3 +1577,13 @@ test_that("Check missingness only for binning paths that use it", {
   x <- rep_len(c(1, NA, 3, 7), 4096L)
   expect_identical(f(x, nbins = 3L, type = "equal"), fct_num(x, nbins = 3L, type = "equal"))
 })
+
+test_that("Avoid copying double bounds during numeric bin validation", {
+  f <- fct_num
+  environment(f) <- list2env(list("as.double" = function(x, ...) {
+    if (identical(substitute(x), quote(c(min(numeric_x, na.rm = remove_na), max(numeric_x, na.rm = remove_na))))) stop("redundant as.double call")
+    base::`as.double`(x, ...)
+  }), parent = environment(f))
+  x <- c(1.1, 3.2, NA, 7.4)
+  expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
+})

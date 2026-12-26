@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` Avoid copying double bounds during numeric bin validation.
+
 * `fct_num()` Check missingness only for binning paths that use it.
 
 * `fct_num()` Diagnose repeated extreme cut points before building a hash table.

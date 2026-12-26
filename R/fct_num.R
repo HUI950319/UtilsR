@@ -229,7 +229,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       (plain_x || identical(class(x), "AsIs") || inherits(x, "haven_labelled"))) {
     numeric_x <- if (plain_x) x else as.double(x)
     remove_na <- type == "equal" || has_na
-    bounds <- as.double(c(min(numeric_x, na.rm = remove_na), max(numeric_x, na.rm = remove_na)))
+    bounds <- c(min(numeric_x, na.rm = remove_na), max(numeric_x, na.rm = remove_na))
+    if (!is.double(bounds) || is.object(bounds)) bounds <- as.double(bounds)
     if (is.finite(bounds[1L]) && bounds[1L] == bounds[2L]) {
       cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
     }
