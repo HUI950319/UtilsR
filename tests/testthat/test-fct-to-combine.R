@@ -2267,3 +2267,13 @@ test_that("Use both known shared flag values without slicing them", {
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
+
+test_that("Paste a shared flag pair directly instead of constructing a call", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(substitute(x), quote(paste))) stop("redundant do.call call")
+    base::`do.call`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(TRUE, FALSE, NA), 3000L)
+  expect_identical(f(x, x), fct_to_combine.default(x, x))
+})

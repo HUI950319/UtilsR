@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Paste a shared flag pair directly instead of constructing a call.
+
 * `fct_to_combine.default()` Use both known shared flag values without slicing them.
 
 * `fct_to_combine.default()` Use the observed trailing value in repeated incomplete flag columns.

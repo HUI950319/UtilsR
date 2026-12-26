@@ -246,7 +246,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       has_true <- both || isTRUE(flags[[1L]]) || isTRUE(flags[[n]]) || any(flags, na.rm = TRUE)
       codes <- if (has_false) 1L + flags else as.integer(flags)
       observed <- if (both) c(FALSE, TRUE) else c(FALSE, TRUE)[c(has_false, has_true)]
-      labels <- do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
+      labels <- if (n_args == 2L) paste(observed, observed, sep = sep) else
+        do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
       return(structure(unname(codes), levels = labels, class = "factor"))
     }
     packed <- 2L * args[[1L]] + args[[2L]]
