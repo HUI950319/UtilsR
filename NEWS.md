@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Exclude compact integer bins for fractional lower or upper limits.
+
 * `.as_factor()` Use the direction of numeric endpoints before testing strict order.
 
 * `.as_factor()` Avoid constant category extrema for varying numeric interiors.

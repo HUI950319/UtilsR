@@ -3017,3 +3017,13 @@ test_that("Use the direction of numeric endpoints before testing strict order", 
   x <- rep_len(1:3, 3073L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Exclude compact integer bins for fractional lower or upper limits", {
+  f <- .as_factor
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant trunc call")
+    base::`trunc`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(2.5, 1, 3.5), 4096L)
+  expect_identical(f(x), factor(x))
+})
