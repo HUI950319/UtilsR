@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses donor counts for plain columns when wholly absent rows have been filtered.</p></li>
+<ul><li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Skip the wide packing loop for a single varying component.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reuse plain prefix codes for compact factor tuples.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use the sole compact tuple key without an occupancy reduction.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Bypass the packed dimension loop for constant or single varying fields.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use each individual timestamp directly for distinct time runs.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Return missing factor codes before selecting an empty label dictionary.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use endpoint order to bypass ascending numeric tuple scans.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reject repeated run labels at equal dictionary endpoints.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Test the middle character key before making a constant tuple mask.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Disqualify fractional trailing tuple keys before collecting integer bounds.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reject a constant numeric tuple component from its midpoint.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Check an interior flag before reducing mixed logical components.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Avoid checking a partial missing union after a known complete leading row.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Exclude entirely absent tuples from an observed first row.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Detect incomplete native tuple fields from their final observation.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Skip missing-label scans for a dictionary known to end in NA.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use an observed middle row in a single-level combination.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reject ascending single numeric tuples from endpoint order.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Decode flag pairs from the four possible logical combinations.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reuse prefix tuple codes with no row names.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Reuse unlabelled packed codes for entirely missing tuples.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Keep plain shared flag codes without an unname pass.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Paste a shared flag pair directly instead of constructing a call.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use both known shared flag values without slicing them.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Use the observed trailing value in repeated incomplete flag columns.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Select the logical packing path without temporary argument ranges.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.default()</a></code> Compare the two combination lengths directly.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> Skip the output column read when appending a new combined variable.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> Avoid materializing positions for complete ordinary combination frames.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> Combine complete plain frames directly from their column list.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> Validate nonempty combination selectors without a negation vector.</p></li>
+<li><p><code><a href="../reference/fct_to_combine.html">fct_to_combine.data.frame()</a></code> Keep unnamed combination selectors in their original vector.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Exclude wide integer histograms using a distant middle observation.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Use the final pair to prove variation in incomplete integer quantiles.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Use one collapse for an individual multi-index caption.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Use known short group widths to exclude all multi-index captions.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Build singleton captions without a second character conversion.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Compute consecutive paired group offsets as an integer sequence.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Skip pair positions when unnamed mixed groups are all singletons.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Build mixed singleton captions without a discarded placeholder vector.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Build a single caption for wholly empty named gaps.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Read group sizes without copying names into the width vector.</p></li>
+<li><p><code><a href="../reference/fct_to_group.html">fct_to_group()</a></code> Detect unequal grouping widths from their endpoints before reducing sizes.</p></li>
+<li><p><code>.as_factor()</code> Skip strict date order scans when endpoint instants coincide.</p></li>
+<li><p><code>.as_factor()</code> Skip duplicate label hashing for a single distinct numeric value.</p></li>
+<li><p><code>.as_factor()</code> Avoid whole-vector truncation for fractional interior observations.</p></li>
+<li><p><code>.as_factor()</code> Exclude compact integer bins for fractional lower or upper limits.</p></li>
+<li><p><code>.as_factor()</code> Use the direction of numeric endpoints before testing strict order.</p></li>
+<li><p><code>.as_factor()</code> Avoid constant category extrema for varying numeric interiors.</p></li>
+<li><p><code>.as_factor()</code> Exclude an entirely missing numeric category when its midpoint is observed.</p></li>
+<li><p><code>.as_factor()</code> Reject constant category text before allocating a whole equality vector.</p></li>
+<li><p><code>.as_factor()</code> Skip a full character missing mask for an observed middle label.</p></li>
+<li><p><code>.as_factor()</code> Use a present final logical value after a missing first observation.</p></li>
+<li><p><code>.as_factor()</code> Use boolean labels directly for complete logical domains.</p></li>
+<li><p><code>.do_binary()</code> Filter sparse singleton references without set subtraction.</p></li>
+<li><p><code>.do_binary()</code> Retain both binary labels when a short tally has no empty cell.</p></li>
+<li><p><code>.do_binary()</code> Detect both binary outcomes from an interior code when endpoints agree.</p></li>
+<li><p><code>.do_binary()</code> Mark trailing missing binary rows without a preliminary full scan.</p></li>
+<li><p><code>.do_binary()</code> Avoid scanning all binary references when a middle row is observed.</p></li>
+<li><p><code>.do_binary()</code> Confirm a single binary level from a middle row.</p></li>
+<li><p><code>.do_binary()</code> Use reference endpoints before checking ascending binary indices.</p></li>
+<li><p><code>.recode_factor()</code> Bypass the recode coverage mask for a dense factor with no observed levels.</p></li>
+<li><p><code>.recode_factor()</code> Drop unused original labels directly for a dense identity mapping.</p></li>
+<li><p><code>.recode_factor()</code> Keep the single label when a dense recode merges the whole dictionary.</p></li>
+<li><p><code>.recode_factor()</code> Reuse the known trailing gap when collapsing a complete recode.</p></li>
+<li><p><code>.recode_factor()</code> Check the middle code before scanning a collapsed factor for missingness.</p></li>
+<li><p><code>.recode_factor()</code> Reduce repeated sparse group labels before expanding the output dictionary.</p></li>
+<li><p><code>.recode_factor()</code> Reuse mapped sparse labels when all targets are in order.</p></li>
+<li><p><code>.recode_factor()</code> Avoid scanning known complete sparse recode positions for gaps.</p></li>
+<li><p><code>.recode_factor()</code> Use observed codes for short complete increasing sparse recodes.</p></li>
+<li><p><code>.recode_factor()</code> Use the supplied label for a single singleton recode.</p></li>
+<li><p><code>.recode_factor()</code> Locate a multiple recode from the first width before reducing all sizes.</p></li>
+<li><p><code>.fct_num_cut()</code> Check the middle value before scanning a proposed lowest interval.</p></li>
+<li><p><code>.recode_factor()</code> Accept strictly descending recode positions without a duplicate table.</p></li>
+<li><p><code>.recode_factor()</code> Test position endpoints before scanning a long ascending recode.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Skip duplicate lookups for single character level moves.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Skip the duplicate table for a scalar numeric level move.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Check strictly increasing numeric orders without duplicate hashing.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Skip the reorder identity sequence when the first index moves.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Reuse a complete short level order for the identity check.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Classify a single reorder vector without a list traversal.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Bypass name reductions on unnamed reorder arguments.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Reuse the checked replacement vector when updating label metadata.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Send labels with equal endpoints directly to factor merging.</p></li>
+<li><p><code><a href="../reference/fct_cat.html">fct_cat()</a></code> Avoid hashing a single replacement level.</p></li>
+<li><p><code>.recode_factor()</code> Keep one validated group vector instead of flattening it again.</p></li>
+<li><p><code>.fct_num_cut()</code> Use known repeated label endpoints to avoid duplicate hashing.</p></li>
+<li><p><code>.fct_num_cut()</code> Check for equal label endpoints before a long ascending character scan.</p></li>
+<li><p><code>.fct_num_cut()</code> Rule out impossible integer label spans before checking strict order.</p></li>
+<li><p><code>.fct_num_cut()</code> Exclude nonconstant runs with matching endpoints from ascending bin scans.</p></li>
+<li><p><code>.fct_num_cut()</code> Skip shared-bin probes when the outer split separates the endpoints.</p></li>
+<li><p><code>.fct_num_cut()</code> Bypass lower extrema for an unbounded first interval.</p></li>
+<li><p><code>.fct_num_cut()</code> Screen exterior ranges against a middle value before scanning.</p></li>
+<li><p><code>.fct_num_cut()</code> Reject constant numeric samples from an interior value before reducing them.</p></li>
+<li><p><code>.fct_num_cut()</code> Rule out a shared top interval from an interior observation.</p></li>
+<li><p><code>.fct_num_cut()</code> Use a middle observation to rule out one-sided binary cuts.</p></li>
+<li><p><code>.fct_num_cut()</code> Detect a missing last observation before scanning a single interval.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Use plain integer extrema for compact quantile histograms.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Bypass full integer range checks when a middle value proves variation.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Compute numeric bin magnitudes without allocating an absolute range.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Avoid copying double bounds during numeric bin validation.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Check missingness only for binning paths that use it.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Diagnose repeated extreme cut points before building a hash table.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Reuse the strict descending comparison for reversed break pairs.</p></li>
+<li><p><code><a href="../reference/fct_num.html">fct_num()</a></code> Check finite pairs of fixed breaks without computing extrema.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses donor counts for plain columns when wholly absent rows have been filtered.</p></li>
 <li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> gathers absent variable names only when the selected subset includes an unknown column.</p></li>
 <li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> bypasses the factor backup decision for unclassed frames.</p></li>
 <li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> skips time-column summary checks if no predictor is classed.</p></li>

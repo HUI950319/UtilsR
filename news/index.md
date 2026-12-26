@@ -2,6 +2,325 @@
 
 ## UtilsR 0.6.24
 
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Skip the wide packing loop for a single varying component.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reuse plain prefix codes for compact factor tuples.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use the sole compact tuple key without an occupancy reduction.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Bypass the packed dimension loop for constant or single varying
+  fields.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use each individual timestamp directly for distinct time runs.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Return missing factor codes before selecting an empty label
+  dictionary.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use endpoint order to bypass ascending numeric tuple scans.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reject repeated run labels at equal dictionary endpoints.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Test the middle character key before making a constant tuple mask.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Disqualify fractional trailing tuple keys before collecting integer
+  bounds.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reject a constant numeric tuple component from its midpoint.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Check an interior flag before reducing mixed logical components.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Avoid checking a partial missing union after a known complete leading
+  row.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Exclude entirely absent tuples from an observed first row.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Detect incomplete native tuple fields from their final observation.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Skip missing-label scans for a dictionary known to end in NA.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use an observed middle row in a single-level combination.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reject ascending single numeric tuples from endpoint order.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Decode flag pairs from the four possible logical combinations.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reuse prefix tuple codes with no row names.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Reuse unlabelled packed codes for entirely missing tuples.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Keep plain shared flag codes without an unname pass.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Paste a shared flag pair directly instead of constructing a call.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use both known shared flag values without slicing them.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Use the observed trailing value in repeated incomplete flag columns.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Select the logical packing path without temporary argument ranges.
+
+- [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Compare the two combination lengths directly.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Skip the output column read when appending a new combined variable.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Avoid materializing positions for complete ordinary combination
+  frames.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Combine complete plain frames directly from their column list.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Validate nonempty combination selectors without a negation vector.
+
+- [`fct_to_combine.data.frame()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
+  Keep unnamed combination selectors in their original vector.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Exclude wide integer histograms using a distant middle observation.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Use the final pair to prove variation in incomplete integer quantiles.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Use one collapse for an individual multi-index caption.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Use known short group widths to exclude all multi-index captions.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Build singleton captions without a second character conversion.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Compute consecutive paired group offsets as an integer sequence.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Skip pair positions when unnamed mixed groups are all singletons.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Build mixed singleton captions without a discarded placeholder vector.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Build a single caption for wholly empty named gaps.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Read group sizes without copying names into the width vector.
+
+- [`fct_to_group()`](https://hui950319.github.io/UtilsR/reference/fct_to_group.md)
+  Detect unequal grouping widths from their endpoints before reducing
+  sizes.
+
+- `.as_factor()` Skip strict date order scans when endpoint instants
+  coincide.
+
+- `.as_factor()` Skip duplicate label hashing for a single distinct
+  numeric value.
+
+- `.as_factor()` Avoid whole-vector truncation for fractional interior
+  observations.
+
+- `.as_factor()` Exclude compact integer bins for fractional lower or
+  upper limits.
+
+- `.as_factor()` Use the direction of numeric endpoints before testing
+  strict order.
+
+- `.as_factor()` Avoid constant category extrema for varying numeric
+  interiors.
+
+- `.as_factor()` Exclude an entirely missing numeric category when its
+  midpoint is observed.
+
+- `.as_factor()` Reject constant category text before allocating a whole
+  equality vector.
+
+- `.as_factor()` Skip a full character missing mask for an observed
+  middle label.
+
+- `.as_factor()` Use a present final logical value after a missing first
+  observation.
+
+- `.as_factor()` Use boolean labels directly for complete logical
+  domains.
+
+- `.do_binary()` Filter sparse singleton references without set
+  subtraction.
+
+- `.do_binary()` Retain both binary labels when a short tally has no
+  empty cell.
+
+- `.do_binary()` Detect both binary outcomes from an interior code when
+  endpoints agree.
+
+- `.do_binary()` Mark trailing missing binary rows without a preliminary
+  full scan.
+
+- `.do_binary()` Avoid scanning all binary references when a middle row
+  is observed.
+
+- `.do_binary()` Confirm a single binary level from a middle row.
+
+- `.do_binary()` Use reference endpoints before checking ascending
+  binary indices.
+
+- `.recode_factor()` Bypass the recode coverage mask for a dense factor
+  with no observed levels.
+
+- `.recode_factor()` Drop unused original labels directly for a dense
+  identity mapping.
+
+- `.recode_factor()` Keep the single label when a dense recode merges
+  the whole dictionary.
+
+- `.recode_factor()` Reuse the known trailing gap when collapsing a
+  complete recode.
+
+- `.recode_factor()` Check the middle code before scanning a collapsed
+  factor for missingness.
+
+- `.recode_factor()` Reduce repeated sparse group labels before
+  expanding the output dictionary.
+
+- `.recode_factor()` Reuse mapped sparse labels when all targets are in
+  order.
+
+- `.recode_factor()` Avoid scanning known complete sparse recode
+  positions for gaps.
+
+- `.recode_factor()` Use observed codes for short complete increasing
+  sparse recodes.
+
+- `.recode_factor()` Use the supplied label for a single singleton
+  recode.
+
+- `.recode_factor()` Locate a multiple recode from the first width
+  before reducing all sizes.
+
+- `.fct_num_cut()` Check the middle value before scanning a proposed
+  lowest interval.
+
+- `.recode_factor()` Accept strictly descending recode positions without
+  a duplicate table.
+
+- `.recode_factor()` Test position endpoints before scanning a long
+  ascending recode.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Skip duplicate lookups for single character level moves.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Skip the duplicate table for a scalar numeric level move.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Check strictly increasing numeric orders without duplicate hashing.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Skip the reorder identity sequence when the first index moves.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Reuse a complete short level order for the identity check.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Classify a single reorder vector without a list traversal.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Bypass name reductions on unnamed reorder arguments.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Reuse the checked replacement vector when updating label metadata.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Send labels with equal endpoints directly to factor merging.
+
+- [`fct_cat()`](https://hui950319.github.io/UtilsR/reference/fct_cat.md)
+  Avoid hashing a single replacement level.
+
+- `.recode_factor()` Keep one validated group vector instead of
+  flattening it again.
+
+- `.fct_num_cut()` Use known repeated label endpoints to avoid duplicate
+  hashing.
+
+- `.fct_num_cut()` Check for equal label endpoints before a long
+  ascending character scan.
+
+- `.fct_num_cut()` Rule out impossible integer label spans before
+  checking strict order.
+
+- `.fct_num_cut()` Exclude nonconstant runs with matching endpoints from
+  ascending bin scans.
+
+- `.fct_num_cut()` Skip shared-bin probes when the outer split separates
+  the endpoints.
+
+- `.fct_num_cut()` Bypass lower extrema for an unbounded first interval.
+
+- `.fct_num_cut()` Screen exterior ranges against a middle value before
+  scanning.
+
+- `.fct_num_cut()` Reject constant numeric samples from an interior
+  value before reducing them.
+
+- `.fct_num_cut()` Rule out a shared top interval from an interior
+  observation.
+
+- `.fct_num_cut()` Use a middle observation to rule out one-sided binary
+  cuts.
+
+- `.fct_num_cut()` Detect a missing last observation before scanning a
+  single interval.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Use plain integer extrema for compact quantile histograms.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Bypass full integer range checks when a middle value proves variation.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Compute numeric bin magnitudes without allocating an absolute range.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Avoid copying double bounds during numeric bin validation.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Check missingness only for binning paths that use it.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Diagnose repeated extreme cut points before building a hash table.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Reuse the strict descending comparison for reversed break pairs.
+
+- [`fct_num()`](https://hui950319.github.io/UtilsR/reference/fct_num.md)
+  Check finite pairs of fixed breaks without computing extrema.
+
 - [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
   reuses donor counts for plain columns when wholly absent rows have
   been filtered.
