@@ -489,7 +489,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         (n_labels == 1L ||
          (n_labels > 128L && labels[[1L]] != labels[[n_labels]] &&
              isFALSE(is.unsorted(labels, strictly = TRUE))) ||
-         !anyDuplicated(labels)))) {
+         (labels[[1L]] != labels[[n_labels]] && !anyDuplicated(labels))))) {
       return(structure(codes, levels = labels, class = "factor"))
     }
     return(factor(codes, levels = seq_along(labels), labels = labels))

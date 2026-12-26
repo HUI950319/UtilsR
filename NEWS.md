@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Use known repeated label endpoints to avoid duplicate hashing.
+
 * `.fct_num_cut()` Check for equal label endpoints before a long ascending character scan.
 
 * `.fct_num_cut()` Rule out impossible integer label spans before checking strict order.

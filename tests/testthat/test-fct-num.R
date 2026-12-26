@@ -1737,3 +1737,15 @@ test_that("Check for equal label endpoints before a long ascending character sca
   labels <- rep("same", 200L)
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Use known repeated label endpoints to avoid duplicate hashing", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- 1:3
+  b <- 0:3
+  labels <- c("A", "B", "A")
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
