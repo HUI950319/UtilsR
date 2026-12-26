@@ -437,7 +437,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       if (outside) code <- NA_integer_
       if (is.null(code) && !is.object(x) && n >= 1024L && last >= 4L &&
           !is.na(x[[1L]]) && !is.na(x[[n]]) &&
-          (x[[1L]] <= breaks[[2L]]) == (x[[n]] <= breaks[[2L]])) {
+          (x[[1L]] <= breaks[[2L]]) == (x[[n]] <= breaks[[2L]]) &&
+          (x[[1L]] > breaks[[last - 1L]]) == (x[[n]] > breaks[[last - 1L]])) {
         end_codes <- .bincode(x[c(1L, n)], breaks, right = TRUE, include.lowest = TRUE)
         if (isTRUE(end_codes[[1L]] == end_codes[[2L]]) &&
             !(breaks[[1L]] == -Inf && breaks[[last]] == Inf && end_codes[[1L]] == last - 1L)) {

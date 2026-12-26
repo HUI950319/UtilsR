@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Skip shared-bin probes when the outer split separates the endpoints.
+
 * `.fct_num_cut()` Bypass lower extrema for an unbounded first interval.
 
 * `.fct_num_cut()` Screen exterior ranges against a middle value before scanning.

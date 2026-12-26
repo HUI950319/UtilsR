@@ -1689,3 +1689,15 @@ test_that("Bypass lower extrema for an unbounded first interval", {
   labels <- letters[1:3]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Skip shared-bin probes when the outer split separates the endpoints", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+    if (identical(substitute(x), quote(x[c(1L, n)]))) stop("redundant .bincode call")
+    base::`.bincode`(x, ...)
+  }), parent = environment(f))
+  x <- 2:4097
+  b <- c(-Inf, 1, 10, Inf)
+  labels <- letters[1:3]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
