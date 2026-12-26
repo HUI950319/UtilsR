@@ -1567,3 +1567,13 @@ test_that("Diagnose repeated extreme cut points before building a hash table", {
   }), parent = environment(f))
   expect_error(f(1:4, breaks = c(1, 4:100, 1)), "distinct")
 })
+
+test_that("Check missingness only for binning paths that use it", {
+  f <- fct_num
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(1, NA, 3, 7), 4096L)
+  expect_identical(f(x, nbins = 3L, type = "equal"), fct_num(x, nbins = 3L, type = "equal"))
+})

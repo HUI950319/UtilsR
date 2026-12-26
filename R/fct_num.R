@@ -208,7 +208,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     cli::cli_abort("{.arg nbins} must be a single finite integer >= 2 and < {(.Machine$integer.max)}.")
   }
   nbins <- as.integer(nbins)
-  has_na <- !plain_x || is.na(x[[1L]]) || is.na(x[[length(x)]]) || anyNA(x)
+  has_na <- !plain_x || (type == "quantile" &&
+    (is.na(x[[1L]]) || is.na(x[[length(x)]]) || anyNA(x)))
   plain_range <- NULL
   integer_quantiles <- plain_x && is.integer(x) && type == "quantile"
   integer_range <- NULL
@@ -227,7 +228,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   if (!integer_quantiles &&
       (plain_x || identical(class(x), "AsIs") || inherits(x, "haven_labelled"))) {
     numeric_x <- if (plain_x) x else as.double(x)
-    bounds <- as.double(c(min(numeric_x, na.rm = has_na), max(numeric_x, na.rm = has_na)))
+    remove_na <- type == "equal" || has_na
+    bounds <- as.double(c(min(numeric_x, na.rm = remove_na), max(numeric_x, na.rm = remove_na)))
     if (is.finite(bounds[1L]) && bounds[1L] == bounds[2L]) {
       cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
     }
