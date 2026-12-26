@@ -2347,3 +2347,13 @@ test_that("Skip missing-label scans for a dictionary known to end in NA", {
   x <- factor(c("a", "b", NA), exclude = NULL)
   expect_identical(f(x), fct_to_combine.default(x))
 })
+
+test_that("Detect incomplete native tuple fields from their final observation", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (!is.object(x) && length(x) == 3000L && is.na(x[[3000L]])) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:2999, NA_integer_)
+  expect_identical(f(x, 1:3000), fct_to_combine.default(x, 1:3000))
+})
