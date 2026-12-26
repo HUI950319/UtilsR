@@ -245,7 +245,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       has_false <- both || isFALSE(flags[[1L]]) || isFALSE(flags[[n]]) || !all(flags, na.rm = TRUE)
       has_true <- both || isTRUE(flags[[1L]]) || isTRUE(flags[[n]]) || any(flags, na.rm = TRUE)
       codes <- if (has_false) 1L + flags else as.integer(flags)
-      observed <- c(FALSE, TRUE)[c(has_false, has_true)]
+      observed <- if (both) c(FALSE, TRUE) else c(FALSE, TRUE)[c(has_false, has_true)]
       labels <- do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
       return(structure(unname(codes), levels = labels, class = "factor"))
     }

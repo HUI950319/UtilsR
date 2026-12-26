@@ -2257,3 +2257,13 @@ test_that("Use the observed trailing value in repeated incomplete flag columns",
   x <- c(rep(NA, 4096L), TRUE)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
+
+test_that("Use both known shared flag values without slicing them", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(c(FALSE, TRUE))) && !missing(i) && identical(substitute(i), quote(c(has_false, has_true)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(FALSE, TRUE), 2048L)
+  expect_identical(f(x, x), fct_to_combine.default(x, x))
+})
