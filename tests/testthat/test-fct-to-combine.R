@@ -2478,3 +2478,13 @@ test_that("Use the sole compact tuple key without an occupancy reduction", {
   x <- rep(1L, 6000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
+
+test_that("Reuse plain prefix codes for compact factor tuples", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(packed))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep_len(1:3, 3000L))
+  expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
+})
