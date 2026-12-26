@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Use the direction of numeric endpoints before testing strict order.
+
 * `.as_factor()` Avoid constant category extrema for varying numeric interiors.
 
 * `.as_factor()` Exclude an entirely missing numeric category when its midpoint is observed.

@@ -708,7 +708,8 @@ fct_cat <- function(x, ...,
     decreasing <- n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
       isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
     ordered_values <- if (decreasing) -x else x
-    if (isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
+    if ((n < 1024L || isTRUE(ordered_values[[1L]] < ordered_values[[n]])) &&
+        isFALSE(is.unsorted(ordered_values, strictly = TRUE))) {
       distinct <- if (decreasing) rev(x) else x
       codes <- if (decreasing) seq.int(n, 1L) else seq_along(x)
     } else if (n >= 1024L && (is.double(x) || isTRUE(abs(as.double(x[[n]]) - x[[1L]]) >= 2048)) &&

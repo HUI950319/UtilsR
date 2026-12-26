@@ -3007,3 +3007,13 @@ test_that("Avoid constant category extrema for varying numeric interiors", {
   x <- c(1L, rep(8L, 4096L), 1L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Use the direction of numeric endpoints before testing strict order", {
+  f <- .as_factor
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ordered_values))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(1:3, 3073L)
+  expect_identical(f(x), factor(x))
+})
