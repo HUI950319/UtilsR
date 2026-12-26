@@ -2877,3 +2877,13 @@ test_that("Bypass the recode coverage mask for a dense factor with no observed l
   x <- factor(rep(NA_character_, 256L), levels = letters)
   expect_identical(f(x, list(Z = "c")), .recode_factor(x, list(Z = "c")))
 })
+
+test_that("Use reference endpoints before checking ascending binary indices", {
+  f <- .do_binary
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(ref_idx))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- factor(1:512)
+  expect_identical(f(x, 400:1), .do_binary(x, 400:1))
+})
