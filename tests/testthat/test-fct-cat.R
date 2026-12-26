@@ -2737,3 +2737,13 @@ test_that("Skip the duplicate table for a scalar numeric level move", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, 2L), fct_cat(x, 2L))
 })
+
+test_that("Skip duplicate lookups for single character level moves", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (is.integer(x) && length(x) == 1L) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, "b"), fct_cat(x, "b"))
+})

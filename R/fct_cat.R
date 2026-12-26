@@ -284,7 +284,7 @@ fct_cat <- function(x, ...,
     if (length(indices) < 128L && !is.object(new_order) && is.character(new_order) &&
         identical(indices, seq_along(indices)) && is.null(names(cur)) &&
         identical(new_order, if (length(indices) == length(cur)) cur else cur[indices])) return(x)
-    if (anyDuplicated(if (!is.object(new_order) && is.character(new_order)) indices else new_order)) {
+    if (length(indices) > 1L && anyDuplicated(if (!is.object(new_order) && is.character(new_order)) indices else new_order)) {
       cli::cli_abort("Reorder levels must not be duplicated.")
     }
     if (length(indices) == length(cur)) return(.relevel_factor(x, new_order, indices))
