@@ -505,7 +505,7 @@ fct_cat <- function(x, ...,
     if (n_lvl > 1L && length(ref_idx) == n_lvl && length(x) >= 1024L) {
       codes <- unclass(x)
       n <- length(codes)
-      all_missing <- is.na(codes[[1L]]) && is.na(codes[[n]]) &&
+      all_missing <- is.na(codes[[1L]]) && is.na(codes[[n]]) && is.na(codes[[n %/% 2L]]) &&
         max(0L, codes, na.rm = TRUE) == 0L
       if (all_missing) {
       out <- codes

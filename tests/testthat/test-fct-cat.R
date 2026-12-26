@@ -2897,3 +2897,13 @@ test_that("Confirm a single binary level from a middle row", {
   x <- factor(c(NA, rep("a", 3000L), NA))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Avoid scanning all binary references when a middle row is observed", {
+  f <- .do_binary
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
+  expect_identical(f(x, 1:3), .do_binary(x, 1:3))
+})
