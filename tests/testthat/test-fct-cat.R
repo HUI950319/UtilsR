@@ -2867,3 +2867,13 @@ test_that("Drop unused original labels directly for a dense identity mapping", {
   x <- factor(c("a", "b", NA, "b"), levels = letters[1:3])
   expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
 })
+
+test_that("Bypass the recode coverage mask for a dense factor with no observed levels", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("logical" = function(x, ...) {
+    if (identical(substitute(x), quote(length(new_levels)))) stop("redundant logical call")
+    base::`logical`(x, ...)
+  }), parent = environment(f))
+  x <- factor(rep(NA_character_, 256L), levels = letters)
+  expect_identical(f(x, list(Z = "c")), .recode_factor(x, list(Z = "c")))
+})

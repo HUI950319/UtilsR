@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` Bypass the recode coverage mask for a dense factor with no observed levels.
+
 * `.recode_factor()` Drop unused original labels directly for a dense identity mapping.
 
 * `.recode_factor()` Keep the single label when a dense recode merges the whole dictionary.

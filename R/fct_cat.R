@@ -446,6 +446,10 @@ fct_cat <- function(x, ...,
     return(out)
   }
   observed <- .factor_tally(x)$codes
+  if (!length(observed) && identical(class(x), "factor")) {
+    attributes(x) <- .factor_attributes(x, character(), drop_scores = !identical(target, lvls))
+    return(x)
+  }
   if (length(observed) == length(lvls) && identical(target, new_levels)) {
     if (identical(target, lvls)) return(x)
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
