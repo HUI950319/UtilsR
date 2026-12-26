@@ -2987,3 +2987,13 @@ test_that("Reject constant category text before allocating a whole equality vect
   x <- c("a", rep("b", 3000L), "a")
   expect_identical(f(x), factor(x))
 })
+
+test_that("Exclude an entirely missing numeric category when its midpoint is observed", {
+  f <- .as_factor
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_integer_, 1:4096, NA_integer_)
+  expect_identical(f(x), factor(x))
+})

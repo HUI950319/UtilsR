@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Exclude an entirely missing numeric category when its midpoint is observed.
+
 * `.as_factor()` Reject constant category text before allocating a whole equality vector.
 
 * `.as_factor()` Skip a full character missing mask for an observed middle label.

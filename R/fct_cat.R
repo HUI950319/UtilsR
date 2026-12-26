@@ -694,7 +694,7 @@ fct_cat <- function(x, ...,
   if (!is.object(x) && is.null(dim(x)) && (is.double(x) || is.integer(x))) {
     n <- length(x)
     first <- if (n >= 1024L) x[[1L]]
-    if (length(first) && is.na(first) && is.na(x[[n]]) &&
+    if (length(first) && is.na(first) && is.na(x[[n]]) && is.na(x[[n %/% 2L]]) &&
         min(Inf, x, na.rm = TRUE) == Inf &&
         (is.integer(x) || max(-Inf, x, na.rm = TRUE) == -Inf)) {
       codes <- if (is.integer(x)) as.integer(x) else rep.int(NA_integer_, n)
