@@ -2397,3 +2397,13 @@ test_that("Reject a constant numeric tuple component from its midpoint", {
   x <- c(1L, rep(2L, 4096L), 1L)
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
+
+test_that("Disqualify fractional trailing tuple keys before collecting integer bounds", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:2000, 3.5)
+  expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
+})

@@ -402,7 +402,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
     }
     if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&
-        (is.integer(v) || isTRUE(v[[1L]] == trunc(v[[1L]])))) {
+        (is.integer(v) || isTRUE(v[[1L]] == trunc(v[[1L]]) && v[[n]] == trunc(v[[n]])))) {
       lower <- min(Inf, v, na.rm = TRUE)
       if (is.finite(lower)) {
         upper <- max(v, na.rm = TRUE)
