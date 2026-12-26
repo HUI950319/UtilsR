@@ -2697,3 +2697,13 @@ test_that("Classify a single reorder vector without a list traversal", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, c("b", "c")), fct_cat(x, c("b", "c")))
 })
+
+test_that("Reuse a complete short level order for the identity check", {
+  f <- fct_cat
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(cur)) && !missing(i) && identical(substitute(i), quote(indices))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, c("a", "b", "c")), fct_cat(x, c("a", "b", "c")))
+})
