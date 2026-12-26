@@ -2837,3 +2837,13 @@ test_that("Check the middle code before scanning a collapsed factor for missingn
   x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
+
+test_that("Reuse the known trailing gap when collapsing a complete recode", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(letters[1:3], 1000L), NA))
+  expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
+})
