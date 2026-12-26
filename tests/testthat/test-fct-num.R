@@ -1629,3 +1629,15 @@ test_that("Detect a missing last observation before scanning a single interval",
   labels <- "all"
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Use a middle observation to rule out one-sided binary cuts", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- c(0, rep(1, 2048), 0)
+  b <- c(-Inf, 0, Inf)
+  labels <- c("a", "b")
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

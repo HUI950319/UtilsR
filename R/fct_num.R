@@ -394,7 +394,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
                  (covered || (breaks[[1L]] == -Inf && breaks[[3L]] == Inf))) {
       # When the endpoints cover the data, only the internal break matters.
       cutpoint <- breaks[[2L]]
-      same_side <- length(x) >= 1024L && isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint))
+      same_side <- length(x) >= 1024L &&
+        isTRUE((x[[1L]] > cutpoint) == (x[[length(x)]] > cutpoint)) &&
+        isTRUE((x[[1L]] > cutpoint) == (x[[length(x) %/% 2L]] > cutpoint))
       code <- if (same_side) {
         if (x[[1L]] > cutpoint) {
           if (isTRUE(min(x) > cutpoint)) 2L
