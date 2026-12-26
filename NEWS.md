@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` Detect both binary outcomes from an interior code when endpoints agree.
+
 * `.do_binary()` Mark trailing missing binary rows without a preliminary full scan.
 
 * `.do_binary()` Avoid scanning all binary references when a middle row is observed.

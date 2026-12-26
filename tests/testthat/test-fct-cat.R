@@ -2917,3 +2917,13 @@ test_that("Mark trailing missing binary rows without a preliminary full scan", {
   x <- factor(c(rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, 1:3), .do_binary(x, 1:3))
 })
+
+test_that("Detect both binary outcomes from an interior code when endpoints agree", {
+  f <- .do_binary
+  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+    if (identical(substitute(x), quote(out))) stop("redundant tabulate call")
+    base::`tabulate`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", rep("b", 3000L), "a"))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})
