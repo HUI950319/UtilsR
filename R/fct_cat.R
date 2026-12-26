@@ -236,7 +236,8 @@ fct_cat <- function(x, ...,
     return(.recode_factor(x, dots))
   } else {
     cur <- levels(x)
-    is_character <- vapply(dots, is.character, logical(1L))
+    is_character <- if (length(dots) == 1L) is.character(dots[[1L]]) else
+      vapply(dots, is.character, logical(1L))
     if (any(is_character) && !all(is_character)) {
       cli::cli_abort("Reorder arguments cannot mix character levels with numeric or other index types.")
     }

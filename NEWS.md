@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Classify a single reorder vector without a list traversal.
+
 * `fct_cat()` Bypass name reductions on unnamed reorder arguments.
 
 * `fct_cat()` Reuse the checked replacement vector when updating label metadata.

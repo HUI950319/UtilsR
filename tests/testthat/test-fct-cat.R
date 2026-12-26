@@ -2687,3 +2687,13 @@ test_that("Bypass name reductions on unnamed reorder arguments", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, 3L, 2L), fct_cat(x, 3L, 2L))
 })
+
+test_that("Classify a single reorder vector without a list traversal", {
+  f <- fct_cat
+  environment(f) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+    if (identical(substitute(FUN), quote(is.character))) stop("redundant vapply call")
+    base::vapply(X, FUN, FUN.VALUE, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, c("b", "c")), fct_cat(x, c("b", "c")))
+})
