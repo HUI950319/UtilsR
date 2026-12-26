@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Reject a constant numeric tuple component from its midpoint.
+
 * `fct_to_combine.default()` Check an interior flag before reducing mixed logical components.
 
 * `fct_to_combine.default()` Avoid checking a partial missing union after a known complete leading row.

@@ -398,7 +398,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(list(codes = v + 1L, labels = c("FALSE", "TRUE")))
     }
     if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&
-        isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
+        isTRUE(v[[1L]] == v[[n]] && v[[1L]] == v[[n %/% 2L]] && min(v) == max(v))) {
       return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
     }
     if (!is.object(v) && (is.integer(v) || is.double(v)) && n > 1024L &&

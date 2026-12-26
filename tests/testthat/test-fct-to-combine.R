@@ -2387,3 +2387,13 @@ test_that("Check an interior flag before reducing mixed logical components", {
   x <- c(TRUE, rep(FALSE, 4096L), TRUE)
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
+
+test_that("Reject a constant numeric tuple component from its midpoint", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1L, rep(2L, 4096L), 1L)
+  expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
+})
