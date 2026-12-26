@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` Read group sizes without copying names into the width vector.
+
 * `fct_to_group()` Detect unequal grouping widths from their endpoints before reducing sizes.
 
 * `.as_factor()` Skip strict date order scans when endpoint instants coincide.

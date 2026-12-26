@@ -72,7 +72,7 @@ fct_to_group <- function(x, g_lis,
   group_indices <- NULL
   group_size <- sizes <- NULL
   if (length(g_lis) >= 1024L && all(vapply(g_lis, plain_indices, logical(1L)))) {
-    sizes <- lengths(g_lis)
+    sizes <- lengths(g_lis, use.names = FALSE)
     max_size <- max(sizes)
     if (sizes[[1L]] == sizes[[length(sizes)]] && min(sizes) == max_size) {
       group_size <- sizes[[1L]]

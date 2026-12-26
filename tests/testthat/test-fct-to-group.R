@@ -426,3 +426,14 @@ test_that("Detect unequal grouping widths from their endpoints before reducing s
   groups <- c(as.list(1:1023), list(1024:1025))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Read group sizes without copying names into the width vector", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("lengths" = function(x, ...) {
+    if (identical(substitute(x), quote(g_lis)) && is.null(list(...)[["use.names"]])) stop("redundant lengths call")
+    base::`lengths`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- stats::setNames(as.list(1:1024), paste0("C", 1:1024))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
