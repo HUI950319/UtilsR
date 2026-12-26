@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` Bypass full integer range checks when a middle value proves variation.
+
 * `fct_num()` Compute numeric bin magnitudes without allocating an absolute range.
 
 * `fct_num()` Avoid copying double bounds during numeric bin validation.
