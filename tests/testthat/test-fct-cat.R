@@ -3027,3 +3027,13 @@ test_that("Exclude compact integer bins for fractional lower or upper limits", {
   x <- rep_len(c(2.5, 1, 3.5), 4096L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Avoid whole-vector truncation for fractional interior observations", {
+  f <- .as_factor
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant trunc call")
+    base::`trunc`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(1, 3, 2, 1.5), 4096L)
+  expect_identical(f(x), factor(x))
+})
