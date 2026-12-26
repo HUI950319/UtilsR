@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Bypass name reductions on unnamed reorder arguments.
+
 * `fct_cat()` Reuse the checked replacement vector when updating label metadata.
 
 * `fct_cat()` Send labels with equal endpoints directly to factor merging.

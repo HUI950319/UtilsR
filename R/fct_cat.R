@@ -227,12 +227,12 @@ fct_cat <- function(x, ...,
     cli::cli_abort("Factor dot arguments must be vectors without dimensions.")
 
   nms <- names(dots)
-  has_names <- if (is.null(nms)) FALSE else nzchar(nms)
-  if (any(has_names) && !all(has_names)) {
+  has_names <- if (!is.null(nms)) nzchar(nms)
+  if (!is.null(nms) && any(has_names) && !all(has_names)) {
     cli::cli_abort("{.arg ...} must be ALL named (recode) or ALL unnamed (reorder). Mixed named/unnamed args are not allowed.")
   }
 
-  if (all(has_names)) {
+  if (!is.null(nms) && all(has_names)) {
     return(.recode_factor(x, dots))
   } else {
     cur <- levels(x)

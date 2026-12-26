@@ -2677,3 +2677,13 @@ test_that("Reuse the checked replacement vector when updating label metadata", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, new_labels = LETTERS[1:3]), fct_cat(x, new_labels = LETTERS[1:3]))
 })
+
+test_that("Bypass name reductions on unnamed reorder arguments", {
+  f <- fct_cat
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(has_names))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, 3L, 2L), fct_cat(x, 3L, 2L))
+})
