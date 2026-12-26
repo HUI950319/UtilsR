@@ -1607,3 +1607,13 @@ test_that("Bypass full integer range checks when a middle value proves variation
   x <- c(1L, 1L, 2:2047, 1L)
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
+
+test_that("Use plain integer extrema for compact quantile histograms", {
+  f <- fct_num
+  environment(f) <- list2env(list("range" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant range call")
+    base::`range`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(1:23, 6000L)
+  expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
+})
