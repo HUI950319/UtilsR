@@ -2377,3 +2377,13 @@ test_that("Avoid checking a partial missing union after a known complete leading
   x <- c(1:1000, NA_integer_)
   expect_identical(f(x, rev(x)), fct_to_combine.default(x, rev(x)))
 })
+
+test_that("Check an interior flag before reducing mixed logical components", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c(TRUE, rep(FALSE, 4096L), TRUE)
+  expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
+})

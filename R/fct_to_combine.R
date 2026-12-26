@@ -391,7 +391,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
     n <- length(v)
     if (is.logical(v) && !is.object(v)) {
-      if (n >= 1024L && isTRUE(v[[1L]] == v[[n]]) &&
+      if (n >= 1024L && isTRUE(v[[1L]] == v[[n]] && v[[1L]] == v[[n %/% 2L]]) &&
           (if (v[[1L]]) isTRUE(all(v)) else isFALSE(any(v)))) {
         return(list(codes = rep.int(1L, n), labels = as.character(v[[1L]])))
       }

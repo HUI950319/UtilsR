@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Check an interior flag before reducing mixed logical components.
+
 * `fct_to_combine.default()` Avoid checking a partial missing union after a known complete leading row.
 
 * `fct_to_combine.default()` Exclude entirely absent tuples from an observed first row.
