@@ -1677,3 +1677,15 @@ test_that("Screen exterior ranges against a middle value before scanning", {
   labels <- letters[1:2]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Bypass lower extrema for an unbounded first interval", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(-1, rep(8, 2048), 0)
+  b <- c(-Inf, 1, 3, Inf)
+  labels <- letters[1:3]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

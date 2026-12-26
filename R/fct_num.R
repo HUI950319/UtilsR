@@ -442,7 +442,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         if (isTRUE(end_codes[[1L]] == end_codes[[2L]]) &&
             !(breaks[[1L]] == -Inf && breaks[[last]] == Inf && end_codes[[1L]] == last - 1L)) {
           bin <- end_codes[[1L]]
-          inside <- if (bin == 1L) min(x) >= breaks[[1L]] else min(x) > breaks[[bin]]
+          inside <- if (bin == 1L) breaks[[1L]] == -Inf || min(x) >= breaks[[1L]] else
+            min(x) > breaks[[bin]]
           if (isTRUE(inside) && isTRUE(max(x) <= breaks[[bin + 1L]])) code <- bin
         }
       }
