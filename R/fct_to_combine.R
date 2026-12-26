@@ -437,7 +437,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
             "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
           sizes <- getExportedValue("vctrs", "vec_run_sizes")(v)
           keys <- if (length(sizes) < n / 4L) v[cumsum(sizes)]
-          if (length(keys) && !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
+          if (length(keys) && (length(keys) == 1L || !identical(keys[[1L]], keys[[length(keys)]])) &&
+              !anyDuplicated(keys) && !any(Encoding(keys) == "bytes")) {
             if (is.unsorted(keys)) {
               ordered <- order(keys)
               codes <- integer(length(keys))

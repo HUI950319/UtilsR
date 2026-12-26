@@ -2417,3 +2417,13 @@ test_that("Test the middle character key before making a constant tuple mask", {
   x <- c("a", rep("Z", 4096L), "a")
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
+
+test_that("Reject repeated run labels at equal dictionary endpoints", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(keys))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- c("a", rep("Z", 4096L), "a")
+  expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
+})
