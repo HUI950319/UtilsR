@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` Skip pair positions when unnamed mixed groups are all singletons.
+
 * `fct_to_group()` Build mixed singleton captions without a discarded placeholder vector.
 
 * `fct_to_group()` Build a single caption for wholly empty named gaps.

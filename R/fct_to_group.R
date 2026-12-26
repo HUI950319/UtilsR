@@ -108,13 +108,14 @@ fct_to_group <- function(x, g_lis,
     ends <- cumsum(sizes)
     if (length(unnamed) != length(sizes)) ends <- ends[unnamed]
     single <- widths == 1L
-    if (all(single)) {
+    only_single <- all(single)
+    if (only_single) {
       suffix <- as.character(group_indices[ends])
     } else {
       suffix <- character(length(unnamed))
       if (any(single)) suffix[single] <- group_indices[ends[single]]
     }
-    pair <- which(widths == 2L)
+    pair <- if (!only_single) which(widths == 2L)
     if (length(pair)) {
       pair_end <- if (length(pair) == length(ends)) ends else ends[pair]
       suffix[pair] <- paste(group_indices[pair_end - 1L], group_indices[pair_end], sep = name_sep)

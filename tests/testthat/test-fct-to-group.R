@@ -459,3 +459,14 @@ test_that("Build mixed singleton captions without a discarded placeholder vector
   groups <- stats::setNames(c(as.list(1:1023), list(1024:1025)), c(rep("", 1023L), "pair"))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Skip pair positions when unnamed mixed groups are all singletons", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(widths == 2L))) stop("redundant which call")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- stats::setNames(c(as.list(1:1023), list(1024:1025)), c(rep("", 1023L), "pair"))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
