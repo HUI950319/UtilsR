@@ -2777,3 +2777,13 @@ test_that("Locate a multiple recode from the first width before reducing all siz
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(ab = c("a", "b"))), .recode_factor(x, list(ab = c("a", "b"))))
 })
+
+test_that("Use the supplied label for a single singleton recode", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
+})

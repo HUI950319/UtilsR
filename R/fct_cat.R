@@ -361,7 +361,8 @@ fct_cat <- function(x, ...,
   }
 
   sizes <- group_sizes %||% lengths(newlevels)
-  mapped <- if (length(sizes) && sizes[[1L]] == 1L && min(sizes) == 1L && max(sizes) == 1L) {
+  mapped <- if (length(sizes) && sizes[[1L]] == 1L &&
+      (length(sizes) == 1L || (min(sizes) == 1L && max(sizes) == 1L))) {
     names(newlevels)
   } else rep(names(newlevels), sizes)
   if (length(lvls) > length(x)) {
