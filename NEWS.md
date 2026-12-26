@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` Mark trailing missing binary rows without a preliminary full scan.
+
 * `.do_binary()` Avoid scanning all binary references when a middle row is observed.
 
 * `.do_binary()` Confirm a single binary level from a middle row.

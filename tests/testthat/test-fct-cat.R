@@ -2907,3 +2907,13 @@ test_that("Avoid scanning all binary references when a middle row is observed", 
   x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, 1:3), .do_binary(x, 1:3))
 })
+
+test_that("Mark trailing missing binary rows without a preliminary full scan", {
+  f <- .do_binary
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(rep(letters[1:3], 1000L), NA))
+  expect_identical(f(x, 1:3), .do_binary(x, 1:3))
+})
