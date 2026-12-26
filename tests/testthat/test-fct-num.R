@@ -882,13 +882,19 @@ test_that("A repeated two-bin input checks only the reachable threshold bound", 
 test_that("Integer quantile binning reuses its validated input range", {
   x <- c(44L, rep(seq_len(100L), 60L), 44L)
   f <- fct_num
+  scans <- 0L
   environment(f) <- list2env(list(min = function(x, ...) {
-    if (identical(substitute(x), quote(x)) && length(x) == 6002L)
-      stop("read the validated integer bin range again")
+    if (identical(substitute(x), quote(x)) && length(x) == 6002L) {
+      scans <<- scans + 1L
+      if (scans > 1L) stop("read the validated integer bin range again")
+    }
     base::min(x, ...)
   }), parent = environment(f))
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+  expect_identical(scans, 1L)
+  scans <- 0L
   expect_error(f(rep.int(44L, 6002L), nbins = 4L), "Cannot split constant")
+  expect_identical(scans, 1L)
 })
 
 test_that("Ordered integer bin labels reuse the established missingness check", {
@@ -1772,5 +1778,15 @@ test_that("Use the final pair to prove variation in incomplete integer quantiles
     base::`min`(x, ...)
   }), parent = environment(f))
   x <- c(NA_integer_, 1:100)
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
+})
+
+test_that("Exclude wide integer histograms using a distant middle observation", {
+  f <- fct_num
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1L, 2:5000, 1L)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
