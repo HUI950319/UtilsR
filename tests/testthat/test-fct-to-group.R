@@ -503,3 +503,14 @@ test_that("Use known short group widths to exclude all multi-index captions", {
   groups <- list(1L, 2:3, 4L)
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Use one collapse for an individual multi-index caption", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("vapply" = function(x, ...) {
+    if (identical(substitute(x), quote(selected))) stop("redundant vapply call")
+    base::`vapply`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(5L))
+  groups <- list(c(1L, 3L, 4L))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` Use one collapse for an individual multi-index caption.
+
 * `fct_to_group()` Use known short group widths to exclude all multi-index captions.
 
 * `fct_to_group()` Build singleton captions without a second character conversion.
