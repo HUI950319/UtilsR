@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_num()` Use the final pair to prove variation in incomplete integer quantiles.
+
 * `fct_to_group()` Use one collapse for an individual multi-index caption.
 
 * `fct_to_group()` Use known short group widths to exclude all multi-index captions.

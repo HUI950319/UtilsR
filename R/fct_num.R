@@ -219,6 +219,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     }
     if (!isTRUE(x[[1L]] != x[[length(x)]]) &&
         !(length(x) > 1L && isTRUE(x[[1L]] != x[[2L]])) &&
+        !(length(x) > 2L && isTRUE(x[[length(x)]] != x[[length(x) - 1L]])) &&
         !(length(x) >= 1024L && isTRUE(x[[1L]] != x[[length(x) %/% 2L]]))) {
       integer_range <- integer_limits()
       if (integer_range[1L] == integer_range[2L]) {

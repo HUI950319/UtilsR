@@ -454,13 +454,16 @@ test_that("fixed ordinary bin thresholds avoid full comparison masks", {
 test_that("plain integer quantile bins do not precompute numeric bounds", {
   x <- c(1:100, NA_integer_)
   fn <- fct_num
+  scans <- 0L
   environment(fn) <- list2env(list(min = function(x, ...) {
-    if (is.integer(x) && length(x) == 101L) stop("measured integer endpoints before calculating quantiles")
+    if (is.integer(x) && length(x) >= 100L) scans <<- scans + 1L
     base::min(x, ...)
   }), parent = environment(fn))
   expect_identical(fn(x, nbins = 4), fct_num(x, nbins = 4))
   expect_identical(fn(x[-length(x)], nbins = 4), fct_num(x[-length(x)], nbins = 4))
+  expect_identical(scans, 0L)
   expect_error(fn(rep(3L, 101L), nbins = 4), "constant")
+  expect_identical(scans, 1L)
 })
 
 test_that("plain bin labels enter the factor dictionary without coercion", {
@@ -1760,4 +1763,14 @@ test_that("Check the middle value before scanning a proposed lowest interval", {
   b <- c(-Inf, 1, 34, Inf)
   labels <- letters[1:3]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
+
+test_that("Use the final pair to prove variation in incomplete integer quantiles", {
+  f <- fct_num
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(NA_integer_, 1:100)
+  expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
