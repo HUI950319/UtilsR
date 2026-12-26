@@ -1617,3 +1617,15 @@ test_that("Use plain integer extrema for compact quantile histograms", {
   x <- rep_len(1:23, 6000L)
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
+
+test_that("Detect a missing last observation before scanning a single interval", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:4096, NA_integer_)
+  b <- c(-Inf, Inf)
+  labels <- "all"
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

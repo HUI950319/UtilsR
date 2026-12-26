@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Detect a missing last observation before scanning a single interval.
+
 * `fct_num()` Use plain integer extrema for compact quantile histograms.
 
 * `fct_num()` Bypass full integer range checks when a middle value proves variation.
