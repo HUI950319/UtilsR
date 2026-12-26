@@ -1558,3 +1558,12 @@ test_that("Reuse the strict descending comparison for reversed break pairs", {
   x <- c(-Inf, 1, 2, 4, Inf)
   expect_identical(f(x, breaks = c(3, 1)), fct_num(x, breaks = c(3, 1)))
 })
+
+test_that("Diagnose repeated extreme cut points before building a hash table", {
+  f <- fct_num
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  expect_error(f(1:4, breaks = c(1, 4:100, 1)), "distinct")
+})

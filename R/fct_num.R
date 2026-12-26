@@ -178,7 +178,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       if (length(reversed) && (n_breaks == 2L || isFALSE(is.unsorted(reversed, strictly = TRUE)))) {
         breaks <- reversed
       } else {
-        if (anyDuplicated(breaks)) {
+        if ((!is.object(breaks) && breaks[[1L]] == breaks[[n_breaks]]) || anyDuplicated(breaks)) {
           cli::cli_abort("{.arg breaks} must contain distinct values.")
         }
         breaks <- sort(breaks)
