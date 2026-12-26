@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Skip a full character missing mask for an observed middle label.
+
 * `.as_factor()` Use a present final logical value after a missing first observation.
 
 * `.as_factor()` Use boolean labels directly for complete logical domains.

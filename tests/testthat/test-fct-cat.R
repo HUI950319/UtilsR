@@ -2967,3 +2967,13 @@ test_that("Use a present final logical value after a missing first observation",
   x <- c(rep(NA, 4096L), TRUE)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Skip a full character missing mask for an observed middle label", {
+  f <- .as_factor
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(is.na(x)))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c(NA, rep("b", 3000L), NA)
+  expect_identical(f(x), factor(x))
+})

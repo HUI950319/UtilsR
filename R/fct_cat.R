@@ -656,7 +656,7 @@ fct_cat <- function(x, ...,
     n <- length(x)
     if (n >= 1024L) {
       first <- x[[1L]]
-      if (is.na(first) && is.na(x[[n]]) && all(is.na(x))) {
+      if (is.na(first) && is.na(x[[n]]) && is.na(x[[n %/% 2L]]) && all(is.na(x))) {
         return(structure(rep.int(NA_integer_, n), names = names(x), levels = character(),
                          class = "factor"))
       }
