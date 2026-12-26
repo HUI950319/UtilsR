@@ -2207,3 +2207,13 @@ test_that("Combine complete plain frames directly from their column list", {
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
 })
+
+test_that("Avoid materializing positions for complete ordinary combination frames", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+    if (identical(substitute(x), quote(vars))) stop("redundant seq_along call")
+    base::`seq_along`(x, ...)
+  }), parent = environment(f))
+  x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
+  expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
+})

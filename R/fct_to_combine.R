@@ -148,7 +148,10 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
   }
   frame_names <- names(x)
   full_frame <- identical(vars, frame_names)
-  positions <- if (full_frame) seq_along(vars) else match(vars, frame_names)
+  direct <- full_frame && identical(class(x), "data.frame")
+  positions <- if (!direct) {
+    if (full_frame) seq_along(vars) else match(vars, frame_names)
+  }
   if (!full_frame && anyNA(positions)) {
     miss <- vars[is.na(positions)]
     cli::cli_abort("Column{?s} {.val {miss}} not found in the data frame.")
@@ -161,7 +164,7 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
   if (duplicate_names && sum(frame_names == new_var, na.rm = TRUE) > 1L) {
     cli::cli_abort("Output column name {.val {new_var}} is ambiguous in the data frame.")
   }
-  fields <- if (full_frame && identical(class(x), "data.frame")) {
+  fields <- if (direct) {
     unname(as.list(x))
   } else lapply(positions, function(j) x[[j]])
   combined <- do.call(fct_to_combine.default, c(fields, list(sep = sep)))

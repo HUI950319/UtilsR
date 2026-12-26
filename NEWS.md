@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.data.frame()` Avoid materializing positions for complete ordinary combination frames.
+
 * `fct_to_combine.data.frame()` Combine complete plain frames directly from their column list.
 
 * `fct_to_combine.data.frame()` Validate nonempty combination selectors without a negation vector.
