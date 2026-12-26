@@ -2277,3 +2277,13 @@ test_that("Paste a shared flag pair directly instead of constructing a call", {
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
+
+test_that("Keep plain shared flag codes without an unname pass", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("unname" = function(x, ...) {
+    if (identical(substitute(x), quote(codes))) stop("redundant unname call")
+    base::`unname`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(TRUE, FALSE, NA), 3000L)
+  expect_identical(f(x, x), fct_to_combine.default(x, x))
+})
