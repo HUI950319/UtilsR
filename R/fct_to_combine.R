@@ -308,7 +308,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
         values <- as.integer(x)
         label <- levels(x)
         if (is.na(label)) label <- "NA"
-        if (is.na(values[[1L]]) && is.na(values[[n]]) &&
+        if (is.na(values[[1L]]) && is.na(values[[n]]) && is.na(values[[(n + 1) %/% 2L]]) &&
             min(2L, values, na.rm = TRUE) != 1L) label <- character()
         return(structure(values, levels = label, class = "factor"))
       }

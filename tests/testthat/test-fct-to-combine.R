@@ -2327,3 +2327,13 @@ test_that("Reject ascending single numeric tuples from endpoint order", {
   x <- as.double(4096:1)
   expect_identical(f(x), fct_to_combine.default(x))
 })
+
+test_that("Use an observed middle row in a single-level combination", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(2L))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(NA, rep("X", 4096L), NA))
+  expect_identical(f(x), fct_to_combine.default(x))
+})
