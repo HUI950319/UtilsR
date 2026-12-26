@@ -2307,3 +2307,13 @@ test_that("Reuse prefix tuple codes with no row names", {
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(rep(FALSE, length(x)), x), fct_to_combine.default(rep(FALSE, length(x)), x))
 })
+
+test_that("Decode flag pairs from the four possible logical combinations", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(substitute(x), quote(paste))) stop("redundant do.call call")
+    base::`do.call`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(FALSE, TRUE), 2048L)
+  expect_identical(f(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))), fct_to_combine.default(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))))
+})
