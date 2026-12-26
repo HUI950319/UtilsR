@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Reuse the checked replacement vector when updating label metadata.
+
 * `fct_cat()` Send labels with equal endpoints directly to factor merging.
 
 * `fct_cat()` Avoid hashing a single replacement level.

@@ -201,7 +201,7 @@ fct_cat <- function(x, ...,
     } else {
       levels(x) <- new_labels
     }
-    attributes(x) <- .factor_attributes(x, levels(x), old_levels)
+    attributes(x) <- .factor_attributes(x, if (distinct) new_labels else levels(x), old_levels)
     return(x)
   }
 

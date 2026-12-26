@@ -2667,3 +2667,13 @@ test_that("Send labels with equal endpoints directly to factor merging", {
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, new_labels = c("X", "Y", "X")), fct_cat(x, new_labels = c("X", "Y", "X")))
 })
+
+test_that("Reuse the checked replacement vector when updating label metadata", {
+  f <- fct_cat
+  environment(f) <- list2env(list("levels" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && identical(attr(x, "levels"), LETTERS[1:3])) stop("redundant levels call")
+    base::`levels`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, new_labels = LETTERS[1:3]), fct_cat(x, new_labels = LETTERS[1:3]))
+})
