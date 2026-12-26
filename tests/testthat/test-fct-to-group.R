@@ -448,3 +448,14 @@ test_that("Build a single caption for wholly empty named gaps", {
   groups <- stats::setNames(rep(list(integer()), 1024L), rep(c("A", ""), 512L))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Build mixed singleton captions without a discarded placeholder vector", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("character" = function(x, ...) {
+    if (identical(substitute(x), quote(length(unnamed)))) stop("redundant character call")
+    base::`character`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(2048L))
+  groups <- stats::setNames(c(as.list(1:1023), list(1024:1025)), c(rep("", 1023L), "pair"))
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})

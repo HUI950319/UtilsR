@@ -107,11 +107,13 @@ fct_to_group <- function(x, g_lis,
     widths <- if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     ends <- cumsum(sizes)
     if (length(unnamed) != length(sizes)) ends <- ends[unnamed]
-    suffix <- character(length(unnamed))
     single <- widths == 1L
     if (all(single)) {
       suffix <- as.character(group_indices[ends])
-    } else if (any(single)) suffix[single] <- group_indices[ends[single]]
+    } else {
+      suffix <- character(length(unnamed))
+      if (any(single)) suffix[single] <- group_indices[ends[single]]
+    }
     pair <- which(widths == 2L)
     if (length(pair)) {
       pair_end <- if (length(pair) == length(ends)) ends else ends[pair]
