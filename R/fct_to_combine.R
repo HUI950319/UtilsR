@@ -242,8 +242,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (shared_flags) {
       flags <- args[[1L]]
       both <- isTRUE(flags[[1L]] != flags[[n]])
-      has_false <- both || isFALSE(flags[[1L]]) || !all(flags, na.rm = TRUE)
-      has_true <- both || isTRUE(flags[[1L]]) || any(flags, na.rm = TRUE)
+      has_false <- both || isFALSE(flags[[1L]]) || isFALSE(flags[[n]]) || !all(flags, na.rm = TRUE)
+      has_true <- both || isTRUE(flags[[1L]]) || isTRUE(flags[[n]]) || any(flags, na.rm = TRUE)
       codes <- if (has_false) 1L + flags else as.integer(flags)
       observed <- c(FALSE, TRUE)[c(has_false, has_true)]
       labels <- do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))

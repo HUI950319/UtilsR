@@ -2247,3 +2247,13 @@ test_that("Select the logical packing path without temporary argument ranges", {
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, !x), fct_to_combine.default(x, !x))
 })
+
+test_that("Use the observed trailing value in repeated incomplete flag columns", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("any" = function(x, ...) {
+    if (identical(substitute(x), quote(flags))) stop("redundant any call")
+    base::`any`(x, ...)
+  }), parent = environment(f))
+  x <- c(rep(NA, 4096L), TRUE)
+  expect_identical(f(x, x), fct_to_combine.default(x, x))
+})
