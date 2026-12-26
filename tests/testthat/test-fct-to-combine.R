@@ -2217,3 +2217,13 @@ test_that("Avoid materializing positions for complete ordinary combination frame
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
 })
+
+test_that("Skip the output column read when appending a new combined variable", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+    if (identical(substitute(i), quote(new_var))) stop("redundant [[ call")
+    base::`[[`(x, i, ...)
+  }), parent = environment(f))
+  x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
+  expect_identical(f(x, c("a", "b"), var_name = "ab"), fct_to_combine.data.frame(x, c("a", "b"), var_name = "ab"))
+})
