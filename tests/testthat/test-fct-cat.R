@@ -2817,3 +2817,13 @@ test_that("Reuse mapped sparse labels when all targets are in order", {
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = "a", B = "b")), .recode_factor(x, list(A = "a", B = "b")))
 })
+
+test_that("Reduce repeated sparse group labels before expanding the output dictionary", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (identical(substitute(x), quote(mapped))) stop("redundant unique call")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), levels = letters)
+  expect_identical(f(x, list(X = c("a", "b"))), .recode_factor(x, list(X = c("a", "b"))))
+})

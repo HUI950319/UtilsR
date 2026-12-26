@@ -381,7 +381,9 @@ fct_cat <- function(x, ...,
       target <- if (length(groups) == length(mapped) && identical(groups, seq_along(mapped))) {
         mapped
       } else mapped[groups]
-      new_levels <- unique(mapped)
+      new_levels <- if (length(mapped) > length(sizes) && min(sizes) > 0L) {
+        unique(names(newlevels))
+      } else unique(mapped)
     } else {
       recoded <- !is.na(groups)
       target <- lvls[observed]
