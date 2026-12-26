@@ -492,3 +492,14 @@ test_that("Build singleton captions without a second character conversion", {
   groups <- list(1L, 2L, 3L)
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Use known short group widths to exclude all multi-index captions", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(selected_sizes))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(6L))
+  groups <- list(1L, 2:3, 4L)
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})

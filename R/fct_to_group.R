@@ -145,7 +145,7 @@ fct_to_group <- function(x, g_lis,
     single <- selected_sizes == 1L
     if (all(single)) {
       suffixes <- unlist(selected, use.names = FALSE)
-    } else if (length(selected_sizes) && min(selected_sizes) > 1L) {
+    } else if (selected_sizes[[1L]] > 1L && min(selected_sizes) > 1L) {
       suffixes <- vapply(selected, paste, character(1L), collapse = name_sep, USE.NAMES = FALSE)
     } else {
       suffixes <- character(length(selected))
