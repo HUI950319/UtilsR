@@ -2727,3 +2727,13 @@ test_that("Check strictly increasing numeric orders without duplicate hashing", 
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, 2:1024), fct_cat(x, 2:1024))
 })
+
+test_that("Skip the duplicate table for a scalar numeric level move", {
+  f <- fct_cat
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, 2L), fct_cat(x, 2L))
+})
