@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Exclude entirely absent tuples from an observed first row.
+
 * `fct_to_combine.default()` Detect incomplete native tuple fields from their final observation.
 
 * `fct_to_combine.default()` Skip missing-label scans for a dictionary known to end in NA.

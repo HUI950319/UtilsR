@@ -2357,3 +2357,13 @@ test_that("Detect incomplete native tuple fields from their final observation", 
   x <- c(1:2999, NA_integer_)
   expect_identical(f(x, 1:3000), fct_to_combine.default(x, 1:3000))
 })
+
+test_that("Exclude entirely absent tuples from an observed first row", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(missing_rows))) stop("redundant all call")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c(1:2999, NA_integer_)
+  expect_identical(f(x, 1:3000), fct_to_combine.default(x, 1:3000))
+})
