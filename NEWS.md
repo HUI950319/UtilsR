@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Use endpoint order to bypass ascending numeric tuple scans.
+
 * `fct_to_combine.default()` Reject repeated run labels at equal dictionary endpoints.
 
 * `fct_to_combine.default()` Test the middle character key before making a constant tuple mask.

@@ -460,7 +460,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       return(list(codes = positions[ids], labels = as.character(values[order_at])))
     }
     if (!is.object(v) && (is.integer(v) || is.double(v)) &&
-        isFALSE(is.unsorted(v, strictly = TRUE))) {
+        (n < 1024L || isTRUE(v[[1L]] < v[[n]])) && isFALSE(is.unsorted(v, strictly = TRUE))) {
       return(list(codes = seq_along(v), labels = as.character(v)))
     }
     descending <- !is.object(v) && is.numeric(v) && n >= 1024L &&

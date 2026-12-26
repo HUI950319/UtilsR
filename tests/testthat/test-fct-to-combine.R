@@ -2427,3 +2427,13 @@ test_that("Reject repeated run labels at equal dictionary endpoints", {
   x <- c("a", rep("Z", 4096L), "a")
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
+
+test_that("Use endpoint order to bypass ascending numeric tuple scans", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(v))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- 6000:1
+  expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
+})
