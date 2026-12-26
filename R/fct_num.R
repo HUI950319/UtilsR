@@ -159,6 +159,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       is.finite(breaks[[1L]])
     } else if (is.integer(breaks)) {
       !anyNA(breaks)
+    } else if (length(breaks) == 2L) {
+      is.finite(breaks[[1L]]) && is.finite(breaks[[2L]])
     } else {
       is.finite(min(breaks)) && is.finite(max(breaks))
     }

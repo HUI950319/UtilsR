@@ -1537,3 +1537,14 @@ test_that("Reuse strictly ordered integer labels in small bin dictionaries", {
   labels <- 1:100
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Check finite pairs of fixed breaks without computing extrema", {
+  f <- fct_num
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(breaks))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1, 2, 5, NA)
+  expect_identical(f(x, breaks = c(1, 3)), fct_num(x, breaks = c(1, 3)))
+  expect_error(f(x, breaks = c(1, Inf)), "finite")
+})
