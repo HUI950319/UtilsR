@@ -1653,3 +1653,15 @@ test_that("Rule out a shared top interval from an interior observation", {
   labels <- letters[1:4]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Reject constant numeric samples from an interior value before reducing them", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(2, rep(9, 3000), 2)
+  b <- c(1, 3, 8)
+  labels <- letters[1:2]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
