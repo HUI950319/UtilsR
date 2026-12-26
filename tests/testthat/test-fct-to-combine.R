@@ -2227,3 +2227,13 @@ test_that("Skip the output column read when appending a new combined variable", 
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, c("a", "b"), var_name = "ab"), fct_to_combine.data.frame(x, c("a", "b"), var_name = "ab"))
 })
+
+test_that("Compare the two combination lengths directly", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(lens))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(FALSE, TRUE), 2048L)
+  expect_identical(f(x, !x), fct_to_combine.default(x, !x))
+})

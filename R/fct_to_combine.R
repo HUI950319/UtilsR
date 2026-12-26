@@ -224,7 +224,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     cli::cli_abort("Raw vectors are not supported; convert them explicitly before combining.")
   }
   lens <- vapply(args, length, integer(1L))
-  if (length(lens) > 1L && min(lens) != max(lens)) {
+  if ((length(lens) == 2L && lens[[1L]] != lens[[2L]]) ||
+      (length(lens) > 2L && min(lens) != max(lens))) {
     cli::cli_abort(c(
       "All inputs must have the same length.",
       "i" = "Got lengths: {paste(lens, collapse = ', ')}."

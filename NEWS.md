@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Compare the two combination lengths directly.
+
 * `fct_to_combine.data.frame()` Skip the output column read when appending a new combined variable.
 
 * `fct_to_combine.data.frame()` Avoid materializing positions for complete ordinary combination frames.
