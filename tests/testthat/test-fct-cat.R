@@ -2637,3 +2637,13 @@ test_that("Keep short matched character prefixes in their current factor order",
   x <- ordered(c("d", "c", "b", "a"))
   expect_identical(f(x, c("a", "b")), x)
 })
+
+test_that("Keep one validated group vector instead of flattening it again", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("unlist" = function(x, ...) {
+    if (identical(substitute(x), quote(newlevels))) stop("redundant unlist call")
+    base::`unlist`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, list(first = 1:2), checked_indices = TRUE), .recode_factor(x, list(first = 1:2), checked_indices = TRUE))
+})

@@ -302,7 +302,9 @@ fct_cat <- function(x, ...,
     literal_flags <- vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
   }
   if (checked_indices) {
-    pos <- indices %||% unlist(newlevels, use.names = FALSE)
+    pos <- indices %||% if (length(newlevels) == 1L && is.null(attributes(newlevels[[1L]]))) {
+      newlevels[[1L]]
+    } else unlist(newlevels, use.names = FALSE)
   } else if (all(literal_flags)) {
     # Match all character labels at once rather than hashing the same
     # factor level dictionary separately for every recode group.
