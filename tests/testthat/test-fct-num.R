@@ -1749,3 +1749,15 @@ test_that("Use known repeated label endpoints to avoid duplicate hashing", {
   labels <- c("A", "B", "A")
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Check the middle value before scanning a proposed lowest interval", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- c(1, 2:4096, 0)
+  b <- c(-Inf, 1, 34, Inf)
+  labels <- letters[1:3]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

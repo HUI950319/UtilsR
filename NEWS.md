@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Check the middle value before scanning a proposed lowest interval.
+
 * `.recode_factor()` Accept strictly descending recode positions without a duplicate table.
 
 * `.recode_factor()` Test position endpoints before scanning a long ascending recode.
