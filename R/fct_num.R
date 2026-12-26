@@ -413,7 +413,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
                   breaks[[1L]] == -Inf && breaks[[last]] == Inf) {
         if (isTRUE(x[[1L]] <= breaks[[2L]] && x[[n]] <= breaks[[2L]]) &&
             isTRUE(max(x) <= breaks[[2L]])) 1L else
-          if (isTRUE(x[[1L]] > breaks[[last - 1L]] && x[[n]] > breaks[[last - 1L]]) &&
+          if (isTRUE(x[[1L]] > breaks[[last - 1L]] && x[[n]] > breaks[[last - 1L]] &&
+                     x[[n %/% 2L]] > breaks[[last - 1L]]) &&
               isTRUE(min(x) > breaks[[last - 1L]])) last - 1L
       }
       if (is.null(code) && !is.object(x) && is.numeric(x) && n >= 1024L && last == 2L &&
@@ -435,7 +436,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           !is.na(x[[1L]]) && !is.na(x[[n]]) &&
           (x[[1L]] <= breaks[[2L]]) == (x[[n]] <= breaks[[2L]])) {
         end_codes <- .bincode(x[c(1L, n)], breaks, right = TRUE, include.lowest = TRUE)
-        if (isTRUE(end_codes[[1L]] == end_codes[[2L]])) {
+        if (isTRUE(end_codes[[1L]] == end_codes[[2L]]) &&
+            !(breaks[[1L]] == -Inf && breaks[[last]] == Inf && end_codes[[1L]] == last - 1L)) {
           bin <- end_codes[[1L]]
           inside <- if (bin == 1L) min(x) >= breaks[[1L]] else min(x) > breaks[[bin]]
           if (isTRUE(inside) && isTRUE(max(x) <= breaks[[bin + 1L]])) code <- bin

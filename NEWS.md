@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Rule out a shared top interval from an interior observation.
+
 * `.fct_num_cut()` Use a middle observation to rule out one-sided binary cuts.
 
 * `.fct_num_cut()` Detect a missing last observation before scanning a single interval.

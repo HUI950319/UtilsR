@@ -1641,3 +1641,15 @@ test_that("Use a middle observation to rule out one-sided binary cuts", {
   labels <- c("a", "b")
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Rule out a shared top interval from an interior observation", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(6, rep(0, 2048), 7)
+  b <- c(-Inf, 1, 3, 5, Inf)
+  labels <- letters[1:4]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})
