@@ -2767,3 +2767,13 @@ test_that("Accept strictly descending recode positions without a duplicate table
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE), .recode_factor(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE))
 })
+
+test_that("Locate a multiple recode from the first width before reducing all sizes", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(sizes))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", "c", NA, "a"))
+  expect_identical(f(x, list(ab = c("a", "b"))), .recode_factor(x, list(ab = c("a", "b"))))
+})
