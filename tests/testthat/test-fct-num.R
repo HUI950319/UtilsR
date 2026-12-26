@@ -1665,3 +1665,15 @@ test_that("Reject constant numeric samples from an interior value before reducin
   labels <- letters[1:2]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Screen exterior ranges against a middle value before scanning", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- c(-2, rep(2, 3000), -3)
+  b <- c(1, 3, 8)
+  labels <- letters[1:2]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Screen exterior ranges against a middle value before scanning.
+
 * `.fct_num_cut()` Reject constant numeric samples from an interior value before reducing them.
 
 * `.fct_num_cut()` Rule out a shared top interval from an interior observation.

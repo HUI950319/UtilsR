@@ -428,9 +428,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       }
       outside <- is.null(code) && !is.object(x) && n >= 1024L && !covered &&
         (breaks[[1L]] != -Inf || breaks[[last]] != Inf) &&
-        ((isTRUE(x[[1L]] < breaks[[1L]] && x[[n]] < breaks[[1L]]) &&
+        ((isTRUE(x[[1L]] < breaks[[1L]] && x[[n]] < breaks[[1L]] &&
+                     x[[n %/% 2L]] < breaks[[1L]]) &&
           isTRUE(max(x) < breaks[[1L]])) ||
-         (isTRUE(x[[1L]] > breaks[[last]] && x[[n]] > breaks[[last]]) &&
+         (isTRUE(x[[1L]] > breaks[[last]] && x[[n]] > breaks[[last]] &&
+                     x[[n %/% 2L]] > breaks[[last]]) &&
           isTRUE(min(x) > breaks[[last]])))
       if (outside) code <- NA_integer_
       if (is.null(code) && !is.object(x) && n >= 1024L && last >= 4L &&
