@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` Check the middle code before scanning a collapsed factor for missingness.
+
 * `.recode_factor()` Reduce repeated sparse group labels before expanding the output dictionary.
 
 * `.recode_factor()` Reuse mapped sparse labels when all targets are in order.

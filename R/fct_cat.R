@@ -432,7 +432,8 @@ fct_cat <- function(x, ...,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {
     codes <- unclass(x)
     n <- length(codes)
-    if (is.na(codes[[1L]]) && is.na(codes[[n]]) && max(-Inf, codes, na.rm = TRUE) == -Inf) {
+    if (is.na(codes[[1L]]) && is.na(codes[[n]]) && is.na(codes[[n %/% 2L]]) &&
+        max(-Inf, codes, na.rm = TRUE) == -Inf) {
       new_levels <- character()
       out <- codes
     } else {

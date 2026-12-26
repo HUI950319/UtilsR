@@ -2827,3 +2827,13 @@ test_that("Reduce repeated sparse group labels before expanding the output dicti
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(X = c("a", "b"))), .recode_factor(x, list(X = c("a", "b"))))
 })
+
+test_that("Check the middle code before scanning a collapsed factor for missingness", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
+  expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
+})
