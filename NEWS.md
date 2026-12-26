@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Use boolean labels directly for complete logical domains.
+
 * `.do_binary()` Filter sparse singleton references without set subtraction.
 
 * `.do_binary()` Retain both binary labels when a short tally has no empty cell.

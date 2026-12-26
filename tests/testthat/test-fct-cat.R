@@ -2947,3 +2947,13 @@ test_that("Filter sparse singleton references without set subtraction", {
   x <- factor(c("a", "b"), levels = letters)
   expect_identical(f(x, 20L), .do_binary(x, 20L))
 })
+
+test_that("Use boolean labels directly for complete logical domains", {
+  f <- .as_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(c("FALSE", "TRUE"))) && !missing(i) && identical(substitute(i), quote(c(has_false, has_true)))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c(a = TRUE, b = FALSE, d = NA)
+  expect_identical(f(x), factor(x))
+})

@@ -648,8 +648,9 @@ fct_cat <- function(x, ...,
     has_false <- both || (n >= 1024L && isFALSE(x[[1L]])) || !all(x, na.rm = TRUE)
     has_true <- both || (n >= 1024L && isTRUE(x[[1L]])) || any(x, na.rm = TRUE)
     codes <- if (has_false) x + 1L else as.integer(x)
-    return(structure(codes, names = names(x), levels = c("FALSE", "TRUE")[c(has_false, has_true)],
-                     class = "factor"))
+    labels <- if (has_false && has_true) c("FALSE", "TRUE") else if (has_false) "FALSE" else
+      if (has_true) "TRUE" else character()
+    return(structure(codes, names = names(x), levels = labels, class = "factor"))
   }
   if (is.character(x) && !is.object(x) && is.null(dim(x))) {
     n <- length(x)
