@@ -234,7 +234,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     if (is.finite(bounds[1L]) && bounds[1L] == bounds[2L]) {
       cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
     }
-    magnitude <- max(abs(bounds))
+    magnitude <- max(-bounds[[1L]], bounds[[2L]])
     span <- bounds[2L] - bounds[1L]
     if (is.finite(magnitude) && magnitude > 0 && magnitude < .Machine$double.xmin) {
       # Keep unrepresentable fractional cut points in the scaled coordinates.

@@ -1587,3 +1587,13 @@ test_that("Avoid copying double bounds during numeric bin validation", {
   x <- c(1.1, 3.2, NA, 7.4)
   expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
 })
+
+test_that("Compute numeric bin magnitudes without allocating an absolute range", {
+  f <- fct_num
+  environment(f) <- list2env(list("abs" = function(x, ...) {
+    if (identical(substitute(x), quote(bounds))) stop("redundant abs call")
+    base::`abs`(x, ...)
+  }), parent = environment(f))
+  x <- c(-6, -2, -1, NA, 4)
+  expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
+})
