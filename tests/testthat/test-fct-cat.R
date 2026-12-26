@@ -2927,3 +2927,13 @@ test_that("Detect both binary outcomes from an interior code when endpoints agre
   x <- factor(c("a", rep("b", 3000L), "a"))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
+
+test_that("Retain both binary labels when a short tally has no empty cell", {
+  f <- .do_binary
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(labels)) && !missing(i) && identical(substitute(i), quote(present))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- ordered(c("a", "b", NA))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})
