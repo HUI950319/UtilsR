@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Bypass the packed dimension loop for constant or single varying fields.
+
 * `fct_to_combine.default()` Use each individual timestamp directly for distinct time runs.
 
 * `fct_to_combine.default()` Return missing factor codes before selecting an empty label dictionary.

@@ -2458,3 +2458,13 @@ test_that("Use each individual timestamp directly for distinct time runs", {
   x <- as.Date("2025-01-01") + 1:1500
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
+
+test_that("Bypass the packed dimension loop for constant or single varying fields", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(varying)) && !missing(i) && identical(substitute(i), quote(-1L))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep_len(c(1L, 2L, 4L), 6000L)
+  expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
+})

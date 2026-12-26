@@ -554,7 +554,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
       # of hashing each row as a data frame.
       varying <- if (space == 1L) integer() else which(sizes > 1L)
       packed <- codes[[if (length(varying)) varying[[1L]] else 1L]]
-      for (j in varying[-1L]) packed <- (packed - 1L) * sizes[j] + codes[[j]]
+      if (length(varying) > 1L) {
+        for (j in varying[-1L]) packed <- (packed - 1L) * sizes[j] + codes[[j]]
+      }
       counts <- if (space == 1L) group_n else tabulate(packed, nbins = space)
       present <- counts > 0L
       key <- if (all(present)) seq.int(0L, length(present) - 1L) else which(present) - 1L
