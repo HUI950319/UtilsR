@@ -2197,3 +2197,13 @@ test_that("Validate nonempty combination selectors without a negation vector", {
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, c("b", "a")), fct_to_combine.data.frame(x, c("b", "a")))
 })
+
+test_that("Combine complete plain frames directly from their column list", {
+  f <- fct_to_combine.data.frame
+  environment(f) <- list2env(list("lapply" = function(x, ...) {
+    if (identical(substitute(x), quote(positions))) stop("redundant lapply call")
+    base::`lapply`(x, ...)
+  }), parent = environment(f))
+  x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
+  expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
+})

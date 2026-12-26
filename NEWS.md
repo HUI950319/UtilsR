@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.data.frame()` Combine complete plain frames directly from their column list.
+
 * `fct_to_combine.data.frame()` Validate nonempty combination selectors without a negation vector.
 
 * `fct_to_combine.data.frame()` Keep unnamed combination selectors in their original vector.

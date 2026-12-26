@@ -161,8 +161,10 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
   if (duplicate_names && sum(frame_names == new_var, na.rm = TRUE) > 1L) {
     cli::cli_abort("Output column name {.val {new_var}} is ambiguous in the data frame.")
   }
-  combined <- do.call(fct_to_combine.default,
-                      c(lapply(positions, function(j) x[[j]]), list(sep = sep)))
+  fields <- if (full_frame && identical(class(x), "data.frame")) {
+    unname(as.list(x))
+  } else lapply(positions, function(j) x[[j]])
+  combined <- do.call(fct_to_combine.default, c(fields, list(sep = sep)))
   if (identical(x[[new_var]], combined)) return(x)
   if (inherits(x, "data.table")) {
     if (!requireNamespace("data.table", quietly = TRUE)) {
