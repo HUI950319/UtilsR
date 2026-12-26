@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_group()` Build singleton captions without a second character conversion.
+
 * `fct_to_group()` Compute consecutive paired group offsets as an integer sequence.
 
 * `fct_to_group()` Skip pair positions when unnamed mixed groups are all singletons.

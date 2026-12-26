@@ -481,3 +481,14 @@ test_that("Compute consecutive paired group offsets as an integer sequence", {
   groups <- split(1:2048, rep(1:1024, each = 2L)) |> unname()
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Build singleton captions without a second character conversion", {
+  f <- fct_to_group
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(unlist(selected, use.names = FALSE)))) stop("redundant as.character call")
+    base::`as.character`(x, ...)
+  }), parent = environment(f))
+  x <- factor(seq_len(5L))
+  groups <- list(1L, 2L, 3L)
+  expect_identical(f(x, groups), fct_to_group(x, groups))
+})
