@@ -700,7 +700,8 @@ fct_cat <- function(x, ...,
       codes <- if (is.integer(x)) as.integer(x) else rep.int(NA_integer_, n)
       return(structure(codes, names = names(x), levels = character(), class = "factor"))
     }
-    if (length(first) && isTRUE(first == x[[n]] && min(x) == first && max(x) == first)) {
+    if (length(first) && isTRUE(first == x[[n]] && first == x[[n %/% 2L]] &&
+                                min(x) == first && max(x) == first)) {
       return(structure(rep.int(1L, n), names = names(x), levels = as.character(first),
                        class = "factor"))
     }

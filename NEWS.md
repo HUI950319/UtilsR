@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.as_factor()` Avoid constant category extrema for varying numeric interiors.
+
 * `.as_factor()` Exclude an entirely missing numeric category when its midpoint is observed.
 
 * `.as_factor()` Reject constant category text before allocating a whole equality vector.

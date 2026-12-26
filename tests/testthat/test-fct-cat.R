@@ -2997,3 +2997,13 @@ test_that("Exclude an entirely missing numeric category when its midpoint is obs
   x <- c(NA_integer_, 1:4096, NA_integer_)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Avoid constant category extrema for varying numeric interiors", {
+  f <- .as_factor
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant min call")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c(1L, rep(8L, 4096L), 1L)
+  expect_identical(f(x), factor(x))
+})
