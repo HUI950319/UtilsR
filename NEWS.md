@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.do_binary()` Confirm a single binary level from a middle row.
+
 * `.do_binary()` Use reference endpoints before checking ascending binary indices.
 
 * `.recode_factor()` Bypass the recode coverage mask for a dense factor with no observed levels.

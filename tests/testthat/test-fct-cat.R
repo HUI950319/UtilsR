@@ -2887,3 +2887,13 @@ test_that("Use reference endpoints before checking ascending binary indices", {
   x <- factor(1:512)
   expect_identical(f(x, 400:1), .do_binary(x, 400:1))
 })
+
+test_that("Confirm a single binary level from a middle row", {
+  f <- .do_binary
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(0L))) stop("redundant max call")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c(NA, rep("a", 3000L), NA))
+  expect_identical(f(x, 1L), .do_binary(x, 1L))
+})
