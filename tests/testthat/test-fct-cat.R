@@ -3037,3 +3037,13 @@ test_that("Avoid whole-vector truncation for fractional interior observations", 
   x <- rep_len(c(1, 3, 2, 1.5), 4096L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Skip duplicate label hashing for a single distinct numeric value", {
+  f <- .as_factor
+  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+    if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
+    base::`anyDuplicated`(x, ...)
+  }), parent = environment(f))
+  x <- c(2, 2, NA_real_)
+  expect_identical(f(x), factor(x))
+})
