@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_cat()` Send labels with equal endpoints directly to factor merging.
+
 * `fct_cat()` Avoid hashing a single replacement level.
 
 * `.recode_factor()` Keep one validated group vector instead of flattening it again.
