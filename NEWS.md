@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.recode_factor()` Reuse mapped sparse labels when all targets are in order.
+
 * `.recode_factor()` Avoid scanning known complete sparse recode positions for gaps.
 
 * `.recode_factor()` Use observed codes for short complete increasing sparse recodes.

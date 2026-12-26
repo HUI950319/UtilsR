@@ -2807,3 +2807,13 @@ test_that("Avoid scanning known complete sparse recode positions for gaps", {
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
 })
+
+test_that("Reuse mapped sparse labels when all targets are in order", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(mapped)) && !missing(i) && identical(substitute(i), quote(groups))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), levels = letters)
+  expect_identical(f(x, list(A = "a", B = "b")), .recode_factor(x, list(A = "a", B = "b")))
+})
