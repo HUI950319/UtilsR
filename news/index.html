@@ -50,7 +50,112 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.24" id="utilsr-0624">UtilsR 0.6.24<a class="anchor" aria-label="anchor" href="#utilsr-0624"></a></h2>
-<ul><li><p><code>.cat_set_members()</code> returns ordered factor membership directly after checking the observed levels.</p></li>
+<ul><li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses donor counts for plain columns when wholly absent rows have been filtered.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> gathers absent variable names only when the selected subset includes an unknown column.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> bypasses the factor backup decision for unclassed frames.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> skips time-column summary checks if no predictor is classed.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses the dependency checks for integer64 and labelled column backups.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses the named count vector if every imputation target lacks adequate donors.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> reuses the explicit missing-level decision when recording factor donor positions.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> uses an existing time mask to select restoration rows without a second class lookup.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> checks a trailing atomic value before scanning for missing predictor rows.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> avoids three optional-package flag reductions on unclassed columns.</p></li>
+<li><p><code><a href="../reference/impute_na_knn.html">impute_na_knn()</a></code> uses class flags directly when every column has a class.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses the first region index directly when every membership is constant.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> avoids matching a single observed combination back to itself.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> keeps already aligned label mappings in source order.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> builds an all-false result when the dictionary contains no requested levels.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> returns an already complete logical mask when every factor level matches.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> retains the chosen direction for strict and repeated sparse code checks.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> returns membership flags directly for a sparse observed-level dictionary.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses matches for unclassed values and selectors with the same storage type directly when missing selectors are excluded.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses existing logical membership directly for complete values even when missing levels are requested.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> classifies requested true and false values once for all logical columns.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> avoids scanning time class names when the selector has no class.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> uses already validated column names for complete selections.</p></li>
+<li><p><code><a href="../reference/plt_upset.html">plt_upset()</a></code> avoids reselecting a plain data frame when every column is requested in order.</p></li>
+<li><p><code>.upset_row_codes()</code> skips constructing an ordering permutation for sorted start positions.</p></li>
+<li><p><code>.upset_row_codes()</code> reuses the full list when all sets are candidates for disjoint placement.</p></li>
+<li><p><code>.upset_row_codes()</code> keeps all existing partial set positions when their bits are unchanged.</p></li>
+<li><p><code>.upset_row_codes()</code> uses all candidate positions directly when their member vectors match.</p></li>
+<li><p><code>.upset_row_codes()</code> compares a lone duplicate-size candidate without mapping a list.</p></li>
+<li><p><code>.upset_row_codes()</code> skips the duplicate-size pass when the only two large memberships have different lengths.</p></li>
+<li><p><code>.upset_row_codes()</code> checks the two member vectors directly for a pair of equal-sized sets.</p></li>
+<li><p><code>.upset_row_codes()</code> selects a contained range directly when its endpoints match the overlap.</p></li>
+<li><p><code>.upset_row_codes()</code> keeps the pair size for the later disjointness check.</p></li>
+<li><p><code>.upset_row_codes()</code> finds nonempty rows directly when there are no universal memberships.</p></li>
+<li><p><code>.upset_row_codes()</code> sums the bit vector directly when every set covers every row.</p></li>
+<li><p><code>.count_missing_values()</code> combines three boundary probes and skips a full presence scan on an observed interior gap.</p></li>
+<li><p><code>.upset_observed_intersections()</code> keeps the bit vector in its original order when every span is dense.</p></li>
+<li><p><code>.upset_observed_intersections()</code> omits redundant sentinel boundaries when all intervals are continuous.</p></li>
+<li><p><code>.upset_observed_intersections()</code> uses existing boundary positions for a fully dense sweep.</p></li>
+<li><p><code>.upset_observed_intersections()</code> compares the sparse size without mapping positions back to the full list.</p></li>
+<li><p><code>.upset_observed_intersections()</code> reuses the original ends when starting positions are already sorted.</p></li>
+<li><p><code>.upset_observed_intersections()</code> treats spans with the same starting row as one connected block.</p></li>
+<li><p><code>.upset_observed_intersections()</code> avoids selecting the full size vector for all-populated intersections.</p></li>
+<li><p><code>.upset_observed_intersections()</code> uses the full vector of final row numbers for populated sets.</p></li>
+<li><p><code>.upset_observed_intersections()</code> uses every set directly when none are empty.</p></li>
+<li><p><code>.upset_observed_intersections()</code> recognizes aligned prefix and suffix subsets without matching every member.</p></li>
+<li><p><code>.upset_observed_intersections()</code> locates only the uncovered edge when a dense range contains one sparse endpoint.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> expands a single present and missing pair for columns with the same count.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids building a second permutation for reversed pairs of bars.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses the existing ordering codes directly for all-missing summaries.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses ordered count names directly for wholly missing columns.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids scanning for collisions when one display name is present.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> orders a pair of unequal counts without a general sort.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids minimum and maximum reductions when the plot shows one column.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids composing alphabetical positions with a full identity index.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> retains a lone column count directly when the variable is incomplete.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> returns the source names when every looked-up label is absent.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> checks stored middle time values before testing for a reusable empty mask.</p></li>
+<li><p><code>.count_missing_values()</code> uses the same scalar presence primitive at both ends without constructing a leading mask.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids gathering every retained mask into a second list.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses the original names when every variable contains gaps.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> applies the already known all-missing row count before summing short masks.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses a present middle row to avoid a full logical reduction.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> skips a second extrema check when integer calendar storage has no observed values.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> avoids scanning complete prefixes of ordinary numeric and text columns with a final gap.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> uses a missing final factor code before scanning for gaps.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> checks an interior number before reducing an entire candidate missing column.</p></li>
+<li><p><code><a href="../reference/plt_na.html">plt_na()</a></code> skips the all-missing range scan for factors with an observed midpoint.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses zero directly in the footer when the report has no special values.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses zero directly when the report has no missing variables.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> places a single shaded row in its known severity band.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses the scalar percentage directly for summary and single-column labels.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses the selection size when every selected variable must have missing rows.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses the number of selected variables when each has the same positive marker total.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses the zero counts directly when all columns have no special values.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> avoids sorting short filtered reports when all their counts agree.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> avoids a second reduction on differing missing counts with matching endpoints.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> stops testing uniform marker counts when the minimum differs from the first count.</p></li>
+<li><p><code><a href="../reference/check_na.html">check_na()</a></code> uses observed frequencies directly when none of the cached factor levels is a marker.</p></li>
+<li><p><code>.factor_cell_counts()</code> decodes constant factor columns from one shared scalar code.</p></li>
+<li><p><code>.factor_cell_counts()</code> avoids scanning all bins for a positive minimum after seeing an empty first bin.</p></li>
+<li><p><code>.factor_cell_counts()</code> combines the two leading factors directly before iterating over any remaining dimensions.</p></li>
+<li><p><code>.factor_cell_counts()</code> starts the varying-key vector directly from its first column.</p></li>
+<li><p><code>.factor_cell_counts()</code> uses the candidate count when constant dimensions accompany independent factors.</p></li>
+<li><p><code>.factor_cell_counts()</code> reuses the last packed key without searching all earlier columns for an adjacent alias.</p></li>
+<li><p><code>.factor_cell_counts()</code> uses the maximum level count to skip searching constant dimensions.</p></li>
+<li><p><code>.factor_cell_counts()</code> avoids a maximum reduction when the minimum already describes the sole factor.</p></li>
+<li><p><code>.factor_tally()</code> uses one tally bin to count the lower member of a short sparse pair starting at level one.</p></li>
+<li><p><code>.factor_tally()</code> returns typed empty codes and counts before checking the order of an empty factor.</p></li>
+<li><p><code>.factor_tally()</code> checks the middle code before reducing a possibly constant dense column.</p></li>
+<li><p><code>.factor_tally()</code> avoids checking an entire dense range for missing codes when its midpoint is observed.</p></li>
+<li><p><code>.factor_tally()</code> avoids a sortedness scan for varying sparse codes with equal endpoints.</p></li>
+<li><p><code>.factor_tally()</code> uses a trailing first-level code to skip the lower range scan.</p></li>
+<li><p><code>.factor_tally()</code> uses a leading maximum code to avoid a full range scan for unordered sparse levels.</p></li>
+<li><p><code>.factor_tally()</code> uses a single tally bin instead of comparing every short sparse code to one.</p></li>
+<li><p><code>.factor_tally()</code> avoids hashing short repeated codes when both endpoints and all interior codes agree.</p></li>
+<li><p><code>.factor_tally()</code> returns the lone observed code with its unit count.</p></li>
+<li><p><code>.factor_tally()</code> skips a separate missingness check for single-level factors ending in a gap.</p></li>
+<li><p><code>.is_special_value()</code> avoids scattering every match when a later pattern covers the complete dictionary.</p></li>
+<li><p><code>.is_special_value()</code> skips testing for complete coverage after an empty first match.</p></li>
+<li><p><code>.is_special_value()</code> evaluates the presence of first-pattern matches just once.</p></li>
+<li><p><code>.is_special_value()</code> avoids a preliminary presence scan for dictionaries ending in a missing value.</p></li>
+<li><p><code>.is_special_value()</code> returns false flags for all-missing plain text before running regular expressions.</p></li>
+<li><p><code>.count_missing_values()</code> checks the middle of a long column before reducing its range.</p></li>
+<li><p><code>.count_missing_values()</code> uses a missing leading value to avoid a second presence test.</p></li>
+<li><p><code>.cat_set_members()</code> returns ordered factor membership directly after checking the observed levels.</p></li>
 <li><p><code>.cat_set_members()</code> uses the first factor code to stop uniform checks after a smaller interior value.</p></li>
 <li><p><code>.cat_set_members()</code> skips missing-value scans when both or neither logical values are selected.</p></li>
 <li><p><code><a href="../reference/stat_pval.html">stat_pval()</a></code> updates the full significance index directly when every tied spelling is above its cutoff.</p></li>

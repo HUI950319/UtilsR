@@ -2,6 +2,350 @@
 
 ## UtilsR 0.6.24
 
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses donor counts for plain columns when wholly absent rows have
+  been filtered.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  gathers absent variable names only when the selected subset includes
+  an unknown column.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  bypasses the factor backup decision for unclassed frames.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  skips time-column summary checks if no predictor is classed.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses the dependency checks for integer64 and labelled column
+  backups.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses the named count vector if every imputation target lacks
+  adequate donors.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  reuses the explicit missing-level decision when recording factor donor
+  positions.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  uses an existing time mask to select restoration rows without a second
+  class lookup.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  checks a trailing atomic value before scanning for missing predictor
+  rows.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  avoids three optional-package flag reductions on unclassed columns.
+
+- [`impute_na_knn()`](https://hui950319.github.io/UtilsR/reference/impute_na_knn.md)
+  uses class flags directly when every column has a class.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses the first region index directly when every membership is
+  constant.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  avoids matching a single observed combination back to itself.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  keeps already aligned label mappings in source order.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  builds an all-false result when the dictionary contains no requested
+  levels.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  returns an already complete logical mask when every factor level
+  matches.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  retains the chosen direction for strict and repeated sparse code
+  checks.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  returns membership flags directly for a sparse observed-level
+  dictionary.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses matches for unclassed values and selectors with the same storage
+  type directly when missing selectors are excluded.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses existing logical membership directly for complete values even
+  when missing levels are requested.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  classifies requested true and false values once for all logical
+  columns.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  avoids scanning time class names when the selector has no class.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  uses already validated column names for complete selections.
+
+- [`plt_upset()`](https://hui950319.github.io/UtilsR/reference/plt_upset.md)
+  avoids reselecting a plain data frame when every column is requested
+  in order.
+
+- `.upset_row_codes()` skips constructing an ordering permutation for
+  sorted start positions.
+
+- `.upset_row_codes()` reuses the full list when all sets are candidates
+  for disjoint placement.
+
+- `.upset_row_codes()` keeps all existing partial set positions when
+  their bits are unchanged.
+
+- `.upset_row_codes()` uses all candidate positions directly when their
+  member vectors match.
+
+- `.upset_row_codes()` compares a lone duplicate-size candidate without
+  mapping a list.
+
+- `.upset_row_codes()` skips the duplicate-size pass when the only two
+  large memberships have different lengths.
+
+- `.upset_row_codes()` checks the two member vectors directly for a pair
+  of equal-sized sets.
+
+- `.upset_row_codes()` selects a contained range directly when its
+  endpoints match the overlap.
+
+- `.upset_row_codes()` keeps the pair size for the later disjointness
+  check.
+
+- `.upset_row_codes()` finds nonempty rows directly when there are no
+  universal memberships.
+
+- `.upset_row_codes()` sums the bit vector directly when every set
+  covers every row.
+
+- `.count_missing_values()` combines three boundary probes and skips a
+  full presence scan on an observed interior gap.
+
+- `.upset_observed_intersections()` keeps the bit vector in its original
+  order when every span is dense.
+
+- `.upset_observed_intersections()` omits redundant sentinel boundaries
+  when all intervals are continuous.
+
+- `.upset_observed_intersections()` uses existing boundary positions for
+  a fully dense sweep.
+
+- `.upset_observed_intersections()` compares the sparse size without
+  mapping positions back to the full list.
+
+- `.upset_observed_intersections()` reuses the original ends when
+  starting positions are already sorted.
+
+- `.upset_observed_intersections()` treats spans with the same starting
+  row as one connected block.
+
+- `.upset_observed_intersections()` avoids selecting the full size
+  vector for all-populated intersections.
+
+- `.upset_observed_intersections()` uses the full vector of final row
+  numbers for populated sets.
+
+- `.upset_observed_intersections()` uses every set directly when none
+  are empty.
+
+- `.upset_observed_intersections()` recognizes aligned prefix and suffix
+  subsets without matching every member.
+
+- `.upset_observed_intersections()` locates only the uncovered edge when
+  a dense range contains one sparse endpoint.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  expands a single present and missing pair for columns with the same
+  count.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids building a second permutation for reversed pairs of bars.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses the existing ordering codes directly for all-missing summaries.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses ordered count names directly for wholly missing columns.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids scanning for collisions when one display name is present.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  orders a pair of unequal counts without a general sort.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids minimum and maximum reductions when the plot shows one column.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids composing alphabetical positions with a full identity index.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  retains a lone column count directly when the variable is incomplete.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  returns the source names when every looked-up label is absent.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  checks stored middle time values before testing for a reusable empty
+  mask.
+
+- `.count_missing_values()` uses the same scalar presence primitive at
+  both ends without constructing a leading mask.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids gathering every retained mask into a second list.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses the original names when every variable contains gaps.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  applies the already known all-missing row count before summing short
+  masks.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses a present middle row to avoid a full logical reduction.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  skips a second extrema check when integer calendar storage has no
+  observed values.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  avoids scanning complete prefixes of ordinary numeric and text columns
+  with a final gap.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  uses a missing final factor code before scanning for gaps.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  checks an interior number before reducing an entire candidate missing
+  column.
+
+- [`plt_na()`](https://hui950319.github.io/UtilsR/reference/plt_na.md)
+  skips the all-missing range scan for factors with an observed
+  midpoint.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses zero directly in the footer when the report has no special
+  values.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses zero directly when the report has no missing variables.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  places a single shaded row in its known severity band.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses the scalar percentage directly for summary and single-column
+  labels.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses the selection size when every selected variable must have missing
+  rows.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses the number of selected variables when each has the same positive
+  marker total.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses the zero counts directly when all columns have no special values.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  avoids sorting short filtered reports when all their counts agree.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  avoids a second reduction on differing missing counts with matching
+  endpoints.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  stops testing uniform marker counts when the minimum differs from the
+  first count.
+
+- [`check_na()`](https://hui950319.github.io/UtilsR/reference/check_na.md)
+  uses observed frequencies directly when none of the cached factor
+  levels is a marker.
+
+- `.factor_cell_counts()` decodes constant factor columns from one
+  shared scalar code.
+
+- `.factor_cell_counts()` avoids scanning all bins for a positive
+  minimum after seeing an empty first bin.
+
+- `.factor_cell_counts()` combines the two leading factors directly
+  before iterating over any remaining dimensions.
+
+- `.factor_cell_counts()` starts the varying-key vector directly from
+  its first column.
+
+- `.factor_cell_counts()` uses the candidate count when constant
+  dimensions accompany independent factors.
+
+- `.factor_cell_counts()` reuses the last packed key without searching
+  all earlier columns for an adjacent alias.
+
+- `.factor_cell_counts()` uses the maximum level count to skip searching
+  constant dimensions.
+
+- `.factor_cell_counts()` avoids a maximum reduction when the minimum
+  already describes the sole factor.
+
+- `.factor_tally()` uses one tally bin to count the lower member of a
+  short sparse pair starting at level one.
+
+- `.factor_tally()` returns typed empty codes and counts before checking
+  the order of an empty factor.
+
+- `.factor_tally()` checks the middle code before reducing a possibly
+  constant dense column.
+
+- `.factor_tally()` avoids checking an entire dense range for missing
+  codes when its midpoint is observed.
+
+- `.factor_tally()` avoids a sortedness scan for varying sparse codes
+  with equal endpoints.
+
+- `.factor_tally()` uses a trailing first-level code to skip the lower
+  range scan.
+
+- `.factor_tally()` uses a leading maximum code to avoid a full range
+  scan for unordered sparse levels.
+
+- `.factor_tally()` uses a single tally bin instead of comparing every
+  short sparse code to one.
+
+- `.factor_tally()` avoids hashing short repeated codes when both
+  endpoints and all interior codes agree.
+
+- `.factor_tally()` returns the lone observed code with its unit count.
+
+- `.factor_tally()` skips a separate missingness check for single-level
+  factors ending in a gap.
+
+- `.is_special_value()` avoids scattering every match when a later
+  pattern covers the complete dictionary.
+
+- `.is_special_value()` skips testing for complete coverage after an
+  empty first match.
+
+- `.is_special_value()` evaluates the presence of first-pattern matches
+  just once.
+
+- `.is_special_value()` avoids a preliminary presence scan for
+  dictionaries ending in a missing value.
+
+- `.is_special_value()` returns false flags for all-missing plain text
+  before running regular expressions.
+
+- `.count_missing_values()` checks the middle of a long column before
+  reducing its range.
+
+- `.count_missing_values()` uses a missing leading value to avoid a
+  second presence test.
+
 - `.cat_set_members()` returns ordered factor membership directly after
   checking the observed levels.
 
