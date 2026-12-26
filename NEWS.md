@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Reject ascending single numeric tuples from endpoint order.
+
 * `fct_to_combine.default()` Decode flag pairs from the four possible logical combinations.
 
 * `fct_to_combine.default()` Reuse prefix tuple codes with no row names.

@@ -2317,3 +2317,13 @@ test_that("Decode flag pairs from the four possible logical combinations", {
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))), fct_to_combine.default(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))))
 })
+
+test_that("Reject ascending single numeric tuples from endpoint order", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- as.double(4096:1)
+  expect_identical(f(x), fct_to_combine.default(x))
+})

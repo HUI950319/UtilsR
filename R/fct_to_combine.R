@@ -280,7 +280,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.integer(x) && !is.object(x) && n >= 1024L &&
         all(names(attributes(x)) %in% "names")) return(.as_factor(unname(x)))
     if (is.numeric(x) && !is.object(x) && n > 1L) {
-      ascending <- isFALSE(is.unsorted(x, strictly = TRUE))
+      ascending <- isTRUE(x[[1L]] < x[[n]]) && isFALSE(is.unsorted(x, strictly = TRUE))
       decreasing <- !ascending && n >= 1024L && isTRUE(x[[1L]] > x[[n]]) &&
         isFALSE(is.unsorted(-x[seq.int(1L, n, length.out = 32L)]))
       ordered <- if (decreasing) -x else x
