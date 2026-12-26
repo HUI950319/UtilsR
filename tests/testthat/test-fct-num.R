@@ -1701,3 +1701,15 @@ test_that("Skip shared-bin probes when the outer split separates the endpoints",
   labels <- letters[1:3]
   expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
 })
+
+test_that("Exclude nonconstant runs with matching endpoints from ascending bin scans", {
+  f <- .fct_num_cut
+  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+    if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
+    base::`is.unsorted`(x, ...)
+  }), parent = environment(f))
+  x <- c(2, rep_len(1:4, 9000L), 2)
+  b <- c(0, 1, 3, 6)
+  labels <- letters[1:3]
+  expect_identical(f(x, b, labels), cut(x, b, labels = labels, include.lowest = TRUE))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `.fct_num_cut()` Exclude nonconstant runs with matching endpoints from ascending bin scans.
+
 * `.fct_num_cut()` Skip shared-bin probes when the outer split separates the endpoints.
 
 * `.fct_num_cut()` Bypass lower extrema for an unbounded first interval.
