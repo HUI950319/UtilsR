@@ -316,7 +316,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       observed <- tally$codes
       all_levels <- levels(x)
       lvls <- if (length(observed) == length(all_levels)) all_levels else all_levels[observed]
-      if (anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
+      if (is.na(lvls[[length(lvls)]]) || anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
       if (length(lvls) > 1L && anyDuplicated(lvls)) {
         cli::cli_abort(c(
           "Distinct combinations produce the same label.",

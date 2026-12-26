@@ -2337,3 +2337,13 @@ test_that("Use an observed middle row in a single-level combination", {
   x <- factor(c(NA, rep("X", 4096L), NA))
   expect_identical(f(x), fct_to_combine.default(x))
 })
+
+test_that("Skip missing-label scans for a dictionary known to end in NA", {
+  f <- fct_to_combine.default
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (identical(substitute(x), quote(lvls))) stop("redundant anyNA call")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA), exclude = NULL)
+  expect_identical(f(x), fct_to_combine.default(x))
+})

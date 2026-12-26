@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `fct_to_combine.default()` Skip missing-label scans for a dictionary known to end in NA.
+
 * `fct_to_combine.default()` Use an observed middle row in a single-level combination.
 
 * `fct_to_combine.default()` Reject ascending single numeric tuples from endpoint order.
