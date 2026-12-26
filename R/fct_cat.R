@@ -453,10 +453,11 @@ fct_cat <- function(x, ...,
       return(x)
     }
   }
-  target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
+  same_order <- identical(target, new_levels)
+  target_id <- if (same_order) seq_along(target) else match(target, new_levels)
   if (length(observed) != length(lvls)) {
     used <- logical(length(new_levels))
-    used[target_id[observed]] <- TRUE
+    used[if (same_order) observed else target_id[observed]] <- TRUE
     if (!all(used)) {
       target_id <- cumsum(used)[target_id]
       new_levels <- new_levels[used]

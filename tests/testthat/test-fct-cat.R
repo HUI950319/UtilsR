@@ -2857,3 +2857,13 @@ test_that("Keep the single label when a dense recode merges the whole dictionary
   x <- factor(rep_len(letters[1:3], 3000L))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
+
+test_that("Drop unused original labels directly for a dense identity mapping", {
+  f <- .recode_factor
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(target_id)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- factor(c("a", "b", NA, "b"), levels = letters[1:3])
+  expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
+})
