@@ -3261,3 +3261,15 @@ test_that("Assemble a complete run of subnormal carries without indexed replacem
   expect_identical(out, .format_tiny_pvalues(x, 323L))
   expect_identical(substr(out, 324L, 325L), rep("10", 3L))
 })
+
+test_that("Build all incremented decimal coefficients without copying their destinations", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(places)) && identical(substitute(i), quote(target))) stop("unnecessary [ work")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1.7e-320", "3.9e-320", "6.8e-320")
+  out <- f(x, 320L)
+  expect_identical(out, .format_tiny_pvalues(x, 320L))
+  expect_identical(substr(out, 322L, 322L), c("2", "4", "7"))
+})

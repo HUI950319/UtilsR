@@ -741,10 +741,12 @@ stat_pval <- function(x,
         value <- prefix
         target <- increment
       }
-      head[target] <- paste0(
+      whole <- ordered && !has_carry
+      incremented <- paste0(
         substring(value, 1L, final - 1L), as.integer(substring(value, final, final)) + 1L,
-        strrep("0", places[target] - final)
+        strrep("0", (if (whole) places else places[target]) - final)
       )
+      if (whole) head <- incremented else head[target] <- incremented
     }
   }
   labels <- if (all(width == places)) {
