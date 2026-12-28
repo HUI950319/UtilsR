@@ -1383,3 +1383,17 @@ test_that("Use direct argument positions for equal length interval columns", {
   x <- rep(c(1.25, 2.50), 800L)
   expect_identical(f(x, x + 1, digits = 2L), rep(c("1.25(2.25)", "2.50(3.50)"), 800L))
 })
+
+test_that("Render shared numeric interval and deviation columns only once", {
+  f <- stat_ci
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (sum(lengths(list(...)) == 1400L) > 1L) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- (seq_len(1400L) - 700.1) / 100
+  expected <- sprintf("%.2f", x)
+  expected[700L] <- "0.00"
+  expect_identical(f(x, x, digits = 2), paste0(expected, "(", expected, ")"))
+  expect_identical(f(x, x, x, bracket = "[", sep = " to "),
+                   paste0(expected, " [", expected, " to ", expected, "]"))
+})

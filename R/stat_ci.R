@@ -260,6 +260,15 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
+    if (n > 1024L && length(args) <= 3L && !is.object(args[[1L]]) &&
+        rlang::is_reference(args[[1L]], args[[2L]]) &&
+        (length(args) == 2L || rlang::is_reference(args[[1L]], args[[3L]]))) {
+      value <- args[[1L]]
+      label <- sprintf("%.*f", d, value)
+      if (!is.integer(value) && !isTRUE(min(value) > 0)) label <- .drop_signed_zero(label)
+      if (length(args) == 2L) return(paste0(label, bp[1], label, bp[2]))
+      return(paste0(label, " ", bp[1], label, sep, label, bp[2]))
+    }
     text <- if (reduced) do.call(sprintf, c(list(fmt), args)) else sprintf(fmt, ...)
     if (n > 1024L && all(vapply(args, function(x) {
       is.character(x) || (!is.object(x) && is.numeric(x) &&
