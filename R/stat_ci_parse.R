@@ -750,12 +750,12 @@ stat_ci_parse <- function(x,
   }
   size <- if (n >= 1024L && !length(rows)) nchar(text, type = "bytes") else nchar(text)
   extra <- which(widths < size)
-  has_trailing <- if (length(extra) == length(hit)) {
+  has_trailing <- if (!length(extra)) NULL else if (length(extra) == length(hit)) {
     grepl("[^\\h\\v]", substring(text, widths + 1L), perl = TRUE)
   } else {
     flags <- logical(length(hit))
-    if (length(extra)) flags[extra] <- grepl("[^\\h\\v]",
-                                             substring(text[extra], widths[extra] + 1L), perl = TRUE)
+    flags[extra] <- grepl("[^\\h\\v]",
+                         substring(text[extra], widths[extra] + 1L), perl = TRUE)
     flags
   }
   tokens <- g[c(1L, 3L, 5L)]
@@ -786,7 +786,7 @@ stat_ci_parse <- function(x,
     hit <- if (length(hit) == n && is.integer(ok)) ok else hit[ok]
     if (need_style || need_unit || need_digits) g <- lapply(g, "[", ok)
     values <- lapply(values, "[", ok)
-    has_trailing <- has_trailing[ok]
+    if (length(extra)) has_trailing <- has_trailing[ok]
   }
 
   complete <- length(hit) == n
@@ -878,7 +878,7 @@ stat_ci_parse <- function(x,
     }
   }
 
-  trailing <- if (!complete && !length(extra)) rep.int(FALSE, n) else restore(has_trailing, FALSE)
+  trailing <- if (!length(extra)) logical(n) else restore(has_trailing, FALSE)
   valid <- rep.int(complete, n)
   if (!complete) valid[hit] <- TRUE
   list(estimate = est, lower = lo, upper = hi, digits = d,

@@ -4052,3 +4052,15 @@ test_that("Check ASCII interval lengths in bytes when testing for trailing annot
   x[[180L]] <- paste0(x[[180L]], " p=0.3")
   expect_identical(which(f(x)$trailing), 180L)
 })
+
+test_that("Defer empty trailing flags until finite interval rows are known", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(has_trailing)) && !missing(i) && identical(substitute(i), quote(ok))) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1 (0, 2)", "1e400 (0, 1e400)", "", "2 [1, 3]")
+  z <- f(x)
+  expect_identical(z$valid, c(TRUE, FALSE, FALSE, TRUE))
+  expect_identical(z$trailing, logical(4L))
+})
