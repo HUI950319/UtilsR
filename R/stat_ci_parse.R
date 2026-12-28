@@ -842,6 +842,8 @@ stat_ci_parse <- function(x,
       if (!distinct) fields <- fields[token_columns]
     }
     lapply(fields, function(s) {
+      if (length(s) >= 1024L && is.null(names(s)) && !grepl("[.eE]", s[[1L]]) &&
+          !length(grep("[.eE]", s, useBytes = TRUE))) return(0)
       parts <- .pvalue_decimal_parts(s)
       s <- parts$mantissa
       ex <- parts$exponent

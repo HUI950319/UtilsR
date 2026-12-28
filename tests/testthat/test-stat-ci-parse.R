@@ -4090,3 +4090,17 @@ test_that("Derive decimal places directly from compact interval endpoint tokens"
   expect_identical(z$unit[, 2L], rep(.001, 1200L))
   expect_identical(z$digits[c(1L, 48L)], c(3, 4))
 })
+
+test_that("Recognize whole interval fields before splitting mantissas and powers", {
+  f <- .ci_extract
+  environment(f) <- list2env(list(".pvalue_decimal_parts" = function(x, ...) {
+    if (length(x) >= 1024L && !any(grepl('[.eE]', x))) stop("unnecessary .pvalue_decimal_parts work")
+    .pvalue_decimal_parts(x)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", 1:1300, 0:1299, 2:1301)
+  z <- f(x)
+  expect_identical(z$digits, numeric(1300L))
+  expect_identical(z$unit, matrix(1, 1300L, 3L))
+  x[930L] <- "930 (929.5, 931)"
+  expect_identical(f(x)$unit[930L, ], c(1, .1, 1))
+})

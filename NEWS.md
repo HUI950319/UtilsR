@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Recognize whole interval fields before splitting mantissas and powers.
+
 * `stat_ci_parse()` Derive decimal places directly from compact interval endpoint tokens.
 
 * `stat_ci_parse()` Decode one numeric token for a constant interval endpoint.
