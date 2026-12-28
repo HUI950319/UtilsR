@@ -1015,9 +1015,10 @@ stat_ci_parse <- function(x,
     if (length(wide)) {
       magnitude <- pmax(abs(e), abs(l), abs(h))
       e <- e / magnitude; l <- l / magnitude; h <- h / magnitude
-      a_lin[wide] <- abs((h - e) - (e - l)) / (h - l)
+      scaled_span <- h - l
+      a_lin[wide] <- abs((h - e) - (e - l)) / scaled_span
       r_lin[wide] <- (ul[wide] / magnitude / 2 + uh[wide] / magnitude / 2 +
-                       ue[wide] / magnitude) / (h - l)
+                       ue[wide] / magnitude) / scaled_span
     }
   }
   if (identical(exp, FALSE)) {

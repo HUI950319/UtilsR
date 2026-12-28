@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Share the scaled span across extreme asymmetry and rounding calculations.
+
 * `stat_ci_parse()` Gather overflowing interval coordinates once for finite rescaling.
 
 * `stat_ci_parse()` Skip scale scoring for batches without any usable interval.

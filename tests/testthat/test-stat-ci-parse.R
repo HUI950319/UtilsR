@@ -4213,3 +4213,19 @@ test_that("Gather overflowing interval coordinates once for finite rescaling", {
   ok <- rep(TRUE, 3L)
   expect_identical(f(e, lo, hi, u, FALSE, ok), .ci_scale(e, lo, hi, u, FALSE, ok))
 })
+
+test_that("Share the scaled span across extreme asymmetry and rounding calculations", {
+  f <- .ci_scale
+  spans <- 0L
+  environment(f) <- list2env(list("-" = function(x, y) {
+    if (identical(substitute(x), quote(h)) && identical(substitute(y), quote(l)) &&
+      { spans <<- spans + 1L; spans > 1L }) stop("unnecessary - work")
+    if (missing(y)) base::`-`(x) else base::`-`(x, y)
+  }), parent = environment(f))
+  e <- c(-1e306, 0, 1e306)
+  lo <- rep(-1.6e308, 3L)
+  hi <- rep(1.7e308, 3L)
+  u <- matrix(.1, 3L, 3L)
+  ok <- rep(TRUE, 3L)
+  expect_identical(f(e, lo, hi, u, "auto", ok), .ci_scale(e, lo, hi, u, "auto", ok))
+})
