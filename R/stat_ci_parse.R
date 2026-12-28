@@ -622,9 +622,9 @@ stat_ci_parse <- function(x,
           if (isTRUE(all(value == value[[1L]])) || all(is.na(value))) {
             return(matrix(value[[1L]], n, ncol(value)))
           }
-        expanded <- rep(value, each = n)
-        dim(expanded) <- c(n, ncol(value))
-        expanded
+          expanded <- rep.int(value, rep.int(n, ncol(value)))
+          dim(expanded) <- c(n, ncol(value))
+          expanded
         }))
       }
       if (!need_unit && length(heads)) {

@@ -3943,3 +3943,13 @@ test_that("Build missing interval fields directly for blank ASCII columns", {
     expect_null(f(x, need_style = FALSE)$open)
   }
 })
+
+test_that("Expand different rounding units of a repeated interval by column counts", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(value))) stop("unnecessary rep work")
+    base::`rep`(x, ...)
+  }), parent = environment(f))
+  x <- rep("1.21 (1.0, 2)", 1300L)
+  expect_identical(f(x)$unit, matrix(rep(c(.01, .1, 1), each = 1300L), ncol = 3L))
+})

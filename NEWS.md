@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Expand different rounding units of a repeated interval by column counts.
+
 * `stat_ci_parse()` Build missing interval fields directly for blank ASCII columns.
 
 * `stat_ci_parse()` Return early for short lists of empty or missing interval labels.
