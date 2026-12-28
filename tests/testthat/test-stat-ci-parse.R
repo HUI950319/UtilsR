@@ -4229,3 +4229,17 @@ test_that("Share the scaled span across extreme asymmetry and rounding calculati
   ok <- rep(TRUE, 3L)
   expect_identical(f(e, lo, hi, u, "auto", ok), .ci_scale(e, lo, hi, u, "auto", ok))
 })
+
+test_that("Rule out ratio eligibility for wholly nonpositive confidence limits", {
+  f <- .ci_scale
+  environment(f) <- list2env(list(">" = function(x, y) {
+    if (identical(substitute(x), quote(lo)) && length(x) >= 1024L) stop("unnecessary > work")
+    base::`>`(x, y)
+  }), parent = environment(f))
+  e <- -seq_len(1400L)
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
+                   .ci_scale(e, e - 1, e + 1, u, "auto", valid))
+})

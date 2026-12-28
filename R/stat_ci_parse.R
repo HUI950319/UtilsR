@@ -1026,7 +1026,10 @@ stat_ci_parse <- function(x,
     return(list(is_exp = unset, invalid = invalid,
                 ambiguous = unset, asymmetric = ok & a_lin - r_lin > 0.2))
   }
-  pos <- if (n >= 1024L && isTRUE(min(lo) > 0 && min(est) > 0)) ok else
+  pos <- if (n >= 1024L && is.null(attributes(ok)) && is.null(attributes(lo)) &&
+             is.null(attributes(est)) && isTRUE(lo[[1L]] <= 0 && max(lo) <= 0)) {
+    logical(n)
+  } else if (n >= 1024L && isTRUE(min(lo) > 0 && min(est) > 0)) ok else
     ok & lo > 0 & est > 0
   all_positive <- all(pos)
   if (isTRUE(exp)) {
