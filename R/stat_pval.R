@@ -427,6 +427,11 @@ stat_pval <- function(x,
   # Reuse formatting work only for repeated ordinary numeric P-values.
   expand <- repeats <- NULL
   repeat_one <- FALSE
+  if (mode == "pvalue" && length(x_num) > 1024L && !is.null(p_bounds) &&
+      !is.character(x) && !is.object(x) && p_bounds[[2L]] < 10^-d && !anyNA(x_num)) {
+    label <- paste0("<0.", strrep("0", d - 1L), "1")
+    return(stats::setNames(rep.int(label, length(x_num)), input_names))
+  }
   if (is.numeric(x) && !is.object(x) && length(x_num) > 1024L) {
     n <- length(x_num)
     first <- x_num[[1L]]

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Skip numeric grouping for complete columns below the displayed P bound.
+
 * `stat_pval()` Format a shared censored probability with its star label once.
 
 * `stat_pval()` Append markers only to affected rows in sparse annotation columns.

@@ -3077,3 +3077,13 @@ test_that("Format a shared censored probability with its star label once", {
   p <- seq_len(2048L) / 1e7
   expect_identical(f(p), rep("<0.001***", length(p)))
 })
+
+test_that("Skip numeric grouping for complete columns below the displayed P bound", {
+  f <- stat_pval
+  environment(f) <- list2env(list("unique" = function(x, ...) {
+    if (is.numeric(x) && length(x) == 1024L) stop("unnecessary unique work")
+    base::`unique`(x, ...)
+  }), parent = environment(f))
+  p <- setNames(seq_len(2048L) / 1e7, seq_len(2048L))
+  expect_identical(f(p, mode = "pvalue"), setNames(rep("<0.001", length(p)), names(p)))
+})
