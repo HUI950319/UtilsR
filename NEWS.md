@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Use a midpoint to rule out constant interval values before computing extrema.
+
 * `stat_ci_parse()` Render rounded whole interval values with native integer conversion.
 
 * `stat_ci_parse()` Format fixed precision interval columns with a single conversion template.

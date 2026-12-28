@@ -4551,3 +4551,16 @@ test_that("Render rounded whole interval values with native integer conversion",
   large <- c(x, "3000000000 (2999999999, 3000000001)")
   expect_identical(stat_ci_parse(large, exp = FALSE), large)
 })
+
+test_that("Use a midpoint to rule out constant interval values before computing extrema", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(v)) && length(x) == 1600L && x[[1L]] == 2 && x[[800L]] == 3) stop("unnecessary min work")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep("2.00 (1.00, 3.00)", 1600L)
+  x[[800L]] <- "3.00 (2.00, 4.00)"
+  expect_identical(f(x, exp = FALSE), x)
+  x[[800L]] <- "3.0 (2.0, 4.0)"
+  expect_identical(f(x, exp = FALSE), x)
+})

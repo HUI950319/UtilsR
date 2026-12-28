@@ -500,8 +500,10 @@ stat_ci_parse <- function(x,
   }
   fmt <- function(v, d) {
     n <- length(v)
+    constant <- n > 1024L && isTRUE(v[[1L]] == v[[n]] &&
+      v[[1L]] == v[[n %/% 2L]] && min(v) == v[[1L]] && max(v) == v[[1L]])
     if (n > 1024L && length(d) == 1L) {
-      if (isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
+      if (constant) {
         return(rep.int(.format_once(v[[1L]], d[[1L]]), n))
       }
       decreasing <- isTRUE(v[[1L]] > v[[n]]) &&
@@ -522,7 +524,7 @@ stat_ci_parse <- function(x,
         }
       }
     } else if (n > 1024L) {
-      if (isTRUE(v[[1L]] == v[[n]] && min(v) == max(v))) {
+      if (constant) {
         places <- unique(d)
         rendered <- .format_once(rep.int(v[[1L]], length(places)), places)
         return(if (length(places) == 1L) rep.int(rendered, n) else rendered[match(d, places)])
