@@ -3042,3 +3042,13 @@ test_that("Reuse unchanged annotation text above every significance cutoff", {
   x <- setNames(rep(c("one", NA, "two"), 400L), seq_len(1200L))
   expect_identical(f(x, add_star_p = rep(.8, length(x))), x)
 })
+
+test_that("Compose a common probability annotation just once", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- rep("risk", 1200L)
+  expect_identical(f(x, add_star_p = rep(.007, length(x))), rep("risk**", length(x)))
+})
