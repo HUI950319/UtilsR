@@ -3114,3 +3114,14 @@ test_that("Avoid joining empty significance labels to most formatted probabiliti
   expected[c(4L, 7L)] <- c("0.003**", "0.010**")
   expect_identical(f(p), expected)
 })
+
+test_that("Bypass decimal formatting when every observed probability is a bound", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(x, "%%.%df")) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- c(first = "<0.02", second = NA, third = "  >=0.8 ")
+  expect_identical(f(x), c(first = "<0.02", second = NA, third = ">=0.8"))
+  expect_error(f(x, map_signif = .5), "map_signif")
+})

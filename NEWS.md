@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Bypass decimal formatting when every observed probability is a bound.
+
 * `stat_pval()` Avoid joining empty significance labels to most formatted probabilities.
 
 * `stat_pval()` Use a single decimal suffix for whole numbers in plain mode.

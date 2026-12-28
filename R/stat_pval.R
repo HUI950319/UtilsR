@@ -416,7 +416,9 @@ stat_pval <- function(x,
     if (mode == "stars") .add_stars(x_num, map_signif)
     return(stats::setNames(character(), input_names))
   }
-  if (length(bound_at) == length(x_num)) {
+  if (length(bound_at) == length(x_num) ||
+      (length(bound_at) && !is.null(present) && length(bound_at) == length(present) &&
+       is.vector(text, mode = "character"))) {
     if (mode == "stars") .add_stars(numeric(), map_signif)
     return(stats::setNames(text, input_names))
   }
