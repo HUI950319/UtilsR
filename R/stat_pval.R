@@ -269,8 +269,10 @@ stat_pval <- function(x,
     }
     stars <- .add_stars(add_star_p, map_signif, bounds = p_bounds)
     # Keep paste0()'s encoding and coercion behavior for arbitrary labels.
-    out <- if (is.null(stars) && !length(x)) character() else
-      paste0(x, if (is.null(stars)) "" else stars)
+    out <- if (!length(x)) character() else if (is.null(stars) && length(x) >= 1024L &&
+        is.null(attributes(x)) && ._pr_shared_encoding(x)) {
+      x
+    } else paste0(x, if (is.null(stars)) "" else stars)
     if (length(missing_x)) out[missing_x] <- NA_character_
     names(out) <- input_names
     return(out)

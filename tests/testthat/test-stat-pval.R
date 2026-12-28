@@ -3032,3 +3032,13 @@ test_that("Advance all rounded cutoff indices without a full gather and scatter"
   x <- c(".050000000000000001", "5.0000000000000001e-2")
   expect_identical(f(x), c("0.050.", "0.050."))
 })
+
+test_that("Reuse unchanged annotation text above every significance cutoff", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- setNames(rep(c("one", NA, "two"), 400L), seq_len(1200L))
+  expect_identical(f(x, add_star_p = rep(.8, length(x))), x)
+})

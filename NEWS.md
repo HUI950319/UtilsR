@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Reuse unchanged annotation text above every significance cutoff.
+
 * `fct_to_combine.default()` Skip the wide packing loop for a single varying component.
 
 * `fct_to_combine.default()` Reuse plain prefix codes for compact factor tuples.
