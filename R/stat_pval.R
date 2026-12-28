@@ -279,6 +279,11 @@ stat_pval <- function(x,
         if (length(marked) < length(x) / 2L) {
           if (length(marked)) x[marked] <- paste0(x[marked], stars[marked])
           x
+        } else if (length(map_signif) < length(x) / 4L &&
+                   identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]])) &&
+                   ._pr_shared_encoding(stars)) {
+          symbols <- unique(stars)
+          paste0(x[[1L]], symbols)[match(stars, symbols)]
         } else paste0(x, stars)
       } else paste0(x, stars)
     } else paste0(x, if (is.null(stars)) "" else stars)

@@ -3283,3 +3283,15 @@ test_that("Keep named probability annotations in their original character storag
   x <- c(a = "test", b = NA, c = "value")
   expect_identical(f(x, add_star_p = c(.01, .005, .08)), c(a = "test**", b = NA, c = "value."))
 })
+
+test_that("Join repeated annotation text once per distinct significance symbol", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- rep("term", 1600L)
+  p <- rep(c(.001, .01, .02, .7), 400L)
+  expected <- rep(c("term***", "term**", "term*", "term"), 400L)
+  expect_identical(f(x, add_star_p = p), expected)
+})

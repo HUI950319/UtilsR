@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Join repeated annotation text once per distinct significance symbol.
+
 * `stat_pval()` Keep named probability annotations in their original character storage.
 
 * `stat_pval()` Build all incremented decimal coefficients without copying their destinations.
