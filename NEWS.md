@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Read the visible suffix directly after leading censored P values.
+
 * `stat_pval()` Select the unbounded prefix directly for trailing probability limits.
 
 * `stat_pval()` Strip uniform inclusive bounds at a fixed offset.

@@ -3157,3 +3157,15 @@ test_that("Select the unbounded prefix directly for trailing probability limits"
   x <- c("0.2", "0.005", "<0.3", ">=0.1", ">0.04")
   expect_identical(f(x), c("0.200", "0.005**", "<0.3", ">=0.1", ">0.04"))
 })
+
+test_that("Read the visible suffix directly after leading censored P values", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(format_x)))) stop("unnecessary [ work")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  p <- seq_len(2000L) / 1e6
+  expected <- sprintf("%.3f", p)
+  expected[1:999] <- "<0.001"
+  expect_identical(f(p, mode = "pvalue"), expected)
+})
