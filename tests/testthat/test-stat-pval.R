@@ -3052,3 +3052,18 @@ test_that("Compose a common probability annotation just once", {
   x <- rep("risk", 1200L)
   expect_identical(f(x, add_star_p = rep(.007, length(x))), rep("risk**", length(x)))
 })
+
+test_that("Append markers only to affected rows in sparse annotation columns", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- paste0("row", seq_len(1200L))
+  x[27L] <- NA_character_
+  p <- rep(.9, length(x))
+  p[c(2L, 27L, 33L, 45L)] <- c(.007, .001, NA, .04)
+  expected <- x
+  expected[c(2L, 45L)] <- c("row2**", "row45*")
+  expect_identical(f(x, add_star_p = p), expected)
+})

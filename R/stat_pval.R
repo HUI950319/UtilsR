@@ -274,6 +274,12 @@ stat_pval <- function(x,
       if (is.null(stars)) x else if (length(stars) == 1L &&
           identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))) {
         rep.int(paste0(x[[1L]], stars), length(x))
+      } else if (length(stars) > 1L) {
+        marked <- which(nzchar(stars))
+        if (length(marked) < length(x) / 2L) {
+          if (length(marked)) x[marked] <- paste0(x[marked], stars[marked])
+          x
+        } else paste0(x, stars)
       } else paste0(x, stars)
     } else paste0(x, if (is.null(stars)) "" else stars)
     if (length(missing_x)) out[missing_x] <- NA_character_
