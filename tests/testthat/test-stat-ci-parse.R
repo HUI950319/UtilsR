@@ -4419,3 +4419,14 @@ test_that("Use instability flags directly for complete additive intervals", {
   expect_identical(f(x, exp = FALSE, level = .9, digits = 5L),
                    stat_ci_parse(x, exp = FALSE, level = .9, digits = 5L))
 })
+
+test_that("Reuse finite coordinates for the extreme interval scaling factor", {
+  f <- stat_ci_parse
+  reads <- 0L
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(e_s)) && !missing(i) && identical(substitute(i), quote(rescale)) && { reads <<- reads + 1L; reads > 1L }) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("1e-310 (0, 2e-310)", "2.00 (1.00, 3.00)")
+  expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+})

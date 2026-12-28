@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Reuse finite coordinates for the extreme interval scaling factor.
+
 * `stat_ci_parse()` Use instability flags directly for complete additive intervals.
 
 * `stat_ci_parse()` Scale fully asymmetric tight ratio limits from their two half widths.

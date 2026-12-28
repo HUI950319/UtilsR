@@ -328,15 +328,24 @@ stat_ci_parse <- function(x,
       if (all_valid) which(unstable) else which(valid & unstable)
     } else which(valid & !is_exp & unstable)
     if (length(rescale)) {
-      finite <- is.finite(e_s[rescale]) & is.finite(l_s[rescale]) & is.finite(h_s[rescale])
-      rescale <- rescale[finite]
+      centers <- e_s[rescale]
+      lower <- l_s[rescale]
+      upper <- h_s[rescale]
+      finite <- is.finite(centers) & is.finite(lower) & is.finite(upper)
+      if (!all(finite)) {
+        rescale <- rescale[finite]
+        centers <- centers[finite]
+        lower <- lower[finite]
+        upper <- upper[finite]
+      }
     }
     if (length(rescale)) {
       work_scale <- rep(1, length(est))
-      work_scale[rescale] <- pmax(abs(e_s[rescale]), abs(l_s[rescale]), abs(h_s[rescale]))
-      e_s[rescale] <- e_s[rescale] / work_scale[rescale]
-      l_s[rescale] <- l_s[rescale] / work_scale[rescale]
-      h_s[rescale] <- h_s[rescale] / work_scale[rescale]
+      factor <- pmax(abs(centers), abs(lower), abs(upper))
+      work_scale[rescale] <- factor
+      e_s[rescale] <- centers / factor
+      l_s[rescale] <- lower / factor
+      h_s[rescale] <- upper / factor
       se <- se_of(l_s, h_s)
     }
 
