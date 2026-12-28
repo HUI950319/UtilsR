@@ -383,7 +383,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     if (n && !any(observed)) return(stats::setNames(rep.int(NA_character_, n), input_names))
     fmt <- sprintf("%%.%df %s%%.%df%s%%.%df%s", d, bp[1], d, sep, d, bp[2])
     if (all(observed)) {
-      .check_precision(d, x, y, z)
+      if (d > 7881L) .check_precision(d, x, y, z)
       out <- .format_values(fmt, x, y, z)
     } else {
     if (n >= 1024L && !is.object(x) && !is.object(y) && !is.object(z)) {
@@ -393,7 +393,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       lower <- if (!is.object(y) && rlang::is_reference(y, x)) estimate else y[observed]
       upper <- if (!is.object(z) && rlang::is_reference(z, x)) estimate else
         if (!is.object(z) && rlang::is_reference(z, y)) lower else z[observed]
-      .check_precision(d, estimate, lower, upper)
+      if (d > 7881L) .check_precision(d, estimate, lower, upper)
       out <- rep(NA_character_, n)
       out[observed] <- .format_values(fmt, estimate, lower, upper)
     }
@@ -416,13 +416,13 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   fmt <- sprintf("%%.%df%s%%.%df%s", d, bp[1], d, bp[2])
   if (all(observed)) {
-    .check_precision(d, x, y)
+    if (d > 7881L) .check_precision(d, x, y)
     out <- .format_values(fmt, x, y)
   } else {
     if (length(x) >= 1024L && !is.object(x) && !is.object(y)) observed <- which(observed)
     centre <- x[observed]
     spread <- if (!is.object(y) && rlang::is_reference(y, x)) centre else y[observed]
-    .check_precision(d, centre, spread)
+    if (d > 7881L) .check_precision(d, centre, spread)
     out <- rep(NA_character_, length(x))
     out[observed] <- .format_values(fmt, centre, spread)
   }

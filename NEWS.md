@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Skip formatting width validation for previously checked ordinary numeric digits.
+
 * `stat_ci()` Check the middle value before scanning a seemingly constant confidence field.
 
 * `stat_ci()` Format short interval labels before collecting grouping metadata.

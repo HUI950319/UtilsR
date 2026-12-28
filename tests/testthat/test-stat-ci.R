@@ -1452,3 +1452,15 @@ test_that("Check the middle value before scanning a seemingly constant confidenc
   x[[750L]] <- 1
   expect_identical(f(x, rep(6, 1500L)), sprintf("%.1f(6.0)", x))
 })
+
+test_that("Skip formatting width validation for previously checked ordinary numeric digits", {
+  f <- stat_ci
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(largest)) && x <= 7881L) stop("unnecessary is.na work")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  x <- c(2, NA_real_, 4)
+  expect_identical(f(x, x), c("2.0(2.0)", NA, "4.0(4.0)"))
+  expect_identical(f(2, 1, 3, sep = ", "), "2.00 (1.00, 3.00)")
+  expect_error(f(1000, 300, digits = 8190L), "8192-byte")
+})
