@@ -491,7 +491,8 @@ stat_ci_parse <- function(x,
       if (length(zero)) v[zero] <- 0    # -0 would print as "-0.00"
     }
     if (upper_digits > 7881L) .check_width(v, d, rounded = TRUE)
-    sprintf("%.*f", d, v)
+    if (length(d) == 1L && length(v) >= 128L) sprintf(sprintf("%%.%df", d), v) else
+      sprintf("%.*f", d, v)
   }
   fmt <- function(v, d) {
     n <- length(v)

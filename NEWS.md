@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Format fixed precision interval columns with a single conversion template.
+
 * `stat_ci_parse()` Check fixed high-precision interval byte limits at the finite extrema.
 
 * `stat_ci_parse()` Reuse the single validated display width for interval precision bounds.

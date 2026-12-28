@@ -4527,3 +4527,14 @@ test_that("Check fixed high-precision interval byte limits at the finite extrema
                    stat_ci_parse(x, output = "p", exp = FALSE))
   expect_error(f(x, output = "p", exp = FALSE, digits = 8190), "8192-byte")
 })
+
+test_that("Format fixed precision interval columns with a single conversion template", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(x, "%.*f") && length(..2) >= 128L) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  i <- seq_len(1400L)
+  x <- sprintf("%d.25 (%d.25, %d.25)", i, i - 1L, i + 1L)
+  expect_identical(f(x, exp = FALSE), x)
+})
