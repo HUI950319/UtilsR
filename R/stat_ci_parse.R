@@ -725,14 +725,17 @@ stat_ci_parse <- function(x,
   lengths <- attr(matched, "capture.length")
   complete_hit <- length(hit) == n
   text <- if (complete_hit) xs else xs[hit]
+  match_widths <- attr(matched, "match.length")
+  widths <- if (complete_hit) match_widths else match_widths[hit]
   g <- lapply(seq_len(6L), function(k) {
     if (k == 4L && !need_style) return(NULL)
     if (k == 1L) {
       width <- if (complete_hit) lengths[, k] else lengths[hit, k]
       return(substring(text, 1L, width))
     }
+    if (k == 6L) return(substring(text, widths, widths))
     first <- if (complete_hit) starts[, k] else starts[hit, k]
-    if (k %in% c(2L, 6L)) return(substring(text, first, first))
+    if (k == 2L) return(substring(text, first, first))
     width <- if (complete_hit) lengths[, k] else lengths[hit, k]
     substring(text, first, first + width - 1L)
   })
@@ -743,9 +746,8 @@ stat_ci_parse <- function(x,
     hit <- if (complete_hit) keep else hit[keep]
     g <- lapply(g, "[", keep)
     text <- text[keep]
+    widths <- widths[keep]
   }
-  match_widths <- attr(matched, "match.length")
-  widths <- if (length(hit) == n) match_widths else match_widths[hit]
   extra <- which(widths < nchar(text))
   has_trailing <- if (length(extra) == length(hit)) {
     grepl("[^\\h\\v]", substring(text, widths + 1L), perl = TRUE)
