@@ -4104,3 +4104,13 @@ test_that("Recognize whole interval fields before splitting mantissas and powers
   x[930L] <- "930 (929.5, 931)"
   expect_identical(f(x)$unit[930L, ], c(1, .1, 1))
 })
+
+test_that("Allocate unequal fixed rounding units from explicit column lengths", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep" = function(x, ...) {
+    if (identical(substitute(x), quote(10^-places))) stop("unnecessary rep work")
+    base::`rep`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d.20 (%d.0, %d.500)", 1:1200, 0:1199, 2:1201)
+  expect_identical(f(x)$unit, matrix(rep(c(.01, .1, .001), each = 1200L), ncol = 3L))
+})

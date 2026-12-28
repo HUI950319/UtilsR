@@ -879,7 +879,7 @@ stat_ci_parse <- function(x,
         units <- matrix(10^-common[[1L]], length(hit), 3L)
       } else {
         places <- if (distinct) common else common[token_index]
-        units <- rep(10^-places, each = length(hit))
+        units <- rep.int(10^-places, rep.int(length(hit), 3L))
         dim(units) <- c(length(hit), 3L)
       }
     } else if (length(dec) == 1L && is.null(names(dec[[1L]]))) {
