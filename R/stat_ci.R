@@ -325,7 +325,10 @@ stat_ci <- function(x, y = NULL, z = NULL,
     if (!complete && !any_valid) return(x)
     if (!complete) {
       if (length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
-      if (length(d) > 1L) d <- d[valid]
+      if (length(d) > 1L) {
+        d <- d[valid]
+        if (length(d) > 1L && min(d) == max(d)) d <- d[[1L]]
+      }
       est <- est[valid]
       lo <- lo[valid]
       hi <- hi[valid]
