@@ -3225,3 +3225,15 @@ test_that("Omit redundant trailing zero padding on exact subnormal labels", {
   expect_identical(out, .format_tiny_pvalues(x, 322L))
   expect_identical(substr(out, 322L, 324L), c("012", "005", "402"))
 })
+
+test_that("Share decimal padding across equal-width subnormal coefficients", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("strrep" = function(x, ...) {
+    if (length(..1) > 1L && min(..1) == max(..1)) stop("unnecessary strrep work")
+    base::`strrep`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%de-324", 100:899)
+  out <- f(x, 324L)
+  expect_identical(out, .format_tiny_pvalues(x, 324L))
+  expect_identical(substr(out, 324L, 326L), as.character(100:899))
+})

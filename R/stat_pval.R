@@ -745,7 +745,8 @@ stat_pval <- function(x,
     }
   }
   labels <- if (all(width == places)) {
-    paste0("0.", strrep("0", digits - width), head)
+    padding <- if (length(width) >= 128L && min(width) == max(width)) width[[1L]] else width
+    paste0("0.", strrep("0", digits - padding), head)
   } else {
     paste0("0.", strrep("0", digits - pmax(places, width)),
            head, strrep("0", pmax(0L, places - width)))
