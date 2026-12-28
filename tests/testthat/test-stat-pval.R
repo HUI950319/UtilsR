@@ -3273,3 +3273,13 @@ test_that("Build all incremented decimal coefficients without copying their dest
   expect_identical(out, .format_tiny_pvalues(x, 320L))
   expect_identical(substr(out, 322L, 322L), c("2", "4", "7"))
 })
+
+test_that("Keep named probability annotations in their original character storage", {
+  f <- stat_pval
+  environment(f) <- list2env(list("as.character" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && !is.null(names(x))) stop("unnecessary as.character work")
+    base::`as.character`(x, ...)
+  }), parent = environment(f))
+  x <- c(a = "test", b = NA, c = "value")
+  expect_identical(f(x, add_star_p = c(.01, .005, .08)), c(a = "test**", b = NA, c = "value."))
+})

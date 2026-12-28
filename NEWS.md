@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Keep named probability annotations in their original character storage.
+
 * `stat_pval()` Build all incremented decimal coefficients without copying their destinations.
 
 * `stat_pval()` Assemble a complete run of subnormal carries without indexed replacement.

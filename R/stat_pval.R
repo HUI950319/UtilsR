@@ -263,14 +263,14 @@ stat_pval <- function(x,
     }
     .register_integer64(x)
     missing_x <- if (is.expression(x)) is.na(as.list(x)) else if (is.object(x) || anyNA(x)) is.na(x)
-    if (!is.character(x) || !is.null(attributes(x))) x <- as.character(x)
+    if (!is.vector(x, mode = "character")) x <- as.character(x)
     if (length(add_star_p) != length(x)) {
       cli::cli_abort("{.arg x} and {.arg add_star_p} must have the same length.")
     }
     stars <- .add_stars(add_star_p, map_signif, bounds = p_bounds)
     # Keep paste0()'s encoding and coercion behavior for arbitrary labels.
     out <- if (!length(x)) character() else if (length(x) >= 1024L &&
-        is.null(attributes(x)) && ._pr_shared_encoding(x)) {
+        is.vector(x, mode = "character") && ._pr_shared_encoding(x)) {
       if (is.null(stars)) x else if (length(stars) == 1L &&
           identical(x[[1L]], x[[length(x)]]) && isTRUE(all(x == x[[1L]]))) {
         rep.int(paste0(x[[1L]], stars), length(x))
