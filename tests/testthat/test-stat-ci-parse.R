@@ -3967,3 +3967,15 @@ test_that("Expand interval runs with units without allocating a full row lookup"
   expect_identical(z$unit, .ci_extract(blocks)$unit[i, , drop = FALSE])
   expect_identical(z$valid, !is.na(blocks[i]))
 })
+
+test_that("Avoid full run detection for rapidly alternating interval labels", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+    if (identical(x, "vctrs")) stop("unnecessary getNamespaceExports work")
+    base::`getNamespaceExports`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.25 (1, 1.5)", "2.3 [1.1, 3.5]"), 900L)
+  z <- f(x)
+  expect_identical(z$estimate, rep(c(1.25, 2.3), 900L))
+  expect_identical(z$open, rep(c("(", "["), 900L))
+})

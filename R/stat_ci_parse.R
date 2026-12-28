@@ -595,6 +595,10 @@ stat_ci_parse <- function(x,
   if (uniform_ascii || n > 1024L) {
     probe <- if (uniform_ascii) first else unique(x[seq.int(1L, n, length.out = 1024L)])
     sizes <- if (length(probe) > 1L && length(probe) <= 32L &&
+                 (length(rows) || !is.null(attributes(x)) || {
+                   at <- seq.int(1L, n - 1L, length.out = 32L)
+                   sum(x[at] != x[at + 1L], na.rm = TRUE) < 16L
+                 }) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(x)
     }
