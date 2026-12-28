@@ -4271,3 +4271,17 @@ test_that("Index close ratios once when logarithm methods differ across rows", {
   expect_identical(f(e, e - 1, e + 1, u, TRUE, valid),
                    .ci_scale(e, e - 1, e + 1, u, TRUE, valid))
 })
+
+test_that("Compute forced ratio diagnostics on positive rows before restoring flags", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("rep.int" = function(x, times) {
+    if (identical(x, Inf) && times == 1300L) stop("unnecessary rep.int work")
+    base::`rep.int`(x, times)
+  }), parent = environment(f))
+  e <- seq_len(1300L) - 1100
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, TRUE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, TRUE, valid))
+})

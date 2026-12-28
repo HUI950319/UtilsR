@@ -1064,16 +1064,24 @@ stat_ci_parse <- function(x,
     a_log <- abs(log_ratio(hi, est) - log_ratio(est, lo)) / w
     r_log <- (ul / lo / 2 + uh / hi / 2 + ue / est) / w
   } else {
-    a_log <- rep.int(Inf, n)
-    r_log <- numeric(n)
+    # Only the automatic mode needs full log scores for comparisons.
     selected <- if (n >= 1024L && !anyNA(pos)) which(pos) else pos
     lower <- lo[selected]
     estimate <- est[selected]
     upper <- hi[selected]
     w <- log_ratio(upper, lower)
-    a_log[selected] <- abs(log_ratio(upper, estimate) - log_ratio(estimate, lower)) / w
-    r_log[selected] <- (ul[selected] / lower / 2 + uh[selected] / upper / 2 +
-                     ue[selected] / estimate) / w
+    distance <- abs(log_ratio(upper, estimate) - log_ratio(estimate, lower)) / w
+    tolerance <- (ul[selected] / lower / 2 + uh[selected] / upper / 2 +
+                    ue[selected] / estimate) / w
+    if (isTRUE(exp) && is.integer(selected)) {
+      asymmetric <- ok
+      asymmetric[selected] <- distance - tolerance > 0.2
+      return(list(is_exp = ok, invalid = invalid, ambiguous = logical(n), asymmetric = asymmetric))
+    }
+    a_log <- rep.int(Inf, n)
+    r_log <- numeric(n)
+    a_log[selected] <- distance
+    r_log[selected] <- tolerance
   }
 
   if (identical(exp, "auto")) {
