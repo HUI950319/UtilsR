@@ -3189,3 +3189,15 @@ test_that("Preserve distinct subnormal P labels when their numeric values all un
   expect_identical(f(x, digits = 332L), expected)
   expect_identical(f(x, digits = 332L, mode = "pvalue"), sub("[*]+$", "", expected))
 })
+
+test_that("Limit ordinary decimal rendering to the normal rows of mixed tiny P columns", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(x, "%.311f") && any(..1 <= .Machine$double.xmin)) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- c("1e-311", "0.5", NA, "0.25", "<0.001", "3e-311")
+  out <- f(x, mode = "pvalue", digits = 311L)
+  expect_identical(out, c(paste0("0.", strrep("0", 310L), "1"), sprintf("%.311f", .5),
+                          NA, sprintf("%.311f", .25), "<0.001", paste0("0.", strrep("0", 310L), "3")))
+})

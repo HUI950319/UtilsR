@@ -523,10 +523,20 @@ stat_pval <- function(x,
   below_step <- !tiny_only && !is.null(step) && !is.object(format_x) &&
     if (step == 0) length(format_x) > 0L && isTRUE(largest() == 0) else
       length(format_x) >= 1024L && isTRUE(largest() < step)
-  bounded <- below_step || tiny_only
+  tiny <- if (!tiny_only && length(format_x) && is.character(x) && mode != "plain" &&
+              d >= 308L && isTRUE(smallest() <= .Machine$double.xmin)) {
+    which(format_x <= .Machine$double.xmin)
+  }
+  bounded <- below_step || tiny_only || length(tiny) > 0L
   hidden <- NULL
   out <- if (tiny_only) {
     .format_tiny_pvalues(if (selective) values[format_at] else values, d)
+  } else if (length(tiny)) {
+    display <- character(length(format_x))
+    normal <- seq_along(format_x)[-tiny]
+    display[normal] <- sprintf("%.*f", d, format_x[normal])
+    display[tiny] <- .format_tiny_pvalues(values[if (selective) format_at[tiny] else tiny], d)
+    display
   } else if (mode == "plain" && is.integer(format_x) && !is.object(format_x) &&
              (d == 0L || (length(format_x) >= 1024L && d <= 7881L))) {
     if (!d) as.character(format_x) else paste0(format_x, ".", strrep("0", d))
@@ -583,16 +593,6 @@ stat_pval <- function(x,
         }
       }
       if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
-    }
-  }
-  if (!tiny_only && is.character(x) && mode != "plain" && d >= 308L &&
-      (is.null(numeric_bounds) || numeric_bounds[[1L]] <= .Machine$double.xmin)) {
-    tiny <- which(format_x <= .Machine$double.xmin)
-    if (length(tiny)) {
-      tokens <- if (selective) values[if (length(tiny) == length(format_at)) format_at else format_at[tiny]] else
-        if (length(tiny) == length(values)) values else values[tiny]
-      labels <- .format_tiny_pvalues(tokens, d)
-      if (length(tiny) == length(out)) out <- labels else out[tiny] <- labels
     }
   }
   if (mode == "stars") {
