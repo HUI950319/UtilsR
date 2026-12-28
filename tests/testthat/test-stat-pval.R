@@ -3325,3 +3325,14 @@ test_that("Reuse observed P text positions for decimal output with native missin
   x <- c("0.25", NA, "0.016", NA, "0.01")
   expect_identical(f(x), c("0.250", NA, "0.016*", NA, "0.010**"))
 })
+
+test_that("Convert a shared exponent once for short scientific text vectors", {
+  f <- .pvalue_decimal_parts
+  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+    if (length(x) > 1L) stop("unnecessary as.numeric work")
+    base::`as.numeric`(x, ...)
+  }), parent = environment(f))
+  x <- setNames(paste0(10:60, "e-300"), 10:60)
+  expect_identical(f(x), list(mantissa = setNames(as.character(10:60), 10:60),
+                              exponent = rep(-300, length(x))))
+})
