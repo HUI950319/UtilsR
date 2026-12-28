@@ -226,7 +226,9 @@ stat_ci_parse <- function(x,
       }
       close <- pmax(abs(log_lo - log_est), abs(log_hi - log_est)) <
         sqrt(.Machine$double.eps) * pmax(1, abs(log_est))
-      tight <- if (all_exp) which(close) else exp_rows[close]
+      tight <- if (all_exp) {
+        if (isTRUE(all(close))) seq_along(est) else which(close)
+      } else exp_rows[close]
     }
     all_tight <- length(tight) == length(est)
     if (length(tight)) {

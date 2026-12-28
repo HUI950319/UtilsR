@@ -4363,3 +4363,14 @@ test_that("Restore uniformly narrow ratio limits without ordinary adjusted bound
   run <- function(fn) suppressWarnings(fn(x, output = "ci_p", level = .9, exp = TRUE, digits = 15L))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Use the complete interval sequence when every log gap is narrow", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(close))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.15f (%.15f, %.15f)", 2, 2 - 1e-12, 2 + 1e-12), 130L)
+  run <- function(fn) suppressWarnings(fn(x, output = "p", level = NULL, exp = TRUE, digits = 15L))
+  expect_identical(run(f), run(stat_ci_parse))
+})
