@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Check the last observation before scanning a confidence field for gaps.
+
 * `stat_ci()` Validate nonadjacent shared interval limits only once at high precision.
 
 * `stat_ci()` Reuse the requested precision for scalar interval width checks.

@@ -1282,3 +1282,13 @@ test_that("Validate nonadjacent shared interval limits only once at high precisi
   out <- f(limits, limits - 1, limits, digits = 7882L)
   expect_identical(out, stat_ci(limits, limits - 1, limits, digits = 7882L))
 })
+
+test_that("Check the last observation before scanning a confidence field for gaps", {
+  f <- stat_ci
+  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+    if (length(x) == 1500L && is.na(x[[1500L]])) stop("unnecessary anyNA work")
+    base::`anyNA`(x, ...)
+  }), parent = environment(f))
+  x <- c(seq_len(1499L), NA_real_)
+  expect_identical(f(x, seq_along(x)), stat_ci(x, seq_along(x)))
+})
