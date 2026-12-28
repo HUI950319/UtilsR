@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Inspect sparse interval punctuation once for translation and dash positions.
+
 * `stat_ci_parse()` Inspect full non-ASCII interval columns without gathering every row.
 
 * `stat_ci_parse()` Avoid full run detection for rapidly alternating interval labels.

@@ -669,8 +669,17 @@ stat_ci_parse <- function(x,
     marks <- grep(unicode_pattern, if (length(rows) == n) x else x[rows], perl = TRUE)
     if (length(marks) == length(rows)) rows else rows[marks]
   }
-  translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else
-    if (length(candidates)) candidates[grep(translation_pattern, x[candidates], perl = TRUE)]
+  if (is.null(candidates)) {
+    translate <- grep(translation_pattern, x, perl = TRUE)
+    dash_rows <- grep(dash_pattern, x, perl = TRUE)
+  } else if (length(candidates)) {
+    # Translating minus signs and fullwidth marks does not change en or em dashes.
+    marked <- x[candidates]
+    translated <- grep(translation_pattern, marked, perl = TRUE)
+    dashes <- grep(dash_pattern, marked, perl = TRUE)
+    translate <- if (length(translated) == length(candidates)) candidates else candidates[translated]
+    dash_rows <- if (length(dashes) == length(candidates)) candidates else candidates[dashes]
+  } else translate <- dash_rows <- integer()
   xs <- x
   if (length(translate) == n && n && is.null(attributes(x))) {
     xs <- chartr(translated_chars, "-(),;~", x)
@@ -680,8 +689,6 @@ stat_ci_parse <- function(x,
   # An en or em dash right before a number is a minus sign, as Word and PDF
   # tables print negatives, when it opens the string or follows the bracket
   # or a separator; between two numbers it stays the separator
-  dash_rows <- if (is.null(candidates)) grep(dash_pattern, xs, perl = TRUE) else
-    if (length(candidates)) candidates[grep(dash_pattern, xs[candidates], perl = TRUE)]
   if (length(dash_rows)) {
     pattern <- paste0("(^|[[(,;~\u2013\u2014-]", space, "*|", space,
                       "to", space, "+|(?<=[0-9.])[eE])[\u2013\u2014](?=\\.?\\d)")

@@ -3992,3 +3992,16 @@ test_that("Inspect full non-ASCII interval columns without gathering every row",
   expect_identical(z$estimate, as.double(seq_len(1200L)))
   expect_true(all(z$valid))
 })
+
+test_that("Inspect sparse interval punctuation once for translation and dash positions", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(xs)) && !missing(i) && identical(substitute(i), quote(candidates))) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (0, 2000)", seq_len(1500L))
+  x[10:12] <- c("10\uff080\uff0c2000\uff09", "11 (\u20132, 12)", "\u221212 [\u201420, 0]")
+  z <- f(x)
+  expect_identical(z$estimate[10:12], c(10, 11, -12))
+  expect_identical(z$lower[10:12], c(0, -2, -20))
+})
