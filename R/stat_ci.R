@@ -240,8 +240,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
           keys <- if (one_field) key_args[[1L]] else vctrs::new_data_frame(key_args)
           adjacent <- seq.int(1L, n - 1L, length.out = 32L)
           following <- adjacent + 1L
-          same <- if (one_field) keys[adjacent] == keys[following] else
-            Reduce(`&`, lapply(key_args, function(value) value[adjacent] == value[following]))
+          same <- if (one_field) {
+            keys[adjacent] == keys[following]
+          } else if (length(key_args) == 2L) {
+            key_args[[1L]][adjacent] == key_args[[1L]][following] &
+              key_args[[2L]][adjacent] == key_args[[2L]][following]
+          } else Reduce(`&`, lapply(key_args, function(value) value[adjacent] == value[following]))
           if (sum(same, na.rm = TRUE) >= 24L && "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
             sizes <- getExportedValue("vctrs", "vec_run_sizes")(keys)
             if (length(sizes) < n / 4L) {

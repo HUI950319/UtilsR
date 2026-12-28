@@ -1408,3 +1408,14 @@ test_that("Probe sampled interval columns before building a full grouping frame"
   expect_identical(f(x, x - 1L, x + 1L, digits = 0, sep = ", "),
                    sprintf("%d (%d, %d)", x, x - 1L, x + 1L))
 })
+
+test_that("Compare adjacent interval pairs without a reduction list", {
+  f <- stat_ci
+  environment(f) <- list2env(list("Reduce" = function(x, ...) {
+    stop("unnecessary Reduce work")
+    base::`Reduce`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(3, 1, 4), each = 500L)
+  y <- rep(c(2, 5), each = 750L)
+  expect_identical(f(x, y, digits = 0), sprintf("%.0f(%.0f)", x, y))
+})
