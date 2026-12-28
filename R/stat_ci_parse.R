@@ -568,12 +568,22 @@ stat_ci_parse <- function(x,
 
 .ci_extract <- function(x, need_unit = TRUE, need_style = TRUE, need_digits = TRUE) {
   n <- length(x)
+  empty_match <- function() {
+    empty <- rep.int(NA_real_, n)
+    text <- if (need_style) rep.int(NA_character_, n)
+    d <- if (need_digits) rep.int(2L, n)
+    absent <- logical(n)
+    return(list(estimate = empty, lower = empty, upper = empty, digits = d,
+      open = text, sep = text, close = text, valid = absent,
+      unit = if (need_unit) matrix(NA_real_, n, 3L), trailing = absent))
+  }
   first <- if (n >= 1024L && is.null(attributes(x))) x[[1L]]
   uniform_ascii <- !is.null(first) && if (is.na(first)) {
     is.na(x[[n]]) && all(is.na(x))
   } else {
     identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
   }
+  if (uniform_ascii && (is.na(first) || !nzchar(trimws(first)))) return(empty_match())
   rows <- if (uniform_ascii) integer() else if (n >= 1024L) {
     grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE)
   } else seq_len(n)
@@ -696,15 +706,6 @@ stat_ci_parse <- function(x,
   mixed <- n > 1L && isTRUE((matched[[1L]] > 0L) != (matched[[n]] > 0L))
   hit <- if (mixed) which(matched > 0L) else if (n && isTRUE(min(matched) > 0L)) seq_len(n) else
     if (n && isTRUE(max(matched) < 1L)) integer() else which(matched > 0L)
-  empty_match <- function() {
-    empty <- rep.int(NA_real_, n)
-    text <- if (need_style) rep.int(NA_character_, n)
-    d <- if (need_digits) rep.int(2L, n)
-    absent <- logical(n)
-    return(list(estimate = empty, lower = empty, upper = empty, digits = d,
-      open = text, sep = text, close = text, valid = absent,
-      unit = if (need_unit) matrix(NA_real_, n, 3L), trailing = absent))
-  }
   if (!length(hit)) return(empty_match())
   starts <- attr(matched, "capture.start")
   lengths <- attr(matched, "capture.length")

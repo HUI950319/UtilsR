@@ -3927,3 +3927,19 @@ test_that("Return early for short lists of empty or missing interval labels", {
   expect_identical(f(c(NA_character_, "", NA_character_)), 0L)
   expect_identical(f(character()), 0L)
 })
+
+test_that("Build missing interval fields directly for blank ASCII columns", {
+  f <- .ci_extract
+  environment(f) <- list2env(list(".ci_extract" = function(x, ...) {
+    stop("unnecessary .ci_extract work")
+    .ci_extract(x, ...)
+  }), parent = environment(f))
+  for (v in c(NA_character_, "   ", "")) {
+    x <- rep(v, 1200L)
+    result <- f(x)
+    expect_identical(result$digits, rep(2L, 1200L))
+    expect_identical(result$unit, matrix(NA_real_, 1200L, 3L))
+    expect_false(any(result$valid | result$trailing))
+    expect_null(f(x, need_style = FALSE)$open)
+  }
+})
