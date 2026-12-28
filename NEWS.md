@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Gather overflowing interval coordinates once for finite rescaling.
+
 * `stat_ci_parse()` Skip scale scoring for batches without any usable interval.
 
 * `stat_ci_parse()` Avoid masking interval violations when every input parsed successfully.

@@ -4198,3 +4198,18 @@ test_that("Skip scale scoring for batches without any usable interval", {
                              ambiguous = logical(3L), asymmetric = logical(3L)))
   }
 })
+
+test_that("Gather overflowing interval coordinates once for finite rescaling", {
+  f <- .ci_scale
+  reads <- 0L
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(est)) && !missing(i) && identical(substitute(i), quote(wide)) && { reads <<- reads + 1L; reads > 1L }) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  e <- c(-1e306, 0, 1e306)
+  lo <- rep(-1.6e308, 3L)
+  hi <- rep(1.7e308, 3L)
+  u <- matrix(.1, 3L, 3L)
+  ok <- rep(TRUE, 3L)
+  expect_identical(f(e, lo, hi, u, FALSE, ok), .ci_scale(e, lo, hi, u, FALSE, ok))
+})

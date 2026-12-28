@@ -1001,11 +1001,20 @@ stat_ci_parse <- function(x,
     }
     wide <- if (!finite_widths) which(ok & (!is.finite(span) | !is.finite(a_lin) | !is.finite(r_lin)))
     if (length(wide)) {
-      wide <- wide[is.finite(est[wide]) & is.finite(lo[wide]) & is.finite(hi[wide])]
+      e <- est[wide]
+      l <- lo[wide]
+      h <- hi[wide]
+      finite <- is.finite(e) & is.finite(l) & is.finite(h)
+      if (!all(finite)) {
+        wide <- wide[finite]
+        e <- e[finite]
+        l <- l[finite]
+        h <- h[finite]
+      }
     }
     if (length(wide)) {
-      magnitude <- pmax(abs(est[wide]), abs(lo[wide]), abs(hi[wide]))
-      e <- est[wide] / magnitude; l <- lo[wide] / magnitude; h <- hi[wide] / magnitude
+      magnitude <- pmax(abs(e), abs(l), abs(h))
+      e <- e / magnitude; l <- l / magnitude; h <- h / magnitude
       a_lin[wide] <- abs((h - e) - (e - l)) / (h - l)
       r_lin[wide] <- (ul[wide] / magnitude / 2 + uh[wide] / magnitude / 2 +
                        ue[wide] / magnitude) / (h - l)
