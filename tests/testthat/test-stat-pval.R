@@ -3136,3 +3136,14 @@ test_that("Read simple one-character probability bounds without regex replacemen
   expect_identical(f(x), x)
   expect_error(f(c(x, ">1")), "strict bound")
 })
+
+test_that("Strip uniform inclusive bounds at a fixed offset", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sub" = function(x, ...) {
+    if (length(..2) >= 1024L && startsWith(x, "^(?:[<>]")) stop("unnecessary sub work")
+    base::`sub`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("<=%.6f", seq_len(1400L) / 1400)
+  expect_identical(f(x), x)
+  expect_error(f(c(x, ">=1.1")), "finite")
+})

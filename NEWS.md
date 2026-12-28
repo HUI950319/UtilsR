@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Strip uniform inclusive bounds at a fixed offset.
+
 * `stat_pval()` Read simple one-character probability bounds without regex replacement.
 
 * `stat_pval()` Bypass decimal formatting when every observed probability is a bound.

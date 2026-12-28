@@ -356,6 +356,9 @@ stat_pval <- function(x,
       values <- if (length(normalized) >= 1024L &&
                     all(grepl("^[<>][.0-9+-]", normalized, perl = TRUE, useBytes = TRUE))) {
         substring(normalized, 2L)
+      } else if (length(normalized) >= 1024L &&
+                 all(grepl("^[<>]=[.0-9+-]", normalized, perl = TRUE, useBytes = TRUE))) {
+        substring(normalized, 3L)
       } else sub(paste0("^", prefix), "", normalized, perl = TRUE)
     } else if (length(bound_rows)) {
       tokens <- if (length(bound_rows) == length(observed)) observed else normalized[bound_at]
