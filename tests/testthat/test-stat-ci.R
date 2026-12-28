@@ -1292,3 +1292,16 @@ test_that("Check the last observation before scanning a confidence field for gap
   x <- c(seq_len(1499L), NA_real_)
   expect_identical(f(x, seq_along(x)), stat_ci(x, seq_along(x)))
 })
+
+test_that("Discard the all-missing interval case after observing the middle value", {
+  f <- stat_ci
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(Inf)) && length(..1) == 2048L) stop("unnecessary min work")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep(NA_real_, 2048L)
+  x[[1024L]] <- 1
+  out <- rep(NA_character_, length(x))
+  out[[1024L]] <- "1.0(2.0)"
+  expect_identical(f(x, rep(2, length(x))), out)
+})

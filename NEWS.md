@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Discard the all-missing interval case after observing the middle value.
+
 * `stat_ci()` Check the last observation before scanning a confidence field for gaps.
 
 * `stat_ci()` Validate nonadjacent shared interval limits only once at high precision.
