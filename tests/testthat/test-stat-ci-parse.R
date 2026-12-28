@@ -4312,3 +4312,20 @@ test_that("Use the agreed interval scale directly when votes are complete", {
     expect_identical(z$ambiguous, logical(2L))
   }
 })
+
+test_that("Select mixed scale excess by replacing only ratio rows", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(is_exp))) stop("unnecessary ifelse work")
+    base::`ifelse`(x, ...)
+  }), parent = environment(f))
+  e <- seq_len(1600L)
+  lo <- -e
+  hi <- 3 * e
+  ratio <- seq(2L, 1600L, by = 5L)
+  lo[ratio] <- e[ratio] / 2
+  hi[ratio] <- e[ratio] * 2
+  z <- f(e, lo, hi, matrix(1e-4, 1600L, 3L), "auto", rep(TRUE, 1600L))
+  expect_identical(which(z$is_exp), ratio)
+  expect_false(any(z$asymmetric))
+})

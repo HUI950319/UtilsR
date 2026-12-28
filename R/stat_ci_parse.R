@@ -1114,8 +1114,16 @@ stat_ci_parse <- function(x,
                 asymmetric = ok & a_log - r_log > 0.2))
   }
 
-  excess <- if (isTRUE(all(is_exp))) log_excess else if (isFALSE(any(is_exp))) linear_excess else
-    ifelse(is_exp, log_excess, linear_excess)
+  excess <- if (isTRUE(all(is_exp))) {
+    log_excess
+  } else if (isFALSE(any(is_exp))) {
+    linear_excess
+  } else if (n >= 1024L && !anyNA(is_exp) && is.null(attributes(is_exp)) &&
+             is.null(attributes(linear_excess))) {
+    index <- which(is_exp)
+    linear_excess[index] <- log_excess[index]
+    linear_excess
+  } else ifelse(is_exp, log_excess, linear_excess)
   list(is_exp = is_exp, invalid = invalid, ambiguous = ambiguous,
        asymmetric = ok & excess > 0.2)
 }
