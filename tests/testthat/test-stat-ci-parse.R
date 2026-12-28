@@ -4285,3 +4285,16 @@ test_that("Compute forced ratio diagnostics on positive rows before restoring fl
   expect_identical(f(e, e - 1, e + 1, u, TRUE, valid),
                    .ci_scale(e, e - 1, e + 1, u, TRUE, valid))
 })
+
+test_that("Compare automatic scale scores directly for fully positive intervals", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(x, y) {
+    if (identical(substitute(x), quote(pos))) stop("unnecessary & work")
+    base::`&`(x, y)
+  }), parent = environment(f))
+  e <- c(1, 4, 8, 16)
+  u <- matrix(1e-5, 4L, 3L)
+  z <- f(e, e / 2, e * 2, u, "auto", rep(TRUE, 4L))
+  expect_identical(z$is_exp, rep(TRUE, 4L))
+  expect_false(any(z$ambiguous))
+})

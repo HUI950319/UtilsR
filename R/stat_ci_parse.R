@@ -1089,8 +1089,13 @@ stat_ci_parse <- function(x,
     # than rounding; bounds <= 0 decide "difference" outright
     linear_excess <- a_lin - r_lin
     log_excess <- a_log - r_log
-    log_wins <- pos & linear_excess > (a_log + r_log)
-    lin_wins <- ok & (!pos | log_excess > (a_lin + r_lin))
+    if (all_positive && is.null(attributes(pos)) && is.null(attributes(ok))) {
+      log_wins <- linear_excess > (a_log + r_log)
+      lin_wins <- log_excess > (a_lin + r_lin)
+    } else {
+      log_wins <- pos & linear_excess > (a_log + r_log)
+      lin_wins <- ok & (!pos | log_excess > (a_lin + r_lin))
+    }
     undecided <- ok & !log_wins & !lin_wins
     # A vector usually holds one kind of effect: undecided intervals follow
     # the decided ones when those agree, and are read as ratios otherwise

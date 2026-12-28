@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Compare automatic scale scores directly for fully positive intervals.
+
 * `stat_ci_parse()` Compute forced ratio diagnostics on positive rows before restoring flags.
 
 * `stat_ci_parse()` Index close ratios once when logarithm methods differ across rows.
