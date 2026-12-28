@@ -1305,3 +1305,14 @@ test_that("Discard the all-missing interval case after observing the middle valu
   out[[1024L]] <- "1.0(2.0)"
   expect_identical(f(x, rep(2, length(x))), out)
 })
+
+test_that("Short circuit interval mask unions when the first row is already observed", {
+  f <- stat_ci
+  environment(f) <- list2env(list("all" = function(x, ...) {
+    if (identical(substitute(x), quote(missing))) stop("unnecessary all work")
+    base::`all`(x, ...)
+  }), parent = environment(f))
+  x <- c(1, 2, NA, 4)
+  y <- c(2, NA, 3, 0)
+  expect_identical(f(x, y), c("1.0(2.0)", NA, NA, "4.0(0.0)"))
+})

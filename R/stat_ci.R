@@ -144,7 +144,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
     missing <- is.na(first)
     if (length(incomplete_inputs) > 1L) for (i in seq.int(2L, length(incomplete_inputs))) {
       values <- incomplete_inputs[[i]]
-      if (!is.object(values) && (all(missing) || rlang::is_reference(values, first))) next
+      if (!is.object(values) && (rlang::is_reference(values, first) ||
+          (isTRUE(missing[[1L]]) && all(missing)))) next
       missing <- missing | is.na(values)
     }
     if (length(missing) && !is.object(missing) && isTRUE(missing[[1L]]) &&

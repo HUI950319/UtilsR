@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Short circuit interval mask unions when the first row is already observed.
+
 * `stat_ci()` Discard the all-missing interval case after observing the middle value.
 
 * `stat_ci()` Check the last observation before scanning a confidence field for gaps.
