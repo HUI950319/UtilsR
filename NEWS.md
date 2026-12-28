@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Skip half-step comparisons when every discarded digit rounds upward.
+
 * `stat_pval()` Share decimal padding across equal-width subnormal coefficients.
 
 * `stat_pval()` Omit redundant trailing zero padding on exact subnormal labels.

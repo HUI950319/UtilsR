@@ -698,7 +698,7 @@ stat_pval <- function(x,
     next_digit <- substr(discarded, 1L, 1L)
     increment <- which(next_digit > "5")
     if (!complete_cut) increment <- cut[increment]
-    ties <- which(next_digit == "5")
+    ties <- if (length(increment) < length(next_digit)) which(next_digit == "5")
     if (length(ties)) {
       all_tied <- length(ties) == length(cut)
       tied <- if (all_tied) cut else cut[ties]

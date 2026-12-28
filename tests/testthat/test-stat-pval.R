@@ -3237,3 +3237,15 @@ test_that("Share decimal padding across equal-width subnormal coefficients", {
   expect_identical(out, .format_tiny_pvalues(x, 324L))
   expect_identical(substr(out, 324L, 326L), as.character(100:899))
 })
+
+test_that("Skip half-step comparisons when every discarded digit rounds upward", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(next_digit == "5"))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- c("16e-322", "38e-322", "67e-322")
+  out <- f(x, 321L)
+  expect_identical(out, .format_tiny_pvalues(x, 321L))
+  expect_identical(substr(out, 323L, 323L), c("2", "4", "7"))
+})
