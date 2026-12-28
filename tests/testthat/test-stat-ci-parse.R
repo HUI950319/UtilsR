@@ -4077,3 +4077,16 @@ test_that("Decode one numeric token for a constant interval endpoint", {
   expect_identical(z$upper, as.double(2:1501))
   expect_identical(z$digits, rep(3, 1500L))
 })
+
+test_that("Derive decimal places directly from compact interval endpoint tokens", {
+  f <- .ci_extract
+  environment(f) <- list2env(list(".pvalue_decimal_parts" = function(x, ...) {
+    if (length(x) > 1L && identical(x[[1L]], "0.0e-2")) stop("unnecessary .pvalue_decimal_parts work")
+    .pvalue_decimal_parts(x)
+  }), parent = environment(f))
+  x <- sprintf("%d (0.0e-2, %d.01)", 1:1200, 2:1201)
+  x[48L] <- "48.1234 (0.0e-2, 49.01)"
+  z <- f(x)
+  expect_identical(z$unit[, 2L], rep(.001, 1200L))
+  expect_identical(z$digits[c(1L, 48L)], c(3, 4))
+})

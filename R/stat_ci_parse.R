@@ -837,8 +837,11 @@ stat_ci_parse <- function(x,
   }
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)
   dec <- if (need_unit || need_digits) {
-    fields <- if (isTRUE(ok)) tokens else g[c(1L, 3L, 5L)]
-    lapply(if (distinct) fields else fields[token_columns], function(s) {
+    if (!isTRUE(ok)) {
+      fields <- g[c(1L, 3L, 5L)]
+      if (!distinct) fields <- fields[token_columns]
+    }
+    lapply(fields, function(s) {
       parts <- .pvalue_decimal_parts(s)
       s <- parts$mantissa
       ex <- parts$exponent

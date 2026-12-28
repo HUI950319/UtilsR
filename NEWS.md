@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Derive decimal places directly from compact interval endpoint tokens.
+
 * `stat_ci_parse()` Decode one numeric token for a constant interval endpoint.
 
 * `stat_ci_parse()` Defer empty trailing flags until finite interval rows are known.
