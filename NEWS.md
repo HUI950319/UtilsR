@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Choose the null-facing width once for same-sign narrow ratio estimates.
+
 * `stat_ci_parse()` Use working estimates directly for uniformly narrow asymmetric ratios.
 
 * `stat_ci_parse()` Use the complete interval sequence when every log gap is narrow.

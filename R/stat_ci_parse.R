@@ -240,7 +240,10 @@ stat_ci_parse <- function(x,
       tight_asym <- if (!n_asym) FALSE else if (all_tight) asym else asym[tight]
       tight_se <- if (any(tight_asym)) {
         centers <- if (all_tight) e_s else e_s[tight]
-        ifelse(tight_asym, ifelse(centers > 0, tight_lower, tight_upper),
+        facing <- if (isTRUE(min(centers) > 0)) tight_lower else
+          if (isTRUE(max(centers) <= 0)) tight_upper else
+            ifelse(centers > 0, tight_lower, tight_upper)
+        ifelse(tight_asym, facing,
                (tight_lower + tight_upper) / 2) / z95
       } else (tight_lower + tight_upper) / 2 / z95
     }

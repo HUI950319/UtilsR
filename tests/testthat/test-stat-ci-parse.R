@@ -4385,3 +4385,14 @@ test_that("Use working estimates directly for uniformly narrow asymmetric ratios
   run <- function(fn) suppressWarnings(fn(x, output = "p", level = .9, exp = TRUE, digits = 15L))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Choose the null-facing width once for same-sign narrow ratio estimates", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(centers > 0))) stop("unnecessary ifelse work")
+    base::`ifelse`(x, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.15f (%.15f, %.15f)", 2, 2 - 1e-12, 2 + 15e-12), 130L)
+  run <- function(fn) suppressWarnings(fn(x, output = "ci_p", level = .9, exp = TRUE, digits = 15L))
+  expect_identical(run(f), run(stat_ci_parse))
+})
