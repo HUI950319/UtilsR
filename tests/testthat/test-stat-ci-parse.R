@@ -4341,3 +4341,14 @@ test_that("Keep bare terminal periods out of the interval whitespace pass", {
   expect_identical(z$estimate, c(2, 3, 1, 4))
   expect_identical(which(z$trailing), 4L)
 })
+
+test_that("Avoid additive standard error checks for full ratio batches", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(se))) stop("unnecessary min work")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- c("2.00 (1.00, 4.00)", "0.50 [0.25, 1.00]")
+  expect_identical(f(x, exp = TRUE, output = "ci_p", level = .90),
+                   stat_ci_parse(x, exp = TRUE, output = "ci_p", level = .90))
+})

@@ -281,7 +281,7 @@ stat_ci_parse <- function(x,
     }
     se <- se_of(l_s, h_s)
     work_scale <- 1
-    stable_se <- isTRUE(min(se) >= .Machine$double.xmin && is.finite(max(se)))
+    stable_se <- all_exp || isTRUE(min(se) >= .Machine$double.xmin && is.finite(max(se)))
     unstable <- if (stable_se) FALSE else
       !is.finite(se) | (abs(se) < .Machine$double.xmin & l_s != h_s)
     needs_bounds <- adjust && (!probability_only || max(-Inf, d, na.rm = TRUE) > 7881L)

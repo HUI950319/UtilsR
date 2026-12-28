@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Avoid additive standard error checks for full ratio batches.
+
 * `stat_ci_parse()` Keep bare terminal periods out of the interval whitespace pass.
 
 * `stat_ci_parse()` Select mixed scale excess by replacing only ratio rows.
