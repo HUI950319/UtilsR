@@ -4041,3 +4041,14 @@ test_that("Share the closing bracket position with trailing text detection", {
   expect_identical(z$close, c("]", NA, NA, ")"))
   expect_identical(z$trailing, c(TRUE, FALSE, FALSE, FALSE))
 })
+
+test_that("Check ASCII interval lengths in bytes when testing for trailing annotations", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("nchar" = function(x, ...) {
+    if (identical(substitute(x), quote(text)) && !length(list(...))) stop("unnecessary nchar work")
+    base::`nchar`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (0, 1800)", seq_len(1600L))
+  x[[180L]] <- paste0(x[[180L]], " p=0.3")
+  expect_identical(which(f(x)$trailing), 180L)
+})

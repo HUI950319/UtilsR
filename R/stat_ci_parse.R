@@ -748,7 +748,8 @@ stat_ci_parse <- function(x,
     text <- text[keep]
     widths <- widths[keep]
   }
-  extra <- which(widths < nchar(text))
+  size <- if (n >= 1024L && !length(rows)) nchar(text, type = "bytes") else nchar(text)
+  extra <- which(widths < size)
   has_trailing <- if (length(extra) == length(hit)) {
     grepl("[^\\h\\v]", substring(text, widths + 1L), perl = TRUE)
   } else {

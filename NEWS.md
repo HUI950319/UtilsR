@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Check ASCII interval lengths in bytes when testing for trailing annotations.
+
 * `stat_ci_parse()` Share the closing bracket position with trailing text detection.
 
 * `stat_ci_parse()` Read the anchored estimate using its captured length alone.
