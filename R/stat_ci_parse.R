@@ -363,10 +363,15 @@ stat_ci_parse <- function(x,
       }
     }
     if (needs_bounds && length(tight)) {
-      down <- up <- z_new * tight_se
-      if (any(tight_asym)) {
-        down[tight_asym] <- tight_lower[tight_asym] * ratio
-        up[tight_asym] <- tight_upper[tight_asym] * ratio
+      if (all(tight_asym)) {
+        down <- tight_lower * ratio
+        up <- tight_upper * ratio
+      } else {
+        down <- up <- z_new * tight_se
+        if (any(tight_asym)) {
+          down[tight_asym] <- tight_lower[tight_asym] * ratio
+          up[tight_asym] <- tight_upper[tight_asym] * ratio
+        }
       }
       if (all_tight) {
         lo <- tight_est * exp(-down)

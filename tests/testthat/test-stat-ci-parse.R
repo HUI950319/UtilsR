@@ -4396,3 +4396,14 @@ test_that("Choose the null-facing width once for same-sign narrow ratio estimate
   run <- function(fn) suppressWarnings(fn(x, output = "ci_p", level = .9, exp = TRUE, digits = 15L))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Scale fully asymmetric tight ratio limits from their two half widths", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("*" = function(x, y) {
+    if (identical(substitute(x), quote(z_new)) && identical(substitute(y), quote(tight_se))) stop("unnecessary * work")
+    base::`*`(x, y)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.15f (%.15f, %.15f)", 2, 2 - 1e-12, 2 + 15e-12), 130L)
+  run <- function(fn) suppressWarnings(fn(x, output = "ci", level = .9, exp = TRUE, digits = 15L))
+  expect_identical(run(f), run(stat_ci_parse))
+})
