@@ -983,6 +983,10 @@ stat_ci_parse <- function(x,
     violations
   } else valid & violations
   ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
+  if (isFALSE(any(ok)) && is.null(attributes(ok)) && is.null(attributes(invalid))) {
+    unset <- logical(n)
+    return(list(is_exp = unset, invalid = invalid, ambiguous = unset, asymmetric = unset))
+  }
   if (!isTRUE(exp)) {
     # Compare the two half-widths before subtracting to preserve small differences.
     span <- hi - lo

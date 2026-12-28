@@ -4184,3 +4184,17 @@ test_that("Avoid masking interval violations when every input parsed successfull
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Skip scale scoring for batches without any usable interval", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("-" = function(x, y) {
+    if (identical(substitute(x), quote(hi)) && identical(substitute(y), quote(lo))) stop("unnecessary - work")
+    if (missing(y)) base::`-`(x) else base::`-`(x, y)
+  }), parent = environment(f))
+  e <- c(2, 3, 5)
+  for (scale in list(TRUE, FALSE, "auto")) {
+    z <- f(e, e + 1, e, matrix(.01, 3L, 3L), scale, rep(TRUE, 3L))
+    expect_identical(z, list(is_exp = logical(3L), invalid = rep(TRUE, 3L),
+                             ambiguous = logical(3L), asymmetric = logical(3L)))
+  }
+})
