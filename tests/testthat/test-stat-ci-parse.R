@@ -4170,3 +4170,17 @@ test_that("Share half units across equally precise interval coordinates", {
   expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
                    .ci_scale(e, e - 1, e + 1, u, "auto", valid))
 })
+
+test_that("Avoid masking interval violations when every input parsed successfully", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(x, y) {
+    if (identical(substitute(x), quote(valid)) && length(x) == 1500L) stop("unnecessary & work")
+    base::`&`(x, y)
+  }), parent = environment(f))
+  e <- seq_len(1500L)
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

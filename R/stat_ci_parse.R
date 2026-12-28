@@ -977,8 +977,11 @@ stat_ci_parse <- function(x,
   half_estimate <- ue / 2
   half_lower <- if (n >= 1024L && identical(ul, ue, num.eq = FALSE)) half_estimate else ul / 2
   half_upper <- if (n >= 1024L && identical(uh, ue, num.eq = FALSE)) half_estimate else uh / 2
-  invalid <- valid & (lo >= hi | est < lo - (half_estimate + half_lower) |
-                        est > hi + (half_estimate + half_upper))
+  violations <- lo >= hi | est < lo - (half_estimate + half_lower) |
+    est > hi + (half_estimate + half_upper)
+  invalid <- if (n >= 1024L && is.null(attributes(valid)) && isTRUE(all(valid))) {
+    violations
+  } else valid & violations
   ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
   if (!isTRUE(exp)) {
     # Compare the two half-widths before subtracting to preserve small differences.

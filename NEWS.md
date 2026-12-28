@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Avoid masking interval violations when every input parsed successfully.
+
 * `stat_ci_parse()` Share half units across equally precise interval coordinates.
 
 * `stat_ci_parse()` Stop confidence run probes when too few neighbours still agree.
