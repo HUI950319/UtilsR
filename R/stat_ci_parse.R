@@ -666,7 +666,7 @@ stat_ci_parse <- function(x,
   candidates <- if (n >= 1024L && !length(rows)) rows else if (n >= 1024L &&
                     sum(grepl(unicode_pattern, x[seq.int(1L, n, length.out = 64L)],
                               perl = TRUE)) < 16L) {
-    marks <- grep(unicode_pattern, x[rows], perl = TRUE)
+    marks <- grep(unicode_pattern, if (length(rows) == n) x else x[rows], perl = TRUE)
     if (length(marks) == length(rows)) rows else rows[marks]
   }
   translate <- if (is.null(candidates)) grep(translation_pattern, x, perl = TRUE) else

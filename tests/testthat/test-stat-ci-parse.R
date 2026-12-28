@@ -3979,3 +3979,16 @@ test_that("Avoid full run detection for rapidly alternating interval labels", {
   expect_identical(z$estimate, rep(c(1.25, 2.3), 900L))
   expect_identical(z$open, rep(c("(", "["), 900L))
 })
+
+test_that("Inspect full non-ASCII interval columns without gathering every row", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(rows)) && length(i) == length(x)) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d\u00a0(1, 1300)", seq_len(1200L))
+  x[23L] <- "23\uff081\uff0c1300\uff09"
+  z <- f(x)
+  expect_identical(z$estimate, as.double(seq_len(1200L)))
+  expect_true(all(z$valid))
+})
