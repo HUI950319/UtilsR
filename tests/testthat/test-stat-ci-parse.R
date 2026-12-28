@@ -4610,3 +4610,14 @@ test_that("Join varying intervals with P labels in one pass for complete columns
   z <- f(x, output = "ci_p", exp = FALSE)
   expect_identical(z, paste0(x, c(", p=0.050", rep(", p<0.001", 1449L))))
 })
+
+test_that("Build annotated intervals directly for valid rows of partial character input", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote(intervals))) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0 (-1, 1)", NA_character_, "", "10 (9, 11)"), 400L)
+  expected <- rep(c("0 (-1, 1), p=1.000", NA_character_, "", "10 (9, 11), p<0.001"), 400L)
+  expect_identical(f(x, output = "ci_p", exp = FALSE), expected)
+})

@@ -547,6 +547,7 @@ stat_ci_parse <- function(x,
     }
     .format_once(v, d)
   }
+  if (!all_valid && length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
   if (output == "ci_p") {
     text <- stat_pval(if (all_valid) pval else pval[valid], mode = "pvalue")
     bound <- startsWith(text, "<")
@@ -558,7 +559,6 @@ stat_ci_parse <- function(x,
     }
   }
   ci_str <- x
-  if (!all_valid && length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
   precision <- if (length(d) == 1L || all_valid) d else d[valid]
   if (length(precision) > 1L && precision[[1L]] == precision[[length(precision)]] &&
       (if (all_valid) lower_digits == upper_digits else min(precision) == max(precision))) {
@@ -577,6 +577,10 @@ stat_ci_parse <- function(x,
   } else if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)
+  } else if (output == "ci_p" && !is.object(x)) {
+    ci_str[valid] <- paste0(fmt(est[valid], precision), " ", parsed$open[valid],
+                            fmt(lo[valid], precision), parsed$sep[valid],
+                            fmt(hi[valid], precision), parsed$close[valid], ", p", prefix, text)
   } else {
     intervals <- paste0(fmt(est[valid], precision), " ", parsed$open[valid],
                         fmt(lo[valid], precision), parsed$sep[valid],
@@ -591,7 +595,7 @@ stat_ci_parse <- function(x,
     ci_p = {
       if (single_interval) {
         paste0(ci_str, ", p", prefix, text)
-      } else if (all_valid) ci_str else {
+      } else if (all_valid || !is.object(x)) ci_str else {
         value <- x
         value[valid] <- paste0(intervals, ", p", prefix, text)
         value
