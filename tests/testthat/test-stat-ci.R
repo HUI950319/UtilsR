@@ -1430,3 +1430,14 @@ test_that("Skip alias tracking for a lone changing confidence field", {
   expect_identical(f(x, rep(0, 1500L), rep(3, 1500L), digits = 0, sep = ", "),
                    paste0(x, " (0, 3)"))
 })
+
+test_that("Format short interval labels before collecting grouping metadata", {
+  f <- stat_ci
+  environment(f) <- list2env(list("lengths" = function(x, ...) {
+    if (identical(substitute(x), quote(args))) stop("unnecessary lengths work")
+    base::`lengths`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(-.04, 2.12), c(1, 3)), c("0.0(1.0)", "2.1(3.0)"))
+  expect_identical(f(c("1.020 [1, 3]", "2 (0, 3)"), sep = ", "),
+                   c("1.020 (1.000, 3.000)", "2 (0, 3)"))
+})

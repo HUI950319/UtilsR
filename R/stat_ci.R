@@ -180,11 +180,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
     text
   }
   .format_values <- function(fmt, ...) {
+    if (length(..1) <= 1024L) return(.drop_signed_zero(sprintf(fmt, ...)))
     args <- list(...)
     reduced <- FALSE
     lens <- lengths(args)
     n <- max(lens, 0L)
-    if (n > 1024L && all(lens %in% c(1L, n)) &&
+    if (all(lens %in% c(1L, n)) &&
         !any(vapply(args, is.object, logical(1)))) {
       varying <- if (all(lens == n)) seq_along(args) else which(lens == n)
       fields <- if (length(varying) == length(args)) args else args[varying]
@@ -269,7 +270,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
-    if (n > 1024L && length(args) <= 3L && !is.object(args[[1L]]) &&
+    if (length(args) <= 3L && !is.object(args[[1L]]) &&
         rlang::is_reference(args[[1L]], args[[2L]]) &&
         (length(args) == 2L || rlang::is_reference(args[[1L]], args[[3L]]))) {
       value <- args[[1L]]
@@ -279,7 +280,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       return(paste0(label, " ", bp[1], label, sep, label, bp[2]))
     }
     text <- if (reduced) do.call(sprintf, c(list(fmt), args)) else sprintf(fmt, ...)
-    if (n > 1024L && all(vapply(args, function(x) {
+    if (all(vapply(args, function(x) {
       is.character(x) || (!is.object(x) && is.numeric(x) &&
                             (is.integer(x) || isTRUE(min(x) > 0 ||
                               (x[[1L]] <= -1 && max(x) <= -1))))
