@@ -3295,3 +3295,13 @@ test_that("Join repeated annotation text once per distinct significance symbol",
   expected <- rep(c("term***", "term**", "term*", "term"), 400L)
   expect_identical(f(x, add_star_p = p), expected)
 })
+
+test_that("Avoid splitting complete decimal ties at a common probability cutoff", {
+  f <- stat_pval
+  environment(f) <- list2env(list("split" = function(x, ...) {
+    if (length(x) >= 32L) stop("unnecessary split work")
+    base::`split`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.05", "0.050000000000000001", "5.00e-2"), 32L)
+  expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 32L))
+})

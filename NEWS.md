@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Avoid splitting complete decimal ties at a common probability cutoff.
+
 * `stat_pval()` Join repeated annotation text once per distinct significance symbol.
 
 * `stat_pval()` Keep named probability annotations in their original character storage.

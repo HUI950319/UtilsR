@@ -193,8 +193,10 @@ stat_pval <- function(x,
       list(power = power, digits = sub("0+$", "", coefficient))
     }
     tied_groups <- if (length(tied)) {
-      if (length(map) == 1L || length(tied) == 1L) list(tied) else
-        split(tied, if (length(tied) == length(index)) index else index[tied])
+      if (length(map) == 1L || length(tied) == 1L) list(tied) else {
+        bands <- if (length(tied) == length(index)) index else index[tied]
+        if (min(bands) == max(bands)) list(tied) else split(tied, bands)
+      }
     }
     for (rows in tied_groups) {
       cut <- if (length(map) == 1L) map[[1L]] else map[[index[rows[1L]]]]
