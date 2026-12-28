@@ -2,6 +2,361 @@
 
 ## UtilsR 0.6.24
 
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Reuse literal decimal suffixes for large integer confidence intervals.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Reuse rendered estimates when an interval limit shares the same
+  numeric vector.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Build annotated intervals directly for valid rows of partial character
+  input.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Join varying intervals with P labels in one pass for complete columns.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Expand identical confidence labels after adding probabilities or
+  stars.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Assemble a single interval label for identical valid strings.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Count mixed precision sample keys without allocating grouping
+  identifiers.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use a midpoint to rule out constant interval values before computing
+  extrema.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Render rounded whole interval values with native integer conversion.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Format fixed precision interval columns with a single conversion
+  template.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Check fixed high-precision interval byte limits at the finite extrema.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Reuse the single validated display width for interval precision
+  bounds.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use freshly formatted valid intervals for partial probability and star
+  labels.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Build mixed interval probability prefixes without recycling both
+  alternatives.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Render repeated interval probabilities before expanding their labels.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Skip null position vectors for uniformly zero confidence estimates.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Recover tiny interval probabilities from a single tail selection.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Allocate interval restoration factors only when bounds will be
+  returned.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Reuse finite coordinates for the extreme interval scaling factor.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use instability flags directly for complete additive intervals.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Scale fully asymmetric tight ratio limits from their two half widths.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Choose the null-facing width once for same-sign narrow ratio
+  estimates.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use working estimates directly for uniformly narrow asymmetric ratios.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use the complete interval sequence when every log gap is narrow.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Restore uniformly narrow ratio limits without ordinary adjusted
+  bounds.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Avoid additive standard error checks for full ratio batches.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Keep bare terminal periods out of the interval whitespace pass.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Select mixed scale excess by replacing only ratio rows.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Use the agreed interval scale directly when votes are complete.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Compare automatic scale scores directly for fully positive intervals.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Compute forced ratio diagnostics on positive rows before restoring
+  flags.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Index close ratios once when logarithm methods differ across rows.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Reuse selected positive positions for partial log scale estimates.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Rule out ratio eligibility for wholly nonpositive confidence limits.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Share the scaled span across extreme asymmetry and rounding
+  calculations.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Gather overflowing interval coordinates once for finite rescaling.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Skip scale scoring for batches without any usable interval.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Avoid masking interval violations when every input parsed
+  successfully.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Share half units across equally precise interval coordinates.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Stop confidence run probes when too few neighbours still agree.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Sample confidence estimates before grouping all scale components.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Reject a uniform confidence scale from a different middle observation.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Allocate unequal fixed rounding units from explicit column lengths.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Recognize whole interval fields before splitting mantissas and powers.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Derive decimal places directly from compact interval endpoint tokens.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Decode one numeric token for a constant interval endpoint.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Defer empty trailing flags until finite interval rows are known.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Check ASCII interval lengths in bytes when testing for trailing
+  annotations.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Share the closing bracket position with trailing text detection.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Read the anchored estimate using its captured length alone.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Restrict terminal period checks to decorated interval strings.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Inspect sparse interval punctuation once for translation and dash
+  positions.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Inspect full non-ASCII interval columns without gathering every row.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Avoid full run detection for rapidly alternating interval labels.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Expand interval runs with units without allocating a full row lookup.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Expand different rounding units of a repeated interval by column
+  counts.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Build missing interval fields directly for blank ASCII columns.
+
+- [`stat_ci_parse()`](https://hui950319.github.io/UtilsR/reference/stat_ci_parse.md)
+  Return early for short lists of empty or missing interval labels.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Validate uniform long decimal intervals from their shared precision.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Skip formatting width validation for previously checked ordinary
+  numeric digits.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Check the middle value before scanning a seemingly constant confidence
+  field.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Format short interval labels before collecting grouping metadata.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Skip alias tracking for a lone changing confidence field.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Compare adjacent interval pairs without a reduction list.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Probe sampled interval columns before building a full grouping frame.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Render shared numeric interval and deviation columns only once.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Use direct argument positions for equal length interval columns.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Pass original interval fields directly to sprintf when grouping leaves
+  them intact.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Recover shared precision after filtering incomplete confidence
+  strings.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Embed uniform precision and separators once in parsed interval
+  formats.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Match rounded interval zeros literally at fixed decimal precision.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Reject nonmissing logical interval components from an interior
+  observation.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Short circuit interval mask unions when the first row is already
+  observed.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Discard the all-missing interval case after observing the middle
+  value.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Check the last observation before scanning a confidence field for
+  gaps.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Validate nonadjacent shared interval limits only once at high
+  precision.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Reuse the requested precision for scalar interval width checks.
+
+- [`stat_ci()`](https://hui950319.github.io/UtilsR/reference/stat_ci.md)
+  Format small confidence intervals without constructing a dynamic call.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Convert a shared exponent once for short scientific text vectors.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Reuse observed P text positions for decimal output with native missing
+  labels.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Skip endpoint masks for missing and strictly interior decimal
+  probabilities.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Avoid splitting complete decimal ties at a common probability cutoff.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Join repeated annotation text once per distinct significance symbol.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Keep named probability annotations in their original character
+  storage.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Build all incremented decimal coefficients without copying their
+  destinations.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Assemble a complete run of subnormal carries without indexed
+  replacement.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Skip half-step comparisons when every discarded digit rounds upward.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Share decimal padding across equal-width subnormal coefficients.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Omit redundant trailing zero padding on exact subnormal labels.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Use plain integer mantissas directly for tiny scientific
+  probabilities.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Limit ordinary decimal rendering to the normal rows of mixed tiny P
+  columns.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Preserve distinct subnormal P labels when their numeric values all
+  underflow.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Use the visible prefix for descending probabilities below the display
+  step.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Read the visible suffix directly after leading censored P values.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Select the unbounded prefix directly for trailing probability limits.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Strip uniform inclusive bounds at a fixed offset.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Read simple one-character probability bounds without regex
+  replacement.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Bypass decimal formatting when every observed probability is a bound.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Avoid joining empty significance labels to most formatted
+  probabilities.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Use a single decimal suffix for whole numbers in plain mode.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Skip numeric grouping for complete columns below the displayed P
+  bound.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Format a shared censored probability with its star label once.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Append markers only to affected rows in sparse annotation columns.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Compose a common probability annotation just once.
+
+- [`stat_pval()`](https://hui950319.github.io/UtilsR/reference/stat_pval.md)
+  Reuse unchanged annotation text above every significance cutoff.
+
 - [`fct_to_combine.default()`](https://hui950319.github.io/UtilsR/reference/fct_to_combine.md)
   Skip the wide packing loop for a single varying component.
 
