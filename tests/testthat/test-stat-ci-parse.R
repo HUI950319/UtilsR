@@ -4257,3 +4257,17 @@ test_that("Reuse selected positive positions for partial log scale estimates", {
   expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
                    .ci_scale(e, e - 1, e + 1, u, "auto", valid))
 })
+
+test_that("Index close ratios once when logarithm methods differ across rows", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(relative)) && !missing(i) && identical(substitute(i), quote(close)) && is.logical(i) && length(i) >= 1024L) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  e <- seq_len(1350L) + 1
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, TRUE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, TRUE, valid))
+})

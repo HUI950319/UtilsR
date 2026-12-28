@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Index close ratios once when logarithm methods differ across rows.
+
 * `stat_ci_parse()` Reuse selected positive positions for partial log scale estimates.
 
 * `stat_ci_parse()` Rule out ratio eligibility for wholly nonpositive confidence limits.

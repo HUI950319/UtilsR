@@ -1053,6 +1053,7 @@ stat_ci_parse <- function(x,
     close <- abs(relative) < 0.5
     if (!any(close)) return(log(a) - log(b))
     far <- which(!close)
+    if (length(close) >= 1024L) close <- which(close)
     out <- numeric(length(a))
     out[close] <- log1p(relative[close])
     out[far] <- log(a[far]) - log(b[far])
