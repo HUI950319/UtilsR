@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Read simple one-character probability bounds without regex replacement.
+
 * `stat_pval()` Bypass decimal formatting when every observed probability is a bound.
 
 * `stat_pval()` Avoid joining empty significance labels to most formatted probabilities.

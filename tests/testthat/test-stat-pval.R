@@ -3125,3 +3125,14 @@ test_that("Bypass decimal formatting when every observed probability is a bound"
   expect_identical(f(x), c(first = "<0.02", second = NA, third = ">=0.8"))
   expect_error(f(x, map_signif = .5), "map_signif")
 })
+
+test_that("Read simple one-character probability bounds without regex replacement", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sub" = function(x, ...) {
+    if (length(..2) >= 1024L && startsWith(x, "^(?:[<>]")) stop("unnecessary sub work")
+    base::`sub`(x, ...)
+  }), parent = environment(f))
+  x <- paste0(rep(c("<", ">"), 600L), sprintf("%.5f", seq_len(1200L) / 1201))
+  expect_identical(f(x), x)
+  expect_error(f(c(x, ">1")), "strict bound")
+})
