@@ -4621,3 +4621,18 @@ test_that("Build annotated intervals directly for valid rows of partial characte
   expected <- rep(c("0 (-1, 1), p=1.000", NA_character_, "", "10 (9, 11), p<0.001"), 400L)
   expect_identical(f(x, output = "ci_p", exp = FALSE), expected)
 })
+
+test_that("Reuse rendered estimates when an interval limit shares the same numeric vector", {
+  f <- stat_ci_parse
+  calls <- 0L
+  environment(f) <- list2env(list("round" = function(x, ...) {
+    if (length(x) == 1300L && { calls <<- calls + 1L; calls > 2L }) stop("unnecessary round work")
+    base::`round`(x, ...)
+  }), parent = environment(f))
+  i <- seq_len(1300L)
+  x <- sprintf("%d.00 (%d.00, %d.00)", i, i, i + 1L)
+  expect_identical(suppressWarnings(f(x, exp = FALSE)), x)
+  calls <- 0L
+  y <- sprintf("%d.00 (%d.00, %d.00)", i, i - 1L, i)
+  expect_identical(suppressWarnings(f(y, exp = FALSE)), y)
+})

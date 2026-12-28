@@ -571,12 +571,13 @@ stat_ci_parse <- function(x,
     ci_str <- paste0(fmt(est[[1L]], precision), " ", parsed$open[[1L]],
                      fmt(lo[[1L]], precision), parsed$sep[[1L]],
                      fmt(hi[[1L]], precision), parsed$close[[1L]])
-  } else if (all_valid && output == "ci_p") {
-    ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
-                     fmt(hi, precision), parsed$close, ", p", prefix, text)
   } else if (all_valid) {
-    ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
-                     fmt(hi, precision), parsed$close)
+    center <- fmt(est, precision)
+    lower <- if (rlang::is_reference(est, lo)) center else fmt(lo, precision)
+    upper <- if (rlang::is_reference(est, hi)) center else fmt(hi, precision)
+    ci_str <- if (output == "ci_p") {
+      paste0(center, " ", parsed$open, lower, parsed$sep, upper, parsed$close, ", p", prefix, text)
+    } else paste0(center, " ", parsed$open, lower, parsed$sep, upper, parsed$close)
   } else if (output == "ci_p" && !is.object(x)) {
     ci_str[valid] <- paste0(fmt(est[valid], precision), " ", parsed$open[valid],
                             fmt(lo[valid], precision), parsed$sep[valid],

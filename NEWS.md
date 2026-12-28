@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Reuse rendered estimates when an interval limit shares the same numeric vector.
+
 * `stat_ci_parse()` Build annotated intervals directly for valid rows of partial character input.
 
 * `stat_ci_parse()` Join varying intervals with P labels in one pass for complete columns.
