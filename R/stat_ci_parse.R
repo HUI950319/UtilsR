@@ -399,7 +399,9 @@ stat_ci_parse <- function(x,
     # An estimate on the null has z = 0 even when its null-side half has
     # rounded to zero width (0 / 0)
     if (output != "ci") {
-      z <- if (adjust && level < .Machine$double.xmin) {
+      at_null <- all_valid && length(e_s) >= 1024L &&
+        isTRUE(e_s[[1L]] == 0 && e_s[[length(e_s)]] == 0 && min(e_s) == 0 && max(e_s) == 0)
+      z <- if (at_null) 0 else if (adjust && level < .Machine$double.xmin) {
         unit <- .Machine$double.xmin
         normal_ratio <- (level / unit) * (sqrt(pi / 2) / z95)
         (e_s / (se * normal_ratio)) / unit
@@ -407,13 +409,15 @@ stat_ci_parse <- function(x,
         value <- e_s / se
         if (adjust) value / ratio else value
       }
-      away <- length(e_s) > 1024L && if (isTRUE(e_s[[1L]] < 0)) {
-        isTRUE(max(e_s) < 0)
-      } else isTRUE(min(e_s) > 0)
-      null <- if (away) integer() else which(e_s == 0)
-      if (length(null)) z[null] <- 0
-      repeated_z <- all_valid && length(z) >= 1024L &&
-        isTRUE(z[[1L]] == z[[length(z)]] && min(z) == z[[1L]] && max(z) == z[[1L]])
+      if (!at_null) {
+        away <- length(e_s) > 1024L && if (isTRUE(e_s[[1L]] < 0)) {
+          isTRUE(max(e_s) < 0)
+        } else isTRUE(min(e_s) > 0)
+        null <- if (away) integer() else which(e_s == 0)
+        if (length(null)) z[null] <- 0
+      }
+      repeated_z <- at_null || (all_valid && length(z) >= 1024L &&
+        isTRUE(z[[1L]] == z[[length(z)]] && min(z) == z[[1L]] && max(z) == z[[1L]]))
       if (repeated_z) z <- z[[1L]]
       pval <- 2 * pnorm(-abs(z))
       if (!all_valid) pval[!valid] <- NA_real_

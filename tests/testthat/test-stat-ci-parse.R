@@ -4453,3 +4453,15 @@ test_that("Recover tiny interval probabilities from a single tail selection", {
   run <- function(fn) suppressWarnings(fn(x, output = "p", exp = FALSE))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Skip null position vectors for uniformly zero confidence estimates", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(e_s == 0))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0.00 (-1.00, 1.00)", "0.00 (-0.80, 0.80)"), 600L)
+  expect_identical(f(x, output = "p", exp = FALSE), rep(1, 1200L))
+  expect_identical(f(rep("1.00 (0.50, 2.00)", 1200L), output = "p", exp = TRUE),
+                   rep(1, 1200L))
+})
