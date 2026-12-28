@@ -153,9 +153,19 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   .drop_signed_zero <- function(text) {
     pattern <- "-0(?=(?:\\.0+)?(?:[^0-9.]|$))"
-    hit <- grep("-0", text, fixed = TRUE)
+    # Uniform %f fields have exactly d decimal places, so the token is complete.
+    literal <- length(text) >= 128L && length(d) == 1L && d <= 32L &&
+      (d == 0L || Sys.localeconv()[["decimal_point"]] == ".")
+    token <- if (literal && d > 0L) paste0("-0.", strrep("0", d)) else "-0"
+    hit <- grep(token, text, fixed = TRUE)
     if (length(hit)) {
       candidates <- if (length(hit) == length(text)) text else text[hit]
+      if (literal) {
+        clean <- gsub(token, substring(token, 2L), candidates, fixed = TRUE)
+        if (length(hit) == length(text)) return(clean)
+        text[hit] <- clean
+        return(text)
+      }
       matches <- grep(pattern, candidates, perl = TRUE)
       if (!length(matches)) return(text)
       if (length(matches) == length(hit)) {

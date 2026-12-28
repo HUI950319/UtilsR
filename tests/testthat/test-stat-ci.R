@@ -1329,3 +1329,15 @@ test_that("Reject nonmissing logical interval components from an interior observ
   v[[1024L]] <- NA
   expect_identical(f(seq_along(v), v), rep(NA_character_, length(v)))
 })
+
+test_that("Match rounded interval zeros literally at fixed decimal precision", {
+  f <- stat_ci
+  environment(f) <- list2env(list("grep" = function(x, ...) {
+    if (identical(substitute(x), quote(pattern))) stop("unnecessary grep work")
+    base::`grep`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(-0.001, -0.01, -0.1, -1), 100L)
+  expect_identical(f(x, x, digits = 2), rep(c("0.00(0.00)", "-0.01(-0.01)",
+    "-0.10(-0.10)", "-1.00(-1.00)"), 100L))
+  expect_identical(f(x, x, digits = 0), rep(c("0(0)", "0(0)", "0(0)", "-1(-1)"), 100L))
+})
