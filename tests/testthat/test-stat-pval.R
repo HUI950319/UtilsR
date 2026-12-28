@@ -3249,3 +3249,15 @@ test_that("Skip half-step comparisons when every discarded digit rounds upward",
   expect_identical(out, .format_tiny_pvalues(x, 321L))
   expect_identical(substr(out, 323L, 323L), c("2", "4", "7"))
 })
+
+test_that("Assemble a complete run of subnormal carries without indexed replacement", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(places)) && identical(substitute(i), quote(moved))) stop("unnecessary [ work")
+    base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("9.7e-323", "9.9e-323", "9.8e-323")
+  out <- f(x, 323L)
+  expect_identical(out, .format_tiny_pvalues(x, 323L))
+  expect_identical(substr(out, 324L, 325L), rep("10", 3L))
+})

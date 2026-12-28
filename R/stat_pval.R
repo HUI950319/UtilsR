@@ -721,7 +721,10 @@ stat_pval <- function(x,
     carry <- last == 0L
     has_carry <- any(carry)
     full_carry <- has_carry && all(carry)
-    if (has_carry) {
+    if (full_carry && ordered) {
+      head <- paste0("1", strrep("0", places))
+      width <- places + 1L
+    } else if (has_carry) {
       moved <- if (full_carry) increment else increment[carry]
       moved_places <- places[moved]
       head[moved] <- paste0("1", strrep("0", moved_places))

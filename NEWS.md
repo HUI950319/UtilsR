@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Assemble a complete run of subnormal carries without indexed replacement.
+
 * `stat_pval()` Skip half-step comparisons when every discarded digit rounds upward.
 
 * `stat_pval()` Share decimal padding across equal-width subnormal coefficients.
