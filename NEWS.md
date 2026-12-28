@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Read the anchored estimate using its captured length alone.
+
 * `stat_ci_parse()` Restrict terminal period checks to decorated interval strings.
 
 * `stat_ci_parse()` Inspect sparse interval punctuation once for translation and dash positions.

@@ -4018,3 +4018,14 @@ test_that("Restrict terminal period checks to decorated interval strings", {
   expect_identical(z$estimate, as.double(seq_len(1400L)))
   expect_identical(which(z$trailing), 4L)
 })
+
+test_that("Read the anchored estimate using its captured length alone", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("[" = function(x, i, j, ...) {
+    if (identical(substitute(x), quote(starts)) && !missing(j) && j == 1L) stop("unnecessary [ work")
+    { call <- sys.call(); call[[1L]] <- base::`[`; eval(call, parent.frame()) }
+  }), parent = environment(f))
+  x <- c(" +2.10 (1, 3)", NA_character_, "-1.5e-3 (-.002, 0)")
+  expect_identical(f(x)$estimate, c(2.1, NA_real_, -.0015))
+  expect_identical(f(x[-2L])$estimate, c(2.1, -.0015))
+})

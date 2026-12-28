@@ -727,6 +727,10 @@ stat_ci_parse <- function(x,
   text <- if (complete_hit) xs else xs[hit]
   g <- lapply(seq_len(6L), function(k) {
     if (k == 4L && !need_style) return(NULL)
+    if (k == 1L) {
+      width <- if (complete_hit) lengths[, k] else lengths[hit, k]
+      return(substring(text, 1L, width))
+    }
     first <- if (complete_hit) starts[, k] else starts[hit, k]
     if (k %in% c(2L, 6L)) return(substring(text, first, first))
     width <- if (complete_hit) lengths[, k] else lengths[hit, k]
