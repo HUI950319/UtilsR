@@ -3917,3 +3917,13 @@ test_that("Keep captured interval precision separate from normalized separators"
   expect_equal(out$unit[1L, ], c(0.1, 0.01, 1))
   expect_identical(f(x[1L])$digits, 2)
 })
+
+test_that("Return early for short lists of empty or missing interval labels", {
+  f <- .ci_unparsed_count
+  environment(f) <- list2env(list("validEnc" = function(x, ...) {
+    stop("unnecessary validEnc work")
+    base::`validEnc`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(c(NA_character_, "", NA_character_)), 0L)
+  expect_identical(f(character()), 0L)
+})

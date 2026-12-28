@@ -546,6 +546,7 @@ stat_ci_parse <- function(x,
 #' @noRd
 .ci_unparsed_count <- function(text) {
   n <- length(text)
+  if (n < 1024L && !is.object(text) && !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
   if (n >= 1024L) {
     first <- text[[1L]]
     if (!is.na(first) && identical(first, text[[n]]) &&
