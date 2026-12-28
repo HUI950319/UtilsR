@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Embed uniform precision and separators once in parsed interval formats.
+
 * `stat_ci()` Match rounded interval zeros literally at fixed decimal precision.
 
 * `stat_ci()` Reject nonmissing logical interval components from an interior observation.

@@ -323,17 +323,22 @@ stat_ci <- function(x, y = NULL, z = NULL,
 
     # Format mixed precisions in one vectorized call.
     if (!complete && !any_valid) return(x)
-    template <- "%.*f %s%.*f%s%.*f%s"
-    if (complete) {
-      out <- .format_values(template, d, est, bp[1], d, lo, sep, d, hi, bp[2])
+    if (!complete) {
+      if (length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
+      if (length(d) > 1L) d <- d[valid]
+      est <- est[valid]
+      lo <- lo[valid]
+      hi <- hi[valid]
+    }
+    if (length(d) == 1L) {
+      fmt <- sprintf("%%.%df %s%%.%df%s%%.%df%s", d, bp[1], d, sep, d, bp[2])
+      formatted <- .format_values(fmt, est, lo, hi)
     } else {
+      formatted <- .format_values("%.*f %s%.*f%s%.*f%s", d, est, bp[1], d, lo, sep, d, hi, bp[2])
+    }
+    if (complete) out <- formatted else {
       out <- x
-      if (any_valid) {
-        if (length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
-        precision <- if (length(d) == 1L) d else d[valid]
-        out[valid] <- .format_values(template, precision, est[valid], bp[1], precision,
-                                     lo[valid], sep, precision, hi[valid], bp[2])
-      }
+      out[valid] <- formatted
     }
     names(out) <- input_names
     return(out)

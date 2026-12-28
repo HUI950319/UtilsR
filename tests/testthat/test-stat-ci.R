@@ -1341,3 +1341,14 @@ test_that("Match rounded interval zeros literally at fixed decimal precision", {
     "-0.10(-0.10)", "-1.00(-1.00)"), 100L))
   expect_identical(f(x, x, digits = 0), rep(c("0(0)", "0(0)", "0(0)", "-1(-1)"), 100L))
 })
+
+test_that("Embed uniform precision and separators once in parsed interval formats", {
+  f <- stat_ci
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (startsWith(x, "%.*f")) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.03 (0.01, 0.07)", "2.38 [1.08, 3.41]")
+  expect_identical(f(x, bracket = "[", sep = " to "), c("0.03 [0.01 to 0.07]", "2.38 [1.08 to 3.41]"))
+  expect_identical(f(c(x, NA), digits = 1L, sep = ", "), c("0.0 (0.0, 0.1)", "2.4 (1.1, 3.4)", NA))
+})
