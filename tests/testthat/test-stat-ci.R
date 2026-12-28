@@ -1464,3 +1464,14 @@ test_that("Skip formatting width validation for previously checked ordinary nume
   expect_identical(f(2, 1, 3, sep = ", "), "2.00 (1.00, 3.00)")
   expect_error(f(1000, 300, digits = 8190L), "8192-byte")
 })
+
+test_that("Validate uniform long decimal intervals from their shared precision", {
+  f <- stat_ci
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(d > 7881L))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(paste0("1.", strrep("0", 7882L), " (0, 2)"), 130L)
+  out <- f(x, sep = ", ")
+  expect_identical(out, rep(sprintf("%.7882f (%.7882f, %.7882f)", 1, 0, 2), 130L))
+})

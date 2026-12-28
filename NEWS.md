@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Validate uniform long decimal intervals from their shared precision.
+
 * `stat_ci()` Skip formatting width validation for previously checked ordinary numeric digits.
 
 * `stat_ci()` Check the middle value before scanning a seemingly constant confidence field.

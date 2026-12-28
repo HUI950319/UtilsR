@@ -87,6 +87,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
     }
     if (largest > 7881L) {
+      if (smallest == largest && length(d) > 1L) d <- d[[1L]]
       wide <- if (length(d) > 1L) which(d > 7881L)
       checked <- list()
       for (values in list(...)) {
