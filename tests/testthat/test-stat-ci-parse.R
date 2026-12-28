@@ -4564,3 +4564,13 @@ test_that("Use a midpoint to rule out constant interval values before computing 
   x[[800L]] <- "3.0 (2.0, 4.0)"
   expect_identical(f(x, exp = FALSE), x)
 })
+
+test_that("Count mixed precision sample keys without allocating grouping identifiers", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("attr" = function(x, ...) {
+    if (identical(substitute(x), quote(vctrs::vec_group_id(keys)))) stop("unnecessary attr work")
+    base::`attr`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.2 (0.2, 2.2)", "4.25 (3.25, 5.25)", "7 (6, 8)"), 600L)
+  expect_identical(f(x, exp = FALSE), x)
+})

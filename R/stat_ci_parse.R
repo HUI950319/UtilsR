@@ -535,7 +535,7 @@ stat_ci_parse <- function(x,
            isFALSE(is.unsorted(-v, strictly = TRUE)))) return(.format_once(v, d))
       probe <- seq.int(1L, n, length.out = 1024L)
       keys <- vctrs::new_data_frame(list(v = v[probe], d = d[probe]))
-      if (attr(vctrs::vec_group_id(keys), "n") < length(probe) / 2) {
+      if (vctrs::vec_unique_count(keys) < length(probe) / 2) {
         ids <- vctrs::vec_group_id(vctrs::new_data_frame(list(v = v, d = d)))
         count <- attr(ids, "n")
         if (count < n / 2) {
