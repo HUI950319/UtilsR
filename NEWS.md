@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Use instability flags directly for complete additive intervals.
+
 * `stat_ci_parse()` Scale fully asymmetric tight ratio limits from their two half widths.
 
 * `stat_ci_parse()` Choose the null-facing width once for same-sign narrow ratio estimates.

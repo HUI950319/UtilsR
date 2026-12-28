@@ -4407,3 +4407,15 @@ test_that("Scale fully asymmetric tight ratio limits from their two half widths"
   run <- function(fn) suppressWarnings(fn(x, output = "ci", level = .9, exp = TRUE, digits = 15L))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Use instability flags directly for complete additive intervals", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(valid & !is_exp & unstable))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- c("1e-310 (0, 2e-310)", "2.00 (1.00, 3.00)")
+  expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
+  expect_identical(f(x, exp = FALSE, level = .9, digits = 5L),
+                   stat_ci_parse(x, exp = FALSE, level = .9, digits = 5L))
+})

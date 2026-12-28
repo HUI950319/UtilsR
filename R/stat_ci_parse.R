@@ -322,7 +322,11 @@ stat_ci_parse <- function(x,
         unstable <- unstable | !is.finite(adjusted$lower) | !is.finite(adjusted$upper)
       }
     }
-    rescale <- if (all_exp || identical(unstable, FALSE)) integer() else which(valid & !is_exp & unstable)
+    rescale <- if (all_exp || identical(unstable, FALSE)) {
+      integer()
+    } else if (!length(exp_rows)) {
+      if (all_valid) which(unstable) else which(valid & unstable)
+    } else which(valid & !is_exp & unstable)
     if (length(rescale)) {
       finite <- is.finite(e_s[rescale]) & is.finite(l_s[rescale]) & is.finite(h_s[rescale])
       rescale <- rescale[finite]
