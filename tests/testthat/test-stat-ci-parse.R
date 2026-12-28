@@ -4142,3 +4142,17 @@ test_that("Sample confidence estimates before grouping all scale components", {
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Stop confidence run probes when too few neighbours still agree", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("Reduce" = function(x, ...) {
+    stop("unnecessary Reduce work")
+    base::`Reduce`(x, ...)
+  }), parent = environment(f))
+  e <- rep(c(2, 3, 4), 600L)
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
+                   .ci_scale(e, e - 1, e + 1, u, "auto", valid))
+})

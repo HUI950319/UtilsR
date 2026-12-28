@@ -942,12 +942,16 @@ stat_ci_parse <- function(x,
       probe <- seq.int(1L, n - 1L, length.out = 32L)
       next_probe <- probe + 1L
       components <- if (length(sampled) == length(parts)) parts else parts[names(sampled)]
-      equal <- Reduce(`&`, lapply(components, function(x) {
+      equal <- TRUE
+      for (x in components) {
         a <- x[probe]
         b <- x[next_probe]
-        if (!anyNA(a) && !anyNA(b)) a == b else a == b | (is.na(a) & is.na(b))
-      }))
-      if (sum(equal, na.rm = TRUE) >= 24L &&
+        same <- if (!anyNA(a) && !anyNA(b)) a == b else a == b | (is.na(a) & is.na(b))
+        equal <- equal & same
+        matches <- sum(equal, na.rm = TRUE)
+        if (matches < 24L) break
+      }
+      if (matches >= 24L &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
         if (length(sizes) < n / 4L) {
