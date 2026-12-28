@@ -1373,3 +1373,13 @@ test_that("Pass original interval fields directly to sprintf when grouping leave
   expect_identical(f(x, x - 2, x + 2, digits = 3L, sep = ", "),
                    sprintf("%.3f (%.3f, %.3f)", x, x - 2, x + 2))
 })
+
+test_that("Use direct argument positions for equal length interval columns", {
+  f <- stat_ci
+  environment(f) <- list2env(list("which" = function(x, ...) {
+    if (identical(substitute(x), quote(lens == n))) stop("unnecessary which work")
+    base::`which`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c(1.25, 2.50), 800L)
+  expect_identical(f(x, x + 1, digits = 2L), rep(c("1.25(2.25)", "2.50(3.50)"), 800L))
+})
