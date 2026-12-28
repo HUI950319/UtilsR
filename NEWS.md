@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Skip endpoint masks for missing and strictly interior decimal probabilities.
+
 * `stat_pval()` Avoid splitting complete decimal ties at a common probability cutoff.
 
 * `stat_pval()` Join repeated annotation text once per distinct significance symbol.

@@ -3305,3 +3305,13 @@ test_that("Avoid splitting complete decimal ties at a common probability cutoff"
   x <- rep(c("0.05", "0.050000000000000001", "5.00e-2"), 32L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 32L))
 })
+
+test_that("Skip endpoint masks for missing and strictly interior decimal probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("%in%" = function(x, ...) {
+    if (identical(substitute(x), quote(x_num)) && identical(..1, c(0, 1))) stop("unnecessary %in% work")
+    base::`%in%`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.0002", NA_character_, "0.008", "NaN", "NA", "0.75")
+  expect_identical(f(x), c("<0.001***", NA, "0.008**", NA, NA, "0.750"))
+})

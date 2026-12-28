@@ -386,10 +386,10 @@ stat_pval <- function(x,
 
   if (is.character(x) && mode != "plain") {
     if (length(x_num)) {
-      lower <- min(x_num)
-      if (isTRUE(lower > 0)) {
-        upper <- max(x_num)
-        if (isTRUE(upper < 1)) validated_bounds <- c(lower, upper)
+      lower <- min(Inf, x_num, na.rm = TRUE)
+      if (lower > 0) {
+        upper <- max(-Inf, x_num, na.rm = TRUE)
+        if (upper < 1) validated_bounds <- c(lower, upper)
       }
     }
     edge <- if (is.null(validated_bounds)) {
@@ -492,7 +492,7 @@ stat_pval <- function(x,
   }
 
   # Only subset when some values do not need numeric formatting.
-  missing_num <- is.null(validated_bounds) &&
+  missing_num <- (is.null(validated_bounds) || length(present) || anyNA(values)) &&
     ((!is.object(x_num) && is.na(x_num[[length(x_num)]])) || anyNA(x_num))
   selective <- missing_num || length(bound_at) > 0L
   if (selective) {
