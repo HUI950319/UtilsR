@@ -1249,3 +1249,14 @@ test_that("Gather repeated interval representatives directly from all numeric fi
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
+
+test_that("Format small confidence intervals without constructing a dynamic call", {
+  f <- stat_ci
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(x, sprintf)) stop("unnecessary do.call work")
+    base::`do.call`(x, ...)
+  }), parent = environment(f))
+  x <- c(a = 1.125, b = NA_real_, c = 2)
+  expect_identical(f(x, x - .25, x + .25, sep = ", "), c(a = "1.12 (0.88, 1.38)", b = NA, c = "2.00 (1.75, 2.25)"))
+  expect_identical(f(1.25, .25), "1.2(0.2)")
+})

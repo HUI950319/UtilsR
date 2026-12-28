@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Format small confidence intervals without constructing a dynamic call.
+
 * `stat_pval()` Convert a shared exponent once for short scientific text vectors.
 
 * `stat_pval()` Reuse observed P text positions for decimal output with native missing labels.

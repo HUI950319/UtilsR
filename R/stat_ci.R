@@ -243,7 +243,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
-    text <- do.call(sprintf, c(list(fmt), args))
+    text <- if (n <= 1024L) sprintf(fmt, ...) else do.call(sprintf, c(list(fmt), args))
     if (n > 1024L && all(vapply(args, function(x) {
       is.character(x) || (!is.object(x) && is.numeric(x) &&
                             (is.integer(x) || isTRUE(min(x) > 0 ||
