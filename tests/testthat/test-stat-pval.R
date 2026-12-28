@@ -3147,3 +3147,13 @@ test_that("Strip uniform inclusive bounds at a fixed offset", {
   expect_identical(f(x), x)
   expect_error(f(c(x, ">=1.1")), "finite")
 })
+
+test_that("Select the unbounded prefix directly for trailing probability limits", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(x_num)))) stop("unnecessary [ work")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.2", "0.005", "<0.3", ">=0.1", ">0.04")
+  expect_identical(f(x), c("0.200", "0.005**", "<0.3", ">=0.1", ">0.04"))
+})

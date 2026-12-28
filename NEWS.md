@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Select the unbounded prefix directly for trailing probability limits.
+
 * `stat_pval()` Strip uniform inclusive bounds at a fixed offset.
 
 * `stat_pval()` Read simple one-character probability bounds without regex replacement.
