@@ -578,7 +578,11 @@ stat_pval <- function(x,
     stars <- .add_stars(format_x, map_signif, endpoints,
                         bounds = numeric_bounds,
                         complete = !is.object(format_x))
-    if (!is.null(stars)) out <- paste0(out, stars)
+    if (!is.null(stars)) {
+      out <- if (below_step && length(stars) == 1L) {
+        rep.int(paste0(out[[1L]], stars), length(out))
+      } else paste0(out, stars)
+    }
   }
   if (selective) {
     formatted <- rep(NA_character_, length(x_num))

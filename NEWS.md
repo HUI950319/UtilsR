@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Format a shared censored probability with its star label once.
+
 * `stat_pval()` Append markers only to affected rows in sparse annotation columns.
 
 * `stat_pval()` Compose a common probability annotation just once.

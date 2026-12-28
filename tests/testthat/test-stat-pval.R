@@ -3067,3 +3067,13 @@ test_that("Append markers only to affected rows in sparse annotation columns", {
   expected[c(2L, 45L)] <- c("row2**", "row45*")
   expect_identical(f(x, add_star_p = p), expected)
 })
+
+test_that("Format a shared censored probability with its star label once", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  p <- seq_len(2048L) / 1e7
+  expect_identical(f(p), rep("<0.001***", length(p)))
+})
