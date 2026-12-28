@@ -340,9 +340,11 @@ stat_ci_parse <- function(x,
       }
     }
     if (length(rescale)) {
-      work_scale <- rep(1, length(est))
       factor <- pmax(abs(centers), abs(lower), abs(upper))
-      work_scale[rescale] <- factor
+      if (needs_bounds) {
+        work_scale <- rep(1, length(est))
+        work_scale[rescale] <- factor
+      }
       e_s[rescale] <- centers / factor
       l_s[rescale] <- lower / factor
       h_s[rescale] <- upper / factor

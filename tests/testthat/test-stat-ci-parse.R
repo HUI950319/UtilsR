@@ -4430,3 +4430,14 @@ test_that("Reuse finite coordinates for the extreme interval scaling factor", {
   x <- c("1e-310 (0, 2e-310)", "2.00 (1.00, 3.00)")
   expect_identical(f(x, output = "p", exp = FALSE), stat_ci_parse(x, output = "p", exp = FALSE))
 })
+
+test_that("Allocate interval restoration factors only when bounds will be returned", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("rep" = function(x, times, ...) {
+    if (identical(x, 1) && identical(substitute(times), quote(length(est)))) stop("unnecessary rep work")
+    if (missing(times)) base::rep(x, ...) else base::rep(x, times, ...)
+  }), parent = environment(f))
+  x <- rep(c("1e-310 (0, 2e-310)", "2.00 (1.00, 3.00)"), 600L)
+  expect_identical(f(x, output = "p", level = .9, exp = FALSE),
+                   stat_ci_parse(x, output = "p", level = .9, exp = FALSE))
+})
