@@ -3953,3 +3953,17 @@ test_that("Expand different rounding units of a repeated interval by column coun
   x <- rep("1.21 (1.0, 2)", 1300L)
   expect_identical(f(x)$unit, matrix(rep(c(.01, .1, 1), each = 1300L), ncol = 3L))
 })
+
+test_that("Expand interval runs with units without allocating a full row lookup", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+    if (identical(substitute(x), quote(from))) stop("unnecessary rep.int work")
+    base::`rep.int`(x, ...)
+  }), parent = environment(f))
+  blocks <- c("1.22 (1, 1.4)", "3.1 [3.0, 3.20]", NA, "1.22 (1, 1.4)")
+  sizes <- c(451L, 302L, 400L, 365L)
+  z <- f(rep.int(blocks, sizes))
+  i <- rep.int(seq_along(blocks), sizes)
+  expect_identical(z$unit, .ci_extract(blocks)$unit[i, , drop = FALSE])
+  expect_identical(z$valid, !is.na(blocks[i]))
+})

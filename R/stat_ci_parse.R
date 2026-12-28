@@ -627,17 +627,18 @@ stat_ci_parse <- function(x,
           expanded
         }))
       }
-      if (!need_unit && length(heads)) {
-      from <- if (length(heads) != length(keys)) match(heads, keys)
-      return(lapply(parsed, function(value) {
-        if (is.null(value)) return(NULL)
-        rep.int(if (is.null(from)) value else value[from], sizes)
+      if (length(heads)) {
+        from <- if (length(heads) != length(keys)) match(heads, keys)
+        return(lapply(parsed, function(value) {
+          if (is.null(value)) return(NULL)
+          if (!is.matrix(value)) return(rep.int(if (is.null(from)) value else value[from], sizes))
+          if (!is.null(from)) value <- value[from, , drop = FALSE]
+          expanded <- rep.int(value, rep.int(sizes, ncol(value)))
+          dim(expanded) <- c(n, ncol(value))
+          expanded
         }))
       }
-      index <- if (length(heads)) {
-        from <- if (length(heads) == length(keys)) seq_along(heads) else match(heads, keys)
-        rep.int(from, sizes)
-      } else match(x, keys)
+      index <- match(x, keys)
       return(lapply(parsed, function(value) {
         if (is.null(value)) return(NULL)
         if (is.matrix(value)) value[index, , drop = FALSE] else value[index]
