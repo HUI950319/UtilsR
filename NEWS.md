@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Skip alias tracking for a lone changing confidence field.
+
 * `stat_ci()` Compare adjacent interval pairs without a reduction list.
 
 * `stat_ci()` Probe sampled interval columns before building a full grouping frame.

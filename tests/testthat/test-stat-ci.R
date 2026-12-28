@@ -1419,3 +1419,14 @@ test_that("Compare adjacent interval pairs without a reduction list", {
   y <- rep(c(2, 5), each = 750L)
   expect_identical(f(x, y, digits = 0), sprintf("%.0f(%.0f)", x, y))
 })
+
+test_that("Skip alias tracking for a lone changing confidence field", {
+  f <- stat_ci
+  environment(f) <- list2env(list("rep.int" = function(x, times) {
+    if (identical(substitute(times), quote(length(key_args)))) stop("unnecessary rep.int work")
+    base::`rep.int`(x, times)
+  }), parent = environment(f))
+  x <- rep(c(0, 1, 2), 500L)
+  expect_identical(f(x, rep(0, 1500L), rep(3, 1500L), digits = 0, sep = ", "),
+                   paste0(x, " (0, 3)"))
+})
