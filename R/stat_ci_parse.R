@@ -1065,13 +1065,14 @@ stat_ci_parse <- function(x,
   } else {
     a_log <- rep.int(Inf, n)
     r_log <- numeric(n)
-    lower <- lo[pos]
-    estimate <- est[pos]
-    upper <- hi[pos]
+    selected <- if (n >= 1024L && !anyNA(pos)) which(pos) else pos
+    lower <- lo[selected]
+    estimate <- est[selected]
+    upper <- hi[selected]
     w <- log_ratio(upper, lower)
-    a_log[pos] <- abs(log_ratio(upper, estimate) - log_ratio(estimate, lower)) / w
-    r_log[pos] <- (ul[pos] / lower / 2 + uh[pos] / upper / 2 +
-                     ue[pos] / estimate) / w
+    a_log[selected] <- abs(log_ratio(upper, estimate) - log_ratio(estimate, lower)) / w
+    r_log[selected] <- (ul[selected] / lower / 2 + uh[selected] / upper / 2 +
+                     ue[selected] / estimate) / w
   }
 
   if (identical(exp, "auto")) {
