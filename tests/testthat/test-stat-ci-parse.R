@@ -4128,3 +4128,17 @@ test_that("Reject a uniform confidence scale from a different middle observation
   expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
                    .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
 })
+
+test_that("Sample confidence estimates before grouping all scale components", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("lapply" = function(x, FUN, ...) {
+    if (identical(substitute(x), quote(parts)) && identical(substitute(FUN), "[")) stop("unnecessary lapply work")
+    base::`lapply`(x, FUN, ...)
+  }), parent = environment(f))
+  e <- c(4, seq_len(1499L))
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Sample confidence estimates before grouping all scale components.
+
 * `stat_ci_parse()` Reject a uniform confidence scale from a different middle observation.
 
 * `stat_ci_parse()` Allocate unequal fixed rounding units from explicit column lengths.
