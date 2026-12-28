@@ -3201,3 +3201,15 @@ test_that("Limit ordinary decimal rendering to the normal rows of mixed tiny P c
   expect_identical(out, c(paste0("0.", strrep("0", 310L), "1"), sprintf("%.311f", .5),
                           NA, sprintf("%.311f", .25), "<0.001", paste0("0.", strrep("0", 310L), "3")))
 })
+
+test_that("Use plain integer mantissas directly for tiny scientific probabilities", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("gsub" = function(x, ...) {
+    if (identical(x, "[.+-]")) stop("unnecessary gsub work")
+    base::`gsub`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%de-320", 1:1200)
+  out <- f(x, 320L)
+  expect_identical(out, .format_tiny_pvalues(x, 320L))
+  expect_identical(substr(out, 319L, 322L), sprintf("%04d", 1:1200))
+})

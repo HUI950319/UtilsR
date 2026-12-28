@@ -656,8 +656,13 @@ stat_pval <- function(x,
 .format_tiny_pvalues <- function(text, digits) {
   if (!length(text)) return(character())
   parts <- .pvalue_decimal_parts(text)
-  decimals <- nchar(sub("^[^.]*[.]?", "", parts$mantissa))
-  coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
+  if (all(grepl("^[1-9][0-9]*$", parts$mantissa, perl = TRUE))) {
+    decimals <- 0L
+    coefficients <- parts$mantissa
+  } else {
+    decimals <- nchar(sub("^[^.]*[.]?", "", parts$mantissa))
+    coefficients <- sub("^0+", "", gsub("[.+-]", "", parts$mantissa))
+  }
   widths <- nchar(coefficients)
   power <- parts$exponent - decimals + widths - 1L
   rows <- which(nzchar(coefficients) & power >= -digits)

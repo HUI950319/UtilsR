@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Use plain integer mantissas directly for tiny scientific probabilities.
+
 * `stat_pval()` Limit ordinary decimal rendering to the normal rows of mixed tiny P columns.
 
 * `stat_pval()` Preserve distinct subnormal P labels when their numeric values all underflow.
