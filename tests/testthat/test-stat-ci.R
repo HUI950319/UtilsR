@@ -1260,3 +1260,13 @@ test_that("Format small confidence intervals without constructing a dynamic call
   expect_identical(f(x, x - .25, x + .25, sep = ", "), c(a = "1.12 (0.88, 1.38)", b = NA, c = "2.00 (1.75, 2.25)"))
   expect_identical(f(1.25, .25), "1.2(0.2)")
 })
+
+test_that("Reuse the requested precision for scalar interval width checks", {
+  f <- stat_ci
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(-Inf)) && identical(..1, 3L)) stop("unnecessary max work")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  expect_identical(f(2, 1, 3, digits = 3, sep = " to "), "2.000 (1.000 to 3.000)")
+  expect_identical(f(4, 2, digits = 3), "4.000(2.000)")
+})

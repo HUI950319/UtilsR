@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Reuse the requested precision for scalar interval width checks.
+
 * `stat_ci()` Format small confidence intervals without constructing a dynamic call.
 
 * `stat_pval()` Convert a shared exponent once for short scientific text vectors.
