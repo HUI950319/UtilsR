@@ -4585,3 +4585,16 @@ test_that("Assemble a single interval label for identical valid strings", {
   expect_identical(f(x, exp = FALSE), x)
   expect_identical(f(x, exp = FALSE, level = .80), stat_ci_parse(x, exp = FALSE, level = .80))
 })
+
+test_that("Expand identical confidence labels after adding probabilities or stars", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote(intervals)) && length(x) > 1L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- rep("3.00 [1.50, 6.00]", 1300L)
+  for (out in c("ci_p", "ci_star")) {
+    expected <- stat_ci_parse(x[[1L]], output = out, exp = TRUE, level = .90)
+    expect_identical(f(x, output = out, exp = TRUE, level = .90), rep(expected, 1300L))
+  }
+})

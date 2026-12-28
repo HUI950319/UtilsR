@@ -435,7 +435,7 @@ stat_ci_parse <- function(x,
           pval[underflow] <- exp(log(2) + pnorm(-abs(scores), log.p = TRUE))
         }
       }
-      if (repeated_z && output %in% c("p", "ci_star")) pval <- rep.int(pval, length(est))
+      if (repeated_z && output == "p") pval <- rep.int(pval, length(est))
     }
   }
 
@@ -555,13 +555,12 @@ stat_ci_parse <- function(x,
     precision <- precision[[1L]]
   }
   single_interval <- all_valid && length(x) >= 1024L && length(precision) == 1L &&
-    is.vector(x, mode = "character") && identical(x[[1L]], x[[length(x)]]) &&
+    (output == "ci" || repeated_z) && is.vector(x, mode = "character") && identical(x[[1L]], x[[length(x)]]) &&
     identical(x[[1L]], x[[length(x) %/% 2L]]) && isTRUE(all(x == x[[1L]]))
   if (single_interval) {
-    label <- paste0(fmt(est[[1L]], precision), " ", parsed$open[[1L]],
-                    fmt(lo[[1L]], precision), parsed$sep[[1L]],
-                    fmt(hi[[1L]], precision), parsed$close[[1L]])
-    ci_str <- rep.int(label, length(est))
+    ci_str <- paste0(fmt(est[[1L]], precision), " ", parsed$open[[1L]],
+                     fmt(lo[[1L]], precision), parsed$sep[[1L]],
+                     fmt(hi[[1L]], precision), parsed$close[[1L]])
   } else if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)
@@ -595,6 +594,7 @@ stat_ci_parse <- function(x,
     },
     ci_star = {
       if (all_valid) {
+        if (repeated_z && !single_interval) pval <- rep.int(pval, length(est))
         stat_pval(ci_str, add_star_p = pval, map_signif = map_signif)
       } else {
         ci_str[valid] <- stat_pval(intervals, add_star_p = pval[valid], map_signif = map_signif)
@@ -602,6 +602,7 @@ stat_ci_parse <- function(x,
       }
     }
   )
+  if (single_interval) out <- rep.int(out, length(est))
   names(out) <- names(x)
   out
 }
