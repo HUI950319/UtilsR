@@ -4374,3 +4374,14 @@ test_that("Use the complete interval sequence when every log gap is narrow", {
   run <- function(fn) suppressWarnings(fn(x, output = "p", level = NULL, exp = TRUE, digits = 15L))
   expect_identical(run(f), run(stat_ci_parse))
 })
+
+test_that("Use working estimates directly for uniformly narrow asymmetric ratios", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(e_s)) && !missing(i) && identical(substitute(i), quote(tight))) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.15f (%.15f, %.15f)", 2, 2 - 1e-12, 2 + 15e-12), 130L)
+  run <- function(fn) suppressWarnings(fn(x, output = "p", level = .9, exp = TRUE, digits = 15L))
+  expect_identical(run(f), run(stat_ci_parse))
+})

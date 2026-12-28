@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Use working estimates directly for uniformly narrow asymmetric ratios.
+
 * `stat_ci_parse()` Use the complete interval sequence when every log gap is narrow.
 
 * `stat_ci_parse()` Restore uniformly narrow ratio limits without ordinary adjusted bounds.
