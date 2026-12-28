@@ -4298,3 +4298,17 @@ test_that("Compare automatic scale scores directly for fully positive intervals"
   expect_identical(z$is_exp, rep(TRUE, 4L))
   expect_false(any(z$ambiguous))
 })
+
+test_that("Use the agreed interval scale directly when votes are complete", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("&" = function(x, y) {
+    if (identical(substitute(x), quote(ok)) && identical(substitute(y), quote(!log_wins))) stop("unnecessary & work")
+    base::`&`(x, y)
+  }), parent = environment(f))
+  u <- matrix(c(.001, 2), 2L, 3L)
+  for (lo in c(-1, 1)) {
+    z <- f(c(2, 2), c(lo, 1), c(4, 3), u, "auto", c(TRUE, TRUE))
+    expect_identical(z$is_exp, rep(lo == 1, 2L))
+    expect_identical(z$ambiguous, logical(2L))
+  }
+})

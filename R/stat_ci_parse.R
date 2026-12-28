@@ -1096,13 +1096,19 @@ stat_ci_parse <- function(x,
       log_wins <- pos & linear_excess > (a_log + r_log)
       lin_wins <- ok & (!pos | log_excess > (a_lin + r_lin))
     }
-    undecided <- ok & !log_wins & !lin_wins
     # A vector usually holds one kind of effect: undecided intervals follow
     # the decided ones when those agree, and are read as ratios otherwise
     has_log_votes <- any(log_wins)
     agree <- has_log_votes != any(lin_wins)
-    is_exp <- log_wins | (undecided & (!agree | has_log_votes))
-    ambiguous <- if (isFALSE(agree)) undecided else undecided & !agree
+    if (isTRUE(agree) && is.null(attributes(ok)) && is.null(attributes(log_wins)) &&
+        is.null(attributes(lin_wins)) && !anyNA(log_wins) && !anyNA(lin_wins)) {
+      is_exp <- if (has_log_votes) ok else log_wins
+      ambiguous <- logical(n)
+    } else {
+      undecided <- ok & !log_wins & !lin_wins
+      is_exp <- log_wins | (undecided & (!agree | has_log_votes))
+      ambiguous <- if (isFALSE(agree)) undecided else undecided & !agree
+    }
   } else {
     return(list(is_exp = ok, invalid = invalid, ambiguous = rep(FALSE, length(est)),
                 asymmetric = ok & a_log - r_log > 0.2))
