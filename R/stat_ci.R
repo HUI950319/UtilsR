@@ -228,13 +228,16 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
         if (!all(keep)) key_args <- key_args[keep]
         one_field <- length(key_args) == 1L
-        keys <- if (one_field) key_args[[1L]] else vctrs::new_data_frame(
-          stats::setNames(key_args, paste0("v", seq_along(key_args)))
-        )
         at <- seq.int(1L, n, length.out = 1024L)
-        probe <- if (one_field) keys[at] else keys[at, , drop = FALSE]
+        if (one_field) {
+          probe <- key_args[[1L]][at]
+        } else {
+          names(key_args) <- paste0("v", seq_along(key_args))
+          probe <- vctrs::new_data_frame(lapply(key_args, `[`, at))
+        }
         probe_ids <- vctrs::vec_group_id(probe)
         if (attr(probe_ids, "n") < length(probe_ids) / 2) {
+          keys <- if (one_field) key_args[[1L]] else vctrs::new_data_frame(key_args)
           adjacent <- seq.int(1L, n - 1L, length.out = 32L)
           following <- adjacent + 1L
           same <- if (one_field) keys[adjacent] == keys[following] else

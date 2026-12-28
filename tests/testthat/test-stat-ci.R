@@ -1397,3 +1397,14 @@ test_that("Render shared numeric interval and deviation columns only once", {
   expect_identical(f(x, x, x, bracket = "[", sep = " to "),
                    paste0(expected, " [", expected, " to ", expected, "]"))
 })
+
+test_that("Probe sampled interval columns before building a full grouping frame", {
+  f <- stat_ci
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(keys)) && is.data.frame(x) && nrow(x) > 1024L) stop("unnecessary [ work")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  x <- c(4L, seq_len(1499L))
+  expect_identical(f(x, x - 1L, x + 1L, digits = 0, sep = ", "),
+                   sprintf("%d (%d, %d)", x, x - 1L, x + 1L))
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Probe sampled interval columns before building a full grouping frame.
+
 * `stat_ci()` Render shared numeric interval and deviation columns only once.
 
 * `stat_ci()` Use direct argument positions for equal length interval columns.
