@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Validate nonadjacent shared interval limits only once at high precision.
+
 * `stat_ci()` Reuse the requested precision for scalar interval width checks.
 
 * `stat_ci()` Format small confidence intervals without constructing a dynamic call.

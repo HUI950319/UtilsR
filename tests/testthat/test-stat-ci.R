@@ -1270,3 +1270,15 @@ test_that("Reuse the requested precision for scalar interval width checks", {
   expect_identical(f(2, 1, 3, digits = 3, sep = " to "), "2.000 (1.000 to 3.000)")
   expect_identical(f(4, 2, digits = 3), "4.000(2.000)")
 })
+
+test_that("Validate nonadjacent shared interval limits only once at high precision", {
+  f <- stat_ci
+  checked_limits <- 0L
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (identical(x, limits) && { checked_limits <<- checked_limits + 1L; checked_limits > 1L }) stop("unnecessary trunc work")
+    base::`trunc`(x, ...)
+  }), parent = environment(f))
+  limits <- c(5, 12, 14)
+  out <- f(limits, limits - 1, limits, digits = 7882L)
+  expect_identical(out, stat_ci(limits, limits - 1, limits, digits = 7882L))
+})

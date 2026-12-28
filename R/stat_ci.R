@@ -88,10 +88,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
     if (largest > 7881L) {
       wide <- if (length(d) > 1L) which(d > 7881L)
-      previous <- NULL
+      checked <- list()
       for (values in list(...)) {
-        if (!is.object(values) && rlang::is_reference(values, previous)) next
-        if (!is.object(values)) previous <- values
+        if (!is.object(values)) {
+          if (any(vapply(checked, rlang::is_reference, logical(1L), y = values))) next
+          checked[[length(checked) + 1L]] <- values
+        }
         bounds <- if (length(d) == 1L && length(values) >= 128L &&
                       !is.object(values) && is.numeric(values) && !is.complex(values)) {
           c(min(Inf, values, na.rm = TRUE), max(-Inf, values, na.rm = TRUE))
