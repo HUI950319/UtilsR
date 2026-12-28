@@ -518,12 +518,16 @@ stat_pval <- function(x,
   numeric_bounds <- if (!length(bound_at)) p_bounds
   smallest <- function() if (is.null(numeric_bounds)) min(format_x) else numeric_bounds[[1L]]
   largest <- function() if (is.null(numeric_bounds)) max(format_x) else numeric_bounds[[2L]]
-  below_step <- !is.null(step) && !is.object(format_x) &&
+  tiny_only <- is.character(x) && mode != "plain" && d >= 308L &&
+    length(format_x) > 0L && isTRUE(largest() <= .Machine$double.xmin)
+  below_step <- !tiny_only && !is.null(step) && !is.object(format_x) &&
     if (step == 0) length(format_x) > 0L && isTRUE(largest() == 0) else
       length(format_x) >= 1024L && isTRUE(largest() < step)
-  bounded <- below_step
+  bounded <- below_step || tiny_only
   hidden <- NULL
-  out <- if (mode == "plain" && is.integer(format_x) && !is.object(format_x) &&
+  out <- if (tiny_only) {
+    .format_tiny_pvalues(if (selective) values[format_at] else values, d)
+  } else if (mode == "plain" && is.integer(format_x) && !is.object(format_x) &&
              (d == 0L || (length(format_x) >= 1024L && d <= 7881L))) {
     if (!d) as.character(format_x) else paste0(format_x, ".", strrep("0", d))
   } else if (below_step) {
@@ -581,7 +585,7 @@ stat_pval <- function(x,
       if (length(below)) out[below] <- paste0("<0.", strrep("0", d - 1L), "1")
     }
   }
-  if (is.character(x) && mode != "plain" && d >= 308L &&
+  if (!tiny_only && is.character(x) && mode != "plain" && d >= 308L &&
       (is.null(numeric_bounds) || numeric_bounds[[1L]] <= .Machine$double.xmin)) {
     tiny <- which(format_x <= .Machine$double.xmin)
     if (length(tiny)) {

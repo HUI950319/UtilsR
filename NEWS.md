@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Preserve distinct subnormal P labels when their numeric values all underflow.
+
 * `stat_pval()` Use the visible prefix for descending probabilities below the display step.
 
 * `stat_pval()` Read the visible suffix directly after leading censored P values.

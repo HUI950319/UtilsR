@@ -3181,3 +3181,11 @@ test_that("Use the visible prefix for descending probabilities below the display
   expected[1002:2000] <- "<0.001"
   expect_identical(f(p, mode = "pvalue"), expected)
 })
+
+test_that("Preserve distinct subnormal P labels when their numeric values all underflow", {
+  f <- stat_pval
+  x <- sprintf("%de-332", seq_len(1500L))
+  expected <- paste0("0.", strrep("0", 328L), sprintf("%04d", seq_len(1500L)), "***")
+  expect_identical(f(x, digits = 332L), expected)
+  expect_identical(f(x, digits = 332L, mode = "pvalue"), sub("[*]+$", "", expected))
+})
