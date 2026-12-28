@@ -699,12 +699,20 @@ stat_ci_parse <- function(x,
     }
   }
   suffix <- "(?<![*\\h\\v])[*\\h\\v]++$"
-  trailing <- grep("[.*\\h\\v]\\z", xs, perl = TRUE)
+  decorated <- grep("[.*\\h\\v]\\z", xs, perl = TRUE)
+  trailing <- if (length(decorated)) {
+    period <- endsWith(if (length(decorated) == n) xs else xs[decorated], ".")
+    if (any(period)) decorated[!period] else decorated
+  }
   if (length(trailing) == n && n && is.null(attributes(xs))) {
     xs <- sub(suffix, "", xs, perl = TRUE)
   } else if (length(trailing)) xs[trailing] <- sub(suffix, "", xs[trailing], perl = TRUE)
-  dots <- if (length(trailing) == n) which(endsWith(xs, ".")) else if (length(trailing)) {
-    trailing[which(endsWith(xs[trailing], "."))]
+  dots <- if (length(decorated)) {
+    if (length(trailing)) {
+      trimmed <- if (length(trailing) == n) xs else xs[trailing]
+      period[!period] <- endsWith(trimmed, ".")
+    }
+    if (all(period)) decorated else decorated[period]
   }
   if (length(dots) == n && n && is.null(attributes(xs))) {
     xs <- sub(suffix, "", sub("\\.$", "", xs), perl = TRUE)

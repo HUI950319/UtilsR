@@ -4329,3 +4329,15 @@ test_that("Select mixed scale excess by replacing only ratio rows", {
   expect_identical(which(z$is_exp), ratio)
   expect_false(any(z$asymmetric))
 })
+
+test_that("Keep bare terminal periods out of the interval whitespace pass", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("sub" = function(x, replacement, subject, ...) {
+    if (identical(substitute(x), quote(suffix)) && any(endsWith(subject, "."))) stop("unnecessary sub work")
+    base::`sub`(x, replacement, subject, ...)
+  }), parent = environment(f))
+  x <- c("2 (1, 3).", "3 [1, 5].* ", "1 (0, 2)**.", "4 [3, 5]. note")
+  z <- f(x)
+  expect_identical(z$estimate, c(2, 3, 1, 4))
+  expect_identical(which(z$trailing), 4L)
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Keep bare terminal periods out of the interval whitespace pass.
+
 * `stat_ci_parse()` Select mixed scale excess by replacing only ratio rows.
 
 * `stat_ci_parse()` Use the agreed interval scale directly when votes are complete.
