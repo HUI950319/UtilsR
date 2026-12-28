@@ -4156,3 +4156,17 @@ test_that("Stop confidence run probes when too few neighbours still agree", {
   expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
                    .ci_scale(e, e - 1, e + 1, u, "auto", valid))
 })
+
+test_that("Share half units across equally precise interval coordinates", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("/" = function(x, y) {
+    if ((identical(substitute(x), quote(ul)) || identical(substitute(x), quote(uh))) && identical(y, 2)) stop("unnecessary / work")
+    base::`/`(x, y)
+  }), parent = environment(f))
+  e <- seq_len(1600L)
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, "auto", valid),
+                   .ci_scale(e, e - 1, e + 1, u, "auto", valid))
+})
