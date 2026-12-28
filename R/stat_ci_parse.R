@@ -485,6 +485,10 @@ stat_ci_parse <- function(x,
   }
   .format_once <- function(v, d) {
     v <- round(v, d)
+    if (length(d) == 1L && d == 0L && length(v) >= 128L &&
+        isTRUE(min(v) >= -.Machine$integer.max && max(v) <= .Machine$integer.max)) {
+      return(as.character(as.integer(v)))
+    }
     away <- length(v) && if (isTRUE(v[[1L]] < 0)) isTRUE(max(v) < 0) else isTRUE(min(v) > 0)
     if (length(v) && !away) {
       zero <- which(v == 0)

@@ -4538,3 +4538,16 @@ test_that("Format fixed precision interval columns with a single conversion temp
   x <- sprintf("%d.25 (%d.25, %d.25)", i, i - 1L, i + 1L)
   expect_identical(f(x, exp = FALSE), x)
 })
+
+test_that("Render rounded whole interval values with native integer conversion", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (identical(x, "%.0f") && length(..1) >= 128L) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  i <- -700:700
+  x <- sprintf("%d (%d, %d)", i, i - 1L, i + 1L)
+  expect_identical(f(x, exp = FALSE), x)
+  large <- c(x, "3000000000 (2999999999, 3000000001)")
+  expect_identical(stat_ci_parse(large, exp = FALSE), large)
+})
