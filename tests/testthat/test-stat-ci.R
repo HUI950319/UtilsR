@@ -1475,3 +1475,18 @@ test_that("Validate uniform long decimal intervals from their shared precision",
   out <- f(x, sep = ", ")
   expect_identical(out, rep(sprintf("%.7882f (%.7882f, %.7882f)", 1, 0, 2), 130L))
 })
+
+test_that("Reuse literal decimal suffixes for large integer confidence intervals", {
+  f <- stat_ci
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (length(..1) >= 1024L && is.integer(..1)) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  i <- -700:700
+  expect_identical(f(i, i + 1L, digits = 0L, bracket = "["),
+                   sprintf("%d[%d]", i, i + 1L))
+  expect_identical(f(i, i - 1L, i + 1L, digits = 3, sep = " to "),
+                   sprintf("%.3f (%.3f to %.3f)", i, i - 1L, i + 1L))
+  i[1:2] <- c(-.Machine$integer.max, .Machine$integer.max)
+  expect_identical(f(i, seq_along(i)), sprintf("%.1f(%.1f)", i, seq_along(i)))
+})

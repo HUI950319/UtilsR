@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Reuse literal decimal suffixes for large integer confidence intervals.
+
 * `stat_ci_parse()` Reuse rendered estimates when an interval limit shares the same numeric vector.
 
 * `stat_ci_parse()` Build annotated intervals directly for valid rows of partial character input.

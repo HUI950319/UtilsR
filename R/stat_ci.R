@@ -281,6 +281,17 @@ stat_ci <- function(x, y = NULL, z = NULL,
       if (length(args) == 2L) return(paste0(label, bp[1], label, bp[2]))
       return(paste0(label, " ", bp[1], label, sep, label, bp[2]))
     }
+    if (length(args) <= 3L && d <= 32L &&
+        all(vapply(args, function(x) is.integer(x) && !is.object(x), logical(1L))) &&
+        (d == 0L || Sys.localeconv()[["decimal_point"]] == ".")) {
+      suffix <- if (d) paste0(".", strrep("0", d)) else ""
+      end <- paste0(suffix, bp[2])
+      if (length(args) == 2L) {
+        return(paste0(args[[1L]], paste0(suffix, bp[1]), args[[2L]], end))
+      }
+      return(paste0(args[[1L]], paste0(suffix, " ", bp[1]), args[[2L]],
+                    paste0(suffix, sep), args[[3L]], end))
+    }
     text <- if (reduced) do.call(sprintf, c(list(fmt), args)) else sprintf(fmt, ...)
     if (all(vapply(args, function(x) {
       is.character(x) || (!is.object(x) && is.numeric(x) &&
