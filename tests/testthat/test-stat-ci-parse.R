@@ -4064,3 +4064,16 @@ test_that("Defer empty trailing flags until finite interval rows are known", {
   expect_identical(z$valid, c(TRUE, FALSE, FALSE, TRUE))
   expect_identical(z$trailing, logical(4L))
 })
+
+test_that("Decode one numeric token for a constant interval endpoint", {
+  f <- .ci_extract
+  environment(f) <- list2env(list(".parse_decimal_tokens" = function(x, ...) {
+    if (length(x) > 1L && identical(x[[1L]], "0.000")) stop("unnecessary .parse_decimal_tokens work")
+    .parse_decimal_tokens(x)
+  }), parent = environment(f))
+  x <- sprintf("%d (0.000, %d)", 1:1500, 2:1501)
+  z <- f(x)
+  expect_identical(z$lower, numeric(1500L))
+  expect_identical(z$upper, as.double(2:1501))
+  expect_identical(z$digits, rep(3, 1500L))
+})

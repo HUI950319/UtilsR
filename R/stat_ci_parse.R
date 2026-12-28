@@ -769,10 +769,22 @@ stat_ci_parse <- function(x,
   distinct <- identical(use, 1:3)
   token_columns <- if (distinct) use else if (use[[2L]] == 1L && use[[3L]] == 1L) 1L else unique(use)
   token_index <- if (use[[2L]] == 1L && use[[3L]] == 3L) c(1L, 1L, 2L) else use
-  decoded <- lapply(if (distinct) tokens else tokens[token_columns], .parse_decimal_tokens)
+  fields <- if (distinct) tokens else tokens[token_columns]
+  if (length(hit) >= 1024L) {
+    fields <- lapply(fields, function(s) {
+      first <- s[[1L]]
+      if (is.null(names(s)) && identical(first, s[[length(s)]]) &&
+          identical(first, s[[length(s) %/% 2L]]) && all(s == first)) first else s
+    })
+  }
+  decoded <- lapply(fields, .parse_decimal_tokens)
   finite <- vapply(decoded, function(v) {
     if (length(v) == 1L) is.finite(v[[1L]]) else is.finite(min(v)) && is.finite(max(v))
   }, logical(1))
+  if (length(hit) >= 1024L) {
+    scalar <- lengths(decoded) == 1L
+    if (any(scalar)) decoded[scalar] <- lapply(decoded[scalar], rep.int, times = length(hit))
+  }
   ok <- TRUE
   if (!all(finite)) {
     for (value in decoded[!finite]) {
