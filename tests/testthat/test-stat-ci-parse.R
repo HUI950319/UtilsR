@@ -4489,3 +4489,18 @@ test_that("Build mixed interval probability prefixes without recycling both alte
   expected <- rep(c("0 (-1, 1), p=1.000", "10 (9, 11), p<0.001"), 130L)
   expect_identical(f(x, output = "ci_p", exp = FALSE), expected)
 })
+
+test_that("Use freshly formatted valid intervals for partial probability and star labels", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(ci_str)) && !missing(i) && identical(substitute(i), quote(valid))) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.00, 2.00)", NA_character_, "", "2.00 (1.00, 3.00)"), 320L)
+  names(x) <- seq_along(x)
+  for (out in c("ci_p", "ci_star")) {
+    z <- f(x, output = out, exp = FALSE)
+    expect_identical(z, stat_ci_parse(x, output = out, exp = FALSE))
+    expect_identical(z[2:3], x[2:3])
+  }
+})

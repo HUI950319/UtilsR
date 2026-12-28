@@ -547,9 +547,11 @@ stat_ci_parse <- function(x,
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)
   } else {
-    ci_str[valid] <- paste0(fmt(est[valid], precision), " ", parsed$open[valid],
-                           fmt(lo[valid], precision), parsed$sep[valid],
-                           fmt(hi[valid], precision), parsed$close[valid])
+    intervals <- paste0(fmt(est[valid], precision), " ", parsed$open[valid],
+                        fmt(lo[valid], precision), parsed$sep[valid],
+                        fmt(hi[valid], precision), parsed$close[valid])
+    if (output == "ci" || is.object(x)) ci_str[valid] <- intervals
+    if (output != "ci" && is.object(x)) intervals <- ci_str[valid]
   }
 
   # --- Return based on output ---
@@ -557,7 +559,7 @@ stat_ci_parse <- function(x,
     ci = ci_str,
     ci_p = {
       text <- stat_pval(if (all_valid) pval else pval[valid], mode = "pvalue")
-      intervals <- if (all_valid) ci_str else ci_str[valid]
+      if (all_valid) intervals <- ci_str
       bound <- startsWith(text, "<")
       prefix <- if (isTRUE(all(bound))) "" else if (isTRUE(!any(bound))) "=" else {
         signs <- rep.int("=", length(bound))
@@ -576,7 +578,7 @@ stat_ci_parse <- function(x,
       if (all_valid) {
         stat_pval(ci_str, add_star_p = pval, map_signif = map_signif)
       } else {
-        ci_str[valid] <- stat_pval(ci_str[valid], add_star_p = pval[valid], map_signif = map_signif)
+        ci_str[valid] <- stat_pval(intervals, add_star_p = pval[valid], map_signif = map_signif)
         ci_str
       }
     }
