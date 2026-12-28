@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Reuse observed P text positions for decimal output with native missing labels.
+
 * `stat_pval()` Skip endpoint masks for missing and strictly interior decimal probabilities.
 
 * `stat_pval()` Avoid splitting complete decimal ties at a common probability cutoff.

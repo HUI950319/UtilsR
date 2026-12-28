@@ -371,9 +371,11 @@ stat_pval <- function(x,
       tokens <- if (length(bound_rows) == length(observed)) observed else normalized[bound_at]
       values[bound_at] <- sub(paste0("^", prefix), "", tokens, perl = TRUE)
     }
+    literal_missing <- FALSE
     if (length(bound_rows) < length(observed)) {
       missing_tokens <- values %in% c("NA", "NaN")
-      if (any(missing_tokens)) values[missing_tokens] <- NA_character_
+      literal_missing <- any(missing_tokens)
+      if (literal_missing) values[missing_tokens] <- NA_character_
     }
     .parse_decimal_tokens(values)
   } else if (is.numeric(x)) {
@@ -492,11 +494,14 @@ stat_pval <- function(x,
   }
 
   # Only subset when some values do not need numeric formatting.
-  missing_num <- (is.null(validated_bounds) || length(present) || anyNA(values)) &&
+  missing_num <- if (!is.null(validated_bounds)) length(present) > 0L || literal_missing else
     ((!is.object(x_num) && is.na(x_num[[length(x_num)]])) || anyNA(x_num))
   selective <- missing_num || length(bound_at) > 0L
   if (selective) {
-    if (missing_num) {
+    if (missing_num && is.character(x) && !length(bound_at) && !literal_missing &&
+        !is.null(present) && !is.null(validated_bounds)) {
+      format_at <- present
+    } else if (missing_num) {
       observed_num <- !is.na(x_num)
       if (length(bound_at)) observed_num[bound_at] <- FALSE
       format_at <- which(observed_num)

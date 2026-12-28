@@ -3315,3 +3315,13 @@ test_that("Skip endpoint masks for missing and strictly interior decimal probabi
   x <- c("0.0002", NA_character_, "0.008", "NaN", "NA", "0.75")
   expect_identical(f(x), c("<0.001***", NA, "0.008**", NA, NA, "0.750"))
 })
+
+test_that("Reuse observed P text positions for decimal output with native missing labels", {
+  f <- stat_pval
+  environment(f) <- list2env(list("is.na" = function(x, ...) {
+    if (identical(substitute(x), quote(x_num))) stop("unnecessary is.na work")
+    base::`is.na`(x, ...)
+  }), parent = environment(f))
+  x <- c("0.25", NA, "0.016", NA, "0.01")
+  expect_identical(f(x), c("0.250", NA, "0.016*", NA, "0.010**"))
+})
