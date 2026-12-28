@@ -181,6 +181,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
   }
   .format_values <- function(fmt, ...) {
     args <- list(...)
+    reduced <- FALSE
     lens <- lengths(args)
     n <- max(lens, 0L)
     if (n > 1024L && all(lens %in% c(1L, n)) &&
@@ -215,6 +216,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         if (length(changing) != length(varying)) {
           fixed <- varying[constant]
           args[fixed] <- lapply(args[fixed], `[[`, 1L)
+          reduced <- TRUE
           varying <- changing
         }
         key_args <- probes
@@ -258,7 +260,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
         }
       }
     }
-    text <- if (n <= 1024L) sprintf(fmt, ...) else do.call(sprintf, c(list(fmt), args))
+    text <- if (reduced) do.call(sprintf, c(list(fmt), args)) else sprintf(fmt, ...)
     if (n > 1024L && all(vapply(args, function(x) {
       is.character(x) || (!is.object(x) && is.numeric(x) &&
                             (is.integer(x) || isTRUE(min(x) > 0 ||

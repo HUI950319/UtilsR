@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Pass original interval fields directly to sprintf when grouping leaves them intact.
+
 * `stat_ci()` Recover shared precision after filtering incomplete confidence strings.
 
 * `stat_ci()` Embed uniform precision and separators once in parsed interval formats.

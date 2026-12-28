@@ -1362,3 +1362,14 @@ test_that("Recover shared precision after filtering incomplete confidence string
   x <- c("1.123 (0.100, 2.000)", NA_character_, "", "3.120 (1.123, 4.121)")
   expect_identical(f(x, sep = ", "), x)
 })
+
+test_that("Pass original interval fields directly to sprintf when grouping leaves them intact", {
+  f <- stat_ci
+  environment(f) <- list2env(list("do.call" = function(x, ...) {
+    if (identical(substitute(x), quote(sprintf))) stop("unnecessary do.call work")
+    base::`do.call`(x, ...)
+  }), parent = environment(f))
+  x <- seq_len(1200L) / 8
+  expect_identical(f(x, x - 2, x + 2, digits = 3L, sep = ", "),
+                   sprintf("%.3f (%.3f, %.3f)", x, x - 2, x + 2))
+})
