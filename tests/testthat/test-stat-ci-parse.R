@@ -4504,3 +4504,14 @@ test_that("Use freshly formatted valid intervals for partial probability and sta
     expect_identical(z[2:3], x[2:3])
   }
 })
+
+test_that("Reuse the single validated display width for interval precision bounds", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("max" = function(x, ...) {
+    if (identical(substitute(x), quote(d)) && length(x) == 1L) stop("unnecessary max work")
+    base::`max`(x, ...)
+  }), parent = environment(f))
+  x <- c("1.0 (0, 2)", "2.0 [1, 3]")
+  expect_identical(f(x, digits = 2, exp = FALSE), c("1.00 (0.00, 2.00)", "2.00 [1.00, 3.00]"))
+  expect_error(f("10 (1, 19)", digits = 8190, exp = FALSE), "8192-byte")
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Reuse the single validated display width for interval precision bounds.
+
 * `stat_ci_parse()` Use freshly formatted valid intervals for partial probability and star labels.
 
 * `stat_ci_parse()` Build mixed interval probability prefixes without recycling both alternatives.
