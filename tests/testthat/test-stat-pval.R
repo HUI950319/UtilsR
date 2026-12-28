@@ -3087,3 +3087,16 @@ test_that("Skip numeric grouping for complete columns below the displayed P boun
   p <- setNames(seq_len(2048L) / 1e7, seq_len(2048L))
   expect_identical(f(p, mode = "pvalue"), setNames(rep("<0.001", length(p)), names(p)))
 })
+
+test_that("Use a single decimal suffix for whole numbers in plain mode", {
+  f <- stat_pval
+  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+    if (...length() && length(..1) >= 1024L) stop("unnecessary sprintf work")
+    base::`sprintf`(x, ...)
+  }), parent = environment(f))
+  x <- -1200L:1200L
+  x[[2L]] <- NA_integer_
+  expected <- sprintf("%.4f", x)
+  expected[[2L]] <- NA_character_
+  expect_identical(f(x, mode = "plain", digits = 4L), expected)
+})
