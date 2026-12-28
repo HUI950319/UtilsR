@@ -4465,3 +4465,16 @@ test_that("Skip null position vectors for uniformly zero confidence estimates", 
   expect_identical(f(rep("1.00 (0.50, 2.00)", 1200L), output = "p", exp = TRUE),
                    rep(1, 1200L))
 })
+
+test_that("Render repeated interval probabilities before expanding their labels", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("stat_pval" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary stat_pval work")
+    stat_pval(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("1.00 (0.00, 2.00)", "2.00 (0.00, 4.00)"), 650L)
+  for (out in c("p_star", "ci_p")) {
+    expected <- stat_ci_parse(x[1:2], output = out, exp = FALSE)
+    expect_identical(f(x, output = out, exp = FALSE), rep(expected, 650L))
+  }
+})

@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Render repeated interval probabilities before expanding their labels.
+
 * `stat_ci_parse()` Skip null position vectors for uniformly zero confidence estimates.
 
 * `stat_ci_parse()` Recover tiny interval probabilities from a single tail selection.

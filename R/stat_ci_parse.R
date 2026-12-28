@@ -435,7 +435,7 @@ stat_ci_parse <- function(x,
           pval[underflow] <- exp(log(2) + pnorm(-abs(scores), log.p = TRUE))
         }
       }
-      if (repeated_z) pval <- rep.int(pval, length(est))
+      if (repeated_z && output %in% c("p", "ci_star")) pval <- rep.int(pval, length(est))
     }
   }
 
@@ -475,6 +475,7 @@ stat_ci_parse <- function(x,
       }
     }
     out <- if (output == "p") pval else stat_pval(pval, map_signif = map_signif)
+    if (output == "p_star" && repeated_z) out <- rep.int(out, length(est))
     names(out) <- names(x)
     return(out)
   }
