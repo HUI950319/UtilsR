@@ -4598,3 +4598,15 @@ test_that("Expand identical confidence labels after adding probabilities or star
     expect_identical(f(x, output = out, exp = TRUE, level = .90), rep(expected, 1300L))
   }
 })
+
+test_that("Join varying intervals with P labels in one pass for complete columns", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote(intervals)) && length(x) > 1000L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  i <- seq_len(1450L)
+  x <- sprintf("%d (%d, %d)", i, i - 1L, i + 1L)
+  z <- f(x, output = "ci_p", exp = FALSE)
+  expect_identical(z, paste0(x, c(", p=0.050", rep(", p<0.001", 1449L))))
+})

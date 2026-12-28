@@ -547,6 +547,16 @@ stat_ci_parse <- function(x,
     }
     .format_once(v, d)
   }
+  if (output == "ci_p") {
+    text <- stat_pval(if (all_valid) pval else pval[valid], mode = "pvalue")
+    bound <- startsWith(text, "<")
+    prefix <- if (isTRUE(all(bound))) "" else if (isTRUE(!any(bound))) "=" else {
+      signs <- rep.int("=", length(bound))
+      signs[bound] <- ""
+      if (anyNA(bound)) signs[is.na(bound)] <- NA_character_
+      signs
+    }
+  }
   ci_str <- x
   if (!all_valid && length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
   precision <- if (length(d) == 1L || all_valid) d else d[valid]
@@ -561,6 +571,9 @@ stat_ci_parse <- function(x,
     ci_str <- paste0(fmt(est[[1L]], precision), " ", parsed$open[[1L]],
                      fmt(lo[[1L]], precision), parsed$sep[[1L]],
                      fmt(hi[[1L]], precision), parsed$close[[1L]])
+  } else if (all_valid && output == "ci_p") {
+    ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
+                     fmt(hi, precision), parsed$close, ", p", prefix, text)
   } else if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)
@@ -576,19 +589,11 @@ stat_ci_parse <- function(x,
   out <- switch(output,
     ci = ci_str,
     ci_p = {
-      text <- stat_pval(if (all_valid) pval else pval[valid], mode = "pvalue")
-      if (all_valid) intervals <- ci_str
-      bound <- startsWith(text, "<")
-      prefix <- if (isTRUE(all(bound))) "" else if (isTRUE(!any(bound))) "=" else {
-        signs <- rep.int("=", length(bound))
-        signs[bound] <- ""
-        if (anyNA(bound)) signs[is.na(bound)] <- NA_character_
-        signs
-      }
-      combined <- paste0(intervals, ", p", prefix, text)
-      if (all_valid) combined else {
+      if (single_interval) {
+        paste0(ci_str, ", p", prefix, text)
+      } else if (all_valid) ci_str else {
         value <- x
-        value[valid] <- combined
+        value[valid] <- paste0(intervals, ", p", prefix, text)
         value
       }
     },

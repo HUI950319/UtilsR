@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Join varying intervals with P labels in one pass for complete columns.
+
 * `stat_ci_parse()` Expand identical confidence labels after adding probabilities or stars.
 
 * `stat_ci_parse()` Assemble a single interval label for identical valid strings.
