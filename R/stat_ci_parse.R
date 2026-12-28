@@ -554,7 +554,15 @@ stat_ci_parse <- function(x,
       (if (all_valid) lower_digits == upper_digits else min(precision) == max(precision))) {
     precision <- precision[[1L]]
   }
-  if (all_valid) {
+  single_interval <- all_valid && length(x) >= 1024L && length(precision) == 1L &&
+    is.vector(x, mode = "character") && identical(x[[1L]], x[[length(x)]]) &&
+    identical(x[[1L]], x[[length(x) %/% 2L]]) && isTRUE(all(x == x[[1L]]))
+  if (single_interval) {
+    label <- paste0(fmt(est[[1L]], precision), " ", parsed$open[[1L]],
+                    fmt(lo[[1L]], precision), parsed$sep[[1L]],
+                    fmt(hi[[1L]], precision), parsed$close[[1L]])
+    ci_str <- rep.int(label, length(est))
+  } else if (all_valid) {
     ci_str <- paste0(fmt(est, precision), " ", parsed$open, fmt(lo, precision), parsed$sep,
                      fmt(hi, precision), parsed$close)
   } else {

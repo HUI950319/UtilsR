@@ -4574,3 +4574,14 @@ test_that("Count mixed precision sample keys without allocating grouping identif
   x <- rep(c("1.2 (0.2, 2.2)", "4.25 (3.25, 5.25)", "7 (6, 8)"), 600L)
   expect_identical(f(x, exp = FALSE), x)
 })
+
+test_that("Assemble a single interval label for identical valid strings", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (identical(substitute(x), quote(fmt(est, precision))) && length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  x <- stats::setNames(rep("1.25 [0.75, 1.75]", 1400L), seq_len(1400L))
+  expect_identical(f(x, exp = FALSE), x)
+  expect_identical(f(x, exp = FALSE, level = .80), stat_ci_parse(x, exp = FALSE, level = .80))
+})
