@@ -4005,3 +4005,16 @@ test_that("Inspect sparse interval punctuation once for translation and dash pos
   expect_identical(z$estimate[10:12], c(10, 11, -12))
   expect_identical(z$lower[10:12], c(0, -2, -20))
 })
+
+test_that("Restrict terminal period checks to decorated interval strings", {
+  f <- .ci_extract
+  environment(f) <- list2env(list("endsWith" = function(x, ...) {
+    if (length(x) == 1400L) stop("unnecessary endsWith work")
+    base::`endsWith`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (1, 1400)", seq_len(1400L))
+  x[1:4] <- paste0(x[1:4], c("**.", ".* ", " .", " . text"))
+  z <- f(x)
+  expect_identical(z$estimate, as.double(seq_len(1400L)))
+  expect_identical(which(z$trailing), 4L)
+})
