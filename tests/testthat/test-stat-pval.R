@@ -3213,3 +3213,15 @@ test_that("Use plain integer mantissas directly for tiny scientific probabilitie
   expect_identical(out, .format_tiny_pvalues(x, 320L))
   expect_identical(substr(out, 319L, 322L), sprintf("%04d", 1:1200))
 })
+
+test_that("Omit redundant trailing zero padding on exact subnormal labels", {
+  f <- .format_tiny_pvalues
+  environment(f) <- list2env(list("pmax" = function(x, ...) {
+    if (length(x) > 1L) stop("unnecessary pmax work")
+    base::`pmax`(x, ...)
+  }), parent = environment(f))
+  x <- c("12e-322", "5e-322", "402e-322")
+  out <- f(x, 322L)
+  expect_identical(out, .format_tiny_pvalues(x, 322L))
+  expect_identical(substr(out, 322L, 324L), c("012", "005", "402"))
+})

@@ -744,8 +744,12 @@ stat_pval <- function(x,
       )
     }
   }
-  labels <- paste0("0.", strrep("0", digits - pmax(places, width)),
-                   head, strrep("0", pmax(0L, places - width)))
+  labels <- if (all(width == places)) {
+    paste0("0.", strrep("0", digits - width), head)
+  } else {
+    paste0("0.", strrep("0", digits - pmax(places, width)),
+           head, strrep("0", pmax(0L, places - width)))
+  }
   if (length(rows) == length(text)) return(labels)
   out[rows] <- labels
   out

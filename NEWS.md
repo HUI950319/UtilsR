@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Omit redundant trailing zero padding on exact subnormal labels.
+
 * `stat_pval()` Use plain integer mantissas directly for tiny scientific probabilities.
 
 * `stat_pval()` Limit ordinary decimal rendering to the normal rows of mixed tiny P columns.
