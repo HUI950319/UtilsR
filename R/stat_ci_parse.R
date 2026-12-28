@@ -447,6 +447,10 @@ stat_ci_parse <- function(x,
     cli::cli_abort("The detected {.arg digits} must be between 0 and 8190.")
   }
   .check_width <- function(v, d, rounded = FALSE) {
+    if (length(d) == 1L && length(v) >= 128L) {
+      bounds <- c(min(Inf, v, na.rm = TRUE), max(-Inf, v, na.rm = TRUE))
+      if (all(is.finite(bounds))) v <- bounds
+    }
     at <- which(is.finite(v) & d > 7881L)
     if (!length(at)) return(invisible(NULL))
     complete <- length(at) == length(v)

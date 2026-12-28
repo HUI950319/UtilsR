@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Check fixed high-precision interval byte limits at the finite extrema.
+
 * `stat_ci_parse()` Reuse the single validated display width for interval precision bounds.
 
 * `stat_ci_parse()` Use freshly formatted valid intervals for partial probability and star labels.

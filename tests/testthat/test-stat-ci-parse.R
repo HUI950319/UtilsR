@@ -4515,3 +4515,15 @@ test_that("Reuse the single validated display width for interval precision bound
   expect_identical(f(x, digits = 2, exp = FALSE), c("1.00 (0.00, 2.00)", "2.00 [1.00, 3.00]"))
   expect_error(f("10 (1, 19)", digits = 8190, exp = FALSE), "8192-byte")
 })
+
+test_that("Check fixed high-precision interval byte limits at the finite extrema", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("trunc" = function(x, ...) {
+    if (length(x) > 2L) stop("unnecessary trunc work")
+    base::`trunc`(x, ...)
+  }), parent = environment(f))
+  x <- sprintf("%d (%d, %d)", -70:70, -71:69, -69:71)
+  expect_identical(f(x, output = "p", exp = FALSE, digits = 7900),
+                   stat_ci_parse(x, output = "p", exp = FALSE))
+  expect_error(f(x, output = "p", exp = FALSE, digits = 8190), "8192-byte")
+})
