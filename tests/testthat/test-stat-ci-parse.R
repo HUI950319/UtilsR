@@ -4114,3 +4114,17 @@ test_that("Allocate unequal fixed rounding units from explicit column lengths", 
   x <- sprintf("%d.20 (%d.0, %d.500)", 1:1200, 0:1199, 2:1201)
   expect_identical(f(x)$unit, matrix(rep(c(.01, .1, .001), each = 1200L), ncol = 3L))
 })
+
+test_that("Reject a uniform confidence scale from a different middle observation", {
+  f <- .ci_scale
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(value)) && length(x) == 1550L) stop("unnecessary min work")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  e <- replace(rep(3, 1550L), 775L, 2)
+  n <- length(e)
+  u <- matrix(.01, n, 3L)
+  valid <- rep(TRUE, n)
+  expect_identical(f(e, e - 1, e + 1, u, FALSE, valid),
+                   .ci_scale(e, e - 1, e + 1, u, FALSE, valid))
+})

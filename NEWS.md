@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Reject a uniform confidence scale from a different middle observation.
+
 * `stat_ci_parse()` Allocate unequal fixed rounding units from explicit column lengths.
 
 * `stat_ci_parse()` Recognize whole interval fields before splitting mantissas and powers.
