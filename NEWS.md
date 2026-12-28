@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci_parse()` Recover tiny interval probabilities from a single tail selection.
+
 * `stat_ci_parse()` Allocate interval restoration factors only when bounds will be returned.
 
 * `stat_ci_parse()` Reuse finite coordinates for the extreme interval scaling factor.

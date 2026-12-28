@@ -4441,3 +4441,15 @@ test_that("Allocate interval restoration factors only when bounds will be return
   expect_identical(f(x, output = "p", level = .9, exp = FALSE),
                    stat_ci_parse(x, output = "p", level = .9, exp = FALSE))
 })
+
+test_that("Recover tiny interval probabilities from a single tail selection", {
+  f <- stat_ci_parse
+  reads <- 0L
+  environment(f) <- list2env(list("[" = function(x, i, ...) {
+    if (identical(substitute(x), quote(z)) && !missing(i) && identical(substitute(i), quote(underflow)) && { reads <<- reads + 1L; reads > 1L }) stop("unnecessary [ work")
+    if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
+  }), parent = environment(f))
+  x <- c("38.45 (36.49, 40.41)", "1.00 (1.00, 2.00)", "0 (-1, 1)")
+  run <- function(fn) suppressWarnings(fn(x, output = "p", exp = FALSE))
+  expect_identical(run(f), run(stat_ci_parse))
+})
