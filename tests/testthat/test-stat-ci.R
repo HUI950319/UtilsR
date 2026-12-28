@@ -1316,3 +1316,16 @@ test_that("Short circuit interval mask unions when the first row is already obse
   y <- c(2, NA, 3, 0)
   expect_identical(f(x, y), c("1.0(2.0)", NA, NA, "4.0(0.0)"))
 })
+
+test_that("Reject nonmissing logical interval components from an interior observation", {
+  f <- stat_ci
+  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+    if (is.logical(x) && isTRUE(x[[1024L]])) stop("unnecessary .count_missing_values work")
+    .count_missing_values(x, ...)
+  }), parent = environment(f))
+  v <- rep(NA, 2048L)
+  v[[1024L]] <- TRUE
+  expect_error(f(seq_along(v), v), "inputs must be numeric")
+  v[[1024L]] <- NA
+  expect_identical(f(seq_along(v), v), rep(NA_character_, length(v)))
+})

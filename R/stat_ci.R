@@ -274,7 +274,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       }
       if (is.logical(value)) {
         all_missing <- if (!is.object(value) && length(value) >= 1024L) {
-          is.na(value[[1L]]) && is.na(value[[length(value)]]) && .count_missing_values(value) == length(value)
+          is.na(value[[1L]]) && is.na(value[[length(value)]]) &&
+            is.na(value[[length(value) %/% 2L]]) && .count_missing_values(value) == length(value)
         } else all(is.na(value))
         if (all_missing) inputs[[arg]] <- as.double(value)
       }
