@@ -228,8 +228,8 @@ stat_ci_parse <- function(x,
         sqrt(.Machine$double.eps) * pmax(1, abs(log_est))
       tight <- if (all_exp) which(close) else exp_rows[close]
     }
+    all_tight <- length(tight) == length(est)
     if (length(tight)) {
-      all_tight <- length(tight) == length(est)
       tight_est <- if (all_tight) est else est[tight]
       tight_lo <- if (all_tight) lo else lo[tight]
       tight_hi <- if (all_tight) hi else hi[tight]
@@ -245,7 +245,7 @@ stat_ci_parse <- function(x,
     # the null, so that p < 0.05 exactly when the interval excludes the null
     asymmetric_rows <- if (n_asym && n_asym < length(e_s)) which(asym)
     se_of <- function(l, h) {
-      if (length(tight) == length(est)) return(tight_se)
+      if (all_tight) return(tight_se)
       if (n_asym < length(e_s)) {
         full <- (h - l) / (2 * z95)
         wide <- if (length(full) && (!is.finite(max(full)) || !is.finite(min(full))))
@@ -291,7 +291,7 @@ stat_ci_parse <- function(x,
         qnorm((1 - level) / 2, lower.tail = FALSE)
       ratio <- z_new / z95
     }
-    if (needs_bounds) {
+    if (needs_bounds && !all_tight) {
       adjusted_bounds <- function() {
         if (n_asym == length(e_s)) {
           return(list(lower = e_s - (e_s - l_s) * ratio,
@@ -330,7 +330,7 @@ stat_ci_parse <- function(x,
       se <- se_of(l_s, h_s)
     }
 
-    if (needs_bounds) {
+    if (needs_bounds && !all_tight) {
       if (length(rescale)) adjusted <- adjusted_bounds()
       l_s <- adjusted$lower
       h_s <- adjusted$upper
@@ -355,12 +355,17 @@ stat_ci_parse <- function(x,
           hi[exp_rows] <- exp(h_s[exp_rows])
         }
       }
-      if (length(tight)) {
-        down <- up <- z_new * tight_se
-        if (any(tight_asym)) {
-          down[tight_asym] <- tight_lower[tight_asym] * ratio
-          up[tight_asym] <- tight_upper[tight_asym] * ratio
-        }
+    }
+    if (needs_bounds && length(tight)) {
+      down <- up <- z_new * tight_se
+      if (any(tight_asym)) {
+        down[tight_asym] <- tight_lower[tight_asym] * ratio
+        up[tight_asym] <- tight_upper[tight_asym] * ratio
+      }
+      if (all_tight) {
+        lo <- tight_est * exp(-down)
+        hi <- tight_est * exp(up)
+      } else {
         lo[tight] <- tight_est * exp(-down)
         hi[tight] <- tight_est * exp(up)
       }

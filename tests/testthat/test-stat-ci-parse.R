@@ -4352,3 +4352,14 @@ test_that("Avoid additive standard error checks for full ratio batches", {
   expect_identical(f(x, exp = TRUE, output = "ci_p", level = .90),
                    stat_ci_parse(x, exp = TRUE, output = "ci_p", level = .90))
 })
+
+test_that("Restore uniformly narrow ratio limits without ordinary adjusted bounds", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("exp" = function(x, ...) {
+    if (identical(substitute(x), quote(l_s))) stop("unnecessary exp work")
+    base::`exp`(x, ...)
+  }), parent = environment(f))
+  x <- rep(sprintf("%.15f (%.15f, %.15f)", 2, 2 - 1e-12, 2 + 1e-12), 130L)
+  run <- function(fn) suppressWarnings(fn(x, output = "ci_p", level = .9, exp = TRUE, digits = 15L))
+  expect_identical(run(f), run(stat_ci_parse))
+})
