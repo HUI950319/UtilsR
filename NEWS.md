@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_pval()` Avoid joining empty significance labels to most formatted probabilities.
+
 * `stat_pval()` Use a single decimal suffix for whole numbers in plain mode.
 
 * `stat_pval()` Skip numeric grouping for complete columns below the displayed P bound.

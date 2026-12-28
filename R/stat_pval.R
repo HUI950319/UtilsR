@@ -587,6 +587,12 @@ stat_pval <- function(x,
     if (!is.null(stars)) {
       out <- if (below_step && length(stars) == 1L) {
         rep.int(paste0(out[[1L]], stars), length(out))
+      } else if (length(stars) >= 1024L) {
+        marked <- which(nzchar(stars))
+        if (length(marked) < length(out) / 2L) {
+          if (length(marked)) out[marked] <- paste0(out[marked], stars[marked])
+          out
+        } else paste0(out, stars)
       } else paste0(out, stars)
     }
   }

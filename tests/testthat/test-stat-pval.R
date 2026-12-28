@@ -3100,3 +3100,17 @@ test_that("Use a single decimal suffix for whole numbers in plain mode", {
   expected[[2L]] <- NA_character_
   expect_identical(f(x, mode = "plain", digits = 4L), expected)
 })
+
+test_that("Avoid joining empty significance labels to most formatted probabilities", {
+  f <- stat_pval
+  environment(f) <- list2env(list("paste0" = function(x, ...) {
+    if (length(x) >= 1024L) stop("unnecessary paste0 work")
+    base::`paste0`(x, ...)
+  }), parent = environment(f))
+  p <- (seq_len(2000L) + 200) / 2400
+  p[c(4L, 7L)] <- c(.003, .01)
+  expected <- sprintf("%.3f", p)
+  expected[1:40] <- paste0(expected[1:40], ".")
+  expected[c(4L, 7L)] <- c("0.003**", "0.010**")
+  expect_identical(f(p), expected)
+})
