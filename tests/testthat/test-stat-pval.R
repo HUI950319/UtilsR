@@ -3169,3 +3169,15 @@ test_that("Read the visible suffix directly after leading censored P values", {
   expected[1:999] <- "<0.001"
   expect_identical(f(p, mode = "pvalue"), expected)
 })
+
+test_that("Use the visible prefix for descending probabilities below the display step", {
+  f <- stat_pval
+  environment(f) <- list2env(list("[" = function(x, ...) {
+    if (identical(substitute(x), quote(seq_along(format_x)))) stop("unnecessary [ work")
+    base::`[`(x, ...)
+  }), parent = environment(f))
+  p <- rev(seq_len(2000L)) / 1e6
+  expected <- sprintf("%.3f", p)
+  expected[1002:2000] <- "<0.001"
+  expect_identical(f(p, mode = "pvalue"), expected)
+})

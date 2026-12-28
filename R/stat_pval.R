@@ -538,6 +538,8 @@ stat_pval <- function(x,
       display <- rep.int(paste0("<0.", strrep("0", d - 1L), "1"), length(format_x))
       visible <- if (hidden[[length(hidden)]] == length(hidden)) {
         seq.int(length(hidden) + 1L, length(format_x))
+      } else if (hidden[[1L]] == length(format_x) - length(hidden) + 1L) {
+        seq_len(hidden[[1L]] - 1L)
       } else seq_along(format_x)[-hidden]
       display[visible] <- sprintf(fmt, format_x[visible])
       display
