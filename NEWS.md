@@ -1,5 +1,7 @@
 # UtilsR 0.6.24
 
+* `stat_ci()` Check the middle value before scanning a seemingly constant confidence field.
+
 * `stat_ci()` Format short interval labels before collecting grouping metadata.
 
 * `stat_ci()` Skip alias tracking for a lone changing confidence field.

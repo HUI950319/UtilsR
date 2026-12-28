@@ -1441,3 +1441,14 @@ test_that("Format short interval labels before collecting grouping metadata", {
   expect_identical(f(c("1.020 [1, 3]", "2 (0, 3)"), sep = ", "),
                    c("1.020 (1.000, 3.000)", "2 (0, 3)"))
 })
+
+test_that("Check the middle value before scanning a seemingly constant confidence field", {
+  f <- stat_ci
+  environment(f) <- list2env(list("min" = function(x, ...) {
+    if (identical(substitute(x), quote(x)) && length(x) == 1500L && x[[1L]] == 4) stop("unnecessary min work")
+    base::`min`(x, ...)
+  }), parent = environment(f))
+  x <- rep(4, 1500L)
+  x[[750L]] <- 1
+  expect_identical(f(x, rep(6, 1500L)), sprintf("%.1f(6.0)", x))
+})
