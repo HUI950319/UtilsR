@@ -4478,3 +4478,14 @@ test_that("Render repeated interval probabilities before expanding their labels"
     expect_identical(f(x, output = out, exp = FALSE), rep(expected, 650L))
   }
 })
+
+test_that("Build mixed interval probability prefixes without recycling both alternatives", {
+  f <- stat_ci_parse
+  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+    if (identical(substitute(x), quote(bound))) stop("unnecessary ifelse work")
+    base::`ifelse`(x, ...)
+  }), parent = environment(f))
+  x <- rep(c("0 (-1, 1)", "10 (9, 11)"), 130L)
+  expected <- rep(c("0 (-1, 1), p=1.000", "10 (9, 11), p<0.001"), 130L)
+  expect_identical(f(x, output = "ci_p", exp = FALSE), expected)
+})
