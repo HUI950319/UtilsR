@@ -3106,3 +3106,9 @@ test_that("Avoid duplicate hashing for two distinct replacement labels", {
   x <- ordered(c("a", NA, "b"))
   expect_identical(fct_cat(x, new_labels = c("N", "Y")), ordered(c("N", NA, "Y")))
 })
+
+test_that("Identify both observed binary groups from the ends of short factors", {
+  x <- ordered(c("B", NA, "A", "C"))
+  out <- fct_cat(x, ref_idx = "B")
+  expect_identical(out, ordered(c("B", NA, "Oth", "Oth"), levels = c("B", "Oth")))
+})
