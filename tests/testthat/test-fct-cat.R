@@ -3101,3 +3101,8 @@ test_that("Reuse a complete prefix of requested levels before matching short ord
   expect_identical(fct_cat(x, c("a", "b")), x)
   expect_identical(fct_cat(x, c("a", "b", "c")), x)
 })
+
+test_that("Avoid duplicate hashing for two distinct replacement labels", {
+  x <- ordered(c("a", NA, "b"))
+  expect_identical(fct_cat(x, new_labels = c("N", "Y")), ordered(c("N", NA, "Y")))
+})

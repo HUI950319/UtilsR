@@ -195,7 +195,8 @@ fct_cat <- function(x, ...,
     complete <- !anyNA(new_labels)
     if (complete && identical(old_levels, new_labels)) return(x)
     distinct <- complete && (n_lvl < 2L || (new_labels[[1L]] != new_labels[[n_lvl]] &&
-      ((n_lvl >= 128L && isFALSE(is.unsorted(new_labels, strictly = TRUE))) ||
+        (n_lvl == 2L ||
+         (n_lvl >= 128L && isFALSE(is.unsorted(new_labels, strictly = TRUE))) ||
          !anyDuplicated(new_labels))))
     if (!distinct) levels(x) <- new_labels
     attributes(x) <- .factor_attributes(x, if (distinct) new_labels else levels(x), old_levels)
