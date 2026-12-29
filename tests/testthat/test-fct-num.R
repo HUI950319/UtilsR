@@ -1872,3 +1872,10 @@ test_that("Count compact integer quantiles for intermediate sample sizes", {
   expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 4L), expected)
 })
+
+test_that("Use exact counts for intermediate whole-number double samples", {
+  x <- rep(as.double(11:50), 50L)
+  p <- stats::quantile(x, seq(0, 1, length.out = 5L), na.rm = TRUE, names = FALSE)
+  expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 4L), expected)
+})

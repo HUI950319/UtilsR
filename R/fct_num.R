@@ -278,7 +278,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         observed_n <- cumulative[[length(cumulative)]]
       }
     }
-    if (plain_x && !integer_quantiles && !ordered_x && n >= 4096L && !is.null(plain_range)) {
+    if (plain_x && !integer_quantiles && !ordered_x && n >= 1024L && !is.null(plain_range)) {
       start <- plain_range[[1L]]
       span <- plain_range[[2L]] - start
       if (is.finite(start) && is.finite(span) && start >= -.Machine$integer.max &&
