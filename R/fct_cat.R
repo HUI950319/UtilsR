@@ -310,6 +310,14 @@ fct_cat <- function(x, ...,
       is.character(newlevels[[1L]]) && !is.object(newlevels[[1L]])
     } else vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
   }
+  if (!checked_indices && length(newlevels) >= 8L && !any(literal_flags) &&
+      all(vapply(newlevels, function(i) {
+        (is.integer(i) || is.double(i)) && is.null(attributes(i))
+      }, logical(1L)))) {
+    indices <- tryCatch(.check_integer_index(unlist(newlevels, use.names = FALSE),
+      "recode index", length(lvls)), error = function(e) NULL)
+    checked_indices <- !is.null(indices)
+  }
   if (checked_indices) {
     pos <- indices %||% if (length(newlevels) == 1L && is.null(attributes(newlevels[[1L]]))) {
       newlevels[[1L]]

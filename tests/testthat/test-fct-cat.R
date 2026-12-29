@@ -3123,3 +3123,10 @@ test_that("Resolve single character recodes without a literal flag vector", {
   x <- factor(c("a", "b", NA, "c"))
   expect_identical(fct_cat(x, one = c("a", "b")), factor(c("one", "one", NA, "c"), levels = c("one", "c")))
 })
+
+test_that("Check large numeric dot recodes together while retaining per-group errors", {
+  x <- factor(c(1:20, NA))
+  g <- split(1:20, rep(letters[1:10], each = 2))
+  out <- do.call(fct_cat, c(list(x), g))
+  expect_identical(out, factor(c(rep(letters[1:10], each = 2), NA)))
+})
