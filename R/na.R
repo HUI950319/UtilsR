@@ -273,7 +273,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   res_na <- data.frame(
     variable = if (in_order) names(data) else names(data)[rows],
     missing_count = missing_count,
-    missing_percentage = (missing_count / n_total) * 100,
+    missing_percentage = if (missing_count[[1L]] == 0) missing_count else
+      (missing_count / n_total) * 100,
     special_count = special_count,
     special_percentage = if (same_special && special_count[[1L]] == 0) special_count else
       (special_count / n_total) * 100,

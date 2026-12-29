@@ -3502,3 +3502,10 @@ test_that("Bypass the character dictionary for a wholly missing text vector", {
   x[[500L]] <- "NA"
   expect_identical(.count_special_values(x), 1)
 })
+
+test_that("Reuse zero missing counts as percentages for marker-only reports", {
+  d <- data.frame(a = c("ok", "Unknown"), b = c("NA", "Unknown"), c = c(1, 2))
+  invisible(capture.output(tab <- check_na(d)))
+  expect_identical(tab[["_data"]]$missing_combined, rep("0 (0.0%)", 2L))
+  expect_identical(tab[["_data"]]$special_combined, c("2 (100.0%)", "1 (50.0%)"))
+})
