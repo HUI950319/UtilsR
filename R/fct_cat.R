@@ -440,7 +440,8 @@ fct_cat <- function(x, ...,
   } else {
     seen <- rep(FALSE, length(lvls))
     seen[pos] <- TRUE
-    unique(c(mapped, unname(lvls[!seen])))
+    grouped <- if (length(mapped) > length(sizes)) names(newlevels)[sizes > 0L] else mapped
+    unique(c(grouped, unname(lvls[!seen])))
   }
   if (length(x) >= 1024L && length(pos) == length(lvls) && length(new_levels) == 1L &&
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {

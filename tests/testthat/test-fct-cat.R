@@ -3130,3 +3130,11 @@ test_that("Check large numeric dot recodes together while retaining per-group er
   out <- do.call(fct_cat, c(list(x), g))
   expect_identical(out, factor(c(rep(letters[1:10], each = 2), NA)))
 })
+
+test_that("Reuse compact group names in partial recodes with wide groups", {
+  x <- factor(c(1:100, NA))
+  g <- list(odd = seq(1L, 97L, 2L), empty = integer(), even = seq(2L, 98L, 2L))
+  out <- fct_cat(x, groups = g)
+  expect_identical(levels(out), c("odd", "even", "99", "100"))
+  expect_identical(as.integer(out), c(rep(1:2, 49), 3:4, NA_integer_))
+})
