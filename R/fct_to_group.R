@@ -92,7 +92,11 @@ fct_to_group <- function(x, g_lis,
     }
   }
   if (is.null(group_indices)) {
-    g_lis <- lapply(g_lis, .check_integer_index, arg_name = "g_lis", n_levels = nlevels(x))
+    if (length(g_lis) == 1L && !is.object(g_lis)) {
+      g_lis[[1L]] <- .check_integer_index(g_lis[[1L]], "g_lis", nlevels(x))
+    } else {
+      g_lis <- lapply(g_lis, .check_integer_index, arg_name = "g_lis", n_levels = nlevels(x))
+    }
   }
 
   # Auto-name unnamed elements; user names take precedence

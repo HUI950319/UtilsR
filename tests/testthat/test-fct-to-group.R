@@ -567,3 +567,8 @@ test_that("Avoid computing group width extrema for fully named medium lists", {
   g <- split(1:20, rep(letters[1:10], each = 2L))
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = g))
 })
+
+test_that("Validate an individual ordinary grouping block without rebuilding the list", {
+  x <- ordered(c(3, 2, 1, NA))
+  expect_identical(fct_to_group(x, list(c(1, 3))), fct_cat(x, groups = list("g1/3" = c(1L, 3L))))
+})
