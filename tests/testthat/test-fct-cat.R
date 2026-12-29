@@ -3138,3 +3138,8 @@ test_that("Reuse compact group names in partial recodes with wide groups", {
   expect_identical(levels(out), c("odd", "even", "99", "100"))
   expect_identical(as.integer(out), c(rep(1:2, 49), 3:4, NA_integer_))
 })
+
+test_that("Reuse complete sparse target order without filtering labels twice", {
+  x <- factor(c(2, NA, 4), levels = 1:1000)
+  expect_identical(fct_cat(x, a = 2L, b = 4L), factor(c("a", NA, "b")))
+})

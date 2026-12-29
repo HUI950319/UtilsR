@@ -405,8 +405,12 @@ fct_cat <- function(x, ...,
       } else remaining <- target
       new_levels <- unique(c(mapped, unname(remaining)))
     }
-    if (!identical(new_levels, target)) new_levels <- new_levels[new_levels %in% target]
-    target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
+    if (identical(new_levels, target)) {
+      target_id <- seq_along(target)
+    } else {
+      new_levels <- new_levels[new_levels %in% target]
+      target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
+    }
     out <- if (identical(target_id, observed)) {
       tally$row_codes
     } else if (length(observed) == 1L) {
