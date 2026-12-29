@@ -2585,3 +2585,9 @@ test_that("Reuse the first encoded column for separated aliases in wide input li
   out <- fct_to_combine(x, v, x, sep = "")
   expect_identical(out, factor(rep(c("a1a", NA, "c2c", "b2b"), 400)))
 })
+
+test_that("Avoid repeated incomplete masks for adjacent aliased fields", {
+  x <- c(1, 2, NA, 4)
+  y <- c("a", NA, "b", "c")
+  expect_identical(fct_to_combine(x, y, y, sep = ""), factor(c("1aa", NA, NA, "4cc")))
+})
