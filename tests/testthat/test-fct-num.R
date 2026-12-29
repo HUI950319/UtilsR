@@ -1838,3 +1838,9 @@ test_that("Keep bin codes unchanged for distinct labels containing a missing lev
   expect_identical(levels(out), c(NA_character_, "above"))
   expect_identical(as.integer(out), c(1L, 1L, 2L, 2L, NA_integer_))
 })
+
+test_that("Generate quantile probabilities directly for the validated numeric bin count", {
+  x <- c(0:100, NA_integer_)
+  p <- stats::quantile(x, seq(0, 1, length.out = 8), na.rm = TRUE)
+  expect_identical(fct_num(x, nbins = 7), cut(x, p, labels = paste0("g", 1:7), include.lowest = TRUE))
+})

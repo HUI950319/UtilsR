@@ -250,7 +250,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   }
 
   if (type == "quantile") {
-    probs <- seq(0, 1, length.out = nbins + 1L)
+    probs <- seq.int(0, 1, length.out = nbins + 1L)
     n <- length(x)
     source <- x
     if (plain_x && has_na && n >= 1024L && (is.na(x[[1L]]) || is.na(x[[n]]))) {
