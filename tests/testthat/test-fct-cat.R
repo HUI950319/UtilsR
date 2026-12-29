@@ -3180,3 +3180,10 @@ test_that("Reuse checked integer codes for double categories with a compact rang
   x[1100] <- 2.5
   expect_identical(fct_cat(x), factor(x))
 })
+
+test_that("Reuse a sorted dictionary of recurring integer keys without a missingness pass", {
+  x <- rep(c(-5000L, 300L, 6000L), 400L)
+  expect_identical(fct_cat(x), factor(x))
+  x[2L] <- NA_integer_
+  expect_identical(fct_cat(x), factor(x))
+})
