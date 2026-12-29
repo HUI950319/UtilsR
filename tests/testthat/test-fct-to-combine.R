@@ -2523,3 +2523,9 @@ test_that("Return an empty combination directly for validated zero-row native co
   expect_identical(out, factor(character()))
   expect_error(fct_to_combine(integer(), 2L), "same length")
 })
+
+test_that("Encode short single integer inputs without building tuple groups", {
+  x <- c(a = 9L, b = NA, c = -5L, d = 9L)
+  expect_identical(fct_to_combine(x), factor(unname(x)))
+  expect_identical(fct_to_combine(NA_integer_), factor(NA_integer_))
+})
