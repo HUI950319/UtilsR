@@ -529,3 +529,9 @@ test_that("Reuse original integer groups when building variable width captions",
   expect_identical(levels(out), paste0("g", vapply(g, paste, "", collapse = "/")))
   expect_identical(as.integer(out), c(rep(1:8, times = 1:8), NA_integer_))
 })
+
+test_that("Build uniform factor pairs without a temporary list of columns", {
+  x <- factor(1:20)
+  g <- unname(split(1:20, rep(1:10, each = 2)))
+  expect_identical(levels(fct_to_group(x, g, "p", "-")), paste0("p", 1:10 * 2 - 1, "-", 1:10 * 2))
+})
