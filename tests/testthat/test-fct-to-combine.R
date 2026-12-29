@@ -2688,3 +2688,13 @@ test_that("Keep the known order of a single observed tuple", {
   x <- rep("k", 12)
   expect_identical(fct_to_combine(x, factor(rep(2L, 12))), factor(rep("k & 2", 12)))
 })
+
+test_that("Verify a small decimal key set before grouping the entire combination column", {
+  x <- rep(c(3.25, -1.5, 1.5), 800L)
+  y <- factor(rep(c("a", "b"), length.out = length(x)))
+  for (values in list(x, replace(x, 701L, -8.75))) {
+    out <- fct_to_combine(values, y, sep = "/")
+    labels <- paste(values, y, sep = "/")
+    expect_identical(out, factor(labels, levels = unique(labels[order(values, y)])))
+  }
+})
