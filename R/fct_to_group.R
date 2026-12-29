@@ -121,7 +121,7 @@ fct_to_group <- function(x, g_lis,
       suffix <- character(length(unnamed))
       if (any(single)) suffix[single] <- group_indices[ends[single]]
     }
-    pair <- if (!only_single) which(widths == 2L)
+    pair <- if (!only_single && max_size == 2L) which(widths == 2L)
     if (length(pair)) {
       pair_end <- if (length(pair) == length(ends)) ends else ends[pair]
       suffix[pair] <- paste(group_indices[pair_end - 1L], group_indices[pair_end], sep = name_sep)

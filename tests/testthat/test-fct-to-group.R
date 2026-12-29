@@ -548,3 +548,10 @@ test_that("Use validated singleton indices directly when unnamed groups include 
   g <- list(1L, integer(), 2L, integer(), 3L, 4L, 5L, 6L)
   expect_identical(fct_to_group(x, g), factor(paste0("g", 1:6)))
 })
+
+test_that("Skip pair selection for partially named singleton and empty groups", {
+  x <- factor(c(1:6, NA))
+  g <- list(1L, integer(), keep = 2L, integer(), 3L, 4L, 5L, 6L)
+  expected <- c("g1", "keep", paste0("g", 3:6))
+  expect_identical(fct_to_group(x, g), factor(c(expected, NA), levels = expected))
+})
