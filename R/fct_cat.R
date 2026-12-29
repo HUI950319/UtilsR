@@ -252,7 +252,7 @@ fct_cat <- function(x, ...,
         cli::cli_abort("Level{?s} not found: {.val {bad}}.")
       }
     } else {
-      indices <- if (length(dots) >= 128L && all(vapply(dots, function(value) {
+      indices <- if (length(dots) >= 8L && all(vapply(dots, function(value) {
         (is.integer(value) || is.double(value)) && is.null(attributes(value))
       }, logical(1L)))) {
         tryCatch(.check_integer_index(unlist(dots, use.names = FALSE),

@@ -3083,3 +3083,9 @@ test_that("Normalize named numeric reorder vectors without allocating an index l
   x <- factor(c("a", "b", NA, "c"))
   expect_identical(fct_cat(x, c(first = 3L, next_one = 1L)), stats::relevel(x, "c"))
 })
+
+test_that("Validate positional reorder arguments as a batch for medium lists", {
+  x <- ordered(c(1:16, NA))
+  out <- do.call(fct_cat, c(list(x), as.list(16:1)))
+  expect_identical(out, ordered(c(1:16, NA), levels = 16:1))
+})
