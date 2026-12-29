@@ -3366,3 +3366,11 @@ test_that("Skip allocation of a missing mask for narrow single-level tallies", {
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Trim a small histogram instead of offsetting a large sparse factor column", {
+  ids <- rep(c(5L, 30L, NA_integer_, 16L), 800L)
+  x <- structure(ids, levels = as.character(seq_len(9000L)), class = "factor")
+  counts <- tabulate(ids, nbins = 9000L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})

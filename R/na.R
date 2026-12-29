@@ -601,8 +601,11 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       return(list(codes = first, counts = count, row_codes = row_codes))
     }
     if (span <= 4096L && span <= length(row_codes) / 4L) {
-      bins <- if (first == 1L) row_codes else row_codes - (first - 1L)
-      counts <- tabulate(bins, nbins = span)
+      counts <- if (first == 1L) {
+        tabulate(row_codes, nbins = span)
+      } else if (last <= 4096L && last <= n / 4L) {
+        tabulate(row_codes, nbins = last)[seq.int(first, last)]
+      } else tabulate(row_codes - (first - 1L), nbins = span)
       if (min(counts) > 0L) {
         return(list(codes = seq.int(first, last), counts = counts, row_codes = row_codes))
       }
