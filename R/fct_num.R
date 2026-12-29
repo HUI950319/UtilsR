@@ -498,7 +498,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       return(structure(codes, levels = labels, class = "factor"))
     }
     merged <- unique(labels)
-    return(structure(match(labels, merged)[codes], levels = merged, class = "factor"))
+    if (length(merged) < n_labels) codes <- match(labels, merged)[codes]
+    return(structure(codes, levels = merged, class = "factor"))
   }
   cut(x, breaks = breaks, labels = labels, include.lowest = TRUE)
 }

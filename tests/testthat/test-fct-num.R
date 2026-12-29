@@ -1831,3 +1831,10 @@ test_that("Collapse repeated interval labels by recoding the dictionary only", {
                      cut(x, c(-Inf, 0, 1, Inf), labels = labels, include.lowest = TRUE))
   }
 })
+
+test_that("Keep bin codes unchanged for distinct labels containing a missing level", {
+  x <- c(-1, 0, 1, 2, NA)
+  out <- fct_num(x, 0, c(NA, "above"))
+  expect_identical(levels(out), c(NA_character_, "above"))
+  expect_identical(as.integer(out), c(1L, 1L, 2L, 2L, NA_integer_))
+})
