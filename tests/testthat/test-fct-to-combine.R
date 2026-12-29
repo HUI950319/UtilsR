@@ -2511,3 +2511,9 @@ test_that("Compare a pair of column selectors directly for duplicates", {
   expect_error(fct_to_combine(d, c(a = "one", b = "one")), "unique")
   expect_identical(as.character(fct_to_combine(d, c("one", "two"))$one_two), c("1 & 3", "2 & 4"))
 })
+
+test_that("Classify raw and non-vector combination inputs in one pass", {
+  expect_error(fct_to_combine(as.raw(1:2), matrix(1:2)), "one-dimensional")
+  expect_error(fct_to_combine(as.raw(1:2), 1:2), "Raw vectors")
+  expect_identical(as.character(fct_to_combine(1:2, 4:3)), c("1 & 4", "2 & 3"))
+})

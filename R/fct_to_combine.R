@@ -220,10 +220,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
     )
   }
 
-  if (!all(vapply(args, function(v) is.atomic(v) && is.null(dim(v)), logical(1L)))) {
+  raw_inputs <- vapply(args, function(v) {
+    if (!is.atomic(v) || !is.null(dim(v))) NA else is.raw(v)
+  }, logical(1L))
+  if (anyNA(raw_inputs)) {
     cli::cli_abort("All inputs must be one-dimensional atomic vectors.")
   }
-  if (any(vapply(args, is.raw, logical(1L)))) {
+  if (any(raw_inputs)) {
     cli::cli_abort("Raw vectors are not supported; convert them explicitly before combining.")
   }
   lens <- vapply(args, length, integer(1L))
