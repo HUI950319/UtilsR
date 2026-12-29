@@ -3326,3 +3326,11 @@ test_that("Probe both endpoints and the middle of a missingness column together"
   x[[2048L]] <- NA
   expect_identical(f(x), 1L)
 })
+
+test_that("Read reversed sparse factor sequences directly for medium samples", {
+  ids <- 300:45
+  x <- structure(ids, levels = as.character(seq_len(1000L)), class = "factor")
+  counts <- tabulate(ids, nbins = 1000L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})
