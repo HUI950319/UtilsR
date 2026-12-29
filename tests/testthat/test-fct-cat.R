@@ -3192,3 +3192,8 @@ test_that("Normalize named scalar positions on the integer fast path", {
   x <- factor(c("b", NA, "c", "a"))
   expect_identical(fct_cat(x, c(front = 2L)), stats::relevel(x, "b"))
 })
+
+test_that("Use a fixed reverse lookup for a second-level binary reference", {
+  x <- ordered(c("b", NA, "a", "a"))
+  expect_identical(fct_cat(x, ref_idx = 2L), ordered(c("b", NA, "Oth", "Oth"), levels = c("b", "Oth")))
+})

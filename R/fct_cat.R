@@ -539,6 +539,9 @@ fct_cat <- function(x, ...,
     if (n_lvl == 2L && length(ref_idx) == 1L && ref_idx[[1L]] == 1L) {
       level_codes <- 1:2
       out <- as.integer(x)
+    } else if (n_lvl == 2L && length(ref_idx) == 1L) {
+      level_codes <- 2:1
+      out <- level_codes[x]
     } else {
       level_codes <- rep.int(2L, n_lvl)
       level_codes[ref_idx] <- 1L
