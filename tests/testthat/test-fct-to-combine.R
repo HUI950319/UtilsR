@@ -2534,3 +2534,11 @@ test_that("Encode one literal text cell without creating grouping keys", {
   expect_identical(fct_to_combine(c(row = "NA")), factor("NA"))
   expect_identical(fct_to_combine(NA_character_), factor(NA_character_))
 })
+
+test_that("Pack nine to twelve logical columns into bounded integer keys", {
+  inputs <- lapply(1:10, function(j) rep(c(TRUE, j %% 2L == 0L, FALSE, NA), 1024L))
+  out <- do.call(fct_to_combine, inputs)
+  expected <- do.call(paste, c(inputs, list(sep = " & ")))
+  expected[is.na(inputs[[1L]])] <- NA_character_
+  expect_identical(out, factor(expected))
+})

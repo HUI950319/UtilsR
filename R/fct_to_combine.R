@@ -243,7 +243,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if (!n && !any(vapply(args, is.object, logical(1L)))) {
     return(structure(integer(), levels = character(), class = "factor"))
   }
-  if ((n_args >= 2L && (n_args <= 4L || (n_args <= 8L && n >= 1024L))) &&
+  if (n_args >= 2L && (n_args <= 4L || (n_args <= 8L && n >= 1024L) ||
+      (n_args <= 12L && n >= 4096L)) &&
       all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
     # Missing flag values propagate through the tuple code.
     shared_flags <- n >= 1024L && if (n_args == 2L) identical(args[[1L]], args[[2L]]) else
