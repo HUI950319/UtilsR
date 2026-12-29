@@ -555,3 +555,9 @@ test_that("Skip pair selection for partially named singleton and empty groups", 
   expected <- c("g1", "keep", paste0("g", 3:6))
   expect_identical(fct_to_group(x, g), factor(c(expected, NA), levels = expected))
 })
+
+test_that("Format unnamed pairs together when mixed group sizes are already labelled", {
+  g <- list(a = 1L, 2:3, b = 4L, 5:6, 7:8, 9:10, 11:12, 13:14)
+  out <- fct_to_group(factor(1:14), g)
+  expect_identical(levels(out), c("a", "g2/3", "b", "g5/6", "g7/8", "g9/10", "g11/12", "g13/14"))
+})
