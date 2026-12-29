@@ -518,7 +518,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
   if (!early_filter) {
     inputs <- unname(lapply(args, encode_input))
-    incomplete <- vapply(args, function(x) is.object(x) || anyNA(x), logical(1L))
+    incomplete <- vapply(args, function(x) {
+      if (!is.object(x)) return(anyNA(x))
+      .native_time_na(x) %||% TRUE
+    }, logical(1L))
     missing_rows <- missing_union(if (all(incomplete)) args else args[incomplete])
   }
 

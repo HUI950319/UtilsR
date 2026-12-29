@@ -2554,3 +2554,9 @@ test_that("Build the complete three-flag label order directly from observed bits
   out <- fct_to_combine(g[[1]], g[[2]], g[[3]], sep = "/")
   expect_identical(out, factor(paste(g[[1]], g[[2]], g[[3]], sep = "/")))
 })
+
+test_that("Detect complete native time inputs without materializing missing-row masks", {
+  x <- as.Date("2024-05-01") + c(2, 0, 1)
+  out <- fct_to_combine(x, 1:3, sep = "/")
+  expect_identical(out, factor(paste(x, 1:3, sep = "/")))
+})
