@@ -3342,3 +3342,11 @@ test_that("Count low sparse codes without rematching short samples", {
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Tabulate small observed code pairs without an observation-sized comparison", {
+  ids <- rep(c(18L, 5L), 128L)
+  x <- structure(ids, levels = as.character(seq_len(1024L)), class = "factor")
+  counts <- tabulate(ids, nbins = 1024L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})

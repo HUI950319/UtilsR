@@ -576,8 +576,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       counts <- if (length(distinct) == n) {
         rep.int(1L, length(observed))
       } else if (length(distinct) == 2L) {
-        lower <- if (observed[[1L]] == 1L) tabulate(row_codes, nbins = 1L) else
-          sum(row_codes == observed[[1L]])
+        low <- observed[[1L]]
+        lower <- if (low <= max(1L, n %/% 4L)) tabulate(row_codes, nbins = low)[[low]] else
+          sum(row_codes == low)
         c(lower, n - lower)
       } else if (length(observed) && observed[[length(observed)]] <= n / 4L) {
         tabulate(row_codes, nbins = observed[[length(observed)]])[observed]
