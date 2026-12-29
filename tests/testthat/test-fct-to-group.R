@@ -514,3 +514,10 @@ test_that("Use one collapse for an individual multi-index caption", {
   groups <- list(c(1L, 3L, 4L))
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
+
+test_that("Batch medium length factor group lists without changing index diagnostics", {
+  x <- ordered(c(1:16, NA))
+  g <- as.list(as.double(1:16))
+  out <- fct_to_group(x, g)
+  expect_identical(out, ordered(c(paste0("g", 1:16), NA), levels = paste0("g", 1:16)))
+})
