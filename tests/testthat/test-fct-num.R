@@ -1823,3 +1823,11 @@ test_that("Resolve a distinct pair of interval labels without hashing", {
   out <- fct_num(x, 0, labels = c("L", "H"))
   expect_identical(out, cut(x, c(-Inf, 0, Inf), labels = c("L", "H"), include.lowest = TRUE))
 })
+
+test_that("Collapse repeated interval labels by recoding the dictionary only", {
+  x <- c(-Inf, 0, 1, 2, Inf, NA, NaN)
+  for (labels in list(c("x", "y", "x"), c(NA, "x", NA), c("x", NA, "y"))) {
+    expect_identical(fct_num(x, c(0, 1), labels),
+                     cut(x, c(-Inf, 0, 1, Inf), labels = labels, include.lowest = TRUE))
+  }
+})
