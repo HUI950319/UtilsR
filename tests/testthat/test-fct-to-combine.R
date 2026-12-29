@@ -2505,3 +2505,9 @@ test_that("Combine two selected data columns without assembling a call", {
   expect_identical(out$pair, factor(c("x/1", "z/2", NA)))
   expect_identical(out[c("a", "b")], d)
 })
+
+test_that("Compare a pair of column selectors directly for duplicates", {
+  d <- data.frame(one = 1:2, two = 3:4)
+  expect_error(fct_to_combine(d, c(a = "one", b = "one")), "unique")
+  expect_identical(as.character(fct_to_combine(d, c("one", "two"))$one_two), c("1 & 3", "2 & 4"))
+})

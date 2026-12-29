@@ -137,7 +137,8 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
       "i" = "e.g. {.code fct_to_combine(df, c(\"sex\", \"age\"))}"
     ))
   }
-  if (anyNA(vars) || !all(nzchar(vars)) || anyDuplicated(vars)) {
+  if (anyNA(vars) || !all(nzchar(vars)) ||
+      (if (length(vars) == 2L && !is.object(vars)) vars[[1L]] == vars[[2L]] else anyDuplicated(vars))) {
     cli::cli_abort("{.arg vars} must contain unique, non-missing, non-empty column names.")
   }
   if (!is.null(names(vars))) vars <- unname(vars)
