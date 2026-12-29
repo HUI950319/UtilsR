@@ -3057,3 +3057,12 @@ test_that("Skip strict date order scans when endpoint instants coincide", {
   x <- as.Date("2024-01-01") + rep_len(c(0, 1, 0), 3000L)
   expect_identical(f(x), factor(x))
 })
+
+test_that("Apply distinct factor labels and clean metadata in one attribute update", {
+  x <- ordered(c("b", NA, "a"), levels = c("a", "b"))
+  attr(x, "scores") <- c(4, 8)
+  names(x) <- letters[1:3]
+  out <- fct_cat(x, new_labels = c("low", "high"))
+  expect_identical(out, ordered(c(a = "high", b = NA, c = "low"), levels = c("low", "high")))
+  expect_identical(attr(x, "scores"), c(4, 8))
+})
