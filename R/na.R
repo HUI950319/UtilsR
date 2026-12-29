@@ -631,7 +631,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
                   counts = if (is.na(code)) integer() else length(row_codes), row_codes = row_codes))
     }
     unique_rows <- n_observed == length(row_codes)
-    observed <- if (unique_rows) row_codes else unique(row_codes, nmax = n_observed)
+    observed <- if (unique_rows) row_codes else if (n_observed == 2L &&
+        !identical(row_codes[[1L]], row_codes[[n]])) {
+      row_codes[c(1L, n)]
+    } else unique(row_codes, nmax = n_observed)
     if (isFALSE(is.unsorted(observed))) {
       counts <- if (unique_rows) rep.int(1L, length(observed)) else
         tabulate(ids, nbins = length(observed))

@@ -3374,3 +3374,11 @@ test_that("Trim a small histogram instead of offsetting a large sparse factor co
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Use sparse factor endpoints as a two-key dictionary when both keys are seen", {
+  ids <- rep(c(8000L, 19L), 900L)
+  x <- structure(ids, levels = as.character(seq_len(12000L)), class = "factor")
+  counts <- tabulate(ids, nbins = 12000L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})
