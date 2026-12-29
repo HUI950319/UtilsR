@@ -3078,3 +3078,8 @@ test_that("Validate a lone factor selector without a list traversal", {
   expect_identical(fct_cat(x, "b"), stats::relevel(x, "b"))
   expect_error(fct_cat(x, matrix(1)), "dimensions")
 })
+
+test_that("Normalize named numeric reorder vectors without allocating an index list", {
+  x <- factor(c("a", "b", NA, "c"))
+  expect_identical(fct_cat(x, c(first = 3L, next_one = 1L)), stats::relevel(x, "c"))
+})
