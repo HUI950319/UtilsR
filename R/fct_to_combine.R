@@ -601,7 +601,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
           if (!leading) key <- key %/% sizes[[j]]
         }
       }
-      lvls <- do.call(paste, c(fields, list(sep = sep)))
+      lvls <- if (n_args == 2L) paste(fields[[1L]], fields[[2L]], sep = sep) else
+        do.call(paste, c(fields, list(sep = sep)))
       if (length(lvls) > 1L && anyDuplicated(lvls)) {
         cli::cli_abort(c(
           "Distinct combinations produce the same label.",

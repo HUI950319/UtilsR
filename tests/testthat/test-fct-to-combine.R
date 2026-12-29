@@ -2603,3 +2603,9 @@ test_that("Derive compact field widths without extracting a second list of label
   y <- rep(c("a", "b", "a"), 500)
   expect_identical(fct_to_combine(y, x, sep = ""), factor(paste0(y, x)))
 })
+
+test_that("Join pairs of compact combination labels without dynamic calls", {
+  x <- rep(c("b", "a", "c"), 500)
+  y <- rep(c(3L, 1L, 2L), 500)
+  expect_identical(fct_to_combine(x, y, sep = "-"), factor(paste(x, y, sep = "-")))
+})
