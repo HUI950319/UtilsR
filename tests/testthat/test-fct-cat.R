@@ -3143,3 +3143,8 @@ test_that("Reuse complete sparse target order without filtering labels twice", {
   x <- factor(c(2, NA, 4), levels = 1:1000)
   expect_identical(fct_cat(x, a = 2L, b = 4L), factor(c("a", NA, "b")))
 })
+
+test_that("Use contiguous sparse recode positions directly for small samples", {
+  x <- factor(c(4, NA, 3, 5, 4), levels = 1:80)
+  expect_identical(fct_cat(x, a = 3:4), factor(c("a", NA, "a", "5", "a"), levels = c("a", "5")))
+})
