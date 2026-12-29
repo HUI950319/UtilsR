@@ -491,7 +491,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         isFALSE(is.unsorted(-labels, strictly = TRUE))))
     if (!is.character(labels) || !is.null(attributes(labels))) labels <- as.character(labels)
     if (unique_integers || (!anyNA(labels) &&
-        (n_labels == 1L ||
+      (n_labels == 1L || (n_labels == 2L && labels[[1L]] != labels[[2L]]) ||
          (n_labels > 128L && labels[[1L]] != labels[[n_labels]] &&
              isFALSE(is.unsorted(labels, strictly = TRUE))) ||
          (labels[[1L]] != labels[[n_labels]] && !anyDuplicated(labels))))) {

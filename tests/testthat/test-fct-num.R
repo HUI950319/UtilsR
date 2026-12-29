@@ -1817,3 +1817,9 @@ test_that("Format the sole interior interval without slicing both threshold vect
   expect_identical(levels(fct_num(1:4, c(a = -2, b = 2))),
                    c("below_-2", "-2-2", "above_2"))
 })
+
+test_that("Resolve a distinct pair of interval labels without hashing", {
+  x <- c(-Inf, 0, 1, NA, Inf)
+  out <- fct_num(x, 0, labels = c("L", "H"))
+  expect_identical(out, cut(x, c(-Inf, 0, Inf), labels = c("L", "H"), include.lowest = TRUE))
+})
