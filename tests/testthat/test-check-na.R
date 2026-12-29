@@ -3495,3 +3495,10 @@ test_that("Exclude a differing midpoint before comparing a complete text column"
   x[[600L]] <- NA_character_
   expect_identical(.count_special_values(x, "^ok$"), 1199)
 })
+
+test_that("Bypass the character dictionary for a wholly missing text vector", {
+  x <- rep(NA_character_, 2048L)
+  expect_identical(.count_special_values(x, c(".", "^NA$")), 0)
+  x[[500L]] <- "NA"
+  expect_identical(.count_special_values(x), 1)
+})
