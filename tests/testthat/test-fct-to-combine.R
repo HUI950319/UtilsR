@@ -2653,3 +2653,11 @@ test_that("650,  in_order <- !descending && is.null(ends) && (ascending || isFAL
   y <- c("a", "b", "a", "z")
   expect_identical(fct_to_combine(x, y, sep = ""), factor(c("1a", "1b", "2a", "3z")))
 })
+
+test_that("Avoid sorting wide tuple representatives that are already in key order", {
+  x <- rep(1:120, 10L)
+  y <- rep(101:220, 10L)
+  out <- fct_to_combine(x, y, sep = "-")
+  expect_identical(as.integer(out), x)
+  expect_identical(levels(out), paste(1:120, 101:220, sep = "-"))
+})

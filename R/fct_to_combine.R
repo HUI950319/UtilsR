@@ -694,7 +694,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (is.null(packed_wide)) {
       ordering_codes <- if (is.null(first)) codes else lapply(codes, function(v) v[first])
       do.call(order, unname(ordering_codes))
-    } else order(if (is.null(first)) packed_wide else packed_wide[first])
+    } else {
+      distinct <- if (is.null(first)) packed_wide else packed_wide[first]
+      if (isFALSE(is.unsorted(distinct))) seq_len(keys) else order(distinct)
+    }
   }
   in_order <- !descending && is.null(ends) && (ascending || isFALSE(is.unsorted(ord)))
   first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord]
