@@ -2640,3 +2640,9 @@ test_that("Encode strictly ordered calendar fields without computing run widths"
   out <- fct_to_combine(x, rep("a", 1100L), sep = "/")
   expect_identical(out, factor(paste(x, "a", sep = "/")))
 })
+
+test_that("Order recurring decimal categories once and reuse the group codes", {
+  x <- rep(c(3.25, -1.5, 1.5), 500L)
+  out <- fct_to_combine(x, rep("X", 1500L), sep = "")
+  expect_identical(out, factor(paste0(x, "X"), levels = c("-1.5X", "1.5X", "3.25X")))
+})

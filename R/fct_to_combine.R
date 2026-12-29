@@ -517,6 +517,14 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
     }
     # Keep value identity separate from potentially rounded display labels.
+    if (early_filter && is.double(v) && !is.object(v) && n >= 1024L && .pal_use_unique(v)) {
+      ids <- vctrs::vec_group_id(v)
+      values <- unique(v, nmax = attr(ids, "n"))
+      ord <- order(values)
+      positions <- integer(length(ord))
+      positions[ord] <- seq_along(ord)
+      return(list(codes = positions[ids], labels = as.character(values[ord])))
+    }
     values <- vctrs::vec_unique(v)
     # Base ordering interprets integer64 storage as doubles, including NaN.
     ord <- if (inherits(v, "integer64")) bit64::order(values) else order(values)
