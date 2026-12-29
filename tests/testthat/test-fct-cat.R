@@ -3197,3 +3197,10 @@ test_that("Use a fixed reverse lookup for a second-level binary reference", {
   x <- ordered(c("b", NA, "a", "a"))
   expect_identical(fct_cat(x, ref_idx = 2L), ordered(c("b", NA, "Oth", "Oth"), levels = c("b", "Oth")))
 })
+
+test_that("Preserve NaN time labels when compacting repeated dates", {
+  for (origin in list(as.Date("2024-02-22"), as.POSIXct("2024-02-22", tz = "UTC"))) {
+    x <- origin + rep(c(0, NaN, NA, 2), 300L)
+    expect_identical(fct_cat(x), factor(x))
+  }
+})
