@@ -297,7 +297,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       text[x > 0 & x < cutoff] <- paste0("<", sprintf(fmt, cutoff))
     text
   }
-  total_missing_vars <- if (!show_all && same_special && special_count[[1L]] == 0) {
+  total_missing_vars <- if (missing_count[[1L]] == 0) {
+    0L
+  } else if (missing_count[[length(missing_count)]] > 0) {
     length(missing_count)
   } else sum(res_na$missing_count > 0)
   total_special_vars <- if (same_special) {

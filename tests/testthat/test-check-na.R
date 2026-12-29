@@ -3463,3 +3463,11 @@ test_that("Keep short descending quality summaries in input order", {
     expect_identical(tab[["_data"]]$variable, if (show) letters[1:4] else letters[1:3])
   }
 })
+
+test_that("Use ordered endpoints for fully affected and complete column totals", {
+  d <- data.frame(a = c(NA, NA), b = c(NA, 1))
+  invisible(capture.output(tab <- check_na(d, show_all = TRUE)))
+  expect_match(as.character(tab[["_heading"]]$subtitle), "2.*variables with missing values")
+  invisible(capture.output(tab <- check_na(data.frame(x = c("NA", "ok")))))
+  expect_match(as.character(tab[["_heading"]]$subtitle), "0.*variables with missing values")
+})
