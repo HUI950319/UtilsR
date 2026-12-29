@@ -3413,3 +3413,13 @@ test_that("Visit validated cell keys without constructing a frame minus aliases"
   expect_identical(out$b, out$c)
   expect_identical(out$n, rep(2048L, 2L))
 })
+
+test_that("Decode a complete factor grid by repeating its level codes", {
+  a <- factor(rep(c("A", "B"), each = 2400))
+  b <- ordered(rep(1:3, 1600))
+  d <- data.frame(a, b)
+  z <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(as.integer(z$a), rep(1:2, each = 3L))
+  expect_identical(z$b, ordered(rep(1:3, 2)))
+  expect_identical(z$n, rep(800L, 6L))
+})

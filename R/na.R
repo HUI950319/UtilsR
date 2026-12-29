@@ -783,7 +783,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   } else counts <- n
   complete <- !length(varying) || (counts[[1L]] > 0L && min(counts) > 0L)
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
-  id <- if (length(varying) > 1L) kept - 1L else kept
+  grid <- complete && length(varying) > 1L
+  stride <- 1L
+  id <- if (!grid && length(varying) > 1L) kept - 1L else kept
   decoded <- vector("list", length(vars))
   constant <- if (!length(varying)) 1L else if (length(varying) + length(aliases) < length(vars))
     rep.int(1L, length(id))
@@ -792,9 +794,12 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     size <- sizes[[j]]
     leading <- length(varying) && j == varying[[1L]]
     codes <- if (size == 1L) constant else if (length(varying) == 1L) kept else
-      if (leading) id + 1L else id %% size + 1L
+      if (grid) rep(seq_len(size), each = stride, length.out = length(kept)) else
+        if (leading) id + 1L else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
-    if (size > 1L && !leading) id <- id %/% size
+    if (size > 1L && !leading) {
+      if (grid) stride <- stride * size else id <- id %/% size
+    }
   }
   for (j in aliases) decoded[[j]] <- decoded[[key[[j]]]]
   stats::setNames(c(decoded, list(if (complete) counts else counts[kept])), c(vars, count_name))
