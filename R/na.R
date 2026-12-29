@@ -166,8 +166,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     previous <- NULL
     previous_count <- 0L
     missing_count <- vapply(data, function(x) {
+      if (!is.null(previous) && rlang::is_reference(x, previous)) return(previous_count)
       cacheable <- cacheable_column(x)
-      if (cacheable && rlang::is_reference(x, previous)) return(previous_count)
       count <- .count_missing_values(x)
       if (cacheable) {
         previous <<- x
@@ -213,8 +213,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     previous <- previous_counts <- NULL
     counts <- vapply(data, function(x) {
+      if (!is.null(previous) && rlang::is_reference(x, previous)) return(previous_counts)
       cacheable <- cacheable_column(x)
-      if (cacheable && rlang::is_reference(x, previous)) return(previous_counts)
       result <- count_column(x)
       if (cacheable) {
         previous <<- x

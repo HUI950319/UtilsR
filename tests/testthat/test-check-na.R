@@ -3432,3 +3432,12 @@ test_that("Reuse marker scans for short shared text and factor columns", {
   expect_identical(tab[["_data"]]$special_combined, rep("1 (25.0%)", 4L))
   expect_identical(tab[["_data"]]$data_type, rep(c("character", "ordered"), each = 2L))
 })
+
+test_that("Check shared column identity before repeating cache eligibility tests", {
+  x <- rep(c(1, 2, NA_real_), 500L)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x, d = x + 1))
+  for (markers in list(character(), NULL)) {
+    invisible(capture.output(tab <- check_na(d, special = markers)))
+    expect_identical(tab[["_data"]]$missing_combined, rep("500 (33.3%)", 4L))
+  }
+})
