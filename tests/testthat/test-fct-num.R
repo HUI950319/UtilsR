@@ -1865,3 +1865,10 @@ test_that("Reuse observed rows across gaps in ordered quantile columns", {
   expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 4L), expected)
 })
+
+test_that("Count compact integer quantiles for intermediate sample sizes", {
+  x <- rep(c(1:20, NA_integer_), 64L)
+  p <- stats::quantile(x, seq(0, 1, length.out = 5L), na.rm = TRUE, names = FALSE)
+  expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 4L), expected)
+})

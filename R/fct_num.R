@@ -264,7 +264,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
            (descending <- !is.unsorted(-source))
        } else !is.unsorted(source))
     cumulative <- NULL
-    if (integer_quantiles && !ordered_x && n >= 4096L &&
+    if (integer_quantiles && !ordered_x && n >= 1024L &&
         !isTRUE(abs(as.double(x[[1L]]) - x[[n]]) >= min(4096L, n / 8L)) &&
         !isTRUE(abs(as.double(x[[1L]]) - x[[n %/% 2L]]) >= min(4096L, n / 8L))) {
       if (is.null(integer_range)) integer_range <- integer_limits()
