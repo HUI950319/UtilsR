@@ -3382,3 +3382,11 @@ test_that("Use sparse factor endpoints as a two-key dictionary when both keys ar
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Order two distinct sparse codes directly after grouping", {
+  ids <- rep(c(7000L, 13L, 7000L), 520L)
+  x <- structure(ids, levels = as.character(seq_len(7500L)), class = "factor")
+  counts <- tabulate(ids, nbins = 7500L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})
