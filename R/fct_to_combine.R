@@ -701,7 +701,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
   }
   in_order <- !descending && is.null(ends) && (ascending || isFALSE(is.unsorted(ord)))
-  first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord]
+  first <- if (is.null(first)) ord else if (in_order || (!is.null(ends) && !reversed)) first else first[ord]
   lvls <- do.call(paste, c(lapply(seq_along(inputs), function(i) {
     labels <- inputs[[i]]$labels
     if (length(labels) == 1L && length(first) && early_filter) return(labels)

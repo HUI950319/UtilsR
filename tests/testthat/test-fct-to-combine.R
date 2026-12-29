@@ -2647,8 +2647,7 @@ test_that("Order recurring decimal categories once and reuse the group codes", {
   expect_identical(out, factor(paste0(x, "X"), levels = c("-1.5X", "1.5X", "3.25X")))
 })
 
-test_that("650,  in_order <- !descending && is.null(ends) && (ascending || isFALSE(is.unsorted(ord)))
-  first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord],654,    field <- if (in_order && keys == group_n) codes[[i]] else codes[[i]][first],668,  } else if (length(ord) > 1L && !in_order) {", {
+test_that("Read distinct ordered combination label fields without a row gather", {
   x <- c(1L, 1L, 2L, 3L)
   y <- c("a", "b", "a", "z")
   expect_identical(fct_to_combine(x, y, sep = ""), factor(c("1a", "1b", "2a", "3z")))
@@ -2665,4 +2664,10 @@ test_that("Avoid sorting wide tuple representatives that are already in key orde
 test_that("Reuse the first field for direct ordering of single encoded columns", {
   x <- c(9.8, NA, 0.5, 1.5, 9.8, 1.5)
   expect_identical(fct_to_combine(x), factor(x))
+})
+
+test_that("Reuse the representative rows of repeated tuples already in order", {
+  x <- c(1L, 1L, 1L, 2L, 2L, 2L)
+  y <- c("a", "a", "b", "a", "a", "b")
+  expect_identical(fct_to_combine(x, y, sep = ""), factor(paste0(x, y)))
 })
