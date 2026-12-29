@@ -542,7 +542,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       .native_time_na(x) %||% TRUE
     }, logical(1L))
-    missing_rows <- missing_union(if (all(incomplete)) args else args[incomplete])
+    missing_rows <- if (sum(incomplete) == 1L) {
+      is.na(args[[which(incomplete)]])
+    } else if (any(incomplete)) missing_union(if (all(incomplete)) args else args[incomplete])
   }
 
   complete_rows <- NULL

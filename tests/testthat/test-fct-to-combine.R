@@ -2677,3 +2677,9 @@ test_that("Return empty native factor combinations before reading row endpoints"
   out <- tryCatch(fct_to_combine(logical(), x), error = identity)
   expect_identical(out, factor(character()))
 })
+
+test_that("Use the sole incomplete classed column as the combination mask", {
+  a <- as.Date("2024-01-02") + c(0L, NA, 2L)
+  b <- factor(c("x", "y", "z"))
+  expect_identical(fct_to_combine(a, b, sep = "/"), factor(c("2024-01-02/x", NA, "2024-01-04/z")))
+})
