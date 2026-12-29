@@ -2591,3 +2591,9 @@ test_that("Avoid repeated incomplete masks for adjacent aliased fields", {
   y <- c("a", NA, "b", "c")
   expect_identical(fct_to_combine(x, y, y, sep = ""), factor(c("1aa", NA, NA, "4cc")))
 })
+
+test_that("Use compact integer tuple keys for medium length complete samples", {
+  x <- rep(c(2L, 1L), 128)
+  y <- rep(c("a", "a", "b", "b"), 64)
+  expect_identical(fct_to_combine(x, y, sep = ":"), factor(paste(x, y, sep = ":")))
+})

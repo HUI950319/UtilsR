@@ -569,7 +569,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   packed_wide <- NULL
   if (early_filter && shared_inputs && group_n >= 1024L && length(inputs[[1L]]$labels) > 64L) {
     packed_wide <- codes[[1L]]
-  } else if (early_filter && length(codes) >= 2L && length(codes) <= 8L && group_n >= 1024L) {
+  } else if (early_filter && length(codes) >= 2L && length(codes) <= 8L && group_n >= 128L) {
     sizes <- lengths(lapply(inputs, `[[`, "labels"))
     space <- prod(sizes)
     if (space > 0 && space <= 4096L) {
