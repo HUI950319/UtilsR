@@ -3173,3 +3173,10 @@ test_that("Reuse complete logical endpoints for short mixed factors", {
   x <- c(last = TRUE, unknown = NA, first = FALSE)
   expect_identical(fct_cat(x), factor(x))
 })
+
+test_that("Reuse checked integer codes for double categories with a compact range", {
+  x <- rep(c(1, 4, 2, NA_real_), 700L)
+  expect_identical(fct_cat(x), factor(x))
+  x[1100] <- 2.5
+  expect_identical(fct_cat(x), factor(x))
+})

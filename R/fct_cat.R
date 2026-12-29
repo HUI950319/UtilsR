@@ -753,9 +753,8 @@ fct_cat <- function(x, ...,
                 (lower >= -.Machine$integer.max && upper <= .Machine$integer.max &&
           lower == trunc(lower) && upper == trunc(upper) &&
           !isTRUE(x[[n %/% 2L]] != trunc(x[[n %/% 2L]])) &&
-                 all(x == trunc(x), na.rm = TRUE)))) {
-      # Compact survey/clinical codes can use bounded integer bins directly.
-      codes_x <- if (is.integer(x)) x else as.integer(x)
+           all(x == (codes_x <- as.integer(x)), na.rm = TRUE)))) {
+      if (is.integer(x)) codes_x <- x
       lower <- as.integer(lower)
       bins <- if (lower == 1L) codes_x else if (lower > -.Machine$integer.max) {
         codes_x - (lower - 1L)
