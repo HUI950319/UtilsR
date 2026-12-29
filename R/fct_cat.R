@@ -220,7 +220,8 @@ fct_cat <- function(x, ...,
   # 5. ... — named = recode, unnamed = reorder
   if (!...length()) return(x)
   dots <- list(...)
-  if (any(vapply(dots, function(value) !is.null(dim(value)), logical(1))))
+  if (if (length(dots) == 1L) !is.null(dim(dots[[1L]])) else
+      any(vapply(dots, function(value) !is.null(dim(value)), logical(1))))
     cli::cli_abort("Factor dot arguments must be vectors without dimensions.")
 
   nms <- names(dots)

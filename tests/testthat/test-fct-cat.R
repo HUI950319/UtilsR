@@ -3072,3 +3072,9 @@ test_that("Batch bounds checks for medium sized numeric recode groups", {
   g <- split(as.double(1:16), rep(letters[1:8], each = 2L))
   expect_identical(fct_cat(x, groups = g), factor(c(rep(letters[1:8], each = 2L), NA)))
 })
+
+test_that("Validate a lone factor selector without a list traversal", {
+  x <- factor(c("b", "a", NA))
+  expect_identical(fct_cat(x, "b"), stats::relevel(x, "b"))
+  expect_error(fct_cat(x, matrix(1)), "dimensions")
+})
