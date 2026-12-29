@@ -3118,3 +3118,8 @@ test_that("Resolve one numeric recode directly against the level count", {
   expect_identical(fct_cat(x, both = c(1, 3)), ordered(c("both", "b", NA, "both"), levels = c("both", "b")))
   expect_error(fct_cat(x, bad = 1.5), "integer")
 })
+
+test_that("Resolve single character recodes without a literal flag vector", {
+  x <- factor(c("a", "b", NA, "c"))
+  expect_identical(fct_cat(x, one = c("a", "b")), factor(c("one", "one", NA, "c"), levels = c("one", "c")))
+})

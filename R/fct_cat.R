@@ -306,7 +306,9 @@ fct_cat <- function(x, ...,
     checked_indices <- TRUE
   }
   if (!checked_indices) {
-    literal_flags <- vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
+    literal_flags <- if (length(newlevels) == 1L) {
+      is.character(newlevels[[1L]]) && !is.object(newlevels[[1L]])
+    } else vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
   }
   if (checked_indices) {
     pos <- indices %||% if (length(newlevels) == 1L && is.null(attributes(newlevels[[1L]]))) {
