@@ -537,7 +537,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   }
 
   if (early_filter) {
-    shared_inputs <- length(args) > 1L && n >= 1024L &&
+    shared_inputs <- length(args) > 1L && (n_args == 2L || n >= 1024L) &&
       if (n_args == 2L) rlang::is_reference(args[[1L]], args[[2L]]) else
         all(vapply(args[-1L], rlang::is_reference, logical(1L), y = args[[1L]]))
     if (shared_inputs) {

@@ -2566,3 +2566,9 @@ test_that("Reuse complete factor checks in combinations with classed columns", {
   y <- ordered(c("a", "b", "a"))
   expect_identical(fct_to_combine(x, y), factor(paste(x, y, sep = " & ")))
 })
+
+test_that("Share input encoding for short repeated factor pairs", {
+  x <- ordered(c("m", "k", "m", NA), levels = c("m", "k", "z"))
+  out <- fct_to_combine(x, x, sep = "/")
+  expect_identical(out, factor(c("m/m", "k/k", "m/m", NA), levels = c("m/m", "k/k")))
+})
