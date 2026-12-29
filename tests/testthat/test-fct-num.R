@@ -1790,3 +1790,8 @@ test_that("Exclude wide integer histograms using a distant middle observation", 
   x <- c(1L, 2:5000, 1L)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
+
+test_that("Use the declared binning default without matching an omitted argument", {
+  x <- c(4, 1, 2, 3, NA)
+  expect_identical(fct_num(x, nbins = 2), factor(c("high", "low", "low", "high", NA), levels = c("low", "high")))
+})

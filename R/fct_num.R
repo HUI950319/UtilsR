@@ -128,7 +128,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     cli::cli_abort("Provide {.arg breaks} (cut points) or {.arg nbins} (number of bins).")
   }
 
-  type <- match.arg(type)
+  type <- if (missing(type)) type[[1L]] else match.arg(type)
   if (!is.null(dim(labels)))
     cli::cli_abort("{.arg labels} must be a vector without dimensions.")
   if (is.logical(labels)) {
