@@ -2628,3 +2628,9 @@ test_that("Pack compact categorical tables with up to twelve input columns", {
   out <- do.call(fct_to_combine, d)
   expect_identical(out, factor(do.call(paste, c(d, list(sep = " & ")))))
 })
+
+test_that("Skip searches for varying components when every dimension varies", {
+  x <- rep(1:4, 512L)
+  y <- rep(letters[1:4], 512L)
+  expect_identical(fct_to_combine(x, y, sep = ""), factor(paste0(x, y)))
+})

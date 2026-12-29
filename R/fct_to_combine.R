@@ -576,7 +576,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     if (space > 0 && space <= 4096L) {
       # Lexicographic tuple codes keep small dictionaries bounded, instead
       # of hashing each row as a data frame.
-      varying <- if (space == 1L) integer() else if (shared) 1L else which(sizes > 1L)
+      varying <- if (space == 1L) integer() else if (shared) 1L else
+        if (min(sizes) > 1L) seq_along(sizes) else which(sizes > 1L)
       packed <- codes[[if (length(varying)) varying[[1L]] else 1L]]
       if (length(varying) > 1L) {
         for (j in varying[-1L]) packed <- (packed - 1L) * sizes[j] + codes[[j]]
