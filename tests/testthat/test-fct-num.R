@@ -1795,3 +1795,8 @@ test_that("Use the declared binning default without matching an omitted argument
   x <- c(4, 1, 2, 3, NA)
   expect_identical(fct_num(x, nbins = 2), factor(c("high", "low", "low", "high", NA), levels = c("low", "high")))
 })
+
+test_that("Accept increasing threshold pairs using their endpoint comparison", {
+  x <- c(NA, -Inf, 0, 2, 3, Inf)
+  expect_identical(as.integer(fct_num(x, c(0, 2))), c(NA_integer_, 1L, 1L, 2L, 3L, 3L))
+})

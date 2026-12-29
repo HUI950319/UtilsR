@@ -168,7 +168,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       cli::cli_abort("{.arg breaks} must contain only finite, non-missing values.")
     }
     if (is.object(breaks) || (length(breaks) > 1L &&
-        (breaks[[1L]] >= breaks[[length(breaks)]] || is.unsorted(breaks, strictly = TRUE)))) {
+      (breaks[[1L]] >= breaks[[length(breaks)]] ||
+       (length(breaks) > 2L && is.unsorted(breaks, strictly = TRUE))))) {
       n_breaks <- length(breaks)
       reversed <- if (!is.object(breaks) && n_breaks == 2L && is.null(attributes(breaks)) &&
                       breaks[[1L]] > breaks[[2L]]) rev(breaks) else
