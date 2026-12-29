@@ -521,3 +521,11 @@ test_that("Batch medium length factor group lists without changing index diagnos
   out <- fct_to_group(x, g)
   expect_identical(out, ordered(c(paste0("g", 1:16), NA), levels = paste0("g", 1:16)))
 })
+
+test_that("Reuse original integer groups when building variable width captions", {
+  x <- factor(c(1:36, NA))
+  g <- split(1:36, rep(1:8, times = 1:8))
+  out <- fct_to_group(x, unname(g))
+  expect_identical(levels(out), paste0("g", vapply(g, paste, "", collapse = "/")))
+  expect_identical(as.integer(out), c(rep(1:8, times = 1:8), NA_integer_))
+})

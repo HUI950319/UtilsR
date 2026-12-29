@@ -134,7 +134,8 @@ fct_to_group <- function(x, g_lis,
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
       cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed)) {
-    if (!is.null(group_indices)) {
+    if (!is.null(group_indices) && (is.object(g_lis) ||
+        !all(vapply(g_lis, is.integer, logical(1L))))) {
       ends <- cumsum(sizes)
       selected <- lapply(unnamed, function(i) {
         if (!sizes[[i]]) integer() else group_indices[seq.int(ends[[i]] - sizes[[i]] + 1L, ends[[i]])]
