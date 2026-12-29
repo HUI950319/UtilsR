@@ -2529,3 +2529,8 @@ test_that("Encode short single integer inputs without building tuple groups", {
   expect_identical(fct_to_combine(x), factor(unname(x)))
   expect_identical(fct_to_combine(NA_integer_), factor(NA_integer_))
 })
+
+test_that("Encode one literal text cell without creating grouping keys", {
+  expect_identical(fct_to_combine(c(row = "NA")), factor("NA"))
+  expect_identical(fct_to_combine(NA_character_), factor(NA_character_))
+})
