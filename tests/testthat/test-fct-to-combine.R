@@ -2661,3 +2661,8 @@ test_that("Avoid sorting wide tuple representatives that are already in key orde
   expect_identical(as.integer(out), x)
   expect_identical(levels(out), paste(1:120, 101:220, sep = "-"))
 })
+
+test_that("Reuse the first field for direct ordering of single encoded columns", {
+  x <- c(9.8, NA, 0.5, 1.5, 9.8, 1.5)
+  expect_identical(fct_to_combine(x), factor(x))
+})
