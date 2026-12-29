@@ -3390,3 +3390,8 @@ test_that("Order two distinct sparse codes directly after grouping", {
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Reject nonfactor cell dimensions before reducing the maximum width", {
+  d <- data.frame(group = factor(rep(letters[1:2], 2048L)), value = 1:4096)
+  expect_null(.factor_cell_counts(d, names(d), "n"))
+})
