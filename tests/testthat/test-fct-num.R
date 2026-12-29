@@ -1879,3 +1879,10 @@ test_that("Use exact counts for intermediate whole-number double samples", {
   expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 4L), expected)
 })
+
+test_that("Read repeated fractional observations from cumulative counts for many quantiles", {
+  x <- rep(c(rev(1:100) / 7, NA), 80)
+  p <- stats::quantile(x, seq(0, 1, length.out = 17), na.rm = TRUE)
+  expected <- cut(x, p, labels = paste0("g", 1:16), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 16), expected)
+})

@@ -299,9 +299,18 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         }
       }
     }
+    keys <- NULL
+    if (plain_x && !ordered_x && is.null(cumulative) && n >= 4096L &&
+        nbins >= 8L && .pal_use_unique(source)) {
+      keys <- sort(unique(source), na.last = NA)
+      cumulative <- cumsum(tabulate(match(source, keys), nbins = length(keys)))
+      observed_n <- cumulative[[length(cumulative)]]
+    }
     bin_breaks <- if (ordered_x || !is.null(cumulative)) {
       # Read type-7 order statistics from the sorted input or cumulative counts.
-      value_at <- if (!is.null(cumulative)) {
+      value_at <- if (!is.null(keys)) {
+        function(i) keys[findInterval(i - 1, cumulative) + 1L]
+      } else if (!is.null(cumulative)) {
         function(i) start + findInterval(i - 1, cumulative)
       } else if (descending) {
         function(i) source[observed_n + 1 - i]
