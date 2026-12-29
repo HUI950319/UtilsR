@@ -3095,3 +3095,9 @@ test_that("Skip a level lookup for an empty character reorder", {
   attr(x, "tag") <- "source"
   expect_identical(fct_cat(x, character()), x)
 })
+
+test_that("Reuse a complete prefix of requested levels before matching short orders", {
+  x <- ordered(c("a", "b", NA, "c"))
+  expect_identical(fct_cat(x, c("a", "b")), x)
+  expect_identical(fct_cat(x, c("a", "b", "c")), x)
+})

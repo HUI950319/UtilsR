@@ -244,7 +244,8 @@ fct_cat <- function(x, ...,
         dots[[1L]]
       } else unname(c(...))
       if (!length(new_order) && !is.object(new_order) && is.null(names(cur))) return(x)
-      if (length(new_order) >= 128L && length(new_order) <= length(cur) &&
+      if (length(new_order) && !is.object(new_order) && length(new_order) <= length(cur) && is.null(names(cur)) &&
+          identical(new_order[[1L]], cur[[1L]]) &&
         identical(new_order, if (length(new_order) == length(cur)) cur else cur[seq_along(new_order)]) &&
         !anyDuplicated(new_order)) return(x)
       indices <- match(new_order, cur)
@@ -280,9 +281,6 @@ fct_cat <- function(x, ...,
       permutation <- c(indices, which(remaining))
       return(.relevel_factor(x, cur[permutation], permutation))
     }
-    if (length(indices) < 128L && !is.object(new_order) && is.character(new_order) &&
-        identical(indices, seq_along(indices)) && is.null(names(cur)) &&
-        identical(new_order, if (length(indices) == length(cur)) cur else cur[indices])) return(x)
     if (length(indices) > 1L && anyDuplicated(if (!is.object(new_order) && is.character(new_order)) indices else new_order)) {
       cli::cli_abort("Reorder levels must not be duplicated.")
     }
