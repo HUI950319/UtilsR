@@ -3480,3 +3480,10 @@ test_that("Group quality rows directly when their shading band is uniform", {
   expect_equal(sort(styles$rownum[fills]), c(1, 2))
   expect_identical(tab[["_data"]]$variable, c("b", "a", "c"))
 })
+
+test_that("Use singleton and empty text directly as marker dictionaries", {
+  expect_identical(.count_special_values(character()), 0)
+  expect_identical(.count_special_values(c(first = " Unknown ")), 1)
+  expect_identical(.count_special_values(NA_character_), 0)
+  expect_identical(.count_special_values("A", special = c("^b$", "^a$")), 1)
+})

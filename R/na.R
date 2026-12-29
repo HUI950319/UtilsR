@@ -511,7 +511,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           }
         }
       }
-      u <- unique(x)
+      u <- if (n <= 1L && !is.object(x) && is.null(dim(x))) x else unique(x)
     }
     hit <- .is_special_value(u, special)
     n_markers <- sum(hit)
