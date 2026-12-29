@@ -378,7 +378,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     if (isTRUE(all(unequal))) {
       interpolate <- fractional
     } else {
-      if (!any(unequal, na.rm = TRUE)) return(unname(as.double(values)))
+      if (!any(unequal, na.rm = TRUE)) {
+        return(if (is.double(values) && is.null(attributes(values))) values else as.double(values))
+      }
       different <- which(unequal)
       interpolate <- fractional[different]
       current <- current[different]

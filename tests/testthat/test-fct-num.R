@@ -1893,3 +1893,10 @@ test_that("Avoid an extra missingness pass for finite strictly ordered quantile 
   expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 4L), expected)
 })
+
+test_that("Reuse numeric tied quantiles without stripping absent names", {
+  x <- rep(c(3.25, 7.5, 9.75), each = 10)
+  p <- c(0.01, 0.40, 0.95)
+  expect_identical(.ordered_type_seven(length(x), p, function(i) x[i]),
+                   stats::quantile(x, p, names = FALSE))
+})
