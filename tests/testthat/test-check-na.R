@@ -3350,3 +3350,11 @@ test_that("Tabulate small observed code pairs without an observation-sized compa
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Reuse low code bins when sparse factors contain one level and missing values", {
+  ids <- rep(c(9L, NA_integer_), 64L)
+  x <- structure(ids, levels = as.character(seq_len(512L)), class = "factor")
+  counts <- tabulate(ids, nbins = 512L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})
