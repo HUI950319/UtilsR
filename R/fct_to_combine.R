@@ -500,7 +500,13 @@ fct_to_combine.default <- function(..., sep = " & ") {
       time <- unclass(v)
       decreasing <- isTRUE(time[[1L]] > time[[n]]) &&
         isFALSE(is.unsorted(-time[seq.int(1L, n, length.out = 32L)]))
-      if (isFALSE(is.unsorted(if (decreasing) -time else time)) &&
+      ordered_time <- if (decreasing) -time else time
+      if (isTRUE(ordered_time[[1L]] < ordered_time[[n]]) &&
+          isFALSE(is.unsorted(ordered_time, strictly = TRUE))) {
+        ids <- if (decreasing) seq.int(n, 1L) else seq_len(n)
+        return(list(codes = ids, labels = as.character(if (decreasing) rev(v) else v)))
+      }
+      if (isFALSE(is.unsorted(ordered_time)) &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(time)
         keys <- if (length(sizes) == n) v else v[cumsum(sizes)]

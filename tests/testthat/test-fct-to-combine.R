@@ -2634,3 +2634,9 @@ test_that("Skip searches for varying components when every dimension varies", {
   y <- rep(letters[1:4], 512L)
   expect_identical(fct_to_combine(x, y, sep = ""), factor(paste0(x, y)))
 })
+
+test_that("Encode strictly ordered calendar fields without computing run widths", {
+  x <- as.Date("2023-01-01") + 1100:1
+  out <- fct_to_combine(x, rep("a", 1100L), sep = "/")
+  expect_identical(out, factor(paste(x, "a", sep = "/")))
+})
