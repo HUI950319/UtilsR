@@ -3334,3 +3334,11 @@ test_that("Read reversed sparse factor sequences directly for medium samples", {
   observed <- which(counts > 0L)
   expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
 })
+
+test_that("Count low sparse codes without rematching short samples", {
+  ids <- rep(c(8L, 1L, 3L, NA_integer_), 32L)
+  x <- structure(ids, levels = as.character(seq_len(4096L)), class = "factor")
+  counts <- tabulate(ids, nbins = 4096L)
+  observed <- which(counts > 0L)
+  expect_identical(.factor_tally(x), list(codes = observed, counts = counts[observed], row_codes = ids))
+})
