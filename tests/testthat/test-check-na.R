@@ -3471,3 +3471,12 @@ test_that("Use ordered endpoints for fully affected and complete column totals",
   invisible(capture.output(tab <- check_na(data.frame(x = c("NA", "ok")))))
   expect_match(as.character(tab[["_heading"]]$subtitle), "0.*variables with missing values")
 })
+
+test_that("Group quality rows directly when their shading band is uniform", {
+  d <- data.frame(a = c(NA, 1:9), b = c(NA, NA, 1:8), c = 1:10)
+  invisible(capture.output(tab <- check_na(d, show_all = TRUE)))
+  styles <- tab[["_styles"]]
+  fills <- vapply(styles$styles, function(s) identical(s[["cell_fill"]][["color"]], "#FFF176"), logical(1))
+  expect_equal(sort(styles$rownum[fills]), c(1, 2))
+  expect_identical(tab[["_data"]]$variable, c("b", "a", "c"))
+})
