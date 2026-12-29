@@ -1857,3 +1857,11 @@ test_that("Read type seven ranks directly for medium ordered samples", {
   expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 4L), expected)
 })
+
+test_that("Reuse observed rows across gaps in ordered quantile columns", {
+  x <- seq(-4, 7, length.out = 2048L)
+  x[seq(1L, 2048L, 7L)] <- NA_real_
+  p <- stats::quantile(x, seq(0, 1, length.out = 5L), na.rm = TRUE, names = FALSE)
+  expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 4L), expected)
+})

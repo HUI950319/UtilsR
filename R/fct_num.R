@@ -254,11 +254,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     n <- length(x)
     source <- x
     if (plain_x && has_na && n >= 1024L && (is.na(x[[1L]]) || is.na(x[[n]]))) {
-      observed <- which(!is.na(x))
-      if (length(observed) >= 1024L &&
-          observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
-        source <- x[observed]
-      }
+      source <- x[!is.na(x)]
     }
     observed_n <- length(source)
     descending <- FALSE
