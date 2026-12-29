@@ -3168,3 +3168,8 @@ test_that("Keep incomplete repeated dates on the distinct instant path", {
   expect_identical(fct_cat(x), factor(x))
   expect_identical(fct_cat(x[rep(2L, 1200L)]), factor(x[rep(2L, 1200L)]))
 })
+
+test_that("Reuse complete logical endpoints for short mixed factors", {
+  x <- c(last = TRUE, unknown = NA, first = FALSE)
+  expect_identical(fct_cat(x), factor(x))
+})
