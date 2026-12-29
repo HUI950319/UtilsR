@@ -321,11 +321,14 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     } else {
       stats::quantile(x, probs = probs, na.rm = TRUE)
     }
-    if (anyNA(bin_breaks)) {
+    increasing <- !is.object(bin_breaks) && isFALSE(is.unsorted(bin_breaks, strictly = TRUE))
+    if (!increasing && anyNA(bin_breaks)) {
       cli::cli_abort("Quantile cut points are undefined for {.arg x}; use explicit {.arg breaks} for infinite observations.")
     }
     # Deduplicate (ties in quantiles)
-    if (is.unsorted(bin_breaks, strictly = TRUE)) bin_breaks <- unique(bin_breaks)
+    if (!increasing && (!is.object(bin_breaks) || is.unsorted(bin_breaks, strictly = TRUE))) {
+      bin_breaks <- unique(bin_breaks)
+    }
     n_groups <- length(bin_breaks) - 1L
     if (n_groups < 1L) {
       cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")

@@ -1886,3 +1886,10 @@ test_that("Read repeated fractional observations from cumulative counts for many
   expected <- cut(x, p, labels = paste0("g", 1:16), include.lowest = TRUE)
   expect_identical(fct_num(x, nbins = 16), expected)
 })
+
+test_that("Avoid an extra missingness pass for finite strictly ordered quantile breaks", {
+  x <- seq_len(1001L)
+  p <- stats::quantile(x, seq(0, 1, length.out = 5L), na.rm = TRUE, names = FALSE)
+  expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 4L), expected)
+})
