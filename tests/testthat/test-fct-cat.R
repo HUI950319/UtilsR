@@ -3148,3 +3148,8 @@ test_that("Use contiguous sparse recode positions directly for small samples", {
   x <- factor(c(4, NA, 3, 5, 4), levels = 1:80)
   expect_identical(fct_cat(x, a = 3:4), factor(c("a", NA, "a", "5", "a"), levels = c("a", "5")))
 })
+
+test_that("Index contiguous sparse reorders without matching every short row", {
+  x <- ordered(c(8, 9, NA, 7), levels = 1:20)
+  expect_identical(fct_cat(x, 9L), ordered(c(8, 9, NA, 7), levels = c(9, (1:20)[-9])))
+})

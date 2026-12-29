@@ -587,7 +587,7 @@ fct_cat <- function(x, ...,
       codes
     } else if (identical(tally$row_codes, observed)) {
       positions
-    } else if (length(x) >= 1024L && length(observed) > 1L &&
+    } else if (length(observed) > 1L &&
                observed[[length(observed)]] - observed[[1L]] + 1L == length(observed)) {
       offset <- observed[[1L]] - 1L
       positions[if (offset) tally$row_codes - offset else tally$row_codes]
