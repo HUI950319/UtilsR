@@ -2646,3 +2646,10 @@ test_that("Order recurring decimal categories once and reuse the group codes", {
   out <- fct_to_combine(x, rep("X", 1500L), sep = "")
   expect_identical(out, factor(paste0(x, "X"), levels = c("-1.5X", "1.5X", "3.25X")))
 })
+
+test_that("650,  in_order <- !descending && is.null(ends) && (ascending || isFALSE(is.unsorted(ord)))
+  first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord],654,    field <- if (in_order && keys == group_n) codes[[i]] else codes[[i]][first],668,  } else if (length(ord) > 1L && !in_order) {", {
+  x <- c(1L, 1L, 2L, 3L)
+  y <- c("a", "b", "a", "z")
+  expect_identical(fct_to_combine(x, y, sep = ""), factor(c("1a", "1b", "2a", "3z")))
+})

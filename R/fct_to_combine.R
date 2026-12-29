@@ -696,11 +696,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
       do.call(order, unname(ordering_codes))
     } else order(if (is.null(first)) packed_wide else packed_wide[first])
   }
+  in_order <- !descending && is.null(ends) && (ascending || isFALSE(is.unsorted(ord)))
   first <- if (is.null(first)) ord else if (!is.null(ends) && !reversed) first else first[ord]
   lvls <- do.call(paste, c(lapply(seq_along(inputs), function(i) {
     labels <- inputs[[i]]$labels
     if (length(labels) == 1L && length(first) && early_filter) return(labels)
-    field <- if (ascending) codes[[i]] else codes[[i]][first]
+    field <- if (in_order && keys == group_n) codes[[i]] else codes[[i]][first]
     labels[field]
   }), list(sep = sep)))
   if (length(lvls) > 1L && anyDuplicated(lvls)) {
@@ -714,7 +715,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     result <- ord
   } else if (length(runs)) {
     result <- rep.int(ord, runs)
-  } else if (length(ord) > 1L && is.unsorted(ord)) {
+  } else if (length(ord) > 1L && !in_order) {
     positions <- integer(length(ord))
     positions[ord] <- seq_along(ord)
     result <- positions[ids]
