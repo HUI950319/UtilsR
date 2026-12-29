@@ -587,6 +587,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
         which(present) - 1L
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
       prefix <- length(key) > 0L && key[[length(key)]] == length(key) - 1L
+      full_grid <- length(varying) > 1L && length(key) == space
+      stride <- 1L
       fields <- vector("list", length(codes))
       if (shared) {
         labels <- inputs[[1L]]$labels
@@ -595,6 +597,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
       } else for (j in seq.int(length(codes), 1L)) {
         if (sizes[[j]] == 1L) {
           fields[[j]] <- inputs[[j]]$labels
+        } else if (full_grid) {
+          fields[[j]] <- rep(inputs[[j]]$labels, each = stride, length.out = space)
+          stride <- stride * sizes[[j]]
         } else {
           leading <- j == varying[[1L]]
           if (length(varying) == 1L && length(key) == sizes[[j]]) {

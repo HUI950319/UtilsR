@@ -2615,3 +2615,10 @@ test_that("Reuse shared codes instead of building a power of the same small dict
   out <- fct_to_combine(x, x, x, sep = "/")
   expect_identical(out, factor(rep(c("b/b/b", NA, "a/a/a"), 500L), levels = c("b/b/b", "a/a/a")))
 })
+
+test_that("Expand complete tuple grids directly from each field dictionary", {
+  a <- rep(c("b", "a"), 600L)
+  b <- rep(c("x", "y", "z"), 400L)
+  out <- fct_to_combine(a, b, sep = "")
+  expect_identical(out, factor(paste0(a, b), levels = c("ax", "ay", "az", "bx", "by", "bz")))
+})
