@@ -2578,3 +2578,10 @@ test_that("Reuse missingness checks on adjacent ordinary fields in shorter table
   out <- fct_to_combine(x, x, x)
   expect_identical(out, factor(c("a & a & a", NA, "b & b & b")))
 })
+
+test_that("Reuse the first encoded column for separated aliases in wide input lists", {
+  x <- rep(c("a", NA, "c", "b"), 400)
+  v <- rep(c(1L, 3L, 2L, 2L), 400)
+  out <- fct_to_combine(x, v, x, sep = "")
+  expect_identical(out, factor(rep(c("a1a", NA, "c2c", "b2b"), 400)))
+})

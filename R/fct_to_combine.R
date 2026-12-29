@@ -544,12 +544,14 @@ fct_to_combine.default <- function(..., sep = " & ") {
       value <- if (is.null(complete_rows)) args[[1L]] else args[[1L]][complete_rows]
       inputs <- rep(list(encode_input(value)), length(args))
     } else {
-      previous <- encoded <- NULL
+      previous <- encoded <- first_encoded <- NULL
       inputs <- unname(lapply(args, function(value) {
         if (n >= 1024L && rlang::is_reference(value, previous)) return(encoded)
+        if (!is.null(first_encoded) && rlang::is_reference(value, args[[1L]])) return(first_encoded)
         subset <- if (is.null(complete_rows)) value else value[complete_rows]
         result <- encode_input(subset)
         if (n >= 1024L) {
+          if (is.null(previous) && n_args > 2L) first_encoded <<- result
           previous <<- value
           encoded <<- result
         }
