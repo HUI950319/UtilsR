@@ -520,6 +520,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
     inputs <- unname(lapply(args, encode_input))
     incomplete <- vapply(args, function(x) {
       if (!is.object(x)) return(anyNA(x))
+      if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
+        return(anyNA(unclass(x)))
+      }
       .native_time_na(x) %||% TRUE
     }, logical(1L))
     missing_rows <- missing_union(if (all(incomplete)) args else args[incomplete])

@@ -2560,3 +2560,9 @@ test_that("Detect complete native time inputs without materializing missing-row 
   out <- fct_to_combine(x, 1:3, sep = "/")
   expect_identical(out, factor(paste(x, 1:3, sep = "/")))
 })
+
+test_that("Reuse complete factor checks in combinations with classed columns", {
+  x <- as.Date("2025-01-01") + c(0, 3, 1)
+  y <- ordered(c("a", "b", "a"))
+  expect_identical(fct_to_combine(x, y), factor(paste(x, y, sep = " & ")))
+})
