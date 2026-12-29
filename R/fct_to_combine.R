@@ -247,7 +247,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       (n_args <= 12L && n >= 4096L)) &&
       all(vapply(args, function(x) is.logical(x) && !is.object(x), logical(1L)))) {
     # Missing flag values propagate through the tuple code.
-    shared_flags <- n >= 1024L && if (n_args == 2L) identical(args[[1L]], args[[2L]]) else
+    shared_flags <- if (n_args == 2L && n < 1024L) rlang::is_reference(args[[1L]], args[[2L]]) else
+      n >= 1024L && if (n_args == 2L) identical(args[[1L]], args[[2L]]) else
       all(vapply(args[-1L], rlang::is_reference, logical(1L), y = args[[1L]]))
     if (shared_flags) {
       flags <- args[[1L]]

@@ -2542,3 +2542,9 @@ test_that("Pack nine to twelve logical columns into bounded integer keys", {
   expected[is.na(inputs[[1L]])] <- NA_character_
   expect_identical(out, factor(expected))
 })
+
+test_that("Reuse a shared logical flag for short repeated combination columns", {
+  x <- c(row = TRUE, gap = NA, other = FALSE)
+  out <- fct_to_combine(x, x)
+  expect_identical(out, factor(c("TRUE & TRUE", NA, "FALSE & FALSE")))
+})
