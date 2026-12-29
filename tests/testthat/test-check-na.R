@@ -3395,3 +3395,12 @@ test_that("Reject nonfactor cell dimensions before reducing the maximum width", 
   d <- data.frame(group = factor(rep(letters[1:2], 2048L)), value = 1:4096)
   expect_null(.factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Resolve nonadjacent aliases of the first cell dimension without a list search", {
+  x <- factor(rep(c("a", "b"), 2048))
+  y <- ordered(rep(c("A", "B"), each = 2048))
+  d <- vctrs::new_data_frame(list(x = x, y = y, again = x))
+  z <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(z$again, z$x)
+  expect_identical(z$n, rep(1024L, 4))
+})

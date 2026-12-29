@@ -742,8 +742,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     same <- if (!length(varying)) 0L else if (length(varying) > 1L &&
       rlang::is_reference(columns[[varying[[length(varying)]]]], columns[[j]])) {
       length(varying)
-    } else if (length(varying) == 1L) {
-      as.integer(rlang::is_reference(columns[[varying[[1L]]]], columns[[j]]))
+    } else if (rlang::is_reference(columns[[varying[[1L]]]], columns[[j]])) {
+      1L
+    } else if (length(varying) <= 2L) {
+      0L
     } else {
       match(TRUE, vapply(columns[varying], rlang::is_reference, logical(1L), y = columns[[j]]),
             nomatch = 0L)
