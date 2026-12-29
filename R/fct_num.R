@@ -509,7 +509,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   break_text <- as.character(breaks)
   distinct_integers <- n > 1L && is.integer(breaks) && !is.object(breaks) &&
     isFALSE(is.unsorted(breaks, strictly = TRUE))
-  if (n > 1L && !distinct_integers && anyDuplicated(break_text)) {
+  if (n > 1L && !distinct_integers &&
+      (if (n == 2L) identical(break_text[[1L]], break_text[[2L]]) else anyDuplicated(break_text))) {
     break_text <- sprintf("%.17g", breaks)
   }
   middle <- if (n >= 2L) paste0(break_text[-n], "-", break_text[-1L])

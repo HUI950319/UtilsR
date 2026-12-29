@@ -1805,3 +1805,10 @@ test_that("Reverse short descending cut dictionaries before considering general 
   x <- c(NA, 6:1, 0, Inf)
   expect_identical(fct_num(x, 5:1), cut(x, c(-Inf, 1:5, Inf), labels = c("below_1", "1-2", "2-3", "3-4", "4-5", "above_5")))
 })
+
+test_that("Check two formatted thresholds directly for a precision collision", {
+  b <- c(1, 1 + 1e-15)
+  f <- fct_num(c(b, 2), b)
+  expect_identical(as.integer(f), 1:3)
+  expect_identical(levels(f)[[2L]], paste(sprintf("%.17g", b), collapse = "-"))
+})
