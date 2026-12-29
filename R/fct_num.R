@@ -513,7 +513,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       (if (n == 2L) identical(break_text[[1L]], break_text[[2L]]) else anyDuplicated(break_text))) {
     break_text <- sprintf("%.17g", breaks)
   }
-  middle <- if (n >= 2L) paste0(break_text[-n], "-", break_text[-1L])
+  middle <- if (n == 2L) paste0(break_text[[1L]], "-", break_text[[2L]]) else
+    if (n > 2L) paste0(break_text[-n], "-", break_text[-1L])
   c(paste0("below_", break_text[1L]), middle, paste0("above_", break_text[n]))
 }
 

@@ -1812,3 +1812,8 @@ test_that("Check two formatted thresholds directly for a precision collision", {
   expect_identical(as.integer(f), 1:3)
   expect_identical(levels(f)[[2L]], paste(sprintf("%.17g", b), collapse = "-"))
 })
+
+test_that("Format the sole interior interval without slicing both threshold vectors", {
+  expect_identical(levels(fct_num(1:4, c(a = -2, b = 2))),
+                   c("below_-2", "-2-2", "above_2"))
+})
