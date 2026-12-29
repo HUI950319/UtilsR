@@ -2792,3 +2792,8 @@ test_that("Skip empty UpSet variable subsets after successful name validation", 
                    plt_upset(d, vars, levels = TRUE, output = "data"))
   expect_error(f(d, c("a", "unknown"), output = "data"), "not found")
 })
+
+test_that("Count nested intervals from distinct right endpoints", {
+  sets <- list(a = 2:12, b = 2:5, c = 2:7, d = 2:5, e = integer())
+  expect_identical(.upset_observed_intersections(sets), 3L)
+})
