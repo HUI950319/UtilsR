@@ -175,7 +175,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       }
       count
     }, numeric(1L), USE.NAMES = FALSE)
-    special_count <- rep.int(0, ncol(data))
+    special_count <- 0
   } else {
     previous_levels <- previous_hits <- NULL
     cache_dictionary <- ncol(data) >= 8L
@@ -268,7 +268,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   in_order <- identical(rows, seq_along(missing_count))
   if (!in_order) {
     missing_count <- missing_count[rows]
-    special_count <- special_count[rows]
+    if (!skip_special) special_count <- special_count[rows]
   }
   res_na <- data.frame(
     variable = if (in_order) names(data) else names(data)[rows],

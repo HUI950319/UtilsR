@@ -3448,3 +3448,10 @@ test_that("Count ordinary factors without levels before building a quality tally
   expect_identical(tab[["_data"]]$missing_combined, c("3 (100.0%)", "1 (33.3%)"))
   expect_identical(tab[["_data"]]$special_combined, c("0 (0.0%)", "1 (33.3%)"))
 })
+
+test_that("Defer disabled marker counts to the displayed report rows", {
+  d <- data.frame(a = c(1, 2), b = c(1, NA), c = c(NA, NA), d = c("NA", "ok"))
+  invisible(capture.output(tab <- check_na(d, special = character())))
+  expect_identical(tab[["_data"]]$variable, c("c", "b"))
+  expect_identical(tab[["_data"]]$special_combined, rep("0 (0.0%)", 2L))
+})
