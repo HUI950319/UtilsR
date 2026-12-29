@@ -240,7 +240,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
 
   n <- lens[[1L]]
   n_args <- length(args)
-  if (!n && !any(vapply(args, is.object, logical(1L)))) {
+  if (!n && all(vapply(args, function(x) {
+    !is.object(x) || identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))
+  }, logical(1L)))) {
     return(structure(integer(), levels = character(), class = "factor"))
   }
   if (n_args >= 2L && (n_args <= 4L || (n_args <= 8L && n >= 1024L) ||

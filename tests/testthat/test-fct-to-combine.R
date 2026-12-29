@@ -2671,3 +2671,9 @@ test_that("Reuse the representative rows of repeated tuples already in order", {
   y <- c("a", "a", "b", "a", "a", "b")
   expect_identical(fct_to_combine(x, y, sep = ""), factor(paste0(x, y)))
 })
+
+test_that("Return empty native factor combinations before reading row endpoints", {
+  x <- ordered(character(), levels = c("a", "b"))
+  out <- tryCatch(fct_to_combine(logical(), x), error = identity)
+  expect_identical(out, factor(character()))
+})
