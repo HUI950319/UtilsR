@@ -232,7 +232,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   rows <- if (show_all) {
     same <- same_special && missing_count[[1L]] == missing_count[[length(missing_count)]] &&
       min(missing_count) == missing_count[[1L]] && max(missing_count) == missing_count[[1L]]
-    descending <- !same && length(missing_count) >= 32L &&
+    descending <- !same &&
       missing_count[[1L]] >= missing_count[[length(missing_count)]] &&
       isFALSE(is.unsorted(-missing_count, strictly = !same_special))
     if (same || descending) seq_along(missing_count) else if (same_special)
@@ -251,7 +251,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       if (tied_special && counts[[1L]] == counts[[length(counts)]] &&
           min(counts) == counts[[1L]] && max(counts) == counts[[1L]]) {
         selected
-      } else if (length(selected) >= 32L && counts[[1L]] >= counts[[length(counts)]] &&
+      } else if (counts[[1L]] >= counts[[length(counts)]] &&
           isFALSE(is.unsorted(-counts, strictly = !tied_special))) {
         selected
       } else {

@@ -3455,3 +3455,11 @@ test_that("Defer disabled marker counts to the displayed report rows", {
   expect_identical(tab[["_data"]]$variable, c("c", "b"))
   expect_identical(tab[["_data"]]$special_combined, rep("0 (0.0%)", 2L))
 })
+
+test_that("Keep short descending quality summaries in input order", {
+  d <- data.frame(a = rep(NA, 3L), b = c(NA, NA, 1), c = c(1, NA, 1), d = 1:3)
+  for (show in c(TRUE, FALSE)) {
+    invisible(capture.output(tab <- check_na(d, show_all = show)))
+    expect_identical(tab[["_data"]]$variable, if (show) letters[1:4] else letters[1:3])
+  }
+})
