@@ -2517,3 +2517,9 @@ test_that("Classify raw and non-vector combination inputs in one pass", {
   expect_error(fct_to_combine(as.raw(1:2), 1:2), "Raw vectors")
   expect_identical(as.character(fct_to_combine(1:2, 4:3)), c("1 & 4", "2 & 3"))
 })
+
+test_that("Return an empty combination directly for validated zero-row native columns", {
+  out <- fct_to_combine(integer(), character(), numeric())
+  expect_identical(out, factor(character()))
+  expect_error(fct_to_combine(integer(), 2L), "same length")
+})
