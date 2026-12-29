@@ -3112,3 +3112,9 @@ test_that("Identify both observed binary groups from the ends of short factors",
   out <- fct_cat(x, ref_idx = "B")
   expect_identical(out, ordered(c("B", NA, "Oth", "Oth"), levels = c("B", "Oth")))
 })
+
+test_that("Resolve one numeric recode directly against the level count", {
+  x <- ordered(c("a", "b", NA, "c"))
+  expect_identical(fct_cat(x, both = c(1, 3)), ordered(c("both", "b", NA, "both"), levels = c("both", "b")))
+  expect_error(fct_cat(x, bad = 1.5), "integer")
+})

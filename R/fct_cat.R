@@ -301,6 +301,10 @@ fct_cat <- function(x, ...,
   if (length(newlevels) == 0) return(x)
 
   lvls <- levels(x)
+  if (!checked_indices && length(newlevels) == 1L && is.numeric(newlevels[[1L]])) {
+    indices <- .check_integer_index(newlevels[[1L]], "recode index", length(lvls))
+    checked_indices <- TRUE
+  }
   if (!checked_indices) {
     literal_flags <- vapply(newlevels, function(i) is.character(i) && !is.object(i), logical(1L))
   }
