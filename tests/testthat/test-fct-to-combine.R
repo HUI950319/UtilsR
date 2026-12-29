@@ -2597,3 +2597,9 @@ test_that("Use compact integer tuple keys for medium length complete samples", {
   y <- rep(c("a", "a", "b", "b"), 64)
   expect_identical(fct_to_combine(x, y, sep = ":"), factor(paste(x, y, sep = ":")))
 })
+
+test_that("Derive compact field widths without extracting a second list of labels", {
+  x <- rep(c(2L, 1L), 750)
+  y <- rep(c("a", "b", "a"), 500)
+  expect_identical(fct_to_combine(y, x, sep = ""), factor(paste0(y, x)))
+})
