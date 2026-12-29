@@ -2683,3 +2683,8 @@ test_that("Use the sole incomplete classed column as the combination mask", {
   b <- factor(c("x", "y", "z"))
   expect_identical(fct_to_combine(a, b, sep = "/"), factor(c("2024-01-02/x", NA, "2024-01-04/z")))
 })
+
+test_that("Keep the known order of a single observed tuple", {
+  x <- rep("k", 12)
+  expect_identical(fct_to_combine(x, factor(rep(2L, 12))), factor(rep("k & 2", 12)))
+})
