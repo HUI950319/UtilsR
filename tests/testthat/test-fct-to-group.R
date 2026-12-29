@@ -535,3 +535,10 @@ test_that("Build uniform factor pairs without a temporary list of columns", {
   g <- unname(split(1:20, rep(1:10, each = 2)))
   expect_identical(levels(fct_to_group(x, g, "p", "-")), paste0("p", 1:10 * 2 - 1, "-", 1:10 * 2))
 })
+
+test_that("Treat entirely blank group names as one anonymous list", {
+  x <- factor(1:24)
+  g <- split(1:24, rep(1:8, each = 3))
+  names(g) <- rep(c("", NA_character_), 4L)
+  expect_identical(fct_to_group(x, g), fct_to_group(x, unname(g)))
+})

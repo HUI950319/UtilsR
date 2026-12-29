@@ -61,6 +61,7 @@ fct_to_group <- function(x, g_lis,
   unnamed <- if (is.null(cur_names)) seq_along(g_lis) else if (anyNA(cur_names) || "" %in% cur_names)
     which(cur_names %in% c("", NA_character_))
   if (length(unnamed)) {
+    if (length(unnamed) == length(g_lis)) cur_names <- NULL
     for (arg in c("name_prefix", "name_sep")) {
       value <- get(arg)
       if (!is.character(value) || !is.null(dim(value)) || length(value) != 1L || is.na(value))
