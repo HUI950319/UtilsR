@@ -569,7 +569,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   packed_wide <- NULL
   if (early_filter && shared_inputs && group_n >= 1024L && length(inputs[[1L]]$labels) > 64L) {
     packed_wide <- codes[[1L]]
-  } else if (early_filter && length(codes) >= 2L && length(codes) <= 8L && group_n >= 128L) {
+  } else if (early_filter && length(codes) >= 2L && length(codes) <= 12L && group_n >= 128L) {
     sizes <- vapply(inputs, function(field) length(field$labels), integer(1L))
     shared <- shared_inputs && sizes[[1L]] > 1L
     space <- if (shared) sizes[[1L]] else prod(sizes)

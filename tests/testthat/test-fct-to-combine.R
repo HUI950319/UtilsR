@@ -2622,3 +2622,9 @@ test_that("Expand complete tuple grids directly from each field dictionary", {
   out <- fct_to_combine(a, b, sep = "")
   expect_identical(out, factor(paste0(a, b), levels = c("ax", "ay", "az", "bx", "by", "bz")))
 })
+
+test_that("Pack compact categorical tables with up to twelve input columns", {
+  d <- lapply(1:10, function(i) factor(rep(c("x", if (i %% 2L) "z" else "y"), 600L)))
+  out <- do.call(fct_to_combine, d)
+  expect_identical(out, factor(do.call(paste, c(d, list(sep = " & ")))))
+})
