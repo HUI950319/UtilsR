@@ -3404,3 +3404,12 @@ test_that("Resolve nonadjacent aliases of the first cell dimension without a lis
   expect_identical(z$again, z$x)
   expect_identical(z$n, rep(1024L, 4))
 })
+
+test_that("Visit validated cell keys without constructing a frame minus aliases", {
+  x <- ordered(rep(c("z", "a"), 2048), levels = c("z", "a"))
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
+  out <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(out$a, x[1:2])
+  expect_identical(out$b, out$c)
+  expect_identical(out$n, rep(2048L, 2L))
+})
