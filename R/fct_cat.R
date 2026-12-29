@@ -153,7 +153,8 @@ fct_cat <- function(x, ...,
   if (!is.null(groups)) {
     n_levels <- nlevels(x)
     indices <- NULL
-    if (length(groups) >= 1024L && all(vapply(groups, function(i) {
+    if ((length(groups) >= 1024L || (length(groups) >= 8L && !is.object(groups))) &&
+        all(vapply(groups, function(i) {
       (is.integer(i) || is.double(i)) && is.null(attributes(i))
     }, logical(1L)))) {
       codes <- unlist(groups, use.names = FALSE)

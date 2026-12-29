@@ -3066,3 +3066,9 @@ test_that("Apply distinct factor labels and clean metadata in one attribute upda
   expect_identical(out, ordered(c(a = "high", b = NA, c = "low"), levels = c("low", "high")))
   expect_identical(attr(x, "scores"), c(4, 8))
 })
+
+test_that("Batch bounds checks for medium sized numeric recode groups", {
+  x <- factor(c(1:16, NA), levels = 1:16)
+  g <- split(as.double(1:16), rep(letters[1:8], each = 2L))
+  expect_identical(fct_cat(x, groups = g), factor(c(rep(letters[1:8], each = 2L), NA)))
+})
