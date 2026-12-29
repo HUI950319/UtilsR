@@ -2498,3 +2498,10 @@ test_that("Skip the wide packing loop for a single varying component", {
   x <- factor(1:5000)
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })
+
+test_that("Combine two selected data columns without assembling a call", {
+  d <- data.frame(a = c(1L, 2L, NA), b = c("x", "z", "q"))
+  out <- fct_to_combine(d, c("b", "a"), "pair", sep = "/")
+  expect_identical(out$pair, factor(c("x/1", "z/2", NA)))
+  expect_identical(out[c("a", "b")], d)
+})

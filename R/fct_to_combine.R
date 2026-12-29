@@ -167,7 +167,9 @@ fct_to_combine.data.frame <- function(x, vars, var_name = NULL, sep = " & ", ...
   fields <- if (direct) {
     unname(as.list(x))
   } else lapply(positions, function(j) x[[j]])
-  combined <- do.call(fct_to_combine.default, c(fields, list(sep = sep)))
+  combined <- if (length(fields) == 2L) {
+    fct_to_combine.default(fields[[1L]], fields[[2L]], sep = sep)
+  } else do.call(fct_to_combine.default, c(fields, list(sep = sep)))
   if (new_var %in% frame_names && identical(x[[new_var]], combined)) return(x)
   if (inherits(x, "data.table")) {
     if (!requireNamespace("data.table", quietly = TRUE)) {
