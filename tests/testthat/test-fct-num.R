@@ -1800,3 +1800,8 @@ test_that("Accept increasing threshold pairs using their endpoint comparison", {
   x <- c(NA, -Inf, 0, 2, 3, Inf)
   expect_identical(as.integer(fct_num(x, c(0, 2))), c(NA_integer_, 1L, 1L, 2L, 3L, 3L))
 })
+
+test_that("Reverse short descending cut dictionaries before considering general sorting", {
+  x <- c(NA, 6:1, 0, Inf)
+  expect_identical(fct_num(x, 5:1), cut(x, c(-Inf, 1:5, Inf), labels = c("below_1", "1-2", "2-3", "3-4", "4-5", "above_5")))
+})
