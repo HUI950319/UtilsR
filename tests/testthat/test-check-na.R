@@ -3487,3 +3487,11 @@ test_that("Use singleton and empty text directly as marker dictionaries", {
   expect_identical(.count_special_values(NA_character_), 0)
   expect_identical(.count_special_values("A", special = c("^b$", "^a$")), 1)
 })
+
+test_that("Exclude a differing midpoint before comparing a complete text column", {
+  x <- rep("ok", 1200L)
+  x[[600L]] <- "unknown"
+  expect_identical(.count_special_values(x), 1)
+  x[[600L]] <- NA_character_
+  expect_identical(.count_special_values(x, "^ok$"), 1199)
+})

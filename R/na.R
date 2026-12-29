@@ -494,7 +494,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       n <- length(x)
       first <- if (n >= 1024L && !is.object(x)) x[[1L]]
       if (length(first) && !is.na(first) && Encoding(first) != "bytes" &&
-          identical(first, x[[n]]) && isTRUE(all(x == first))) {
+          identical(first, x[[n]]) && identical(first, x[[n %/% 2L]]) &&
+          isTRUE(all(x == first))) {
         return(if (.is_special_value(first, special)) n + 0 else 0)
       }
       if (n >= 1024L && !is.object(x) && is.null(dim(x))) {
