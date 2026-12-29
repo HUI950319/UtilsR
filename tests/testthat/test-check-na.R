@@ -3423,3 +3423,12 @@ test_that("Decode a complete factor grid by repeating its level codes", {
   expect_identical(z$b, ordered(rep(1:3, 2)))
   expect_identical(z$n, rep(800L, 6L))
 })
+
+test_that("Reuse marker scans for short shared text and factor columns", {
+  x <- c("observed", "skip", NA_character_, "other")
+  y <- ordered(x)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = y, d = y))
+  invisible(capture.output(tab <- check_na(d, special = "^skip$")))
+  expect_identical(tab[["_data"]]$special_combined, rep("1 (25.0%)", 4L))
+  expect_identical(tab[["_data"]]$data_type, rep(c("character", "ordered"), each = 2L))
+})

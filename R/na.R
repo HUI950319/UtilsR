@@ -156,7 +156,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))
   }
   cacheable_column <- function(x) {
-    length(x) >= 1024L && ((!is.object(x) && is.atomic(x)) || ordinary_factor(x) ||
+    (length(x) >= 1024L || (!skip_special && (is.character(x) || is.factor(x)))) &&
+      ((!is.object(x) && is.atomic(x)) || ordinary_factor(x) ||
       identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")) ||
       identical(class(x), "difftime") || identical(class(x), c("hms", "difftime")))
   }
