@@ -1850,3 +1850,10 @@ test_that("Sequence plain equal-width cut points without generic dispatch", {
   expect_identical(fct_num(x, nbins = 3, type = "equal"),
                    cut(x, seq(-4, 5, length.out = 4), labels = c("low", "middle", "high"), include.lowest = TRUE))
 })
+
+test_that("Read type seven ranks directly for medium ordered samples", {
+  x <- seq(-9.5, 5.4, length.out = 252)
+  p <- stats::quantile(x, seq(0, 1, length.out = 5L), na.rm = TRUE, names = FALSE)
+  expected <- cut(x, p, labels = c("low", "medium", "high", "very_high"), include.lowest = TRUE)
+  expect_identical(fct_num(x, nbins = 4L), expected)
+})
