@@ -3089,3 +3089,9 @@ test_that("Validate positional reorder arguments as a batch for medium lists", {
   out <- do.call(fct_cat, c(list(x), as.list(16:1)))
   expect_identical(out, ordered(c(1:16, NA), levels = 16:1))
 })
+
+test_that("Skip a level lookup for an empty character reorder", {
+  x <- ordered(c("z", "x", NA), levels = c("y", "z", "x"))
+  attr(x, "tag") <- "source"
+  expect_identical(fct_cat(x, character()), x)
+})

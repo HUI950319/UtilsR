@@ -243,6 +243,7 @@ fct_cat <- function(x, ...,
       new_order <- if (length(dots) == 1L && is.null(attributes(dots[[1L]]))) {
         dots[[1L]]
       } else unname(c(...))
+      if (!length(new_order) && !is.object(new_order) && is.null(names(cur))) return(x)
       if (length(new_order) >= 128L && length(new_order) <= length(cur) &&
         identical(new_order, if (length(new_order) == length(cur)) cur else cur[seq_along(new_order)]) &&
         !anyDuplicated(new_order)) return(x)
