@@ -3441,3 +3441,10 @@ test_that("Check shared column identity before repeating cache eligibility tests
     expect_identical(tab[["_data"]]$missing_combined, rep("500 (33.3%)", 4L))
   }
 })
+
+test_that("Count ordinary factors without levels before building a quality tally", {
+  d <- data.frame(a = ordered(rep(NA_character_, 3L)), b = factor(c("ok", NA, "N/A")))
+  invisible(capture.output(tab <- check_na(d)))
+  expect_identical(tab[["_data"]]$missing_combined, c("3 (100.0%)", "1 (33.3%)"))
+  expect_identical(tab[["_data"]]$special_combined, c("0 (0.0%)", "1 (33.3%)"))
+})

@@ -188,6 +188,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         return(c(missing, markers))
       }
       lvls <- levels(x)
+      if (!length(lvls)) return(c(length(x), 0))
       check_dictionary <- length(x) >= 4096L && length(lvls) <= 64L &&
         all(validEnc(lvls)) && !any(Encoding(lvls) == "bytes")
       tally <- if (!check_dictionary) .factor_tally(x)
