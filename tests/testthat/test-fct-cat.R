@@ -3187,3 +3187,8 @@ test_that("Reuse a sorted dictionary of recurring integer keys without a missing
   x[2L] <- NA_integer_
   expect_identical(fct_cat(x), factor(x))
 })
+
+test_that("Normalize named scalar positions on the integer fast path", {
+  x <- factor(c("b", NA, "c", "a"))
+  expect_identical(fct_cat(x, c(front = 2L)), stats::relevel(x, "b"))
+})
