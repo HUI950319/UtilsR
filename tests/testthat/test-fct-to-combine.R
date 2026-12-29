@@ -2548,3 +2548,9 @@ test_that("Reuse a shared logical flag for short repeated combination columns", 
   out <- fct_to_combine(x, x)
   expect_identical(out, factor(c("TRUE & TRUE", NA, "FALSE & FALSE")))
 })
+
+test_that("Build the complete three-flag label order directly from observed bits", {
+  g <- expand.grid(c(FALSE, TRUE), c(FALSE, TRUE), c(FALSE, TRUE))
+  out <- fct_to_combine(g[[1]], g[[2]], g[[3]], sep = "/")
+  expect_identical(out, factor(paste(g[[1]], g[[2]], g[[3]], sep = "/")))
+})

@@ -276,6 +276,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
     }
     labels <- if (n_args == 2L) {
       paste(keys >= 2L, bitwAnd(keys, 1L) != 0L, sep = sep)
+    } else if (n_args == 3L) {
+      paste(keys >= 4L, bitwAnd(keys, 2L) != 0L, bitwAnd(keys, 1L) != 0L, sep = sep)
     } else {
       fields <- lapply(seq.int(n_args - 1L, 0L), function(i) bitwAnd(keys, bitwShiftL(1L, i)) != 0L)
       do.call(paste, c(fields, list(sep = sep)))
