@@ -2797,3 +2797,8 @@ test_that("Count nested intervals from distinct right endpoints", {
   sets <- list(a = 2:12, b = 2:5, c = 2:7, d = 2:5, e = integer())
   expect_identical(.upset_observed_intersections(sets), 3L)
 })
+
+test_that("Count common-end interval memberships by their distinct starts", {
+  sets <- list(a = 20:40, b = 4:40, c = 40L, d = 4:40)
+  expect_identical(.upset_observed_intersections(sets), 3L)
+})
