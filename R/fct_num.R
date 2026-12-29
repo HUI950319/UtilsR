@@ -336,7 +336,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     if (any(!is.finite(rng))) {
       cli::cli_abort("{.arg x} must have finite endpoints for equal-width bins. Use explicit {.arg breaks} for infinite observations.")
     }
-    bin_breaks <- seq(rng[1], rng[2], length.out = nbins + 1L)
+    bin_breaks <- if (is.null(plain_range)) seq(rng[1], rng[2], length.out = nbins + 1L) else
+      seq.int(rng[[1L]], rng[[2L]], length.out = nbins + 1L)
     if (is.unsorted(bin_breaks, strictly = TRUE) && anyDuplicated(bin_breaks)) {
       cli::cli_abort("Cannot create {nbins} equal-width bins at the numeric precision of {.arg x}. Reduce {.arg nbins} or use explicit {.arg breaks}.")
     }

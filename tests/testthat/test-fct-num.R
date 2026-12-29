@@ -1844,3 +1844,9 @@ test_that("Generate quantile probabilities directly for the validated numeric bi
   p <- stats::quantile(x, seq(0, 1, length.out = 8), na.rm = TRUE)
   expect_identical(fct_num(x, nbins = 7), cut(x, p, labels = paste0("g", 1:7), include.lowest = TRUE))
 })
+
+test_that("Sequence plain equal-width cut points without generic dispatch", {
+  x <- c(-4:5, NA)
+  expect_identical(fct_num(x, nbins = 3, type = "equal"),
+                   cut(x, seq(-4, 5, length.out = 4), labels = c("low", "middle", "high"), include.lowest = TRUE))
+})
