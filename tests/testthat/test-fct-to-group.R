@@ -561,3 +561,9 @@ test_that("Format unnamed pairs together when mixed group sizes are already labe
   out <- fct_to_group(factor(1:14), g)
   expect_identical(levels(out), c("a", "g2/3", "b", "g5/6", "g7/8", "g9/10", "g11/12", "g13/14"))
 })
+
+test_that("Avoid computing group width extrema for fully named medium lists", {
+  x <- ordered(c(1:20, NA))
+  g <- split(1:20, rep(letters[1:10], each = 2L))
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = g))
+})
