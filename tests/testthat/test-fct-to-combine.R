@@ -2572,3 +2572,9 @@ test_that("Share input encoding for short repeated factor pairs", {
   out <- fct_to_combine(x, x, sep = "/")
   expect_identical(out, factor(c("m/m", "k/k", "m/m", NA), levels = c("m/m", "k/k")))
 })
+
+test_that("Reuse missingness checks on adjacent ordinary fields in shorter tables", {
+  x <- factor(c("a", NA, "b"))
+  out <- fct_to_combine(x, x, x)
+  expect_identical(out, factor(c("a & a & a", NA, "b & b & b")))
+})

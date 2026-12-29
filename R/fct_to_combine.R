@@ -375,7 +375,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
     previous <- NULL
     previous_missing <- FALSE
     incomplete <- vapply(args, function(value) {
-      reusable <- length(value) >= 1024L
+      reusable <- length(args) > 1L
       if (reusable && rlang::is_reference(value, previous)) return(previous_missing)
       missing <- (reusable && !is.object(value) && !is.expression(value) && is.na(value[[length(value)]])) ||
         anyNA(if (is.object(value)) unclass(value) else value)
