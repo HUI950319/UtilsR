@@ -3162,3 +3162,9 @@ test_that("Format repeated unordered dates and times once per distinct instant",
     expect_identical(fct_cat(x), factor(x))
   }
 })
+
+test_that("Keep incomplete repeated dates on the distinct instant path", {
+  x <- as.Date("2024-02-01") + rep(c(3, NA, 4, 6), 300L)
+  expect_identical(fct_cat(x), factor(x))
+  expect_identical(fct_cat(x[rep(2L, 1200L)]), factor(x[rep(2L, 1200L)]))
+})

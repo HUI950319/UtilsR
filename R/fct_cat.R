@@ -649,8 +649,8 @@ fct_cat <- function(x, ...,
           if (decreasing) labels <- rev(labels)
           return(structure(rep.int(ids, sizes), names = names(x), levels = labels, class = "factor"))
         }
-      } else if (.pal_use_unique(raw) && !anyNA(raw)) {
-        keys <- sort(unique(raw))
+      } else if (.pal_use_unique(raw)) {
+        keys <- sort(unique(raw), na.last = NA)
         if (all(is.finite(keys))) {
           labels <- as.character(x[match(keys, raw)])
           if (!anyNA(labels) && !anyDuplicated(labels)) {
