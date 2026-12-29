@@ -571,11 +571,12 @@ fct_to_combine.default <- function(..., sep = " & ") {
     packed_wide <- codes[[1L]]
   } else if (early_filter && length(codes) >= 2L && length(codes) <= 8L && group_n >= 128L) {
     sizes <- vapply(inputs, function(field) length(field$labels), integer(1L))
-    space <- prod(sizes)
+    shared <- shared_inputs && sizes[[1L]] > 1L
+    space <- if (shared) sizes[[1L]] else prod(sizes)
     if (space > 0 && space <= 4096L) {
       # Lexicographic tuple codes keep small dictionaries bounded, instead
       # of hashing each row as a data frame.
-      varying <- if (space == 1L) integer() else which(sizes > 1L)
+      varying <- if (space == 1L) integer() else if (shared) 1L else which(sizes > 1L)
       packed <- codes[[if (length(varying)) varying[[1L]] else 1L]]
       if (length(varying) > 1L) {
         for (j in varying[-1L]) packed <- (packed - 1L) * sizes[j] + codes[[j]]
@@ -587,7 +588,11 @@ fct_to_combine.default <- function(..., sep = " & ") {
       constant <- length(key) == 1L && counts[[key + 1L]] == group_n
       prefix <- length(key) > 0L && key[[length(key)]] == length(key) - 1L
       fields <- vector("list", length(codes))
-      for (j in seq.int(length(codes), 1L)) {
+      if (shared) {
+        labels <- inputs[[1L]]$labels
+        if (length(key) != space) labels <- labels[key + 1L]
+        fields <- rep(list(labels), n_args)
+      } else for (j in seq.int(length(codes), 1L)) {
         if (sizes[[j]] == 1L) {
           fields[[j]] <- inputs[[j]]$labels
         } else {

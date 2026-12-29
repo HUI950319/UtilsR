@@ -2609,3 +2609,9 @@ test_that("Join pairs of compact combination labels without dynamic calls", {
   y <- rep(c(3L, 1L, 2L), 500)
   expect_identical(fct_to_combine(x, y, sep = "-"), factor(paste(x, y, sep = "-")))
 })
+
+test_that("Reuse shared codes instead of building a power of the same small dictionary", {
+  x <- factor(rep(c("b", NA, "a"), 500L), levels = c("c", "b", "a"))
+  out <- fct_to_combine(x, x, x, sep = "/")
+  expect_identical(out, factor(rep(c("b/b/b", NA, "a/a/a"), 500L), levels = c("b/b/b", "a/a/a")))
+})
