@@ -103,6 +103,10 @@ fct_to_group <- function(x, g_lis,
     } else {
       cur_names[unnamed] <- paste0(name_prefix, group_indices[unnamed])
     }
+  } else if (is.null(cur_names) && length(group_indices) && max_size == 1L) {
+    suffix <- character(length(sizes))
+    suffix[sizes == 1L] <- group_indices
+    cur_names <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && length(group_indices) && is.null(group_size) &&
              max_size <= 2L) {
     # Read short groups directly from the validated indices and their offsets.

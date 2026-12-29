@@ -542,3 +542,9 @@ test_that("Treat entirely blank group names as one anonymous list", {
   names(g) <- rep(c("", NA_character_), 4L)
   expect_identical(fct_to_group(x, g), fct_to_group(x, unname(g)))
 })
+
+test_that("Use validated singleton indices directly when unnamed groups include empty slots", {
+  x <- factor(1:6)
+  g <- list(1L, integer(), 2L, integer(), 3L, 4L, 5L, 6L)
+  expect_identical(fct_to_group(x, g), factor(paste0("g", 1:6)))
+})
