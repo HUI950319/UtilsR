@@ -4911,3 +4911,8 @@ test_that("Use the byte width of printable ASCII wrap results even for short not
   expect_identical(._pr_wrap("one two three", 7L),
                    as.character(cli::ansi_strwrap("one two three", width = 7L, exdent = 0L)))
 })
+
+test_that("Validate plain integer console limits without double truncation", {
+  expect_identical(._pr_count(3L, "limit", lower = 2L), 3L)
+  expect_invisible(._pr_count(0L, "limit"))
+})

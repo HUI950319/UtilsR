@@ -248,8 +248,9 @@
   ok <- is.numeric(value) && !is.object(value) && is.null(dim(value)) &&
     length(value) == 1L && !is.na(value)
   if (ok) {
-    ok <- (infinite && is.infinite(value) && value > 0) ||
-      (is.finite(value) && value >= lower && value == trunc(value))
+    ok <- if (is.integer(value)) value >= lower else
+      (infinite && is.infinite(value) && value > 0) ||
+        (is.finite(value) && value >= lower && value == trunc(value))
   }
   if (!ok) {
     extra <- paste0(if (infinite) ", or Inf" else "", if (null) ", or NULL" else "")
