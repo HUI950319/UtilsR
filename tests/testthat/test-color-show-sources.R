@@ -5415,3 +5415,12 @@ test_that("Use a single contrast transform for constant light channels", {
   x <- rep(128 / 255, 2048L)
   expect_identical(.pal_linear_channel(x), ((x + 0.055) / 1.055)^2.4)
 })
+
+test_that("Check the central colour before comparing a full ramp to its first stop", {
+  cols <- rep("#000000", 256L)
+  cols[128L] <- "#FFFFFF"
+  at <- c(0, 127 / 255, 1)
+  expected <- grDevices::colorRamp(cols)(at)
+  expect_identical(.pal_ramp(cols, at, 1),
+    grDevices::rgb(expected[, 1L], expected[, 2L], expected[, 3L], maxColorValue = 255))
+})

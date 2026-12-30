@@ -711,6 +711,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (length(cols) > 1L && (length(cols) >= 128L || length(at) >= 1024L) &&
       is.character(cols) && !is.object(cols) && length(at) &&
       identical(cols[[1L]], cols[[length(cols)]]) &&
+      identical(cols[[1L]], cols[[length(cols) %/% 2L]]) &&
       grepl("^[ -~]+$", cols[[1L]], useBytes = TRUE) && isTRUE(all(cols == cols[[1L]])) &&
       isTRUE(min(at) >= 0 && max(at) <= 1)) {
     cols <- cols[[1L]]
