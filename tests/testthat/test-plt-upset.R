@@ -2853,3 +2853,8 @@ test_that("Compact only populated UpSet sets for sparse row addresses", {
   sets <- list(c(2L, 101L), c(5L, 300L), integer(), c(8L, 405L))
   expect_identical(.upset_observed_intersections(sets), 3L)
 })
+
+test_that("Return zero UpSet codes for empty membership lists", {
+  x <- list(integer(), integer(), integer())
+  expect_identical(.upset_row_codes(x, 12L), integer(12L))
+})
