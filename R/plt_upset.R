@@ -419,7 +419,8 @@ plt_upset <- function(data,
       cli::cli_abort("{.arg vars} must contain unique, non-missing, non-empty column names.")
     }
     check_set_count(length(vars))
-    if (!identical(vars, names(data))) {
+    all_columns <- identical(vars, names(data))
+    if (!all_columns) {
       present <- vars %in% names(data)
       if (!all(present)) {
         missing_vars <- vars[!present]
@@ -428,7 +429,7 @@ plt_upset <- function(data,
     }
     selected <- if (inherits(data, "data.table")) {
       stats::setNames(lapply(vars, function(v) data[[v]]), vars)
-    } else if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
+    } else if (identical(class(data), "data.frame") && all_columns) data else data[vars]
     supported <- vapply(selected, function(x) {
       is.null(dim(x)) && (!is.list(x) || inherits(x, "POSIXlt")) && !is.expression(x)
     }, logical(1))

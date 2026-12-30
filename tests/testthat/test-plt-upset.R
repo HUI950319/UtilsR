@@ -2912,3 +2912,10 @@ test_that("Reuse named native vectors for matching UpSet selectors of the same t
   out <- plt_upset(d, names(d), output = "data")
   expect_identical(as.character(out$intersect_group), c("a", "b"))
 })
+
+test_that("Share validated dimensions for exact UpSet frame selections", {
+  d <- data.frame(a = c("Yes", "No"), b = c("No", "Yes"))
+  out <- plt_upset(d, names(d), output = "data")
+  expect_identical(out[names(d)], d)
+  expect_identical(as.character(out$intersect_group), c("a", "b"))
+})
