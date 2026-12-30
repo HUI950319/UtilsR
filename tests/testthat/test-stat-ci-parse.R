@@ -4406,3 +4406,10 @@ test_that("Decode shared interval fields once even in short input batches", {
   expect_identical(p$lower, p$estimate)
   expect_identical(p$unit, cbind(c(1, 1), c(1, 1), c(.1, .01)))
 })
+
+test_that("Select distinct confidence fields without hashing three column indices", {
+  x <- paste0(1:1050, " (0, ", 1:1050, ")")
+  p <- .ci_extract(x)
+  expect_identical(p$upper, as.double(1:1050))
+  expect_identical(p$lower, numeric(1050))
+})
