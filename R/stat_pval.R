@@ -710,8 +710,7 @@ stat_pval <- function(x,
       head[cut] <- retained
       width[cut] <- keep
     }
-    discarded <- substring(selected, keep + 1L)
-    next_digit <- substr(discarded, 1L, 1L)
+    next_digit <- substring(selected, keep + 1L, keep + 1L)
     increment <- which(next_digit > "5")
     if (!complete_cut) increment <- cut[increment]
     ties <- if (length(increment) < length(next_digit)) which(next_digit == "5")
@@ -724,8 +723,8 @@ stat_pval <- function(x,
       if (all(odd)) {
         round_up <- tied
       } else {
-        tails <- if (all_tied) discarded else discarded[ties]
-        round_up <- tied[odd | grepl("[1-9]", substring(tails, 2L))]
+          tails <- if (all_tied) selected else selected[ties]
+          round_up <- tied[odd | grepl("[1-9]", substring(tails, last_kept + 2L))]
       }
       increment <- if (length(increment)) c(increment, round_up) else round_up
     }

@@ -3217,3 +3217,8 @@ test_that("Use measured coefficient widths to recognize zero subnormal values", 
   z <- .format_tiny_pvalues(c("0", "-0.0", "1e-320"), 320L)
   expect_identical(substr(z, 1L, 1L), c("<", "<", "0"))
 })
+
+test_that("Delay reading long discarded decimal tails until a rounding tie", {
+  x <- c("2.5e-320", "2.501e-320", "3.50e-320", "4.49e-320")
+  expect_identical(substring(.format_tiny_pvalues(x, 320L), 322L), c("2", "3", "4", "4"))
+})
