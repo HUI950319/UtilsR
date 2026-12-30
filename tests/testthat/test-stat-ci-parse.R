@@ -4425,3 +4425,8 @@ test_that("Filter nonfinite values before expanding aliased numeric columns", {
   expect_identical(p$lower, c(1, NA, 2))
   expect_identical(p$upper, c(3, NA, 5))
 })
+
+test_that("Use byte widths for validated ASCII interval annotations of any length", {
+  x <- c("4 (1, 5) notes", "4 (1, 5)*")
+  expect_identical(.ci_extract(x)$trailing, c(TRUE, FALSE))
+})

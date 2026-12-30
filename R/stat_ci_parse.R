@@ -838,7 +838,7 @@ stat_ci_parse <- function(x,
     first <- if (complete_hit) starts[, k] else starts[hit, k]
     substring(text, first, first + width - 1L)
   })
-  size <- if (n >= 1024L && !length(rows)) nchar(text, type = "bytes") else nchar(text)
+  size <- if (!length(rows)) nchar(text, type = "bytes") else nchar(text)
   extra <- which(widths < size)
   has_trailing <- if (!length(extra)) NULL else if (length(extra) == length(hit)) {
     grepl("[^\\h\\v]", substring(text, widths + 1L), perl = TRUE)
