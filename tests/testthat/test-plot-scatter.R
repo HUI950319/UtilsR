@@ -819,6 +819,17 @@ test_that("PlotScatter2 rejects incomplete explicit mappings", {
   }
 })
 
+# These tests inspect the main plot or the margins. The separate fill
+# legend has its own rendering tests, including the gridExtra fallback.
+scatter2_panels <- with_test_bindings(PlotScatter2,
+  .make_scatter2_legend = function(...) patchwork::plot_spacer()
+)
+
+expect_scatter_fills <- function(p, colors, fills) {
+  for (i in c(2L, 4L)) expect_identical(ggplot2::layer_data(p[[i]], 1L)$fill, colors)
+  for (i in c(3L, 5L)) expect_identical(ggplot2::layer_data(p[[i]], 1L)$fill, fills)
+}
+
 test_that("PlotScatter2 matches complete named mappings by level", {
   data <- data.frame(x = 1:9, y = 9:1,
                      g = factor(rep(c("b", "a", "c"), each = 3),
@@ -827,19 +838,12 @@ test_that("PlotScatter2 matches complete named mappings by level", {
   colors <- c(c = "#336699", a = "#993333", b = "#339933", extra = "black")
   shapes <- c(Z = 15, X = 18, Y = 17, extra = 16)
   fills <- c(X = "#999933", Z = "#993399", Y = "#339999", extra = "white")
-  p <- PlotScatter2(data, "x", "y", "g", group2 = "h", colors = colors,
+  p <- scatter2_panels(data, "x", "y", "g", group2 = "h", colors = colors,
                     shapes = shapes, fill_colors_shape = fills)
   points <- ggplot2::ggplot_build(p[[1]])$data[[1]]
   expect_identical(points$colour, unname(colors[as.character(data$g)]))
   expect_identical(points$shape, unname(shapes[data$h]))
-  for (panel in c(2, 4)) {
-    boxes <- ggplot2::ggplot_build(p[[panel]])$data[[1]]
-    expect_identical(boxes$fill, unname(colors[c("b", "a", "c")]))
-  }
-  for (panel in c(3, 5)) {
-    boxes <- ggplot2::ggplot_build(p[[panel]])$data[[1]]
-    expect_identical(boxes$fill, unname(fills[c("Y", "X", "Z")]))
-  }
+  expect_scatter_fills(p, unname(colors[c("b", "a", "c")]), unname(fills[c("Y", "X", "Z")]))
 })
 
 test_that("PlotScatter2 matches unnamed mappings in order of first appearance", {
@@ -849,19 +853,12 @@ test_that("PlotScatter2 matches unnamed mappings in order of first appearance", 
   colors <- c("#336699", "#993333", "#339933", "black")
   shapes <- c(17, 18, 15, 16)
   fills <- c("#999933", "#993399", "#339999", "white")
-  p <- PlotScatter2(data, "x", "y", "g", group2 = "h", colors = colors,
+  p <- scatter2_panels(data, "x", "y", "g", group2 = "h", colors = colors,
                     shapes = shapes, fill_colors_shape = fills)
   points <- ggplot2::ggplot_build(p[[1]])$data[[1]]
   expect_identical(points$colour, rep(colors[1:3], each = 3))
   expect_identical(points$shape, rep(shapes[1:3], each = 3))
-  for (panel in c(2, 4)) {
-    boxes <- ggplot2::ggplot_build(p[[panel]])$data[[1]]
-    expect_identical(boxes$fill, colors[1:3])
-  }
-  for (panel in c(3, 5)) {
-    boxes <- ggplot2::ggplot_build(p[[panel]])$data[[1]]
-    expect_identical(boxes$fill, fills[1:3])
-  }
+  expect_scatter_fills(p, colors[1:3], fills[1:3])
 })
 
 test_that("PlotScatter2 labels shape fills from unnamed mappings", {
@@ -886,7 +883,7 @@ test_that("PlotScatter2 honors colour legend positions with and without shapes",
     list(group2 = "h", color = "none", shape = "right")
   )
   for (case in cases) {
-    p <- PlotScatter2(data, "x", "y", "g", group2 = case$group2,
+    p <- scatter2_panels(data, "x", "y", "g", group2 = case$group2,
                       legend_color_pos = case$color, legend_shape_pos = case$shape)
     grob <- ggplot2::ggplotGrob(p[[1]])
     if (case$color != "none") {
@@ -930,8 +927,8 @@ test_that("PlotScatter2 groups ellipses by colour independently of point shapes"
   set.seed(42)
   data <- data.frame(x = rnorm(40), y = rnorm(40),
                      g = rep(c("a", "b"), each = 20), h = rep(c("X", "Y"), 20))
-  single <- PlotScatter2(data, "x", "y", "g", show_ellipse = TRUE)
-  dual <- PlotScatter2(data, "x", "y", "g", group2 = "h", show_ellipse = TRUE)
+  single <- scatter2_panels(data, "x", "y", "g", show_ellipse = TRUE)
+  dual <- scatter2_panels(data, "x", "y", "g", group2 = "h", show_ellipse = TRUE)
   single_ellipse <- ggplot2::ggplot_build(single[[1]])$data[[2]]
   dual_ellipse <- ggplot2::ggplot_build(dual[[1]])$data[[2]]
   expect_length(unique(dual_ellipse$group), 2L)
@@ -960,7 +957,7 @@ test_that("PlotScatter2 aligns marginal numeric ranges with the main panel", {
   )
   for (mtype in c("boxplot", "violin", "violin_box")) {
     for (case in cases) {
-      p <- do.call(PlotScatter2, c(list(data, "x", "y", "g", marginal_type = mtype),
+      p <- do.call(scatter2_panels, c(list(data, "x", "y", "g", marginal_type = mtype),
                                   case))
       n_groups <- if (is.null(case$group2)) 1L else 2L
       expect_scatter_margins(p, ggplot2::ggplot_build(p[[1]]), n_groups)
@@ -1010,7 +1007,7 @@ test_that("PlotScatter2 keeps automatic annotation coordinates finite", {
          pos = c(-2, 5), want = c(-2, 5))
   )
   for (case in cases) {
-    p <- suppressWarnings(PlotScatter2(case$data, "x", "y", "g",
+    p <- suppressWarnings(scatter2_panels(case$data, "x", "y", "g",
                                        annot_text = "Annotation", annot_pos = case$pos))
     built <- ggplot2::ggplot_build(p[[1]])
     text <- built$data[[2]]
@@ -1037,7 +1034,8 @@ test_that("PlotScatter2 preserves numeric axes that are also grouping columns", 
     list(x = c(axis = "x"), y = "y", group = "x", x_top = FALSE)
   )
   for (case in cases) {
-    p <- do.call(PlotScatter2, c(list(data = data), case))
+    draw <- if (isTRUE(case$show_cor)) PlotScatter2 else scatter2_panels
+    p <- do.call(draw, c(list(data = data), case))
     built <- ggplot2::ggplot_build(p[[1]])
     expect_equal(built$data[[1]]$x, data[[case$x]])
     expect_equal(built$data[[1]]$y, data[[case$y]])
@@ -1251,7 +1249,7 @@ test_that("scatter statistics exclude SPSS user missing axis values", {
   labels <- function(plot) lapply(plot[[1L]]$layers, function(layer) layer$aes_params$label)
   expect_identical(labels(p), labels(q))
   expect_identical(is.na(as.double(p[[1L]]$data$Treat)), c(rep(FALSE, 7L), TRUE))
-  p2 <- PlotScatter2(d, "Control", "Treat", "group")
+  p2 <- scatter2_panels(d, "Control", "Treat", "group")
   expect_identical(is.na(as.double(p2[[1L]]$data$Treat)), c(rep(FALSE, 7L), TRUE))
   expect_identical(serialize(d, NULL), before)
 })
@@ -1510,7 +1508,7 @@ test_that("shared integer64 scatter columns keep both groups", {
   })
   first <- quiet(scatter1_main(d, "x", "y", "x", show_ellipse = FALSE,
     show_refline = FALSE, box_jitter = FALSE))
-  second <- quiet(PlotScatter2(d, "x", "y", "x"))[[1L]]
+  second <- quiet(scatter2_panels(d, "x", "y", "x"))[[1L]]
   third <- quiet(PlotScatter3(d, "x", "y", "x", test_method = "none", cor_method = "none",
     show_refline = FALSE))[[1L]]
   for (plot in list(first, second, third)) {
@@ -1582,12 +1580,12 @@ test_that("paired scatter rank correlation retains exact integer64 order", {
 
 test_that("marginal scatter annotation positions survive an overflowing span", {
   d <- data.frame(x = c(-1e308, -.5e308, .5e308, 1e308), y = 1:4, g = rep(c("A", "B"), each = 2L))
-  p <- PlotScatter2(d, "x", "y", "g", annot_text = "Label")
+  p <- scatter2_panels(d, "x", "y", "g", annot_text = "Label")
   text <- ggplot2::layer_data(p[[1L]], 2L)
   expect_true(is.finite(text$x))
   expect_equal(text$x / 1e308, -.96)
   expect_equal(text$y, 3.94)
-  manual <- PlotScatter2(d, "x", "y", "g", annot_text = "Label", annot_pos = c(0, 2))
+  manual <- scatter2_panels(d, "x", "y", "g", annot_text = "Label", annot_pos = c(0, 2))
   expect_identical(ggplot2::layer_data(manual[[1L]], 2L)$x, 0)
 })
 
@@ -1595,7 +1593,7 @@ test_that("scatter group levels omit SPSS user-missing codes", {
   skip_if_not_installed("haven")
   d <- data.frame(x = 1:6, y = 6:1,
     g = haven::labelled_spss(c(1, 1, 2, 2, 99, 99), na_values = 99))
-  p <- PlotScatter2(d, "x", "y", "g")[[1L]]
+  p <- scatter2_panels(d, "x", "y", "g")[[1L]]
   expect_identical(levels(p$data$g), c("1", "2"))
   expect_identical(is.na(p$data$g), c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE))
 })
@@ -1680,7 +1678,7 @@ test_that("scatter ellipse failures are isolated to the affected group", {
   draw <- list(
     function(data) scatter1_main(data, "x", "y", "g", show_ellipse = TRUE,
       show_refline = FALSE, box_jitter = FALSE),
-    function(data) PlotScatter2(data, "x", "y", "g", show_ellipse = TRUE)[[1L]]
+    function(data) scatter2_panels(data, "x", "y", "g", show_ellipse = TRUE)[[1L]]
   )
   for (fn in draw) {
     full <- quiet(ggplot2::layer_data(fn(d), 2L))
@@ -1947,7 +1945,7 @@ test_that("complete paired scatter coordinates avoid constructing a joined range
 
 test_that("scatter marginal annotations skip filtering complete axes", {
   d <- data.frame(x = seq(-1, 3, length.out = 12L), y = c(29:23, 50:46), g = rep(c("A", "B"), each = 6L))
-  fn <- with_test_bindings(PlotScatter2, "[" = function(x, i, ...) {
+  fn <- with_test_bindings(scatter2_panels, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(z)) && !missing(i) && is.logical(i) && all(i))
       stop("filtered complete scatter annotation coordinates")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
@@ -1956,7 +1954,7 @@ test_that("scatter marginal annotations skip filtering complete axes", {
     p <- f(d, "x", "y", "g", annot_text = "result")
     p[[1L]]$layers[[length(p[[1L]]$layers)]]$data
   }
-  expect_identical(draw(fn), draw(PlotScatter2))
+  expect_identical(draw(fn), draw(scatter2_panels))
 })
 
 test_that("unique inferred scatter groups retain their original value sequence", {
@@ -2034,28 +2032,27 @@ test_that("complete integer64 correlation vectors avoid a missingness scan", {
 test_that("scatter reuses the grouping factor shared by colour and shape", {
   d <- data.frame(x = 1:8, y = 2:9, group = rep(c("b", "a"), each = 4L))
   calls <- 0L
-  fn <- with_test_bindings(PlotScatter2, .scatter_group_factor = function(...) {
+  fn <- with_test_bindings(scatter2_panels, .scatter_group_factor = function(...) {
     calls <<- calls + 1L
     if (calls > 1L) stop("factored the shared scatter group twice")
     .scatter_group_factor(...)
   })
-  draw <- function(f) f(d, x = "x", y = "y", group = "group", group2 = "group")
-  p <- draw(fn)
+  p <- fn(d, "x", "y", "group", group2 = "group")
   expect_identical(calls, 1L)
-  expect_identical(p[[1L]]$data$group, draw(PlotScatter2)[[1L]]$data$group)
+  expect_identical(p[[1L]]$data$group, factor(d$group, levels = c("b", "a")))
 })
 
 test_that("complete ordered scatter palette mappings skip a missing-key comparison", {
   d <- data.frame(x = 1:6, y = 2:7, group = rep(c("a", "b"), each = 3L))
-  fn <- with_test_bindings(PlotScatter2, setdiff = function(x, y, ...) {
+  fn <- with_test_bindings(scatter2_panels, setdiff = function(x, y, ...) {
     if (identical(x, c("a", "b")) && identical(x, y))
       stop("searched an already aligned scatter palette for missing mappings")
     base::setdiff(x, y, ...)
   })
-  draw <- function(f, colors) f(d, x = "x", y = "y", group = "group", colors = colors)
-  colors <- c(a = "red", b = "blue")
-  expect_identical(draw(fn, colors)[[1L]]$data, draw(PlotScatter2, colors)[[1L]]$data)
-  expect_error(draw(fn, c(a = "red")), "missing mappings for: b")
+  draw <- function(colors) fn(d, "x", "y", "group", colors = colors)[[1L]]
+  expected <- transform(d, group = factor(group, levels = c("a", "b")))
+  expect_identical(draw(c(a = "red", b = "blue"))$data, expected)
+  expect_error(draw(c(a = "red")), "missing mappings for: b")
 })
 
 test_that("automatic scatter histogram endpoints avoid a finite difference copy", {
@@ -2274,7 +2271,7 @@ test_that("coincident scatter group roles keep the colour marginal palette", {
   d <- data.frame(x = 1:8, y = 9:2, g = rep(c("a", "b"), 4))
   colors <- c(a = "red", b = "blue")
   shapes <- c(a = 17L, b = 18L)
-  p <- PlotScatter2(d, "x", "y", "g", group2 = "g", colors = colors,
+  p <- scatter2_panels(d, "x", "y", "g", group2 = "g", colors = colors,
                     shapes = shapes, fill_colors_shape = c(a = "orange", b = "green"))
   for (side in 2:3) {
     layer <- ggplot2::layer_data(p[[side]], 1L)
@@ -2318,7 +2315,7 @@ test_that("reused marginal grouping does not force an unused shape fill mapping"
   d <- data.frame(x = 1:14, y = 14:1, g = rep(LETTERS[1:7], 2L),
                   h = rep(letters[1:7], 2L))
   shapes <- stats::setNames(15:21, LETTERS[1:7])
-  p <- PlotScatter2(d, "x", "y", "g", group2 = "g", shapes = shapes,
+  p <- scatter2_panels(d, "x", "y", "g", group2 = "g", shapes = shapes,
                     fill_colors_shape = stop("unused palette"))
   expect_identical(ggplot2::layer_data(p[[1L]], 1L)$shape, unname(shapes[d$g]))
   expect_error(PlotScatter2(d, "x", "y", "g", group2 = "h", shapes = unname(shapes)),
@@ -2799,7 +2796,7 @@ test_that("Automatic scatter annotation keeps mixed temporal axis coordinates", 
     stamp = as.POSIXct("2020-01-01", tz = "UTC") + (1:6) * 3600,
     group = rep(c("a", "b"), each = 3L))
   read_text <- function(x, y) {
-    p <- PlotScatter2(d, x, y, "group", annot_text = "Label")
+    p <- scatter2_panels(d, x, y, "group", annot_text = "Label")
     layer <- ggplot2::layer_data(p[[1L]], 2L)
     c(layer$x, layer$y)
   }
@@ -2818,7 +2815,7 @@ test_that("Finite numeric scatter marginals reuse the native expanded ranges", {
     if (identical(substitute(plot), quote(p_main))) stop("rebuilt the single point layer")
     native(plot, ...)
   }, .package = "ggplot2")
-  p <- PlotScatter2(d, x = "x", y = "y", group = "g")
+  p <- scatter2_panels(d, x = "x", y = "y", group = "g")
   expected <- native(p[[1L]])$layout$panel_params[[1L]]
   expect_identical(p[[2L]]$coordinates$limits$y, expected$y.range)
   expect_identical(p[[3L]]$coordinates$limits$y, expected$x.range)
@@ -2871,7 +2868,7 @@ test_that("Scatter calendar marginals keep native labels and aligned ranges", {
   skip_if_not_installed("patchwork")
   d <- data.frame(x = as.POSIXct("2025-01-01 12:00:00", tz = "America/New_York") + 3600 * (0:11),
                   y = as.Date("2024-12-01") + 1:12, group = rep(c("A", "B"), 6L))
-  p <- PlotScatter2(d, "x", "y", "group")
+  p <- scatter2_panels(d, "x", "y", "group")
   panel <- function(i) ggplot2::ggplot_build(p[[i]])$layout$panel_params[[1L]]
   expect_identical(panel(3L)$x.range, panel(1L)$x.range)
   expect_identical(panel(2L)$y.range, panel(1L)$y.range)
@@ -2948,7 +2945,7 @@ test_that("Explicit scatter annotation coordinates preserve date and instant axe
                   y = as.POSIXct("2025-01-01", tz = "UTC") + 3600 * seq_len(8L),
                   g = rep(c("a", "b"), 4L))
   at <- c(as.numeric(d$x[2L]), as.numeric(d$y[7L]))
-  expect_no_warning(p <- PlotScatter2(d, "x", "y", "g", annot_text = "marker", annot_pos = at))
+  expect_no_warning(p <- scatter2_panels(d, "x", "y", "g", annot_text = "marker", annot_pos = at))
   expect_s3_class(p[[1L]]$layers[[2L]]$data$x, "Date")
   expect_s3_class(p[[1L]]$layers[[2L]]$data$y, "POSIXct")
   annotation <- ggplot2::layer_data(p[[1L]], 2L)
@@ -2958,7 +2955,7 @@ test_that("Explicit scatter annotation coordinates preserve date and instant axe
 test_that("Automatic scatter annotations keep the class of an empty time axis", {
   data <- data.frame(day = rep(as.Date(NA), 4L), y = 1:4,
                      g = rep(c("a", "b"), each = 2L))
-  result <- suppressWarnings(PlotScatter2(data, "day", "y", "g",
+  result <- suppressWarnings(scatter2_panels(data, "day", "y", "g",
                                            annot_text = "Empty date axis", x_top = FALSE))
   layer <- result[[1L]]$layers[[2L]]
   expect_s3_class(layer$data[["x"]], "Date")
@@ -2992,13 +2989,13 @@ test_that("A shared calendar scatter axis is converted once before correlation",
 test_that("Built-in scatter mappings are ready to use in observed group order", {
   data <- data.frame(x = 1:8, y = 8:1,
                      g = rep(c("B", "A"), 4L), h = rep(c("d", "c"), each = 4L))
-  f <- with_test_bindings(PlotScatter2, anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(scatter2_panels, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(names(values))))
       stop("validated an internally generated scatter mapping")
     base::anyDuplicated(x, ...)
   })
   a <- f(data, "x", "y", "g", "h")
-  b <- PlotScatter2(data, "x", "y", "g", "h")
+  b <- scatter2_panels(data, "x", "y", "g", "h")
   key <- function(p) lapply(1:5, function(i) ggplot2::ggplot_build(p[[i]])$data)
   expect_identical(key(a), key(b))
   expect_error(f(data, "x", "y", "g", colors = "red"), "must supply at least 2")
@@ -3346,12 +3343,12 @@ test_that("Shared scatter axes reuse their converted marginal range", {
   values <- as.Date("2025-03-12") + seq_len(n)
   d <- data.frame(x = values, y = values, g = rep(c("a", "b"), length.out = n))
   calls <- 0L
-  f <- with_test_bindings(PlotScatter2, .scatter_margin_limits = function(bounds, values) {
+  f <- with_test_bindings(scatter2_panels, .scatter_margin_limits = function(bounds, values) {
     if (inherits(values, "Date")) calls <<- calls + 1L
     .scatter_margin_limits(bounds, values)
   })
   got <- f(d, "x", "y", "g")
-  want <- PlotScatter2(d, "x", "y", "g")
+  want <- scatter2_panels(d, "x", "y", "g")
   limits <- function(p) lapply(c(p[[2L]]$scales$scales, p[[3L]]$scales$scales), function(s) s$limits)
   expect_identical(limits(got), limits(want))
   expect_identical(calls, 1L)
@@ -3435,7 +3432,7 @@ test_that("Unordered factor scatter groups need no descending copy", {
 })
 
 test_that("Scatter annotations reuse finite native range with missing coordinates", {
-  f <- with_test_bindings(PlotScatter2, "[" = function(x, ...) {
+  f <- with_test_bindings(scatter2_panels, "[" = function(x, ...) {
     if (identical(substitute(x), quote(z)) && identical(substitute(list(...))[[2L]], quote(is.finite(z)))) stop("performed redundant work")
     base::"["(x, ...)
   })
@@ -3443,7 +3440,7 @@ test_that("Scatter annotations reuse finite native range with missing coordinate
   output <- function(fn) fn(d, "x", "y", "g", show_cor = FALSE,
                               annot_text = "observed")[[1L]]$layers
   one <- output(f)
-  two <- output(PlotScatter2)
+  two <- output(scatter2_panels)
   expect_identical(one[[2L]]$data, two[[2L]]$data)
 })
 
