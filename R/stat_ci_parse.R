@@ -1173,7 +1173,8 @@ stat_ci_parse <- function(x,
     distance <- abs(log_ratio(upper, estimate) - log_ratio(estimate, lower)) / w
     tolerance <- (ul[selected] / lower / 2 + uh[selected] / upper / 2 +
                     ue[selected] / estimate) / w
-    if (isTRUE(exp) && is.integer(selected)) {
+    if (isTRUE(exp) && (is.integer(selected) ||
+        (is.null(attributes(selected)) && is.null(attributes(distance)) && !anyNA(selected)))) {
       asymmetric <- ok
       asymmetric[selected] <- distance - tolerance > 0.2
       return(list(is_exp = ok, invalid = invalid, ambiguous = logical(n), asymmetric = asymmetric))

@@ -4492,3 +4492,10 @@ test_that("Bypass nonpositive ratio masks when every valid row is positive", {
   expect_identical(p$is_exp, v)
   expect_identical(p$invalid, logical(1100))
 })
+
+test_that("Write partial log scale scores directly for short unlabelled vectors", {
+  e <- c(2, 0, 3)
+  p <- .ci_scale(e, c(1, -1, 1.5), c(4, 1, 6), matrix(.01, 3, 3), TRUE, rep(TRUE, 3))
+  expect_identical(p$invalid, c(FALSE, TRUE, FALSE))
+  expect_identical(p$asymmetric, logical(3))
+})
