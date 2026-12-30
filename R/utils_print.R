@@ -143,6 +143,10 @@
       working <- keys
     }
   }
+  if (is.character(working) && !is.object(working) && length(working) < 128L &&
+      length(width) == 1L && is.numeric(width) && !is.na(width) &&
+      !any(grepl("[^ -~]", working, useBytes = TRUE)) &&
+      all(nchar(working, type = "bytes") <= width, na.rm = TRUE)) return(text)
   printable_ascii <- is.character(working) && length(working) >= 128L &&
     !any(grepl("[^ -~]", working, useBytes = TRUE))
   widths <- if (printable_ascii) nchar(working, type = "bytes") else

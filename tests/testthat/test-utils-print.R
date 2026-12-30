@@ -4895,3 +4895,9 @@ test_that("Avoid sampling uniform console labels before measuring their width", 
   expect_identical(._pr_trim(x, 30L), x)
   expect_identical(._pr_trim(x, 6L), rep(as.character(cli::ansi_strtrim(x[1], 6L)), length(x)))
 })
+
+test_that("Check short printable labels against the byte budget before measuring ANSI width", {
+  x <- c(a = "short", b = NA, c = "cell")
+  expect_identical(._pr_trim(x, 6L), x)
+  expect_identical(._pr_trim("ok", 2L), "ok")
+})
