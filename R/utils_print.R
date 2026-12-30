@@ -807,9 +807,11 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (!has_sig && !any(strong)) return(txt)
     stars <- character(length(txt))
     if (has_sig) {
-      two <- sig & below(0.01)
       stars[sig] <- "*"
-      stars[two] <- "**"
+      if (!numeric_input || !isTRUE(smallest >= 0.01)) {
+        two <- sig & below(0.01)
+        stars[two] <- "**"
+      }
     }
     stars[strong] <- "***"
     return(paste0(txt, stars))

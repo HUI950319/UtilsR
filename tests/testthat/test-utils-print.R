@@ -4928,3 +4928,9 @@ test_that("Reuse the column minimum when every probability needs refinement", {
   x <- rep(0.0099, 1200L)
   expect_identical(._p_cells(x), rep("0.0099**", length(x)))
 })
+
+test_that("Avoid a second significance mask for numeric cells bounded below by one percent", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c(0.01, 0.025, 0.05, 0.20)
+  expect_identical(._p_cells(x), c("0.010*", "0.025*", "0.050", "0.200"))
+})
