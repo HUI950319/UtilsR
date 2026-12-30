@@ -2184,3 +2184,12 @@ test_that("Reuse a complete validated data frame for Sankey factor encoding", {
   expect_identical(as.character(out$data$x), rep(c("a_label", "b_label"), 3L))
   expect_identical(d$a, c("A", "B", "A"))
 })
+
+test_that("Read each Sankey input once during category conversion", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = c(1, 2, 1), b = c(TRUE, FALSE, TRUE))
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(out$data$node[1L], out$data$node[5L])
+  expect_identical(out$data$node[2L], out$data$node[6L])
+})

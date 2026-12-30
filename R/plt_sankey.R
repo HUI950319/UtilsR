@@ -257,14 +257,15 @@ plt_sankey <- function(data,
   # Ensure factors
   previous_value <- previous_factor <- NULL
   for (v in vars) {
-    if (inherits(data[[v]], "haven_labelled_spss")) {
+    values <- data[[v]]
+    if (inherits(values, "haven_labelled_spss")) {
       if (!requireNamespace("haven", quietly = TRUE)) {
         cli::cli_abort("Interpreting SPSS user-missing values requires package {.pkg haven}.")
       }
-      data[[v]] <- haven::zap_missing(data[[v]])
+      values <- haven::zap_missing(values)
+      data[[v]] <- values
     }
-    if (!is.factor(data[[v]])) {
-      values <- data[[v]]
+    if (!is.factor(values)) {
       calendar <- identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))
       reusable <- length(values) >= 1024L &&
         (calendar || (!is.object(values) &&
