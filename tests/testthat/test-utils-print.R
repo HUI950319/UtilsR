@@ -4922,3 +4922,9 @@ test_that("Skip the lower rounding interval for probabilities starting at one pe
   x <- c(0.01, 0.0499, 0.05, NA_real_)
   expect_identical(._p_cells(x), c("0.010*", "0.0499*", "0.050", "NA"))
 })
+
+test_that("Reuse the column minimum when every probability needs refinement", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep(0.0099, 1200L)
+  expect_identical(._p_cells(x), rep("0.0099**", length(x)))
+})
