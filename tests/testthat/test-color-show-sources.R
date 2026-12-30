@@ -5350,3 +5350,9 @@ test_that("Validate constant native colour vectors from their single printable s
   expect_identical(pal_get(x), x)
   expect_identical(pal_get(x, n = 2L), c("steelblue", "steelblue"))
 })
+
+test_that("Reuse the first validated palette when references alternate in a list", {
+  v <- c("red", "blue")
+  out <- pal_get(list(first = v, middle = "white", last = v))
+  expect_identical(out, list(first = v, middle = "white", last = v))
+})

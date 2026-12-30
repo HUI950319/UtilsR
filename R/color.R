@@ -598,9 +598,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       cli::cli_abort(paste("Every element of a palette list must be a",
                            "non-empty character vector of colours without dimensions."))
     previous <- NULL
+    initial <- palette[[1L]]
     for (i in seq_along(palette)) {
       colours <- palette[[i]]
-      if (!is.object(colours) && rlang::is_reference(colours, previous)) next
+      if (!is.object(colours) && (rlang::is_reference(colours, previous) ||
+          (i > 2L && rlang::is_reference(colours, initial)))) next
       valid <- is_colour(colours)
       if (!all(valid)) {
         bad <- show_bad(colours[!valid])
