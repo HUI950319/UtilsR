@@ -596,7 +596,7 @@ plt_upset <- function(data,
           } else c(added, observed)
         }
         if (length(observed)) {
-          first <- match(observed, codes)
+          first <- if (!region) partial else match(observed, codes)
           group_names <- group_names[c(first, setdiff(seq_along(codes), first), length(group_names))]
         }
         group_code <- if (!region) length(group_names) else if (!length(partial)) 1L else

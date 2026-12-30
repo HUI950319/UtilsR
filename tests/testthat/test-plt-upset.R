@@ -2932,3 +2932,10 @@ test_that("Use direct pair labels when enumerating UpSet combinations", {
   expect_identical(as.character(out$intersect_group), c("a/b", "a/c", "b/c"))
   expect_identical(levels(out$intersect_group)[4:8], c("a", "b", "c", "a/b/c", "None"))
 })
+
+test_that("Locate a lone partial UpSet group from its set position", {
+  d <- data.frame(a = FALSE, b = c(FALSE, TRUE, FALSE))
+  out <- plt_upset(d, names(d), levels = TRUE, output = "data")
+  expect_identical(levels(out$intersect_group), c("b", "a", "a/b", "None"))
+  expect_identical(as.integer(out$intersect_group), c(4L, 1L, 4L))
+})
