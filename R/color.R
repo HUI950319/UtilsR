@@ -1081,6 +1081,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_use_unique <- function(values) {
   n <- length(values)
   if (n <= 2L) return(FALSE)
+  if (n > 6L && is.logical(values) && !is.object(values) && is.null(dim(values))) return(TRUE)
   probe <- if (n <= 1024L) values else {
     values[round(seq.int(1, n, length.out = 1024L))]
   }

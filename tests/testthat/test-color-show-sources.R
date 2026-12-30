@@ -5328,3 +5328,8 @@ test_that("Read a repeated numeric category from its equal extrema", {
   expect_identical(.pal_discrete_levels(rep(4L, 1400L)), "4")
   expect_identical(.pal_discrete_levels(rep(-Inf, 1400L)), "-Inf")
 })
+
+test_that("Answer the palette repetition probe directly for long logical vectors", {
+  expect_true(.pal_use_unique(rep(c(TRUE, NA, FALSE), 480L)))
+  expect_false(.pal_use_unique(rep(c(TRUE, NA, FALSE), 2L)))
+})
