@@ -795,7 +795,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   ordered <- long && (!is.integer(values) || span >= length(values) - 1) &&
     isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
   if (!ordered && .pal_use_unique(values)) {
-    runs <- if (long && isFALSE(is.unsorted(ordered_keys)) &&
+    runs <- if (long && values[[1L]] != values[[length(values)]] &&
+                isFALSE(is.unsorted(ordered_keys)) &&
                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       getExportedValue("vctrs", "vec_run_sizes")(values)
     }

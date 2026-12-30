@@ -5249,3 +5249,10 @@ test_that("Rule out strict ordering for integer palettes narrower than the sampl
   expect_identical(p$at, c(0, 1, 0.5))
   expect_identical(p$index, rep(1:3, 400L))
 })
+
+test_that("Skip checking runs when a varying palette returns to its first value", {
+  x <- rep(c(12, 15, 12), 480L)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$at, c(0, 1))
+  expect_identical(p$index, rep(c(1L, 2L, 1L), 480L))
+})
