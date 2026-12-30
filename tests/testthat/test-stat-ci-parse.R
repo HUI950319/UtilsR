@@ -4388,3 +4388,8 @@ test_that("Trim interval end periods with their preceding stars in one pass", {
   x <- paste0("2 (1, 3)", c("***.", " \u2003. *", "..", "."))
   expect_identical(.ci_extract(x)$trailing, c(FALSE, FALSE, TRUE, FALSE))
 })
+
+test_that("Avoid copying a period mask when only trailing marks were trimmed", {
+  x <- c("1 (0,2) *", "1 (0,2). **", "1 (0,2) text ")
+  expect_identical(.ci_extract(x)$trailing, c(FALSE, FALSE, TRUE))
+})

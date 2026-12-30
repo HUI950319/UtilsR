@@ -786,7 +786,8 @@ stat_ci_parse <- function(x,
   dots <- if (length(decorated)) {
     if (length(trailing)) {
       trimmed <- if (length(trailing) == n) xs else xs[trailing]
-      period[!period] <- endsWith(trimmed, ".")
+      if (length(trailing) == length(period)) period <- endsWith(trimmed, ".") else
+        period[!period] <- endsWith(trimmed, ".")
     }
     if (all(period)) decorated else decorated[period]
   }
