@@ -5271,3 +5271,10 @@ test_that("Assign binary integer palette positions from the first observed key",
     expect_identical(p$index, rep(1:2, 777L))
   }
 })
+
+test_that("Avoid resampling normalized integer keys with unchanged equality groups", {
+  x <- c(21L, 18L, 20L, 21L, 19L)
+  p <- .pal_numeric_positions(x, TRUE)
+  expect_identical(p$at, 1 - (x - 18) / 3)
+  expect_null(p$index)
+})
