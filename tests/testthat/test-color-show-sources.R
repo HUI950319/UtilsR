@@ -5222,3 +5222,10 @@ test_that("Return midpoint or missing placement for scalar numeric colours", {
   expect_identical(.pal_numeric_positions(NaN, FALSE),
                    list(n = 1L, placed = FALSE, at = numeric(), index = NULL))
 })
+
+test_that("Avoid the first numeric range scan when either palette endpoint is nonfinite", {
+  x <- c(-Inf, 3, 4, 5, NA_real_)
+  p <- .pal_numeric_positions(x, TRUE)
+  expect_identical(p$placed, is.finite(x))
+  expect_identical(p$at, c(1, 0.5, 0))
+})
