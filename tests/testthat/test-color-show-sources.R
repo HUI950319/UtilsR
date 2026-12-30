@@ -5242,3 +5242,10 @@ test_that("Use the midpoint directly for a single surviving colour value", {
   expect_identical(.pal_numeric_positions(x, TRUE),
                    list(n = 5L, placed = is.finite(x), at = 0.5, index = NULL))
 })
+
+test_that("Rule out strict ordering for integer palettes narrower than the sample", {
+  x <- rep(c(4L, 6L, 5L), 400L)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$at, c(0, 1, 0.5))
+  expect_identical(p$index, rep(1:3, 400L))
+})

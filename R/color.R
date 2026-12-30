@@ -791,7 +791,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   decreasing <- long && values[[1L]] > values[[length(values)]] &&
     isFALSE(is.unsorted(-values[seq.int(1L, length(values), length.out = 32L)]))
   ordered_keys <- if (decreasing) -values else values
-  ordered <- long && isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
+  span <- ends[[2L]] - ends[[1L]]
+  ordered <- long && (!is.integer(values) || span >= length(values) - 1) &&
+    isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
   if (!ordered && .pal_use_unique(values)) {
     runs <- if (long && isFALSE(is.unsorted(ordered_keys)) &&
                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
@@ -826,7 +828,6 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       }
     }
   }
-  span <- ends[[2L]] - ends[[1L]]
   unit_range <- ends[[1L]] == 0 && ends[[2L]] == 1
   at <- if (unit_range) {
     if (is.double(values) && is.null(attributes(values))) values else as.double(values)
