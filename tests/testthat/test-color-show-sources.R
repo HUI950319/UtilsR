@@ -5333,3 +5333,8 @@ test_that("Answer the palette repetition probe directly for long logical vectors
   expect_true(.pal_use_unique(rep(c(TRUE, NA, FALSE), 480L)))
   expect_false(.pal_use_unique(rep(c(TRUE, NA, FALSE), 2L)))
 })
+
+test_that("Use strict integer order to avoid constructing a unique sample", {
+  expect_false(.pal_use_unique(1:8000))
+  expect_false(.pal_use_unique(c(2L, 4L, 7L, 8L)))
+})
