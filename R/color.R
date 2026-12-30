@@ -1011,7 +1011,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       first <- if (length(x) > 1L && !is.na(x[[2L]])) x[[2L]] else x[[which.max(!is.na(x))]]
       if (is.na(first)) return(character())
     }
-    opposite <- isTRUE(first != x[[length(x)]]) ||
+    opposite <- isTRUE(first != x[[length(x)]]) || (length(x) > 1L && isTRUE(first != x[[2L]])) ||
       if (first) !all(x, na.rm = TRUE) else any(x, na.rm = TRUE)
     return(as.character(if (opposite) c(first, !first) else first))
   }

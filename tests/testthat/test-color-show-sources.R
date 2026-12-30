@@ -5295,3 +5295,8 @@ test_that("Use a valid second logical key without a full missingness mask", {
   x <- c(NA, TRUE, rep(c(FALSE, NA, TRUE), 540L))
   expect_identical(.pal_discrete_levels(x), c("TRUE", "FALSE"))
 })
+
+test_that("Recognize adjacent opposing logical palette keys before scanning for a change", {
+  x <- c(FALSE, TRUE, rep(NA, 1600L), FALSE)
+  expect_identical(.pal_discrete_levels(x), c("FALSE", "TRUE"))
+})
