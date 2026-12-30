@@ -347,8 +347,8 @@ plt_sankey <- function(data,
       proportion <- previous_proportion
       observed_levels[i] <- previous_observed
     } else {
-      names_at <- if (!reverse_levels && !missing && length(observed) == level_count) {
-        stage_levels
+      names_at <- if (!reverse_levels && length(observed) == level_count + (missing > 0L)) {
+        if (missing) c(stage_levels, NA_character_) else stage_levels
       } else stage_levels[observed]
       missing_names <- anyNA(names_at)
       observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)

@@ -2214,3 +2214,11 @@ test_that("Use one tally for repeated short Sankey factor columns", {
   expect_identical(as.integer(out$data$node), c(1L, 4L, 2L, 5L, 3L, 6L, 1L, 4L))
   expect_identical(as.integer(out$data$label), c(1L, 1L, 2L, 2L, 3L, 3L, 1L, 1L))
 })
+
+test_that("Use factor level labels directly for complete stages with a missing node", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(c("A", NA, "B")), b = factor(c(NA, "C", "D")))
+  out <- suppressMessages(plt_sankey(d, names(d), reverse_levels = FALSE, show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(sub(" .*", "", as.character(out$data$label)), c("A", "NA", "NA", "C", "B", "D"))
+})
