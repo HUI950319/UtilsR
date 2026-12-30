@@ -661,9 +661,8 @@ stat_ci_parse <- function(x,
     identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
   }
   if (uniform_ascii && (is.na(first) || !nzchar(trimws(first)))) return(empty_match())
-  rows <- if (uniform_ascii) integer() else if (n >= 1024L) {
+  rows <- if (uniform_ascii) integer() else
     grep("[\\x80-\\xff]", x, perl = TRUE, useBytes = TRUE)
-  } else seq_len(n)
   if (length(rows)) {
     text <- if (length(rows) == n) x else x[rows]
     bad <- !validEnc(text) | Encoding(text) == "bytes"
@@ -735,12 +734,12 @@ stat_ci_parse <- function(x,
     x[leading] <- sub(paste0("^", space, "+"), "", x[leading], perl = TRUE)
   }
   translated_chars <- "\u2212\uff08\uff09\uff0c\uff1b\uff5e"
-  if (n < 1024L || length(rows)) {
+  if (length(rows)) {
     translation_pattern <- paste0("[", translated_chars, "]")
     unicode_pattern <- paste0("[", translated_chars, "\u2013\u2014]")
   }
   dash_pattern <- "[\u2013\u2014]"
-  candidates <- if (n >= 1024L && !length(rows)) rows else if (n >= 1024L &&
+  candidates <- if (!length(rows)) rows else if (n >= 1024L &&
                     sum(grepl(unicode_pattern, x[seq.int(1L, n, length.out = 64L)],
                               perl = TRUE)) < 16L) {
     marks <- grep(unicode_pattern, if (length(rows) == n) x else x[rows], perl = TRUE)

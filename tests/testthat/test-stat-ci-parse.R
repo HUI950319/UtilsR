@@ -4378,3 +4378,8 @@ test_that("Reuse rendered estimates when an interval limit shares the same numer
   y <- sprintf("%d.00 (%d.00, %d.00)", i, i - 1L, i)
   expect_identical(suppressWarnings(f(y, exp = FALSE)), y)
 })
+
+test_that("Skip Unicode conversion checks for short ASCII confidence intervals", {
+  x <- c(a = "2 [1, 3]", b = "-0.1 (-2 to 0)", c = NA)
+  expect_identical(.ci_extract(x)$lower, c(1, -2, NA))
+})
