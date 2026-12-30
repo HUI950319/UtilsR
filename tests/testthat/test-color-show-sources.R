@@ -5435,3 +5435,9 @@ test_that("Apply opacity to a constant printable colour without constructing run
   expect_identical(.pal_apply(x, alpha = 0.7), ggplot2::alpha(x, 0.7))
   expect_identical(.pal_apply(x, alpha = 0.9999), ggplot2::alpha(x, 0.9999))
 })
+
+test_that("Map two consecutive opacity blocks directly from their distinct stops", {
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("#112233", "#12345678"), c(1250L, 1500L))
+  expect_identical(.pal_apply(x, alpha = 0.45), ggplot2::alpha(x, 0.45))
+})
