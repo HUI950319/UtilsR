@@ -778,6 +778,7 @@ plt_upset <- function(data,
     gaps <- integer()
   } else {
     in_order <- isFALSE(is.unsorted(starts))
+    if (in_order && all(ends[-nonempty] < starts[-1L])) return(nonempty)
     by_start <- if (in_order) seq_along(starts) else order(starts)
     right <- if (in_order) ends else ends[by_start]
     gaps <- which(cummax(right)[-nonempty] < starts[by_start[-1L]])

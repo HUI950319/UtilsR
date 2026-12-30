@@ -2807,3 +2807,8 @@ test_that("Exclude empty memberships before reading UpSet endpoints", {
   sets <- list(a = integer(), b = 3:4, c = integer(), d = 5:6, e = 4:5)
   expect_identical(.upset_observed_intersections(sets), 4L)
 })
+
+test_that("Return separated sorted spans before accumulating endpoints", {
+  x <- list(c(1L, 10L), integer(), 11:15, c(16L, 100L))
+  expect_identical(.upset_observed_intersections(x), 3L)
+})
