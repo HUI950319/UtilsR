@@ -779,6 +779,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     placed <- is.finite(values)
     if (!any(placed)) return(list(n = n, placed = placed, at = numeric(), index = NULL))
     values <- values[placed]
+    if (length(values) == 1L) return(list(n = n, placed = placed, at = 0.5, index = NULL))
     ends <- as.double(c(min(values), max(values)))
   }
   if (ends[[1L]] == ends[[2L]]) {

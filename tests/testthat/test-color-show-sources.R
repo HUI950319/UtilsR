@@ -5236,3 +5236,9 @@ test_that("Stop the initial palette range scan at a nonfinite minimum", {
   expect_identical(p$placed, is.finite(x))
   expect_identical(p$at, c(0, 1, 1 / 3))
 })
+
+test_that("Use the midpoint directly for a single surviving colour value", {
+  x <- c(NA, -Inf, 17, NaN, Inf)
+  expect_identical(.pal_numeric_positions(x, TRUE),
+                   list(n = 5L, placed = is.finite(x), at = 0.5, index = NULL))
+})
