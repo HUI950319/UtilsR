@@ -758,10 +758,10 @@ plt_upset <- function(data,
     }
     return(as.integer(n_common > 0L) + (length(left) > n_common) + (length(right) > n_common))
   }
-  last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
   complete <- nonempty == length(sets)
-  starts <- vapply(if (complete) sets else sets[observed], function(rows) rows[[1L]], numeric(1L))
-  ends <- if (complete) last else last[observed]
+  active <- if (complete) sets else sets[observed]
+  starts <- vapply(active, function(rows) rows[[1L]], numeric(1L))
+  ends <- vapply(active, function(rows) rows[[length(rows)]], numeric(1L))
   observed_sizes <- if (complete) sizes else sizes[observed]
   common_start <- all(starts == starts[[1L]])
   if (common_start && all(observed_sizes == ends - starts[[1L]] + 1)) {

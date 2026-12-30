@@ -2184,8 +2184,8 @@ test_that("UpSet intersection counting reuses observed endpoints", {
     base::"["(x, i, ...)
   }), parent = environment(f))
   sets <- list(a = seq_len(10L), empty = integer(), b = seq_len(230L), c = seq_len(191L))
-  expect_identical(f(sets), .upset_observed_intersections(sets))
-  expect_identical(copies, 1L)
+  expect_identical(f(sets), 3L)
+  expect_identical(copies, 0L)
 })
 
 test_that("A sparse UpSet edge singleton needs no interval search", {
@@ -2801,4 +2801,9 @@ test_that("Count nested intervals from distinct right endpoints", {
 test_that("Count common-end interval memberships by their distinct starts", {
   sets <- list(a = 20:40, b = 4:40, c = 40L, d = 4:40)
   expect_identical(.upset_observed_intersections(sets), 3L)
+})
+
+test_that("Exclude empty memberships before reading UpSet endpoints", {
+  sets <- list(a = integer(), b = 3:4, c = integer(), d = 5:6, e = 4:5)
+  expect_identical(.upset_observed_intersections(sets), 4L)
 })
