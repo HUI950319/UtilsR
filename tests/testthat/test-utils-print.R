@@ -4906,3 +4906,8 @@ test_that("Return completely clipped plain columns without a second indexed writ
   x <- sprintf("column-%05d", seq_len(1200L))
   expect_identical(._pr_trim(x, 7L), as.character(cli::ansi_strtrim(x, 7L)))
 })
+
+test_that("Use the byte width of printable ASCII wrap results even for short notes", {
+  expect_identical(._pr_wrap("one two three", 7L),
+                   as.character(cli::ansi_strwrap("one two three", width = 7L, exdent = 0L)))
+})

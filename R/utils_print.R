@@ -206,7 +206,7 @@
   }
   lines <- as.character(cli::ansi_strwrap(text, width = width, exdent = exdent))
   if (!length(lines)) return(NULL)
-  widths <- if (length(lines) >= 128L && isTRUE(all(grepl("^[ -~]*$", lines, useBytes = TRUE)))) {
+  widths <- if (isTRUE(all(grepl("^[ -~]*$", lines, useBytes = TRUE)))) {
     nchar(lines, type = "bytes")
   } else cli::ansi_nchar(lines, type = "width")
   over <- which(widths > width)
