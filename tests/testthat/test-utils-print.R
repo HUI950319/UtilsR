@@ -4968,3 +4968,9 @@ test_that("Remove signs directly when every probability coefficient is signed", 
   x <- c("+0.04", "-0", "-0.7", "+1e-4")
   expect_identical(._p_cells(x), c("+0.04*", "-0***", "-0.7", "+1e-4***"))
 })
+
+test_that("Bypass operator matching when all console P bounds are strict upper limits", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("<0.05", "<0.01", "<0.001", "<0")
+  expect_identical(._p_cells(x), c("<0.05*", "<0.01**", "<0.001***", "<0"))
+})

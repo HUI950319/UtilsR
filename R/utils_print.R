@@ -789,7 +789,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     valid <- valid & (zero | power < 0 | one)
     strict <- if (length(bounded) && "<" %in% op) op == "<"
     if (length(bounded)) {
-      valid <- valid & op %in% c("", "<", "<=", "\u2264")
+      if (is.null(strict) || !all(strict)) valid <- valid & op %in% c("", "<", "<=", "\u2264")
       if (!is.null(strict) && any(zero, na.rm = TRUE)) valid <- valid & !(strict & zero)
     }
   }
