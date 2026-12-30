@@ -769,8 +769,10 @@ test_that("PlotScatter1 requires explicit mappings beyond twelve groups", {
   expect_error(draw(shapes = rep(16, 13)), "12.*colors")
   p <- draw(colors = grDevices::hcl.colors(13), shapes = rep(16, 13))
   expect_equal(scatter_main_points(attr(p, "grobs")$full), 26)
-  recycled <- draw(colors = "red", shapes = 16)
-  expect_equal(scatter_main_points(attr(recycled, "grobs")$full), 26)
+  recycled <- scatter1_main(data, "x", "y", "g", colors = "red", shapes = 16, show_ellipse = FALSE)
+  points <- ggplot2::layer_data(recycled, 1L)
+  expect_identical(points$colour, rep("red", 26))
+  expect_equal(points$shape, rep(16, 26))
   boundary <- PlotScatter1(data[1:24, ], "x", "y", "g", show_ellipse = FALSE,
                            box_jitter = FALSE)
   expect_equal(scatter_main_points(attr(boundary, "grobs")$full), 24)
@@ -1340,10 +1342,11 @@ test_that("scatter factors preserve nearby typed group identities", {
   for (value in values) {
     d <- data.frame(x = 1:8, y = c(2, 4, 3, 5, 6, 9, 7, 8), g = value[rep(1:2, each = 4)])
     before <- serialize(d, NULL)
-    p1 <- PlotScatter1(d, "x", "y", "g", group_levels = rev(value), show_ellipse = FALSE,
-                       box_jitter = FALSE, legend_pos = "none")
-    expect_equal(scatter_main_points(attr(p1, "grobs")$full), nrow(d))
-    p2 <- PlotScatter2(d, "x", "y", "g", group2 = "g", legend_shape_pos = "none")
+    p1 <- scatter1_main(d, "x", "y", "g", group_levels = rev(value), show_ellipse = FALSE,
+                        legend_pos = "none")
+    expect_equal(scatter_main_points(ggplot2::ggplotGrob(p1)), nrow(d))
+    expect_identical(as.integer(p1$data$g), rep(2:1, each = 4))
+    p2 <- scatter2_panels(d, "x", "y", "g", group2 = "g", legend_shape_pos = "none")
     expect_identical(as.integer(p2[[1L]]$data$g), rep(1:2, each = 4))
     expect_identical(anyDuplicated(levels(p2[[1L]]$data$g)), 0L)
     p3 <- scatter3_capture_inset(d, "x", "y", "g", group_levels = rev(value),
@@ -1379,13 +1382,22 @@ test_that("dual scatter mappings retain observed empty category names", {
           args$fill_colors_shape <- stats::setNames(c("#3377AA", "#AA7733"), unique(d[[cols[2]]]))
         }
       }
-      p <- do.call(PlotScatter2, args)
-      points <- ggplot2::ggplot_build(p[[1L]])$data[[1L]]
+      p <- do.call(if (explicit) PlotScatter2 else scatter2_panels, args)
+      points <- ggplot2::layer_data(p[[1L]], 1L)
       expect_equal(nrow(points), nrow(d))
       expect_length(unique(points$colour), 2L)
       if (!is.na(cols[2])) expect_length(unique(points$shape), 2L)
       expect_true("" %in% levels(p[[1L]]$data$g))
-      expect_no_warning(grid::grid.draw(patchwork::patchworkGrob(p)))
+      if (explicit) {
+        expect_no_warning(grid::grid.draw(patchwork::patchworkGrob(p)))
+      } else {
+        # The empty label must receive a colour in both marginal directions.
+        for (i in if (is.na(cols[2])) 2:3 else 2:5) {
+          fills <- ggplot2::layer_data(p[[i]], 1L)$fill
+          expect_false(anyNA(fills))
+          expect_length(unique(fills), 2L)
+        }
+      }
     }
   }
   bad <- stats::setNames(c("red", "blue"), c("", "a"))
