@@ -845,6 +845,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     (values / 2 - ends[[1L]] / 2) / (ends[[2L]] / 2 - ends[[1L]] / 2)
   } else if (identical(ends[[1L]], 0, num.eq = FALSE)) {
     values / span
+  } else if (span == 1) {
+    values - ends[[1L]]
   } else {
     (values - ends[[1L]]) / span
   }

@@ -5278,3 +5278,9 @@ test_that("Avoid resampling normalized integer keys with unchanged equality grou
   expect_identical(p$at, 1 - (x - 18) / 3)
   expect_null(p$index)
 })
+
+test_that("Normalize unit-width numeric colour spans without a division", {
+  x <- c(-3, -2.25, -2, -2.5)
+  expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 0.75, 1, 0.5))
+  expect_identical(.pal_numeric_positions(x, TRUE)$at, c(1, 0.25, 0, 0.5))
+})
