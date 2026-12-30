@@ -932,8 +932,10 @@ stat_ci_parse <- function(x,
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)
   dec <- if (need_unit || need_digits) {
     lapply(fields, function(s) {
-      if (length(s) >= 1024L && is.null(names(s)) && !grepl("[.eE]", s[[1L]]) &&
-          !length(grep("[.eE]", s, useBytes = TRUE))) return(0)
+      if (is.null(names(s)) && !grepl("[.eE]", s[[1L]], useBytes = TRUE) &&
+          (length(s) == 1L || !length(grep("[.eE]", s, useBytes = TRUE)))) {
+        return(if (length(s) >= 1024L) 0 else numeric(length(s)))
+      }
       parts <- .pvalue_decimal_parts(s)
       s <- parts$mantissa
       ex <- parts$exponent

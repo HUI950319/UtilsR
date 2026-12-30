@@ -4438,3 +4438,9 @@ test_that("Keep constant precision fields compact after excluding nonfinite rows
   expect_identical(p$digits[14:16], c(3, 2, 3))
   expect_identical(p$sep[14:16], c(", ", NA, ", "))
 })
+
+test_that("Bypass exponent parsing for short integer interval fields", {
+  p <- .ci_extract(c("-1 (-2, 0)", "2 [1, 3]"))
+  expect_identical(p$digits, c(0, 0))
+  expect_identical(p$unit, matrix(1, 2L, 3L))
+})
