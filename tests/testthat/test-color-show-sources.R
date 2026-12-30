@@ -5311,3 +5311,9 @@ test_that("Skip character order checks for identical palette endpoints", {
   x <- rep(c("c", "a", "b", "c"), 310L)
   expect_identical(.pal_discrete_levels(x), c("c", "a", "b"))
 })
+
+test_that("Detect all-missing text levels before probing consecutive palette runs", {
+  expect_identical(.pal_discrete_levels(rep(NA_character_, 1500L)), character())
+  x <- c(NA_character_, "x", rep(NA_character_, 1100L))
+  expect_identical(.pal_discrete_levels(x), "x")
+})
