@@ -2834,3 +2834,7 @@ test_that("Count overlaps of two sparse two-member sets from their endpoints", {
   expect_identical(.upset_observed_intersections(list(c(1, 9), c(1, 9))), 1L)
   expect_identical(.upset_observed_intersections(list(c(1, 9), c(4, 7))), 2L)
 })
+
+test_that("Skip sparse membership identity checks for unequal row counts", {
+  expect_identical(.upset_observed_intersections(list(c(1L, 6L, 9L), c(1L, 5L, 6L, 9L))), 2L)
+})
