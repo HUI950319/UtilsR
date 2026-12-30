@@ -314,8 +314,7 @@ plt_sankey <- function(data,
   previous_labels <- previous_proportion <- previous_observed <- previous_node_codes <- NULL
   for (i in seq_along(vars)) {
     value <- data[[vars[i]]]
-    reusable <- length(value) >= 1024L &&
-      (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))
+    reusable <- identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))
     same_stage <- reusable && rlang::is_reference(value, previous_stage)
     if (same_stage) {
       tally <- previous_tally

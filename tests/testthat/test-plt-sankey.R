@@ -2204,3 +2204,13 @@ test_that("Reuse aliased small native Sankey categories before factorization", {
                    as.character(out$data$label)[c(2L, 4L, 6L, 8L)])
   expect_length(levels(out$data$node), 6L)
 })
+
+test_that("Use one tally for repeated short Sankey factor columns", {
+  skip_if_not_installed("ggsankey")
+  x <- factor(c("B", "A", NA, "B"), levels = c("A", "B", "C"))
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(as.integer(out$data$node), c(1L, 4L, 2L, 5L, 3L, 6L, 1L, 4L))
+  expect_identical(as.integer(out$data$label), c(1L, 1L, 2L, 2L, 3L, 3L, 1L, 1L))
+})
