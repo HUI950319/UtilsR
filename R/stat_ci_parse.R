@@ -815,27 +815,29 @@ stat_ci_parse <- function(x,
   text <- if (complete_hit) xs else xs[hit]
   match_widths <- attr(matched, "match.length")
   widths <- if (complete_hit) match_widths else match_widths[hit]
-  g <- lapply(seq_len(6L), function(k) {
-    if (k == 4L && !need_style) return(NULL)
-    if (k == 1L) {
-      width <- if (complete_hit) lengths[, k] else lengths[hit, k]
-      return(substring(text, 1L, width))
-    }
-    if (k == 6L) return(substring(text, widths, widths))
-    first <- if (complete_hit) starts[, k] else starts[hit, k]
-    if (k == 2L) return(substring(text, first, first))
-    width <- if (complete_hit) lengths[, k] else lengths[hit, k]
-    substring(text, first, first + width - 1L)
-  })
-  paired <- (g[[2L]] == "(") == (g[[6L]] == ")")
+  opening <- if (complete_hit) starts[, 2L] else starts[hit, 2L]
+  left <- substring(text, opening, opening)
+  right <- substring(text, widths, widths)
+  paired <- (left == "(") == (right == ")")
   if (!all(paired)) {
     if (!any(paired)) return(empty_match())
     keep <- which(paired)
     hit <- if (complete_hit) keep else hit[keep]
-    g <- lapply(g, "[", keep)
+    complete_hit <- FALSE
+    left <- left[keep]
+    right <- right[keep]
     text <- text[keep]
     widths <- widths[keep]
   }
+  g <- lapply(seq_len(6L), function(k) {
+    if (k == 2L) return(left)
+    if (k == 6L) return(right)
+    if (k == 4L && !need_style) return(NULL)
+    width <- if (complete_hit) lengths[, k] else lengths[hit, k]
+    if (k == 1L) return(substring(text, 1L, width))
+    first <- if (complete_hit) starts[, k] else starts[hit, k]
+    substring(text, first, first + width - 1L)
+  })
   size <- if (n >= 1024L && !length(rows)) nchar(text, type = "bytes") else nchar(text)
   extra <- which(widths < size)
   has_trailing <- if (!length(extra)) NULL else if (length(extra) == length(hit)) {

@@ -4393,3 +4393,10 @@ test_that("Avoid copying a period mask when only trailing marks were trimmed", {
   x <- c("1 (0,2) *", "1 (0,2). **", "1 (0,2) text ")
   expect_identical(.ci_extract(x)$trailing, c(FALSE, FALSE, TRUE))
 })
+
+test_that("Reject unpaired interval brackets before extracting their numeric fields", {
+  x <- c("0 [0, 2)", "absent", "12.1 (-1, 20)")
+  p <- .ci_extract(x)
+  expect_identical(p$estimate, c(NA, NA, 12.1))
+  expect_identical(p$close, c(NA, NA, ")"))
+})
