@@ -2939,3 +2939,10 @@ test_that("Locate a lone partial UpSet group from its set position", {
   expect_identical(levels(out$intersect_group), c("b", "a", "a/b", "None"))
   expect_identical(as.integer(out$intersect_group), c(4L, 1L, 4L))
 })
+
+test_that("Reuse the ordered pair of observed UpSet groups for both assignments", {
+  d <- data.frame(a = TRUE, b = c(TRUE, TRUE, FALSE))
+  out <- plt_upset(d, names(d), levels = TRUE, output = "data")
+  expect_identical(levels(out$intersect_group), c("a/b", "a", "b", "None"))
+  expect_identical(as.integer(out$intersect_group), c(1L, 1L, 2L))
+})
