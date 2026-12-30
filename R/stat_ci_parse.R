@@ -1095,9 +1095,10 @@ stat_ci_parse <- function(x,
     }
     wide <- if (!finite_widths) which(ok & (!is.finite(span) | !is.finite(a_lin) | !is.finite(r_lin)))
     if (length(wide)) {
-      e <- est[wide]
-      l <- lo[wide]
-      h <- hi[wide]
+      full_span <- length(wide) == n
+      e <- if (full_span) est else est[wide]
+      l <- if (full_span) lo else lo[wide]
+      h <- if (full_span) hi else hi[wide]
       finite <- is.finite(e) & is.finite(l) & is.finite(h)
       if (!all(finite)) {
         wide <- wide[finite]

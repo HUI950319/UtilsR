@@ -4474,3 +4474,8 @@ test_that("Invert interval violations directly for fully parsed input", {
   p <- .ci_scale(e, e - 1, e + rep(c(-1, 1), 512), matrix(.01, 1024, 3), FALSE, rep(TRUE, 1024))
   expect_identical(p$invalid, rep(c(TRUE, FALSE), 512))
 })
+
+test_that("Avoid gathering coordinates when every confidence span overflows", {
+  p <- .ci_scale(c(0, 1), rep(-1e308, 2), rep(1e308, 2), matrix(1, 2, 3), FALSE, c(TRUE, TRUE))
+  expect_identical(p$asymmetric, c(FALSE, FALSE))
+})
