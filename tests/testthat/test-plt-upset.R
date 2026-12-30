@@ -2823,3 +2823,8 @@ test_that("Skip ordering span starts that are already decreasing", {
   sets <- list(70:80, 31:36, 10:14, 2:4)
   expect_identical(.upset_observed_intersections(sets), 4L)
 })
+
+test_that("Reuse the maximum row address throughout mixed UpSet counts", {
+  sets <- list(1:1000, 501:2000, c(4L, 1400L))
+  expect_identical(.upset_observed_intersections(sets), 5L)
+})

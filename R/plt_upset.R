@@ -797,12 +797,13 @@ plt_upset <- function(data,
   }
   dense <- observed_sizes == ends - starts + 1L
   sparse <- which(!dense)
-  one_sparse <- length(sparse) == 1L && observed_sizes[[sparse]] <= max(ends) / 16
+  n_rows <- if (length(sparse)) max(ends)
+  one_sparse <- length(sparse) == 1L && observed_sizes[[sparse]] <= n_rows / 16
   if (!length(sparse) || one_sparse) {
     # Membership in a dense set changes at its start and just beyond its end.
     begin_at <- if (one_sparse) starts[dense] else starts
     end_at <- (if (one_sparse) ends[dense] else ends) + 1
-    boundaries <- if (one_sparse) sort(unique(c(1, begin_at, end_at, max(ends) + 1))) else
+    boundaries <- if (one_sparse) sort(unique(c(1, begin_at, end_at, n_rows + 1))) else
       sort(unique(c(begin_at, end_at)))
     bits <- bitwShiftL(1L, observed - 1L)
     delta <- integer(length(boundaries))
@@ -823,7 +824,6 @@ plt_upset <- function(data,
   }
   # UpSet needs only observed, nonempty patterns. Compact very sparse row
   # addresses before assigning codes, rather than allocating up to max(last).
-  n_rows <- max(ends)
   full <- sizes == n_rows
   if (any(full) && sum(sizes[!full]) < n_rows) {
     return(1L + .upset_observed_intersections(sets[!full]))
