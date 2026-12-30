@@ -790,9 +790,12 @@ stat_ci_parse <- function(x,
     }
     if (all(period)) decorated else decorated[period]
   }
-  if (length(dots) == n && n && is.null(attributes(xs))) {
-    xs <- sub(suffix, "", sub("\\.$", "", xs), perl = TRUE)
-  } else if (length(dots)) xs[dots] <- sub(suffix, "", sub("\\.$", "", xs[dots]), perl = TRUE)
+  if (length(dots)) {
+    end_period <- "(?<![*\\h\\v])[*\\h\\v]*+\\.\\z"
+    if (length(dots) == n && is.null(attributes(xs))) {
+      xs <- sub(end_period, "", xs, perl = TRUE)
+    } else xs[dots] <- sub(end_period, "", xs[dots], perl = TRUE)
+  }
 
   # est (lower sep upper) -- one pattern for every bracket and separator;
   # groups: 1 est, 2 open, 3 lower, 4 sep, 5 upper, 6 close

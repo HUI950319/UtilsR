@@ -4383,3 +4383,8 @@ test_that("Skip Unicode conversion checks for short ASCII confidence intervals",
   x <- c(a = "2 [1, 3]", b = "-0.1 (-2 to 0)", c = NA)
   expect_identical(.ci_extract(x)$lower, c(1, -2, NA))
 })
+
+test_that("Trim interval end periods with their preceding stars in one pass", {
+  x <- paste0("2 (1, 3)", c("***.", " \u2003. *", "..", "."))
+  expect_identical(.ci_extract(x)$trailing, c(FALSE, FALSE, TRUE, FALSE))
+})
