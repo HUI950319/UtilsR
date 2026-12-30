@@ -873,6 +873,10 @@ plt_upset <- function(data,
   if (large_pair) {
     left <- sets[[partial[[1L]]]]
     right <- sets[[partial[[2L]]]]
+    if (identical(left, right)) {
+      codes[left] <- full_code + sum(bits[partial])
+      return(codes)
+    }
     left_start <- left[[1L]]
     right_start <- right[[1L]]
     left_end <- left[[length(left)]]
@@ -892,7 +896,7 @@ plt_upset <- function(data,
     }
   }
   if (all(sizes[partial] == sizes[partial[[1L]]]) &&
-      (if (pair) identical(sets[[partial[[1L]]]], sets[[partial[[2L]]]]) else
+      (if (pair) !large_pair && identical(sets[[partial[[1L]]]], sets[[partial[[2L]]]]) else
         all(vapply(sets[partial[-1L]], identical, logical(1), y = sets[[partial[[1L]]]])))) {
     added <- if (length(partial) == length(bits)) sum(bits) else sum(bits[partial])
     codes[sets[[partial[1L]]]] <- full_code + added

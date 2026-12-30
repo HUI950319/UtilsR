@@ -2863,3 +2863,9 @@ test_that("Use every bit directly for fully shared partial memberships", {
   rows <- c(2L, 4L)
   expect_identical(.upset_row_codes(list(rows, rows, rows), 5L), c(0L, 7L, 0L, 7L, 0L))
 })
+
+test_that("Detect equal large paired memberships before constructing interval coordinates", {
+  rows <- seq.int(2L, 5000L, 2L)
+  out <- .upset_row_codes(list(rows, rows), 5000L)
+  expect_identical(out, rep(c(0L, 3L), 2500L))
+})
