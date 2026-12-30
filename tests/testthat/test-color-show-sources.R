@@ -5344,3 +5344,9 @@ test_that("Use the duplicate threshold to bound the second palette sample", {
   x[round(seq.int(1, length(x), length.out = 1024L))] <- rep(1:640, length.out = 1024L)
   expect_true(.pal_use_unique(x))
 })
+
+test_that("Validate constant native colour vectors from their single printable stop", {
+  x <- rep("steelblue", 1200L)
+  expect_identical(pal_get(x), x)
+  expect_identical(pal_get(x, n = 2L), c("steelblue", "steelblue"))
+})

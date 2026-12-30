@@ -541,7 +541,11 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   is_colour <- function(v) {
     input <- v
-    if (!is.object(v) && length(v) > 1024L && .pal_use_unique(v)) {
+    if (!is.object(v) && length(v) > 1024L &&
+        identical(v[[1L]], v[[length(v)]]) && identical(v[[1L]], v[[length(v) %/% 2L]]) &&
+        grepl("^[ -~]+$", v[[1L]], useBytes = TRUE) && isTRUE(all(v == v[[1L]]))) {
+      v <- v[[1L]]
+    } else if (!is.object(v) && length(v) > 1024L && .pal_use_unique(v)) {
       v <- unique(v)
     }
     if (!is.object(v) && length(v) > 1024L &&
