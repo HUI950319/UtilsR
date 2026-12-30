@@ -2126,3 +2126,10 @@ test_that("Reuse the stage sequences for single-row Sankey input", {
   expect_identical(as.integer(out$next_x), c(2L, 3L, NA_integer_))
   expect_identical(out$next_node, c("A", "C", NA))
 })
+
+test_that("Build a single terminal Sankey stage without slicing the stage sequence", {
+  d <- data.frame(a = c("A", "B", "C"))
+  out <- .sankey_path_rows(d, "a")
+  expect_identical(as.integer(out$next_x), rep(NA_integer_, 3L))
+  expect_identical(levels(out$next_x), "a")
+})

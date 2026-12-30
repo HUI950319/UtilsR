@@ -596,7 +596,9 @@ plt_sankey <- function(data,
       values
     }
   }
-  successors <- if (length(stage_ids)) c(stage_ids[-1L], NA_integer_) else integer()
+  successors <- if (length(stage_ids) == 1L) NA_integer_ else if (length(stage_ids)) {
+    c(stage_ids[-1L], NA_integer_)
+  } else integer()
   next_stage <- if (n == 1L) successors else rep.int(successors, n)
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
