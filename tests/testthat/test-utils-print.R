@@ -4901,3 +4901,8 @@ test_that("Check short printable labels against the byte budget before measuring
   expect_identical(._pr_trim(x, 6L), x)
   expect_identical(._pr_trim("ok", 2L), "ok")
 })
+
+test_that("Return completely clipped plain columns without a second indexed write", {
+  x <- sprintf("column-%05d", seq_len(1200L))
+  expect_identical(._pr_trim(x, 7L), as.character(cli::ansi_strtrim(x, 7L)))
+})

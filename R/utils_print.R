@@ -158,9 +158,13 @@
   remaining <- if (length(ellipsis)) width - cli::ansi_nchar(ellipsis, type = "width")
   selected <- if (length(over) == length(working) && is.null(attributes(working)) &&
                   is.character(working)) working else working[over]
-  working[over] <- if (length(remaining) && remaining > 0L) {
+  clipped <- if (length(remaining) && remaining > 0L) {
     paste0(substr(selected, 1L, remaining), ellipsis)
   } else cli::ansi_strtrim(selected, width)
+  if (length(over) == length(working) && is.null(attributes(working)) &&
+      is.character(working) && length(clipped) == length(working)) {
+    working <- as.character(clipped)
+  } else working[over] <- clipped
   if (length(working) == length(text)) return(working)
   clipped <- if (length(working) == 1L) working else working[match(text, keys)]
   if (is.null(attributes(text))) {
