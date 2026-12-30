@@ -3202,3 +3202,8 @@ test_that("Avoid fallback sign vectors for fully recoverable decimal overflow", 
   x <- paste0(c("+22", "-50"), strrep("0", 5000L), "e-5001")
   expect_identical(.parse_decimal_tokens(c("3.2", x, NA)), c(3.2, 2.2, -5, NA))
 })
+
+test_that("Limit overflow coefficient slicing to partially recoverable batches", {
+  x <- paste0(c("9", "20"), strrep("0", 5000L), "e-5002")
+  expect_identical(.parse_decimal_tokens(x), c(.09, .2))
+})

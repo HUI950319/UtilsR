@@ -873,10 +873,12 @@ stat_pval <- function(x,
   complete <- length(finite) == length(power)
   if (!complete) restored <- ifelse(power < 0, 0, Inf) * ifelse(negative, -1, 1)
   if (length(finite)) {
-    significant <- substr(coefficient[finite], 1L, 32L)
-    normalized <- paste0(ifelse(negative[finite], "-", ""),
+    significant <- substr(if (complete) coefficient else coefficient[finite], 1L, 32L)
+    sign <- if (complete) negative else negative[finite]
+    scale <- if (complete) power else power[finite]
+    normalized <- paste0(ifelse(sign, "-", ""),
       substr(significant, 1L, 1L), ".", substring(significant, 2L),
-      "e", format(power[finite], scientific = FALSE, trim = TRUE))
+      "e", format(scale, scientific = FALSE, trim = TRUE))
     if (complete) restored <- as.numeric(normalized) else restored[finite] <- as.numeric(normalized)
   }
   if (!complete) restored[coefficient == ""] <- 0
