@@ -465,7 +465,10 @@ plt_upset <- function(data,
     }
     member_rows <- function(values) {
       if (!length(value_levels)) {
-        return(if (missing_levels) which(is.na(values)) else integer())
+        if (!missing_levels || (!is.object(values) && is.atomic(values) && !anyNA(values))) {
+          return(integer())
+        }
+        return(which(is.na(values)))
       }
       if (is.logical(values) && !is.object(values) && logical_selector) {
         if (has_false && has_true) {

@@ -2887,3 +2887,9 @@ test_that("Use scalar logical UpSet selectors without constructing two match tab
   out <- plt_upset(d, names(d), levels = FALSE, output = "data")
   expect_identical(as.character(out$intersect_group), c("b", "a/b", "None"))
 })
+
+test_that("Return empty memberships for a missing-only query on complete native columns", {
+  d <- data.frame(a = 1:3, b = c(NA, 2, 3))
+  out <- plt_upset(d, names(d), levels = NA, output = "data")
+  expect_identical(as.character(out$intersect_group), c("b", "None", "None"))
+})
