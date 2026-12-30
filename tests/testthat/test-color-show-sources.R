@@ -5256,3 +5256,10 @@ test_that("Skip checking runs when a varying palette returns to its first value"
   expect_identical(p$at, c(0, 1))
   expect_identical(p$index, rep(c(1L, 2L, 1L), 480L))
 })
+
+test_that("Bypass duplicate sampling for compact integer palette ranges", {
+  x <- rep(c(-80L, 175L, 1L), 400L)
+  p <- .pal_numeric_positions(x, TRUE)
+  expect_identical(p$at, 1 - c(0, 1, 81 / 255))
+  expect_identical(p$index, rep(1:3, 400L))
+})

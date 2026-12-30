@@ -794,7 +794,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   span <- ends[[2L]] - ends[[1L]]
   ordered <- long && (!is.integer(values) || span >= length(values) - 1) &&
     isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
-  if (!ordered && .pal_use_unique(values)) {
+  # At most 256 keys guarantee repetition in the 1024-value sample.
+  compact <- long && is.integer(values) && span <= 255L
+  if (!ordered && (compact || .pal_use_unique(values))) {
     runs <- if (long && values[[1L]] != values[[length(values)]] &&
                 isFALSE(is.unsorted(ordered_keys)) &&
                 "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
@@ -806,8 +808,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         values <- values[at_run]
         repeat_sizes <- runs
       }
-    } else if (is.integer(values) && long && ends[[2L]] - ends[[1L]] <= 255L) {
-      slots <- as.integer(ends[[2L]] - ends[[1L]]) + 1L
+    } else if (compact) {
+      slots <- as.integer(span) + 1L
       origin <- as.integer(ends[[1L]])
       bins <- if (origin == 1L) values else if (origin > -.Machine$integer.max) {
         values - (origin - 1L)
