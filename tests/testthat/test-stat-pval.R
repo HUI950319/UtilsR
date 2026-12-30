@@ -3162,3 +3162,8 @@ test_that("Compare threshold values without gathering their names", {
   x <- c("0.05", "0.050000000000000001", "0.5")
   expect_identical(stat_pval(x), c("0.050*", "0.050.", "0.500"))
 })
+
+test_that("Locate the shortest exact threshold representation with one match", {
+  x <- c("0.12345", ".123450000000000001")
+  expect_identical(stat_pval(x, digits = 5L, map_signif = c("!" = .12345)), c("0.12345!", "0.12345"))
+})

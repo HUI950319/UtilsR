@@ -204,7 +204,7 @@ stat_pval <- function(x,
       candidate <- sprintf("%.1g", cut)
       if (!isTRUE(as.numeric(candidate) == cut)) {
         candidates <- sprintf("%.*g", 2:17, cut)
-        candidate <- candidates[which(as.numeric(candidates) == cut)[1L]]
+        candidate <- candidates[match(cut, as.numeric(candidates))]
       }
       cutoff <- decimal(candidate)
       text <- if (length(rows) == length(endpoints)) endpoints else endpoints[rows]
