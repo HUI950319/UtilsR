@@ -4468,3 +4468,9 @@ test_that("Reuse the lower rounding allowance for shared interval widths", {
   p <- .ci_scale(e, e - 1, e - .25, matrix(.1, 1200, 3L), FALSE, rep(TRUE, 1200))
   expect_identical(p$invalid, rep(TRUE, 1200))
 })
+
+test_that("Invert interval violations directly for fully parsed input", {
+  e <- 1:1024
+  p <- .ci_scale(e, e - 1, e + rep(c(-1, 1), 512), matrix(.01, 1024, 3), FALSE, rep(TRUE, 1024))
+  expect_identical(p$invalid, rep(c(TRUE, FALSE), 512))
+})

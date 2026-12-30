@@ -1074,10 +1074,9 @@ stat_ci_parse <- function(x,
   upper_margin <- if (n >= 1024L && rlang::is_reference(half_lower, half_upper)) lower_margin else
     half_estimate + half_upper
   violations <- lo >= hi | est < lo - lower_margin | est > hi + upper_margin
-  invalid <- if (n >= 1024L && is.null(attributes(valid)) && isTRUE(all(valid))) {
-    violations
-  } else valid & violations
-  ok <- if (isFALSE(any(invalid))) valid else valid & !invalid
+  complete <- n >= 1024L && is.null(attributes(valid)) && isTRUE(all(valid))
+  invalid <- if (complete) violations else valid & violations
+  ok <- if (isFALSE(any(invalid))) valid else if (complete) !invalid else valid & !invalid
   if (isFALSE(any(ok)) && is.null(attributes(ok)) && is.null(attributes(invalid))) {
     unset <- logical(n)
     return(list(is_exp = unset, invalid = invalid, ambiguous = unset, asymmetric = unset))
