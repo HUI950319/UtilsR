@@ -2843,3 +2843,8 @@ test_that("Exclude the empty UpSet code without a full logical vector", {
   x <- list(c(1L, 3L), c(1L, 2L), c(2L, 4L), c(1L, 4L))
   expect_identical(.upset_observed_intersections(x), 4L)
 })
+
+test_that("Compare adjacent span ends directly for an ordered UpSet sweep", {
+  sets <- list(1:4, 3:5, 6:9, 7:10)
+  expect_identical(.upset_observed_intersections(sets), 6L)
+})
