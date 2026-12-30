@@ -2097,3 +2097,10 @@ test_that("Reuse known Sankey stage variation in the constant pattern decision",
   d <- data.frame(a = rep(1:2, 600), b = rep(3:4, 600), c = rep(5:6, 600))
   expect_identical(f(d, names(d), letters, rep(2L, 3)), .sankey_path_rows(d, names(d), letters))
 })
+
+test_that("Skip data frame subsetting for a complete Sankey stage selection", {
+  d <- data.frame(a = c("B", "c"), b = c("c", "D"))
+  out <- .sankey_path_rows(d, names(d))
+  expect_identical(out$node, c("B", "c", "c", "D"))
+  expect_identical(as.character(out$x), rep(c("a", "b"), 2L))
+})

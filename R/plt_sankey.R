@@ -539,7 +539,10 @@ plt_sankey <- function(data,
   stage_levels <- if (n) stages else character()
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
-  columns <- unname(data[stages])
+  columns <- if (identical(class(data), "data.frame") && identical(stages, names(data)) &&
+                 !anyDuplicated(stages) && !anyNA(stages) && all(nzchar(stages))) {
+    unname(as.list(data))
+  } else unname(data[stages])
   if (!indexed) {
     previous <- previous_labels <- NULL
     columns <- lapply(columns, function(value) {
