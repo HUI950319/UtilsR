@@ -234,15 +234,18 @@ plt_sankey <- function(data,
     var_labels <- stats::setNames(unname(vars), paste0(names(vars), "_label"))
     vars <- names(vars)
   }
-  missing_vars <- vars[!vars %in% names(data)]
-  if (length(missing_vars) > 0) cli::cli_abort("Variable{?s} not found: {.val {missing_vars}}")
+  complete_selection <- identical(vars, names(data))
+  if (!complete_selection) {
+    missing_vars <- vars[!vars %in% names(data)]
+    if (length(missing_vars) > 0) cli::cli_abort("Variable{?s} not found: {.val {missing_vars}}")
+  }
   data <- if (inherits(data, "data.table")) {
     vctrs::new_data_frame(stats::setNames(lapply(vars, function(nm) data[[nm]]), vars),
                           n = nrow(data))
   } else if (inherits(data, "tbl_df")) {
     as.data.frame(data[vars])
   } else if (identical(class(data), "data.frame")) {
-    data[vars]
+    if (complete_selection) data else data[vars]
   } else {
     as.data.frame(data)[vars]
   }

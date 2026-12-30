@@ -2175,3 +2175,12 @@ test_that("Reuse a constant destination sequence for multi-stage Sankey paths", 
   out <- .sankey_path_rows(d, names(d), LETTERS[1:4], c(2L, 1L, 1L))
   expect_identical(out$next_node, rep.int(c("C", "D", NA), nrow(d)))
 })
+
+test_that("Reuse a complete validated data frame for Sankey factor encoding", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = c("A", "B", "A"), b = c("C", "C", "D"))
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(as.character(out$data$x), rep(c("a_label", "b_label"), 3L))
+  expect_identical(d$a, c("A", "B", "A"))
+})
