@@ -769,8 +769,8 @@ plt_upset <- function(data,
   }
   if (common_start && all(ends == ends[[1L]]) &&
       all(observed_sizes == observed_sizes[[1L]])) {
-    reference <- sets[[observed[1L]]]
-    if (all(vapply(sets[observed[-1L]], identical, logical(1), y = reference))) return(1L)
+    reference <- active[[1L]]
+    if (all(vapply(active[-1L], identical, logical(1), y = reference))) return(1L)
   }
   if (!common_start && all(ends == ends[[1L]]) &&
       all(observed_sizes == ends[[1L]] - starts + 1)) return(length(unique(starts)))

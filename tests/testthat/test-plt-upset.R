@@ -2812,3 +2812,9 @@ test_that("Return separated sorted spans before accumulating endpoints", {
   x <- list(c(1L, 10L), integer(), 11:15, c(16L, 100L))
   expect_identical(.upset_observed_intersections(x), 3L)
 })
+
+test_that("Reuse active UpSet rows when comparing equal sparse sets", {
+  x <- c(4L, 11L, 35L)
+  expect_identical(.upset_observed_intersections(list(x, integer(), x, x)), 1L)
+  expect_identical(.upset_observed_intersections(list(x, x, c(4L, 9L, 35L))), 3L)
+})
