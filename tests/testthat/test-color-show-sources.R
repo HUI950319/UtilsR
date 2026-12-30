@@ -5229,3 +5229,10 @@ test_that("Avoid the first numeric range scan when either palette endpoint is no
   expect_identical(p$placed, is.finite(x))
   expect_identical(p$at, c(1, 0.5, 0))
 })
+
+test_that("Stop the initial palette range scan at a nonfinite minimum", {
+  x <- c(-1, NaN, 2, NA, 0)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$placed, is.finite(x))
+  expect_identical(p$at, c(0, 1, 1 / 3))
+})
