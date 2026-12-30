@@ -692,6 +692,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     if (!is.null(largest) && largest < 0.001 && !anyNA(v)) {
       return(if (._pr_colour()) as.character(cli::style_bold(cli::col_red(txt))) else paste0(txt, "***"))
     }
+    if (below_edges && smallest >= 0.001 && !anyNA(v) && !._pr_colour()) {
+      return(paste0(._pr_escape(txt), "**"))
+    }
     valid <- if (!is.object(num) && !anyNA(num)) TRUE else !is.na(num)
   } else {
     txt <- .trim_pvalue_space(if (is.character(v) && is.null(attributes(v))) v else as.character(v))

@@ -4942,3 +4942,9 @@ test_that("Check the middle probability before scanning for a small upper bound"
   out <- ._p_cells(v)
   expect_identical(out[c(1L, 700L, 1400L)], c("0.003**", "0.070", "0.003**"))
 })
+
+test_that("Use the known upper bound for complete two-star numeric columns", {
+  withr::local_options(cli.num_colors = 1L)
+  v <- rep(c(0.001, 0.0094), 700L)
+  expect_identical(._p_cells(v), rep(c("0.001**", "0.009**"), 700L))
+})
