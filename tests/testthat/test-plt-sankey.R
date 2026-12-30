@@ -2169,3 +2169,9 @@ test_that("Extract a shared constant Sankey path from the first stage only", {
   expect_identical(as.integer(out$node), rep.int(2L, 3300L))
   expect_identical(out$next_node, rep.int(c("B", "B", NA), 1100L))
 })
+
+test_that("Reuse a constant destination sequence for multi-stage Sankey paths", {
+  d <- data.frame(a = rep(1:2, 600L), b = 3L, c = 4L)
+  out <- .sankey_path_rows(d, names(d), LETTERS[1:4], c(2L, 1L, 1L))
+  expect_identical(out$next_node, rep.int(c("C", "D", NA), nrow(d)))
+})

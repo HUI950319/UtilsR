@@ -620,6 +620,9 @@ plt_sankey <- function(data,
     labels <- rbind(destination, NA_character_, deparse.level = 0L)
     dim(labels) <- NULL
     labels
+  } else if (fill_successors && all(constant[-1L]) && all(vapply(columns[-1L], is.integer, logical(1L)))) {
+    targets <- vapply(columns[-1L], `[[`, integer(1L), 1L, USE.NAMES = FALSE)
+    rep.int(c(unname(node_levels[targets]), NA_character_), n)
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))
     width <- length(columns)
