@@ -5317,3 +5317,9 @@ test_that("Detect all-missing text levels before probing consecutive palette run
   x <- c(NA_character_, "x", rep(NA_character_, 1100L))
   expect_identical(.pal_discrete_levels(x), "x")
 })
+
+test_that("Avoid comparing every text key when a central palette value differs", {
+  x <- rep("A", 3000L)
+  x[1500L] <- "B"
+  expect_identical(.pal_discrete_levels(x), c("A", "B"))
+})

@@ -1024,7 +1024,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     if (n >= 1024L) {
       if (!is.na(first) && Encoding(first) != "bytes" && identical(first, x[[n]]) &&
-          isTRUE(all(x == first))) return(first)
+          identical(first, x[[n %/% 2L]]) && isTRUE(all(x == first))) return(first)
       if (is.na(first) && is.na(x[[n]]) && all(is.na(x))) return(character())
       at <- seq.int(1L, n - 1L, length.out = 32L)
       if (sum(x[at] == x[at + 1L], na.rm = TRUE) >= 24L &&
