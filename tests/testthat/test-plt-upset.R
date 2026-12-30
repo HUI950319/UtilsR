@@ -2925,3 +2925,10 @@ test_that("Read complete reordered UpSet labels directly from matched positions"
   out <- plt_upset(d, names(d), set.labels = c(b = "B", a = "A"), output = "data")
   expect_identical(as.character(out$intersect_group), c("B", "A/B"))
 })
+
+test_that("Use direct pair labels when enumerating UpSet combinations", {
+  d <- data.frame(a = c(1, 1, 0), b = c(1, 0, 1), c = c(0, 1, 1))
+  out <- plt_upset(d, names(d), levels = 1, output = "data")
+  expect_identical(as.character(out$intersect_group), c("a/b", "a/c", "b/c"))
+  expect_identical(levels(out$intersect_group)[4:8], c("a", "b", "c", "a/b/c", "None"))
+})
