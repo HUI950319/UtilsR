@@ -3192,3 +3192,8 @@ test_that("Share exponent conversion across mixed decimal and scientific notatio
   x <- c("0", "1.1e-4", "2E-4", "1")
   expect_identical(.pvalue_decimal_parts(x)$exponent, c(0, -4, -4, 0))
 })
+
+test_that("Retain the entire decimal input when all tokens need recovery", {
+  x <- paste0(c("2", "-5"), strrep("0", 5000L), "e-5000")
+  expect_identical(.parse_decimal_tokens(x), c(2, -5))
+})

@@ -855,7 +855,7 @@ stat_pval <- function(x,
   if (!anyNA(value)) return(value)
   at <- which(is.nan(value))
   if (!length(at)) return(value)
-  endpoint <- text[at]
+  endpoint <- if (length(at) == length(text)) text else text[at]
   if (anyNA(endpoint)) {
     keep <- !is.na(endpoint)
     at <- at[keep]
