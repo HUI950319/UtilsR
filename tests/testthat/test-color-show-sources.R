@@ -5424,3 +5424,8 @@ test_that("Check the central colour before comparing a full ramp to its first st
   expect_identical(.pal_ramp(cols, at, 1),
     grDevices::rgb(expected[, 1L], expected[, 2L], expected[, 3L], maxColorValue = 255))
 })
+
+test_that("Reject translucent hexadecimal endpoints before measuring every ramp stop", {
+  cols <- c("#00000080", "#00FF00", "#FFFFFF")
+  expect_identical(.pal_ramp(cols, c(0, 1), 1), c("#00000080", "#FFFFFFFF"))
+})
