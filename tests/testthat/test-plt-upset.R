@@ -2838,3 +2838,8 @@ test_that("Count overlaps of two sparse two-member sets from their endpoints", {
 test_that("Skip sparse membership identity checks for unequal row counts", {
   expect_identical(.upset_observed_intersections(list(c(1L, 6L, 9L), c(1L, 5L, 6L, 9L))), 2L)
 })
+
+test_that("Exclude the empty UpSet code without a full logical vector", {
+  x <- list(c(1L, 3L), c(1L, 2L), c(2L, 4L), c(1L, 4L))
+  expect_identical(.upset_observed_intersections(x), 4L)
+})

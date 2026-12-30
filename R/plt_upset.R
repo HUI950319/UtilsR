@@ -844,7 +844,10 @@ plt_upset <- function(data,
   slots <- max(0L, codes)
   if (slots && length(codes) > slots) {
     sum(tabulate(codes, nbins = slots) > 0L)
-  } else sum(unique(codes) != 0L)
+  } else {
+    patterns <- unique(codes)
+    length(patterns) - as.integer(0L %in% patterns)
+  }
 }
 
 .upset_row_codes <- function(sets, n = NULL, sizes = lengths(sets)) {
