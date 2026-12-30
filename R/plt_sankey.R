@@ -535,7 +535,7 @@ plt_sankey <- function(data,
 .sankey_path_rows <- function(data, stages, node_levels = NULL, node_counts = NULL) {
   stage_ids <- seq_along(stages)
   n <- nrow(data)
-  stage <- rep.int(stage_ids, n)
+  stage <- if (n == 1L) stage_ids else rep.int(stage_ids, n)
   stage_levels <- if (n) stages else character()
   indexed <- !is.null(node_levels)
   missing_node <- if (indexed) NA_integer_ else NA_character_
@@ -597,7 +597,7 @@ plt_sankey <- function(data,
     }
   }
   successors <- if (length(stage_ids)) c(stage_ids[-1L], NA_integer_) else integer()
-  next_stage <- rep.int(successors, n)
+  next_stage <- if (n == 1L) successors else rep.int(successors, n)
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
   } else if (same_columns && !two_stages) {

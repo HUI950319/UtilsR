@@ -2118,3 +2118,11 @@ test_that("Share short native factor conversions across aliased Sankey stages", 
   expect_identical(out$node, rep(as.character(x), each = 2L))
   expect_identical(out$next_node, c("B", NA, NA, NA, "A", NA))
 })
+
+test_that("Reuse the stage sequences for single-row Sankey input", {
+  d <- data.frame(a = 2L, b = 1L, c = 3L)
+  out <- .sankey_path_rows(d, names(d), LETTERS[1:3])
+  expect_identical(as.integer(out$x), 1:3)
+  expect_identical(as.integer(out$next_x), c(2L, 3L, NA_integer_))
+  expect_identical(out$next_node, c("A", "C", NA))
+})
