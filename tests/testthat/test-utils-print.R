@@ -4864,3 +4864,8 @@ test_that("Keep single occupied factor bars out of frequency sorting", {
   d <- data.frame(g = factor(rep(c(17L, NA_integer_), 25), levels = 1:60))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
+
+test_that("Check mixed endpoint encodings before inspecting a full console column", {
+  x <- c(rep("a", 1100L), enc2utf8("\u4e2d"))
+  expect_false(._pr_shared_encoding(x))
+})

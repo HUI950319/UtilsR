@@ -74,10 +74,12 @@
 }
 
 ._pr_shared_encoding <- function(text) {
+  n <- length(text)
+  if (n >= 128L && !is.object(text) &&
+      Encoding(text[[1L]]) != Encoding(text[[n]])) return(FALSE)
   encoding <- Encoding(text)
   first <- encoding[[1L]]
-  first %in% c("unknown", "UTF-8") && first == encoding[[length(encoding)]] &&
-    all(encoding == first)
+  first %in% c("unknown", "UTF-8") && all(encoding == first)
 }
 
 # Escape layout controls without changing literal backslashes or ANSI styles.
