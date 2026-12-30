@@ -2874,3 +2874,10 @@ test_that("Write disjoint large pair bits without allocating a span list", {
   out <- .upset_row_codes(list(3001:6000, 1:2500), 6100L)
   expect_identical(out, rep(c(2L, 0L, 1L, 0L), c(2500, 500, 3000, 100)))
 })
+
+test_that("Reuse short shared native UpSet columns for value membership", {
+  x <- c("Yes", "No", NA, "Yes")
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- plt_upset(d, names(d), output = "data")
+  expect_identical(as.character(out$intersect_group), c("a/b", "None", "None", "a/b"))
+})

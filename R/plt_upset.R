@@ -496,7 +496,7 @@ plt_upset <- function(data,
         identical(class(values), "factor") || identical(class(values), c("ordered", "factor")) ||
         identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt")) ||
         identical(class(values), "difftime") || identical(class(values), c("hms", "difftime"))
-      cacheable <- length(values) >= 1024L && native
+      cacheable <- native
       if (cacheable && rlang::is_reference(values, previous)) return(previous_rows)
       rows <- member_rows(values)
       if (cacheable) {
