@@ -3172,3 +3172,8 @@ test_that("Skip decimal padding for single-digit significance thresholds", {
   p <- c("0.050000000000000001", "0.05", "0.049999999999999999")
   expect_identical(stat_pval(p), c("0.050.", "0.050*", "0.050*"))
 })
+
+test_that("Reuse blank significance bands when their symbol is empty", {
+  p <- rep(c(.01, .02, NA_real_), 400L)
+  expect_identical(stat_pval(rep("x", length(p)), p, map_signif = setNames(.03, "")), rep("x", length(p)))
+})

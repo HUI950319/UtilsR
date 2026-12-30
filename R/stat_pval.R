@@ -148,6 +148,7 @@ stat_pval <- function(x,
         if (band[[1L]] == band[[2L]] &&
             (is.null(endpoints) || upper < map[[band[[1L]]]])) {
           marker <- names(map)[[band[[1L]]]]
+          if (!nzchar(marker)) return(NULL)
           if (complete || (!is.na(pvals[[length(pvals)]]) && !anyNA(pvals))) return(marker)
           stars <- rep.int(marker, length(pvals))
           stars[is.na(pvals)] <- ""
