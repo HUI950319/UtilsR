@@ -5300,3 +5300,9 @@ test_that("Recognize adjacent opposing logical palette keys before scanning for 
   x <- c(FALSE, TRUE, rep(NA, 1600L), FALSE)
   expect_identical(.pal_discrete_levels(x), c("FALSE", "TRUE"))
 })
+
+test_that("Resolve empty and scalar discrete text labels without hashing", {
+  expect_identical(.pal_discrete_levels(c(k = "left")), "left")
+  expect_identical(.pal_discrete_levels(NA_character_), character())
+  expect_identical(.pal_discrete_levels(character()), character())
+})

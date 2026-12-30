@@ -1017,7 +1017,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
   values <- if (is.factor(x)) levels(x) else if (ordinary_text && is.null(dim(x))) {
     n <- length(x)
-    if (n > 1L && isFALSE(is.unsorted(x, strictly = TRUE))) {
+    if (n <= 1L) return(if (!n || is.na(x[[1L]])) character() else x[[1L]])
+    if (isFALSE(is.unsorted(x, strictly = TRUE))) {
       return(if (is.null(names(x))) x else unname(x))
     }
     if (n >= 1024L) {
