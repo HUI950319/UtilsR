@@ -4974,3 +4974,9 @@ test_that("Bypass operator matching when all console P bounds are strict upper l
   x <- c("<0.05", "<0.01", "<0.001", "<0")
   expect_identical(._p_cells(x), c("<0.05*", "<0.01**", "<0.001***", "<0"))
 })
+
+test_that("Restrict the exact one check to probability columns containing unit powers", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("0.4", "0.04", "5e-4", "0.01", NA_character_)
+  expect_identical(._p_cells(x), c("0.4", "0.04*", "5e-4***", "0.01*", "NA"))
+})
