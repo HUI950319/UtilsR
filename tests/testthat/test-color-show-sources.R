@@ -5202,3 +5202,9 @@ test_that("Use direct cumulative positions for uniform alpha stop blocks", {
   x <- rep("#4C6789", 1600)
   expect_identical(f(x, alpha = 0.5), .pal_apply(x, alpha = 0.5))
 })
+
+test_that("Check a single flat palette value without taking two extrema", {
+  expect_identical(.pal_constant_positions(7),
+                   list(n = 1L, placed = NULL, at = 0, index = NULL))
+  expect_identical(.pal_constant_positions(NA_real_)$placed, FALSE)
+})

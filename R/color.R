@@ -747,7 +747,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 .pal_constant_positions <- function(x) {
   values <- if (is.numeric(x) && !is.object(x)) x else .pal_numeric_values(x)
   n <- length(values)
-  complete <- n && if (is.integer(values) && !is.object(values)) {
+  complete <- n && if (n == 1L) {
+    is.finite(values[[1L]])
+  } else if (is.integer(values) && !is.object(values)) {
     !anyNA(values)
   } else is.finite(min(values)) && is.finite(max(values))
   placed <- if (!complete) unname(is.finite(values))
