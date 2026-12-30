@@ -2148,3 +2148,10 @@ test_that("Interleave a pair of shared integer Sankey columns with one native bi
   expect_identical(out$next_node, rep(c("A", NA, "B", NA), 600L))
   expect_identical(as.integer(out$node), rep(c(1L, 1L, 2L, 2L), 600L))
 })
+
+test_that("Bind distinct two-stage Sankey nodes without dynamic invocation", {
+  d <- data.frame(a = 1:3, b = 3:1)
+  out <- .sankey_path_rows(d, names(d), LETTERS[1:3])
+  expect_identical(as.integer(out$node), c(1L, 3L, 2L, 2L, 3L, 1L))
+  expect_identical(levels(out$node), LETTERS[1:3])
+})
