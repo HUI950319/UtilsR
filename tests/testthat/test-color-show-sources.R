@@ -5306,3 +5306,8 @@ test_that("Resolve empty and scalar discrete text labels without hashing", {
   expect_identical(.pal_discrete_levels(NA_character_), character())
   expect_identical(.pal_discrete_levels(character()), character())
 })
+
+test_that("Skip character order checks for identical palette endpoints", {
+  x <- rep(c("c", "a", "b", "c"), 310L)
+  expect_identical(.pal_discrete_levels(x), c("c", "a", "b"))
+})
