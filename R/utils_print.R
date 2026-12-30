@@ -764,7 +764,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     negative <- FALSE
     if (length(signed)) {
       negative <- startsWith(mantissa, "-")
-      mantissa[signed] <- substring(mantissa[signed], 2L)
+      if (length(signed) == length(mantissa)) {
+        mantissa <- substring(mantissa, 2L)
+      } else mantissa[signed] <- substring(mantissa[signed], 2L)
     }
     dots <- regexpr(".", mantissa, fixed = TRUE)
     dotted <- which(dots > 0L)

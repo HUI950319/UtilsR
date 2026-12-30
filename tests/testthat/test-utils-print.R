@@ -4962,3 +4962,9 @@ test_that("Read two consecutive probability text runs without hashing their labe
   x <- rep(c("<0.001", "0.03"), each = 750L)
   expect_identical(._p_cells(x), rep(c("<0.001***", "0.03*"), each = 750L))
 })
+
+test_that("Remove signs directly when every probability coefficient is signed", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c("+0.04", "-0", "-0.7", "+1e-4")
+  expect_identical(._p_cells(x), c("+0.04*", "-0***", "-0.7", "+1e-4***"))
+})
