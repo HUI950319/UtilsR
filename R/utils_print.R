@@ -703,7 +703,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
         ._pr_shared_encoding(txt)) {
       n <- length(txt)
       first <- txt[[1L]]
-      if (identical(first, txt[[n]]) &&
+      if (identical(first, txt[[n]]) && identical(first, txt[[n %/% 2L]]) &&
           (if (is.na(first)) all(is.na(txt)) else
             grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(txt == first)))) {
         return(rep.int(._p_cells(first), n))

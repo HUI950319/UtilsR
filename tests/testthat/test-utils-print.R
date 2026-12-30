@@ -4948,3 +4948,10 @@ test_that("Use the known upper bound for complete two-star numeric columns", {
   v <- rep(c(0.001, 0.0094), 700L)
   expect_identical(._p_cells(v), rep(c("0.001**", "0.009**"), 700L))
 })
+
+test_that("Rule out constant P text with a central comparison before scanning all cells", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- rep("0.2", 1600L)
+  x[800L] <- "0.04"
+  expect_identical(._p_cells(x)[c(1L, 800L, 1600L)], c("0.2", "0.04*", "0.2"))
+})
