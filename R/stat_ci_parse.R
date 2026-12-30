@@ -1207,7 +1207,8 @@ stat_ci_parse <- function(x,
       ambiguous <- logical(n)
     } else {
       undecided <- ok & !log_wins & !lin_wins
-      is_exp <- log_wins | (undecided & (!agree | has_log_votes))
+      is_exp <- if (isFALSE(agree)) log_wins | undecided else
+        log_wins | (undecided & (!agree | has_log_votes))
       ambiguous <- if (isFALSE(agree)) undecided else undecided & !agree
     }
   } else {

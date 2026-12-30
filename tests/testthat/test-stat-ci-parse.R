@@ -4504,3 +4504,8 @@ test_that("Avoid masking complete positive log scale scores a second time", {
   p <- .ci_scale(c(2, 4), c(1, 2), c(4, 4.1), matrix(.001, 2, 3), TRUE, c(TRUE, TRUE))
   expect_identical(p$asymmetric, c(FALSE, TRUE))
 })
+
+test_that("Resolve conflicting scale votes without another full conjunction", {
+  p <- .ci_scale(c(0, 10), c(-1, 1), c(1, 100), matrix(.001, 2, 3), "auto", c(TRUE, TRUE))
+  expect_identical(p$is_exp, c(FALSE, TRUE))
+})
