@@ -522,21 +522,20 @@ scatter1_main <- function(...) {
   ), main_panel = identity)
 }
 
-scatter1_capture_panels <- function(...) {
-  panels <- built <- list()
-  build <- ggplot2::ggplot_build
-  plot <- testthat::with_mocked_bindings(
-    PlotScatter1(...),
-    ggplot_build = function(plot, ...) {
-      i <- length(panels) + 1L
-      panels[[i]] <<- plot
-      built[[i]] <<- build(plot, ...)
-      built[[i]]
-    }, .package = "ggplot2"
-  )
-  # The main plot trains the ranges before the three marginal grobs are made.
-  names(panels) <- names(built) <- c("main", "top", "annotation", "right")
-  list(plot = plot, panels = panels, built = built)
+# Capture the four trained panels at the point where layout starts.
+# Only drawing and return-value tests need to assemble the full gtable.
+scatter1_capture_panels <- function(..., .draw = FALSE) {
+  built <- list()
+  as_gtable <- ggplot2::ggplot_gtable
+  testthat::local_mocked_bindings(ggplot_gtable = function(data, ...) {
+    built[[length(built) + 1L]] <<- data
+    if (.draw) return(as_gtable(data, ...))
+    if (length(built) == 4L) invokeRestart("panels_ready")
+    NULL
+  }, .package = "ggplot2")
+  plot <- withRestarts(PlotScatter1(...), panels_ready = function() NULL)
+  names(built) <- c("top", "annotation", "main", "right")
+  list(plot = plot, built = built)
 }
 
 test_that("custom scatter annotations skip unused correlation tests", {
@@ -545,8 +544,7 @@ test_that("custom scatter annotations skip unused correlation tests", {
   withr::local_options(lifecycle_verbosity = "quiet")
   p <- scatter1_capture_panels(d, "x", "y", "g", show_cor = TRUE,
     annot_text = "Custom result", show_ellipse = FALSE, box_jitter = FALSE)
-  expect_true(any(vapply(p$panels, function(x) any(vapply(x$layers, function(l)
-    identical(l$aes_params$label, "Custom result"), logical(1))), logical(1))))
+  expect_identical(p$built$annotation$data[[1L]]$label, "Custom result")
 })
 
 test_that("PlotScatter1 preserves numeric axes that are also grouping columns", {
@@ -560,12 +558,12 @@ test_that("PlotScatter1 preserves numeric axes that are also grouping columns", 
   )
   for (case in cases) {
     p <- do.call(scatter1_capture_panels, c(list(data = data), case,
-      list(show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)))
+      list(show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE, .draw = TRUE)))
     points <- p$built$main$data[[1]]
     expect_equal(points$x, data[[case$x]])
     expect_equal(points$y, data[[case$y]])
-    expect_equal(unname(p$panels$main$labels$x), unname(case$x))
-    expect_equal(unname(p$panels$main$labels$y), unname(case$y))
+    expect_equal(unname(p$built$main$plot$labels$x), unname(case$x))
+    expect_equal(unname(p$built$main$plot$labels$y), unname(case$y))
     expect_identical(serialize(data, NULL), before)
     expect_s3_class(p$plot, "ggplot")
   }
@@ -583,8 +581,8 @@ test_that("PlotScatter1 avoids collisions with internal grouping columns", {
       points <- p$built$main$data[[1]]
       expect_equal(points$x, input$x)
       expect_equal(points$y, input$y)
-      for (panel in p$panels[c("top", "main", "right")]) {
-        for (col in names(input)) expect_identical(panel$data[[col]], input[[col]])
+      for (panel in p$built[c("top", "main", "right")]) {
+        for (col in names(input)) expect_identical(panel$plot$data[[col]], input[[col]])
       }
       expect_identical(serialize(input, NULL), before)
     }
@@ -639,8 +637,8 @@ test_that("PlotScatter1 respects group order and mappings on shared numeric axes
     expect_equal(main$data[[1]]$x, data$x)
     expect_equal(main$data[[1]]$y, data$y)
     expect_equal(main$plot$scales$get_scales("colour")$get_labels(), case$order)
-    expect_equal(p$panels$main$labels$colour, case$group)
-    expect_equal(p$panels$main$labels$shape, case$group)
+    expect_equal(main$plot$labels$colour, case$group)
+    expect_equal(main$plot$labels$shape, case$group)
     for (panel in c("top", "right")) {
       boxes <- p$built[[panel]]$data[[1]]
       values <- if (panel == "top") data$x else data$y
@@ -707,7 +705,7 @@ test_that("PlotScatter1 uses numeric shared axes in every marginal geometry", {
     for (mtype in c("boxplot", "violin", "violin_box")) {
       p <- scatter1_capture_panels(data, "x", "y", group, marginal_type = mtype,
         show_ellipse = FALSE, show_refline = FALSE,
-        xlim = c(5, 35), ylim = c(90, 210))
+        xlim = c(5, 35), ylim = c(90, 210), .draw = TRUE)
       main <- p$built$main$layout$panel_params[[1]]
       top <- p$built$top
       right <- p$built$right
@@ -730,8 +728,9 @@ test_that("PlotScatter1 uses numeric shared axes in every marginal geometry", {
         actual <- p$built[[panel]]$data[[1]]
         expect_equal(actual[columns], expected[columns])
       }
-      expect_equal(scatter_main_points(attr(p$plot, "grobs")$full), 3 * nrow(data))
-      expect_no_warning(grid::grid.draw(attr(p$plot, "grobs")$full))
+      grob <- attr(p$plot, "grobs")$full
+      expect_equal(scatter_main_points(grob), 3 * nrow(data))
+      expect_no_warning(grid::grid.draw(grob))
     }
   }
 })
@@ -742,7 +741,7 @@ test_that("PlotScatter1 raster backends preserve shared axis coordinates", {
   data <- data.frame(x = rep(c(10, 30), 6), y = rep(c(100, 200), each = 6))
   for (method in c("scattermore", "ggrastr")) {
     p <- scatter1_capture_panels(data, "x", "y", "x", raster = TRUE,
-      raster_method = method, raster.dpi = 64,
+      raster_method = method, raster.dpi = 64, .draw = TRUE,
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)
     points <- p$built$main$data[[1]]
     expect_equal(points$x, data$x)
