@@ -2899,3 +2899,10 @@ test_that("Select scalar numeric UpSet hits without repairing unused missing fla
   out <- plt_upset(d, names(d), levels = 1, output = "data")
   expect_identical(as.character(out$intersect_group), c("a/b", "None", "b", "None"))
 })
+
+test_that("Use native timestamp hits directly when missing values are excluded", {
+  x <- as.Date("2020-01-01") + c(0, NA, 1)
+  d <- data.frame(a = x, b = rev(x))
+  out <- plt_upset(d, names(d), levels = x[1], output = "data")
+  expect_identical(as.character(out$intersect_group), c("a", "None", "b"))
+})

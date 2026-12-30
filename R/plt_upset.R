@@ -491,7 +491,11 @@ plt_upset <- function(data,
             if (inherits(x, "difftime")) as.numeric(x, units = "secs") else as.numeric(x)
           }
           if (is.null(time_level_keys)) time_level_keys <<- time_numeric(value_levels)
-          time_numeric(values) %in% time_level_keys
+          hits <- time_numeric(values) %in% time_level_keys
+          if (!missing_levels && !anyNA(time_level_keys) &&
+              (identical(class(values), "Date") ||
+               identical(class(values), c("POSIXct", "POSIXt")))) return(which(hits))
+          hits
         }
       } else member_in(values, value_levels)
       if (!missing_levels && !is.object(value_levels) && is.null(attributes(values)) &&
