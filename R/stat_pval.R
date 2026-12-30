@@ -229,7 +229,7 @@ stat_pval <- function(x,
           higher <- digits > cutoff$digits
         } else {
           width <- if (cutoff_width == 1L) n_digits else pmax(n_digits, cutoff_width)
-          a <- if (all(width == n_digits)) digits else paste0(digits, strrep("0", width - n_digits))
+          a <- if (cutoff_width == 1L || all(width == n_digits)) digits else paste0(digits, strrep("0", width - n_digits))
           b <- if (all(width == cutoff_width)) cutoff$digits else
             paste0(cutoff$digits, strrep("0", width - cutoff_width))
           higher <- a > b

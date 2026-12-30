@@ -3167,3 +3167,8 @@ test_that("Locate the shortest exact threshold representation with one match", {
   x <- c("0.12345", ".123450000000000001")
   expect_identical(stat_pval(x, digits = 5L, map_signif = c("!" = .12345)), c("0.12345!", "0.12345"))
 })
+
+test_that("Skip decimal padding for single-digit significance thresholds", {
+  p <- c("0.050000000000000001", "0.05", "0.049999999999999999")
+  expect_identical(stat_pval(p), c("0.050.", "0.050*", "0.050*"))
+})
