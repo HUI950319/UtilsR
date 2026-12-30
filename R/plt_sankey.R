@@ -453,7 +453,7 @@ plt_sankey <- function(data,
       keys <- (stage_palette - 1L) * (as.double(max(node_counts)) + 1) + node_counts
       first <- !duplicated(keys)
       colors <- Map(function(ramp, n) ramp(n), ramps[stage_palette[first]], node_counts[first])
-      mycol <- unlist(colors[match(keys, keys[first])])
+      mycol <- if (all(first)) unlist(colors) else unlist(colors[match(keys, keys[first])])
     } else {
       mycol <- unlist(Map(function(ramp, n) ramp(n), ramps, node_counts))
     }

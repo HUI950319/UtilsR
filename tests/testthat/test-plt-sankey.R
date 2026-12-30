@@ -2231,3 +2231,13 @@ test_that("Postpone Sankey palette cycles until a ramp is reused", {
   expect_length(out$scales$get_scales("fill")$palette(4L), 4L)
   expect_length(levels(out$data$node), 4L)
 })
+
+test_that("Unlist unrepeated Sankey ramp requests in their original stage order", {
+  skip_if_not_installed("ggsankey")
+  d <- as.data.frame(matrix(rep(letters[1:4], 7L), ncol = 7L))
+  d[[7L]] <- "x"
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_length(levels(out$data$node), 25L)
+  expect_length(out$scales$get_scales("fill")$palette(25L), 25L)
+})
