@@ -5388,3 +5388,8 @@ test_that("Avoid stripping names from unnamed palette lists", {
   p <- list(A = c("blue", "#aabbcc"), B = "black")
   expect_invisible(.pal_validate_palette(p, TRUE))
 })
+
+test_that("Reuse validated colour vectors across short nonadjacent preview requests", {
+  p <- list(A = c(a = "blue", b = "red"), B = "black", C = c(x = "blue", y = "red"))
+  expect_invisible(.pal_validate_palette(p, TRUE))
+})

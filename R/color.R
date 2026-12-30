@@ -1369,7 +1369,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     previous <- NULL
     seen <- list()
-    remember <- length(palette) >= 8L
+    remember <- length(palette) >= 3L
     for (i in seq_along(palette)) {
       entries <- palette[[i]]
       if (!is.null(names(entries))) entries <- unname(entries)
