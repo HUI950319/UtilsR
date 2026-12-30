@@ -882,6 +882,7 @@ stat_pval <- function(x,
     if (complete) restored <- as.numeric(normalized) else restored[finite] <- as.numeric(normalized)
   }
   if (!complete) restored[coefficient == ""] <- 0
+  if (length(at) == length(value)) return(unname(restored))
   value[at] <- restored
   value
 }

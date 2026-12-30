@@ -3207,3 +3207,8 @@ test_that("Limit overflow coefficient slicing to partially recoverable batches",
   x <- paste0(c("9", "20"), strrep("0", 5000L), "e-5002")
   expect_identical(.parse_decimal_tokens(x), c(.09, .2))
 })
+
+test_that("Return recovered decimal vectors without replacing every parsed value", {
+  v <- setNames(paste0(c("4", "11"), strrep("0", 5000L), "e-5000"), c("a", "b"))
+  expect_identical(.parse_decimal_tokens(v), c(4, 11))
+})
