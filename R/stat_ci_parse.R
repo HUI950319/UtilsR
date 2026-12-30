@@ -850,12 +850,10 @@ stat_ci_parse <- function(x,
   }
   tokens <- g[c(1L, 3L, 5L)]
   use <- c(1L, 2L, 3L)
-  if (length(hit) >= 1024L) {
-    if (identical(tokens[[2L]], tokens[[1L]])) use[[2L]] <- 1L
-    if (identical(tokens[[3L]], tokens[[1L]])) {
-      use[[3L]] <- 1L
-    } else if (use[[2L]] == 2L && identical(tokens[[3L]], tokens[[2L]])) use[[3L]] <- 2L
-  }
+  if (identical(tokens[[2L]], tokens[[1L]])) use[[2L]] <- 1L
+  if (identical(tokens[[3L]], tokens[[1L]])) {
+    use[[3L]] <- 1L
+  } else if (use[[2L]] == 2L && identical(tokens[[3L]], tokens[[2L]])) use[[3L]] <- 2L
   distinct <- identical(use, 1:3)
   token_columns <- if (distinct) use else if (use[[2L]] == 1L && use[[3L]] == 1L) 1L else unique(use)
   token_index <- if (use[[2L]] == 1L && use[[3L]] == 3L) c(1L, 1L, 2L) else use

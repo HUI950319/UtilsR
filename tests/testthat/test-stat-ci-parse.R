@@ -4400,3 +4400,9 @@ test_that("Reject unpaired interval brackets before extracting their numeric fie
   expect_identical(p$estimate, c(NA, NA, 12.1))
   expect_identical(p$close, c(NA, NA, ")"))
 })
+
+test_that("Decode shared interval fields once even in short input batches", {
+  p <- .ci_extract(c("1 (1, 2.0)", "3 (3, 4.00)"))
+  expect_identical(p$lower, p$estimate)
+  expect_identical(p$unit, cbind(c(1, 1), c(1, 1), c(.1, .01)))
+})
