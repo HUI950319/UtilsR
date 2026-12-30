@@ -4499,3 +4499,8 @@ test_that("Write partial log scale scores directly for short unlabelled vectors"
   expect_identical(p$invalid, c(FALSE, TRUE, FALSE))
   expect_identical(p$asymmetric, logical(3))
 })
+
+test_that("Avoid masking complete positive log scale scores a second time", {
+  p <- .ci_scale(c(2, 4), c(1, 2), c(4, 4.1), matrix(.001, 2, 3), TRUE, c(TRUE, TRUE))
+  expect_identical(p$asymmetric, c(FALSE, TRUE))
+})

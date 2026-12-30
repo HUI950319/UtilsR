@@ -1211,8 +1211,9 @@ stat_ci_parse <- function(x,
       ambiguous <- if (isFALSE(agree)) undecided else undecided & !agree
     }
   } else {
-    return(list(is_exp = ok, invalid = invalid, ambiguous = rep(FALSE, length(est)),
-                asymmetric = ok & a_log - r_log > 0.2))
+    asymmetric <- a_log - r_log > 0.2
+    if (!all_positive || !is.null(attributes(ok))) asymmetric <- ok & asymmetric
+    return(list(is_exp = ok, invalid = invalid, ambiguous = logical(n), asymmetric = asymmetric))
   }
 
   excess <- if (isTRUE(all(is_exp))) {
