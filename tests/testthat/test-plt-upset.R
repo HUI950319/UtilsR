@@ -2881,3 +2881,9 @@ test_that("Reuse short shared native UpSet columns for value membership", {
   out <- plt_upset(d, names(d), output = "data")
   expect_identical(as.character(out$intersect_group), c("a/b", "None", "None", "a/b"))
 })
+
+test_that("Use scalar logical UpSet selectors without constructing two match tables", {
+  d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, FALSE, TRUE))
+  out <- plt_upset(d, names(d), levels = FALSE, output = "data")
+  expect_identical(as.character(out$intersect_group), c("b", "a/b", "None"))
+})

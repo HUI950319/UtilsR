@@ -455,8 +455,13 @@ plt_upset <- function(data,
     } else character()
     logical_selector <- is.logical(value_levels) && !is.object(value_levels)
     if (logical_selector) {
-      has_false <- FALSE %in% value_levels
-      has_true <- TRUE %in% value_levels
+      if (length(value_levels) == 1L) {
+        has_true <- value_levels[[1L]]
+        has_false <- !has_true
+      } else {
+        has_false <- FALSE %in% value_levels
+        has_true <- TRUE %in% value_levels
+      }
     }
     member_rows <- function(values) {
       if (!length(value_levels)) {
