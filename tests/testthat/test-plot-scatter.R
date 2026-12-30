@@ -1090,41 +1090,57 @@ test_that("PlotScatter2 supports a column named .data in each plotting role", {
   grid::grid.draw(patchwork::patchworkGrob(p))
 })
 
+# Start with bit64 unloaded for every entry point. Sending source instead of
+# closures also avoids loading an installed UtilsR namespace from the RDS.
+expect_cold_scatter <- function(data, entry, check, ...) {
+  scratch <- withr::local_tempdir()
+  input <- file.path(scratch, "input.rds")
+  script <- file.path(scratch, "verify.R")
+  saveRDS(list(data = data, entry = entry, args = list(...), libs = .libPaths()), input)
+  dump(c(entry, ".make_scatter2_legend", ".pr_parse", ".resolve_theme", ".plot_column_alias",
+         ".scatter_margin_scale", ".scatter_margin_limits", ".scatter_axis_values",
+         ".scatter_group_factor", ".butterfly_category_labels", ".cat_time_key",
+         ".dumbbell_integer64_difference", ".register_integer64"), script, envir = environment(PlotScatter1))
+  dump(c("check", "scatter_grob_labels", "cold_scatter_frame"), script,
+       envir = environment(), append = TRUE)
+  cat("options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = 'quiet')",
+      "input <- readRDS(commandArgs(TRUE)[[1L]])",
+      ".libPaths(input$libs)",
+      "`%||%` <- rlang::`%||%`",
+      "stopifnot(!('bit64' %in% loadedNamespaces()))",
+      "check(input$data, get(input$entry), input$args)",
+      "stopifnot('bit64' %in% loadedNamespaces())",
+      "cat('COLD_OK\\n')", file = script, append = TRUE, sep = "\n")
+  out <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
+    c("--vanilla", shQuote(script), shQuote(input)), stdout = TRUE, stderr = TRUE))
+  expect_null(attr(out, "status"), info = paste(out, collapse = "\n"))
+  expect_identical(tail(out, 1L), "COLD_OK")
+}
+
+# Capture the actual data handed to ggplot before layout and device work.
+cold_scatter_frame <- function(expr) {
+  testthat::local_mocked_bindings(
+    ggplot = function(data, ...) invokeRestart("scatter_frame", data), .package = "ggplot2"
+  )
+  stopifnot(!("bit64" %in% loadedNamespaces()))
+  withRestarts(expr, scatter_frame = identity)
+}
+
 test_that("PlotScatter2 preserves integer64 group identifiers in a fresh process", {
   skip_if_not_installed("bit64")
-  scratch <- withr::local_tempdir()
-  source_file <- file.path(scratch, "scatter2.R")
-  input_file <- file.path(scratch, "groups.rds")
-  script_file <- file.path(scratch, "verify.R")
-  dump(c("PlotScatter2", ".make_scatter2_legend", ".scatter_group_factor", ".plot_column_alias",
-         ".scatter_margin_scale", ".scatter_margin_limits",
-         ".butterfly_category_labels", ".cat_time_key", ".register_integer64"), file = source_file,
-       envir = environment(PlotScatter2))
   data <- data.frame(x = 1:12, y = 12:1)
   data$g <- bit64::as.integer64(rep(c("9007199254740993", "9007199254740995"), 6))
   data$h <- bit64::as.integer64(rep(c("9007199254741001", "9007199254741003"), each = 6))
-  saveRDS(data, input_file)
-  writeLines(c(
-    "options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = 'quiet')",
-    sprintf("sys.source(%s, envir = globalenv())", deparse(source_file)),
-    sprintf("data <- readRDS(%s)", deparse(input_file)),
-    "stopifnot(!('bit64' %in% loadedNamespaces()))",
-    "colors <- c('9007199254740993' = '#112233', '9007199254740995' = '#445566')",
-    "shapes <- c('9007199254741001' = 16, '9007199254741003' = 17)",
-    "fills <- c('9007199254741001' = '#3377AA', '9007199254741003' = '#AA7733')",
-    "p <- PlotScatter2(data, 'x', 'y', 'g', group2 = 'h', colors = colors,",
-    "                  shapes = shapes, fill_colors_shape = fills)",
-    "stopifnot(identical(levels(p[[1]]$data$g), names(colors)),",
-    "          identical(levels(p[[1]]$data$h), names(shapes)))",
-    "grid::grid.draw(patchwork::patchworkGrob(p))",
-    "cat('INTEGER64_GROUPS_OK\\n')"
-  ), script_file)
-  output <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
-    c("--vanilla", shQuote(script_file)), stdout = TRUE, stderr = TRUE))
-  status <- attr(output, "status")
-  if (is.null(status)) status <- 0L
-  expect_identical(status, 0L, info = paste(output, collapse = "\n"))
-  expect_identical(tail(output, 1L), "INTEGER64_GROUPS_OK")
+  expect_cold_scatter(data, "PlotScatter2", function(d, plot, args) {
+    colors <- c("9007199254740993" = "#112233", "9007199254740995" = "#445566")
+    shapes <- c("9007199254741001" = 16, "9007199254741003" = 17)
+    fills <- c("9007199254741001" = "#3377AA", "9007199254741003" = "#AA7733")
+    p <- plot(d, "x", "y", "g", group2 = "h", colors = colors,
+              shapes = shapes, fill_colors_shape = fills)
+    stopifnot(identical(levels(p[[1]]$data$g), names(colors)),
+              identical(levels(p[[1]]$data$h), names(shapes)))
+    grid::grid.draw(patchwork::patchworkGrob(p))
+  })
 })
 
 test_that("PlotScatter2 reports the missing integer64 grouping dependency", {
@@ -1199,35 +1215,22 @@ test_that("PlotScatter1 honours the supplied main-panel styles and keeps layout"
 
 test_that("scatter and rank groups decode integer64 storage in cold processes", {
   skip_if_not_installed("bit64")
-  scratch <- withr::local_tempdir()
-  source_file <- file.path(scratch, "functions.R")
-  input_file <- file.path(scratch, "input.rds")
-  script_file <- file.path(scratch, "verify.R")
-  dump(c("PlotScatter1", "PlotScatter3", "PlotRank", ".pr_parse", ".resolve_theme", ".plot_column_alias",
-         ".scatter_margin_scale", ".scatter_margin_limits",
-         ".scatter_group_factor", ".butterfly_category_labels", ".cat_time_key",
-         ".register_integer64"), source_file, envir = environment(PlotScatter1))
   labels <- c("9007199254740993", "9007199254740995")
   d <- data.frame(x = 1:8, y = c(2, 4, 3, 5, 7, 6, 9, 8), gene = letters[1:8])
   d[["g"]] <- bit64::as.integer64(rep(labels, 4L))
-  saveRDS(d, input_file)
-  calls <- c(
-    "p <- PlotScatter1(d, 'x', 'y', 'g', show_ellipse = FALSE, box_jitter = FALSE); walk <- function(g) {if (inherits(g, 'text')) return(as.character(g$label)); unlist(lapply(c(g$grobs, as.list(g$children)), walk), use.names = FALSE)}; result <- walk(attr(p, 'grobs')$full)",
-    "p <- PlotScatter3(d, 'x', 'y', 'g', test_method = 'none', cor_method = 'none', theme_use = ggplot2::theme_classic); result <- levels(p[[1]]$data$g)",
-    "p <- PlotRank(d, group_col = 'g', name_col = 'gene', value_col = 'y', return_type = 'data'); result <- levels(p$Group)")
-  for (call in calls) {
-    writeLines(c(
-      "options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = 'quiet')",
-      sprintf("source(%s)", deparse(source_file)),
-      "`%||%` <- rlang::`%||%`",
-      sprintf("d <- readRDS(%s)", deparse(input_file)),
-      "stopifnot(!('bit64' %in% loadedNamespaces()))", call,
-      "stopifnot(all(c('9007199254740993', '9007199254740995') %in% result))",
-      "cat('COLD_GROUPS_OK\n')"), script_file)
-    output <- suppressWarnings(system2(file.path(R.home('bin'), 'Rscript'), c('--vanilla', shQuote(script_file)), stdout = TRUE, stderr = TRUE))
-    expect_null(attr(output, 'status'), info = paste(output, collapse = '\n'))
-    expect_identical(tail(output, 1L), 'COLD_GROUPS_OK')
-  }
+  expect_cold_scatter(d, "PlotScatter1", function(d, plot, args) {
+    p <- plot(d, "x", "y", "g", show_ellipse = FALSE, box_jitter = FALSE)
+    labels <- scatter_grob_labels(attr(p, "grobs")$full)
+    stopifnot(all(c("9007199254740993", "9007199254740995") %in% labels))
+  })
+  expect_cold_scatter(d, "PlotScatter3", function(d, plot, args) {
+    frame <- cold_scatter_frame(plot(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+    stopifnot(identical(levels(frame$g), c("9007199254740993", "9007199254740995")))
+  })
+  expect_cold_scatter(d, "PlotRank", function(d, plot, args) {
+    p <- plot(d, group_col = "g", name_col = "gene", value_col = "y", return_type = "data")
+    stopifnot(all(c("9007199254740993", "9007199254740995") %in% levels(p$Group)))
+  })
 })
 
 test_that("scatter statistics exclude SPSS user missing axis values", {
@@ -1399,41 +1402,15 @@ test_that("paired histogram keeps every subnormal difference", {
 
 test_that("scatter axes decode integer64 in fresh R processes", {
   skip_if_not_installed("bit64")
-  scratch <- withr::local_tempdir()
-  script <- file.path(scratch, "verify.R")
-  input <- file.path(scratch, "scatter.rds")
   d <- data.frame(x = bit64::as.integer64(1:6), y = bit64::as.integer64(c(1, 3, 3, 5, 5, 8)),
     group = rep(c("A", "B"), 3L))
-  plots <- lapply(list(PlotScatter1, PlotScatter2, PlotScatter3), function(fn) {
-    env <- new.env(parent = environment(fn))
-    env$.scatter_axis_values <- .scatter_axis_values
-    env$.scatter_margin_scale <- .scatter_margin_scale
-    env$.scatter_margin_limits <- .scatter_margin_limits
-    environment(fn) <- env
-    fn
-  })
-  saveRDS(list(data = d, plots = plots, libs = .libPaths()), input)
-  writeLines(c(sprintf("payload <- readRDS(%s)", deparse(input)),
-    '.libPaths(payload[["libs"]])',
-    'options(device = function(...) grDevices::pdf(NULL, ...), lifecycle_verbosity = "quiet")',
-    'stopifnot(!("bit64" %in% loadedNamespaces()))',
-    'i <- as.integer(commandArgs(TRUE)[[1L]])',
-    'coords <- NULL',
-    'original <- ggplot2::ggplot',
-    'testthat::local_mocked_bindings(ggplot = function(data = NULL, ...) {',
-    '  if (is.null(coords) && is.data.frame(data) && all(c("x", "y") %in% names(data))) coords <<- data[["x"]]',
-    '  original(data, ...)',
-    '}, .package = "ggplot2")',
-    'extra <- switch(i, list(show_ellipse = FALSE), list(), list(test_method = "none", cor_method = "none"))',
-    'invisible(do.call(payload[["plots"]][[i]], c(list(payload[["data"]], "x", "y", "group"), extra)))',
-    'stopifnot("bit64" %in% loadedNamespaces(), identical(coords, as.double(1:6)))',
-    'cat("COLD_AXES_OK\n")'), script)
-  for (i in seq_along(plots)) {
-    output <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
-      c("--vanilla", shQuote(script), i), stdout = TRUE, stderr = TRUE))
-    expect_null(attr(output, "status"), info = paste(output, collapse = "\n"))
-    expect_true("COLD_AXES_OK" %in% output)
+  check <- function(d, plot, args) {
+    frame <- cold_scatter_frame(do.call(plot, c(list(d, "x", "y", "group"), args)))
+    stopifnot(identical(frame$x, as.double(1:6)), identical(frame$y, c(1, 3, 3, 5, 5, 8)))
   }
+  expect_cold_scatter(d, "PlotScatter1", check, show_ellipse = FALSE)
+  expect_cold_scatter(d, "PlotScatter2", check)
+  expect_cold_scatter(d, "PlotScatter3", check, test_method = "none", cor_method = "none")
 })
 
 test_that("paired scatter factor colours use their labels in both panels", {
