@@ -4889,3 +4889,9 @@ test_that("Use a direct control lookup for one-character console fields", {
 test_that("Retain a single complete escaped field without scalar recycling", {
   expect_identical(._pr_escape("one\ttwo\r"), "one\\ttwo\\r")
 })
+
+test_that("Avoid sampling uniform console labels before measuring their width", {
+  x <- rep("hello world", 1300L)
+  expect_identical(._pr_trim(x, 30L), x)
+  expect_identical(._pr_trim(x, 6L), rep(as.character(cli::ansi_strtrim(x[1], 6L)), length(x)))
+})
