@@ -222,10 +222,10 @@ plt_upset <- function(data,
 
   # ── Dispatch: list vs data.frame ─────────────────────────────────────────
   is_list_input <- is.list(data) && !is.data.frame(data)
+  plain_numeric <- function(x) is.numeric(x) && !is.object(x) && !is.complex(x)
   member_in <- function(values, query) {
     if (inherits(values, "haven_labelled")) values <- vctrs::vec_data(values)
     if (inherits(query, "haven_labelled")) query <- vctrs::vec_data(query)
-    plain_numeric <- function(x) is.numeric(x) && !is.object(x) && !is.complex(x)
     representable <- function(x) is.finite(x) & x == trunc(x) & x > -2^63 & x < 2^63
     if (inherits(values, "integer64") && plain_numeric(query)) {
       if (is.integer(query)) {
@@ -477,6 +477,10 @@ plt_upset <- function(data,
         }
         selected <- if (has_true) values else !values
         return(which(if (missing_levels && anyNA(values)) selected | is.na(values) else selected))
+      }
+      if (!missing_levels && length(value_levels) == 1L &&
+          plain_numeric(value_levels) && plain_numeric(values)) {
+        return(which(values == value_levels))
       }
       selected <- if (inherits(values, time_classes)) {
         if (inherits(values, c("Period", "Interval"))) {

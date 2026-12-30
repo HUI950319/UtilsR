@@ -2893,3 +2893,9 @@ test_that("Return empty memberships for a missing-only query on complete native 
   out <- plt_upset(d, names(d), levels = NA, output = "data")
   expect_identical(as.character(out$intersect_group), c("b", "None", "None"))
 })
+
+test_that("Select scalar numeric UpSet hits without repairing unused missing flags", {
+  d <- data.frame(a = c(1, NA, NaN, 2), b = c(1L, 0L, 1L, 2L))
+  out <- plt_upset(d, names(d), levels = 1, output = "data")
+  expect_identical(as.character(out$intersect_group), c("a/b", "None", "b", "None"))
+})
