@@ -808,6 +808,12 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
         values <- values[at_run]
         repeat_sizes <- runs
       }
+    } else if (compact && span == 1 && is.null(attributes(values))) {
+      lower_first <- values[[1L]] == ends[[1L]]
+      lookup <- if (lower_first) {
+        if (ends[[1L]] == 1) values else values - as.integer(ends[[1L]]) + 1L
+      } else as.integer(ends[[2L]]) - values + 1L
+      values <- as.integer(if (lower_first) ends else rev(ends))
     } else if (compact) {
       slots <- as.integer(span) + 1L
       origin <- as.integer(ends[[1L]])

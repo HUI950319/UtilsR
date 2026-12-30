@@ -5263,3 +5263,11 @@ test_that("Bypass duplicate sampling for compact integer palette ranges", {
   expect_identical(p$at, 1 - c(0, 1, 81 / 255))
   expect_identical(p$index, rep(1:3, 400L))
 })
+
+test_that("Assign binary integer palette positions from the first observed key", {
+  for (keys in list(c(0L, 1L), c(4L, 3L), c(-2147483646L, -2147483647L))) {
+    p <- .pal_numeric_positions(rep(keys, 777L), FALSE)
+    expect_identical(p$at, if (keys[1] < keys[2]) c(0, 1) else c(1, 0))
+    expect_identical(p$index, rep(1:2, 777L))
+  }
+})
