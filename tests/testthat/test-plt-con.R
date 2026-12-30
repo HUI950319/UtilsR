@@ -10,6 +10,15 @@ con_plot <- function(data, stat.by = "x", group.by = "g", ...) {
   suppressMessages(plt_con(data, stat.by, group.by, combine = FALSE, ...))[[1L]]
 }
 
+# Split data, scales and titles do not depend on device measurements.
+# The plot_size tests exercise the real sizing and saving path.
+con_split <- function(data, stat.by = "x", ..., split.by = "batch", combine = FALSE) {
+  draw <- with_test_bindings(plt_con, .save_sized = function(p, ...) p)
+  suppressMessages(draw(data, stat.by, "g", split.by = split.by, combine = combine, ...))
+}
+
+con_features <- function(stack) if (stack) c("x", "z") else "x"
+
 con_time_categories <- function() {
   times <- as.POSIXct("2026-11-01 05:30:00", tz = "UTC") + c(3600, 0)
   attr(times, "tzone") <- "America/New_York"
@@ -50,7 +59,7 @@ test_that("con time categories retain observed groups and their first appearance
     times <- as.POSIXct("2026-01-01", tz = "UTC") + rep(c(1, 0), each = 6)
     d$g <- if (kind == "POSIXlt") as.POSIXlt(times) else times
     for (stack in c(FALSE, TRUE)) {
-      p <- con_plot(d, c("x", "z"), type = "box", stack = stack)
+      p <- con_plot(d, con_features(stack), type = "box", stack = stack)
       expect_identical(levels(p$data$group.by), unique(as.character(times)))
       expect_equal(sum(is.na(p$data$group.by)), 0L)
       expect_equal(nrow(ggplot2::ggplot_build(p)$data[[2L]]), if (stack) 4L else 2L)
@@ -61,7 +70,7 @@ test_that("con time categories retain observed groups and their first appearance
 test_that("con time splitting and background categories retain valid observations", {
   d <- con_data()
   d$batch <- as.POSIXct("2026-01-01", tz = "UTC") + rep(c(1, 0), each = 6)
-  out <- suppressMessages(plt_con(d, "x", "g", type = "box", split.by = "batch", combine = FALSE))
+  out <- con_split(d, type = "box")
   expect_named(out, unique(as.character(d$batch)))
   expect_equal(unname(vapply(out, function(p) nrow(p$data), integer(1))), rep(6L, 2L))
   d$g <- factor(rep(c("A", "B", "C"), each = 4))
@@ -83,7 +92,7 @@ test_that("con time categories preserve identities when displayed labels collide
     d <- con_data()
     d$g <- rep(values, each = 6)
     for (stack in c(FALSE, TRUE)) {
-      p <- con_plot(d, c("x", "z"), type = "box", stack = stack)
+      p <- con_plot(d, con_features(stack), type = "box", stack = stack)
       expect_identical(sub(" \\[[^]]*\\]$", "", levels(p$data$group.by)), as.character(values))
       expect_identical(as.integer(p$data$group.by), rep(rep(1:2, each = 6), if (stack) 2L else 1L))
       expect_equal(nrow(ggplot2::ggplot_build(p)$data[[2L]]), if (stack) 4L else 2L)
@@ -98,7 +107,7 @@ test_that("con time splits and backgrounds preserve distinct category membership
     labels <- levels(con_plot(d, type = "box")$data$group.by)
     d$g <- con_data()$g
     d$batch <- rep(values, each = 6)
-    out <- suppressMessages(plt_con(d, "x", "g", type = "box", split.by = "batch", combine = FALSE))
+    out <- con_split(d, type = "box")
     expect_named(out, labels)
     expect_equal(unname(lapply(out, function(p) p$data$value)), list(1:6, 10:15))
     expect_equal(unname(vapply(out, function(p) nrow(ggplot2::ggplot_build(p)$data[[2L]]), integer(1))), c(1L, 1L))
@@ -142,7 +151,7 @@ test_that("con time spans preserve S4 labels and distinct stored categories", {
     expect_identical(as.integer(p$data$group.by), rep(1:2, each = 6))
     expect_equal(nrow(ggplot2::ggplot_build(p)$data[[2L]]), 2L)
     d$batch <- d$g
-    out <- suppressMessages(plt_con(d, "x", "g", type = "box", split.by = "batch", combine = FALSE))
+    out <- con_split(d, type = "box")
     expect_named(out, labels)
     expect_equal(unname(vapply(out, function(p) nrow(p$data), integer(1))), c(6L, 6L))
   }
@@ -187,7 +196,7 @@ test_that("con numeric splitting and background categories avoid formatted label
   values <- c(1, 1 + 1e-15)
   labels <- sprintf("%.17g", values)
   d$batch <- rep(values, each = 6)
-  out <- suppressMessages(plt_con(d, "x", "g", type = "box", split.by = "batch", combine = FALSE))
+  out <- con_split(d, type = "box")
   expect_named(out, labels)
   expect_equal(unname(vapply(out, function(p) nrow(p$data), integer(1))), rep(6L, 2L))
   d$g <- factor(rep(c("A", "B", "C"), each = 4))
@@ -285,7 +294,7 @@ test_that("con dot bins are independent of unrelated feature scales in stacked p
 test_that("con split dot plots share feature-wide bins and keep automatic centres visible", {
   d <- data.frame(x = c(1, 2, 3, 1, 100, 200), g = "A", batch = rep(c("S1", "S2"), each = 3))
   original <- d
-  out <- suppressMessages(plt_con(d, "x", "g", type = "dot", split.by = "batch", combine = FALSE))
+  out <- con_split(d, type = "dot")
   global <- con_plot(d, type = "dot")$layers[[1L]]$data
   first <- out[[1L]]$layers[[1L]]$data
   second <- out[[2L]]$layers[[1L]]$data
@@ -308,14 +317,14 @@ test_that("con common split bins remain independent across features and layouts"
   global <- con_plot(d, c("x", "z"), type = "dot", stack = TRUE, fill.by = "feature")$layers[[1L]]$data
   expected <- stats::aggregate(n ~ fill.by + bins, global, sum)
   for (stack in c(FALSE, TRUE)) {
-    out <- suppressMessages(plt_con(d, c("x", "z"), "g", type = "dot", split.by = "batch",
-      stack = stack, same.y.lims = TRUE, fill.by = "feature", combine = FALSE))
-    frames <- lapply(out, function(p) lapply(to_list(p, recurse = TRUE)$plots, function(leaf) leaf$layers[[1L]]$data))
-    actual <- stats::aggregate(n ~ fill.by + bins, do.call(rbind, unlist(frames, recursive = FALSE)), sum)
+    out <- con_split(d, c("x", "z"), type = "dot", stack = stack,
+                     same.y.lims = TRUE, fill.by = "feature")
+    panels <- lapply(out, function(p) to_list(p, recurse = TRUE)$plots)
+    frames <- lapply(unlist(panels, recursive = FALSE), function(p) p$layers[[1L]]$data)
+    actual <- stats::aggregate(n ~ fill.by + bins, do.call(rbind, frames), sum)
     expect_equal(actual, expected)
     expect_equal(unique(actual$bins[as.character(actual$fill.by) == "z"]), 5)
-    for (p in out) {
-      leaves <- to_list(p, recurse = TRUE)$plots
+    for (leaves in panels) {
       ranges <- lapply(leaves, function(leaf) {
         b <- ggplot2::ggplot_build(suppressMessages(leaf + ggplot2::scale_y_log10()))
         expect_true(all(b$data[[1L]]$y <= b$layout$panel_params[[1L]]$y.range[2L]))
@@ -328,8 +337,7 @@ test_that("con common split bins remain independent across features and layouts"
 
 test_that("con common dot bins preserve raw overlays and explicit quantile zooms", {
   d <- data.frame(x = c(1, 2, 3, 1, 100, 200), g = "A", batch = rep(c("S1", "S2"), each = 3))
-  out <- suppressMessages(plt_con(d, "x", "g", type = "dot", split.by = "batch", add_point = TRUE,
-                                y.min = "q0", y.max = "q100", combine = FALSE))
+  out <- con_split(d, type = "dot", add_point = TRUE, y.min = "q0", y.max = "q100")
   p <- out[[1L]]
   expect_equal(p$coordinates$limits$y, c(1, 3), ignore_attr = TRUE)
   expect_equal(ggplot2::ggplot_build(p)$data[[2L]]$y, c(1, 2, 3))
@@ -1000,8 +1008,7 @@ test_that("con independent vertical facets leave room for boundary tick labels",
 test_that("con split panels retain group colours when local ordering changes", {
   d <- con_data()
   d$x <- c(1, 10, 2, 11, 3, 12, 13, 4, 14, 5, 15, 6)
-  out <- suppressMessages(plt_con(d, "x", "g", split.by = "batch", type = "bar",
-                                  sort = TRUE, palette = c("red", "blue")))
+  out <- con_split(d, type = "bar", sort = TRUE, palette = c("red", "blue"), combine = TRUE)
   maps <- lapply(seq_len(length(out)), function(i) {
     p <- out[[i]]
     scale <- ggplot2::ggplot_build(p)$plot$scales$get_scales("fill")
@@ -1018,8 +1025,7 @@ test_that("con split palettes retain explicit missing factor levels", {
   for (stack in c(FALSE, TRUE)) for (type in c("box", "bar", "dot")) {
     baseline <- con_plot(d, c("x", "z"), type = type, stack = stack)
     expected <- ggplot2::ggplot_build(baseline)$plot$scales$get_scales("fill")$map(c("A", NA))
-    out <- suppressMessages(plt_con(d, c("x", "z"), "g", split.by = "batch",
-                                    type = type, stack = stack, combine = FALSE))
+    out <- con_split(d, c("x", "z"), type = type, stack = stack)
     expect_named(out, c("S1", "S2"))
     for (p in out) {
       expect_equal(nrow(p$data), if (stack) 12L else 6L)
@@ -1029,7 +1035,7 @@ test_that("con split palettes retain explicit missing factor levels", {
     }
   }
   d$g <- factor(rep(NA_character_, 12), exclude = NULL)
-  out <- suppressMessages(plt_con(d, "x", "g", split.by = "batch", type = "bar", combine = FALSE))
+  out <- con_split(d, type = "bar")
   expect_equal(vapply(out, function(p) nrow(p$data), 1L), c(S1 = 6L, S2 = 6L))
   expect_equal(ggplot2::ggplot_build(out[[1L]])$data[[2L]]$y, 3.5)
 })
@@ -1042,8 +1048,8 @@ test_that("con empty string categories retain colours in split and background pl
     original <- d
     palette <- if (named) stats::setNames(c("red", "blue"), levels(d$g)) else NULL
     background <- if (named) stats::setNames(c("grey85", "transparent"), unique(d$region)) else NULL
-    out <- suppressMessages(plt_con(d, "x", "g", type = "box", bg.by = "region",
-      split.by = if (split) "batch" else NULL, palette = palette, bg_palette = background, combine = FALSE))
+    out <- con_split(d, type = "box", bg.by = "region", split.by = if (split) "batch" else NULL,
+                     palette = palette, bg_palette = background)
     for (p in out) {
       expect_equal(nrow(p$data), if (split) 6L else 12L)
       b <- ggplot2::ggplot_build(p)
@@ -1109,22 +1115,22 @@ test_that("con split combine FALSE returns named plots and rejects saving a list
                        save = list(filename = tempfile(fileext = ".pdf"))), "combine = FALSE")
 })
 
+con_text_labels <- function(grob) {
+  children <- c(grob$grobs, as.list(grob$children))
+  c(if (inherits(grob, "text")) as.character(grob$label),
+    unlist(lapply(children, con_text_labels), use.names = FALSE))
+}
+
 test_that("con split figures show overall titles once and retain panel titles", {
-  text_labels <- function(grob) {
-    c(if (inherits(grob, "text")) as.character(grob$label),
-      unlist(lapply(grob$grobs, text_labels), use.names = FALSE),
-      unlist(lapply(grob$children, text_labels), use.names = FALSE))
-  }
   for (features in list("x", c("x", "z"))) {
-    p <- suppressMessages(plt_con(con_data(), features, "g", split.by = "batch", type = "box",
-      title = "Overall title", subtitle = "Overall subtitle"))
-    labels <- text_labels(patchwork::patchworkGrob(p))
+    p <- con_split(con_data(), features, type = "box", combine = TRUE,
+                   title = "Overall title", subtitle = "Overall subtitle")
+    labels <- con_text_labels(patchwork::patchworkGrob(p))
     expect_equal(sum(labels == "Overall title"), 1L)
     expect_equal(sum(labels == "Overall subtitle"), 1L)
     expect_true(all(c("S1", "S2") %in% labels))
   }
-  out <- suppressMessages(plt_con(con_data(), "x", "g", split.by = "batch", type = "box",
-    subtitle = "Panel subtitle", combine = FALSE))
+  out <- con_split(con_data(), type = "box", subtitle = "Panel subtitle")
   expect_equal(vapply(out, function(p) p$labels$title, ""), c(S1 = "S1", S2 = "S2"))
   expect_equal(vapply(out, function(p) p$labels$subtitle, ""),
                c(S1 = "Panel subtitle", S2 = "Panel subtitle"))
@@ -1135,7 +1141,7 @@ test_that("con missing split labels remain distinct from literal level names", {
     batch = factor(rep(c("<NA>", "<NA>.1", NA), each = 6), exclude = NULL))
   for (missing_first in c(FALSE, TRUE)) {
     if (missing_first) d$batch <- factor(d$batch, levels = c(NA, "<NA>", "<NA>.1"), exclude = NULL)
-    out <- suppressMessages(plt_con(d, "x", "g", split.by = "batch", type = "box", combine = FALSE))
+    out <- con_split(d, type = "box")
     expect_setequal(names(out), c("<NA>", "<NA>.1", "<NA>.2"))
     expect_identical(anyDuplicated(names(out)), 0L)
     expect_equal(out[["<NA>"]]$data$value, 1:6)
@@ -1167,11 +1173,10 @@ test_that("con empty inputs fail clearly while usable features remain available"
 test_that("con empty split levels are omitted without losing populated panels", {
   d <- con_data()
   d$batch <- factor(d$batch, levels = c("S1", "S2", "unused"))
-  out <- suppressMessages(plt_con(d, "x", "g", split.by = "batch", type = "box", combine = FALSE))
+  out <- con_split(d, type = "box")
   expect_named(out, c("S1", "S2"))
   d$x[d$batch == "S1"] <- NA_real_
-  expect_warning(out <- suppressMessages(plt_con(d, "x", "g", split.by = "batch", type = "box",
-                                                 combine = FALSE)), "S1.*no finite|no finite.*S1")
+  expect_warning(out <- con_split(d, type = "box"), "S1.*no finite|no finite.*S1")
   expect_named(out, "S2")
 })
 
@@ -1314,7 +1319,7 @@ test_that("con backgrounds align to displayed groups in single and stacked plots
                   g = factor(rep(c("A", "B", "C"), each = 3), levels = c("A", "unused", "B", "C")),
                   region = rep(c("R1", "R2", "R3"), each = 3))
   for (stack in c(FALSE, TRUE)) for (flip in c(FALSE, TRUE)) for (type in c("box", "dot")) {
-    p <- con_plot(d, c("x", "z"), type = type, stack = stack, flip = flip,
+    p <- con_plot(d, con_features(stack), type = type, stack = stack, flip = flip,
                  bg.by = "region", bg_palette = c("red", "blue", "green"))
     kinds <- vapply(p$layers, function(l) class(l$geom)[[1L]], "")
     expect_true("GeomRect" %in% kinds)
@@ -1332,9 +1337,8 @@ test_that("con background categories keep their colours across sorted split pane
     region = rep(c("North", "South", "North", "South"), each = 3))
   palettes <- list(c(South = "blue", North = "red"), c("red", "blue"), NULL)
   for (stack in c(FALSE, TRUE)) for (i in seq_along(palettes)) {
-    out <- suppressMessages(plt_con(d, c("x", "z"), "g", split.by = "batch",
-      type = "box", sort = TRUE, stack = stack, bg.by = "region",
-      bg_palette = palettes[[i]], combine = FALSE))
+    out <- con_split(d, c("x", "z"), type = "box", sort = TRUE, stack = stack,
+                     bg.by = "region", bg_palette = palettes[[i]])
     expected <- if (i == 3L) c("grey85", "transparent") else c("red", "blue")
     for (p in out) {
       bands <- p$layers[[1L]]$data
@@ -1349,7 +1353,7 @@ test_that("con background bands retain observed missing groups at their displaye
     d <- data.frame(x = 1:18, z = 101:118, g = rep(c("A", "B", NA), each = 6),
                     region = rep(c("North", "South", "Unknown"), each = 6))
     if (explicit) d$g <- factor(d$g, levels = c(NA, "B", "A"), exclude = NULL)
-    p <- con_plot(d, c("x", "z"), type = "box", stack = stack, flip = flip,
+    p <- con_plot(d, con_features(stack), type = "box", stack = stack, flip = flip,
       bg.by = "region", bg_palette = c(North = "red", South = "blue", Unknown = "green"))
     b <- ggplot2::ggplot_build(p)
     position <- which(is.na(b$layout$panel_scales_x[[1L]]$get_limits()))
@@ -1388,7 +1392,7 @@ test_that("con background categories follow later discrete-axis reordering", {
   d$region <- ifelse(d$g == "A", "North", "South")
   d$g <- factor(d$g, levels = c("A", "unused", "B"))
   for (stack in c(FALSE, TRUE)) for (flip in c(FALSE, TRUE)) {
-    p <- con_plot(d, c("x", "z"), type = "box", stack = stack, flip = flip,
+    p <- con_plot(d, con_features(stack), type = "box", stack = stack, flip = flip,
       bg.by = "region", bg_palette = c(North = "red", South = "blue"))
     q <- suppressMessages(p + ggplot2::scale_x_discrete(limits = c("B", "unused", "A")))
     b <- ggplot2::ggplot_build(q)
@@ -1411,20 +1415,16 @@ test_that("con background categories follow later discrete-axis reordering", {
       bg.by = "region", flip = flip))
     native <- suppressMessages(plt_cat(d, "category", "g", type = "trend", position = "dodge",
       flip = flip))
-    expect_identical(ggplot2::ggplot_build(p)$data[-1L], ggplot2::ggplot_build(native)$data)
-    invisible(ggplot2::ggplotGrob(p))
+    built <- ggplot2::ggplot_build(p)
+    expect_identical(built$data[-1L], ggplot2::ggplot_build(native)$data)
+    invisible(ggplot2::ggplot_gtable(built))
   }
 })
 
 test_that("con legend titles describe the mapped variable and survive background layers", {
-  text_labels <- function(grob) {
-    c(if (inherits(grob, "text")) as.character(grob$label) else character(),
-      unlist(lapply(grob$grobs, text_labels), use.names = FALSE),
-      unlist(lapply(grob$children, text_labels), use.names = FALSE))
-  }
   labels <- function(p) {
     g <- ggplot2::ggplotGrob(p)
-    unlist(lapply(g$grobs[grep("guide-box", g$layout$name)], text_labels), use.names = FALSE)
+    unlist(lapply(g$grobs[grep("guide-box", g$layout$name)], con_text_labels), use.names = FALSE)
   }
   d <- con_data()
   d$Treatment <- d$g
@@ -1433,8 +1433,9 @@ test_that("con legend titles describe the mapped variable and survive background
     p <- con_plot(d, c("x", "z"), group.by = "Treatment", type = "box", stack = stack,
       fill.by = fill, bg.by = if (background) "region" else NULL)
     if (stack) p <- p + ggplot2::theme(legend.title = ggplot2::element_text())
-    expect_true((if (fill == "group") "Treatment" else "Feature") %in% labels(p))
-    expect_false("I(fill)" %in% labels(p))
+    legend <- labels(p)
+    expect_true((if (fill == "group") "Treatment" else "Feature") %in% legend)
+    expect_false("I(fill)" %in% legend)
   }
   p <- con_plot(d, group.by = NULL, type = "box")
   expect_null(p$labels$fill)
@@ -1491,6 +1492,16 @@ test_that("con split figures measure the final canvas once and retain list sizes
   expect_true(all(vapply(out, function(child) length(attr(child, "plot_size")) == 2L, logical(1))))
 })
 
+expect_con_size_growth <- function(small, extra) {
+  expect_lt(as.numeric(lobstr::obj_size(extra)) - as.numeric(lobstr::obj_size(small)), 100000)
+  rds_size <- function(plot) {
+    file <- withr::local_tempfile(fileext = ".rds")
+    saveRDS(plot, file)
+    file.info(file)$size
+  }
+  expect_lt(rds_size(extra) - rds_size(small), 100000)
+}
+
 test_that("con memory does not retain unused input through plot environments", {
   skip_if_not_installed("lobstr")
   make <- function(extra, mode) {
@@ -1507,12 +1518,7 @@ test_that("con memory does not retain unused input through plot environments", {
     invisible(make(FALSE, mode))
     small <- make(FALSE, mode)
     extra <- make(TRUE, mode)
-    expect_lt(as.numeric(lobstr::obj_size(extra)) - as.numeric(lobstr::obj_size(small)), 100000)
-    a <- withr::local_tempfile(fileext = ".rds")
-    b <- withr::local_tempfile(fileext = ".rds")
-    saveRDS(small, a)
-    saveRDS(extra, b)
-    expect_lt(file.info(b)$size - file.info(a)$size, 100000)
+    expect_con_size_growth(small, extra)
     expect_equal(ggplot2::ggplot_build(small)$data, ggplot2::ggplot_build(extra)$data)
   }
 })
@@ -1537,12 +1543,7 @@ test_that("con single plot size is independent of sibling feature plots", {
     invisible(make(FALSE, type, background))
     a <- make(FALSE, type, background)
     b <- make(TRUE, type, background)
-    expect_lt(as.numeric(lobstr::obj_size(b)) - as.numeric(lobstr::obj_size(a)), 100000)
-    first <- withr::local_tempfile(fileext = ".rds")
-    second <- withr::local_tempfile(fileext = ".rds")
-    saveRDS(a, first)
-    saveRDS(b, second)
-    expect_lt(file.info(second)$size - file.info(first)$size, 100000)
+    expect_con_size_growth(a, b)
     reference <- if (type == "dot") suppressMessages(a + ggplot2::scale_size_area(
       name = "Count", max_size = 6, n.breaks = 4, limits = b$scales$get_scales("size")$limits)) else a
     reference_data <- ggplot2::ggplot_build(reference)$data
@@ -1623,14 +1624,11 @@ test_that("continuous comparisons index samples without scanning groups per pair
   groups <- factor(rep(c("A", "B", "C"), 5L), levels = c("C", "B", "A", "unused"))
   values <- c(1, 4, 8, 3, 5, 7, 2, 6, 9, 4, 3, 9, 5, 8, 6)
   comparisons <- list(c("A", "B"), c(1L, 2L), c("B", "A"))
-  fn <- .con_comparisons
-  env <- new.env(parent = environment(fn))
   scans <- 0L
-  env[["=="]] <- function(x, y) {
+  fn <- with_test_bindings(.con_comparisons, "==" = function(x, y) {
     if (is.factor(x) && length(x) == length(groups)) scans <<- scans + 1L
     base::`==`(x, y)
-  }
-  environment(fn) <- env
+  })
   kept <- fn(comparisons, groups, "value", values, "t.test")
   cache <- attr(kept, ".con_test_cache")
   expect_identical(scans, 0L)
@@ -1709,11 +1707,10 @@ test_that("continuous dot counts do not retain group member rows", {
 test_that("continuous t tests inspect only finite magnitude bounds", {
   x <- seq(.01, 4, length.out = 2000)
   y <- seq(.02, 4.1, length.out = 2000)
-  fn <- .con_pairwise_test("t.test")
-  environment(fn) <- list2env(list(abs = function(x) {
+  fn <- with_test_bindings(.con_pairwise_test("t.test"), abs = function(x) {
     if (length(x) > 100L) stop("copied every test value for its magnitude")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   for (paired in c(FALSE, TRUE)) {
     expect_equal(fn(x, y, paired = paired)$p.value, stats::t.test(x, y, paired = paired)$p.value)
     expect_equal(fn(x * 1e200, y * 1e200, paired = paired)$p.value,
@@ -1745,13 +1742,10 @@ test_that("stacked violin densities require two finite feature observations", {
 test_that("continuous split panels reuse rows for observed factor codes", {
   d <- data.frame(x = c(1, 2, 3, 4, 5, 6), g = rep(c("A", "B"), 3L),
     site = factor(c("", "B", "B", "", NA, NA), levels = c("B", "", NA), exclude = NULL))
-  fn <- plt_con
-  env <- new.env(parent = environment(fn))
-  env[["=="]] <- function(x, y) {
+  fn <- with_test_bindings(plt_con, "==" = function(x, y) {
     if (identical(x, as.integer(d$site)) && length(y) == 1L) stop("rescanned continuous split codes")
     base::`==`(x, y)
-  }
-  environment(fn) <- env
+  })
   plots <- suppressMessages(fn(d, "x", "g", split.by = "site", combine = FALSE, type = "box"))
   expect_identical(names(plots), c("B", "", "<NA>"))
   expect_equal(lapply(plots, function(p) p$data$value), list(B = c(2, 3), c(1, 4), c(5, 6)) |>
@@ -1761,13 +1755,10 @@ test_that("continuous split panels reuse rows for observed factor codes", {
 test_that("continuous dot ordering uses only representative rows", {
   d <- data.frame(g = ordered(rep(c("B", "A", "B", NA), 50L), levels = c("A", "B", "unused")),
     x = rep(c(1L, 1L, 2L, 3L), 50L))
-  fn <- .con_dot_counts
-  env <- new.env(parent = environment(fn))
-  env$match <- function(x, table, ...) {
+  fn <- with_test_bindings(.con_dot_counts, match = function(x, table, ...) {
     if (length(x) == nrow(d)) stop("matched all original rows")
     base::match(x, table, ...)
-  }
-  environment(fn) <- env
+  })
   result <- fn(d, c("g", "x"))
   expect_identical(result$g, d$g[1:4])
   expect_identical(result$x, c(1L, 1L, 2L, 3L))
@@ -1819,15 +1810,12 @@ test_that("independent continuous zooms reverse along with their data", {
 test_that("stacked continuous long data bind only finite rows", {
   d <- data.frame(x = c(1L, NA, 5L, 8L), z = c(Inf, 1.5, 3, NA),
                   g = factor(c("b", "a", "b", "a"), levels = c("b", "a")))
-  fn <- .plt_con_stacked
-  env <- new.env(parent = environment(fn))
-  env$do.call <- function(what, args, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) &&
         all(c("value", "feature") %in% names(args[[1L]])) &&
         sum(vapply(args, nrow, integer(1L))) > 5L) stop("bound discarded rows")
     base::do.call(what, args, ...)
-  }
-  environment(fn) <- env
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   p <- con_plot(d, c("x", "z"), group.by = "g", stack = TRUE, type = "box")
   expect_identical(p$data$value, c(1, 5, 8, 1.5, 3))
@@ -1872,17 +1860,14 @@ test_that("shared transformed ranges retain extreme bounds with zero comparisons
 test_that("stacked bar comparisons reuse existing feature frames", {
   skip_if_not_installed("ggpubr")
   d <- con_data()
-  fn <- .plt_con_stacked
-  env <- new.env(parent = environment(fn))
   splits <- 0L
-  env$split <- function(x, f, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, split = function(x, f, ...) {
     if (is.data.frame(x) && "feature" %in% names(x)) {
       splits <<- splits + 1L
       if (splits > 1L) stop("split the feature frame again")
     }
     base::split(x, f, ...)
-  }
-  environment(fn) <- env
+  })
   testthat::local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   p <- con_plot(d, c("x", "z"), type = "bar", stack = TRUE, comparisons = list(c("A", "B")))
   layers <- ggplot2::ggplot_build(p)$data
@@ -1893,15 +1878,12 @@ test_that("stacked bar comparisons reuse existing feature frames", {
 test_that("stacked comparison preflight uses feature row indices", {
   skip_if_not_installed("ggpubr")
   d <- con_data()
-  fn <- .plt_con_stacked
-  env <- new.env(parent = environment(fn))
-  env[["=="]] <- function(x, y) {
+  fn <- with_test_bindings(.plt_con_stacked, "==" = function(x, y) {
     if (is.factor(x) && length(x) == nrow(d) * 2L && identical(levels(x), c("z", "x"))) {
       stop("scanned all features per comparison")
     }
     base::`==`(x, y)
-  }
-  environment(fn) <- env
+  })
   testthat::local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   p <- con_plot(d, c("z", "x"), type = "box", stack = TRUE, comparisons = list(c("A", "B")))
   b <- ggplot2::ggplot_build(p)
@@ -1917,17 +1899,14 @@ test_that("comparison cache indexes repeated references before comparing values"
     list(x = references[[(i - 1L) %% 10L + 1L]], y = references[[10L]],
       p.value = .2, warnings = character())
   })
-  fn <- .con_cached_test
-  env <- new.env(parent = environment(fn))
   checks <- 0L
-  env$identical <- function(x, y, ...) {
+  fn <- with_test_bindings(.con_cached_test, identical = function(x, y, ...) {
     if (is.double(x) && length(x) == 200L) {
       checks <<- checks + 1L
       if (checks > 50L) stop("compared shared values again")
     }
     base::identical(x, y, ...)
-  }
-  environment(fn) <- env
+  })
   cache[[41L]] <- list(x = list2env(list(value = values[[1L]])), y = references[[10L]],
     p.value = .3, warnings = character())
   run <- fn(function(x, y, ...) list(p.value = .9), list(), cache)
@@ -1956,13 +1935,10 @@ test_that("continuous bar ranges split ordinary factor codes directly", {
   x <- c(1, 4, 7, 8, NA, 10, 19, 3, 9)
   g <- factor(c("B", "A", NA, "A", "B", NA, "B", "A", NA),
     levels = c("B", "unused", "A"), ordered = TRUE)
-  fn <- .con_bar_range
-  env <- new.env(parent = environment(fn))
-  env$match <- function(x, ...) {
+  fn <- with_test_bindings(.con_bar_range, match = function(x, ...) {
     if (identical(x, g)) stop("rebuilt numeric group IDs")
     base::match(x, ...)
-  }
-  environment(fn) <- env
+  })
   expect_identical(fn(x, g), .con_bar_range(x, as.character(g)))
 })
 
@@ -1971,13 +1947,10 @@ test_that("continuous comparison preflight matches factor levels before observat
   groups <- ordered(rep(c("B", "A", NA, "C"), 100L), levels = c("C", "unused", "B", "A"))
   values <- seq_along(groups)
   pairs <- list(c("A", "B"), c(1L, 3L), c("B", "unused"))
-  fn <- .con_comparisons
-  env <- new.env(parent = environment(fn))
-  env$as.character <- function(x, ...) {
+  fn <- with_test_bindings(.con_comparisons, as.character = function(x, ...) {
     if (is.factor(x) && length(x) > 100L) stop("decoded all comparison groups")
     base::as.character(x, ...)
-  }
-  environment(fn) <- env
+  })
   expect_warning(out <- fn(pairs, groups, "x", values, "t.test"), "unavailable groups")
   cache <- attr(out, ".con_test_cache")
   attr(out, ".con_test_cache") <- NULL
@@ -2018,14 +1991,11 @@ test_that("reference comparisons reuse observed factor tallies", {
     levels = c("unused", "C", "", "B")))
   draw <- function(fn) suppressMessages(fn(d, "x", "g", type = "box", ref_group = "B", flip = FALSE))
   expected <- draw(plt_con)
-  fn <- plt_con
-  env <- new.env(parent = environment(fn))
-  env$as.character <- function(x, ...) {
+  fn <- with_test_bindings(plt_con, as.character = function(x, ...) {
     if (identical(substitute(x), quote(data[[group.by]])))
       stop("decoded all groups while preparing reference comparisons")
     base::as.character(x, ...)
-  }
-  environment(fn) <- env
+  })
   actual <- draw(fn)
   expect_identical(actual$data, expected$data)
   expect_identical(tail(actual$layers, 1L)[[1L]]$stat_params$comparisons, list(c("B", "C"), c("B", "")))
@@ -2037,14 +2007,11 @@ test_that("stacked continuous observations keep precomputed feature codes", {
   draw <- function() suppressMessages(plt_con(d, c("z", "x"), "g", type = "box",
     stack = TRUE, flip = FALSE))
   expected <- draw()
-  fn <- .plt_con_stacked
-  env <- new.env(parent = environment(fn))
-  env$factor <- function(x, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, factor = function(x, ...) {
     if (identical(substitute(x), quote(dat_long[["feature"]])))
       stop("refactored all feature labels after stacking")
     base::factor(x, ...)
-  }
-  environment(fn) <- env
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   actual <- draw()
   expect_identical(actual$data, expected$data)
@@ -2055,10 +2022,8 @@ test_that("continuous dot bins reuse prevalidated sorted cut points", {
   x <- c(0, 1, 2, 3, 4, NA_real_)
   breaks <- c(0, 1, 2, 4)
   expected <- .con_dot_bins(x, breaks)
-  fn <- .con_dot_bins
-  env <- new.env(parent = environment(fn))
-  env$cut <- function(...) stop("sorted prevalidated continuous dot breaks")
-  environment(fn) <- env
+  fn <- with_test_bindings(.con_dot_bins,
+    cut = function(...) stop("sorted prevalidated continuous dot breaks"))
   expect_identical(fn(x, breaks), expected)
   expect_identical(fn(x, breaks), c(.5, .5, 1.5, 3, 3, NA_real_))
 })
@@ -2070,15 +2035,12 @@ test_that("continuous plot frames retain ordinary grouping factor codes", {
     stack = stack, combine = stack, flip = FALSE))
   expected <- list(draw(FALSE), draw(TRUE))
   with_check <- function(fn) {
-    env <- new.env(parent = environment(fn))
-    env$factor <- function(x, ...) {
+    with_test_bindings(fn, factor = function(x, ...) {
       if (is.factor(x) && identical(class(x), "factor") &&
           identical(levels(x), c("B", "", "unused")) && length(x) >= nrow(d))
         stop("rebuilt a continuous plot grouping factor")
       base::factor(x, ...)
-    }
-    environment(fn) <- env
-    fn
+    })
   }
   contrasts <- matrix(c(-1, 0, 1), ncol = 1L)
   attr(d$g, "contrasts") <- contrasts
@@ -2097,36 +2059,29 @@ test_that("continuous plot frames retain ordinary grouping factor codes", {
 test_that("shared dot count limits pool layer ranges without copying counts", {
   d <- data.frame(a = rep(1:15, 20), b = rep(1:20, 15), g = rep(c("A", "B"), each = 150))
   plots <- suppressMessages(plt_con(d, c("a", "b"), "g", type = "dot", combine = FALSE))
-  fn <- .con_dot_scales
-  env <- new.env(parent = environment(fn))
-  env$unlist <- function(x, ...) {
+  fn <- with_test_bindings(.con_dot_scales, unlist = function(x, ...) {
     if (any(lengths(x) > 4L)) stop("copied the complete dot count vectors")
     base::unlist(x, ...)
-  }
-  environment(fn) <- env
+  })
   extract <- function(ps) lapply(ps, function(p) p$scales$get_scales("size")$limits)
   expect_identical(extract(fn(plots)), extract(.con_dot_scales(plots)))
 })
 
 test_that("dot tallies coerce only the observed group rows", {
   d <- tibble::tibble(g = rep(c("b", "a", NA), 80L), x = rep(c(2L, 1L, 1L), 80L))
-  fn <- .con_dot_counts
-  env <- new.env(parent = environment(fn))
-  env$as.data.frame <- function(x, ...) {
+  fn <- with_test_bindings(.con_dot_counts, as.data.frame = function(x, ...) {
     if (nrow(x) > 3L) stop("coerced the complete dot input")
     base::as.data.frame(x, ...)
-  }
-  environment(fn) <- env
+  })
   expect_identical(fn(d, c("g", "x")), .con_dot_counts(d, c("g", "x")))
 })
 
 test_that("continuous mean and SD skip masks for ordinary observations", {
   x <- seq(-10, 15, length.out = 300L)
-  fn <- .con_mean_sd
-  env <- new.env(parent = environment(fn))
-  env$is.na <- function(x) { if (length(x) > 1L) stop("allocated an unnecessary observation mask"); base::is.na(x) }
-  env$is.finite <- function(x) { if (length(x) > 1L) stop("allocated an unnecessary observation mask"); base::is.finite(x) }
-  environment(fn) <- env
+  fn <- with_test_bindings(.con_mean_sd,
+    is.na = function(x) { if (length(x) > 1L) stop("allocated an unnecessary observation mask"); base::is.na(x) },
+    is.finite = function(x) { if (length(x) > 1L) stop("allocated an unnecessary observation mask"); base::is.finite(x) }
+  )
   expect_identical(fn(x), .con_mean_sd(x))
   extreme <- c(-1e308, -1e308, 1e308, NA_real_, 1e308)
   expect_true(all(is.finite(unlist(.con_mean_sd(extreme)))))
@@ -2135,13 +2090,10 @@ test_that("continuous mean and SD skip masks for ordinary observations", {
 test_that("median group sorting retains complete integer columns", {
   d <- data.frame(x = rep(c(10L, 9L, 2L, 1L), 100L), g = rep(c("H", "H", "L", "L"), 100L))
   expected <- con_plot(d, type = "box", sort = TRUE)
-  fn <- plt_con
-  env <- new.env(parent = environment(fn))
-  env$split <- function(x, ...) {
+  fn <- with_test_bindings(plt_con, split = function(x, ...) {
     if (identical(as.double(x), as.double(d$x)) && !is.integer(x)) stop("copied the complete sort column")
     base::split(x, ...)
-  }
-  environment(fn) <- env
+  })
   actual <- suppressMessages(fn(d, "x", "g", type = "box", sort = TRUE))
   expect_identical(levels(actual$data$group.by), levels(expected$data$group.by))
   expect_identical(levels(actual$data$group.by), c("H", "L"))
@@ -2150,14 +2102,11 @@ test_that("median group sorting retains complete integer columns", {
 test_that("complete continuous plot frames skip the finite row subset", {
   d <- data.frame(x = rep(1:10, 30), g = rep(c("A", "B"), 150L))
   expected <- suppressMessages(plt_con(d, "x", "g", type = "box"))$data
-  fn <- .plt_con_single
-  env <- new.env(parent = environment(fn))
-  env[["["]] <- function(x, i, ...) {
+  fn <- with_test_bindings(.plt_con_single, "[" = function(x, i, ...) {
     if (is.data.frame(x) && identical(names(x)[1L], "value") &&
         !missing(i) && is.logical(i) && length(i) == nrow(d) && all(i)) stop("copied every finite continuous row")
     eval(as.call(c(list(quote(base::'[')), as.list(sys.call())[-1L])), parent.frame())
-  }
-  environment(fn) <- env
+  })
   local_mocked_bindings(.plt_con_single = fn)
   actual <- suppressMessages(plt_con(d, "x", "g", type = "box"))$data
   expect_identical(actual, expected)
@@ -2166,13 +2115,10 @@ test_that("complete continuous plot frames skip the finite row subset", {
 test_that("stacked complete continuous features skip all-row index construction", {
   d <- data.frame(x = 1:120, z = seq(1, 3, length.out = 120), g = rep(c("A", "B"), 60L))
   expected <- suppressMessages(plt_con(d, c("x", "z"), "g", type = "box", stack = TRUE))$data
-  fn <- .plt_con_stacked
-  env <- new.env(parent = environment(fn))
-  env$which <- function(x, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, which = function(x, ...) {
     if (is.logical(x) && length(x) == nrow(d) && all(x)) stop("allocated every finite stacked row")
     base::which(x, ...)
-  }
-  environment(fn) <- env
+  })
   local_mocked_bindings(.plt_con_stacked = fn)
   actual <- suppressMessages(plt_con(d, c("x", "z"), "g", type = "box", stack = TRUE))$data
   expect_identical(actual, expected)
@@ -2208,17 +2154,13 @@ test_that("reference comparisons skip tallies for unused factor groups", {
   d <- data.frame(group = factor(rep(c("B", "A"), each = 5L),
     levels = c("A", "B", paste0("unused", seq_len(1000L)))),
     y = c(1, 2, 3, 4, 5, 3, 5, 6, 7, 8))
-  args <- list(data = d, stat.by = "y", group.by = "group", ref_group = "A", force = TRUE, palette = "lancet", pairwise_method = "t.test")
-  expected <- suppressMessages(do.call(plt_con, args))
-  fn <- plt_con
-  env <- new.env(parent = environment(fn))
-  env$tabulate <- function(bin, nbins, ...) {
+  fn <- with_test_bindings(plt_con, tabulate = function(bin, nbins, ...) {
     if (nbins > 1000L) stop("tallied all declared reference group levels")
     base::tabulate(bin, nbins, ...)
-  }
-  environment(fn) <- env
-  actual <- suppressMessages(do.call(fn, args))
-  expect_identical(actual$data, expected$data)
+  })
+  p <- suppressMessages(fn(d, "y", "group", ref_group = "A", force = TRUE,
+    palette = "lancet", pairwise_method = "t.test", combine = FALSE))[[1L]]
+  expect_identical(p$data, data.frame(value = d$y, group.by = d$group, fill.by = d$group))
 })
 
 test_that("continuous unique dot bins do not count or decode row keys again", {
@@ -2226,13 +2168,10 @@ test_that("continuous unique dot bins do not count or decode row keys again", {
   d <- data.frame(group = ordered(rep(c("B", "A"), each = n / 2L)),
     value = seq_len(n))
   expected <- .con_dot_counts(d, names(d))
-  fn <- .con_dot_counts
-  env <- new.env(parent = environment(fn))
-  env$tabulate <- function(bin, nbins, ...) {
+  fn <- with_test_bindings(.con_dot_counts, tabulate = function(bin, nbins, ...) {
     if (length(bin) == n && nbins == n) stop("counted unique dot bins again")
     base::tabulate(bin, nbins, ...)
-  }
-  environment(fn) <- env
+  })
   expect_identical(fn(d, names(d)), expected)
   d2 <- rbind(d[1:3, ], d[2:4, ])
   expect_identical(fn(d2, names(d2)), .con_dot_counts(d2, names(d2)))
@@ -2242,13 +2181,10 @@ test_that("ungrouped continuous ranges need no finite row mask", {
   x <- c(-Inf, NA, 2, 4, 6, Inf)
   scale <- ggplot2::scale_y_continuous()
   expected <- .con_shared_range(x, NULL, 0L, FALSE)(scale)
-  fn <- .con_shared_range
-  env <- new.env(parent = environment(fn))
-  env$is.finite <- function(value) {
+  fn <- with_test_bindings(.con_shared_range, is.finite = function(value) {
     if (identical(value, x)) stop("created an ungrouped finite row mask")
     base::is.finite(value)
-  }
-  environment(fn) <- env
+  })
   expect_identical(fn(x, NULL, 0L, FALSE)(scale), expected)
 })
 
@@ -2256,27 +2192,21 @@ test_that("continuous bar limits combine data endpoints without joining raw valu
   values <- c(-Inf, NA, seq_len(200L), Inf)
   groups <- factor(rep(c("B", "A"), length.out = length(values)))
   expected <- suppressWarnings(.con_bar_range(values, groups))
-  fn <- .con_bar_range
-  env <- new.env(parent = environment(fn))
-  env$c <- function(...) {
+  fn <- with_test_bindings(.con_bar_range, c = function(...) {
     if (any(vapply(list(...), identical, logical(1), y = values)))
       stop("joined all raw bar values to interval bounds")
     base::c(...)
-  }
-  environment(fn) <- env
+  })
   expect_identical(suppressWarnings(fn(values, groups)), expected)
   expect_identical(fn(numeric(), factor(character())), c(0, 0))
 })
 
 test_that("continuous ANOVA bounds use the original plain outcome", {
-  fn <- .con_anova_values
-  env <- new.env(parent = environment(fn))
-  env[["["]] <- function(x, i, ...) {
+  fn <- with_test_bindings(.con_anova_values, "[" = function(x, i, ...) {
     if (is.numeric(x) && length(x) == 6L && is.logical(i))
       stop("copied ordinary finite ANOVA outcomes")
     base::"["(x, i, ...)
-  }
-  environment(fn) <- env
+  })
   for (x in list(c(0, 1, 2, Inf, 4, NA_real_), c(-1e307, 0, 2e307, Inf, NaN, 4e307),
                  rep(NA_real_, 6L))) {
     expect_identical(fn(x), .con_anova_values(x))
@@ -2287,17 +2217,14 @@ test_that("numeric comparison pair positions are translated once", {
   g <- factor(rep(c("c", "a", "b"), each = 8L), levels = c("b", "a", "c", "unused"))
   y <- c(seq_len(8L), 3:10, 2:9)
   comparisons <- list(c(2L, 1L), c(3L, 1L))
-  fn <- .con_comparisons
-  env <- new.env(parent = environment(fn))
   reads <- 0L
-  env$levels <- function(x) {
+  fn <- with_test_bindings(.con_comparisons, levels = function(x) {
     if (identical(x, g)) {
       reads <<- reads + 1L
       if (reads > 1L) stop("decoded a comparison pair twice")
     }
     base::levels(x)
-  }
-  environment(fn) <- env
+  })
   out <- fn(comparisons, g, "y", y, "t.test")
   expect_equal(unname(lapply(out, identity)), comparisons)
   expect_length(attr(out, ".con_test_cache"), 2L)
@@ -2305,14 +2232,11 @@ test_that("numeric comparison pair positions are translated once", {
 
 test_that("global comparison panel bounds avoid copying distinct outcomes", {
   d <- data.frame(x = c(1:12, 3:14), g = rep(c("A", "B"), each = 12L))
-  fn <- .con_global_layer
-  env <- new.env(parent = environment(fn))
-  env$unique <- function(x, ...) {
+  fn <- with_test_bindings(.con_global_layer, unique = function(x, ...) {
     if (identical(substitute(x), quote(data$y[is.finite(data$y)])))
       stop("hashed all finite panel outcomes")
     base::unique(x, ...)
-  }
-  environment(fn) <- env
+  })
   draw <- function() {
     p <- suppressMessages(plt_con(d, "x", "g", type = "box", combine = FALSE,
       multiplegroup_comparisons = TRUE, multiple_method = "anova"))[[1L]]
@@ -2327,24 +2251,19 @@ test_that("global comparison panel bounds avoid copying distinct outcomes", {
 test_that("dot summaries reuse first-observation order codes for plain groups", {
   d <- data.frame(group = factor(rep(c("z", "a", "m"), 50L)),
     bin = rep(c(NA_real_, 0, 2, -1, 4), 30L))
-  fn <- .con_dot_counts
-  env <- new.env(parent = environment(fn))
-  env$unique <- function(x, ...) stop("looked up unique dot ordering keys twice")
-  environment(fn) <- env
+  fn <- with_test_bindings(.con_dot_counts,
+    unique = function(x, ...) stop("looked up unique dot ordering keys twice"))
   expect_identical(fn(d, c("group", "bin")), .con_dot_counts(d, c("group", "bin")))
 })
 
 test_that("complete significance bracket annotations keep their computed rows", {
-  fn <- .con_stat_layer
-  env <- new.env(parent = environment(fn))
-  env[["["]] <- function(x, i, ...) {
+  fn <- with_test_bindings(.con_stat_layer, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(result)) && is.data.frame(x) &&
         "annotation" %in% names(x) && is.logical(i) && all(i)) {
       stop("copied complete significance annotations")
     }
     base::"["(x, i, ...)
-  }
-  environment(fn) <- env
+  })
   draw <- function() {
     d <- data.frame(x = c(1:10, 11:20), g = rep(c("A", "B"), each = 10L))
     p <- suppressMessages(plt_con(d, "x", "g", type = "box", combine = FALSE,
@@ -2359,13 +2278,10 @@ test_that("complete significance bracket annotations keep their computed rows", 
 test_that("bar interval ranges reuse complete factor partition codes", {
   y <- seq(-4, 4, length.out = 240L)
   grp <- ordered(rep(c("b", "a"), 120L), levels = c("a", "unused", "b"))
-  fn <- .con_bar_range
-  env <- new.env(parent = environment(fn))
-  env$split <- function(x, f, drop = FALSE, ...) {
+  fn <- with_test_bindings(.con_bar_range, split = function(x, f, drop = FALSE, ...) {
     if (is.factor(f) && !anyNA(f) && !anyNA(levels(f)) && drop) stop("re-encoded the complete bar range factor")
     base::split(x, f, drop = drop, ...)
-  }
-  environment(fn) <- env
+  })
   expect_identical(fn(y, grp), .con_bar_range(y, grp))
   grp[1L] <- NA
   expect_identical(fn(y, grp), .con_bar_range(y, grp))
@@ -2740,9 +2656,8 @@ test_that("matching dot size limits skip the plot restoration", {
   p <- ggplot2::ggplot() + ggplot2::geom_point(ggplot2::aes(x, y, size = n), data = d) +
     ggplot2::scale_size_area(limits = c(2L, 4L))
   plots <- list(left = p, right = p)
-  f <- .con_dot_scales
-  environment(f) <- list2env(list(.from_plot_list = function(...) stop("restored already harmonized dot plots")),
-                             parent = environment(f))
+  f <- with_test_bindings(.con_dot_scales,
+    .from_plot_list = function(...) stop("restored already harmonized dot plots"))
   expect_identical(f(plots), plots)
 })
 
@@ -2934,9 +2849,8 @@ test_that("ordinary constant bar samples reuse their zero spread", {
 })
 
 test_that("continuous bar ranges avoid constructing a frame per interval", {
-  fn <- .con_mean_sd
-  environment(fn) <- list2env(list(data.frame = function(...) stop("constructed an interval frame")),
-                              parent = environment(fn))
+  fn <- with_test_bindings(.con_mean_sd,
+    data.frame = function(...) stop("constructed an interval frame"))
   local_mocked_bindings(.con_mean_sd = fn, .package = "UtilsR")
   x <- c(1, 3, 7, 7, 12)
   g <- factor(c("a", "a", "b", "b", "c"), levels = c("b", "a", "c", "unused"))
@@ -2960,8 +2874,7 @@ test_that("continuous dot bins use contiguous nonempty feature blocks", {
     if (identical(substitute(x), quote(seq_along(bins)))) stop("split dot row addresses")
     base::split(x, f, ...)
   })
-  plt <- plt_con
-  environment(plt) <- list2env(list(.plt_con_stacked = fn), parent = environment(plt))
+  plt <- with_test_bindings(plt_con, .plt_con_stacked = fn)
   ref <- suppressMessages(plt_con(d, c("a", "b"), "group", type = "dot", stack = TRUE))
   out <- suppressMessages(plt(d, c("a", "b"), "group", type = "dot", stack = TRUE))
   expect_identical(out$data, ref$data)
@@ -3134,12 +3047,12 @@ test_that("Sorted singleton numeric bar groups use the data range", {
 
 test_that("With one varying dot key, the count order needs no extra pass", {
   d <- data.frame(group = factor("A"), ybin = rep(c(3, 1, 2, 3), 1500L))
-  f <- .con_dot_counts
-  environment(f) <- list2env(list(order = function(...) stop("sorted one varying dot key again")),
-                             parent = environment(f))
-  expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
-  expect_identical(f(d, names(d))$ybin, c(3, 1, 2))
-  expect_identical(f(d, names(d))$n, c(3000L, 1500L, 1500L))
+  f <- with_test_bindings(.con_dot_counts,
+    order = function(...) stop("sorted one varying dot key again"))
+  counted <- f(d, names(d))
+  expect_identical(counted, .con_dot_counts(d, names(d)))
+  expect_identical(counted$ybin, c(3, 1, 2))
+  expect_identical(counted$n, c(3000L, 1500L, 1500L))
   g <- ordered(c(NA, "ordinary", NA, "later"), levels = c("ordinary", "later", NA), exclude = NULL)
   is.na(g)[3L] <- TRUE
   coded <- data.frame(group = factor("A"), g = g)
@@ -3255,15 +3168,14 @@ test_that("Repeated native time categories format their complete dictionary once
 
 test_that("A numeric grouping dictionary is reused when labels do not collide", {
   d <- data.frame(x = seq_len(1200L), g = rep(c(8.25, -7.5, NA_real_, 0.125), 300L))
-  f <- plt_con
   reads <- 0L
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_con, unique = function(x, ...) {
     if (identical(substitute(x), quote(value)) && length(x) >= 1024L) {
       reads <<- reads + 1L
       if (reads > 1L) stop("rebuilt the checked numeric category dictionary")
     }
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "x", "g", type = "box", combine = FALSE))[[1L]]$data
   expect_identical(run(f), run(plt_con))
   expect_identical(reads, 1L)
@@ -3305,9 +3217,8 @@ test_that("Constancy of a native numeric bar group avoids grouping all rows", {
 
 test_that("One complete dot interval uses one centre without binning rows", {
   x <- seq(-.5, 1, length.out = 1400L)
-  f <- .con_dot_bins
-  environment(f) <- list2env(list(.bincode = function(...) stop("binned observations in one dot interval")),
-                             parent = environment(f))
+  f <- with_test_bindings(.con_dot_bins,
+    .bincode = function(...) stop("binned observations in one dot interval"))
   expect_identical(f(x, c(-.5, 1)), rep.int(.25, length(x)))
   fallback <- c(x, NA_real_, 2)
   expect_identical(.con_dot_bins(fallback, c(-.5, 1)), c(rep.int(.25, length(x)), NA_real_, NA_real_))
@@ -4061,9 +3972,8 @@ test_that("Larger significance mappings reuse sorted thresholds and duplicate or
                   stats::setNames(seq(.11, .29, by = .01), letters[1:19]), ignored = NA_real_)
   points <- c(NA, -1, 0, .001, .049, .05, .105, .21, .29, .5, Inf)
   expected <- vapply(points, .con_signif_mapping(thresholds), character(1L))
-  fn <- .con_signif_mapping
-  environment(fn) <- list2env(list(which.min = function(...) stop("searched the entire significance map")),
-                             parent = environment(fn))
+  fn <- with_test_bindings(.con_signif_mapping,
+    which.min = function(...) stop("searched the entire significance map"))
   expect_identical(vapply(points, fn(thresholds), character(1L)), expected)
   expect_identical(fn(thresholds)(.049), "lo")
   expect_identical(fn(thresholds)(.05), "big")
@@ -4210,14 +4120,13 @@ test_that("More than two aliased dot grouping fields use one numeric key", {
 
 test_that("Descending dot runs reuse their ordered native numeric vector", {
   d <- data.frame(code = rep(seq.int(500L, 1L), each = 3L))
-  f <- .con_dot_counts
   scans <- 0L
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.con_dot_counts, "-" = function(e1, e2) {
     if (missing(e2) && (identical(substitute(e1), quote(only_key)) ||
                         identical(substitute(e1), quote(as.double(only_key)))))
       scans <<- scans + 1L
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "code"), .con_dot_counts(d, "code"))
   expect_identical(scans, 1L)
 })
@@ -4293,12 +4202,11 @@ test_that("Single missing-aware endpoint quantiles scan only the requested bound
 test_that("Singleton bar partitions use their observed value without SD work", {
   groups <- factor(rep(seq_len(1100L), c(2L, rep.int(1L, 1099L))))
   values <- seq_along(groups) / 9
-  f <- .con_bar_range
   original <- .con_mean_sd
-  environment(f) <- list2env(list(.con_mean_sd = function(x, ...) {
+  f <- with_test_bindings(.con_bar_range, .con_mean_sd = function(x, ...) {
     if (length(x) == 1L) stop("performed redundant work")
     original(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, groups), .con_bar_range(values, groups))
 })
 
@@ -4330,8 +4238,8 @@ test_that("Sample fractional zoom values before allocating integer codes", {
 })
 
 test_that("Check dot run density before querying vector helpers", {
-  f <- .con_dot_bins
-  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_bins,
+    getNamespaceExports = function(...) stop("unnecessary getNamespaceExports call"))
   x <- rep(c(1, 2, 3), 800L)
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
@@ -4405,15 +4313,15 @@ test_that("Skip dot break hashing when every interval is distinct", {
 })
 
 test_that("Check repeated dot calendar keys before resolving run support", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_counts,
+    getNamespaceExports = function(...) stop("unnecessary getNamespaceExports call"))
   d <- data.frame(day = as.Date("2025-02-01") + 1:1500)
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
 
 test_that("Test text repetition before requesting dot run sizes", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_counts,
+    getNamespaceExports = function(...) stop("unnecessary getNamespaceExports call"))
   d <- data.frame(id = sprintf("k%05d", 1800:1))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
@@ -4432,8 +4340,8 @@ test_that("Inspect the dot factor level dictionary once for repeated keys", {
 })
 
 test_that("Restrict factor dot run lookups to samples with repeated neighbours", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("getNamespaceExports" = function(...) stop("unnecessary getNamespaceExports call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_counts,
+    getNamespaceExports = function(...) stop("unnecessary getNamespaceExports call"))
   d <- data.frame(x = factor(rep(c("a", "b"), 600L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
