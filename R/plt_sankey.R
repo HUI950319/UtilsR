@@ -578,7 +578,7 @@ plt_sankey <- function(data,
   same_columns <- shared_columns && !length(pattern)
   nodes <- if (length(pattern)) {
     rep.int(pattern, n)
-  } else if (same_columns && two_stages && !indexed) {
+  } else if (same_columns && two_stages) {
     column <- columns[[1L]]
     values <- rbind(column, column, deparse.level = 0L)
     dim(values) <- NULL

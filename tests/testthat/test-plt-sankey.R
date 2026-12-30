@@ -2140,3 +2140,11 @@ test_that("Compare two long Sankey stage references directly", {
   out <- .sankey_path_rows(d, names(d), c("A", "B"))
   expect_identical(as.integer(out$node), rep(x, each = 2L))
 })
+
+test_that("Interleave a pair of shared integer Sankey columns with one native bind", {
+  x <- rep(c(1L, 2L), 600L)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- .sankey_path_rows(d, names(d), c("A", "B"))
+  expect_identical(out$next_node, rep(c("A", NA, "B", NA), 600L))
+  expect_identical(as.integer(out$node), rep(c(1L, 1L, 2L, 2L), 600L))
+})
