@@ -5215,3 +5215,10 @@ test_that("Inspect incomplete flat palette endpoints before ranging doubles", {
   expect_identical(p$placed, is.finite(x))
   expect_identical(p$at, 0)
 })
+
+test_that("Return midpoint or missing placement for scalar numeric colours", {
+  expect_identical(.pal_numeric_positions(4L, TRUE),
+                   list(n = 1L, placed = NULL, at = 0.5, index = NULL))
+  expect_identical(.pal_numeric_positions(NaN, FALSE),
+                   list(n = 1L, placed = FALSE, at = numeric(), index = NULL))
+})
