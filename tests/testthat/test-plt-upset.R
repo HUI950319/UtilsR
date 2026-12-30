@@ -2869,3 +2869,8 @@ test_that("Detect equal large paired memberships before constructing interval co
   out <- .upset_row_codes(list(rows, rows), 5000L)
   expect_identical(out, rep(c(0L, 3L), 2500L))
 })
+
+test_that("Write disjoint large pair bits without allocating a span list", {
+  out <- .upset_row_codes(list(3001:6000, 1:2500), 6100L)
+  expect_identical(out, rep(c(2L, 0L, 1L, 0L), c(2500, 500, 3000, 100)))
+})

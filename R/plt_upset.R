@@ -883,6 +883,11 @@ plt_upset <- function(data,
     right_end <- right[[length(right)]]
     lo <- max(left_start, right_start)
     hi <- min(left_end, right_end)
+    if (hi < lo && isFALSE(is.unsorted(left)) && isFALSE(is.unsorted(right))) {
+      codes[left] <- full_code + bits[[partial[[1L]]]]
+      codes[right] <- full_code + bits[[partial[[2L]]]]
+      return(codes)
+    }
     if (lo <= hi && left_end - left_start + 1 == length(left) &&
         right_end - right_start + 1 == length(right) &&
         isFALSE(is.unsorted(left, strictly = TRUE)) &&
@@ -923,7 +928,7 @@ plt_upset <- function(data,
     }
     if (any(bits == 0L)) partial <- partial[bits[partial] != 0L]
   }
-  if (large_pair || (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L)) {
+  if (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L) {
     entries <- if (length(partial) == length(sets)) sets else sets[partial]
     first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
     last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
