@@ -3157,3 +3157,8 @@ test_that("Avoid allocating row indices for a single significance cutoff", {
   p <- c(0, .05, NA_real_, .3)
   expect_identical(stat_pval(letters[1:4], p, map_signif = c("!" = .05)), c("a!", "b!", "c", "d"))
 })
+
+test_that("Compare threshold values without gathering their names", {
+  x <- c("0.05", "0.050000000000000001", "0.5")
+  expect_identical(stat_pval(x), c("0.050*", "0.050.", "0.500"))
+})
