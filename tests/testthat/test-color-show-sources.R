@@ -5398,3 +5398,10 @@ test_that("Return an exact preview vector before resolving palette interpolation
   x <- structure(c(low = "red", high = "blue"), type = "seq")
   expect_identical(.pal_resize(x, 2L), x)
 })
+
+test_that("Reuse names already present on selected preview colours", {
+  x <- c(a = "red", b = "blue", c = "black", d = "white")
+  expect_identical(.pal_resize(x, 3L), x[1:3])
+  attr(x, "type") <- "seq"
+  expect_identical(.pal_resize(x, 2L), structure(c(a = "red", d = "white"), type = "seq"))
+})

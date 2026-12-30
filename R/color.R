@@ -1138,8 +1138,13 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       if (n == 1L) ceiling(length(cols) / 2) else round(seq.int(1, length(cols), length.out = n))
     } else seq_len(n)
     selected <- cols[indices]
-    out <- if (is.character(selected) && is.null(attributes(selected))) selected else as.character(selected)
-    if (is.object(cols) || !is.null(names(cols))) names(out) <- names(cols)[indices]
+    if (is.character(selected) && !is.object(selected) && all(names(attributes(selected)) %in% "names") &&
+        !is.object(cols)) {
+      out <- selected
+    } else {
+      out <- as.character(selected)
+      if (is.object(cols) || !is.null(names(cols))) names(out) <- names(cols)[indices]
+    }
   } else {
     # Evaluate only the displayed prefix of the originally requested ramp.
     at <- (if (n > 0L) seq.int(0L, n - 1L) else integer()) * (1 / (total - 1))
