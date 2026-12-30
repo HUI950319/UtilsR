@@ -3181,3 +3181,9 @@ test_that("Reuse blank significance bands when their symbol is empty", {
 test_that("Recognize literal zero and one endpoints without decimal decomposition", {
   expect_identical(stat_pval(c("0", "0.25", "1", NA)), c("<0.001***", "0.250", "1.000", NA))
 })
+
+test_that("Read exponent positions directly for short scientific decimal batches", {
+  x <- c(a = "1e2", b = "2.1E-3", c = "0")
+  expect_identical(.pvalue_decimal_parts(x),
+                   list(mantissa = c(a = "1", b = "2.1", c = "0"), exponent = c(2, -3, 0)))
+})

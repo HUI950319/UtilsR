@@ -809,8 +809,8 @@ stat_pval <- function(x,
 #' @noRd
 .pvalue_decimal_parts <- function(text) {
   n <- length(text)
-  positions <- if (n >= 1024L &&
-                    sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) >= 8L) {
+  positions <- if (n && (n < 1024L ||
+      sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) >= 8L)) {
     regexpr("[eE]", text, useBytes = TRUE)
   }
   first <- if (!is.null(positions)) min(positions)
