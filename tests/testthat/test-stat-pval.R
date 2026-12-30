@@ -3197,3 +3197,8 @@ test_that("Retain the entire decimal input when all tokens need recovery", {
   x <- paste0(c("2", "-5"), strrep("0", 5000L), "e-5000")
   expect_identical(.parse_decimal_tokens(x), c(2, -5))
 })
+
+test_that("Avoid fallback sign vectors for fully recoverable decimal overflow", {
+  x <- paste0(c("+22", "-50"), strrep("0", 5000L), "e-5001")
+  expect_identical(.parse_decimal_tokens(c("3.2", x, NA)), c(3.2, 2.2, -5, NA))
+})
