@@ -3152,3 +3152,8 @@ test_that("Resolve a single observed significance band from the validated range"
   p <- c(.01, NA, .01, .01)
   expect_identical(stat_pval(letters[1:4], p), c("a**", "b", "c**", "d**"))
 })
+
+test_that("Avoid allocating row indices for a single significance cutoff", {
+  p <- c(0, .05, NA_real_, .3)
+  expect_identical(stat_pval(letters[1:4], p, map_signif = c("!" = .05)), c("a!", "b!", "c", "d"))
+})

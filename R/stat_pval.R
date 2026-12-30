@@ -159,7 +159,7 @@ stat_pval <- function(x,
       cutoff <- map[[1L]]
       marker <- names(map)[[1L]]
       stars <- rep.int("", length(pvals))
-      stars[which(pvals <= cutoff)] <- marker
+      stars[pvals <= cutoff] <- marker
       return(stars)
     }
     if (is.null(endpoints) && (!is.object(pvals) || identical(class(pvals), "AsIs"))) {
