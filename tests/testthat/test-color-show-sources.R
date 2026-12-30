@@ -5290,3 +5290,8 @@ test_that("Read first-seen logical palette keys directly for short vectors", {
                    c("FALSE", "TRUE"))
   expect_identical(.pal_discrete_levels(c(NA, NA)), character())
 })
+
+test_that("Use a valid second logical key without a full missingness mask", {
+  x <- c(NA, TRUE, rep(c(FALSE, NA, TRUE), 540L))
+  expect_identical(.pal_discrete_levels(x), c("TRUE", "FALSE"))
+})
