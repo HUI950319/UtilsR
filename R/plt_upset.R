@@ -498,7 +498,7 @@ plt_upset <- function(data,
           hits
         }
       } else member_in(values, value_levels)
-      if (!missing_levels && !is.object(value_levels) && is.null(attributes(values)) &&
+      if (!missing_levels && !is.object(value_levels) && !is.object(values) &&
           is.atomic(values) && typeof(values) == typeof(value_levels)) return(which(selected))
       native_time_na <- if (is.object(values)) .native_time_na(values)
       if (isFALSE(native_time_na) ||

@@ -2906,3 +2906,9 @@ test_that("Use native timestamp hits directly when missing values are excluded",
   out <- plt_upset(d, names(d), levels = x[1], output = "data")
   expect_identical(as.character(out$intersect_group), c("a", "None", "b"))
 })
+
+test_that("Reuse named native vectors for matching UpSet selectors of the same type", {
+  d <- vctrs::new_data_frame(list(a = c(x = "Yes", y = NA), b = c("No", "Yes")))
+  out <- plt_upset(d, names(d), output = "data")
+  expect_identical(as.character(out$intersect_group), c("a", "b"))
+})
