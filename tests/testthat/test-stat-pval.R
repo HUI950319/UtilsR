@@ -3222,3 +3222,8 @@ test_that("Delay reading long discarded decimal tails until a rounding tie", {
   x <- c("2.5e-320", "2.501e-320", "3.50e-320", "4.49e-320")
   expect_identical(substring(.format_tiny_pvalues(x, 320L), 322L), c("2", "3", "4", "4"))
 })
+
+test_that("Skip trailing-nine substitution when subnormal increments cannot carry", {
+  x <- c("1.8e-310", "4.51e-310", "7.6e-310")
+  expect_identical(substring(.format_tiny_pvalues(x, 310L), 312L), c("2", "5", "8"))
+})

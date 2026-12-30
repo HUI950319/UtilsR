@@ -731,7 +731,8 @@ stat_pval <- function(x,
   }
   if (length(increment)) {
     ordered <- length(increment) == length(head) && !is.unsorted(increment)
-    prefix <- sub("9+$", "", if (ordered) head else head[increment])
+    digits_up <- if (ordered) head else head[increment]
+    prefix <- if (any(endsWith(digits_up, "9"))) sub("9+$", "", digits_up) else digits_up
     last <- nchar(prefix)
     carry <- last == 0L
     has_carry <- any(carry)
