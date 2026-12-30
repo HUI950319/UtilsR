@@ -5208,3 +5208,10 @@ test_that("Check a single flat palette value without taking two extrema", {
                    list(n = 1L, placed = NULL, at = 0, index = NULL))
   expect_identical(.pal_constant_positions(NA_real_)$placed, FALSE)
 })
+
+test_that("Inspect incomplete flat palette endpoints before ranging doubles", {
+  x <- c(seq(2, 4, length.out = 1200L), Inf)
+  p <- .pal_constant_positions(x)
+  expect_identical(p$placed, is.finite(x))
+  expect_identical(p$at, 0)
+})

@@ -751,7 +751,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     is.finite(values[[1L]])
   } else if (is.integer(values) && !is.object(values)) {
     !anyNA(values)
-  } else is.finite(min(values)) && is.finite(max(values))
+  } else is.finite(values[[1L]]) && is.finite(values[[n]]) &&
+    is.finite(min(values)) && is.finite(max(values))
   placed <- if (!complete) unname(is.finite(values))
   at <- if (complete || any(placed)) 0 else numeric()
   list(n = n, placed = placed, at = at, index = NULL)
