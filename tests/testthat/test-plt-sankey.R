@@ -2104,3 +2104,9 @@ test_that("Skip data frame subsetting for a complete Sankey stage selection", {
   expect_identical(out$node, c("B", "c", "c", "D"))
   expect_identical(as.character(out$x), rep(c("a", "b"), 2L))
 })
+
+test_that("Retain plain character labels when constructing Sankey paths", {
+  d <- data.frame(a = c("B", "c"), b = c("c", "D"))
+  out <- .sankey_path_rows(d, names(d))
+  expect_identical(out$next_node, c("c", NA, "D", NA))
+})

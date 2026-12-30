@@ -546,6 +546,7 @@ plt_sankey <- function(data,
   if (!indexed) {
     previous <- previous_labels <- NULL
     columns <- lapply(columns, function(value) {
+      if (is.character(value) && is.null(attributes(value))) return(value)
       if (n >= 1024L && rlang::is_reference(value, previous)) return(previous_labels)
       labels <- as.character(value)
       if (n >= 1024L &&
