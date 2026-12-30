@@ -1070,8 +1070,10 @@ stat_ci_parse <- function(x,
   half_lower <- if (n >= 1024L && identical(ul, ue, num.eq = FALSE)) half_estimate else ul / 2
   half_upper <- if (n >= 1024L && identical(uh, ue, num.eq = FALSE)) half_estimate else
     if (n >= 1024L && identical(uh, ul, num.eq = FALSE)) half_lower else uh / 2
-  violations <- lo >= hi | est < lo - (half_estimate + half_lower) |
-    est > hi + (half_estimate + half_upper)
+  lower_margin <- half_estimate + half_lower
+  upper_margin <- if (n >= 1024L && rlang::is_reference(half_lower, half_upper)) lower_margin else
+    half_estimate + half_upper
+  violations <- lo >= hi | est < lo - lower_margin | est > hi + upper_margin
   invalid <- if (n >= 1024L && is.null(attributes(valid)) && isTRUE(all(valid))) {
     violations
   } else valid & violations

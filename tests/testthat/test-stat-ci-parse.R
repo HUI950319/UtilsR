@@ -4462,3 +4462,9 @@ test_that("Share rounded half widths for equal lower and upper precision", {
   p <- .ci_scale(e, e + .5, e + 1, u, FALSE, rep(TRUE, 1100))
   expect_identical(p$invalid, logical(1100))
 })
+
+test_that("Reuse the lower rounding allowance for shared interval widths", {
+  e <- 1:1200
+  p <- .ci_scale(e, e - 1, e - .25, matrix(.1, 1200, 3L), FALSE, rep(TRUE, 1200))
+  expect_identical(p$invalid, rep(TRUE, 1200))
+})
