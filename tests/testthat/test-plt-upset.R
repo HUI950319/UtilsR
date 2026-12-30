@@ -2818,3 +2818,8 @@ test_that("Reuse active UpSet rows when comparing equal sparse sets", {
   expect_identical(.upset_observed_intersections(list(x, integer(), x, x)), 1L)
   expect_identical(.upset_observed_intersections(list(x, x, c(4L, 9L, 35L))), 3L)
 })
+
+test_that("Skip ordering span starts that are already decreasing", {
+  sets <- list(70:80, 31:36, 10:14, 2:4)
+  expect_identical(.upset_observed_intersections(sets), 4L)
+})
