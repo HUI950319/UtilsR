@@ -841,11 +841,10 @@ test_that("external significance lengths validate before coercing values", {
 test_that("plain numeric formatting reuses repeated nonzero values", {
   x <- rep(c(0.25, 1.5, -3.2, NA_real_, Inf), 500)
   expected <- stat_pval(x, mode = "plain", digits = 3)
-  fn <- stat_pval
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(stat_pval, sprintf = function(fmt, ...) {
     if (any(lengths(list(...)) > 8L)) stop("repeated plain numeric formatting")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, mode = "plain", digits = 3), expected)
   signed <- rep(c(0, -0, 0.1), 500)
   expect_identical(stat_pval(signed, mode = "plain"), sprintf("%.2f", signed))
@@ -853,11 +852,10 @@ test_that("plain numeric formatting reuses repeated nonzero values", {
 
 test_that("complete decimal tokens skip unneeded NaN recovery scans", {
   text <- c("0.25", "2", "1e308", "Inf")
-  fn <- .parse_decimal_tokens
-  environment(fn) <- list2env(list(is.nan = function(x) {
+  fn <- with_test_bindings(.parse_decimal_tokens, is.nan = function(x) {
     if (!anyNA(x)) stop("unneeded decimal NaN scan")
     base::is.nan(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(text), as.numeric(text))
   expect_identical(fn(c("0.25", NA_character_)), c(0.25, NA_real_))
 })
@@ -921,12 +919,11 @@ test_that("ordinary decimal P-values skip building empty threshold tie groups", 
 })
 
 test_that("decimal star formatting skips empty missing-symbol writes", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("[<-" = function(x, i, ..., value) {
+  fn <- with_test_bindings(stat_pval, "[<-" = function(x, i, ..., value) {
     if (identical(substitute(i), quote(is.na(pvals))) && !any(i))
       stop("replaced empty missing decimal significance symbols")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(fn))
+  })
   x <- c(".005", ".05", ".050000000000000001", "0.4", NA_character_, "<0.01")
   expect_identical(fn(x), stat_pval(x))
   expect_identical(fn(c("a", "b"), add_star_p = c(.02, NA)), c("a*", "b"))
@@ -975,12 +972,11 @@ test_that("P-value boundary trimming visits both ends in one pass", {
 })
 
 test_that("validated ordinary p values do not need an absolute-value copy", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list(abs = function(x) {
+  fn <- with_test_bindings(stat_pval, abs = function(x) {
     if (identical(substitute(x), quote(format_x)) && !is.object(x))
       stop("allocated absolute values for validated probabilities")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   x <- c(-0, .00045, .0005, .00051, .01, .05, .5, 1, NA_real_, NaN)
   for (input in list(x, I(x), c("-0", "<.001", ".007", "0.0005", NA_character_))) {
     for (mode in c("pvalue", "stars")) expect_identical(fn(input, mode = mode), stat_pval(input, mode = mode))
@@ -989,11 +985,10 @@ test_that("validated ordinary p values do not need an absolute-value copy", {
 
 test_that("decimal significance maps avoid selecting an unchanged threshold dictionary", {
   map <- setNames(seq(0, 1, length.out = 400L), paste0("s", seq_len(400L)))
-  fn <- stat_pval
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(stat_pval, duplicated = function(x, ...) {
     if (identical(x, map)) stop("subselected a unique significance dictionary")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   x <- c("0.0011", "0.03", "0", "0.05000000000000001", "0.912", NA)
   for (thresholds in list(map, c(map[1L], map))) {
     expect_identical(fn(x, map_signif = thresholds), stat_pval(x, map_signif = thresholds))
@@ -1022,12 +1017,11 @@ test_that("plain P-value validation avoids rebuilding a numeric range", {
 })
 
 test_that("ordinary P value text skips an empty missing token update", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+  f <- with_test_bindings(stat_pval, "[<-" = function(x, i, ..., value) {
     if (is.character(x) && identical(value, NA_character_) && is.logical(i) && !any(i))
       stop("assigned an empty P-value missing token selection")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(f))
+  })
   for (x in list(c("<0.001", "0.02", "1"), c("0.02", "NA", "NaN", "0.9"))) {
     expect_identical(f(x), stat_pval(x))
   }
@@ -1035,12 +1029,11 @@ test_that("ordinary P value text skips an empty missing token update", {
 
 test_that("complete exact P-value strings validate the existing vector", {
   x <- c("0.001", ".02", "1", "0", "0.5", "0.00e+00")
-  f <- stat_pval
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(stat_pval, which = function(x, ...) {
     if (identical(substitute(x), quote(!is.na(text))) && all(x))
       stop("collected rows for complete exact P-value strings")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   for (value in list(x, c(x, NA_character_), c(x, "<0.002", "≥0.005"))) {
     expect_identical(f(value), stat_pval(value))
   }
@@ -1058,13 +1051,12 @@ test_that("P-value star annotations accept expression entries without evaluation
 
 test_that("identical threshold strings share decimal comparison work", {
   x <- rep(c("0.001", "0.100"), 40L)
-  fn <- stat_pval
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(stat_pval, sub = function(pattern, replacement, x, ...) {
     if (length(x) > 1L &&
         identical(pattern, "[eE].*$") && length(unique(x)) == 1L)
       stop("parsed identical tied P-value decimal text repeatedly")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), stat_pval(x))
   x[1:3] <- c("0.001000000000000000001", "0.000999999999999999999", "0.001")
   expect_identical(fn(x), stat_pval(x))
@@ -1073,24 +1065,22 @@ test_that("identical threshold strings share decimal comparison work", {
 test_that("AsIs numeric P-value star selection uses threshold indexing", {
   x <- letters[1:6]
   p <- I(c(.001, .02, NA, NaN, .05, .2))
-  f <- stat_pval
-  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+  f <- with_test_bindings(stat_pval, "[<-" = function(x, i, ..., value) {
     if (is.character(x) && length(x) == length(p) && is.logical(i) && value %in% c("*", "**", "***", "."))
       stop("assigned P-value stars separately for each AsIs threshold")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, add_star_p = p), stat_pval(x, add_star_p = p))
   expect_identical(f(setNames(x, x), add_star_p = p), stat_pval(setNames(x, x), add_star_p = p))
 })
 
 test_that("repeated mixed decimal ties compare one copy of each spelling", {
   x <- rep(c("0.04999999999999999999", "0.050000000000000001", "5e-2"), 110L)
-  fn <- stat_pval
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(stat_pval, sub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "[eE].*$") && length(x) == 330L)
       stop("split decimal mantissas for repeated ties")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expected <- rep(c("0.050*", "0.050", "0.050*"), 110L)
   expect_identical(fn(x, mode = "stars", map_signif = c("*" = 0.05)), expected)
 })
@@ -1098,31 +1088,28 @@ test_that("repeated mixed decimal ties compare one copy of each spelling", {
 test_that("unbounded P-value text needs no allocated bound flags", {
   x <- c(NA_character_, "0", "1", "0.05", "0.04", "nan")
   x[6L] <- "NaN"
-  fn <- stat_pval
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(stat_pval, rep = function(x, ...) {
     if (identical(x, FALSE)) stop("allocated bound flags for unbounded text")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, mode = "stars"), stat_pval(x, mode = "stars"))
   expect_identical(fn(x, mode = "plain"), stat_pval(x, mode = "plain"))
 })
 
 test_that("one significance cut keeps ties together", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list(split = function(...) {
+  fn <- with_test_bindings(stat_pval, split = function(...) {
     stop("split ties for a single P-value threshold")
-  }), parent = environment(fn))
+  })
   x <- c("0.050000000000000001", "0.05", "5e-2", ".049999999999999999", NA, ">0.1")
   expect_identical(fn(x, mode = "stars", map_signif = c("*" = 0.05)),
                    c("0.050", "0.050*", "0.050*", "0.050*", NA, ">0.1"))
 })
 
 test_that("underflowing P-value powers avoid insignificant digit padding", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list(strrep = function(x, times) {
+  fn <- with_test_bindings(stat_pval, strrep = function(x, times) {
     if (identical(x, "0") && length(times) == 4L) stop("padded digits for unequal decimal powers")
     base::strrep(x, times)
-  }), parent = environment(fn))
+  })
   x <- c("1e-400", ".000e-500", "3e-500", "+0", ".1")
   expect_identical(fn(x, mode = "stars", map_signif = c("*" = 0)),
                    c("<0.001", "<0.001*", "<0.001", "<0.001*", "0.100"))
@@ -1130,34 +1117,31 @@ test_that("underflowing P-value powers avoid insignificant digit padding", {
 
 test_that("interior decimal P-values do not allocate endpoint flags", {
   x <- c("0.001", "0.0010000000000000001", "0.34", "0.99", "<0.05")
-  fn <- stat_pval
-  environment(fn) <- list2env(list(`%in%` = function(x, table) {
+  fn <- with_test_bindings(stat_pval, `%in%` = function(x, table) {
     if (identical(substitute(x), quote(x_num)) && identical(table, c(0, 1)))
       stop("compared every interior decimal P-value with both endpoints")
     base::`%in%`(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, mode = "stars"), stat_pval(x, mode = "stars"))
   expect_identical(fn(x, mode = "plain"), stat_pval(x, mode = "plain"))
 })
 
 test_that("P-values above the rounding boundary skip candidate flags", {
-  f <- stat_pval
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(stat_pval, which = function(x, ...) {
     if (is.call(substitute(x)) && identical(substitute(x)[[2L]], quote(magnitude)))
       stop("looked for rounded zeros in interior P-values")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = .014, b = .121, c = NA_real_)
   expect_identical(f(x, mode = "pvalue"), c(a = "0.014", b = "0.121", c = NA_character_))
   expect_identical(stat_pval(c(0, .00023), mode = "pvalue"), rep("<0.001", 2L))
 })
 
 test_that("nonsignificant P-values bypass interval searches", {
-  f <- stat_pval
-  environment(f) <- list2env(list(findInterval = function(x, ...) {
+  f <- with_test_bindings(stat_pval, findInterval = function(x, ...) {
     if (length(x) && min(x) > .05) stop("searched significance thresholds for nonsignificant values")
     base::findInterval(x, ...)
-  }), parent = environment(f))
+  })
   levels <- c("*" = 0.05, "**" = 0.01)
   expect_identical(f(c(.1, .9), mode = "stars", map_signif = levels), c("0.100", "0.900"))
   expect_identical(f(c("0.100", "0.900"), mode = "stars", map_signif = levels), c("0.100", "0.900"))
@@ -1165,34 +1149,31 @@ test_that("nonsignificant P-values bypass interval searches", {
 })
 
 test_that("empty P-value inputs skip finite-range evaluation", {
-  f <- stat_pval
-  environment(f) <- list2env(list(min = function(...) {
+  f <- with_test_bindings(stat_pval, min = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(p)) && !length(list(...)[[1L]]))
       stop("scanned limits of empty P-values")
     base::min(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(numeric(), mode = "pvalue"), character())
   expect_identical(f(numeric(), mode = "stars"), character())
   expect_error(f(numeric(), mode = "stars", map_signif = c("*" = Inf)), "map_signif")
 })
 
 test_that("small plain P-value vectors bypass duplicate eligibility scans", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("==" = function(e1, e2) {
+  fn <- with_test_bindings(stat_pval, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(x_num)) && length(e1) <= 1024L) stop("unnecessary == in stat_pval")
     base::`==`(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c(-0, 0, 0.04), mode = "plain"), c("-0.00", "0.00", "0.04"))
   x <- rep(c(-0, 0, .95), 650L)
   expect_identical(fn(x, mode = "plain"), rep(c("-0.00", "0.00", "0.95"), 650L))
 })
 
 test_that("missing P-values do not force significance work above all limits", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("findInterval" = function(x, vec, ...) {
+  fn <- with_test_bindings(stat_pval, "findInterval" = function(x, vec, ...) {
     if (length(x) > 100L && !any(x < max(vec), na.rm = TRUE)) stop("unnecessary findInterval in stat_pval")
     base::findInterval(x, vec, ...)
-  }), parent = environment(fn))
+  })
   text <- rep(c("observed", "missing"), 600L)
   expect_identical(fn(text, add_star_p = rep(c(.5, NA), 600L)), text)
   expect_identical(fn(text, add_star_p = rep(NA_real_, length(text))), text)
@@ -1200,11 +1181,10 @@ test_that("missing P-values do not force significance work above all limits", {
 })
 
 test_that("decimal star ties drop missing comparisons without a separate mask", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(stat_pval, "is.na" = function(x) {
     if (identical(substitute(x), quote(pvals)) && !anyNA(x)) stop("unnecessary is.na in stat_pval")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   x <- c("0.049999999999999999", "0.050000000000000001", "0.06", NA_character_)
   expect_identical(fn(x), c("0.050*", "0.050.", "0.060.", NA_character_))
   expect_identical(fn("0.05", map_signif = c("!" = 0.05)), "0.050!")
@@ -1224,11 +1204,10 @@ test_that("decimal significance rows are indexed once per cutoff", {
 })
 
 test_that("validated p-value bounds share one presence flag through formatting", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("any" = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(stat_pval, "any" = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(bounded))) stop("unexpected any in stat_pval")
     base::any(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   x <- rep(c("<=0", "0.01", " 0.5 ", ">=1", NA_character_), 300L)
   for (mode in c("stars", "plain")) expect_identical(fn(x, mode = mode), stat_pval(x, mode = mode))
   expect_error(fn(rep(c("0.1", "<0"), 300L)), "strict bound")
@@ -1236,11 +1215,10 @@ test_that("validated p-value bounds share one presence flag through formatting",
 })
 
 test_that("decimal significance exponent extraction is limited to scientific spellings", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(stat_pval, "sub" = function(pattern, replacement, x, ...) {
     if (identical(pattern, "^.*[eE]") && identical(substitute(x), quote(text))) stop("unexpected sub in stat_pval")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   x <- c("0.05", "0.0500000000000000001", "5e-2", "50E-3", "0.0499999999999999999")
   expect_identical(fn(x, digits = 3L), stat_pval(x, digits = 3L))
   result <- fn(x, digits = 3L, mode = "stars")
@@ -1249,11 +1227,10 @@ test_that("decimal significance exponent extraction is limited to scientific spe
 })
 
 test_that("large vectors of identical character p values restore output by replication", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(stat_pval, "match" = function(x, table, ...) {
     if (identical(substitute(table), quote(keys)) && length(table) == 1L && length(x) > 1000L) stop("unexpected match in stat_pval")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- stats::setNames(rep("0.0499999", 1100L), paste0("g", 1:1100))
   expect_identical(fn(x), stats::setNames(rep(stat_pval(x[[1L]]), length(x)), names(x)))
   x[1L] <- "<0.01"
@@ -1261,11 +1238,10 @@ test_that("large vectors of identical character p values restore output by repli
 })
 
 test_that("one numeric p-value key expands without row remapping", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(stat_pval, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(x_num)) && length(table) == 1L && length(x) >= 1024L) stop("unexpected match in stat_pval")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (v in c(0, 0.05, .85, NA_real_)) {
     x <- stats::setNames(rep(v, 1200L), paste0("cell", 1:1200))
     for (mode in c("plain", "pvalue", "stars")) {
@@ -1275,12 +1251,11 @@ test_that("one numeric p-value key expands without row remapping", {
 })
 
 test_that("plain decimal formatting skips P-value endpoint diagnostics", {
-  fn <- stat_pval
-  environment(fn) <- list2env(list(which = function(x, ...) {
+  fn <- with_test_bindings(stat_pval, which = function(x, ...) {
     if (identical(substitute(x), quote(!is.na(values) & (is.na(x_num) | x_num %in% c(0, 1)))))
       stop("audited P-value endpoints in plain mode")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   x <- c(zero = "0", negzero = "-0", one = "1", exponent = "5e-400",
          beyond = "2", bound = " >1 ", long = paste0("1", strrep("0", 8000L), "e-8000"),
          absent = NA_character_)
@@ -1294,11 +1269,10 @@ test_that("plain decimal formatting skips P-value endpoint diagnostics", {
 test_that("bound detection collects indices without a full logical mask", {
   x <- c(missing = NA_character_, left = " \u2264 0.05", exact = ".01",
          another = NA_character_, right = " >=1 ", tiny = "0.0002")
-  fn <- stat_pval
-  environment(fn) <- list2env(list(grepl = function(pattern, x, ...) {
+  fn <- with_test_bindings(stat_pval, grepl = function(pattern, x, ...) {
     if (identical(pattern, "^[<>\u2264\u2265]")) stop("reserved a full bound mask")
     base::grepl(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), stat_pval(x))
   expect_identical(fn(x[c(1L, 3L, 4L, 6L)]), stat_pval(x[c(1L, 3L, 4L, 6L)]))
   expect_identical(fn(x[-c(1L, 4L)]), stat_pval(x[-c(1L, 4L)]))
@@ -1363,22 +1337,20 @@ test_that("plain zero-heavy vectors share formatting without losing signed zero"
 
 test_that("Reuse the strongest significance mark when every probability is below its threshold", {
   x <- seq(1e-6, 9e-4, length.out = 1500L)
-  f <- stat_pval
-  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+  f <- with_test_bindings(stat_pval, findInterval = function(x, vec, ...) {
     if (length(x) == 1500L && length(vec) > 1L) stop("looked up every uniformly strongest significance mark")
     base::findInterval(x, vec, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), stat_pval(x))
   expect_true(all(endsWith(f(x), "***")))
   expect_identical(f(sprintf("%.12f", x)), stat_pval(sprintf("%.12f", x)))
 })
 
 test_that("Constant finite probabilities need no full dictionary", {
-  format_p <- stat_pval
-  environment(format_p) <- list2env(list(unique = function(x, ...) {
+  format_p <- with_test_bindings(stat_pval, unique = function(x, ...) {
     if (length(x) > 1024L) stop("hashed a constant probability vector")
     base::unique(x, ...)
-  }), parent = environment(format_p))
+  })
   x <- setNames(rep(.004, 4096L), paste0("row", seq_len(4096L)))
   for (mode in c("stars", "pvalue", "plain")) {
     expected <- setNames(rep(stat_pval(.004, mode = mode), length(x)), names(x))
@@ -1406,11 +1378,10 @@ test_that("Large scientific vectors collect mantissas and exponents with one ful
 
 test_that("Completely missing p-value vectors preserve names without formatting keys", {
   v <- setNames(rep.int(NA_character_, 1500L), paste0("row", 1:1500))
-  f <- stat_pval
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(stat_pval, unique = function(x, ...) {
     if (is.character(x) && length(x) > 1024L) stop("deduplicated a completely missing p-value vector")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(v, mode = "stars"), v)
   expect_identical(f(rep(c(NaN, NA_real_), 750L), mode = "plain"), unname(v))
   expect_error(f(v, mode = "stars", map_signif = c(star = Inf)), "map_signif")
@@ -1418,11 +1389,10 @@ test_that("Completely missing p-value vectors preserve names without formatting 
 
 test_that("All-bound p-value strings retain their labels and map validation", {
   input <- c(a = " < 0.1 ", b = "\u22650.01", c = "> 0.4", d = "<=1")
-  fn <- stat_pval
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(stat_pval, sprintf = function(fmt, ...) {
     if (identical(fmt, "%%.%df")) stop("prepared numeric formats for all-bound probability text")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   for (mode in c("stars", "pvalue", "plain")) {
     expect_identical(fn(input, mode = mode), stat_pval(input, mode = mode))
   }
@@ -1431,23 +1401,21 @@ test_that("All-bound p-value strings retain their labels and map validation", {
 
 test_that("Ordinary missing decimal tokens do not require another full text scan", {
   x <- rep(c("0.125", NA_character_, "0.6", "1e-9"), 600L)
-  f <- .parse_decimal_tokens
-  environment(f) <- list2env(list("is.na" = function(x) {
+  f <- with_test_bindings(.parse_decimal_tokens, "is.na" = function(x) {
     if (identical(substitute(x), quote(text)) && length(x) > 1024L)
       stop("rechecked all decimal text for an ordinary missing value")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), as.numeric(x))
 })
 
 test_that("Repeated UTF-8 probability padding is trimmed once per spelling", {
   x <- enc2utf8(rep(c("\u00a00.004\u2003", "\u2002>=0.05\u00a0"), 712L))
-  f <- .trim_pvalue_space
-  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(.trim_pvalue_space, gsub = function(pattern, replacement, x, ...) {
     if (identical(substitute(pattern), quote(trim)) && length(x) > 1024L)
       stop("trimmed every repeated probability label")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .trim_pvalue_space(x))
   expect_identical(unique(f(x)), c("0.004", ">=0.05"))
 })
@@ -1461,11 +1429,10 @@ test_that("Complex P values report the offending real-valued input contract", {
 
 test_that("Repeated numeric P values keep their names without sampling duplicates", {
   p <- stats::setNames(rep.int(0.04567, 6000L), paste0("p", seq_len(6000L)))
-  f <- stat_pval
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(stat_pval, unique = function(x, ...) {
     if (is.numeric(x) && length(x) == 1024L) stop("sampled a constant P-value vector")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (mode in c("plain", "stars", "pvalue")) {
     expect_identical(f(p, mode = mode), stat_pval(p, mode = mode))
   }
@@ -1474,12 +1441,11 @@ test_that("Repeated numeric P values keep their names without sampling duplicate
 
 test_that("Probabilities strictly inside one middle band can share their markers", {
   p <- seq(0.015, 0.045, length.out = 2000L)
-  f <- stat_pval
-  environment(f) <- list2env(list(findInterval = function(x, ...) {
+  f <- with_test_bindings(stat_pval, findInterval = function(x, ...) {
     if (identical(substitute(x), quote(pvals)) && length(x) == length(p))
       stop("indexed every P value within one significance band")
     base::findInterval(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(rep.int("row", length(p)), add_star_p = p), rep.int("row*", length(p)))
   text <- sprintf("%.9f", p)
   expect_identical(f(text), stat_pval(text))
@@ -1489,33 +1455,30 @@ test_that("Probabilities strictly inside one middle band can share their markers
 
 test_that("Repeated textual P value endpoints need only one representative string", {
   d <- stats::setNames(rep.int(" 0.001000000000000001 ", 1250L), paste0("r", 1:1250))
-  f <- stat_pval
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(stat_pval, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == length(d))
       stop("hashed a uniform text probability")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d), stat_pval(d))
   expect_identical(names(f(d)), names(d))
 })
 
 test_that("Uniform Unicode P value whitespace is trimmed only once without a full lookup", {
   d <- rep.int(enc2utf8("\u00a00.0125\u2003"), 1400L)
-  f <- .trim_pvalue_space
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.trim_pvalue_space, unique = function(x, ...) {
     if (identical(substitute(x), quote(text)) && length(x) == length(d))
       stop("deduplicated an identical probability whitespace buffer")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d), rep.int("0.0125", length(d)))
 })
 
 test_that("Ordinary probabilities below the display step need no printed zero scan", {
-  f <- stat_pval
-  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+  f <- with_test_bindings(stat_pval, grepl = function(pattern, x, ...) {
     if (identical(substitute(x), quote(out[maybe_zero]))) stop("scanned formatted probability zeroes")
     base::grepl(pattern, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(-0, 0.0002, 0.00091, 0.001, NA), mode = "pvalue"),
                    c("<0.001", "<0.001", "<0.001", "0.001", NA_character_))
   expect_identical(f(c(0, 1e-320), digits = 325L, mode = "pvalue"),
@@ -1526,13 +1489,12 @@ test_that("Ordinary probabilities below the display step need no printed zero sc
 
 test_that("Sub-step probability vectors share one bound and retain their significance bands", {
   p <- seq(0.00001, 0.00099, length.out = 1400L)
-  f <- stat_pval
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(stat_pval, sprintf = function(fmt, ...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(args, list(quote(format_x))) && length(list(...)[[1L]]) >= 1024L)
       stop("formatted a vector entirely below the smallest step")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(p, mode = "pvalue"), rep.int("<0.001", length(p)))
   map <- c("!" = 0.0005, "*" = 0.05)
   expect_identical(f(p, map_signif = map), stat_pval(p, map_signif = map))
@@ -1555,11 +1517,10 @@ test_that("Scientific-only decimal rows reuse their token and exponent positions
 
 test_that("Inclusive numeric significance cutoffs use a common star label", {
   p <- seq(.02, .05, length.out = 1500L)
-  format <- stat_pval
-  environment(format) <- list2env(list(findInterval = function(x, ...) {
+  format <- with_test_bindings(stat_pval, findInterval = function(x, ...) {
     if (length(x) > 1024L) stop("classified every value in one inclusive band")
     base::findInterval(x, ...)
-  }), parent = environment(format))
+  })
   expect_identical(format(p, mode = "stars"), stat_pval(p, mode = "stars"))
   expect_true(all(endsWith(format(p, mode = "stars"), "*")))
   expect_false(endsWith(format("0.050000000000000001", mode = "stars"), "*"))
@@ -1568,12 +1529,11 @@ test_that("Inclusive numeric significance cutoffs use a common star label", {
 test_that("A mixed probability batch does not format decimals for its hidden bound rows", {
   x <- c(0, NA_real_, seq(1e-7, .000999, length.out = 1200L),
           seq(.001, .1, length.out = 400L))
-  format <- stat_pval
-  environment(format) <- list2env(list(sprintf = function(fmt, ...) {
+  format <- with_test_bindings(stat_pval, sprintf = function(fmt, ...) {
     if (identical(fmt, "%.3f") && length(list(...)[[1L]]) > 1024L)
       stop("formatted decimal text for bounded probability rows")
     base::sprintf(fmt, ...)
-  }), parent = environment(format))
+  })
   for (mode in c("pvalue", "stars")) {
     expect_identical(format(x, mode = mode), stat_pval(x, mode = mode))
   }
@@ -1584,12 +1544,11 @@ test_that("Plain scientific vectors produce mantissas and exponents without row 
   mantissa <- rep(c("1.23", "-0.32", "+4.40", "5"), length.out = n)
   exponent <- rep(c(-200, 42, 16, 0), length.out = n)
   values <- paste0(mantissa, rep(c("e", "E"), length.out = n), sprintf("%+d", exponent))
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, which = function(x, ...) {
     if (identical(substitute(x), quote(positions > 0L)) && length(x) == n)
       stop("indexed every scientific decimal row")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values), list(mantissa = mantissa, exponent = exponent))
 })
 
@@ -1598,12 +1557,11 @@ test_that("Named scientific tokens retain names without collecting row indices",
   parts <- stats::setNames(rep(c("1.10", "-4.2", "0.7"), length.out = n), paste0("r", seq_len(n)))
   exp <- rep(c(-12, 10, -200), length.out = n)
   text <- stats::setNames(paste0(parts, "e", exp), names(parts))
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, which = function(x, ...) {
     if (identical(substitute(x), quote(positions > 0L)) && all(x))
       stop("indexed every named scientific row")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(text), list(mantissa = parts, exponent = exp))
   text <- structure(text, description = "fixture")
   expect_identical(.pvalue_decimal_parts(text)$mantissa,
@@ -1614,12 +1572,11 @@ test_that("Uniform significance bands recycle one marker during formatting", {
   n <- 1800L
   x <- seq(.027, .046, length.out = n)
   labels <- sprintf("Label%04d", seq_len(n))
-  f <- stat_pval
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(stat_pval, rep.int = function(x, times) {
     if (is.character(x) && identical(x, "*") && times == n)
       stop("expanded a common significance marker before concatenation")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   expect_identical(f(labels, add_star_p = x), paste0(labels, "*"))
   expect_identical(f(x, mode = "stars"), paste0(stat_pval(x, mode = "pvalue"), "*"))
 })
@@ -1629,23 +1586,21 @@ test_that("Fixed scientific positions retain token names and exponents", {
   mantissa <- sprintf("%d.%03d", seq_len(n) %% 9L, seq_len(n) %% 1000L)
   ex <- rep(c(13L, -7L, 4L), length.out = n)
   x <- stats::setNames(paste0(mantissa, "e", sprintf("%+03d", ex)), paste0("p", seq_len(n)))
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list(substring = function(text, first, last = 1000000L) {
+  f <- with_test_bindings(.pvalue_decimal_parts, substring = function(text, first, last = 1000000L) {
     if (length(text) >= 1024L && (length(first) > 1L || length(last) > 1L))
       stop("allocated one scientific split offset per string")
     base::substring(text, first, last)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .pvalue_decimal_parts(x))
   expect_identical(f(x)$exponent, as.double(ex))
 })
 
 test_that("Uniform signed zeros need one P-value rendering", {
   x <- rep(c(-0, 0), 1024L)
-  fn <- stat_pval
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(stat_pval, unique = function(x, ...) {
     if (length(x) > 1024L) stop("deduplicated all signs of a zero P-value")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, mode = "pvalue"), rep("<0.001", length(x)))
   expect_identical(fn(x, mode = "stars"), rep("<0.001***", length(x)))
   expect_identical(stat_pval(x, mode = "plain"), rep(c("-0.00", "0.00"), 1024L))
@@ -1668,12 +1623,11 @@ test_that("Subnormal decimal P-values respect the requested displayed step", {
 
 test_that("Ordered repeated numerical P-values keep signed zeros and significance labels", {
   x <- rep(c(.89, .051, .049, .0001, 0, -0), c(240L, 460L, 420L, 380L, 163L, 146L))
-  fn <- stat_pval
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(stat_pval, match = function(x, table, ...) {
     if (identical(substitute(x), quote(x_num)) && length(x) >= 1024L)
       stop("matched every ordered numerical P-value")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (mode in c("plain", "pvalue", "stars")) {
     expect_identical(fn(x, mode = mode), stat_pval(x, mode = mode))
   }
@@ -1703,11 +1657,10 @@ test_that("One observed probability band need not locate an interval for each ro
   p <- rep(c(NA_real_, 0.002, 0.004, 0.007), times = 400L)
   label <- rep("coefficient", length(p))
   expected <- stat_pval(label, add_star_p = p)
-  f <- stat_pval
-  environment(f) <- list2env(list(findInterval = function(x, ...) {
+  f <- with_test_bindings(stat_pval, findInterval = function(x, ...) {
     if (length(x) > 2L) stop("located each row of one observed significance band")
     base::findInterval(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(label, add_star_p = p), expected)
   expect_identical(unique(expected[is.na(p)]), "coefficient")
 })
@@ -1745,14 +1698,13 @@ test_that("Repeated P-value bounds retain separate UTF-8 and Latin-1 encodings",
 
 test_that("Numeric significance bands reuse validated probability extrema", {
   values <- seq(0.01, 0.02, length.out = 1500L)
-  f <- stat_pval
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(stat_pval, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(Inf)) &&
         length(substitute(list(...))) > 2L &&
         identical(substitute(list(...))[[3L]], quote(pvals)))
       stop("recomputed validated significance limits")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
   values <- c(values, NA, .999)
   expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
@@ -1761,23 +1713,21 @@ test_that("Numeric significance bands reuse validated probability extrema", {
 test_that("Mixed decimal tokens locate frequent scientific exponents without a second scan", {
   raw <- rep(c("0.2", "0.06", "1.1e-12", "0.2", "3E-4", "0.05",
                "0.08", "0.3", "0.04", "0.1", "0.4", "0.5"), 300L)
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, grep = function(pattern, x, ...) {
     if (identical(pattern, "[eE]") && length(x) == length(raw))
       stop("rescanned all decimal tokens for exponents")
     base::grep(pattern, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(raw), .pvalue_decimal_parts(raw))
   expect_equal(f(raw)$exponent[1:5], c(0, 0, -12, 0, -4))
 })
 
 test_that("Long missing P-values retain names without building a whole-vector mask", {
   x <- stats::setNames(rep(c(NA_real_, NaN), 1000L), sprintf("p%d", 1:2000))
-  fn <- stat_pval
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(stat_pval, is.na = function(x) {
     if (length(x) == 2000L) stop("allocated a mask for entirely missing P-values")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   for (mode in c("plain", "stars")) {
     expect_identical(fn(x, mode = mode), stats::setNames(rep(NA_character_, 2000L), names(x)))
   }
@@ -1787,11 +1737,10 @@ test_that("Decimal tokens find infrequent exponent marks while keeping their man
   x <- sprintf(".%06d", 1:1600)
   x[c(11L, 173L, 919L)] <- c("3.4e-003", "-9E-02", "8e+003")
   ref <- .pvalue_decimal_parts(x)
-  fn <- .pvalue_decimal_parts
-  environment(fn) <- list2env(list(grep = function(pattern, x, ..., useBytes = FALSE) {
+  fn <- with_test_bindings(.pvalue_decimal_parts, grep = function(pattern, x, ..., useBytes = FALSE) {
     if (identical(pattern, "[eE]") && !useBytes) stop("used locale matching for ASCII decimal exponent marks")
     base::grep(pattern, x, ..., useBytes = useBytes)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), ref)
   expect_identical(ref$exponent[c(11L, 173L, 919L)], c(-3, -2, 3))
 })
@@ -1799,12 +1748,11 @@ test_that("Decimal tokens find infrequent exponent marks while keeping their man
 test_that("Plain integer P-value formatting preserves names without double formatting", {
   values <- stats::setNames(c(-701:701, NA_integer_), paste0("row", 1:1404))
   expected <- stat_pval(values, mode = "plain", digits = 0)
-  f <- stat_pval
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(stat_pval, sprintf = function(fmt, ...) {
     if (identical(fmt, "%.0f") && length(list(...)[[1L]]) > 1000L)
       stop("formatted every plain integer value as a double")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, mode = "plain", digits = 0), expected)
 })
 
@@ -1813,12 +1761,11 @@ test_that("Ordered P-value blocks repeat the formatted strings directly", {
   sizes <- c(250L, 510L, 370L, 230L)
   values <- rep.int(raw, sizes)
   names(values) <- paste0("row", seq_along(values))
-  f <- stat_pval
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(stat_pval, rep.int = function(x, times) {
     if (identical(x, seq_along(sizes)) && identical(times, sizes))
       stop("expanded a row index for ordered probability blocks")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   for (mode in c("plain", "stars", "pvalue")) {
     expected <- stats::setNames(rep.int(stat_pval(raw, mode = mode), sizes), names(values))
     expect_identical(f(values, mode = mode), expected)
@@ -1828,8 +1775,7 @@ test_that("Ordered P-value blocks repeat the formatted strings directly", {
 test_that("Numeric probability formatting reuses validated bounds across display branches", {
   x <- c(seq(.0001, .3, length.out = 1550L), NA, .6)
   reference <- stat_pval(x, mode = "pvalue")
-  f <- stat_pval
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(stat_pval, min = function(..., na.rm = FALSE) {
     symbols <- as.list(substitute(list(...)))[-1L]
     if (length(symbols) == 1L && identical(symbols[[1L]], quote(format_x)) && length(list(...)[[1L]]) > 1024L)
       stop("rechecked an already validated P-value minimum")
@@ -1839,7 +1785,7 @@ test_that("Numeric probability formatting reuses validated bounds across display
     if (length(symbols) == 1L && identical(symbols[[1L]], quote(format_x)) && length(list(...)[[1L]]) > 1024L)
       stop("rechecked an already validated P-value maximum")
     base::max(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, mode = "pvalue"), reference)
   expect_identical(f(c("<0.001", "0.20", NA), mode = "pvalue"), c("<0.001", "0.200", NA))
 })
@@ -1855,23 +1801,21 @@ test_that("Copied scientific P-values preserve their exponent and original inequ
 test_that("Missing external logical probabilities do not require a row-sized mask", {
   labels <- rep(c("OR", "RR", NA_character_), 480L)
   p <- rep(NA, length(labels))
-  f <- stat_pval
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(stat_pval, is.na = function(x) {
     if (is.logical(x) && length(x) >= 1024L)
       stop("allocated an all-missing external P-value mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(labels, add_star_p = p), labels)
   p[30L] <- TRUE
   expect_error(f(labels, add_star_p = p), "numeric")
 })
 
 test_that("Significance threshold bounds already detect missing entries", {
-  fn <- .validate_signif_map
-  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+  fn <- with_test_bindings(.validate_signif_map, anyNA = function(x, ...) {
     if (is.numeric(x)) stop("scanned thresholds before checking their bounds")
     base::anyNA(x, ...)
-  }), parent = environment(fn))
+  })
   expect_null(fn(c(a = 0, b = 0.05, c = 1)))
   expect_error(fn(c(a = NA_real_, b = 0.05)), "map_signif")
   expect_error(fn(c(a = 0.05, b = Inf)), "map_signif")
@@ -1882,23 +1826,21 @@ test_that("Repeated p-value text formats directly from consecutive run heads", {
   heads <- c("<= 0.001", "0.05", "<= 0.001", NA_character_, "0.00004")
   sizes <- c(1000L, 1200L, 800L, 250L, 500L)
   x <- stats::setNames(rep.int(heads, sizes), paste0("p", seq_len(sum(sizes))))
-  fn <- stat_pval
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(stat_pval, match = function(x, table, ...) {
     if (is.character(x) && length(x) == sum(sizes)) stop("looked up every repeated p-value label")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), stats::setNames(rep.int(stat_pval(heads), sizes), names(x)))
 })
 
 test_that("Equal printed exponents are converted to numbers once", {
   tokens <- sprintf("%04de-1001", seq_len(1420L))
   expected <- .pvalue_decimal_parts(tokens)
-  fn <- .pvalue_decimal_parts
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(.pvalue_decimal_parts, as.numeric = function(x, ...) {
     if (is.character(x) && length(x) > 1024L && all(x == "-1001"))
       stop("parsed every identical scientific exponent")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(tokens), expected)
   tokens[[31L]] <- "0031e-1031"
   expect_identical(fn(tokens), .pvalue_decimal_parts(tokens))
@@ -1906,11 +1848,10 @@ test_that("Equal printed exponents are converted to numbers once", {
 
 test_that("Repeated validated probabilities reuse known bounds for uniformity", {
   x <- rep.int(.045, 1600L)
-  f <- stat_pval
-  environment(f) <- list2env(list(min = function(...) {
+  f <- with_test_bindings(stat_pval, min = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(x_num))) stop("scanned the validated uniform probability range again")
     base::min(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), stat_pval(x))
   x[27L] <- NA_real_
   expect_identical(f(x), stat_pval(x))
@@ -1919,11 +1860,10 @@ test_that("Repeated validated probabilities reuse known bounds for uniformity", 
 
 test_that("Formatted probability rows need no further significance missingness scan", {
   x <- c(.003, .024, NA, .3, .051, .19)
-  f <- stat_pval
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(stat_pval, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(pvals))) stop("rescanned filtered significance probabilities")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), stat_pval(x))
   expect_identical(f(as.character(x)), stat_pval(as.character(x)))
   expect_identical(stat_pval(letters[1:3], add_star_p = c(.02, NA, .001)),
@@ -1949,11 +1889,10 @@ test_that("Validated exponent text need not be checked for encoding twice", {
 
 test_that("Sparse small P values reuse the first display threshold selection", {
   values <- c(seq(1e-6, .0008, length.out = 20L), seq(.002, .99, length.out = 1380L))
-  f <- stat_pval
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(stat_pval, which = function(x, ...) {
     if (identical(substitute(x), quote(magnitude < step))) stop("searched the same P value threshold twice")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(values, mode = "pvalue")
   expect_identical(out, stat_pval(values, mode = "pvalue"))
   expect_identical(out[1:20], rep("<0.001", 20L))
@@ -1963,12 +1902,11 @@ test_that("Unequal scientific token ends avoid a constant position scan", {
 
   n <- 2500L
   text <- rep(c("1e-9", "1.234e-8"), length.out = n)
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list(max = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, max = function(x, ...) {
     if (identical(substitute(x), quote(positions)) && length(x) == n)
       stop("scanned every exponent marker after its endpoints differed")
     base::max(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(text), list(mantissa = rep(c("1", "1.234"), n / 2L),
                                 exponent = rep(c(-9, -8), n / 2L)))
 
@@ -1977,11 +1915,10 @@ test_that("Unequal scientific token ends avoid a constant position scan", {
 test_that("Exactly represented tiny decimals skip discarded suffix processing", {
 
   text <- sprintf("%de-319", seq_len(1250L))
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list(substring = function(text, first, last = 1000000L) {
+  f <- with_test_bindings(.format_tiny_pvalues, substring = function(text, first, last = 1000000L) {
     if (identical(substitute(first), quote(places + 1L))) stop("read discarded digits from all exact subnormal tokens")
     base::substring(text, first, last)
-  }), parent = environment(f))
+  })
   expect_identical(f(text, 325L), .format_tiny_pvalues(text, 325L))
   half <- c("125e-325", "135e-325", "12345675e-329", "99999e-328", "5e-328")
   expect_identical(f(half, 323L), .format_tiny_pvalues(half, 323L))
@@ -1989,21 +1926,19 @@ test_that("Exactly represented tiny decimals skip discarded suffix processing", 
 })
 
 test_that("Interior P-value strings share validated bounds", {
-  f <- stat_pval
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "min" = function(x, ...) {
     if (identical(x, Inf) && length(list(...)) && identical(substitute(list(...))[[2L]], quote(p))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   values <- c(a = "0.017", b = "0.015", c = "0.099")
   expect_identical(f(values, mode = "stars"), stat_pval(values, mode = "stars"))
 })
 
 test_that("Multiple bands at one P-value threshold need one range check", {
-  f <- stat_pval
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "max" = function(x, ...) {
     if (identical(substitute(x), quote(pvals)) && !length(list(...))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(seq(0.001, 0.1, length.out = 1301L), NA_real_, 0.05)
   stars <- c("*" = 0.05)
   expect_identical(f(x, mode = "stars", map_signif = stars),
@@ -2011,11 +1946,10 @@ test_that("Multiple bands at one P-value threshold need one range check", {
 })
 
 test_that("Distinct decimal spellings at a threshold avoid a uniformity scan", {
-  f <- stat_pval
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "all" = function(x, ...) {
     if (identical(substitute(x), quote(text == text[[1L]]))) stop("performed redundant work")
     base::"all"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.050000000000000001", "5e-2", "0.049999999999999999", "0.1")
   stars <- c("*" = 0.05)
   expect_identical(f(x, mode = "stars", map_signif = stars),
@@ -2023,11 +1957,10 @@ test_that("Distinct decimal spellings at a threshold avoid a uniformity scan", {
 })
 
 test_that("Numeric P-value strings use their existing range during display", {
-  f <- stat_pval
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "min" = function(x, ...) {
     if (identical(substitute(x), quote(format_x))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.000031", "0.034", NA_character_, "0.22")
   expect_identical(f(x, mode = "stars"), stat_pval(x, mode = "stars"))
   y <- c("<0.000001", "0.008", NA_character_, "0.22")
@@ -2035,11 +1968,10 @@ test_that("Numeric P-value strings use their existing range during display", {
 })
 
 test_that("Zero probabilities with underflowed display steps format directly", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(fmt, ...) {
     if (identical(fmt, "%.340f")) stop("performed redundant work")
     base::"sprintf"(fmt, ...)
-  }), parent = environment(f))
+  })
   values <- setNames(rep.int(0, 1400L), paste0("p", seq_len(1400L)))
   expect_identical(f(values, digits = 340, mode = "stars"),
                    stat_pval(values, digits = 340, mode = "stars"))
@@ -2048,11 +1980,10 @@ test_that("Zero probabilities with underflowed display steps format directly", {
 })
 
 test_that("Already clean repeated probability text need not be reassembled", {
-  f <- .trim_pvalue_space
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.trim_pvalue_space, "match" = function(x, ...) {
     if (length(x) == 1200L) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.14", "0.02", "1"), 400L)
   expect_identical(f(x), x)
   y <- rep(c(" 0.14", "0.02", "1\t"), 400L)
@@ -2060,32 +1991,29 @@ test_that("Already clean repeated probability text need not be reassembled", {
 })
 
 test_that("Wholly missing validated probabilities need no fixed decimal format", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(fmt, ...) {
     if (identical(fmt, "%%.%df")) stop("performed redundant work")
     base::"sprintf"(fmt, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = NA_real_, b = NaN)
   expect_identical(f(x, mode = "stars"), c(a = NA_character_, b = NA_character_))
   expect_error(f(x, mode = "stars", map_signif = c(mark = Inf)), "map_signif")
 })
 
 test_that("Subnormal probability display reuses coefficient widths", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("nchar" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "nchar" = function(x, ...) {
     if (identical(substitute(x), quote(coefficient))) stop("performed redundant work")
     base::"nchar"(x, ...)
-  }), parent = environment(f))
+  })
   values <- c("0", "1e-323", "9.997e-325", "4.94e-324", "0.001e-317")
   expect_identical(f(values, 324L), .format_tiny_pvalues(values, 324L))
 })
 
 test_that("Science-only mantissas are assembled without replacing every input field", {
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list("[<-" = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, "[<-" = function(x, ...) {
     if (is.character(x) && identical(names(x), c("a", "b", "c"))) stop("performed redundant work")
     base::"[<-"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = "1.4e-03", b = "4.E-1", c = "0.4e+0")
   expect_identical(f(x), .pvalue_decimal_parts(x))
   expect_identical(names(f(x)$mantissa), names(x))
@@ -2093,11 +2021,10 @@ test_that("Science-only mantissas are assembled without replacing every input fi
 
 test_that("Complete Unicode exponent normalization uses the source vector directly", {
   text <- rep(c("1e−4", "3E–6", "5e—8"), 460L)
-  f <- .normalize_pvalue_exponent
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.normalize_pvalue_exponent, "[" = function(x, ...) {
     if (identical(substitute(x), quote(text)) && length(x) == 1380L) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(text), rep(c("1e-4", "3E-6", "5e-8"), 460L))
   mixed <- c(text[1:6], "7e-4", NA_character_)
   expect_identical(f(mixed), .normalize_pvalue_exponent(mixed))
@@ -2105,21 +2032,19 @@ test_that("Complete Unicode exponent normalization uses the source vector direct
 
 test_that("Subnormal display reuses coefficient widths through rounding and carry", {
   x <- c("5e-324", "1.2455e-322", "9.999e-322", "8e-330", "5.99e-324")
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("nchar" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "nchar" = function(x, ...) {
     if (identical(substitute(x), quote(head))) stop("performed redundant work")
     base::"nchar"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
   expect_identical(f(rep(x, 30L), 325L), .format_tiny_pvalues(rep(x, 30L), 325L))
 })
 
 test_that("Classify a single significance cutoff from probability bounds", {
-  f <- stat_pval
-  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "findInterval" = function(x, ...) {
     if (length(x) == 2L) stop("performed redundant work")
     base::"findInterval"(x, ...)
-  }), parent = environment(f))
+  })
   p <- seq(0.011, 0.05, length.out = 1500L)
   map <- c("*" = 0.05)
   expect_identical(f(p, map_signif = map), paste0(sprintf("%.3f", p), "*"))
@@ -2128,63 +2053,57 @@ test_that("Classify a single significance cutoff from probability bounds", {
 })
 
 test_that("Avoid recounting zero ties at underflowed probability steps", {
-  f <- stat_pval
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "which" = function(x, ...) {
     if (identical(substitute(x), quote(magnitude == step))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   tokens <- c("0", "2e-325", "0.5", "1")
   expect_identical(f(tokens, digits = 325L, mode = "pvalue"),
                    stat_pval(tokens, digits = 325L, mode = "pvalue"))
 })
 
 test_that("Reuse interior decimal validation when selecting probability rows", {
-  f <- stat_pval
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x_num))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.123", "0.023", "0.005")
   expect_identical(f(x), c("0.123", "0.023*", "0.005**"))
 })
 
 test_that("Skip strict bound checks for plain decimal probability endpoints", {
-  f <- stat_pval
-  environment(f) <- list2env(list("startsWith" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "startsWith" = function(x, ...) {
     if (identical(substitute(x), quote(text[edge]))) stop("performed redundant work")
     base::"startsWith"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0", "1", "1e-500", NA_character_)
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", NA))
   expect_error(f("1.00000000000000001"), "finite P-values")
 })
 
 test_that("Build subnormal labels directly when every coefficient is visible", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(bound))) stop("performed redundant work")
     base::"rep.int"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("1e-323", "2e-323", "9.9e-323"), 50L)
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Avoid copying parsed probabilities when no decimal one needs correction", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(stat_pval, "[<-" = function(x, i, value) {
     if (is.double(x) && length(x) == 540L && !length(i)) stop("performed redundant work")
     base::"[<-"(x, i, value = value)
-  }), parent = environment(f))
+  })
   x <- rep(c("0", "1e-400", "0.01"), 180L)
   expect_identical(f(x, mode = "pvalue"), rep(c("<0.001", "<0.001", "0.010"), 180L))
 })
 
 test_that("Expand distinct P value text runs in encounter order", {
-  f <- stat_pval
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "match" = function(x, ...) {
     if (identical(substitute(x), quote(heads))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   labels <- c("0.15", "<0.01", "1e-4", NA_character_)
   x <- rep(labels, each = 330L)
@@ -2192,11 +2111,10 @@ test_that("Expand distinct P value text runs in encounter order", {
 })
 
 test_that("Validate P label encodings without combining two row masks", {
-  f <- stat_pval
-  environment(f) <- list2env(list("|" = function(e1, e2) {
+  f <- with_test_bindings(stat_pval, "|" = function(e1, e2) {
     if (identical(substitute(e1), quote(!validEnc(x)))) stop("performed redundant work")
     base::"|"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- sprintf("%.6f", (1:600) / 600)
   expect_identical(f(x), stat_pval(x))
   bad <- rawToChar(as.raw(255))
@@ -2205,279 +2123,252 @@ test_that("Validate P label encodings without combining two row masks", {
 })
 
 test_that("Strip operators directly from complete bounded P columns", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(normalized)) && identical(substitute(i), quote(bound_at)) && length(x) == length(i)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("< %.8f", 1:1200 / 1200)
   expect_identical(f(x), x)
   expect_error(f(c("<0.01", ">1")), "strict bound")
 })
 
 test_that("Skip missing symbol lookup when every probability has a numeric bound", {
-  f <- stat_pval
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("<=%.6f", (1:1300) / 1300)
   expect_identical(f(x), x)
   expect_identical(stat_pval(c("NaN", "<0.2", "NA")), c(NA, "<0.2", NA))
 })
 
 test_that("Compare a complete set of decimal cutoff ties without a row copy", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(endpoints)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
 
 test_that("Use complete decimal mantissas to count fractional places at star cutoffs", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(mantissa)) && identical(substitute(i), quote(dotted)) && length(i) == length(x)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.05", "0.050000000000000001", "0.05000"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
 
 test_that("Compare equal-power P coefficients without gathering every digit string", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(input$digits)) && identical(substitute(i), quote(equal_power)) && length(i) == length(x)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
 
 test_that("Leave exact star cutoff ties untouched when no spelling exceeds the threshold", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(above)) && identical(substitute(i), quote(lookup))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(".050", "0.05", "5e-2"), 90L)
   expect_identical(f(x), rep.int("0.050*", length(x)))
   expect_identical(stat_pval("0.050000000000000001"), "0.050.")
 })
 
 test_that("Keep full precision fields together for visible subnormal P labels", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(power)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("%d.125e-320", 1:160)
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Index rounded tiny P coefficients once for the retained and discarded digits", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(coefficient)) && identical(substitute(i), quote(cut)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   reads <- 0L
   x <- c("9.99995e-320", "1.125e-321", "2.51e-324", "0")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Propagate subnormal P carries only when digits overflow", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(increment)) && identical(substitute(i), quote(carry)) && !any(i)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("2.51e-324", "3.5e-324"), 70L)
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Reuse entire endpoint spellings for binary zero and one checks", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(edge))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("0", "1", "1e-342", "1.0")
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "1.000", "<0.001", "1.000"))
 })
 
 test_that("Short circuit negative probability checks before combining endpoint flags", {
-  f <- stat_pval
-  environment(f) <- list2env(list("|" = function(e1, e2) {
+  f <- with_test_bindings(stat_pval, "|" = function(e1, e2) {
     if (identical(substitute(e1), quote(negative))) stop("performed redundant work")
     base::"|"(e1, e2)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("1", "-0"), mode = "pvalue"), c("1.000", "<0.001"))
   expect_error(f("-1e-450", mode = "pvalue"), "between 0 and 1")
   expect_error(f("1.000000000000000000001", mode = "pvalue"), "between 0 and 1")
 })
 
 test_that("Read zero signs directly for plain all-zero columns", {
-  f <- stat_pval
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "which" = function(x, ...) {
     if (identical(substitute(x), quote(x_num == 0))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-0, 0), 1200L)
   expect_identical(f(x, mode = "plain"), rep(c("-0.00", "0.00"), 1200L))
   expect_identical(f(rep(-0, 1200L), mode = "plain"), rep("-0.00", 1200L))
 })
 
 test_that("Skip decimal width rendering for validated positive probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(format_x[is.finite(format_x)]))) stop("performed redundant work")
     base::"trunc"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(.125, 1)
   expect_identical(f(x, mode = "pvalue", digits = 8190L), sprintf("%.8190f", x))
 })
 
 test_that("Use the computed probability step in the rounding tolerance", {
-  f <- stat_pval
-  environment(f) <- list2env(list("^" = function(e1, e2) {
+  f <- with_test_bindings(stat_pval, "^" = function(e1, e2) {
     if (identical(substitute(e2), quote(-d)) && exists("step", parent.frame(), inherits = FALSE)) stop("performed redundant work")
     base::"^"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c(.0006, .001, .0234, 1)
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.023", "1.000"))
 })
 
 test_that("Exclude exact positive numeric step minima from censoring scans", {
-  f <- stat_pval
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "which" = function(x, ...) {
     if (identical(substitute(x), quote(magnitude < step))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(.001, .02, .4)
   expect_identical(f(x, mode = "pvalue"), c("0.001", "0.020", "0.400"))
 })
 
 test_that("Skip subnormal label lookup above the normal double boundary", {
-  f <- stat_pval
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "which" = function(x, ...) {
     if (identical(substitute(x), quote(format_x <= .Machine$double.xmin))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.5", "0.25")
   expect_identical(f(x, mode = "pvalue", digits = 310L), sprintf("%.310f", c(.5, .25)))
 })
 
 test_that("Normalize every selected Unicode exponent without indexing the selection twice", {
-  f <- .normalize_pvalue_exponent
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.normalize_pvalue_exponent, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(unicode)) && identical(substitute(i), quote(hit))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1e\u22123", "2e-3", "3E\u20135")
   expect_identical(f(x), c("1e-3", "2e-3", "3E-5"))
 })
 
 test_that("Skip regrouping cutoff indices when every probability is tied", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(tied))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.05", "0.050000000000000001", "5e-2"), 80L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 80L))
 })
 
 test_that("Compare significance digits directly at matching widths", {
-  f <- stat_pval
-  environment(f) <- list2env(list("pmax" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "pmax" = function(x, ...) {
     if (identical(substitute(x), quote(n_digits))) stop("performed redundant work")
     base::"pmax"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(".050", "0.05", "5e-2"), 70L)
   expect_identical(f(x), rep.int("0.050*", length(x)))
 })
 
 test_that("Advance complete decimal tie groups in their existing rows", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(above))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.050000000000000001", "5.0000000000000001e-2"), 60L)
   expect_identical(f(x), rep.int("0.050.", length(x)))
 })
 
 test_that("Reject observed logical annotation probabilities at their endpoints", {
-  f <- stat_pval
-  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, ".count_missing_values" = function(x, ...) {
     if (identical(substitute(x), quote(add_star_p))) stop("performed redundant work")
     .count_missing_values(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep.int("text", 1200L)
   expect_error(f(x, rep.int(TRUE, 1200L)), "must be numeric")
   expect_error(f(x, c(rep.int(NA, 1199L), FALSE)), "must be numeric")
 })
 
 test_that("Preserve plain character annotation values without coercion", {
-  f <- stat_pval
-  environment(f) <- list2env(list("as.character" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"as.character"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("yes", "high", NA_character_, "low")
   expect_identical(f(x, c(0.001, 0.09, 0.4, 0.7)), c("yes***", "high.", NA_character_, "low"))
 })
 
 test_that("Check for adjacent P label repetitions before loading run helpers", {
-  f <- stat_pval
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.013", "0.9", "0.003"), 600L)
   expect_identical(f(x), stat_pval(x))
 })
 
 test_that("Use all original P labels for full endpoint validation", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(text)) && !missing(i) && identical(substitute(i), quote(edge))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("<=0", ">=1", "<1", ">0")
   expect_identical(f(x), x)
   expect_error(f(c("<=1", ">1")), "strict bound")
 })
 
 test_that("Use endpoint positions directly for all unit probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(edge)) && !missing(i) && identical(substitute(i), quote(one))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1", "10e-1", "1.0", "0.04")
   expect_identical(f(x), stat_pval(x))
 })
 
 test_that("Test P value ordering before inspecting numeric run support", {
-  f <- stat_pval
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(.04, .2, .007), 700L)
   expect_identical(f(x), stat_pval(x))
 })
 
 test_that("Use cumulative endpoints for sorted numeric probability runs", {
-  f <- stat_pval
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(stat_pval, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(c(.001, .05, .07, .8), each = 350L)
   expect_identical(f(x), stat_pval(x))
   z <- rep(c(-0, 0), each = 600L)
@@ -2485,516 +2376,464 @@ test_that("Use cumulative endpoints for sorted numeric probability runs", {
 })
 
 test_that("Gather only the selected decimal step ties", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(format_at))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA, "0.001", "<0.003", "0.00099999999999999999", "0.25")
   expect_identical(f(x, mode = "pvalue"), stat_pval(x, mode = "pvalue"))
 })
 
 test_that("Avoid extending the hidden set at exact decimal steps", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(tied)) && !missing(i) && identical(substitute(i), quote(power < -d))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(".001", ".0010", "1e-3"), 80L)
   expect_identical(f(x), stat_pval(x))
 })
 
 test_that("Format entirely tiny probability columns from the original tokens", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(tiny))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1e-316", "2e-315", "9e-320")
   expect_identical(f(x, mode = "pvalue", digits = 320L), stat_pval(x, mode = "pvalue", digits = 320L))
 })
 
 test_that("Skip format template creation for plain integer probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(x, ...) {
     if (identical(substitute(x), quote("%%.%df"))) stop("performed redundant work")
     base::"sprintf"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(5L, -2L, 0L, NA_integer_)
   expect_identical(f(x, digits = 0L, mode = "plain"), as.character(x))
 })
 
 test_that("Retain known present positions for wholly bounded P text", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(present)) && !missing(i) && identical(substitute(i), quote(bound_rows))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("<0.05", NA_character_, ">0.8")
   expect_identical(f(x), x)
 })
 
 test_that("Strip complete observed probability bounds from their existing fields", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(normalized)) && !missing(i) && identical(substitute(i), quote(bound_at))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = "<0.05", b = NA_character_, c = ">0.8")
   expect_identical(f(x), x)
 })
 
 test_that("Exclude absent probability rows from missing token dictionary checks", {
-  f <- stat_pval
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(stat_pval, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(values))) stop("performed redundant work")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   x <- c(NA_character_, "<0.001", NA_character_, ">=0.8")
   expect_identical(f(x), x)
 })
 
 test_that("Avoid constructing an empty P value formatting subset", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x_num)) && !missing(i) && identical(substitute(i), quote(format_at)) && !length(i)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("<0.05", NA_character_, "<=0.8")
   expect_identical(f(x), x)
 })
 
 test_that("Share visible numeric positions across probability formatting and assignment", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(format_x)) && !missing(i) && identical(substitute(i), quote(-hidden))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(seq(0.0001, 0.0005, length.out = 1200), seq(0.1, 0.3, length.out = 1200))
   expect_identical(f(x), stat_pval(x))
 })
 
 test_that("Check strict P endpoints only when a strict operator occurs", {
-  f <- stat_pval
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(stat_pval, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(strict))) stop("performed redundant work")
     base::"&"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c("<=0", ">=1", "\u22641", "\u22650")
   expect_identical(f(x), x)
 })
 
 test_that("Keep exact P cutoff digits unpadded for already wide coefficients", {
-  f <- stat_pval
-  environment(f) <- list2env(list("strrep" = function(x, times) {
+  f <- with_test_bindings(stat_pval, "strrep" = function(x, times) {
     if (identical(substitute(times), quote(width - n_digits))) stop("performed redundant work")
     base::"strrep"(x, times)
-  }), parent = environment(f))
+  })
   x <- c("0.050000000000000001", "0.05")
   expect_identical(f(x), c("0.050.", "0.050*"))
 })
 
 test_that("Read a sole significance threshold without indexing the tie group", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(rows[1L]))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.05", "0.050000000000000001")
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050"))
 })
 
 test_that("Defer decimal exponent buffers until sparse assembly", {
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list("numeric" = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, "numeric" = function(x, ...) {
     if (identical(substitute(x), quote(n))) stop("performed redundant work")
     base::"numeric"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("2e-30", "4.1E+2")
   expect_identical(f(x), list(mantissa = c("2", "4.1"), exponent = c(-30, 2)))
 })
 
 test_that("Use complete subnormal coefficients when every token needs rounding", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(coefficient)) && !missing(i) && identical(substitute(i), quote(cut))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.51e-324", "3.59e-324", "7.01e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Avoid selecting all half-step subnormal ties a second time", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(discarded)) && !missing(i) && identical(substitute(i), quote(ties))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.50e-324", "3.5e-324", "8.51e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Reuse retained subnormal positions at half steps", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(places)) && !missing(i) && identical(substitute(i), quote(tied)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   reads <- 0L
   x <- c("2.50e-324", "3.5e-324", "8.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Bypass ordinary subnormal rounding positions on full carry", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "which" = function(x, ...) {
     if (identical(substitute(x), quote(!carry))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("9.75e-324", "9.99e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Stop star annotation after map validation for empty inputs", {
-  f <- stat_pval
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(map))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(character(), numeric()), character())
 })
 
 test_that("Skip ordering a lone significance threshold", {
-  f <- stat_pval
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(map))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(0.01, 0.6, NA_real_)
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.010*", "0.600", NA))
 })
 
 test_that("Assign the strongest significance band directly from the upper bound", {
-  f <- stat_pval
-  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "findInterval" = function(x, ...) {
     if (identical(substitute(x), quote(c(lower, upper)))) stop("redundant findInterval call")
     base::`findInterval`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(rep("A", 1500L), rep(0.001, 1500L)), rep("A***", 1500L))
 })
 
 test_that("Use a missing last probability to avoid a completeness scan", {
-  f <- stat_pval
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(pvals))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep("A", 1500L)
   p <- c(rep(0.04, 1499L), NA)
   expect_identical(f(x, p), c(rep("A*", 1499L), "A"))
 })
 
 test_that("Visit classed annotation cutoffs in descending order directly", {
-  f <- stat_pval
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(map)))) stop("redundant rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   p <- structure(c(0.01, 0.2, NA), class = "probability")
   expect_identical(f(c("A", "B", "C"), p), c("A**", "B", "C"))
 })
 
 test_that("Skip duplicate detection for one decimal cutoff", {
-  f <- stat_pval
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(map))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("0.05", "0.2"), map_signif = c("*" = 0.05)), c("0.050*", "0.200"))
 })
 
 test_that("Compare decimal probabilities against a sole cutoff by recycling", {
-  f <- stat_pval
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(map[index]))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(".05", ".050000000000000001", ".2")
   expect_identical(f(x, map_signif = c("*" = 0.05)), c("0.050*", "0.050", "0.200"))
 })
 
 test_that("Skip splitting a single decimal tie into groups", {
-  f <- stat_pval
-  environment(f) <- list2env(list("split" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "split" = function(x, ...) {
     if (identical(substitute(x), quote(tied))) stop("redundant split call")
     base::`split`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(".05", ".321")), c("0.050*", "0.321"))
 })
 
 test_that("Resolve short decimal cutoffs before formatting longer candidates", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(x, ...) {
     if (identical(substitute(x), quote("%.*g"))) stop("redundant sprintf call")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
 
 test_that("Set zero powers directly when decoding star cutoff ties", {
-  f <- stat_pval
-  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "ifelse" = function(x, ...) {
     if (identical(substitute(x), quote(coefficient == ""))) stop("redundant ifelse call")
     base::`ifelse`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0", "1e-500", "0.05", "0.050000000000000001")
   expect_identical(f(x, map_signif = c("z" = 0, "*" = 0.05)),
                    c("<0.001z", "<0.001*", "0.050*", "0.050"))
 })
 
 test_that("Avoid parallel maxima for one-digit significance cutoffs", {
-  f <- stat_pval
-  environment(f) <- list2env(list("pmax" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "pmax" = function(x, ...) {
     if (identical(substitute(x), quote(n_digits))) stop("redundant pmax call")
     base::`pmax`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
 
 test_that("Advance a lone decimal tie without filtering its row", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(rows)) && !missing(i) && identical(substitute(i), quote(above))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(".050000000000000001", ".12")), c("0.050.", "0.120"))
 })
 
 test_that("Reject observed central annotation probabilities before missing counts", {
-  f <- stat_pval
-  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, ".count_missing_values" = function(x, ...) {
     if (identical(substitute(x), quote(add_star_p))) stop("redundant .count_missing_values call")
     .count_missing_values(x, ...)
-  }), parent = environment(f))
+  })
   p <- rep(NA, 2048L)
   p[[1024L]] <- TRUE
   expect_error(f(rep("A", 2048L), p), "must be numeric")
 })
 
 test_that("Read probability text run representatives at cumulative endpoints", {
-  f <- stat_pval
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(".01", "0.030", "0.01", NA), each = 600L)
   expect_identical(f(x), rep(c("0.010**", "0.030*", "0.010**", NA), each = 600L))
 })
 
 test_that("Use a trailing absent P label before scanning for missing text", {
-  f <- stat_pval
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(normalized))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(".05", "<.01", NA)), c("0.050*", "<.01", NA))
 })
 
 test_that("Skip the missing label mask for complete decimal endpoints", {
-  f <- stat_pval
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("0", "1", ".8")), c("<0.001***", "1.000", "0.800"))
 })
 
 test_that("Reuse complete comparison results for equal decimal powers", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[<-" = function(x, i, ...) {
     if (identical(substitute(i), quote(equal_power))) stop("redundant [<- call")
     base::`[<-`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.05", "0.050000000000000001", "5e-2")
   expect_identical(f(x), c("0.050*", "0.050.", "0.050*"))
 })
 
 test_that("Rule out ordered numeric runs at matching nonconstant endpoints", {
-  f <- stat_pval
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(if (decreasing) -x_num else x_num))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(.2, .05, .2), 600L)
   expect_identical(f(x), rep(c("0.200", "0.050*", "0.200"), 600L))
 })
 
 test_that("Use a missing final probability before scanning numeric rows", {
-  f <- stat_pval
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x_num))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = .01, b = NaN)
   expect_identical(f(x), c(a = "0.010**", b = NA))
 })
 
 test_that("Select a contiguous probability range after leading bounds", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(seq_along(x_num))) && !missing(i) && identical(substitute(i), quote(-bound_at))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("<.004", ">= .2", ".25", ".01")), c("<.004", ">= .2", "0.250", "0.010**"))
 })
 
 test_that("Reuse validated probabilities for high precision width checks", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(format_x)) && !missing(i) && identical(substitute(i), quote(is.finite(format_x)))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   out <- f(c(0, 1), digits = 8190L, mode = "pvalue")
   expect_identical(nchar(out), c(8193L, 8192L))
 })
 
 test_that("Skip empty zero-label matching on classed probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("grepl" = function(x, y, ...) {
+  f <- with_test_bindings(stat_pval, "grepl" = function(x, y, ...) {
     if (identical(substitute(y), quote(out[maybe_zero]))) stop("redundant grepl call")
     base::grepl(x, y, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(I(c(.01, .2))), c("0.010**", "0.200"))
 })
 
 test_that("Read decimal step ties directly from complete token vectors", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && !missing(i) && identical(substitute(i), quote(if (selective) format_at[tied] else tied))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(".001", "1e-3", "0.00099999999999999999")
   expect_identical(f(x, mode = "pvalue"), c("0.001", "0.001", "<0.001"))
 })
 
 test_that("Keep decimal censoring positions when the numeric pass found none", {
-  f <- stat_pval
-  environment(f) <- list2env(list("c" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "c" = function(x, ...) {
     if (identical(substitute(x), quote(below))) stop("redundant c call")
     base::`c`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.00099999999999999999", ".001", ".1")
   expect_identical(f(x, mode = "pvalue"), c("<0.001", "0.001", "0.100"))
 })
 
 test_that("Retain all visible positions for selective tiny probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(format_at)) && !missing(i) && identical(substitute(i), quote(tiny))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1e-318", NA, "<.01", "2e-317")
   expect_identical(f(x, digits = 320L, mode = "pvalue"), stat_pval(x, digits = 320L, mode = "pvalue"))
 })
 
 test_that("Return complete tiny probability labels without scattering them", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[<-" = function(x, i, ...) {
     if (identical(substitute(i), quote(tiny))) stop("redundant [<- call")
     base::`[<-`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = "1e-315", b = "3e-321")
   expect_identical(f(x, digits = 321L, mode = "pvalue"), stat_pval(x, digits = 321L, mode = "pvalue"))
 })
 
 test_that("Validate a singleton significance map without reducing its range", {
-  f <- .validate_signif_map
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.validate_signif_map, "min" = function(x, ...) {
     if (identical(substitute(x), quote(map))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   expect_null(f(c("*" = 1)))
   expect_error(f(c("*" = NA_real_)), "map_signif")
   expect_error(f(c("*" = -1)), "map_signif")
 })
 
 test_that("Return empty tiny P labels before parsing coefficients", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list(".pvalue_decimal_parts" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, ".pvalue_decimal_parts" = function(x, ...) {
     if (identical(substitute(x), quote(text))) stop("redundant .pvalue_decimal_parts call")
     .pvalue_decimal_parts(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(character(), 325L), character())
 })
 
 test_that("Build all retained subnormal digits directly on complete cuts", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[<-" = function(x, i, ...) {
     if (identical(substitute(i), quote(cut))) stop("redundant [<- call")
     base::`[<-`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.51e-324", "3.59e-324", "7.01e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Use rounding positions directly when every tiny coefficient is cut", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(cut)) && !missing(i) && identical(substitute(i), quote(which(next_digit > "5")))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.61e-324", "3.49e-324", "7.88e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Reuse retained widths for a complete set of half-step ties", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(places)) && !missing(i) && identical(substitute(i), quote(tied))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.50e-324", "3.5e-324", "8.51e-324", "1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Compare complete retained digits directly for half steps", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(head)) && !missing(i) && identical(substitute(i), quote(tied))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.50e-324", "3.5e-324", "8.51e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Skip tail searches for half steps with odd retained digits", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("grepl" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "grepl" = function(x, ...) {
     if (identical(substitute(x), quote("[1-9]"))) stop("redundant grepl call")
     base::`grepl`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("3.5e-324", "7.500e-324", "1.501e-324", "8.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Reuse coefficient order for complete non-tied rounding increments", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(head)) && !missing(i) && identical(substitute(i), quote(increment))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1.99e-324", "3.85e-324", "9.9e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Use all increment positions directly for full decimal carries", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(increment)) && !missing(i) && identical(substitute(i), quote(carry))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("9.75e-324", "9.99e-324", "3.3e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
@@ -3014,51 +2853,46 @@ test_that("Share subnormal carry widths across prefix and size updates", {
 })
 
 test_that("Retain ordinary increment positions when no subnormal digit carries", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(prefix)) && !missing(i) && identical(substitute(i), quote(at))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("2.88e-324", "3.55e-324", "6.1e-324")
   expect_identical(f(x, 324L), .format_tiny_pvalues(x, 324L))
 })
 
 test_that("Advance all rounded cutoff indices without a full gather and scatter", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(index)) && !missing(i) && identical(substitute(i), quote(advance))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(".050000000000000001", "5.0000000000000001e-2")
   expect_identical(f(x), c("0.050.", "0.050."))
 })
 
 test_that("Reuse unchanged annotation text above every significance cutoff", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(rep(c("one", NA, "two"), 400L), seq_len(1200L))
   expect_identical(f(x, add_star_p = rep(.8, length(x))), x)
 })
 
 test_that("Compose a common probability annotation just once", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep("risk", 1200L)
   expect_identical(f(x, add_star_p = rep(.007, length(x))), rep("risk**", length(x)))
 })
 
 test_that("Append markers only to affected rows in sparse annotation columns", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   x <- paste0("row", seq_len(1200L))
   x[27L] <- NA_character_
   p <- rep(.9, length(x))
@@ -3069,31 +2903,28 @@ test_that("Append markers only to affected rows in sparse annotation columns", {
 })
 
 test_that("Format a shared censored probability with its star label once", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   p <- seq_len(2048L) / 1e7
   expect_identical(f(p), rep("<0.001***", length(p)))
 })
 
 test_that("Skip numeric grouping for complete columns below the displayed P bound", {
-  f <- stat_pval
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "unique" = function(x, ...) {
     if (is.numeric(x) && length(x) == 1024L) stop("unnecessary unique work")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   p <- setNames(seq_len(2048L) / 1e7, seq_len(2048L))
   expect_identical(f(p, mode = "pvalue"), setNames(rep("<0.001", length(p)), names(p)))
 })
 
 test_that("Use a single decimal suffix for whole numbers in plain mode", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(x, ...) {
     if (...length() && length(..1) >= 1024L) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- -1200L:1200L
   x[[2L]] <- NA_integer_
   expected <- sprintf("%.4f", x)
@@ -3102,11 +2933,10 @@ test_that("Use a single decimal suffix for whole numbers in plain mode", {
 })
 
 test_that("Avoid joining empty significance labels to most formatted probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   p <- (seq_len(2000L) + 200) / 2400
   p[c(4L, 7L)] <- c(.003, .01)
   expected <- sprintf("%.3f", p)
@@ -3116,54 +2946,49 @@ test_that("Avoid joining empty significance labels to most formatted probabiliti
 })
 
 test_that("Bypass decimal formatting when every observed probability is a bound", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(x, ...) {
     if (identical(x, "%%.%df")) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(first = "<0.02", second = NA, third = "  >=0.8 ")
   expect_identical(f(x), c(first = "<0.02", second = NA, third = ">=0.8"))
   expect_error(f(x, map_signif = .5), "map_signif")
 })
 
 test_that("Read simple one-character probability bounds without regex replacement", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sub" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sub" = function(x, ...) {
     if (length(..2) >= 1024L && startsWith(x, "^(?:[<>]")) stop("unnecessary sub work")
     base::`sub`(x, ...)
-  }), parent = environment(f))
+  })
   x <- paste0(rep(c("<", ">"), 600L), sprintf("%.5f", seq_len(1200L) / 1201))
   expect_identical(f(x), x)
   expect_error(f(c(x, ">1")), "strict bound")
 })
 
 test_that("Strip uniform inclusive bounds at a fixed offset", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sub" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sub" = function(x, ...) {
     if (length(..2) >= 1024L && startsWith(x, "^(?:[<>]")) stop("unnecessary sub work")
     base::`sub`(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("<=%.6f", seq_len(1400L) / 1400)
   expect_identical(f(x), x)
   expect_error(f(c(x, ">=1.1")), "finite")
 })
 
 test_that("Select the unbounded prefix directly for trailing probability limits", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(x_num)))) stop("unnecessary [ work")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.2", "0.005", "<0.3", ">=0.1", ">0.04")
   expect_identical(f(x), c("0.200", "0.005**", "<0.3", ">=0.1", ">0.04"))
 })
 
 test_that("Read the visible suffix directly after leading censored P values", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(format_x)))) stop("unnecessary [ work")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   p <- seq_len(2000L) / 1e6
   expected <- sprintf("%.3f", p)
   expected[1:999] <- "<0.001"
@@ -3171,11 +2996,10 @@ test_that("Read the visible suffix directly after leading censored P values", {
 })
 
 test_that("Use the visible prefix for descending probabilities below the display step", {
-  f <- stat_pval
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "[" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(format_x)))) stop("unnecessary [ work")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   p <- rev(seq_len(2000L)) / 1e6
   expected <- sprintf("%.3f", p)
   expected[1002:2000] <- "<0.001"
@@ -3191,11 +3015,10 @@ test_that("Preserve distinct subnormal P labels when their numeric values all un
 })
 
 test_that("Limit ordinary decimal rendering to the normal rows of mixed tiny P columns", {
-  f <- stat_pval
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "sprintf" = function(x, ...) {
     if (identical(x, "%.311f") && any(..1 <= .Machine$double.xmin)) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("1e-311", "0.5", NA, "0.25", "<0.001", "3e-311")
   out <- f(x, mode = "pvalue", digits = 311L)
   expect_identical(out, c(paste0("0.", strrep("0", 310L), "1"), sprintf("%.311f", .5),
@@ -3203,11 +3026,10 @@ test_that("Limit ordinary decimal rendering to the normal rows of mixed tiny P c
 })
 
 test_that("Use plain integer mantissas directly for tiny scientific probabilities", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("gsub" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "gsub" = function(x, ...) {
     if (identical(x, "[.+-]")) stop("unnecessary gsub work")
     base::`gsub`(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("%de-320", 1:1200)
   out <- f(x, 320L)
   expect_identical(out, .format_tiny_pvalues(x, 320L))
@@ -3215,11 +3037,10 @@ test_that("Use plain integer mantissas directly for tiny scientific probabilitie
 })
 
 test_that("Omit redundant trailing zero padding on exact subnormal labels", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("pmax" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "pmax" = function(x, ...) {
     if (length(x) > 1L) stop("unnecessary pmax work")
     base::`pmax`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("12e-322", "5e-322", "402e-322")
   out <- f(x, 322L)
   expect_identical(out, .format_tiny_pvalues(x, 322L))
@@ -3227,11 +3048,10 @@ test_that("Omit redundant trailing zero padding on exact subnormal labels", {
 })
 
 test_that("Share decimal padding across equal-width subnormal coefficients", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("strrep" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "strrep" = function(x, ...) {
     if (length(..1) > 1L && min(..1) == max(..1)) stop("unnecessary strrep work")
     base::`strrep`(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("%de-324", 100:899)
   out <- f(x, 324L)
   expect_identical(out, .format_tiny_pvalues(x, 324L))
@@ -3239,11 +3059,10 @@ test_that("Share decimal padding across equal-width subnormal coefficients", {
 })
 
 test_that("Skip half-step comparisons when every discarded digit rounds upward", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "which" = function(x, ...) {
     if (identical(substitute(x), quote(next_digit == "5"))) stop("unnecessary which work")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("16e-322", "38e-322", "67e-322")
   out <- f(x, 321L)
   expect_identical(out, .format_tiny_pvalues(x, 321L))
@@ -3251,11 +3070,10 @@ test_that("Skip half-step comparisons when every discarded digit rounds upward",
 })
 
 test_that("Assemble a complete run of subnormal carries without indexed replacement", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(places)) && identical(substitute(i), quote(moved))) stop("unnecessary [ work")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("9.7e-323", "9.9e-323", "9.8e-323")
   out <- f(x, 323L)
   expect_identical(out, .format_tiny_pvalues(x, 323L))
@@ -3263,11 +3081,10 @@ test_that("Assemble a complete run of subnormal carries without indexed replacem
 })
 
 test_that("Build all incremented decimal coefficients without copying their destinations", {
-  f <- .format_tiny_pvalues
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.format_tiny_pvalues, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(places)) && identical(substitute(i), quote(target))) stop("unnecessary [ work")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("1.7e-320", "3.9e-320", "6.8e-320")
   out <- f(x, 320L)
   expect_identical(out, .format_tiny_pvalues(x, 320L))
@@ -3275,21 +3092,19 @@ test_that("Build all incremented decimal coefficients without copying their dest
 })
 
 test_that("Keep named probability annotations in their original character storage", {
-  f <- stat_pval
-  environment(f) <- list2env(list("as.character" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && !is.null(names(x))) stop("unnecessary as.character work")
     base::`as.character`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = "test", b = NA, c = "value")
   expect_identical(f(x, add_star_p = c(.01, .005, .08)), c(a = "test**", b = NA, c = "value."))
 })
 
 test_that("Join repeated annotation text once per distinct significance symbol", {
-  f <- stat_pval
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "paste0" = function(x, ...) {
     if (length(x) >= 1024L) stop("unnecessary paste0 work")
     base::`paste0`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep("term", 1600L)
   p <- rep(c(.001, .01, .02, .7), 400L)
   expected <- rep(c("term***", "term**", "term*", "term"), 400L)
@@ -3297,41 +3112,37 @@ test_that("Join repeated annotation text once per distinct significance symbol",
 })
 
 test_that("Avoid splitting complete decimal ties at a common probability cutoff", {
-  f <- stat_pval
-  environment(f) <- list2env(list("split" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "split" = function(x, ...) {
     if (length(x) >= 32L) stop("unnecessary split work")
     base::`split`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.05", "0.050000000000000001", "5.00e-2"), 32L)
   expect_identical(f(x), rep(c("0.050*", "0.050.", "0.050*"), 32L))
 })
 
 test_that("Skip endpoint masks for missing and strictly interior decimal probabilities", {
-  f <- stat_pval
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(x_num)) && identical(..1, c(0, 1))) stop("unnecessary %in% work")
     base::`%in%`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.0002", NA_character_, "0.008", "NaN", "NA", "0.75")
   expect_identical(f(x), c("<0.001***", NA, "0.008**", NA, NA, "0.750"))
 })
 
 test_that("Reuse observed P text positions for decimal output with native missing labels", {
-  f <- stat_pval
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(stat_pval, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(x_num))) stop("unnecessary is.na work")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.25", NA, "0.016", NA, "0.01")
   expect_identical(f(x), c("0.250", NA, "0.016*", NA, "0.010**"))
 })
 
 test_that("Convert a shared exponent once for short scientific text vectors", {
-  f <- .pvalue_decimal_parts
-  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+  f <- with_test_bindings(.pvalue_decimal_parts, "as.numeric" = function(x, ...) {
     if (length(x) > 1L) stop("unnecessary as.numeric work")
     base::`as.numeric`(x, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(paste0(10:60, "e-300"), 10:60)
   expect_identical(f(x), list(mantissa = setNames(as.character(10:60), 10:60),
                               exponent = rep(-300, length(x))))

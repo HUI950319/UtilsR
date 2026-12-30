@@ -449,11 +449,10 @@ test_that("repeating axis text formatting reuses guide prototypes", {
 })
 
 test_that("axis rotation with both justifications skips angle-derived defaults", {
-  fn <- fmt_axisText
-  environment(fn) <- list2env(list("sin" = function(x) {
+  fn <- with_test_bindings(fmt_axisText, "sin" = function(x) {
     if (isTRUE(all.equal(x, pi/4))) stop("unnecessary sin in fmt_axisText")
     base::sin(x)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg))
   result <- fn(p, x = 45, x_hjust = .2, x_vjust = .4)
   expect_equal(result$theme$axis.text.x$angle, 45)
@@ -477,11 +476,10 @@ test_that("axis side elements share their constructed theme names", {
 test_that("Axis text styling reuses known sides across top and bottom scales", {
   p <- axis_text_plot()
   top <- p + ggplot2::scale_x_discrete(position = "top")
-  f <- fmt_axisText
-  environment(f) <- list2env(list(sub = function(pattern, x, ...) {
+  f <- with_test_bindings(fmt_axisText, sub = function(pattern, x, ...) {
     if (identical(pattern, ".*\\.")) stop("parsed a known physical axis side")
     base::sub(pattern, x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) lapply(list(p, top), function(z) {
     out <- axis_text_labels(fn(z, x = 43, color = "blue"))
     rownames(out) <- NULL
@@ -530,11 +528,10 @@ test_that("Axis text computes a rotated side's alignment once for its theme slot
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   ref <- fmt_axisText(p, x = 45)
   calls <- 0L
-  f <- fmt_axisText
-  environment(f) <- list2env(list(sin = function(x) {
+  f <- with_test_bindings(fmt_axisText, sin = function(x) {
     calls <<- calls + 1L
     base::sin(x)
-  }), parent = environment(f))
+  })
   out <- f(p, x = 45)
   expect_identical(calls, 3L)
   expect_identical(out$theme, ref$theme)

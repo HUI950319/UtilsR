@@ -507,23 +507,20 @@ test_that("PlotScatter3 preserves a .data axis that is also its grouping column"
 })
 
 scatter1_capture_panels <- function(...) {
-  panels <- list()
-  main <- NULL
-  ggplot_grob <- ggplot2::ggplotGrob
-  ggplot_build <- ggplot2::ggplot_build
+  panels <- built <- list()
+  build <- ggplot2::ggplot_build
   plot <- testthat::with_mocked_bindings(
     PlotScatter1(...),
     ggplot_build = function(plot, ...) {
-      if (is.null(main)) main <<- plot
-      ggplot_build(plot, ...)
-    },
-    ggplotGrob = function(x, ...) {
-      panels[[length(panels) + 1L]] <<- x
-      ggplot_grob(x, ...)
+      i <- length(panels) + 1L
+      panels[[i]] <<- plot
+      built[[i]] <<- build(plot, ...)
+      built[[i]]
     }, .package = "ggplot2"
   )
-  names(panels) <- c("top", "annotation", "right")
-  list(plot = plot, panels = c(panels[1:2], list(main = main), panels[3L]))
+  # The main plot trains the ranges before the three marginal grobs are made.
+  names(panels) <- names(built) <- c("main", "top", "annotation", "right")
+  list(plot = plot, panels = panels, built = built)
 }
 
 test_that("custom scatter annotations skip unused correlation tests", {
@@ -548,7 +545,7 @@ test_that("PlotScatter1 preserves numeric axes that are also grouping columns", 
   for (case in cases) {
     p <- do.call(scatter1_capture_panels, c(list(data = data), case,
       list(show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)))
-    points <- ggplot2::ggplot_build(p$panels$main)$data[[1]]
+    points <- p$built$main$data[[1]]
     expect_equal(points$x, data[[case$x]])
     expect_equal(points$y, data[[case$y]])
     expect_equal(unname(p$panels$main$labels$x), unname(case$x))
@@ -567,7 +564,7 @@ test_that("PlotScatter1 avoids collisions with internal grouping columns", {
     for (group in c("x", "y")) {
       p <- scatter1_capture_panels(input, "x", "y", group,
         show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)
-      points <- ggplot2::ggplot_build(p$panels$main)$data[[1]]
+      points <- p$built$main$data[[1]]
       expect_equal(points$x, input$x)
       expect_equal(points$y, input$y)
       for (panel in p$panels[c("top", "main", "right")]) {
@@ -590,7 +587,7 @@ test_that("PlotScatter1 supports a shared axis and group named .data", {
     before <- serialize(input, NULL)
     p <- scatter1_capture_panels(input, axes[["x"]], axes[["y"]], ".data",
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)
-    points <- ggplot2::ggplot_build(p$panels$main)$data[[1]]
+    points <- p$built$main$data[[1]]
     expect_equal(points$x, data$x)
     expect_equal(points$y, data$y)
     expect_equal(p$panels$main$labels$x, axes[["x"]])
@@ -617,7 +614,7 @@ test_that("PlotScatter1 respects group order and mappings on shared numeric axes
       group_levels = case$levels, colors = colors, shapes = shapes,
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE,
       legend_theme = ggplot2::theme(legend.title = ggplot2::element_text()))
-    main <- ggplot2::ggplot_build(p$panels$main)
+    main <- p$built$main
     groups <- factor(data[[case$group]], levels = case$order)
     indices <- if (isTRUE(case$named)) match(as.character(groups), names(colors)) else
       as.integer(groups)
@@ -629,7 +626,7 @@ test_that("PlotScatter1 respects group order and mappings on shared numeric axes
     expect_equal(p$panels$main$labels$colour, case$group)
     expect_equal(p$panels$main$labels$shape, case$group)
     for (panel in c("top", "right")) {
-      boxes <- ggplot2::ggplot_build(p$panels[[panel]])$data[[1]]
+      boxes <- p$built[[panel]]$data[[1]]
       values <- if (panel == "top") data$x else data$y
       medians <- vapply(split(values, groups), stats::median, numeric(1L))
       expect_equal(boxes$middle, unname(medians))
@@ -646,7 +643,7 @@ test_that("PlotScatter1 preserves factor ordering when grouping a separate colum
   for (levels in list(NULL, c("a", "b"))) {
     p <- scatter1_capture_panels(data, "x", "y", "g", group_levels = levels,
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)
-    main <- ggplot2::ggplot_build(p$panels$main)
+    main <- p$built$main
     expected <- if (is.null(levels)) c("b", "a") else levels
     expect_equal(main$plot$scales$get_scales("colour")$get_labels(), expected)
     expect_equal(main$data[[1]]$x, data$x)
@@ -669,7 +666,7 @@ test_that("PlotScatter1 uses original shared axis values for regression and corr
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE,
       show_cor = TRUE, cor_method = case$method,
       show_regression = TRUE, reg_method = case$regression)
-    main <- ggplot2::ggplot_build(p$panels$main)
+    main <- p$built$main
     reference_data <- data.frame(x = data$x, y = data[[case$y]])
     reference <- ggplot2::ggplot_build(
       ggplot2::ggplot(reference_data, ggplot2::aes(x = x, y = y)) +
@@ -680,7 +677,7 @@ test_that("PlotScatter1 uses original shared axis values for regression and corr
     coefficient <- if (case$method == "spearman") "rho" else "r"
     expected <- sprintf("%s:\n%s = %.3f\np = %s", tools::toTitleCase(case$method),
       coefficient, correlation$estimate, format(correlation$p.value, digits = 3, scientific = TRUE))
-    annotation <- ggplot2::ggplot_build(p$panels$annotation)$data[[1]]$label
+    annotation <- p$built$annotation$data[[1]]$label
     expect_equal(annotation, expected)
     expect_identical(serialize(data, NULL), before)
   }
@@ -695,9 +692,9 @@ test_that("PlotScatter1 uses numeric shared axes in every marginal geometry", {
       p <- scatter1_capture_panels(data, "x", "y", group, marginal_type = mtype,
         show_ellipse = FALSE, show_refline = FALSE,
         xlim = c(5, 35), ylim = c(90, 210))
-      main <- ggplot2::ggplot_build(p$panels$main)$layout$panel_params[[1]]
-      top <- ggplot2::ggplot_build(p$panels$top)
-      right <- ggplot2::ggplot_build(p$panels$right)
+      main <- p$built$main$layout$panel_params[[1]]
+      top <- p$built$top
+      right <- p$built$right
       expect_equal(main$x.range, c(5, 35))
       expect_equal(main$y.range, c(90, 210))
       expect_equal(top$layout$panel_params[[1]]$x.range, main$x.range)
@@ -714,7 +711,7 @@ test_that("PlotScatter1 uses numeric shared axes in every marginal geometry", {
           columns <- c("y", "density", "scaled", "count")
         }
         expected <- ggplot2::ggplot_build(reference)$data[[1]]
-        actual <- ggplot2::ggplot_build(p$panels[[panel]])$data[[1]]
+        actual <- p$built[[panel]]$data[[1]]
         expect_equal(actual[columns], expected[columns])
       }
       expect_equal(scatter_main_points(attr(p$plot, "grobs")$full), 3 * nrow(data))
@@ -731,7 +728,7 @@ test_that("PlotScatter1 raster backends preserve shared axis coordinates", {
     p <- scatter1_capture_panels(data, "x", "y", "x", raster = TRUE,
       raster_method = method, raster.dpi = 64,
       show_ellipse = FALSE, show_refline = FALSE, box_jitter = FALSE)
-    points <- ggplot2::ggplot_build(p$panels$main)$data[[1]]
+    points <- p$built$main$data[[1]]
     expect_equal(points$x, data$x)
     expect_equal(points$y, data$y)
     expect_no_warning(grid::grid.draw(attr(p$plot, "grobs")$full))
@@ -1826,11 +1823,10 @@ test_that("numeric scatter categories format a compact label dictionary", {
   x <- rep(c(1, 1 + 2^-50, 2, NA_real_, NaN), 400)
   levels <- c(2, 1 + 2^-50, 1, NA_real_, NaN)
   expected <- .scatter_group_factor(x, levels)
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, as.character = function(x, ...) {
     if (is.numeric(x) && length(x) > 20L) stop("numeric scatter label expansion")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, levels), expected)
   names(x) <- paste0("row", seq_along(x))
   expect_identical(fn(x, levels), .scatter_group_factor(x, levels))
@@ -1838,11 +1834,10 @@ test_that("numeric scatter categories format a compact label dictionary", {
 
 test_that("scatter group inference reuses complete ordinary values", {
   d <- data.frame(x = 1:8, y = c(3, 5, 2, 8, 6, 4, 1, 7), group = rep(c("A", "B"), each = 4))
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotScatter3, is.na = function(x) {
     if (identical(x, d$group)) stop("complete scatter group missingness rescan")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expected <- PlotScatter3(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
   result <- fn(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
   expect_identical(result$data, expected$data)
@@ -1916,24 +1911,22 @@ test_that("integer category labels do not scan exact integer keys", {
 test_that("scatter grouping reuses factor codes for an identical level dictionary", {
   f <- ordered(c("b", NA, "a", "b"), levels = c("b", "a", "unused"))
   names(f) <- letters[1:4]
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(current_levels)) && identical(x, table))
       stop("rematched an identical scatter factor dictionary")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(f, levels(f)), f)
   expect_identical(fn(f, c("a", "b")), .scatter_group_factor(f, c("a", "b")))
 })
 
 test_that("complete default scatter groups keep first occurrence codes without rematching", {
   x <- c(third = "z", first = "a", empty = "", repeated = "z")
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(value)) && length(x) == 4L && !anyNA(x))
       stop("rematched all observations to default scatter groups")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (values in list(x, c(3L, -1L, 10L, 3L), c(TRUE, FALSE, TRUE, FALSE), character())) {
     expect_identical(fn(values), .scatter_group_factor(values))
   }
@@ -1941,12 +1934,11 @@ test_that("complete default scatter groups keep first occurrence codes without r
 })
 
 test_that("complete typed scatter groups avoid selecting nonexistent missing labels", {
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, "[" = function(x, i, ...) {
     if (identical(substitute(i), quote(is.na(combined))) && !any(i))
       stop("selected nonexistent missing typed scatter labels")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   d <- as.Date("2026-01-01") + c(3, 1, 3, 2)
   for (values in list(d, c(d, NA))) {
     expect_identical(fn(values), .scatter_group_factor(values))
@@ -1956,11 +1948,10 @@ test_that("complete typed scatter groups avoid selecting nonexistent missing lab
 test_that("ordinary Pearson input uses extrema instead of a vector finite mask", {
   x <- (1:80) * 1e-180
   y <- (1:80 + cos(1:80)) * 1e-180
-  fn <- .scatter_cor_test
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(.scatter_cor_test, is.finite = function(x) {
     if (length(x) > 2L) stop("allocated a Pearson coordinate finiteness mask")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y, "pearson"), .scatter_cor_test(x, y, "pearson"))
   y[5L] <- NA_real_
   expect_identical(fn(x, y, "pearson"), .scatter_cor_test(x, y, "pearson"))
@@ -1969,13 +1960,12 @@ test_that("ordinary Pearson input uses extrema instead of a vector finite mask",
 test_that("complete paired scatter coordinates avoid constructing a joined range input", {
   withr::local_options(lifecycle_verbosity = "quiet")
   d <- data.frame(x = c(-2, 0, 1.5, 3), y = c(-1, 2, 2.5, 4), group = c("A", "B", "A", "B"))
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list(range = function(..., na.rm = FALSE, finite = FALSE) {
+  fn <- with_test_bindings(PlotScatter3, range = function(..., na.rm = FALSE, finite = FALSE) {
     args <- list(...)
     if (length(args) == 2L && all(lengths(args) == 4L) && all(is.finite(unlist(args))))
       stop("joined both paired scatter axes for automatic limits")
     base::range(..., na.rm = na.rm, finite = finite)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, x = "x", y = "y", group = "group",
     cor_method = "none", test_method = "none"))
   a <- draw(fn)
@@ -1985,12 +1975,11 @@ test_that("complete paired scatter coordinates avoid constructing a joined range
 
 test_that("scatter marginal annotations skip filtering complete axes", {
   d <- data.frame(x = seq(-1, 3, length.out = 12L), y = c(29:23, 50:46), g = rep(c("A", "B"), each = 6L))
-  fn <- PlotScatter2
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotScatter2, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(z)) && !missing(i) && is.logical(i) && all(i))
       stop("filtered complete scatter annotation coordinates")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) {
     p <- f(d, "x", "y", "g", annot_text = "result")
     p[[1L]]$layers[[length(p[[1L]]$layers)]]$data
@@ -1999,11 +1988,10 @@ test_that("scatter marginal annotations skip filtering complete axes", {
 })
 
 test_that("unique inferred scatter groups retain their original value sequence", {
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("built duplicate masks for unique scatter groups")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   for (x in list(c(c = "c", b = "b", a = "a"), c(z = 40L, y = 10L, x = -3L), c(TRUE, FALSE))) {
     expect_identical(fn(x), factor(x, levels = unique(x)))
   }
@@ -2011,12 +1999,11 @@ test_that("unique inferred scatter groups retain their original value sequence",
 
 test_that("factor scatter groups reuse complete label dictionaries", {
   x <- ordered(c("a", "b", "a", NA), levels = c("a", "b"))
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(labels)) && identical(substitute(i), quote(!is.na(labels))) && all(i))
       stop("filtered a complete factor level dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, c("b", "a")), .scatter_group_factor(x, c("b", "a")))
   expect_identical(fn(x, c("b", "a", NA)), .scatter_group_factor(x, c("b", "a", NA)))
 })
@@ -2024,24 +2011,22 @@ test_that("factor scatter groups reuse complete label dictionaries", {
 test_that("complete in-window scatter differences avoid an extra histogram slice", {
   d <- data.frame(Control = 1:8, Treat = 1:8 + rep(c(-.8, -.4, .4, .8), 2L),
     group = rep(c("A", "B"), 4L))
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotScatter3, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(diff_values)) && is.logical(i) && length(i) && all(i))
       stop("copied all visible paired histogram differences")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_s3_class(fn(d, test_method = "none", cor_method = "none",
     show_refline = FALSE, hist_bins = 3L, hist_x_limits = c(-1, 1)), "patchwork")
 })
 
 test_that("numeric scatter groups keep the complete level label sequence", {
   x <- c(a = 1.1, b = 3.8, c = NA_real_, d = 2.6)
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(level_labels)) && is.logical(i) && all(i))
       stop("rebuilt numeric scatter labels with no omitted levels")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   for (v in list(c(3.8, 1.1, 2.6), c(3.8, NA_real_, 2.6))) {
     expect_identical(fn(x, levels = v), .scatter_group_factor(x, levels = v))
   }
@@ -2049,11 +2034,10 @@ test_that("numeric scatter groups keep the complete level label sequence", {
 
 test_that("complete double scatter groups reuse their first appearance codes", {
   x <- stats::setNames(c(1 + 2^-52, 1, Inf, 1, 1 + 2^-52), letters[1:5])
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (length(x) == 5L) stop("rematched complete numeric scatter groups")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(x)
   expect_identical(as.integer(out), c(1L, 2L, 3L, 2L, 1L))
   expect_identical(names(out), names(x))
@@ -2064,11 +2048,10 @@ test_that("complete integer64 correlation vectors avoid a missingness scan", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64("9007199254740993") + bit64::as.integer64(1:80)
   y <- as.double((1:80)^2)
-  fn <- .scatter_cor_test
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.scatter_cor_test, is.na = function(x) {
     if (identical(substitute(x), quote(value)) && inherits(x, "integer64") && !anyNA(x)) stop("allocated the complete integer64 axis mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expected <- stats::cor.test(as.double(0:79), y, method = "pearson")
   expect_equal(fn(x, y, "pearson")$estimate, expected$estimate)
   expect_equal(fn(x, y, "pearson")$p.value, expected$p.value)
@@ -2079,12 +2062,11 @@ test_that("complete integer64 correlation vectors avoid a missingness scan", {
 test_that("scatter reuses the grouping factor shared by colour and shape", {
   d <- data.frame(x = 1:8, y = 2:9, group = rep(c("b", "a"), each = 4L))
   calls <- 0L
-  fn <- PlotScatter2
-  environment(fn) <- list2env(list(.scatter_group_factor = function(...) {
+  fn <- with_test_bindings(PlotScatter2, .scatter_group_factor = function(...) {
     calls <<- calls + 1L
     if (calls > 1L) stop("factored the shared scatter group twice")
     .scatter_group_factor(...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, x = "x", y = "y", group = "group", group2 = "group")
   p <- draw(fn)
   expect_identical(calls, 1L)
@@ -2093,12 +2075,11 @@ test_that("scatter reuses the grouping factor shared by colour and shape", {
 
 test_that("complete ordered scatter palette mappings skip a missing-key comparison", {
   d <- data.frame(x = 1:6, y = 2:7, group = rep(c("a", "b"), each = 3L))
-  fn <- PlotScatter2
-  environment(fn) <- list2env(list(setdiff = function(x, y, ...) {
+  fn <- with_test_bindings(PlotScatter2, setdiff = function(x, y, ...) {
     if (identical(x, c("a", "b")) && identical(x, y))
       stop("searched an already aligned scatter palette for missing mappings")
     base::setdiff(x, y, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f, colors) f(d, x = "x", y = "y", group = "group", colors = colors)
   colors <- c(a = "red", b = "blue")
   expect_identical(draw(fn, colors)[[1L]]$data, draw(PlotScatter2, colors)[[1L]]$data)
@@ -2108,11 +2089,10 @@ test_that("complete ordered scatter palette mappings skip a missing-key comparis
 test_that("automatic scatter histogram endpoints avoid a finite difference copy", {
   d <- data.frame(Control = 1:10, Treat = 1:10 + c(-4, -2, 0, 1, 3, 4, 2, -1, 5, 6),
                   group = rep(c("NS", "S"), 5L))
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list(abs = function(x) {
+  fn <- with_test_bindings(PlotScatter3, abs = function(x) {
     if (identical(substitute(x), quote(finite_diff))) stop("calculated absolute values of all paired differences")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   inset <- NULL
   local_mocked_bindings(ggplotGrob = function(p, ...) {
     inset <<- p
@@ -2129,11 +2109,10 @@ test_that("automatic scatter histogram endpoints avoid a finite difference copy"
 
 test_that("scatter bounds first-occurrence hashing by observed groups", {
   x <- stats::setNames(rep(c(1 + 2^-52, 1, Inf), 5), letters[1:15])
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(duplicated = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(.scatter_group_factor, duplicated = function(x, ..., nmax = NA_integer_) {
     if (is.integer(x) && length(x) == 15L) expect_identical(nmax, 3L)
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   expected <- structure(rep(1:3, 5), names = names(x),
                         levels = c("1.0000000000000002", "1", "Inf"), class = "factor")
   expect_identical(fn(x), expected)
@@ -2151,11 +2130,10 @@ test_that("default marginal scatter shape legend uses native inside coordinates"
 })
 
 test_that("complete double scatter labels avoid full row flags", {
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(duplicated = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, duplicated = function(x, ...) {
     if (length(x) == 28L) stop("allocated a row-wide scatter group flag")
     base::duplicated(x, ...)
-  }), parent = environment(f))
+  })
   x <- stats::setNames(rep(c(1 + 2^-52, 1, -0, Inf), 7L), as.character(1:28))
   y <- f(x)
   expect_identical(levels(y), c("1.0000000000000002", "1", "-0", "Inf"))
@@ -2166,12 +2144,11 @@ test_that("complete double scatter labels avoid full row flags", {
 test_that("unscaled scatter histograms do not divide their observations", {
   withr::local_pdf(NULL)
   d <- data.frame(x = 1:8, y = c(2, 3, 1, 5, 5, 2, 8, 9), g = rep(c("A", "B"), each = 4L))
-  f <- PlotScatter3
-  environment(f) <- list2env(list("/" = function(e1, e2) {
+  f <- with_test_bindings(PlotScatter3, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(visible)) && identical(e2, 1))
       stop("divided the complete scatter differences by one")
     base::"/"(e1, e2)
-  }), parent = environment(f))
+  })
   expect_no_error(f(d, "x", "y", "g", test_method = "none", cor_method = "none"))
 })
 
@@ -2179,11 +2156,10 @@ test_that("automatic scatter histograms reuse the paired difference extrema", {
   withr::local_pdf(NULL)
   d <- data.frame(x = 1:8, y = c(2, 3, 1, 5, 5, 2, 8, 9), g = rep(c("A", "B"), each = 4L))
   hits <- 0L
-  f <- PlotScatter3
-  environment(f) <- list2env(list(min = function(...) {
+  f <- with_test_bindings(PlotScatter3, min = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(diff_values))) hits <<- hits + 1L
     base::min(...)
-  }), parent = environment(f))
+  })
   f(d, "x", "y", "g", test_method = "none", cor_method = "none")
   expect_identical(hits, 1L)
 })
@@ -2232,11 +2208,10 @@ test_that("complete scatter differences do not request NA removal for the median
 })
 
 test_that("strictly ordered scatter histogram breaks need no duplicate hash", {
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(PlotScatter3, "unique" = function(x, ...) {
     if (is.numeric(x) && length(x) == 54L && !is.unsorted(x, strictly = TRUE)) stop("unexpected unique in PlotScatter3")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = 1:6, y = c(2, 3, 5, 7, 8, 11), group = rep(c("a", "b"), 3L))
   run <- function(f) f(d, "x", "y", "group", hist_bins = 53L, test_method = "none", cor_method = "none")
   got <- run(fn)
@@ -2276,14 +2251,13 @@ test_that("paired scatter uses only one finite coordinate per annotation axis", 
 
 test_that("single scatter marginals inherit each trained numeric coordinate range", {
   d <- data.frame(x = 1:6, y = 1:6, g = rep(c("A", "B"), 3L))
-  build <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_params[[1L]]
   for (limits in list(list(), list(xlim = c(0, 4)), list(ylim = c(0, 4)))) {
     p <- do.call(scatter1_capture_panels,
       c(list(d, "x", "y", "g", marginal_type = "violin", box_jitter = FALSE,
-             show_ellipse = FALSE), limits))$panels
-    main <- build(p$main)
-    expect_equal(build(p$top)$x.range, main$x.range)
-    expect_equal(build(p$right)$y.range, main$y.range)
+             show_ellipse = FALSE), limits))$built
+    main <- p$main$layout$panel_params[[1L]]
+    expect_equal(p$top$layout$panel_params[[1L]]$x.range, main$x.range)
+    expect_equal(p$right$layout$panel_params[[1L]]$y.range, main$y.range)
   }
 })
 
@@ -2465,13 +2439,12 @@ test_that("Unpaired integer64 extremes cannot erase the precision of Pearson coo
   expect_equal(a$p.value, expected$p.value)
   expect_equal(b$estimate, expected$estimate)
   expect_equal(b$p.value, expected$p.value)
-  f <- .scatter_cor_test
-  environment(f) <- list2env(list(is.na = function(value) {
+  f <- with_test_bindings(.scatter_cor_test, is.na = function(value) {
     if ((identical(substitute(value), quote(x)) || identical(substitute(value), quote(y))) &&
         inherits(value, "integer64") && length(value) == 6L)
       stop("allocated the complete integer64 pair mask")
     base::is.na(value)
-  }), parent = environment(f))
+  })
   expect_equal(f(x[1:6], y[1:6], "pearson")$estimate, expected$estimate)
 })
 
@@ -2529,11 +2502,10 @@ test_that("Exact scatter group keys preserve supplied integer64 level order", {
   levels <- bit64::as.integer64(c("9007199254740993", "9007199254740992", NA, "9007199254740994"))
   values <- levels[rep(c(2L, 1L, 3L), 540L)]
   names(values) <- paste0("row", seq_along(values))
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(.butterfly_category_labels = function(x) {
+  fn <- with_test_bindings(.scatter_group_factor, .butterfly_category_labels = function(x) {
     if (inherits(x, "integer64")) stop("formatted all integer64 scatter group rows")
     .butterfly_category_labels(x)
-  }), parent = environment(fn))
+  })
   out <- fn(values, levels)
   expect_identical(out, .scatter_group_factor(values, levels))
   expect_identical(base::levels(out), as.character(levels[c(1L, 2L, 4L)]))
@@ -2565,11 +2537,10 @@ test_that("Dense scatter factors keep observed order without rehashing the strin
   raw <- rep(c("a", "b", NA, "c"), 360L)
   x <- ordered(raw, levels = levs)
   names(x) <- paste0("r", seq_along(x))
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(current_levels))) stop("matched scatter group level strings")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .scatter_group_factor(x))
   expect_identical(levels(f(x)), c("a", "b", "c"))
   expect_identical(names(f(x)), names(x))
@@ -2598,12 +2569,11 @@ test_that("Scatter and marginal panels share one base theme construction", {
 test_that("Whole double scatter level selectors retain integer membership and order", {
   values <- stats::setNames(rep(c(2L, 7L, -1L, NA_integer_), 350L), paste0("r", 1:1400))
   levels <- c(7, 2, 3, -1)
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, unique = function(x, ...) {
     if (identical(substitute(x), quote(value)) && length(x) == 1400L)
       stop("rediscovered integer observations for exact double scatter levels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, levels), .scatter_group_factor(values, levels))
   expect_identical(base::levels(f(values, levels)), as.character(levels))
 })
@@ -2647,12 +2617,11 @@ test_that("Strictly ordered observed scatter codes preserve names without a row 
   n <- 1200L
   x <- ordered(seq.int(1L, 2L * n, by = 2L), levels = seq_len(2L * n))
   names(x) <- paste0("n", seq_along(x))
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, unique = function(x, ...) {
     if (identical(substitute(x), quote(raw_codes)) && length(x) == n)
       stop("hashed strictly ordered scatter factor codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .scatter_group_factor(x))
   expect_identical(names(f(x)), names(x))
 })
@@ -2704,11 +2673,10 @@ test_that("Uniform textual scatter groups preserve names without group identifie
 test_that("Explicit logical scatter levels keep their requested order and missing codes", {
   n <- 1500L
   x <- setNames(rep(c(TRUE, NA, FALSE), n / 3L), paste0("p", seq_len(n)))
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (is.logical(x) && length(x) == n) stop("matched long logical scatter levels")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   for (lv in list(c(TRUE, FALSE), c(FALSE, TRUE))) {
     expect_identical(f(x, lv), .scatter_group_factor(x, lv))
   }
@@ -2737,11 +2705,10 @@ test_that("Decreasing distinct scatter factor codes keep encounter order", {
   labels <- paste0("g", seq_len(3L * n))
   x <- structure(ids, levels = labels, class = c("ordered", "factor"))
   names(x) <- paste0("r", seq_len(n))
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, unique = function(x, ...) {
     if (identical(substitute(x), quote(raw_codes))) stop("deduplicated decreasing scatter factor codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expected <- structure(seq_len(n), names = names(x), levels = labels[ids], class = class(x))
   expect_identical(f(x), expected)
 })
@@ -2765,11 +2732,10 @@ test_that("Repeated factor runs preserve exact scatter categories and row names"
   n <- 1400L
   dictionary <- paste0("key", seq_len(4000L))
   first <- rep(seq.int(3L, by = 2L, length.out = n / 2L), each = 2L)
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, unique = function(x, ...) {
     if (identical(substitute(x), quote(raw_codes))) stop("hashed ordered repeated scatter factor codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (codes in list(first, rev(first))) {
     x <- structure(codes, names = paste0("r", seq_len(n)), levels = dictionary,
                    class = c("ordered", "factor"))
@@ -2834,13 +2800,12 @@ test_that("Consecutive text scatter groups keep missed observations and typed or
 test_that("Safe integer histogram differences skip widening each scatter coordinate", {
   d <- data.frame(x = rep(c(1L, 3L, 10L, NA_integer_), 310L),
                   y = rep(c(4L, 4L, 9L, 11L), 310L), g = rep(c("A", "B"), 620L))
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list(as.double = function(x, ...) {
+  fn <- with_test_bindings(PlotScatter3, as.double = function(x, ...) {
     expr <- substitute(x)
     if (identical(expr, quote(data[[x]])) || identical(expr, quote(data[[y]])))
       stop("widened both scatter endpoints")
     base::as.double(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressWarnings(f(d, "x", "y", "g", test_method = "none", cor_method = "none"))
   expected <- run(PlotScatter3)
   candidate <- run(fn)
@@ -2851,11 +2816,10 @@ test_that("Safe integer histogram differences skip widening each scatter coordin
 test_that("Named scatter legend swatches reuse their direct level codes", {
   d <- data.frame(x = 1:8, y = c(1, 4, 6, 2, 5, 8, 7, 3),
                   g = factor(rep(c("abc", "xyz"), each = 4L)))
-  fn <- .make_scatter2_legend
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(.make_scatter2_legend, factor = function(x, ...) {
     if (identical(substitute(x), quote(lvls))) stop("matched the existing scatter legend levels")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.make_scatter2_legend = fn)
   p <- PlotScatter2(d, "x", "y", "g", colors = c(abc = "#003AFF", xyz = "#A0D510"))
   legend <- p[[length(p)]]$layers[[1L]]$geom_params$grob
@@ -2876,12 +2840,11 @@ test_that("A single scatter histogram interval reuses visible paired row counts"
 test_that("Single paired scatter bins count clipped observations directly", {
   x <- rep(c(-4, -.6, -.2, .45, .7, 3), 230L)
   d <- data.frame(Control = 0, Treat = x, group = rep(c("A", "B"), length.out = length(x)))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(PlotScatter3, which = function(x, ...) {
     if (identical(substitute(x), quote(diff_values >= lower & diff_values <= upper)))
       stop("collected all visible differences for a single histogram bin")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_no_error(suppressWarnings(f(d, "Control", "Treat", "group", test_method = "none",
                                     cor_method = "none", hist_x_limits = c(-1, 1), hist_bins = 1L)))
 })
@@ -3000,8 +2963,8 @@ test_that("Single scatter calendar and time marginals inherit their trained rang
                   group = rep(c("A", "B"), 10L))
   actual <- scatter1_capture_panels(d, "x", "y", "group", marginal_type = "violin",
                                     show_ellipse = FALSE, show_refline = FALSE,
-                                    box_jitter = FALSE)$panels
-  panel <- function(p) ggplot2::ggplot_build(p)$layout$panel_params[[1L]]
+                                    box_jitter = FALSE)$built
+  panel <- function(p) p$layout$panel_params[[1L]]
   main <- panel(actual$main)
   expect_identical(panel(actual$top)$x.range, main$x.range)
   expect_identical(panel(actual$right)$y.range, main$y.range)
@@ -3061,24 +3024,22 @@ test_that("A complete scatter factor retains its dictionary in original order", 
   n <- 1400L
   lev <- paste0("level", seq_len(n))
   x <- structure(seq_len(n), levels = lev, class = c("ordered", "factor"))
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list(`[` = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, `[` = function(x, ...) {
     if (identical(substitute(x), quote(current_levels)) &&
         identical(length(x), n) && length(list(...)[[1L]]) == n)
       stop("copied every scatter factor level")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), x)
 })
 
 test_that("A shared calendar scatter axis is converted once before correlation", {
   x <- as.Date("2025-01-01") + c(1:1500, NA_real_)
   n <- 0L
-  fn <- .scatter_cor_test
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(.scatter_cor_test, as.numeric = function(x, ...) {
     if (identical(substitute(x), quote(value)) && inherits(x, "Date")) n <<- n + 1L
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
   expect_identical(n, 1L)
 })
@@ -3086,12 +3047,11 @@ test_that("A shared calendar scatter axis is converted once before correlation",
 test_that("Built-in scatter mappings are ready to use in observed group order", {
   data <- data.frame(x = 1:8, y = 8:1,
                      g = rep(c("B", "A"), 4L), h = rep(c("d", "c"), each = 4L))
-  f <- PlotScatter2
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(PlotScatter2, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(names(values))))
       stop("validated an internally generated scatter mapping")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   a <- f(data, "x", "y", "g", "h")
   b <- PlotScatter2(data, "x", "y", "g", "h")
   key <- function(p) lapply(1:5, function(i) ggplot2::ggplot_build(p[[i]])$data)
@@ -3159,11 +3119,10 @@ test_that("Complete explicit scatter pairs avoid rediscovering the observed keys
   levels <- c(1 + .Machine$double.eps, 1)
   values <- stats::setNames(rep(rev(levels), 700L), paste0("c", 1:1400))
   ref <- .scatter_group_factor(values, levels)
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, unique = function(x, ...) {
     if (identical(substitute(x), quote(value))) stop("regrouped an explicitly matched scatter pair")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(values, levels), ref)
   expect_identical(as.integer(ref), rep.int(c(2L, 1L), 700L))
 })
@@ -3221,12 +3180,11 @@ test_that("Aliased ordinary scatter columns share their display range calculatio
 test_that("Disjoint histogram windows keep the empty median-marker height", {
   d <- data.frame(Control = seq_len(60L), Treat = seq_len(60L) + rep(c(11, 12, 14), 20L),
                   group = rep(c("NS", "S"), 30L))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotScatter3, sum = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(diff_values >= lower & diff_values <= upper)))
       stop("checked every paired difference outside the histogram window")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) withCallingHandlers(
     fn(d, "Control", "Treat", "group", show_refline = FALSE, test_method = "none",
        cor_method = "none", hist_x_limits = c(-10, -5), hist_bins = 1L),
@@ -3239,12 +3197,11 @@ test_that("Disjoint histogram windows keep the empty median-marker height", {
 test_that("Identical paired integer axes compute zero differences without a row subtraction", {
   x <- rep(1:26, 45L)
   d <- data.frame(a = x, group = rep(c("no", "yes"), length.out = length(x)))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(`-` = function(e1, e2) {
+  f <- with_test_bindings(PlotScatter3, `-` = function(e1, e2) {
     if (length(e1) == length(x) && !missing(e2) && length(e2) == length(x) &&
         rlang::is_reference(e1, e2)) stop("subtracted shared integer scatter coordinates")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
-  }), parent = environment(f))
+  })
   args <- list(data = d, x = "a", y = "a", group = "group",
                show_refline = FALSE, test_method = "none", cor_method = "none",
                hist_x_limits = c(-2, 2), hist_bins = 2L)
@@ -3315,11 +3272,10 @@ test_that("Missing aliased integer64 correlation coordinates reuse their exact p
 test_that("Opposite logical endpoints establish scatter group order", {
   values <- stats::setNames(c(TRUE, rep(c(NA, TRUE, FALSE), 450L), FALSE),
                             paste0("r", seq_len(1352L)))
-  fn <- .scatter_group_factor
-  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+  fn <- with_test_bindings(.scatter_group_factor, anyNA = function(x, ...) {
     if (identical(x, values)) stop("scanned already observed logical scatter levels")
     base::anyNA(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(values), factor(values, levels = c(TRUE, FALSE)))
   expect_identical(fn(rev(values)), factor(rev(values), levels = c(FALSE, TRUE)))
 })
@@ -3329,11 +3285,10 @@ test_that("Scatter time limits require only one calendar row for the timezone", 
                      seq_len(1500L) * 86400, tz = "America/New_York")
   bounds <- c(1704067200, 1750000000)
   expected <- .scatter_margin_limits(bounds, times)
-  fn <- .scatter_margin_limits
-  environment(fn) <- list2env(list(as.POSIXct = function(x, ...) {
+  fn <- with_test_bindings(.scatter_margin_limits, as.POSIXct = function(x, ...) {
     if (inherits(x, "POSIXlt") && length(x) > 1L) stop("converted the entire calendar margin")
     base::as.POSIXct(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(bounds, times), expected)
   expect_identical(attr(fn(bounds, times), "tzone"), "America/New_York")
 })
@@ -3342,12 +3297,11 @@ test_that("Complete shared integer scatter differences have known zero bounds", 
   n <- 1150L
   value <- seq_len(n)
   d <- data.frame(x = value, y = value, group = rep(c("no", "yes"), n / 2L))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(PlotScatter3, min = function(x, ...) {
     if (identical(substitute(x), quote(diff_values)) && length(x) == n)
       stop("ranged known zero scatter differences")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   expected <- PlotScatter3(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
   actual <- f(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
   expect_identical(class(actual), class(expected))
@@ -3388,23 +3342,21 @@ test_that("Paired scatter logical endpoints retain group order without scanning 
   n <- 1320L
   flags <- rep(c(TRUE, FALSE), n / 2L)
   d <- data.frame(x = seq_len(n) / n, y = seq_len(n) / (n + 5L), g = flags)
-  fn <- PlotScatter3
-  environment(fn) <- list2env(list(all = function(x, ..., na.rm = FALSE) {
+  fn <- with_test_bindings(PlotScatter3, all = function(x, ..., na.rm = FALSE) {
     if (identical(substitute(x), quote(group_values)) && identical(x, flags))
       stop("scanned logical paired-scatter levels already established by endpoints")
     base::all(x, ..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   result <- fn(d, x = "x", y = "y", group = "g", test_method = "none", cor_method = "none")
   expect_s3_class(result, "ggplot")
 })
 
 test_that("Scatter private columns keep their preferred free names without rebuilding all column names", {
   d <- data.frame(x = rep(c(5, 6), 8), y = seq_len(16L))
-  fn <- PlotScatter1
-  environment(fn) <- list2env(list(make.unique = function(names, ...) {
+  fn <- with_test_bindings(PlotScatter1, make.unique = function(names, ...) {
     if (tail(names, 1L) == ".scatter1_group") stop("rebuilt the entire scatter column dictionary")
     base::make.unique(names, ...)
-  }), parent = environment(fn))
+  })
   expect_s3_class(suppressMessages(fn(d, "x", "y", "x", show_ellipse = FALSE)), "ggplot")
   expect_identical(.plot_column_alias(c(".scatter1_group", ".scatter1_group.1"), ".scatter1_group"),
                    ".scatter1_group.2")
@@ -3412,11 +3364,10 @@ test_that("Scatter private columns keep their preferred free names without rebui
 
 test_that("Incomplete logical scatter groups reuse a known first observation", {
   x <- c(TRUE, rep(c(NA, FALSE, TRUE), 440L), NA)
-  convert <- .scatter_group_factor
-  environment(convert) <- list2env(list(match = function(x, table, ...) {
+  convert <- with_test_bindings(.scatter_group_factor, match = function(x, table, ...) {
     if (isTRUE(x) && is.logical(table)) stop("looked up the already observed first logical level")
     base::match(x, table, ...)
-  }), parent = environment(convert))
+  })
   expect_identical(convert(x), .scatter_group_factor(x))
   expect_identical(levels(convert(x)), c("TRUE", "FALSE"))
   expect_true(is.na(convert(x)[2L]))
@@ -3428,12 +3379,11 @@ test_that("Shared integer scatter differences retain their known missing rows", 
   values <- rep(20:39, length.out = n)
   values[c(7L, 820L)] <- NA_integer_
   d <- data.frame(x = values, y = values, g = rep(c("A", "B"), length.out = n))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(anyNA = function(x) {
+  f <- with_test_bindings(PlotScatter3, anyNA = function(x) {
     if (identical(substitute(x), quote(diff_values)) && length(x) == n)
       stop("rescanned missingness in shared integer axis differences")
     base::anyNA(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressWarnings(fn(d, "x", "y", "g", test_method = "none", cor_method = "none"))
   expect_identical(draw(f)[[1L]]$data, draw(PlotScatter3)[[1L]]$data)
 
@@ -3442,12 +3392,11 @@ test_that("Shared integer scatter differences retain their known missing rows", 
 test_that("Complete shared integer64 correlation avoids a row mask", {
 
   x <- bit64::as.integer64("9007199254740993") + bit64::as.integer64(seq_len(1400L))
-  f <- .scatter_cor_test
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.scatter_cor_test, is.na = function(x) {
     if (inherits(x, "integer64") && length(x) > 1000L)
       stop("allocated a missing row mask for complete shared integer64 coordinates")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x, "pearson"), .scatter_cor_test(x, x, "pearson"))
 
 })
@@ -3476,13 +3425,12 @@ test_that("The shared scatter histogram counts only complete paired integers", {
   value <- seq_len(n)
   value[c(14L, 1101L)] <- NA_integer_
   d <- vctrs::new_data_frame(list(x = value, y = value, g = rep(c("A", "B"), n / 2L)))
-  f <- PlotScatter3
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(PlotScatter3, is.na = function(x) {
     if (identical(substitute(x), quote(diff_values)) && length(x) == n) {
       stop("rescanned the missing pairs for the scatter histogram")
     }
     base::is.na(x)
-  }), parent = environment(f))
+  })
   inset <- NULL
   local_mocked_bindings(ggplotGrob = function(x, ...) {
     inset <<- x
@@ -3502,21 +3450,19 @@ test_that("Unordered scatter differences probe descending order before allocatin
   n <- 1300L
   y <- c(n, seq.int(1L, n - 2L), 0L)
   d <- data.frame(a = 0L, b = y, g = rep(c("a", "b"), n / 2L))
-  f <- PlotScatter3
-  environment(f) <- list2env(list("-" = function(a, b) {
+  f <- with_test_bindings(PlotScatter3, "-" = function(a, b) {
     if (missing(b) && identical(substitute(a), quote(diff_values))) stop("performed redundant work")
     if (missing(b)) base::"-"(a) else base::"-"(a, b)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "a", "b", "g", test_method = "none", cor_method = "none")[[1L]]$data
   expect_identical(draw(f), draw(PlotScatter3))
 })
 
 test_that("All-missing logical scatter groups use final codes directly", {
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, "match" = function(x, ...) {
     if (is.logical(x) && length(x) == 1L && length(list(...)[[1L]]) == 1400L) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   groups <- setNames(rep(NA, 1400L), paste0("r", seq_len(1400L)))
   result <- f(groups)
   expect_identical(result, .scatter_group_factor(groups))
@@ -3535,11 +3481,10 @@ test_that("Ordered integer scatter categories use consecutive runs", {
 })
 
 test_that("Observed single-level scatter factors can use their endpoint code", {
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.scatter_group_factor, "max" = function(x, ...) {
     if (identical(x, 0L) && identical(substitute(list(...))[[2L]], quote(codes))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep("used", 1200L), levels = "used")
   x[200L] <- NA
   expect_identical(f(x), .scatter_group_factor(x))
@@ -3547,22 +3492,20 @@ test_that("Observed single-level scatter factors can use their endpoint code", {
 })
 
 test_that("Unordered factor scatter groups need no descending copy", {
-  f <- .scatter_group_factor
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.scatter_group_factor, "-" = function(e1, e2) {
     if (missing(e2) && identical(substitute(e1), quote(raw_codes)))
       stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   values <- ordered(rep(c("z", "a"), 800L), levels = c("a", "z", "unused"))
   expect_identical(f(values), .scatter_group_factor(values))
 })
 
 test_that("Scatter annotations reuse finite native range with missing coordinates", {
-  f <- PlotScatter2
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(PlotScatter2, "[" = function(x, ...) {
     if (identical(substitute(x), quote(z)) && identical(substitute(list(...))[[2L]], quote(is.finite(z)))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(1, NA_real_, 3:8), y = seq_len(8L), g = rep(c("a", "b"), 4L))
   output <- function(fn) fn(d, "x", "y", "g", show_cor = FALSE,
                               annot_text = "observed")[[1L]]$layers
@@ -3572,11 +3515,10 @@ test_that("Scatter annotations reuse finite native range with missing coordinate
 })
 
 test_that("Full scatter legend mappings keep their existing values", {
-  f <- PlotScatter2
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(PlotScatter2, "[" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(list(...))[[2L]], quote(seq_along(lvls)))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = 1:8, y = 8:1, g = rep(c("a", "b"), 4L))
   draw <- function(fn) fn(d, "x", "y", "g", colors = c("red", "blue"),
                           show_cor = FALSE)[[1L]]$scales$get_scales("colour")$palette(2L)
@@ -3598,11 +3540,10 @@ test_that("Dual scatter margin guides use one theme-function lookup", {
 })
 
 test_that("Two endpoint factor codes establish both scatter histogram groups", {
-  f <- PlotScatter3
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(PlotScatter3, "min" = function(x, ...) {
     if (identical(substitute(x), 2L) && identical(substitute(list(...))[[2L]], quote(codes))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(0.1, 0.4), 600L),
                   g = factor(rep(c("b", "a"), 600L), levels = c("a", "b")))
   draw <- function(fn) fn(d, "x", "y", "g", cor_method = "none",
@@ -3612,11 +3553,10 @@ test_that("Two endpoint factor codes establish both scatter histogram groups", {
 
 test_that("Alternating scatter group values bypass a descending numeric copy", {
 
-  f <- PlotScatter3
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(PlotScatter3, "-" = function(e1, e2) {
     if (missing(e2) && identical(substitute(e1), quote(numeric_groups))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(.1, .4), 600L),
                   g = rep(c(0.2, 0.1), 600L))
   draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
@@ -3624,11 +3564,10 @@ test_that("Alternating scatter group values bypass a descending numeric copy", {
 })
 
 test_that("Unit-based scatter differences directly index integer median bins", {
-  f <- PlotScatter3
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(PlotScatter3, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(diff_values - lower + 1))) stop("performed redundant work")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   delta <- rep(c(4L, 1L, 3L, 2L), 1050L)
   d <- data.frame(x = seq_along(delta), y = seq_along(delta) + delta,
                   g = factor(rep(c("a", "b"), 2100L)))

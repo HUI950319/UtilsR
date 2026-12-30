@@ -1,9 +1,15 @@
 # Observe constructed reports without replacing their statistical calculations.
-# As at an interactive console: lv() prints its HTML tables only there, and
-# gtsummary builds the grouped table's gt object only when it is printed.
+# Collect gt inputs without also rendering HTML. Grouped summaries defer
+# their conversion until print time. Separate tests exercise real printing.
 capture_lv <- function(expr) {
   withr::local_options(rlang_interactive = TRUE)
   tables <- list()
+  testthat::local_mocked_bindings(
+    .lv_print_report = function(x) {
+      if (inherits(x, "gtsummary")) gtsummary::as_gt(x)
+      invisible(x)
+    }, .package = "UtilsR"
+  )
   original_gt <- gt::gt
   testthat::local_mocked_bindings(
     gt = function(data, ...) {
@@ -14,6 +20,10 @@ capture_lv <- function(expr) {
   )
   output <- utils::capture.output(suppressMessages(value <- withVisible(expr)))
   list(tables = tables, output = output, value = value)
+}
+
+lv_summary <- function(result) {
+  Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
 }
 
 test_that("Literal inspection columns need no data mask while expressions keep their lookup", {
@@ -178,7 +188,7 @@ test_that("column selection retains aliases without altering input", {
   attr(data, "source") <- "unchanged"
   before <- data
   result <- capture_lv(lv(data, renamed = x))
-  summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+  summary <- lv_summary(result)
   expect_identical(summary$vars, "renamed")
   expect_equal(summary$n_unique, 4)
   expect_identical(result$value$value, before)
@@ -202,7 +212,7 @@ test_that("explicit empty selections do not expand to all columns", {
     expect_false(result$value$visible)
   }
   all <- capture_lv(lv(data))
-  summary <- Filter(function(x) "n_special" %in% names(x), all$tables)[[1L]]
+  summary <- lv_summary(all)
   expect_identical(summary$vars, names(data))
 })
 
@@ -212,7 +222,7 @@ test_that("pattern validation and override do not evaluate ignored selections", 
     result <- capture_lv(lv(data, stop("ignored"), pattern = "^y$")),
     "overrides"
   )
-  summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+  summary <- lv_summary(result)
   expect_identical(summary$vars, "y")
   for (pattern in list(NA_character_, c("x", "y"), 1, list("x"), "[")) {
     expect_error(capture_lv(lv(data, pattern = pattern)), "pattern")
@@ -223,7 +233,7 @@ test_that("global data shortcuts still inspect and return the original dataset",
   data <- data.frame(x = 1:4, y = 5:8)
   rlang::local_bindings(data = data, .env = globalenv())
   result <- capture_lv(lv(x))
-  summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+  summary <- lv_summary(result)
   expect_identical(summary$vars, "x")
   expect_identical(result$value$value, data)
   expect_identical(get("data", envir = globalenv()), data)
@@ -295,7 +305,7 @@ test_that("suggested filters escape column names and character values", {
   for (column in c("a b", "a`b")) {
     data <- stats::setNames(data.frame(values), column)
     result <- capture_lv(lv(data))
-    summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+    summary <- lv_summary(result)
     expression <- parse(text = as.character(summary$unique))[[1L]]
     expect_identical(expression[[1L]], quote(get_flt))
     expect_identical(expression[[2L]][[2L]], as.name(column))
@@ -320,7 +330,7 @@ test_that("date-time columns with more than ten values are summarized", {
   data <- data.frame(date = as.Date("2020-01-01") + 0:10,
                      time = as.POSIXct("2020-01-01", tz = "UTC") + 0:10 * 3600)
   result <- capture_lv(lv(data))
-  summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+  summary <- lv_summary(result)
   expect_identical(summary$vars, c("date", "time"))
   expect_equal(summary$n_unique, c(11, 11))
   expect_match(as.character(summary$unique[1L]), "2020-01-01", fixed = TRUE)
@@ -331,7 +341,7 @@ test_that("entirely missing character columns are summarized in every mode", {
   data <- data.frame(g = c("A", "A", "B", "B"), x = 1:4,
                      empty = rep(NA_character_, 4))
   default <- capture_lv(lv(data))
-  summary <- Filter(function(x) "n_special" %in% names(x), default$tables)[[1L]]
+  summary <- lv_summary(default)
   expect_equal(summary$n_na[summary$vars == "empty"], 4)
   expect_identical(default$value$value, data)
   grouped <- capture_lv(lv(data, x, empty, group = g))
@@ -532,61 +542,55 @@ test_that("columns with more than 100 categories stay out of summary tables", {
 })
 
 test_that("vectors and matrices are inspected; column names still select", {
-  summary_of <- function(result) {
-    Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
-  }
   data <- data.frame(a = 1:5, b = letters[1:5], c = 6:10)
   rlang::local_bindings(data = data, .env = globalenv())
 
   numbers <- capture_lv(lv(1:2))
-  expect_equal(summary_of(numbers)$n_unique, 2)
-  expect_false(any(c("a", "b") %in% summary_of(numbers)$vars))
+  expect_equal(lv_summary(numbers)$n_unique, 2)
+  expect_false(any(c("a", "b") %in% lv_summary(numbers)$vars))
   expect_identical(numbers$value$value, 1:2)
   expect_false(numbers$value$visible)
   letters_in <- capture_lv(lv(c("x", "y", "x")))
-  expect_equal(summary_of(letters_in)$n_unique, 2)
+  expect_equal(lv_summary(letters_in)$n_unique, 2)
   matrix_in <- as.matrix(data.frame(p = 1:3, q = 4:6))
   matrix_out <- capture_lv(lv(matrix_in))
-  expect_identical(summary_of(matrix_out)$vars, c("p", "q"))
+  expect_identical(lv_summary(matrix_out)$vars, c("p", "q"))
   expect_identical(matrix_out$value$value, matrix_in)
 
-  expect_identical(summary_of(capture_lv(lv("b")))$vars, "b")
+  expect_identical(lv_summary(capture_lv(lv("b")))$vars, "b")
   columns <- c("a", "b")
-  expect_identical(summary_of(capture_lv(lv(columns)))$vars, c("a", "b"))
+  expect_identical(lv_summary(capture_lv(lv(columns)))$vars, c("a", "b"))
   a <- 99
-  by_name <- summary_of(capture_lv(lv(a)))
+  by_name <- lv_summary(capture_lv(lv(a)))
   expect_identical(by_name$vars, "a")
   expect_equal(by_name$n_unique, 5)
 })
 
 test_that("caller vectors select columns without tidyselect deprecation warnings", {
   withr::local_options(lifecycle_verbosity = "warning")
-  summary_of <- function(result) {
-    Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
-  }
   data <- data.frame(a = 1:5, b = letters[1:5], c = 6:10)
   rlang::local_bindings(data = data, .env = globalenv())
   vars <- c("a", "b")
   idx <- 3L
   expect_no_warning(selected <- capture_lv(lv(data, vars)))
-  expect_identical(summary_of(selected)$vars, c("a", "b"))
+  expect_identical(lv_summary(selected)$vars, c("a", "b"))
   expect_no_warning(combined <- capture_lv(lv(data, c(idx, vars))))
-  expect_identical(summary_of(combined)$vars, c("c", "a", "b"))
+  expect_identical(lv_summary(combined)$vars, c("c", "a", "b"))
   expect_no_warning(dropped <- capture_lv(lv(data, -vars)))
-  expect_identical(summary_of(dropped)$vars, "c")
+  expect_identical(lv_summary(dropped)$vars, "c")
   expect_no_warning(renamed <- capture_lv(lv(data, first = idx)))
-  expect_identical(summary_of(renamed)$vars, "first")
+  expect_identical(lv_summary(renamed)$vars, "first")
   expect_no_warning(shortcut <- capture_lv(lv(vars)))
-  expect_identical(summary_of(shortcut)$vars, c("a", "b"))
+  expect_identical(lv_summary(shortcut)$vars, c("a", "b"))
   # Column names still win over caller objects of the same name.
   a <- "c"
-  expect_identical(summary_of(capture_lv(lv(data, a)))$vars, "a")
+  expect_identical(lv_summary(capture_lv(lv(data, a)))$vars, "a")
 })
 
 test_that("without default data, vectors are inspected and typos are named", {
   rlang::local_bindings(data = 1, data_all = 1, .env = globalenv())
   result <- capture_lv(lv(mtcars$cyl))
-  summary <- Filter(function(x) "n_special" %in% names(x), result$tables)[[1L]]
+  summary <- lv_summary(result)
   expect_equal(summary$n_unique, 3)
   expect_error(capture_lv(lv(not_an_object)), "not_an_object")
 })
@@ -1674,13 +1678,12 @@ test_that("inspection frequency rows skip distinct-key regrouping when labels ar
 test_that("complete measurement listings avoid observed and finite row copies", {
   d <- data.frame(x = as.double(1:100))
   expected <- capture_lv(lv.data.frame(d))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     in_listing <- any(vapply(sys.calls(), function(call) identical(call[[1L]], quote(.lv_listing)), logical(1)))
     if (in_listing && !missing(i) && identical(x, d$x) &&
         is.logical(i) && length(i) == length(x) && all(i)) stop("complete measurement row copy")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   result <- capture_lv(fn(d))
   listing <- function(out) grep("^  (Distribution|Range|Median|Mean)", cli::ansi_strip(out), value = TRUE)
   expect_length(listing(result$output), 4L)
@@ -1790,24 +1793,22 @@ test_that("logical frequency listings count boolean values without matching obse
 test_that("numeric frequency listings count grouped values without rematching observations", {
   d <- data.frame(integer = rep(c(106L, -5L, 3L, 3L, NA_integer_), 14L),
     score = rep(c(-Inf, -0, 0, 1.5, Inf, NaN, NA_real_), 10L))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(lv.data.frame, match = function(x, table, ...) {
     if (is.numeric(x) && identical(substitute(table), quote(valid)))
       stop("rematched numeric observations to their frequency keys")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
 })
 
 test_that("inspection distributions reuse numeric endpoints for binning", {
   d <- data.frame(score = c(seq(-2.5, 12, by = .25), NA_real_))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(min = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(lv.data.frame, min = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[-1L], list(quote(shape))))
       stop("rescanned inspection distribution endpoints")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
 })
@@ -1815,12 +1816,11 @@ test_that("inspection distributions reuse numeric endpoints for binning", {
 test_that("inspection special highlighting scopes explicit missing checks to candidates", {
   d <- data.frame(category = factor(c("Unknown", "ok", NA, NA, "ok", "N/A"), exclude = NULL),
     other = c("ok", "", "Missing", "ok", "plain", NA), score = 1:6)
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(logical = function(length = 0L) {
+  fn <- with_test_bindings(lv.data.frame, logical = function(length = 0L) {
     if (identical(substitute(length), quote(nrow(body))))
       stop("allocated a full report mask for special highlights")
     base::logical(length)
-  }), parent = environment(fn))
+  })
   actual <- capture_reports(fn(d))[[2L]]
   expected <- capture_reports(lv(d))[[2L]]
   expect_identical(filled_labels(actual, "#BBDEFB"), filled_labels(expected, "#BBDEFB"))
@@ -1829,37 +1829,34 @@ test_that("inspection special highlighting scopes explicit missing checks to can
 
 test_that("ordinary lv standard deviations skip whole-column finite scans", {
   d <- data.frame(score = seq(-3.5, 8.5, length.out = 105L))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(lv.data.frame, is.finite = function(x) {
     if (identical(x, d$score) &&
         grepl("stats::sd", paste(deparse(sys.function(-1L)), collapse = " "), fixed = TRUE))
       stop("scanned a normal inspection deviation for finite values")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
 })
 
 test_that("lv sorted distinct observations are reused in summary levels", {
   d <- data.frame(value = seq(0.5, 8.5, by = .5))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(x, d$value) && identical(substitute(x), quote(if (complete) x else x[!is.na(x)])))
       stop("recomputed unique levels for sorted distinct numbers")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
 })
 
 test_that("numeric lv frequencies preserve unit counts for unique values", {
   d <- data.frame(value = c(4.25, 1.25, 0.25, NA_real_, 5.25))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(lv.data.frame, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(bin), quote(ids)) && length(bin) == 5L &&
         identical(attr(bin, "n"), 5L)) stop("retallied unique inspection frequencies")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
   d$value[1L] <- d$value[2L]
@@ -1868,13 +1865,12 @@ test_that("numeric lv frequencies preserve unit counts for unique values", {
 
 test_that("lv complete factor summaries reuse their declared levels", {
   d <- data.frame(stage = ordered(rep(c("III", "I", "II"), 4L), levels = c("I", "II", "III")))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(levels(col_data))) &&
         identical(substitute(i), quote(tally$codes)) && length(i) == length(x))
       stop("sliced the complete inspected level vector")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
   d <- d[d$stage != "I", , drop = FALSE]
@@ -1884,10 +1880,9 @@ test_that("lv complete factor summaries reuse their declared levels", {
 test_that("unique short sparse factors do not rematch their codes", {
   lev <- c(paste0("level", 1:80), NA_character_)
   x <- structure(c(52L, NA_integer_, 81L, 7L), levels = lev, class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(match = function(...) {
+  fn <- with_test_bindings(.factor_tally, match = function(...) {
     stop("rematched unique short factor codes")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), list(codes = c(7L, 52L, 81L),
     counts = rep.int(1L, 3L), row_codes = as.integer(x)))
   expect_identical(fn(x[FALSE]), .factor_tally(x[FALSE]))
@@ -1898,10 +1893,9 @@ test_that("large sparse factors reuse distinct row codes", {
   lev <- c(paste0("level", 1:2400), NA_character_)
   codes <- c(sample.int(2300L, 1198L), 2401L, NA_integer_)
   x <- structure(codes, levels = lev, class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(duplicated = function(...) {
+  fn <- with_test_bindings(.factor_tally, duplicated = function(...) {
     stop("collected duplicate masks for distinct sparse factor")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), list(codes = sort(codes), counts = rep.int(1L, 1199L),
     row_codes = codes))
   repeated <- x[c(seq_len(1199L), 1L)]
@@ -1911,11 +1905,10 @@ test_that("large sparse factors reuse distinct row codes", {
 test_that("dense factor tallies enumerate all observed levels directly", {
   lvls <- c(paste0("id", 1:1023), NA_character_)
   x <- structure(c(1024:1, NA_integer_, 43L), levels = lvls, class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(which = function(x, ...) {
+  fn <- with_test_bindings(.factor_tally, which = function(x, ...) {
     if (length(x) && all(x)) stop("collected nonzero positions for a fully observed factor")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   expected <- c(rep.int(1L, 42L), 2L, rep.int(1L, 981L))
   expect_identical(fn(x)$codes, seq_len(1024L))
   expect_identical(fn(x)$counts, expected)
@@ -1925,22 +1918,20 @@ test_that("dense factor tallies enumerate all observed levels directly", {
 
 test_that("unambiguous inspection labels skip duplicate masks", {
   d <- data.frame(x = c(1, 1, 3, 6, NA_real_))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(lv.data.frame, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(distinct))) stop("built collision masks for unambiguous labels")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d, count = x)), capture.output(lv(d, count = x)))
 })
 
 test_that("inspection frequency tables reuse fully observed factor labels", {
   d <- data.frame(x = ordered(c("a", "b", "c", "a", NA), levels = c("c", "b", "a")))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(levels(x))) && identical(substitute(i), quote(tally$codes)))
       stop("gathered a full frequency level vector")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d, x)), capture.output(lv(d, x)))
 })
 
@@ -1959,12 +1950,11 @@ test_that("complete numeric inspection labels reuse row group codes", {
 
 test_that("complete inspection listings skip finiteness masks for measurements", {
   d <- data.frame(value = seq(-10, 12, length.out = 200L))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(lv.data.frame, is.finite = function(x) {
     if (identical(substitute(x), quote(values)) && identical(x, d$value))
       stop("allocated a finiteness mask for a complete inspection column")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(suppressMessages(fn(d))),
     capture.output(suppressMessages(lv(d))))
 })
@@ -1982,12 +1972,11 @@ test_that("complete ordinary numeric inspection values keep their sorted sequenc
 
 test_that("long factor frequency listings normalize only visible labels", {
   d <- data.frame(category = factor(paste0("level", seq_len(20L))))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(lv.data.frame, as.character = function(x, ...) {
     if (is.call(substitute(x)) && identical(substitute(x)[[1L]], quote(.label_blank)) &&
         length(x) > 15L && !"" %in% x) stop("formatted every factor frequency label")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   capture <- function(f, x) cli::ansi_strip(utils::capture.output(suppressMessages(f(x))))
   expected <- capture(lv.data.frame, d)
   expect_identical(capture(fn, d), expected)
@@ -2012,25 +2001,23 @@ test_that("inspection cross-tabulations pass only their selected columns to coun
 
 test_that("inspection cross-tabulations reuse a common formatted share", {
   d <- data.frame(a = letters[1:6], b = rep(c("first", "second"), 3L), c = rep(1:3, 2L))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(lv.data.frame, sprintf = function(fmt, ...) {
     if (identical(fmt, "%.1f%%") && length(list(...)[[1L]]) == nrow(d))
       stop("formatted the same inspection percentage for every row")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) cli::ansi_strip(utils::capture.output(suppressMessages(f(d, count = c("a", "b", "c")))))
   expect_identical(draw(fn), draw(lv.data.frame))
 })
 
 test_that("long character frequency listings render only labels shown", {
   d <- data.frame(label = paste0("term_", 1:35))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, as.character = function(x, ...) {
     if (length(x) == 35L && is.call(substitute(x)) &&
         identical(substitute(x)[[1L]], quote(.label_blank)))
       stop("formatted all hidden character frequencies")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   do_print <- function(fn, x) cli::ansi_strip(capture.output(suppressMessages(fn(x))))
   seen <- do_print(f, d)
   expect_identical(seen, do_print(lv.data.frame, d))
@@ -2039,25 +2026,23 @@ test_that("long character frequency listings render only labels shown", {
 
 test_that("complete text inspection tables avoid missing flags", {
   d <- data.frame(x = rep(letters[1:3], 3L), y = rep(NA_character_, 9L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(lv.data.frame, all = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(args, alist(is.na(x))) && identical(get("x", parent.frame()), d$x))
       stop("masked a complete inspection text column")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   render <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(render(f), render(lv.data.frame))
 })
 
 test_that("character inspection avoids flagging absent blanks", {
   d <- data.frame(grp = c("one", "two", "two"), x = c("v1", "v2", "v2"))
-  f <- lv.data.frame
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(lv.data.frame, "%in%" = function(x, table) {
     if (length(x) > 1L && identical(table, "") && !"" %in% x)
       stop("checked every inspection label for absent blanks")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   render <- function(fn, value) cli::ansi_strip(capture.output(suppressMessages(fn(value))))
   expect_identical(render(f, d), render(lv.data.frame, d))
   d$x[1L] <- ""
@@ -2078,23 +2063,21 @@ test_that("distinct inspection labels need no numeric regrouping", {
 })
 
 test_that("sorted numeric frequency keys keep the original observed vector", {
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(values)) &&
         identical(substitute(i), quote(observed)) && identical(i, seq_along(x))) stop("unnecessary [ in lv.data.frame")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = rep(c(1, 2, 5, 7), 20L), y = rep(c(6, NA, 3, Inf), 20L))
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
 })
 
 test_that("single distinct numeric inspection values avoid a duplicate mask", {
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("duplicated" = function(x, ...) {
+  fn <- with_test_bindings(lv.data.frame, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(ids)) && attr(x, "n") == 1L) stop("unnecessary duplicated in lv.data.frame")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = rep(3.5, 800L), b = rep(NaN, 800L))
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv))
@@ -2114,23 +2097,21 @@ test_that("logical inspection frequencies share their observed flags", {
 })
 
 test_that("missing ordinary inspection strings are removed from the dictionary", {
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(lv.data.frame, "is.na" = function(x) {
     if (identical(substitute(x), quote(x)) && is.character(x) && length(x) == 400L &&
         any(vapply(sys.calls(), function(call) identical(call[[1L]], quote(.get_levels)), logical(1)))) stop("unnecessary is.na in lv.data.frame")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(code = rep(c("a", "é", "", NA_character_), 100L))
   run <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(run(fn), run(lv))
 })
 
 test_that("repeated display values size inspection duplicate tracking to observed keys", {
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(lv.data.frame, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(index)) && length(x) > 3L && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in lv.data.frame")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   d <- expand.grid(value = c(1, 1 + .Machine$double.eps, 8), group = letters[1:6], stringsAsFactors = FALSE)
   run <- function(f) cli::ansi_strip(capture.output(suppressMessages(f(d, count = c("value", "group")))))
   expect_identical(run(fn), run(lv.data.frame))
@@ -2139,11 +2120,10 @@ test_that("repeated display values size inspection duplicate tracking to observe
 })
 
 test_that("distinct character frequency listings use one count per key", {
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(lv.data.frame, "match" = function(x, table, ...) {
     if (identical(substitute(table), quote(valid)) && is.character(x) && length(x) >= 50L && !anyNA(x) && (length(table) == length(x) || length(table) == 1L)) stop("unexpected match in lv.data.frame")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(id = sprintf("k%03d", seq_len(130L)))
   run <- function(f, d) cli::ansi_strip(capture.output(suppressMessages(f(d))))
   expect_identical(run(fn, d), run(lv.data.frame, d))
@@ -2157,15 +2137,14 @@ test_that("Preview only the smallest displayed high cardinality numeric values",
   x <- c(9500:1, NA_integer_, rep(77L, 10L))
   d <- data.frame(measure = x)
   draw <- function(f) capture.output(suppressMessages(f(d)))
-  inspection <- lv.data.frame
-  environment(inspection) <- list2env(list(sort = function(x, ..., partial = NULL) {
+  inspection <- with_test_bindings(lv.data.frame, sort = function(x, ..., partial = NULL) {
     in_summary <- any(vapply(sys.calls(), function(call) {
       identical(call[[1L]], quote(.get_levels)) || identical(call[[1L]], quote(.lv_one))
     }, logical(1)))
     if (in_summary && length(x) == 9500L && is.null(partial))
       stop("sorted all inspection values for a preview")
     base::sort(x, ..., partial = partial)
-  }), parent = environment(inspection))
+  })
   expect_identical(draw(inspection), draw(lv.data.frame))
   expect_true(any(grepl("9492 more", draw(inspection), fixed = TRUE)))
 })
@@ -2197,8 +2176,7 @@ test_that("Use the next default dataset when a global candidate fails", {
   env <- new.env(parent = emptyenv())
   makeActiveBinding("data", function() stop("default binding unavailable"), env)
   env[["data_all"]] <- data.frame(x = 1:3)
-  f <- .lv_default_data
-  environment(f) <- list2env(list(globalenv = function() env), parent = environment(f))
+  f <- with_test_bindings(.lv_default_data, globalenv = function() env)
   expect_identical(f(), env[["data_all"]])
 })
 
@@ -2221,12 +2199,11 @@ test_that("Keep a single numeric NA or NaN out of the observed frequencies", {
 
 test_that("Extreme inspection deviations reuse scalar bounds", {
   d <- data.frame(x = seq(-1, 1, length.out = 25L) * 1e200)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(lv.data.frame, is.finite = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == 25L)
       stop("built a row-sized standard-deviation finiteness mask")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   out <- cli::ansi_strip(capture.output(suppressMessages(f(d, x))))
   line <- grep("Mean (SD)", out, value = TRUE, fixed = TRUE)
   expect_length(line, 1L)
@@ -2235,12 +2212,11 @@ test_that("Extreme inspection deviations reuse scalar bounds", {
 
 test_that("Large constant inspection columns avoid a unique value vector", {
   d <- data.frame(x = rep.int(3.25, 9000L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && length(x) > 8192L)
       stop("hashed a constant inspected numeric column")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expected <- capture.output(suppressMessages(lv(d, x)))
   expect_identical(capture.output(suppressMessages(f(d, x))), expected)
 })
@@ -2260,11 +2236,10 @@ test_that("One constant numeric frequency uses the known row count", {
 
 test_that("Logical inspection levels are read without deduplicating the column", {
   d <- data.frame(value = rep(c(TRUE, FALSE, NA), 700L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (is.logical(x) && length(x) >= 1024L) stop("deduplicated an inspected logical column")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   show <- function(fn, d) cli::ansi_strip(capture.output(suppressMessages(fn(d))))
   expect_identical(show(f, d), show(lv.data.frame, d))
   d$value[d$value %in% FALSE] <- NA
@@ -2272,12 +2247,11 @@ test_that("Logical inspection levels are read without deduplicating the column",
 })
 
 test_that("Empty text preview rows preserve real blank labels", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(lv.data.frame, "%in%" = function(x, table) {
     if (identical(table, "") && is.character(x) && length(x) == 3L)
       stop("matched all empty text labels through a dictionary")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   show <- function(fn, d) cli::ansi_strip(capture.output(suppressMessages(fn(d))))
   d <- data.frame(letter = rep(c("", "a", "b"), 7L))
   expect_identical(show(f, d), show(lv.data.frame, d))
@@ -2287,24 +2261,22 @@ test_that("Empty text preview rows preserve real blank labels", {
 
 test_that("Uniform inspection text uses its first level throughout", {
   d <- data.frame(x = rep.int(enc2utf8("\u5355\u4e00\u7c7b"), 4000L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (length(x) == nrow(d) && identical(substitute(x), quote(x)) && is.character(x))
       stop("deduplicated all copies of one inspection label")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
 
 test_that("Descending distinct inspection values display the same low-end preview", {
   d <- data.frame(measure = 9000:1)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
       stop("collected distinct keys for a descending inspection preview")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
   expect_true(any(grepl("8992 more", run(f), fixed = TRUE)))
@@ -2328,10 +2300,9 @@ test_that("Sorted numerical codes in inspection are counted by their run sizes",
   d <- data.frame(value = codes)
   draw <- function(fn = lv) capture.output(suppressMessages(fn(d)))
   want <- draw()
-  legacy <- lv.data.frame
-  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+  legacy <- with_test_bindings(lv.data.frame, getNamespaceExports = function(ns) {
     setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
-  }), parent = environment(legacy))
+  })
   expect_identical(draw(legacy), want)
   if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     group <- vctrs::vec_group_id
@@ -2346,12 +2317,11 @@ test_that("Sorted numerical codes in inspection are counted by their run sizes",
 
 test_that("Inspection previews for long sorted repeated integers skip a row dictionary", {
   d <- data.frame(x = rep(seq_len(14L), each = 650L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
       stop("deduplicated every ordered inspection observation")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   capture <- function(fn) capture.output(fn(d))
   expect_identical(capture(f), capture(lv.data.frame))
 })
@@ -2359,23 +2329,21 @@ test_that("Inspection previews for long sorted repeated integers skip a row dict
 test_that("Native sorted inspection groups report exact group cardinality without hashing", {
   skip_if_not_installed("gtsummary")
   d <- data.frame(id = seq_len(1260L), value = rep(c("a", "b"), 630L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(by_values)) && length(x) == nrow(d))
       stop("deduplicated sorted inspection group identities")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_error(f(d, group = "id"), "1260 distinct values")
 })
 
 test_that("Chronological Date summaries retain previews without hashing the entire column", {
   day <- as.Date("2024-01-01") + seq_len(1450L)
   d <- data.frame(day = day)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (inherits(x, "Date") && length(x) == length(day)) stop("hashed consecutive Date levels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
@@ -2393,12 +2361,11 @@ test_that("Inspection count tables reuse exact unclassed integer identifiers", {
     table
   }
   expected <- render(lv.data.frame)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, as.character = function(x, ...) {
     if (identical(substitute(x), quote(value)) && is.integer(x) && length(x) == n)
       stop("converted exact inspection count keys to text")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   actual <- render(f)
   expect_identical(actual, expected)
   expect_identical(actual$id, d$id)
@@ -2407,13 +2374,12 @@ test_that("Inspection count tables reuse exact unclassed integer identifiers", {
 
 test_that("Inspection previews reuse run sizes for sorted integer rows", {
   d <- data.frame(x = rep(seq.int(-100L, 100L, by = 4L), each = 165L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, which = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(col_data[-1L] != col_data[-n])))
       stop("gathered adjacent rows for an integer inspection preview")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   show <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(show(f), show(lv.data.frame))
 })
@@ -2421,23 +2387,21 @@ test_that("Inspection previews reuse run sizes for sorted integer rows", {
 test_that("Decreasing numeric group identifiers retain the inspection limit count", {
   n <- 1420L
   d <- data.frame(id = seq.int(n, 1L), value = 3)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(by_values)) && length(x) == n)
       stop("hashed decreasing inspection grouping keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_error(f(d, group = id), "1420 distinct values")
 })
 
 test_that("Chronological repeated Date summaries preserve distinct days", {
   day <- as.Date("2024-01-01") + rep(seq_len(1200L), rep(c(2L, 3L), 600L))
   d <- data.frame(day = day)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (inherits(x, "Date") && length(x) == length(day)) stop("hashed repeated chronological Dates")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
@@ -2445,35 +2409,32 @@ test_that("Chronological repeated Date summaries preserve distinct days", {
 test_that("Long double inspection previews agree with their sorted distinct values", {
   x <- rep(seq(0, 88, by = .25), each = 25L)
   d <- data.frame(x = x)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && is.double(x) && length(x) == nrow(d))
       stop("hashed a long ordered double preview")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Reversed Date previews retain chronological values", {
   d <- data.frame(day = as.Date("2024-01-01") + rep(800:1, each = 3L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (inherits(x, "Date") && length(x) == nrow(d)) stop("hashed reversed date preview values")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
 
 test_that("Descending numeric previews keep smaller distinct values first", {
   d <- data.frame(x = rep(seq(50.5, -50.5, by = -.5), each = 44L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && length(x) == nrow(d))
       stop("hashed decreasing repeated numeric preview values")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
@@ -2481,10 +2442,9 @@ test_that("Descending numeric previews keep smaller distinct values first", {
 test_that("Ordered dates use consecutive frequencies", {
   d <- data.frame(day = as.Date(rep(c(-600, -2, 13, 63.5), c(940, 281, 301, 720)),
                                 origin = "1970-01-01"))
-  legacy <- lv.data.frame
-  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+  legacy <- with_test_bindings(lv.data.frame, getNamespaceExports = function(ns) {
     setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
-  }), parent = environment(legacy))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   want <- draw(legacy)
   count <- dplyr::count
@@ -2498,12 +2458,11 @@ test_that("Ordered dates use consecutive frequencies", {
 
 test_that("Ordered repeated text previews keep C locale label order", {
   d <- data.frame(value = rep(c("A", "z", "\u00e9"), c(750L, 380L, 650L)))
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(x, d[["value"]]))
       stop("deduplicated all inspection text")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(suppressMessages(f(d)))
   expect_identical(draw(fn), draw(lv.data.frame))
 })
@@ -2525,8 +2484,7 @@ test_that("Decreasing numerical codes use consecutive inspection frequencies", {
 test_that("Complete native calendar columns avoid an all-missing summary scan", {
   d <- data.frame(day = as.Date(rep(c(10L, 40L), each = 560L), origin = "1970-01-01"),
                   g = rep(c(TRUE, FALSE), 560L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(lv.data.frame, all = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(is.na(x)))) {
       column <- get("x", envir = parent.frame(), inherits = FALSE)
@@ -2534,7 +2492,7 @@ test_that("Complete native calendar columns avoid an all-missing summary scan", 
         stop("checked each native date for the all-missing summary path")
     }
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d, group = g)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
@@ -2559,38 +2517,35 @@ test_that("Ordered timestamp and duration inspection keeps exact display levels"
   x <- rep(c(8612.5, 154, -17), c(355L, 510L, 420L))
   vals <- list(structure(x, class = c("POSIXct", "POSIXt"), tzone = "America/New_York"),
                as.difftime(rev(x), units = "mins"))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && inherits(x, c("POSIXct", "difftime")) && length(x) >= 1024L)
       stop("hashed every ordered time level in an inspection summary")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, value) capture.output(suppressMessages(fn(data.frame(value = value))))
   for (value in vals) expect_identical(run(f, value), run(lv.data.frame, value))
 })
 
 test_that("Complete inspection counts format shares without selecting every row", {
   d <- data.frame(x = c(NA, NA, 0, 1, 2, 3), g = rep(c("left", "right"), each = 3L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, which = function(x, ...) {
     if (identical(substitute(x), quote(!empty)) && length(x) && all(x))
       stop("selected every complete inspection share")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Inspection patterns that match every variable retain the original columns", {
   d <- data.frame(value = 1:4, group = c("X", "Y", "X", "Y"))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(`[` = function(x, i, j, ...) {
+  f <- with_test_bindings(lv.data.frame, `[` = function(x, i, j, ...) {
     if (!missing(j) && identical(substitute(j), quote(matched)) && all(j))
       stop("copied every inspection column after a complete pattern match")
     call <- sys.call()
     call[[1L]] <- base::`[`
     eval(call, parent.frame())
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d, pattern = ".")))
   expect_identical(draw(f), draw(lv.data.frame))
 })
@@ -2625,12 +2580,11 @@ test_that("Small factor inspection dictionaries establish the cross-tabulation l
 
 test_that("Complete continuous inspection data reuse the summary missing count", {
   d <- data.frame(value = seq_len(1200L) / 7)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(col_data)) && is.numeric(x))
       stop("checked continuous inspection missingness again")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   read <- function(fn) cli::ansi_strip(utils::capture.output(suppressMessages(fn(d))))
   expect_identical(read(f), read(lv.data.frame))
 })
@@ -2671,9 +2625,7 @@ test_that("Compact factor counts produce identical inspection cross-tables witho
                                 levels = c("A", "unused", "B")),
                   col = factor(rep(c("Total", "", ""), 1600L),
                                levels = c("", "unused", "Total")))
-  baseline <- lv.data.frame
-  environment(baseline) <- list2env(list(.factor_cell_counts = function(...) NULL),
-                                   parent = environment(baseline))
+  baseline <- with_test_bindings(lv.data.frame, .factor_cell_counts = function(...) NULL)
   run <- function(fn) utils::capture.output(fn(d, count = c("row", "col")))
   ref <- run(baseline)
   local_mocked_bindings(pivot_wider = function(...) stop("pivoted compact factor counts"),
@@ -2696,12 +2648,11 @@ test_that("Unordered compact integer inspection quartiles preserve the console o
 
 test_that("Inspection previews reuse the known missing count for logical levels", {
   d <- data.frame(value = rep(c(FALSE, FALSE, TRUE, NA), 330L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(lv.data.frame, is.na = function(x) {
     if (is.logical(x) && length(x) == nrow(d))
       stop("built a logical level mask after counting missing entries")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
@@ -2712,11 +2663,10 @@ test_that("Constant factor cells do not need tuple division", {
                   c = factor(rep.int("held", 6000L)),
                   d = ordered(rep.int("batch", 6000L)))
   want <- .factor_cell_counts(d, names(d), "n")
-  fn <- .factor_cell_counts
-  environment(fn) <- list2env(list("%/%" = function(x, y) {
+  fn <- with_test_bindings(.factor_cell_counts, "%/%" = function(x, y) {
     if (identical(y, 1L)) stop("divided cell IDs for a constant factor")
     base::`%/%`(x, y)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, names(d), "n"), want)
   expect_identical(as.integer(want$c), rep.int(1L, 20L))
   expect_s3_class(want$d, "ordered")
@@ -2725,15 +2675,14 @@ test_that("Constant factor cells do not need tuple division", {
 test_that("Logical inspection endpoints establish both observed values", {
   flags <- c(FALSE, rep(c(NA, TRUE, FALSE), 430L), TRUE)
   d <- data.frame(flag = flags)
-  fn <- lv.data.frame
-  environment(fn) <- list2env(list(sum = function(x, ..., na.rm = FALSE) {
+  fn <- with_test_bindings(lv.data.frame, sum = function(x, ..., na.rm = FALSE) {
     in_preview <- any(vapply(sys.calls(), function(call) {
       identical(call[[1L]], quote(.get_levels))
     }, logical(1L)))
     if (in_preview && identical(x, flags) && na.rm)
       stop("counted flags to rediscover both observed levels")
     base::sum(x, ..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   expected <- capture_lv(lv.data.frame(d))
   actual <- capture_lv(fn(d))
   get_summary <- function(x) Filter(function(z) "n_unique" %in% names(z), x$tables)[[1L]]
@@ -2744,11 +2693,10 @@ test_that("Logical inspection endpoints establish both observed values", {
 test_that("Complete packed factor tables skip building a subset of occupied cells", {
   d <- data.frame(a = factor(rep(c("b", "a"), 2048L)), b = ordered(rep(c(2, 2, 1, 1), 1024L)))
   expected <- .factor_cell_counts(d, names(d), "n")
-  count <- .factor_cell_counts
-  environment(count) <- list2env(list(which = function(x, ...) {
+  count <- with_test_bindings(.factor_cell_counts, which = function(x, ...) {
     if (identical(substitute(x), quote(counts > 0L))) stop("collected the occupied cells of a full table")
     base::which(x, ...)
-  }), parent = environment(count))
+  })
   expect_identical(count(d, names(d), "n"), expected)
   expect_identical(expected$n, rep.int(1024L, 4L))
   d$b <- ordered(rep.int(1L, nrow(d)), levels = 1:2)
@@ -2792,12 +2740,11 @@ test_that("Large inspection dictionaries use observed counts to choose table lay
   d <- data.frame(a = ordered(rep(c("L1", "L8", NA), 500L),
                                 levels = paste0("L", seq_len(160L))),
                   b = factor(rep(c("Y", "X"), 750L)))
-  f <- lv.data.frame
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes)))
       stop("rescanned inspection category codes after tallying the table")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture_lv(fn(d, count = c(a, b)))[["tables"]]
   expect_identical(run(f), run(lv.data.frame))
 })
@@ -2816,12 +2763,11 @@ test_that("Partial factor aliases count only independent cell keys", {
 test_that("Positive cross-tabulation cells bypass the zero formatting mask", {
 
   d <- data.frame(a = rep(letters[1:3], 24L), b = rep(c("x", "y"), each = 36L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(lv.data.frame, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(n)) && length(e1) >= 3L && min(e1) > 0L &&
         identical(e2, 0L)) stop("allocated a zero mask for fully populated table cells")
     base::`==`(e1, e2)
-  }), parent = environment(f))
+  })
   draw <- function(fn) cli::ansi_strip(capture.output(suppressMessages(fn(d, count = c("a", "b")))))
   expect_identical(draw(f), draw(lv.data.frame))
 
@@ -2831,26 +2777,24 @@ test_that("Character frequency preparation uses the established missing count", 
   v <- rep(c("present", "", "Unknown"), 430L)
   v[17L] <- NA_character_
   d <- data.frame(value = v)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(x, v) &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.lv_frequencies)), logical(1L)))) {
       stop("performed redundant work")
     }
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
 
 test_that("Coded missing labels with no collision avoid rebuilding a factor dictionary", {
   x <- factor(c("a", "b", NA, "b"), exclude = NULL)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(make.unique = function(names, ...) {
+  f <- with_test_bindings(lv.data.frame, make.unique = function(names, ...) {
     if (identical(substitute(names), quote(c(old[!is.na(old)], "<NA>"))))
       stop("performed redundant work")
     base::make.unique(names, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, v) capture.output(suppressMessages(fn(data.frame(value = v))))
   expect_identical(draw(f, x), draw(lv.data.frame, x))
 })
@@ -2886,22 +2830,20 @@ test_that("Group inspection renders the source group labels once", {
 test_that("Unordered consecutive text blocks keep their sorted inspection levels", {
   values <- rep(c("zebra", "apricot", "beta"), each = 480L)
   d <- data.frame(v = values)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(x, values)) stop("performed redundant work")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Wholly missing native text has no observed levels to deduplicate", {
   values <- rep.int(NA_character_, 1290L)
-  f <- lv.data.frame
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, unique = function(x, ...) {
     if (identical(x, values)) stop("performed redundant work")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(v = values)
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
@@ -2928,11 +2870,10 @@ test_that("Factor inspection reuses its compact count summary in the listing", {
 
 test_that("Ordered numeric group limits reuse the proven distinct count", {
   d <- data.frame(id = seq.int(1300L, 1L), value = seq_len(1300L))
-  f <- lv.data.frame
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(distinct)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   expect_error(f(d, group = id), "1300 distinct values")
 })
 
@@ -2940,11 +2881,10 @@ test_that("Factor group headers reuse observed code counts including missing row
   values <- ordered(rep(c("high", NA, "low"), 410L), levels = c("low", "unused", "high"))
   d <- data.frame(group = values, value = rep(c(1, 5, 8), 410L))
   draw <- function(fn) capture.output(suppressMessages(fn(d, group = "group")))
-  f <- lv.data.frame
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(by_values)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
@@ -2952,11 +2892,10 @@ test_that("Ordered numeric level listings reverse distinct codes without sorting
   withr::local_options(list(dplyr.legacy_locale = TRUE, lifecycle_verbosity = "quiet"))
   d <- data.frame(value = seq(1501.5, 1.5, by = -1))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
-  f <- lv.data.frame
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == nrow(d) && any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.get_levels)), logical(1L)))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
@@ -2964,11 +2903,10 @@ test_that("Integer64 inspection spreads find their center without slicing the so
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64("9007199254740992") + bit64::as.integer64(c(seq_len(31L), NA))
   d <- data.frame(x = x)
-  f <- lv.data.frame
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "min" = function(x, ...) {
     if (identical(substitute(x), quote(observed)) && inherits(x, "integer64")) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(run(f), run(lv.data.frame))
 })
@@ -2976,44 +2914,40 @@ test_that("Integer64 inspection spreads find their center without slicing the so
 test_that("Compact survey intervals reuse their one-based distribution bins", {
   x <- rep(c(2L, 1L, 5L, 12L, 18L, 26L, 14L, 101L, 41L, 22L, 25L, 89L), 800L)
   d <- data.frame(x = x)
-  f <- lv.data.frame
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "-" = function(x, ...) {
     if (identical(substitute(x), quote(observed)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   view <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(view(f), view(lv.data.frame))
 })
 
 test_that("Rule out uniform inspection percentages from differing endpoints", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) > 1L && isTRUE(x[[1L]] != x[[length(x)]]) &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.fmt_pct)), logical(1)))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(id = rep(sprintf("L%03d", 1:110), times = 1:110))
   draw <- function(fn) capture.output(fn(d, count = "id"))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Skip dictionary building for wholly missing long numeric previews", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(col_data))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(NA_real_, NaN), 4200L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Use sorted numeric runs for repeated inspection levels", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   d <- data.frame(value = rep(c(-2.5, 0, 0.25, 3.5), each = 450L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
@@ -3021,55 +2955,50 @@ test_that("Use sorted numeric runs for repeated inspection levels", {
 })
 
 test_that("Use a single integer offset for compact inspection frequencies", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(lv.data.frame, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(x - low))) stop("performed redundant work")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(-3L, 0L, NA_integer_, 1L), 390L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Keep dense integer inspection frequencies in bin order", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "which" = function(x, ...) {
     if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(-2L, 1L, NA_integer_, -1L, 0L), 350L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Reuse observed totals for a single text level with missing values", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "match" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(substitute(list(...))[[2L]], quote(valid))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c("recorded", NA_character_, "recorded"), 490L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Probe reverse ordering before negating integer quartile inputs", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "-" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(51:1, 168L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Use direct cell coordinates for contiguous cross-table factor axes", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "match" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes)) || identical(substitute(x), quote(col_codes))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(row = factor(rep(c("a", "b", "c"), 2000L)),
                   col = factor(rep(c("u", "v"), 3000L)))
   run <- function(fn) capture.output(fn(d, count = c("row", "col")))
@@ -3077,22 +3006,20 @@ test_that("Use direct cell coordinates for contiguous cross-table factor axes", 
 })
 
 test_that("Extract uniformly parenthesized percentage cells in one pass", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(pct)) && identical(substitute(i), quote(parenthesized)) && length(i) && all(i)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = c(rep("a", 88), rep("b", 3), rep("c", 7), "Unknown", NA))
   report <- function(fn) capture_reports(fn(d))[[2L]]
   expect_identical(report(f)[["_styles"]], report(lv.data.frame)[["_styles"]])
 })
 
 test_that("Defer special highlight exclusions until an explicit NA level appears", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("rep.int" = function(x, times) {
+  f <- with_test_bindings(lv.data.frame, "rep.int" = function(x, times) {
     if (identical(substitute(times), quote(length(rows_special)))) stop("performed redundant work")
     base::"rep.int"(x, times)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = c(rep("a", 88), rep("b", 3), rep("c", 7), "Unknown", NA))
   report <- function(fn) capture_reports(fn(d))[[2L]]
   actual <- report(f)
@@ -3101,143 +3028,130 @@ test_that("Defer special highlight exclusions until an explicit NA level appears
 })
 
 test_that("Skip row masks for uniform inspection percentages", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 1L && isTRUE(x == 50) && is.numeric(x)) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c("low", "high"), 1024L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Keep plain double observations intact for inspection spread", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "as.numeric" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.double(x) && length(x) == nrow(d)) stop("performed redundant work")
     base::"as.numeric"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = as.double(1:2500))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Reject ascending inspection level scans from descending endpoints", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = 2000:1)
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Check label repetition before resolving text inspection runs", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = paste0("case", 1:2048))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Use the complete sorted date dictionary for a single observed date", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered_days))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(as.Date("2023-02-04"), 1200L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Keep the existing eight value preview of long numeric columns", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("head" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "head" = function(x, ...) {
     if (identical(substitute(x), quote(unique_values)) && length(x) == 8L) stop("performed redundant work")
     utils::"head"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = seq_len(9000L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Pass plain double previews to numeric summaries unchanged", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "as.numeric" = function(x, ...) {
     if (identical(substitute(x), quote(observed))) stop("performed redundant work")
     base::"as.numeric"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = seq(0, 1, length.out = 2048L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Use the original integer observations to check decreasing quartile order", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(lv.data.frame, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(x)) && missing(e2) && length(e1) == nrow(d)) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = 9000:1)
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Translate integer inspection bins by the preceding value", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(lv.data.frame, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(observed - low))) stop("performed redundant work")
     if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(31:80, 200L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Use occupied histogram indices directly for one based inspection levels", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(low - 1 + used))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(1L, 3L, 9L, NA_integer_), 600L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Reuse known missing totals in console frequency lists", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(n))) stop("performed redundant work")
     base::"sum"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c("red", "blue", NA_character_), 600L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Skip grouping empty observed text dictionaries", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(lv.data.frame, "match" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(NA_character_, 2000L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))
 })
 
 test_that("Keep both logical frequencies without subsetting a complete pair", {
-  f <- lv.data.frame
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(lv.data.frame, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(counts)) && !missing(i) && identical(substitute(i), quote(observed))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(TRUE, FALSE, NA), 600L))
   draw <- function(fn) capture.output(suppressMessages(fn(d)))
   expect_identical(draw(f), draw(lv.data.frame))

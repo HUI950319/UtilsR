@@ -619,7 +619,7 @@ test_that("con changed plot data omit nonfinite pair results instead of labeling
     expect_equal(sort(unique(c(bracket$x, bracket$xend))), c(1, 2))
     expect_false(anyNA(bracket$annotation))
     expect_false(any(bracket$annotation %in% c("NS.", "ns", "NA", "NaN")))
-    expect_s3_class(suppressWarnings(ggplot2::ggplotGrob(p)), "gtable")
+    expect_s3_class(suppressWarnings(ggplot2::ggplot_gtable(b)), "gtable")
   }
 })
 
@@ -767,7 +767,7 @@ test_that("con added log scales keep single comparison annotations inside the pa
     expect_gt(global$y, max(bracket$y))
     expect_gt(bounds[2L], global$y)
     expect_lt(bounds[2L], 2)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_s3_class(ggplot2::ggplot_gtable(b), "gtable")
     expect_identical(p$data$value, d$x)
   }
 })
@@ -1277,7 +1277,7 @@ test_that("con stacked quantile zoom inherits added y transformations and keeps 
     }
     keys <- c("lower", "middle", "upper", "ymin", "ymax")
     expect_equal(b$data[[1L]][keys], ggplot2::ggplot_build(baseline)$data[[1L]][keys])
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_s3_class(ggplot2::ggplot_gtable(b), "gtable")
     expect_identical(ggplot2::ggplot_build(p)$layout$panel_scales_y[[1L]]$get_transformation()$name, "identity")
   }
 })
@@ -1398,7 +1398,7 @@ test_that("con background categories follow later discrete-axis reordering", {
                  rep("red", if (stack) 2L else 1L))
     expect_equal(ggplot2::ggplot_build(p)$layout$panel_scales_x[[1L]]$get_limits(),
                  c("A", "unused", "B"))
-    invisible(ggplot2::ggplotGrob(q))
+    invisible(ggplot2::ggplot_gtable(b))
   }
   d$category <- rep(c("Yes", "No"), 6)
   invisible(utils::capture.output(p <- suppressMessages(plt_cat(d, "category", "g",
@@ -2181,11 +2181,10 @@ test_that("stacked complete continuous features skip all-row index construction"
 test_that("continuous comparisons count only observed sparse group levels", {
   g <- factor(rep(c("A", "B"), each = 4), levels = c("A", "B", paste0("unused", 1:5000)))
   y <- c(1, 2, 3, 4, 3, 4, 6, 8)
-  fn <- .con_comparisons
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(.con_comparisons, tabulate = function(bin, nbins, ...) {
     if (nbins > length(g)) stop("unused group tally")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(list(c("A", "B")), g, "feature", y, "t.test")
   cache <- attr(result, ".con_test_cache")
   expect_equal(cache[[1L]]$p.value, stats::t.test(y[1:4], y[5:8])$p.value)
@@ -2194,11 +2193,10 @@ test_that("continuous comparisons count only observed sparse group levels", {
 
 test_that("shared continuous ranges reuse complete transformed values", {
   values <- c(1, 2, 4, 8)
-  fn <- .con_shared_range
-  environment(fn) <- list2env(list("[" = function(x, ...) {
+  fn <- with_test_bindings(.con_shared_range, "[" = function(x, ...) {
     if (identical(x, values) && is.logical(list(...)[[1L]])) stop("complete transformed slice")
     base::"["(x, ...)
-  }), parent = environment(fn))
+  })
   shared <- fn(values, NULL, 0L, FALSE)
   scale <- ggplot2::scale_y_continuous()
   expect_identical(shared(scale), list(data = c(1, 8), limits = c(1, 8)))
@@ -2388,12 +2386,11 @@ test_that("matching continuous dot size scales are not cloned again", {
 })
 
 test_that("complete paired tests do not slice both observation vectors", {
-  fn <- .con_pairwise_test
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.con_pairwise_test, "[" = function(x, i, ...) {
     if (identical(substitute(i), quote(complete)) && all(i))
       stop("sliced known complete observations for paired test bounds")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   x <- c(20, 3, 10, 5)
   y <- c(10, 6, 9, 2)
   compare <- fn("t.test")
@@ -2404,11 +2401,10 @@ test_that("complete paired tests do not slice both observation vectors", {
 
 test_that("stacked numeric features check their bounds before allocating row masks", {
   d <- data.frame(x = c(3L, 1L, 8L, 4L), z = c(NA, Inf, 91, 92), g = c("B", "A", "B", "A"))
-  fn <- .plt_con_stacked
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(.plt_con_stacked, is.finite = function(x) {
     if (identical(x, d[["x"]])) stop("allocated a row mask for a complete stacked feature")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   out <- con_plot(d, c("x", "z"), group.by = "g", type = "box", stack = TRUE)
   expect_identical(out[["data"]][["value"]], c(3, 1, 8, 4, 91, 92))
@@ -2420,12 +2416,11 @@ test_that("complete stacked plots avoid intermediate frames for each feature", {
     g = factor(rep(c("L", "R", NA), 4L), levels = c("R", "L", "unused")))
   draw <- function() con_plot(d, c("z", "x", "y"), "g", type = "box", stack = TRUE)
   expected <- draw()[["data"]]
-  fn <- .plt_con_stacked
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 3L && "feature" %in% names(args[[1L]]))
       stop("bound complete stacked features as separate frames")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   expect_identical(draw()[["data"]], expected)
 })
@@ -2433,15 +2428,14 @@ test_that("complete stacked plots avoid intermediate frames for each feature", {
 test_that("continuous dot count order keeps already sorted group rows", {
   d <- data.frame(x = factor(rep(c("a", "a", "b", "b"), 2L)),
     v = rep(c(1, 3), each = 4L), row.names = paste0("n", 1:8))
-  fn <- .con_dot_counts
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.con_dot_counts, "[" = function(x, i, ...) {
     if (!missing(i) && is.data.frame(x) &&
         identical(deparse(substitute(i)), "do.call(order, rev(order_keys))") &&
         identical(i, seq_len(nrow(x))))
       stop("copied a dot count table already in key order")
     if (missing(i)) return(base::"["(x, , ...))
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   for (rows in list(1:8, c(1:2, 5:6, 3:4, 7:8))) {
     expect_identical(fn(d[rows, ], c("x", "v")), .con_dot_counts(d[rows, ], c("x", "v")))
   }
@@ -2450,11 +2444,10 @@ test_that("continuous dot count order keeps already sorted group rows", {
 test_that("bar intervals keep a split list with no empty partitions", {
   x <- c(2, 6, 4, 2, 6, 4)
   g <- ordered(rep(c("b", "a"), each = 3L))
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.con_bar_range, "[" = function(x, i, ...) {
     if (is.list(x) && is.logical(i) && all(i)) stop("sliced a list of wholly observed groups")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, g), c(0, 6))
   levels(g) <- c("a", "b", "unused")
   expect_identical(fn(x, g), c(0, 6))
@@ -2462,11 +2455,10 @@ test_that("bar intervals keep a split list with no empty partitions", {
 
 test_that("constant continuous intervals avoid constructing a value-by-value difference mask", {
   x <- rep(4, 40L)
-  fn <- .con_mean_sd
-  environment(fn) <- list2env(list("!=" = function(e1, e2) {
+  fn <- with_test_bindings(.con_mean_sd, "!=" = function(e1, e2) {
     if (identical(e1, x)) stop("allocated the zero variance comparison mask")
     base::"!="(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), data.frame(y = 4, ymin = 4, ymax = 4))
   tiny <- c(0, 3e-200, 6e-200)
   expected <- data.frame(y = 3e-200, ymin = 0, ymax = 6e-200)
@@ -2479,11 +2471,10 @@ test_that("shared continuous y limits reuse complete feature rows", {
                   grp = rep(c("A", "B"), each = 3L))
   args <- list(data = d, stat.by = c("first", "second"), group.by = "grp",
                same.y.lims = TRUE, type = "bar")
-  fn <- plt_con
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_con, "[" = function(x, i, ...) {
     if (identical(x, values) && is.logical(i)) stop("sliced a complete shared feature")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   out <- suppressMessages(do.call(fn, args))
   expected <- suppressMessages(do.call(plt_con, args))
   expect_identical(ggplot2::layer_data(out[[1L]]), ggplot2::layer_data(expected[[1L]]))
@@ -2514,14 +2505,13 @@ test_that("continuous ANOVA and shared ranges reuse scalar extrema", {
 test_that("pairwise t tests find complete sample bounds without range dispatch", {
   x <- c(1, 3, 8, 12)
   y <- c(2, 6, 7, 15)
-  fn <- .con_pairwise_test
-  environment(fn) <- list2env(list(range = function(x, y, ...) {
+  fn <- with_test_bindings(.con_pairwise_test, range = function(x, y, ...) {
     if (missing(y)) return(base::range(x, ...))
     if (length(x) == 4L && length(y) == 4L && all(is.finite(c(x, y)))) {
       stop("dispatched range for two complete samples")
     }
     base::range(x, y, ...)
-  }), parent = environment(fn))
+  })
   pair <- fn("t.test")
   reference <- .con_pairwise_test("t.test")
   expect_identical(pair(x, y), reference(x, y))
@@ -2552,12 +2542,11 @@ test_that("sparse continuous comparison data uses the existing level tally", {
   g <- factor(rep(c("A", "B", "C"), each = 5L),
     levels = c("C", "B", "A", paste0("unused", 1:2000)))
   x <- c(1:5, 3:7, 4:8)
-  f <- .con_comparisons
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.con_comparisons, match = function(x, table, ...) {
     if (identical(substitute(x), quote(group_levels)) && length(x) > length(g))
       stop("matched every unused comparison group level")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   pairs <- list(c("A", "B"), c("A", "C"))
   draw <- function(fn) {
     out <- fn(pairs, g, "outcome", x, "t.test")
@@ -2569,11 +2558,10 @@ test_that("sparse continuous comparison data uses the existing level tally", {
 })
 
 test_that("complete pairwise ANOVA outcomes skip the distinct-value scan", {
-  gen <- .con_pairwise_test
-  environment(gen) <- list2env(list(unique = function(x, ...) {
+  gen <- with_test_bindings(.con_pairwise_test, unique = function(x, ...) {
     if (identical(substitute(x), quote(dat[["value"]]))) stop("collected distinct pairwise ANOVA outcomes")
     base::unique(x, ...)
-  }), parent = environment(gen))
+  })
   f <- gen("anova")
   expect_identical(f(c(1, 3, 4), c(2, 5, 9)), .con_pairwise_test("anova")(c(1, 3, 4), c(2, 5, 9)))
   expect_error(f(rep(2, 4), rep(2, 4)), "constant")
@@ -2584,12 +2572,11 @@ test_that("complete pairwise ANOVA outcomes skip the distinct-value scan", {
 test_that("plain complete comparison groups skip missing row selection", {
   g <- rep(c("A", "B"), each = 6L)
   y <- c(1:6, 4:9)
-  f <- .con_comparisons
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.con_comparisons, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(groups)) && is.logical(i) && length(i) == length(g) && all(i))
       stop("sliced a complete continuous comparison group")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) attr(fn(list(c("A", "B")), g, "score", y, "t.test"), ".con_test_cache")[[1L]]$p.value
   expect_identical(draw(f), draw(.con_comparisons))
   g[2L] <- NA_character_
@@ -2598,24 +2585,22 @@ test_that("plain complete comparison groups skip missing row selection", {
 
 test_that("single key continuous dot counts keep their counted order", {
   groups <- data.frame(x = c("b", "a", "b", NA, NA, "c"))
-  fn <- .con_dot_counts
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.con_dot_counts, do.call = function(what, args, ...) {
     if (identical(what, order)) stop("regrouped a single dot count key")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(groups, "x"), .con_dot_counts(groups, "x"))
   expect_identical(fn(groups[FALSE, , drop = FALSE], "x"), .con_dot_counts(groups[FALSE, , drop = FALSE], "x"))
 })
 
 test_that("pooled continuous bar groups use an existing grouping code", {
   d <- data.frame(g = factor(rep(c("a", "b"), each = 6L)), x = 1:12, y = 21:32)
-  fn <- plt_con
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_con, match = function(x, table, ...) {
     if (identical(substitute(x), quote(data[[group.by]])) &&
         identical(substitute(table), quote(unique(data[[group.by]]))))
       stop("rematched group levels while pooling bar ranges")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, stat.by = c("x", "y"), group.by = "g", type = "bar",
     same.y.lims = TRUE, combine = FALSE)
   expect_identical(lapply(run(fn), function(p) p$data),
@@ -2624,22 +2609,20 @@ test_that("pooled continuous bar groups use an existing grouping code", {
 
 test_that("extreme continuous spreads rescale from scalar extrema", {
   x <- c(-1e155, -5e154, 1e155, 3e154)
-  fn <- .con_mean_sd
-  environment(fn) <- list2env(list(abs = function(x) {
+  fn <- with_test_bindings(.con_mean_sd, abs = function(x) {
     if (identical(substitute(x), quote(shifted))) stop("allocated absolute values for extreme continuous spreads")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .con_mean_sd(x))
   expect_identical(fn(c(-1e-177, 2e-177, 3e-177)), .con_mean_sd(c(-1e-177, 2e-177, 3e-177)))
 })
 
 test_that("continuous bounds handle missing gaps without filtering all values", {
   x <- c(NA_real_, 1.1, 4.3, NaN, 2.2, 8.6)
-  fn <- .con_finite_bounds
-  environment(fn) <- list2env(list(range = function(value, ...) {
+  fn <- with_test_bindings(.con_finite_bounds, range = function(value, ...) {
     if (identical(value, x)) stop("filtered a continuous range with missing values and no infinities")
     base::range(value, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), c(1.1, 8.6))
   expect_identical(fn(c(x, Inf, -Inf)), c(1.1, 8.6))
   expect_identical(suppressWarnings(fn(rep(NA_real_, 4L))), c(Inf, -Inf))
@@ -2647,11 +2630,10 @@ test_that("continuous bounds handle missing gaps without filtering all values", 
 
 test_that("ordinary continuous bar groups skip rematching their partition keys", {
   values <- c(0, 2, 1, 4, 8, 12, 11, 12)
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.con_bar_range, match = function(x, table, ...) {
     if (identical(substitute(x), quote(groups))) stop("rematched ordinary continuous group labels")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (g in list(rep(c("b", "a", NA, "a"), 2), rep(c(0, 1, NA_real_, NaN), 2),
                  rep(c(FALSE, TRUE, FALSE, NA), 2))) {
     expect_identical(fn(values, g), .con_bar_range(values, g))
@@ -2661,11 +2643,10 @@ test_that("ordinary continuous bar groups skip rematching their partition keys",
 test_that("shared bar ranges avoid finiteness flags for full transformed columns", {
   x <- seq(1.5, 8, length.out = 15L)
   groups <- rep(letters[1:3], each = 5L)
-  fn <- .con_shared_range
-  environment(fn) <- list2env(list(is.finite = function(value) {
+  fn <- with_test_bindings(.con_shared_range, is.finite = function(value) {
     if (identical(value, x)) stop("allocated finiteness flags for a full transformed bar range")
     base::is.finite(value)
-  }), parent = environment(fn))
+  })
   run <- function(f, values) f(values, groups, 0L, FALSE)(ggplot2::scale_y_continuous())
   expect_identical(run(fn, x), run(.con_shared_range, x))
   x2 <- replace(x, 7L, Inf)
@@ -2701,23 +2682,21 @@ test_that("one dimensional dot counts reuse the vector keys", {
 test_that("single ordinary factor bar range avoids splitting observations", {
   y <- c(1, 40, 60, 90, 120)
   g <- ordered(rep("one", length(y)))
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list(split = function(x, f, ...) {
+  fn <- with_test_bindings(.con_bar_range, split = function(x, f, ...) {
     if (identical(f, g)) stop("split a single continuous bar group")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   bounds <- range(c(0, y, mean(y) + c(-1, 1) * stats::sd(y)))
   expect_identical(fn(y, g), bounds)
   expect_identical(fn(y, replace(g, 2L, NA)), .con_bar_range(y, replace(g, 2L, NA)))
 })
 
 test_that("complete pairwise comparisons retain their existing list", {
-  f <- .con_comparisons
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.con_comparisons, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(test_cache)) && is.logical(i) && all(i))
       stop("sliced the fully usable comparison cache")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   g <- factor(rep(letters[1:3], each = 7))
   y <- c(1:7, 3:9, 4:10)
   pairs <- list(c("a", "b"), c("b", "c"))
@@ -2732,25 +2711,23 @@ test_that("complete pairwise comparisons retain their existing list", {
 
 test_that("stacked violins reuse rows when all strata are estimable", {
   d <- data.frame(x = 1:14, y = 21:34, g = rep(c("left", "right"), 7L))
-  f <- .plt_con_stacked
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.plt_con_stacked, "[" = function(x, i, ...) {
     if (is.data.frame(x) && identical(substitute(x), quote(dat_long)) &&
         identical(substitute(i), quote(keep)) && all(i))
       stop("copied all complete stacked violin rows")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.plt_con_stacked = f, .package = "UtilsR")
   p <- con_plot(d, c("x", "y"), "g", type = "violin", stack = TRUE)
   expect_equal(nrow(p$layers[[1L]]$data), nrow(d) * 2L)
 })
 
 test_that("extreme paired tests reuse finite difference limits", {
-  f <- .con_pairwise_test
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(.con_pairwise_test, is.finite = function(x) {
     if (identical(substitute(x), quote(difference)) && !is.object(x))
       stop("built finite flags for extreme paired differences")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   x <- c(9, 8, 7, 9, 8) * 1e200
   y <- c(4, 5, 3, 4, 5) * 1e200
   expected <- stats::t.test((x - y) / 1e200, rep(0, 5L), paired = TRUE)
@@ -2770,23 +2747,21 @@ test_that("matching dot size limits skip the plot restoration", {
 })
 
 test_that("continuous dot counts take one representative for one key", {
-  fn <- .con_dot_counts
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(.con_dot_counts, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(ids)) && attr(x, "n") == 1L)
       stop("built duplicate flags for one dot bin")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(bin = rep(12, 3000L))
   expect_identical(fn(d, "bin"), data.frame(bin = 12, n = 3000L))
   expect_identical(fn(rbind(d, data.frame(bin = -1)), "bin"), data.frame(bin = c(12, -1), n = c(3000L, 1L)))
 })
 
 test_that("large comparison P-values skip cutoff-vector selection", {
-  fn <- .con_signif_mapping
-  environment(fn) <- list2env(list(">" = function(e1, e2) {
+  fn <- with_test_bindings(.con_signif_mapping, ">" = function(e1, e2) {
     if (identical(substitute(e1), quote(mapping)) && e2 >= max(e1, na.rm = TRUE)) stop("unnecessary > in .con_signif_mapping")
     base::`>`(e1, e2)
-  }), parent = environment(fn))
+  })
   label <- fn(c("*" = .05, "***" = .001, "**" = .01))
   expect_identical(label(.05), "NS.")
   expect_identical(label(.04), "*")
@@ -2795,11 +2770,10 @@ test_that("large comparison P-values skip cutoff-vector selection", {
 })
 
 test_that("one populated continuous dot cell skips a multi-key permutation", {
-  fn <- .con_dot_counts
-  environment(fn) <- list2env(list("lapply" = function(X, FUN, ...) {
+  fn <- with_test_bindings(.con_dot_counts, "lapply" = function(X, FUN, ...) {
     if (identical(substitute(X), quote(counts[by])) && nrow(X) == 1L) stop("unnecessary lapply in .con_dot_counts")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(g = rep("high", 9L), bin = rep(1, 9L))
   expect_identical(fn(d, names(d)), data.frame(g = "high", bin = 1, n = 9L))
   d$g[1L] <- "low"
@@ -2807,12 +2781,11 @@ test_that("one populated continuous dot cell skips a multi-key permutation", {
 })
 
 test_that("free continuous facet scales resolve all feature names together", {
-  fn <- .con_facet_scales
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.con_facet_scales, match = function(x, table, ...) {
     if (length(x) == 1L && identical(substitute(table), quote(layout$SCALE_Y)))
       stop("looked up a single facet scale against the whole layout")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = rep(1:3, 2L), y = 1:6, feature = rep(c("A", "B"), each = 3L))
   layout <- ggplot2::facet_wrap(ggplot2::vars(feature), scales = "free_y")
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
@@ -2822,11 +2795,10 @@ test_that("free continuous facet scales resolve all feature names together", {
 })
 
 test_that("one ordinary continuous-bar group skips splitting", {
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list("split" = function(x, f, ...) {
+  fn <- with_test_bindings(.con_bar_range, "split" = function(x, f, ...) {
     if (length(x) > 1L && length(unique(f)) == 1L) stop("unnecessary split in .con_bar_range")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   x <- rep(c(1, 3, 2, 4), 100L)
   expect_identical(fn(x, rep("one", length(x))), .con_bar_range(x, rep("one", length(x))))
   expect_identical(fn(x, rep(NA_character_, length(x))), .con_bar_range(x, rep(NA_character_, length(x))))
@@ -2835,11 +2807,10 @@ test_that("one ordinary continuous-bar group skips splitting", {
 })
 
 test_that("ordinary text groups supply their existing labels to pairwise validation", {
-  fn <- .con_comparisons
-  environment(fn) <- list2env(list("as.character" = function(x, ...) {
+  fn <- with_test_bindings(.con_comparisons, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(groups)) && is.character(x)) stop("unnecessary as.character in .con_comparisons")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   groups <- rep(c("a", "b"), each = 6L)
   x <- c(1:6, 8:13)
   out <- fn(list(c("a", "b")), groups, "value", x, "t.test")
@@ -2867,11 +2838,10 @@ test_that("continuous Welch comparisons recover from nonfinite degrees of freedo
 })
 
 test_that("unnamed significance cutoffs have no labels to evaluate", {
-  fn <- .con_signif_mapping
-  environment(fn) <- list2env(list("which.min" = function(x) {
+  fn <- with_test_bindings(.con_signif_mapping, "which.min" = function(x) {
     if (is.null(names(x))) stop("unexpected which.min in .con_signif_mapping")
     base::which.min(x)
-  }), parent = environment(fn))
+  })
   cuts <- c(0.05, 0.01, NA_real_)
   labels <- fn(cuts)
   expect_identical(vapply(c(0.003, 0.05, NA, Inf), labels, ""), c("NS.", "NS.", NA, NA))
@@ -2892,11 +2862,10 @@ test_that("paired integer comparisons promote differences beyond the integer ran
 })
 
 test_that("cached continuous tests use the number of unique sample references", {
-  fn <- .con_cached_test
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(.con_cached_test, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(reference_ids)) && length(x) > 50L && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in .con_cached_test")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   sample <- function(x) list2env(list(value = x), parent = emptyenv())
   x <- sample(c(1, 2, 3)); y <- sample(c(2, 4, 6)); z <- sample(c(2, 3, 5))
   cache <- rep(list(list(x = x, y = y, p.value = .02, warnings = character()),
@@ -2922,11 +2891,10 @@ test_that("ordinary continuous quantile limits keep NA removal conditional", {
 })
 
 test_that("complete single continuous features bypass an observation mask", {
-  fn <- .plt_con_single
-  environment(fn) <- list2env(list("is.finite" = function(x) {
+  fn <- with_test_bindings(.plt_con_single, "is.finite" = function(x) {
     if (identical(substitute(x), quote(dat[["value"]])) && length(x) > 100L && all(base::is.finite(x))) stop("unexpected is.finite in .plt_con_single")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.plt_con_single = fn, .package = "UtilsR")
   d <- data.frame(x = seq_len(120L), g = rep(c("a", "b"), each = 60L))
   p <- plt_con(d, "x", "g", type = "box")
@@ -2937,11 +2905,10 @@ test_that("complete single continuous features bypass an observation mask", {
 })
 
 test_that("extreme spread calculations use finite extrema instead of checking every row", {
-  fn <- .con_mean_sd
-  environment(fn) <- list2env(list("is.finite" = function(x) {
+  fn <- with_test_bindings(.con_mean_sd, "is.finite" = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) >= 100L && all(base::is.finite(x))) stop("unexpected is.finite in .con_mean_sd")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   x <- rep(c(-9e250, 2e250, 6e250), 80L)
   expect_equal(fn(x), .con_mean_sd(x))
   expect_equal(fn(x * 0), .con_mean_sd(x * 0))
@@ -2949,12 +2916,11 @@ test_that("extreme spread calculations use finite extrema instead of checking ev
 })
 
 test_that("ordinary constant bar samples reuse their zero spread", {
-  fn <- .con_mean_sd
-  environment(fn) <- list2env(list("min" = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(.con_mean_sd, "min" = function(..., na.rm = FALSE) {
     value <- list(...)[[1L]]
     if (identical(value, seq_len(900L))) stop("scanned the range for a nonconstant sample")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   x <- rep(16, 900L)
   sd <- stats::sd
   local_mocked_bindings(sd = function(x, ...) {
@@ -2979,10 +2945,9 @@ test_that("continuous bar ranges avoid constructing a frame per interval", {
 })
 
 test_that("singleton continuous bar strata do not split values for empty SD intervals", {
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list(split = function(...) {
+  fn <- with_test_bindings(.con_bar_range, split = function(...) {
     stop("split values into singleton bar intervals")
-  }), parent = environment(fn))
+  })
   groups <- factor(c("a", NA, "c", "d", "e"), levels = c(letters[1:6], "unused"))
   expect_identical(fn(c(-4, 2, NA, 9, Inf), groups), c(-4, 9))
   expect_identical(fn(c(NA_real_, Inf), factor(c("a", "b"))), c(0, 0))
@@ -2991,11 +2956,10 @@ test_that("singleton continuous bar strata do not split values for empty SD inte
 test_that("continuous dot bins use contiguous nonempty feature blocks", {
   d <- data.frame(a = c(NA, 1, 1, 3, 4), b = c(Inf, 10, 20, 20, NA),
                   group = factor(c("g", "h", "h", "g", "g")))
-  fn <- .plt_con_stacked
-  environment(fn) <- list2env(list(split = function(x, f, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, split = function(x, f, ...) {
     if (identical(substitute(x), quote(seq_along(bins)))) stop("split dot row addresses")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   plt <- plt_con
   environment(plt) <- list2env(list(.plt_con_stacked = fn), parent = environment(plt))
   ref <- suppressMessages(plt_con(d, c("a", "b"), "group", type = "dot", stack = TRUE))
@@ -3030,11 +2994,10 @@ test_that("Split ordinary grouped comparison values directly", {
   groups <- factor(rep(c("z", NA, "a", "b"), 15L), levels = c("a", "unused", "z", "b"))
   values <- setNames(seq_along(groups), paste0("row", seq_along(groups)))
   pairs <- list(c("b", "a"), c("z", "b"))
-  fn <- .con_comparisons
-  environment(fn) <- list2env(list(split = function(x, ...) {
+  fn <- with_test_bindings(.con_comparisons, split = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(groups)))) stop("allocated pairwise row indices")
     base::split(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) vapply(attr(f(pairs, groups, "value", values, "t.test"),
     ".con_test_cache"), function(x) x$p.value, numeric(1L))
   expect_identical(run(fn), run(.con_comparisons))
@@ -3043,19 +3006,17 @@ test_that("Split ordinary grouped comparison values directly", {
 test_that("Keep only the range for entirely singleton continuous bar groups", {
   x <- c(30, -50, NA, 4, Inf)
   groups <- c(5L, 3L, 1L, 4L, 2L)
-  range <- .con_bar_range
-  environment(range) <- list2env(list(.con_mean_sd = function(...) {
+  range <- with_test_bindings(.con_bar_range, .con_mean_sd = function(...) {
     stop("estimated spread for singleton groups")
-  }), parent = environment(range))
+  })
   expect_identical(range(x, groups), c(-50, 30))
 })
 
 test_that("Use the observed value for constant continuous summaries", {
-  f <- .con_mean_sd
-  environment(f) <- list2env(list(mean = function(x, ...) {
+  f <- with_test_bindings(.con_mean_sd, mean = function(x, ...) {
     if (length(x) == 2500L && min(x) == max(x)) stop("computed the mean of a constant sample")
     base::mean(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(rep.int(18L, 2500L)), data.frame(y = 18, ymin = 18, ymax = 18))
   expect_identical(f(rep.int(-0, 2500L)), .con_mean_sd(rep.int(-0, 2500L)))
   expect_identical(f(c(3, Inf, 3)), suppressWarnings(.con_mean_sd(c(3, Inf, 3))))
@@ -3090,12 +3051,11 @@ test_that("Group continuous dot counts without complete constant factor keys", {
 
 test_that("Skip collecting shared continuous values when both limits are explicit", {
   d <- data.frame(g = rep(c("a", "b"), each = 20L), x = 1:40, y = 41:80)
-  f <- plt_con
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(plt_con, unlist = function(x, ...) {
     if (identical(substitute(x), quote(finite_values)))
       stop("collected the range despite having two explicit limits")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fun) suppressMessages(fun(d, stat.by = c("x", "y"), group.by = "g",
     type = "box", same.y.lims = TRUE, y.min = 0, y.max = 85, combine = FALSE))
   actual <- run(f)
@@ -3153,11 +3113,10 @@ test_that("Unpaired plot tests retain variation around a large offset", {
 })
 
 test_that("Stable continuous error bars reuse measured extrema", {
-  summarize <- .con_mean_sd
-  environment(summarize) <- list2env(list(min = function(x, ...) {
+  summarize <- with_test_bindings(.con_mean_sd, min = function(x, ...) {
     if (identical(substitute(x), quote(shifted))) stop("rescanned shifted continuous deviations")
     base::min(x, ...)
-  }), parent = environment(summarize))
+  })
   scaled <- seq_len(2048L) / 2048
   expected <- stats::sd(scaled)
   for (magnitude in c(1e-200, 1e200)) {
@@ -3241,9 +3200,7 @@ test_that("Ordered singleton text groups can use the range without encoding keys
 test_that("One observed error-bar group ignores its unused declared levels", {
   v <- rep(c(1, 2, 8, 5), 600L)
   g <- ordered(rep("used", length(v)), levels = c("lower", "used", "higher"))
-  f <- .con_bar_range
-  environment(f) <- list2env(list(split = function(...) stop("split one observed bar group")),
-                             parent = environment(f))
+  f <- with_test_bindings(.con_bar_range, split = function(...) stop("split one observed bar group"))
   expect_identical(f(v, g), .con_bar_range(v, g))
   expect_equal(f(v, g)[2L], max(v, mean(v) + stats::sd(v)))
 })
@@ -3254,12 +3211,11 @@ test_that("Partially observed stacked features keep their flattened original row
   d$z[5L] <- Inf
   draw <- function() con_plot(d, c("x", "y", "z"), "g", type = "box", stack = TRUE)$data
   want <- draw()
-  fn <- .plt_con_stacked
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 3L && "feature" %in% names(args[[1L]]))
       stop("bound partially observed feature frames")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   expect_identical(draw(), want)
   expect_absent <- setdiff(as.character(seq_len(48L)), row.names(want))
@@ -3271,24 +3227,22 @@ test_that("Ordered stacked group columns retain their data and scale order", {
                   g = ordered(rep(c("last", "first"), 7L), c("first", "unused", "last")))
   run <- function() con_plot(d, c("x", "y"), "g", type = "box", stack = TRUE)$data
   want <- run()
-  fn <- .plt_con_stacked
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.plt_con_stacked, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 2L && "feature" %in% names(args[[1L]]))
       stop("bound ordinary ordered feature frames")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.plt_con_stacked = fn, .package = "UtilsR")
   expect_identical(run(), want)
 })
 
 test_that("Repeated native time categories format their complete dictionary once", {
   times <- as.POSIXct("2024-01-01", tz = "UTC") + c(0, .125, 1, NA_real_)
-  f <- plt_con
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(plt_con, as.character = function(x, ...) {
     if (identical(substitute(x), quote(value)) && inherits(x, c("Date", "POSIXt")) &&
         length(x) >= 1024L) stop("formatted every repeated native time group")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, d) suppressMessages(fn(d, "x", "g", type = "box", combine = FALSE))[[1L]]$data
   for (g in list(times, as.POSIXlt(times), as.Date("2024-01-01") + c(0, .5, 1, NA))) {
     d <- data.frame(x = seq_len(1200L))
@@ -3320,12 +3274,11 @@ test_that("Trained discrete axis coordinates preserve bar ranges without a secon
   p <- ggplot2::ggplot(d, ggplot2::aes(g, val)) + ggplot2::geom_point()
   groups <- ggplot2::ggplot_build(p)$data[[1L]]$x
   want <- range(c(0, d$val, mean(d$val[4:6]) + c(-1, 1) * stats::sd(d$val[4:6])))
-  f <- .con_bar_range
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.con_bar_range, unique = function(x, ...) {
     if (identical(substitute(x), quote(groups)) && inherits(x, "mapped_discrete"))
       stop("rematched trained discrete bar coordinates")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_equal(f(d$val, groups), want)
   expect_identical(f(d$val, groups), .con_bar_range(d$val, groups))
 })
@@ -3379,11 +3332,10 @@ test_that("Validated comparison lists can be reused completely", {
   g <- factor(rep(c("a", "b", "c"), each = 12L))
   y <- seq_len(length(g)) / 2
   pairs <- list(c("a", "b"), c("b", "c"))
-  f <- .con_comparisons
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.con_comparisons, which = function(x, ...) {
     if (identical(substitute(x), quote(keep)) && all(x)) stop("reselected all valid comparisons")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) attr(fn(pairs, g, "y", y, "t.test"), ".con_test_cache")
   values <- function(fn) vapply(run(fn), function(x) x$p.value, numeric(1L))
   expect_identical(values(f), values(.con_comparisons))
@@ -3470,12 +3422,11 @@ test_that("Continuous comparison caches skip samples of different lengths", {
   cache <- lapply(seq_along(refs)[-1L], function(i) {
     list(x = refs[[i]], y = refs[[1L]], p.value = i / 100, warnings = character())
   })
-  f <- .con_cached_test
-  environment(f) <- list2env(list(identical = function(x, y, ...) {
+  f <- with_test_bindings(.con_cached_test, identical = function(x, y, ...) {
     if (is.double(x) && is.double(y) && length(x) != length(y))
       stop("compared cached samples with unequal lengths")
     base::identical(x, y, ...)
-  }), parent = environment(f))
+  })
   fallback <- function(...) list(p.value = .95)
   test <- f(fallback, list(), cache)
   expect_identical(test(samples[[20L]], samples[[1L]])$p.value, .2)
@@ -3542,11 +3493,10 @@ test_that("Bounded integer continuous quantiles ignore missing observations", {
 test_that("Continuous dots bin repeated runs without scanning every interval lookup", {
   x <- rep(c(-2, -.7, 0, 1.5, NA, 3), c(420L, 449L, 194L, 370L, 69L, 876L))
   breaks <- c(-2, -1, 0, 1.5, 2, 3)
-  fn <- .con_dot_bins
-  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+  fn <- with_test_bindings(.con_dot_bins, .bincode = function(x, ...) {
     if (length(x) >= 1024L) stop("binned all repeated continuous dot values")
     base::.bincode(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, breaks), .con_dot_bins(x, breaks))
   expect_identical(unique(fn(x, breaks)), c(-1.5, -.5, .75, NA, 2.5)[c(1, 2, 3, 4, 5)])
 })
@@ -3646,11 +3596,10 @@ test_that("Ordered factor bar intervals include the same values without a full s
                    levels = c("Z", "unused", "A", "B"))
   vals <- sin(seq_along(group)) * 4
   vals[seq.int(10L, length(vals), by = 19L)] <- NA_real_
-  f <- .con_bar_range
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(.con_bar_range, split = function(x, f, ...) {
     if (identical(substitute(x), quote(values))) stop("split all ordered factor bar observations")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(vals, group), .con_bar_range(vals, group))
 })
 
@@ -3782,11 +3731,10 @@ test_that("Equivalent large comparison samples look up the cached group once", {
 })
 
 test_that("Native singleton mean-and-SD summaries preserve their centre and bounds", {
-  f <- .con_mean_sd
-  environment(f) <- list2env(list(mean = function(x, ...) {
+  f <- with_test_bindings(.con_mean_sd, mean = function(x, ...) {
     if (length(x) == 1L && !is.object(x)) stop("averaged a singleton continuous observation")
     base::mean(x, ...)
-  }), parent = environment(f))
+  })
   for (x in list(1L, -0, 5.4, Inf, -Inf, c(named = 8))) {
     expected <- .con_mean_sd(x)
     expect_true(identical(f(x), expected, num.eq = FALSE))
@@ -3799,11 +3747,10 @@ test_that("Ordered continuous comparison samples keep their native cached values
   groups <- factor(rep(c("A", "B", "C"), each = 1500L))
   values <- seq_along(groups) %% 150L + rep(c(0, 2, 5), each = 1500L)
   pairs <- list(c("A", "B"), c("A", "C"))
-  f <- .con_comparisons
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(.con_comparisons, split = function(x, f, ...) {
     if (identical(substitute(f), quote(group_ids))) stop("split the ordered continuous comparison samples")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   cached <- attr(f(pairs, groups, "feature", values, "t.test"), ".con_test_cache")
   for (i in seq_along(pairs)) {
     a <- values[groups == pairs[[i]][1L]]
@@ -3856,12 +3803,11 @@ test_that("Sequential free-y scales use their existing feature positions", {
     init_scales = function(layout, x_scale, y_scale, params) {
       list(y = lapply(seq_len(nrow(layout)), function(i) y_scale$clone()))
     })
-  fn <- .con_facet_scales
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.con_facet_scales, match = function(x, table, ...) {
     if (identical(substitute(table), quote(layout$SCALE_Y)))
       stop("matched sequential continuous facet positions")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   layout <- data.frame(SCALE_Y = 1:3, feature = factor(c("a", "b", "c")))
   ranges <- list(a = c(0, 1), b = c(2, 4), c = c(0, 8))
   scales <- fn(base, ranges)$init_scales(layout, NULL, ggplot2::scale_y_continuous(), list())$y
@@ -3871,11 +3817,10 @@ test_that("Sequential free-y scales use their existing feature positions", {
 test_that("Ordered singleton bar groups need no duplicate search", {
   groups <- structure(seq_len(1500L), levels = paste0("s", seq_len(1500L)), class = "factor")
   values <- seq_len(1500L) / 8
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+  fn <- with_test_bindings(.con_bar_range, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(groups))) stop("hashed ordered singleton bar groups")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(values, groups), .con_bar_range(values, groups))
   expect_identical(fn(values, groups), c(0, max(values)))
 })
@@ -3902,11 +3847,10 @@ test_that("Ordered continuous dot values use the same right-closed bin intervals
   x <- rep(seq.int(-2000L, 2000L), each = 4L)
   breaks <- c(-2000, -1500, -2, 0, 2, 1500, 2000)
   expected <- .con_dot_bins(x, breaks)
-  fn <- .con_dot_bins
-  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+  fn <- with_test_bindings(.con_dot_bins, .bincode = function(x, ...) {
     if (length(x) >= 1000L) stop("binned every sorted dot value")
     base::.bincode(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, breaks), expected)
   base_reply <- fn(x[1:30], c(-2000, -1994, -1990))
   expect_identical(base_reply, .con_dot_bins(x[1:30], c(-2000, -1994, -1990)))
@@ -3917,11 +3861,10 @@ test_that("Large repeated comparison lists use one lookup for test group positio
   groups <- factor(rep(c("B", "A", "C"), each = 6L))
   value <- rep(1:6, 3L) + rep(c(0L, 3L, 10L), each = 6L)
   pairs <- rep(list(c("A", "B"), c("C", "A"), c("B", "C")), 16L)
-  fn <- .con_comparisons
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.con_comparisons, match = function(x, table, ...) {
     if (identical(substitute(x), quote(pair))) stop("looked up cached comparison positions separately")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(pairs, groups, "value", value, "t.test")
   cache <- attr(out, ".con_test_cache")
   expect_identical(unname(lapply(cache, function(entry) as.integer(entry$x$value))),
@@ -3976,11 +3919,10 @@ test_that("Descending dot bins preserve right-closed breaks and repeated boundar
   values <- rep(seq(4, -4, by = -.001), each = 3L)
   breaks <- seq(-4, 4, by = .5)
   expected <- .con_dot_bins(values, breaks)
-  f <- .con_dot_bins
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.con_dot_bins, .bincode = function(x, ...) {
     if (length(x) > 20000L) stop("looked up each descending dot bin")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, breaks), expected)
   expect_identical(expected[1L], 3.75)
   expect_identical(tail(expected, 1L), -3.75)
@@ -3991,11 +3933,10 @@ test_that("Repeated dot bins expand coordinates without expanding intermediate b
   sizes <- c(2500L, 3000L, 2200L, 3120L)
   x <- rep.int(blocks, sizes)
   breaks <- seq(-2, 4, by = .5)
-  f <- .con_dot_bins
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(.con_dot_bins, rep.int = function(x, times) {
     if (is.integer(x) && identical(times, sizes)) stop("allocated a row-sized vector of dot-bin IDs")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   expected <- rep.int(.con_dot_bins(blocks, breaks), sizes)
   expect_identical(f(x, breaks), expected)
 })
@@ -4012,11 +3953,10 @@ test_that("A complete constant factor needs no run dictionary to count dots", {
 })
 
 test_that("A finite final plotted value avoids scanning an incomplete whole column", {
-  f <- .has_finite_plot_values
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(.has_finite_plot_values, is.finite = function(x) {
     if (length(x) > 1000L) stop("allocated a full finite mask despite a finite endpoint")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   expect_true(f(c(rep(NA_real_, 1200L), .5)))
   expect_true(f(c(1, rep(NA_real_, 1200L))))
   expect_true(f(c(NA_real_, Inf, .5, -Inf)))
@@ -4027,9 +3967,8 @@ test_that("Two observed factor groups need no count sweep to prepare comparisons
   skip_if_not_installed("ggpubr")
   groups <- factor(rep(c("B", "A"), each = 610L))
   x <- seq_len(length(groups)) / 8
-  f <- .con_comparisons
-  environment(f) <- list2env(list(.factor_tally = function(...)
-    stop("counted factor comparisons with both groups already observed")), parent = environment(f))
+  f <- with_test_bindings(.con_comparisons, .factor_tally = function(...)
+    stop("counted factor comparisons with both groups already observed"))
   args <- list(list(c("A", "B")), groups, "feature", x, "t.test")
   actual <- do.call(f, args)
   expected <- do.call(.con_comparisons, args)
@@ -4039,8 +3978,7 @@ test_that("Two observed factor groups need no count sweep to prepare comparisons
 })
 
 test_that("Finite bounds handle visible endpoint gaps without a redundant range pass", {
-  f <- .con_finite_bounds
-  environment(f) <- list2env(list(
+  f <- with_test_bindings(.con_finite_bounds,
     min = function(x, ..., na.rm = FALSE) {
       if (length(x) >= 1024L && !na.rm) stop("scanned native bounds without removing a known NA")
       base::min(x, ..., na.rm = na.rm)
@@ -4049,7 +3987,7 @@ test_that("Finite bounds handle visible endpoint gaps without a redundant range 
       if (length(x) >= 1024L && !na.rm) stop("scanned native bounds without removing a known NA")
       base::max(x, ..., na.rm = na.rm)
     }
-  ), parent = environment(f))
+  )
   for (xs in list(c(NA_integer_, seq_len(1270L)), c(seq_len(1270L) / 8, NA_real_),
                  c(NA_real_, -Inf, seq_len(1270L), Inf))) {
     expect_identical(f(xs), .con_finite_bounds(xs))
@@ -4072,12 +4010,11 @@ test_that("Dot scale alignment preserves collections without counted dot layers"
 test_that("Complete logical dot groups are counted without a missing scan", {
   n <- 1500L
   d <- data.frame(g = rep(c(TRUE, FALSE, FALSE), n / 3L))
-  fn <- .con_dot_counts
-  environment(fn) <- list2env(list(anyNA = function(x, ...) {
+  fn <- with_test_bindings(.con_dot_counts, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(only_key)) && is.logical(x))
       stop("scanned complete logical groups before counting")
     base::anyNA(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, "g"), data.frame(g = c(TRUE, FALSE), n = c(500L, 1000L)))
   d$g[[1L]] <- NA
   expect_identical(fn(d, "g"), data.frame(g = c(NA, FALSE, TRUE), n = c(1L, 1000L, 499L)))
@@ -4162,11 +4099,10 @@ test_that("Descending comparison samples reuse group runs", {
   groups <- factor(rep(c("right", "left"), each = n / 2L), levels = c("left", "right"))
   values <- (seq_len(n) %% 37L) + as.integer(groups)
   pairs <- list(c("left", "right"))
-  fn <- .con_comparisons
-  environment(fn) <- list2env(list(split = function(x, f, ...) {
+  fn <- with_test_bindings(.con_comparisons, split = function(x, f, ...) {
     if (identical(x, values)) stop("split every value in descending comparison groups")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   expected <- .con_comparisons(pairs, groups, "measurement", values, "t.test")
   result <- fn(pairs, groups, "measurement", values, "t.test")
   get_cache <- function(x) {
@@ -4181,13 +4117,12 @@ test_that("Descending comparison samples reuse group runs", {
 
 test_that("Aliased paired comparisons validate the source range once", {
   values <- seq_len(1600L) / 100
-  make_test <- .con_pairwise_test
-  environment(make_test) <- list2env(list(min = function(..., na.rm = FALSE) {
+  make_test <- with_test_bindings(.con_pairwise_test, min = function(..., na.rm = FALSE) {
     args <- list(...)
     if (length(args) == 2L && all(vapply(args, identical, logical(1L), y = values)))
       stop("ranged the same comparison vector twice")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(make_test))
+  })
   fn <- make_test("t.test")
   expected <- stats::t.test(values, values, paired = TRUE)
   expect_identical(fn(values, values, paired = TRUE)$statistic, expected$statistic)
@@ -4207,11 +4142,10 @@ test_that("Direct integer zoom limits retain base quantile storage", {
 
 test_that("Integer finite presence checks need no row-sized mask", {
   values <- rep.int(NA_integer_, 1800L)
-  fn <- .has_finite_plot_values
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(.has_finite_plot_values, is.finite = function(x) {
     if (length(x) > 1024L && is.integer(x)) stop("allocated an integer finite-presence mask")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_false(fn(values))
   values[[907L]] <- -.Machine$integer.max
   expect_true(fn(values))
@@ -4224,11 +4158,10 @@ test_that("Descending singleton bar groups need no duplicate dictionary", {
   groups <- factor(rev(seq_len(n)), levels = seq_len(n))
   y <- as.double(seq_len(n))
   y[[70L]] <- NA_real_
-  fn <- .con_bar_range
-  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+  fn <- with_test_bindings(.con_bar_range, anyDuplicated = function(x, ...) {
     if (identical(x, groups)) stop("built a dictionary for reverse singleton bar groups")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(y, groups), c(0, n + 0))
   expect_identical(fn(-y, groups), c(-n + 0, 0))
 })
@@ -4237,11 +4170,10 @@ test_that("Many plain comparisons share one observed group lookup", {
   groups <- factor(rep(LETTERS[1:8], each = 6L), levels = LETTERS[1:9])
   values <- rep(c(1, 2, 4, 6, 9, 12), 8L) + as.integer(groups)
   pairs <- utils::combn(LETTERS[1:8], 2L, simplify = FALSE)
-  f <- .con_comparisons
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.con_comparisons, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(pair))) stop("looked up an observed group separately for every pair")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     out <- fn(pairs, groups, "value", values, "t.test")
     list(pairs = as.list(out), p_values = vapply(attr(out, ".con_test_cache"),
@@ -4295,12 +4227,11 @@ test_that("Varying native dot groups skip redundant missing scans", {
   n <- 2400L
   d <- data.frame(group = factor(rep(c("a", "b"), length.out = n)),
                   bin = rep(1:3, length.out = n))
-  f <- .con_dot_counts
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("scanned missingness before comparing dot factor endpoints")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 
 })
@@ -4309,12 +4240,11 @@ test_that("Pairwise ANOVA endpoints can establish nonconstant samples", {
 
   x <- seq_len(1400L)
   y <- x + 5L
-  f <- .con_pairwise_test
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(.con_pairwise_test, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 2800L)
       stop("scanned all ANOVA observations before distinguishing their endpoints")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f("anova")(x, y), .con_pairwise_test("anova")(x, y))
 
 })
@@ -4322,21 +4252,19 @@ test_that("Pairwise ANOVA endpoints can establish nonconstant samples", {
 test_that("Known logical bar groups need no second completeness scan", {
   group <- rep(c(FALSE, TRUE), 650L)
   values <- seq_along(group) / 7
-  f <- .con_bar_range
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(.con_bar_range, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(groups))) stop("performed redundant work")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, group), .con_bar_range(values, group))
 })
 
 test_that("Outlying endpoints bypass the covered dot interval scan", {
   x <- c(-2, rep(c(0, 1), 610L))
-  f <- .con_dot_bins
-  environment(f) <- list2env(list("min" = function(z, ...) {
+  f <- with_test_bindings(.con_dot_bins, "min" = function(z, ...) {
     if (identical(substitute(z), quote(values)) && length(z) == length(x)) stop("performed redundant work")
     base::"min"(z, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, c(-1, 2)), .con_dot_bins(x, c(-1, 2)))
 })
 
@@ -4355,11 +4283,10 @@ test_that("Ordered distinct factor dot keys keep unit counts without hashing", {
 
 test_that("Single missing-aware endpoint quantiles scan only the requested bound", {
   x <- c(seq_len(1350L), NA_integer_, NA_integer_)
-  f <- .con_quantile_limits
-  environment(f) <- list2env(list(max = function(...) {
+  f <- with_test_bindings(.con_quantile_limits, max = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("performed redundant work")
     base::max(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, "q0"), .con_quantile_limits(x, "q0"))
 })
 
@@ -4376,31 +4303,28 @@ test_that("Singleton bar partitions use their observed value without SD work", {
 })
 
 test_that("Use a trailing missing observation when selecting quantile cleanup", {
-  f <- .con_quantile_limits
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.con_quantile_limits, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("unnecessary anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(seq_len(2048L), NA_integer_)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
 
 test_that("Count compact integer zoom values with one shifted index vector", {
-  f <- .con_quantile_limits
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(.con_quantile_limits, "+" = function(x, ...) {
     if (identical(substitute(x), quote(integers - as.integer(low)))) stop("unnecessary + call")
     base::`+`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-6L, 0L, 3L, 1L, 10L), 1200L)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
 
 test_that("Sample fractional zoom values before allocating integer codes", {
-  f <- .con_quantile_limits
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(.con_quantile_limits, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("unnecessary as.integer call")
     base::`as.integer`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.25, 5, 1, 2.5), 1200L)
   expect_identical(f(x, c("q25", "q75")), stats::quantile(x, c(.25, .75), na.rm = TRUE))
 })
@@ -4414,30 +4338,27 @@ test_that("Check dot run density before querying vector helpers", {
 })
 
 test_that("Classify repeated dot bins from the final value in each run", {
-  f <- .con_dot_bins
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_bins, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(2, NA, 1, 3, 0), each = 300L)
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
 })
 
 test_that("Rule out ascending dot scans when endpoints already decrease", {
-  f <- .con_dot_bins
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_bins, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered_values))) stop("unnecessary is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(7, rep(1:3, 3000L), -2)
   b <- c(0, 1, 2, 3)
   expect_identical(f(x, b), .con_dot_bins(x, b))
 })
 
 test_that("Compute dot limits directly for native samples", {
-  f <- .con_dot_breaks
-  environment(f) <- list2env(list("range" = function(...) stop("unnecessary range call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_breaks, "range" = function(...) stop("unnecessary range call"))
   x <- rep(c(9, 3, 1), 500L)
   expect_identical(f(x), seq(1, 9, length.out = 15L))
   expect_identical(f(1:1), 1L)
@@ -4445,43 +4366,39 @@ test_that("Compute dot limits directly for native samples", {
 
 test_that("Avoid an extra factor-level check while partitioning sparse bar groups", {
   scans <- 0L
-  f <- .con_bar_range
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.con_bar_range, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(levels(groups)))) {
       scans <<- scans + 1L
       if (scans > 1L) stop("unnecessary duplicate lookup")
     }
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   g <- factor(rep(1:3, 420L), levels = 1:2000)
   x <- seq_along(g)
   expect_identical(f(x, g), .con_bar_range(x, g))
 })
 
 test_that("Use the known truth value to check a single logical bar group", {
-  f <- .con_bar_range
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.con_bar_range, "all" = function(x, ...) {
     if (identical(substitute(x), quote(groups))) stop("unnecessary all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   g <- rep(FALSE, 1200L)
   expect_identical(f(seq_along(g), g), .con_bar_range(seq_along(g), g))
 })
 
 test_that("Return the observed bar domain when all groups are singletons", {
-  f <- .con_bar_range
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.con_bar_range, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(partitions))) stop("unnecessary vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   g <- factor(c("b", "a", NA), levels = c("b", "a"))
   x <- c(-1, 2, 3)
   expect_identical(f(x, g), c(-1, 3))
 })
 
 test_that("Skip dot break hashing when every interval is distinct", {
-  f <- .con_dot_breaks
-  environment(f) <- list2env(list("unique" = function(...) stop("unnecessary unique call")), parent = environment(f))
+  f <- with_test_bindings(.con_dot_breaks, "unique" = function(...) stop("unnecessary unique call"))
   expect_identical(f(0:14), 0:14)
   x <- c(1, 1 + .Machine$double.eps)
   expect_identical(.con_dot_breaks(x), x)
@@ -4503,14 +4420,13 @@ test_that("Test text repetition before requesting dot run sizes", {
 
 test_that("Inspect the dot factor level dictionary once for repeated keys", {
   reads <- 0L
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(levels(only_key)))) {
       reads <<- reads + 1L
       if (reads > 1L) stop("unnecessary anyNA call")
     }
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep(c("left", "right"), 700L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
@@ -4524,37 +4440,34 @@ test_that("Restrict factor dot run lookups to samples with repeated neighbours",
 
 test_that("Share sampled dot factor codes across validity and duplication checks", {
   reads <- 0L
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.con_dot_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(i), quote(first))) {
       reads <<- reads + 1L
       if (reads > 1L) stop("unnecessary second subset")
     }
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep(letters[3:1], each = 500L)))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
 
 test_that("Handle all missing logical dot groups as one observed key", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "order" = function(x, ...) {
     if (identical(substitute(x), quote(at))) stop("unnecessary order call")
     base::`order`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(NA, 1400L))
   expect_identical(f(d, "x"), data.frame(x = NA, n = 1400L))
 })
 
 test_that("Use a single lookup for early mixed logical dot representatives", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("unnecessary vapply call")
     base::`vapply`(x, ...)
   }, match = function(x, table, ...) {
     if (length(x) == 3L && length(table) > 32L) stop("scanned all rows for early keys")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(c(NA, TRUE, FALSE, NA), 400L))
   expect_identical(f(d, "x"), data.frame(x = c(NA, TRUE, FALSE), n = c(800L, 400L, 400L)))
   late <- data.frame(x = rep(c(TRUE, NA, FALSE), c(1200L, 1L, 3L)))
@@ -4562,51 +4475,46 @@ test_that("Use a single lookup for early mixed logical dot representatives", {
 })
 
 test_that("Avoid reordering logical dot counts already in key order", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "order" = function(x, ...) {
     if (identical(substitute(x), quote(at))) stop("unnecessary order call")
     base::`order`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(value = rep(c(FALSE, TRUE, NA), 400L))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
 
 test_that("Keep complete logical dot tallies without subsetting both counts", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.con_dot_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(tally))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(c(TRUE, FALSE), 600L))
   expect_identical(f(d, "x"), data.frame(x = c(TRUE, FALSE), n = c(600L, 600L)))
 })
 
 test_that("Walk packed dot grouping columns in descending index order", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(length(keys) - 1L)))) stop("unnecessary rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:3, 400)), b = rep(c(FALSE, TRUE), 600))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })
 
 test_that("Return a single dot group size without tabulating repeated identifiers", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "tabulate" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("unnecessary tabulate call")
     base::`tabulate`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(3L, 20L))
   expect_identical(f(d, "x"), data.frame(x = 3L, n = 20L))
 })
 
 test_that("Delay text representative rows until dot runs are compact", {
-  f <- .con_dot_counts
-  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+  f <- with_test_bindings(.con_dot_counts, "cumsum" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("unnecessary cumsum call")
     base::`cumsum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(id = rep(c("red", "blue"), 700L))
   expect_identical(f(d, names(d)), .con_dot_counts(d, names(d)))
 })

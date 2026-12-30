@@ -199,11 +199,10 @@ test_that("package library counts do not conflict with a comma decimal mark", {
 })
 
 test_that("Package inventory reuses display counts in the heading", {
-  f <- check_packages
-  environment(f) <- list2env(list("format" = function(x, ...) {
+  f <- with_test_bindings(check_packages, "format" = function(x, ...) {
     if (identical(substitute(x), quote(total))) stop("performed redundant work")
     base::"format"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(installed.packages = function(...) matrix("", 1250L, 1L),
                         .package = "utils")
   lines <- capture.output(result <- f())
@@ -222,8 +221,7 @@ test_that("A corrupt installed package cache falls back to package metadata", {
     if (!noCache) readRDS(dest)
     matrix("", 3L, 1L)
   }, .package = "utils")
-  f <- check_packages
-  environment(f) <- list2env(list(.libPaths = function() tempdir()), parent = environment(f))
+  f <- with_test_bindings(check_packages, .libPaths = function() tempdir())
   suppressWarnings(invisible(capture.output(out <- f())))
   expect_identical(calls, c(FALSE, TRUE))
   expect_identical(out[["Package_Count"]], c(3L, 3L))

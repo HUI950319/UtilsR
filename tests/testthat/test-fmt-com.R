@@ -838,13 +838,12 @@ test_that("paired size checks count only groups observed within each facet", {
     ggplot2::facet_wrap(ggplot2::vars(f))
   args <- list(plot = p, com_method = list(c("g001", "g002")), method.args = list(paired = TRUE))
   expected <- do.call(fmt_com, args)
-  fn <- fmt_com
-  environment(fn) <- list2env(list(table = function(...) {
+  fn <- with_test_bindings(fmt_com, table = function(...) {
     values <- list(...)
     if (length(values) > 1L && length(unique(values[[1L]])) * nlevels(values[[2L]]) > 1000L)
       stop("global paired count matrix")
     do.call(base::table, values)
-  }), parent = environment(fn))
+  })
   result <- do.call(fn, args)
   expect_identical(result$layers[[2L]]$data, expected$layers[[2L]]$data)
 })
@@ -872,12 +871,11 @@ test_that("paired ID validation checks row tuples without base row serialization
   d <- data.frame(x = rep(c("a", "b"), each = 3), y = c(1, 3, 5, 2, 6, 7), subject = rep(1:3, 2))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
   expected <- fmt_com(p, method.args = list(paired = TRUE, id = "subject"))
-  fn <- fmt_com
-  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+  fn <- with_test_bindings(fmt_com, anyDuplicated = function(x, ...) {
     if (is.data.frame(x) && identical(names(x), c("stratum", "comparison", "id")))
       stop("paired row serialization")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(p, method.args = list(paired = TRUE, id = "subject"))
   expect_identical(result$layers[[2L]]$data, expected$layers[[2L]]$data)
   d$subject[2] <- d$subject[1]
@@ -925,12 +923,11 @@ test_that("ordinary paired IDs reuse first occurrence group codes", {
   d <- data.frame(g = rep(c("A", "B"), each = 4L), y = c(1, 3, 4, 7, 2, 6, 5, 10),
     id = rep(c("p4", "p2", "p3", "p1"), 2L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_boxplot()
-  fn <- fmt_com
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(fmt_com, match = function(x, table, ...) {
     if (identical(substitute(x), quote(ids)) && identical(substitute(table), quote(unique(ids))))
       stop("rematched ordinary paired IDs")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) ggplot2::ggplot_build(f(p, method = "t.test",
     method.args = list(paired = TRUE, id = "id")))$data
   expect_identical(run(fn), run(fmt_com))
@@ -939,11 +936,10 @@ test_that("ordinary paired IDs reuse first occurrence group codes", {
 test_that("equal paired comparison counts skip deduplicating group sizes", {
   d <- data.frame(g = rep(c("A", "B"), each = 4L), y = c(1, 3, 4, 7, 2, 6, 5, 10))
   make <- function(d) ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_boxplot()
-  fn <- fmt_com
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(fmt_com, unique = function(x, ...) {
     if (identical(substitute(x), quote(n[n > 0L]))) stop("collected distinct counts for equal paired groups")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, d) ggplot2::ggplot_build(f(make(d), method = "t.test", method.args = list(paired = TRUE)))$data
   expect_identical(run(fn, d), run(fmt_com, d))
   expect_error(run(fn, d[-1L, ]), "unequal original sizes")
@@ -953,11 +949,10 @@ test_that("comparison bracket layout uses one scan of each context key", {
   d <- data.frame(x = rep(letters[1:3], each = 8L), y = rep(c(1, 2, 7, 9, 4, 5, 9, 11), 3L),
     g = rep(c("left", "right"), each = 4L, length.out = 24L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y, fill = g)) + ggplot2::geom_boxplot()
-  fn <- fmt_com
-  environment(fn) <- list2env(list("==" = function(e1, e2) {
+  fn <- with_test_bindings(fmt_com, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(context))) stop("rescanned every observation for a comparison context")
     base::"=="(e1, e2)
-  }), parent = environment(fn))
+  })
   run <- function(f) ggplot2::ggplot_build(f(p, label.y = c(12, 13)))$data
   expect_identical(run(fn), run(fmt_com))
 })
@@ -965,12 +960,11 @@ test_that("comparison bracket layout uses one scan of each context key", {
 test_that("unfaceted bracket layout skips the duplicate panel pass", {
   d <- data.frame(x = rep(letters[1:3], each = 4L), y = c(1, 4, 2, 5, 2, 6, 5, 9, 7, 8, 6, 10))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_boxplot()
-  fn <- fmt_com
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(fmt_com, rep = function(x, ...) {
     if (identical(x, 1L) && length(list(...)) == 1L && identical(list(...)[[1L]], 12L))
       stop("allocated a dummy panel for the unfaceted comparison layout")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) ggplot2::ggplot_build(f(p, label.y = c(12, 13)))$data
   expect_identical(run(fn), run(fmt_com))
 })
@@ -1001,11 +995,10 @@ test_that("paired IDs avoid names found through inherited dynamic facet lookups"
 })
 
 test_that("complete paired facet expressions keep their original row vectors", {
-  fn <- fmt_com
-  environment(fn) <- list2env(list("rep" = function(x, ...) {
+  fn <- with_test_bindings(fmt_com, "rep" = function(x, ...) {
     if (identical(substitute(x), quote(value)) && identical(length(x), list(...)[["length.out"]])) stop("unexpected rep in fmt_com")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = rep(rep(c("a", "b"), each = 3L), 2L),
     y = c(1, 3, 7, 2, 6, 9, 2, 8, 12, 3, 10, 16), panel = rep(c("left", "right"), each = 6L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
@@ -1159,12 +1152,11 @@ test_that("Fixed-position layers cannot compete as automatic sources for compari
 test_that("Comparison factors already aligned with the data need no recycling", {
   d <- data.frame(g = ordered(rep(c("A", "B"), each = 580L)), value = seq_len(1160L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, value)) + ggplot2::geom_boxplot()
-  f <- fmt_com
-  environment(f) <- list2env(list(rep = function(x, ...) {
+  f <- with_test_bindings(fmt_com, rep = function(x, ...) {
     if (identical(substitute(x), quote(x_data)) && length(x) > 1024L)
       stop("recycled comparison factor codes already aligned with data")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(com_stat(f(p, method = "t_test")), com_stat(fmt_com(p, method = "t_test")))
 })
 
@@ -1172,11 +1164,10 @@ test_that("Equivalent mapped layers share one comparison source", {
   d <- data.frame(g = rep(c("A", "B"), each = 4L), v = seq_len(8L))
   layer <- ggplot2::geom_boxplot(ggplot2::aes(g, v), data = d)
   p <- ggplot2::ggplot() + layer + layer + layer
-  f <- fmt_com
-  environment(f) <- list2env(list(vapply = function(X, ...) {
+  f <- with_test_bindings(fmt_com, vapply = function(X, ...) {
     if (identical(substitute(X), quote(candidates))) stop("collected every matching layer source")
     base::vapply(X, ...)
-  }), parent = environment(f))
+  })
   expect_identical(com_stat(f(p, method = "t_test")), com_stat(fmt_com(p, method = "t_test")))
   other <- ggplot2::geom_point(ggplot2::aes(g, v), data = transform(d, v = v + 1L))
   expect_error(f(p + other), "Statistical layer sources are ambiguous")
@@ -1184,11 +1175,10 @@ test_that("Equivalent mapped layers share one comparison source", {
 
 test_that("Ungrouped comparison layout vectors need no synthetic grouping rows", {
   p <- com_plot()
-  f <- fmt_com
-  environment(f) <- list2env(list(rep = function(x, ...) {
+  f <- with_test_bindings(fmt_com, rep = function(x, ...) {
     if (identical(x, "")) stop("repeated an ungrouped comparison context")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) com_y(fn(p, com_method = "all", label.y = c(8, 9, 10),
                                step.increase = 0, tip.length = 0))
   expect_identical(run(f), run(fmt_com))
@@ -1198,12 +1188,11 @@ test_that("Ungrouped comparison layout vectors need no synthetic grouping rows",
 test_that("Two complete comparison factor levels need no row-level uniqueness lookup", {
   d <- data.frame(g = factor(rep(c("B", "A"), 600L)), y = seq_len(1200L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_boxplot()
-  f <- fmt_com
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(fmt_com, unique = function(x, ...) {
     if (identical(substitute(x), quote(keys)) && length(x) == nrow(d))
       stop("deduplicated complete binary comparison groups")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) ggplot2::layer_data(fn(p, method = "t_test"), 2L)
   expect_identical(run(f), run(fmt_com))
 })
@@ -1298,11 +1287,10 @@ test_that("Comparison annotations keep observed factor group levels without refa
   d <- data.frame(x = factor(rep(c("b", "a"), each = 600L), levels = c("unused", "b", "a")),
                   y = rep(c(11, 12, 16, 17, 20), 240L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_boxplot()
-  f <- fmt_com
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(fmt_com, factor = function(x, ...) {
     if (is.factor(x) && length(x) >= 1024L) stop("reconverted every comparison factor label")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(ggplot2::ggplot_build(fn(p))$data)
   expect_identical(run(f), run(fmt_com))
 })
@@ -1319,12 +1307,11 @@ test_that("Factor comparison endpoints establish both observed groups", {
   d <- data.frame(g = factor(rep(c("control", "treatment"), each = n / 2L)),
                   y = rep(seq_len(n / 2L), 2L) + rep(c(0, .1), each = n / 2L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
-  fn <- fmt_com
-  environment(fn) <- list2env(list(min = function(x, ...) {
+  fn <- with_test_bindings(fmt_com, min = function(x, ...) {
     if (identical(substitute(x), quote(keys)) && length(x) == n)
       stop("ranged comparison groups already established by their endpoints")
     base::min(x, ...)
-  }), parent = environment(fn))
+  })
   get_layer <- function(f) ggplot2::ggplot_build(f(p, method = "t.test"))$data[[2L]]
   expect_identical(get_layer(fn), get_layer(fmt_com))
 })
@@ -1350,12 +1337,11 @@ test_that("Free comparison brackets match each legend context once", {
 
 test_that("Observed automatic pairs need no repeated membership checks", {
   p <- com_plot(iris)
-  f <- fmt_com
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(fmt_com, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(pair %in% available)))
       stop("rechecked an automatically selected pair")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   for (reference in list(NULL, 2L)) {
     label_y <- c(8, 9)
     run <- function(fn) suppressWarnings(com_stat(fn(p, ref.group = reference, label.y = label_y)))

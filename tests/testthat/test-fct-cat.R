@@ -872,11 +872,10 @@ test_that("sparse factor recodes avoid mapping the full levels dictionary", {
     class = c("ordered", "factor"))
   groups <- list("e" = c(2L, 6L), "third" = 3L, "empty" = 7L)
   expected <- .recode_factor(x, groups)
-  fn <- .recode_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (length(x) > 1000L) stop("full recode dictionary")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, groups), expected)
   expect_identical(levels(expected), c("e", "third"))
   expect_identical(as.integer(expected), c(1L, 2L, 1L, NA_integer_, 1L))
@@ -968,10 +967,9 @@ test_that("factor reversal reuses ordinary integer positions", {
     levels = c("b", NA_character_, "a", "unused"), class = c("ordered", "factor"))
   attr(x, "scores") <- 1:4
   original <- fct_cat(x, reverse = TRUE)
-  fn <- fct_cat
-  environment(fn) <- list2env(list(.relevel_factor = function(...) {
+  fn <- with_test_bindings(fct_cat, .relevel_factor = function(...) {
     stop("re-matched the complete reverse level dictionary")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, reverse = TRUE), original)
   expect_identical(as.integer(original), c(3L, 2L, NA_integer_, 4L))
   expect_identical(fn(x[FALSE], reverse = TRUE), fct_cat(x[FALSE], reverse = TRUE))
@@ -979,11 +977,10 @@ test_that("factor reversal reuses ordinary integer positions", {
 
 test_that("numeric factor reorder skips checking validated names", {
   x <- ordered(c("B", "A", NA, "C"), levels = c("A", "B", "C", "declared"))
-  fn <- fct_cat
-  environment(fn) <- list2env(list(setdiff = function(x, y, ...) {
+  fn <- with_test_bindings(fct_cat, setdiff = function(x, y, ...) {
     if (identical(substitute(x), quote(new_order))) stop("validated already resolved level names")
     base::setdiff(x, y, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, c(3L, 1L)), fct_cat(x, c(3L, 1L)))
   expect_error(fn(x, c(4L, 4L)), "duplicated")
   expect_error(fn(x, 5L), "between")
@@ -992,11 +989,10 @@ test_that("numeric factor reorder skips checking validated names", {
 test_that("repeated numeric factors group observations once and keep precise levels", {
   x <- rep(c(-Inf, 0, -0, 1, 1 + .Machine$double.eps, Inf, NA_real_, NaN), 1024L)
   names(x) <- paste0("r", seq_along(x))
-  fn <- .as_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.as_factor, match = function(x, table, ...) {
     if (length(x) > 4000L) stop("hashed the complete repeated numeric factor values twice")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expected <- .as_factor(x)
   expect_identical(fn(x), expected)
   expect_identical(length(levels(expected)), 5L)
@@ -1007,12 +1003,11 @@ test_that("positional factor reordering appends other levels by their index", {
   x <- structure(c(3L, NA_integer_, 2L, 4L, 1L), levels = c("B", NA_character_, "", "C"),
     class = c("ordered", "factor"))
   names(x) <- letters[1:5]
-  fn <- fct_cat
-  environment(fn) <- list2env(list(setdiff = function(x, y) {
+  fn <- with_test_bindings(fct_cat, setdiff = function(x, y) {
     if (identical(substitute(x), quote(cur)))
       stop("rematched factor labels after resolving positional selectors")
     base::setdiff(x, y)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, 4L, 2L), fct_cat(x, 4L, 2L))
   expect_identical(levels(fn(x, 4L, 2L)), c("C", NA_character_, "B", ""))
   expect_error(fn(x, 1L, 1L), "duplicated")
@@ -1045,12 +1040,11 @@ test_that("sparse binary factor grouping tallies observed levels once", {
 test_that("complete recoded factors retain their mapped level indices", {
   x <- ordered(c("b", "a", "c", "b", NA), levels = c("a", "b", "c"))
   groups <- list(any = c(2L, 3L), ref = 1L)
-  fn <- .recode_factor
-  environment(fn) <- list2env(list(cumsum = function(x) {
+  fn <- with_test_bindings(.recode_factor, cumsum = function(x) {
     if (identical(substitute(x), quote(used)) && all(x))
       stop("compressed level IDs with no unused output levels")
     base::cumsum(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f, values) f(values, groups, checked_indices = TRUE)
   expect_identical(draw(fn, x), draw(.recode_factor, x))
   y <- x[is.na(x) | x == "a"]
@@ -1059,11 +1053,10 @@ test_that("complete recoded factors retain their mapped level indices", {
 
 test_that("unnamed factor groups use their positions without a placeholder name vector", {
   x <- factor(letters[1:5])
-  f <- fct_to_group
-  environment(f) <- list2env(list(rep = function(x, ...) {
+  f <- with_test_bindings(fct_to_group, rep = function(x, ...) {
     if (identical(x, "")) stop("built blank names for every unnamed factor group")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, list(c(1L, 3L), 4L)), fct_to_group(x, list(c(1L, 3L), 4L)))
   themed <- setNames(list(c(1L, 3L), 4L), c("selected", NA_character_))
   expect_identical(f(x, themed), fct_to_group(x, themed))
@@ -1072,33 +1065,30 @@ test_that("unnamed factor groups use their positions without a placeholder name 
 test_that("fully observed factor recodes skip allocation of an output coverage mask", {
   x <- ordered(c("b", NA, "a", "a", "c"), levels = c("c", "b", "a"))
   g <- list(early = 3L, later = c(1L, 2L))
-  fn <- .recode_factor
-  environment(fn) <- list2env(list(logical = function(length) {
+  fn <- with_test_bindings(.recode_factor, logical = function(length) {
     if (identical(substitute(length), quote(base::length(new_levels))) ||
         identical(substitute(length), quote(length(new_levels))))
       stop("allocated recode output coverage mask")
     base::logical(length)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, g, checked_indices = TRUE), fct_cat(x, groups = g))
 })
 
 test_that("complete and incomplete logical factor encodings need no match", {
-  fn <- .as_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.as_factor, match = function(x, table, ...) {
     if (is.logical(x)) stop("rematched logical factor values")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   forms <- list(c(a = TRUE, b = NA), c(FALSE, NA, FALSE), c(TRUE, NA, FALSE), c(NA, NA), logical())
   for (x in forms) expect_identical(fn(x), factor(x))
 })
 
 test_that("character factor orders reuse matched level positions", {
   x <- ordered(c("a", "c", "d", "a"), levels = c("a", "b", "c", "d"))
-  fn <- fct_cat
-  environment(fn) <- list2env(list(setdiff = function(x, y, ...) {
+  fn <- with_test_bindings(fct_cat, setdiff = function(x, y, ...) {
     if (is.character(x) && is.character(y)) stop("recomputed a set difference for factor reordering")
     base::setdiff(x, y, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, c("c", "a")), fct_cat(x, c("c", "a")))
   expect_identical(levels(fn(x, c("c", "a"))), c("c", "a", "b", "d"))
   x <- addNA(x)
@@ -1108,11 +1098,10 @@ test_that("character factor orders reuse matched level positions", {
 })
 
 test_that("repeated ordinary numeric factors avoid row-wide dictionary flags", {
-  f <- .as_factor
-  environment(f) <- list2env(list(duplicated = function(x, ...) {
+  f <- with_test_bindings(.as_factor, duplicated = function(x, ...) {
     if (length(x) > 1000L) stop("built a row-wide flag for numeric factor labels")
     base::duplicated(x, ...)
-  }), parent = environment(f))
+  })
   x <- stats::setNames(rep(c(1.5, 1 + 2^-52, 1, NA_real_, NaN), 300L), as.character(1:1500))
   expected <- structure(rep(c(3L, 2L, 1L, NA_integer_, NA_integer_), 300L),
     names = names(x), levels = c("1", "1.0000000000000002", "1.5"), class = "factor")
@@ -1121,12 +1110,11 @@ test_that("repeated ordinary numeric factors avoid row-wide dictionary flags", {
 
 test_that("sparse factors with one present code reuse the same remapped row code", {
   d <- ordered(rep("x5", 15L), levels = paste0("x", 1:2000L))
-  f <- .relevel_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.relevel_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && !anyNA(x))
       stop("rehash of one complete relevelled code")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   reordered <- rev(levels(d))
   expect_identical(f(d, reordered), ordered(rep("x5", 15L), levels = reordered))
   d[1L] <- NA
@@ -1134,11 +1122,10 @@ test_that("sparse factors with one present code reuse the same remapped row code
 })
 
 test_that("single complete sparse category recoding skips a row match", {
-  fn <- .recode_factor
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.recode_factor, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && !anyNA(x)) stop("unnecessary match in .recode_factor")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- ordered(rep("g2", 6L), levels = paste0("g", 1:100))
   recode <- list(replaced = 2L)
   out <- fn(x, recode, checked_indices = TRUE)
@@ -1148,11 +1135,10 @@ test_that("single complete sparse category recoding skips a row match", {
 })
 
 test_that("strictly ordered numeric categories have known row codes", {
-  fn <- .as_factor
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.as_factor, "match" = function(x, table, ...) {
     if (length(x) == 1200L && is.numeric(x) && !is.unsorted(x, strictly = TRUE)) stop("unexpected match in .as_factor")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- stats::setNames(seq_len(1200L), paste0("x", seq_len(1200L)))
   expect_identical(fn(x), factor(x))
   expect_identical(fn(c(1, 1 + .Machine$double.eps)), .as_factor(c(1, 1 + .Machine$double.eps)))
@@ -1160,11 +1146,10 @@ test_that("strictly ordered numeric categories have known row codes", {
 })
 
 test_that("data frame factor relabelling reuses verified column positions", {
-  fn <- fct_label.data.frame
-  environment(fn) <- list2env(list("[[" = function(x, i, ...) {
+  fn <- with_test_bindings(fct_label.data.frame, "[[" = function(x, i, ...) {
     if (identical(substitute(i), quote(v)) && is.data.frame(x)) stop("unexpected [[ in fct_label.data.frame")
     base::"[["(x, i, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(before = 1:3, value = ordered(c("a", "b", "a")), across = 3:1)
   expect_identical(fn(d, value, c("low", "high")), fct_label(d, value, c("low", "high")))
   expect_error(fn(d, "absent", c("a", "b")), "not found")
@@ -1215,10 +1200,9 @@ test_that("character recode groups share one lookup against a wide set of levels
 test_that("sorted distinct character inputs already define their factor dictionary", {
   x <- sort(c("z", "e", "\u00e9", "A", "a", "b", "B", "Z"))
   names(x) <- letters[seq_along(x)]
-  fn <- .as_factor
-  environment(fn) <- list2env(list(factor = function(...) {
+  fn <- with_test_bindings(.as_factor, factor = function(...) {
     stop("recomputed the dictionary for an already ordered unique input")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), factor(x))
   for (other in list(c("b", "a"), c("x", "x"), c("a", NA_character_))) {
     expect_identical(fct_cat(other), factor(other))
@@ -1264,12 +1248,11 @@ test_that("validated scalar integer indices avoid the vector extrema path", {
 test_that("Keep complete factors when an explicit recode is identical", {
   x <- ordered(rep(c("a", "b", "c", NA), 100L), levels = c("a", "b", "c"))
   attr(x, "scores") <- c(a = 2, b = 5, c = 8)
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(target_id)) && identical(substitute(i), quote(x)))
       stop("remapped rows for an identical factor recode")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   recode <- list(a = "a", b = "b", c = "c")
   expect_identical(f(x, recode), x)
   expect_identical(levels(.recode_factor(x[x != "b" & !is.na(x)], recode)), c("a", "c"))
@@ -1287,23 +1270,21 @@ test_that("Match multiple character keys together in mixed recode lists", {
               levels = sprintf("k%03d", seq_len(1000L)))
   recode <- list(left = c("k001", "k091"), middle = 15L, absent = character(),
                  right = "k128")
-  f <- .recode_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (identical(substitute(table), quote(lvls)) && identical(substitute(x), quote(i)))
       stop("matched mixed recode labels one group at a time")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, recode), .recode_factor(x, recode))
   recode$right <- "unknown"
   expect_error(f(x, recode), "not found")
 })
 
 test_that("Constant numeric factor inputs need no dictionary", {
-  convert <- .as_factor
-  environment(convert) <- list2env(list(
+  convert <- with_test_bindings(.as_factor,
     unique = function(x, ...) stop("hashed a constant numeric factor"),
     tabulate = function(x, ...) stop("tabulated a constant numeric factor")
-  ), parent = environment(convert))
+  )
   for (key in list(2L, 8.125, -Inf, -0)) {
     v <- setNames(rep.int(key, 4000L), paste0("r", seq_len(4000L)))
     expect_identical(convert(v), factor(v))
@@ -1314,11 +1295,10 @@ test_that("Constant numeric factor inputs need no dictionary", {
 })
 
 test_that("Identity label edits reuse complete factors", {
-  relabel <- fct_cat
-  environment(relabel) <- list2env(list(anyDuplicated = function(x, ...) {
+  relabel <- with_test_bindings(fct_cat, anyDuplicated = function(x, ...) {
     if (is.character(x) && length(x) >= 3000L) stop("hashed unchanged labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(relabel))
+  })
   d <- factor(sprintf("level%04d", seq_len(4000L)))
   attr(d, "scores") <- seq_along(levels(d))
   expect_identical(relabel(d, new_labels = levels(d)), d)
@@ -1327,10 +1307,9 @@ test_that("Identity label edits reuse complete factors", {
 })
 
 test_that("Complete one-level binary factors need no classification", {
-  collapse <- .do_binary
-  environment(collapse) <- list2env(list(tabulate = function(...) {
+  collapse <- with_test_bindings(.do_binary, tabulate = function(...) {
     stop("classified a complete one-level factor")
-  }), parent = environment(collapse))
+  })
   v <- ordered(rep.int("same", 4000L))
   attr(v, "scores") <- 7L
   expect_identical(collapse(v, 1L), v)
@@ -1368,12 +1347,11 @@ test_that("Descending distinct numeric factor values need no key sort", {
 
 test_that("Compact one-based factor values keep their existing codes", {
   v <- setNames(rep(c(3L, 1L, NA_integer_), 550L), paste0("row", 1:1650))
-  f <- .as_factor
-  environment(f) <- list2env(list("-" = function(a, b) {
+  f <- with_test_bindings(.as_factor, "-" = function(a, b) {
     if (!missing(b) && identical(substitute(a), quote(x)) && identical(b, 1L))
       stop("rebased an existing compact factor code")
     if (missing(b)) base::"-"(a) else base::"-"(a, b)
-  }), parent = environment(f))
+  })
   expect_identical(f(v), .as_factor(v))
   expect_identical(levels(f(v)), c("1", "3"))
   expect_identical(f(v + 5L), .as_factor(v + 5L))
@@ -1381,10 +1359,9 @@ test_that("Compact one-based factor values keep their existing codes", {
 
 test_that("Compact whole-valued doubles preserve exact factor levels and names", {
   v <- setNames(rep(c(18, -6, 2, NA_real_, NaN), 450L), paste0("row", seq_len(2250L)))
-  f <- .as_factor
-  environment(f) <- list2env(list(.pal_use_unique = function(...) {
+  f <- with_test_bindings(.as_factor, .pal_use_unique = function(...) {
     stop("hashed compact whole-valued double factor codes")
-  }), parent = environment(f))
+  })
   expect_identical(f(v), .as_factor(v))
   expect_identical(levels(f(v)), c("-6", "2", "18"))
   expect_identical(names(f(v)), names(v))
@@ -1395,11 +1372,10 @@ test_that("Sparse recodes keep true missing rows beside one occupied level", {
   x <- structure(rep(c(length(lvls), NA_integer_), 600L), levels = lvls,
                  class = c("ordered", "factor"))
   names(x) <- paste0("row", seq_along(x))
-  fn <- .recode_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed))) stop("matched sparse rows to their one level")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(x, list(Unknown = length(lvls)))
   expect_identical(run(fn), run(.recode_factor))
   expect_identical(levels(run(fn)), "Unknown")
@@ -1408,11 +1384,10 @@ test_that("Sparse recodes keep true missing rows beside one occupied level", {
 
 test_that("Long double-stored factor indices retain value and validate their range", {
   x <- stats::setNames(as.double(rev(seq_len(1200L))), paste0("r", 1:1200))
-  f <- .check_integer_index
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(.check_integer_index, is.finite = function(x) {
     if (length(x) == 1200L) stop("built finite flags for valid double level indices")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, "ref_idx", 1200L), as.integer(x))
   expect_error(.check_integer_index(c(x[-1L], 1.5), "ref_idx", 1200L), "finite integer")
   expect_error(.check_integer_index(x, "ref_idx", 1199L), "between")
@@ -1423,10 +1398,9 @@ test_that("Many scalar factor groups keep their recoded order and validation", {
   x <- ordered(seq_len(n), levels = seq_len(n))
   names(x) <- paste0("r", seq_len(n))
   groups <- stats::setNames(as.list(rev(seq_len(n))), sprintf("label%04d", seq_len(n)))
-  f <- fct_cat
-  environment(f) <- list2env(list(.check_integer_index = function(...) {
+  f <- with_test_bindings(fct_cat, .check_integer_index = function(...) {
     stop("validated each scalar grouping separately")
-  }), parent = environment(f))
+  })
   expect_identical(f(x, groups = groups), fct_cat(x, groups = groups))
   groups[[321L]] <- NA_integer_
   expect_error(fct_cat(x, groups = groups), "label0321")
@@ -1436,11 +1410,10 @@ test_that("Sparse factor reordering keeps the single observed code and missing n
   lvls <- sprintf("value%04d", 1:2400)
   x <- ordered(rep(c(lvls[[1201L]], NA_character_), 550L), levels = lvls)
   names(x) <- paste0("row", seq_along(x))
-  f <- .relevel_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.relevel_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched sparse relevel rows to one code")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   target <- rev(lvls)
   expect_identical(f(x, target), .relevel_factor(x, target))
   expect_identical(as.integer(f(x, target)), rep(c(1200L, NA_integer_), 550L))
@@ -1474,11 +1447,10 @@ test_that("Native sorted integer categories use run codes even across wide range
 })
 
 test_that("Verified singleton recodes never recycle one label per original level", {
-  f <- .recode_factor
-  environment(f) <- list2env(list(rep = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, rep = function(x, ...) {
     if (identical(substitute(x), quote(names(newlevels)))) stop("repeated validated singleton labels")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "c", NA, "b"))
   groups <- list(first = 1L, second = 2L, last = 3L)
   expect_identical(f(x, groups, checked_indices = TRUE, indices = 1:3), fct_to_group(x, groups))
@@ -1491,12 +1463,11 @@ test_that("Verified singleton recodes never recycle one label per original level
 
 test_that("Valid native integer indexes use inclusive bounds without a separate missing check", {
   x <- stats::setNames(seq_len(1300L), paste0("x", seq_len(1300L)))
-  f <- .check_integer_index
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(.check_integer_index, anyNA = function(x, ...) {
     if (is.integer(x) && length(x) == 1300L && !base::anyNA(x))
       stop("scanned valid native integer indexes for missing values again")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, "x", 1300L), unname(x))
   expect_error(f(replace(x, 21L, NA_integer_), "x", 1300L), "finite integer")
 })
@@ -1505,23 +1476,21 @@ test_that("Strictly ordered sparse rows reuse the level reordering positions", {
   n <- 1300L
   x <- ordered(seq.int(1L, 2L * n, by = 2L), levels = seq_len(2L * n))
   names(x) <- paste0("r", seq_along(x))
-  f <- .relevel_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.relevel_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && length(x) == n)
       stop("matched aligned sparse relevel codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   perm <- rev(seq_len(nlevels(x)))
   expect_identical(f(x, levels(x)[perm], perm), .relevel_factor(x, levels(x)[perm], perm))
 })
 
 test_that("Repeated plain text factor levels keep their row names", {
   n <- 1550L
-  encode <- .as_factor
-  environment(encode) <- list2env(list(factor = function(x, ...) {
+  encode <- with_test_bindings(.as_factor, factor = function(x, ...) {
     if (is.character(x) && length(x) == n) stop("factored each copy of one text level")
     base::factor(x, ...)
-  }), parent = environment(encode))
+  })
   for (label in c("one observed group", "")) {
     x <- stats::setNames(rep.int(label, n), paste0("row", seq_len(n)))
     expect_identical(encode(x), factor(x))
@@ -1533,11 +1502,10 @@ test_that("Ordered sparse recodes preserve names and mapped values directly", {
   x <- ordered(key[seq.int(2L, 2800L, by = 2L)], levels = key)
   names(x) <- paste0("row", seq_along(x))
   map <- list(A = c(2L, 4L), B = c(10L, 12L))
-  f <- .recode_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("rematched ordered sparse recode rows")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   actual <- f(x, map, checked_indices = TRUE)
   expect_identical(actual, fct_to_group(x, map))
   expect_identical(names(actual), names(x))
@@ -1548,13 +1516,12 @@ test_that("Sparse integer category runs retain named codes without adjacent slic
   sizes <- c(605L, 520L, 420L)
   values <- c(-9000L, 44L, 3000L)
   x <- stats::setNames(rep(values, sizes), paste0("r", seq_len(sum(sizes))))
-  f <- .as_factor
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.as_factor, which = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(x[-1L] != x[-n])))
       stop("sliced each adjacent integer category row")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(x))
 })
 
@@ -1562,11 +1529,10 @@ test_that("Sorted double factor runs retain precise levels and names", {
   keys <- c(0, 1, 1 + .Machine$double.eps, seq(2, 300, length.out = 90L))
   x <- stats::setNames(rep(keys, each = 18L), paste0("row", seq_len(18L * length(keys))))
   x[2:18] <- -0
-  f <- .as_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.as_factor, unique = function(x, ...) {
     if (is.double(x) && length(x) >= length(keys) * 18L) stop("hashed sorted repeated double levels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   want <- structure(rep(seq_along(keys), each = 18L), names = names(x),
                     class = "factor", levels = sprintf("%.17g", keys))
   expect_identical(f(x), want)
@@ -1579,12 +1545,11 @@ test_that("Wide factor recoding retains labels across grouped integer blocks", {
   x <- ordered(dictionary, levels = dictionary)
   groups <- stats::setNames(lapply(seq_len(size), function(i) c(2L * i - 1L, 2L * i)),
                            sprintf("group-%05d", seq_len(size)))
-  f <- fct_cat
-  environment(f) <- list2env(list(.check_integer_index = function(x, arg_name, n_levels) {
+  f <- with_test_bindings(fct_cat, .check_integer_index = function(x, arg_name, n_levels) {
     if (length(x) == 2L && startsWith(arg_name, "groups$"))
       stop("validated two factor indices for each group separately")
     .check_integer_index(x, arg_name, n_levels)
-  }), parent = environment(f))
+  })
   out <- f(x, groups = groups)
   expect_identical(levels(out), names(groups))
   expect_identical(as.integer(out), rep(seq_len(size), each = 2L))
@@ -1599,11 +1564,10 @@ test_that("Decreasing repeated numeric factor keys preserve exact ascending labe
   x[length(x) - 8L] <- -0
   names(x) <- paste0("r", seq_along(x))
   expected <- .as_factor(x)
-  f <- .as_factor
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.as_factor, unique = function(x, ...) {
     if (is.double(x) && length(x) >= 1024L) stop("hashed decreasing repeated factor keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), expected)
   expect_identical(levels(f(x))[1:3], c("0", "1", "1.0000000000000002"))
 })
@@ -1625,12 +1589,11 @@ test_that("Ordered calendar factors retain their levels without rematching obser
   raw <- rep(c(17.75, 2.5, -12.25), c(750L, 520L, 465L))
   inputs <- list(structure(rev(raw), class = "Date"),
                  structure(raw, class = c("POSIXct", "POSIXt"), tzone = "UTC"))
-  f <- .as_factor
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(.as_factor, factor = function(x, ...) {
     if (inherits(x, c("Date", "POSIXct")) && length(x) == length(raw))
       stop("factored every repeated calendar observation")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   for (x in inputs) {
     names(x) <- paste0("row", seq_along(x))
     expect_identical(f(x), factor(x))
@@ -1640,21 +1603,19 @@ test_that("Ordered calendar factors retain their levels without rematching obser
 test_that("Sorted text factors use observed contiguous levels directly", {
   levels <- sort(c("ABC", "\u00e9", "start", ""))
   x <- setNames(rep(levels, c(330L, 600L, 320L, 250L)), paste0("k", 1:1500))
-  f <- .as_factor
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(.as_factor, factor = function(x, ...) {
     if (length(x) == 1500L) stop("factored every consecutive text row")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(x))
 })
 
 test_that("Binary factor edges can establish both observed levels directly", {
   x <- ordered(c(rep(c("ref", NA, "other"), 500L), "other"), levels = c("ref", "other", "unused"))
-  f <- .do_binary
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(.do_binary, tabulate = function(bin, nbins, ...) {
     if (nbins == 2L && length(bin) == length(x)) stop("counted already established binary levels")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
@@ -1662,11 +1623,10 @@ test_that("Recode contiguous observed factor levels without matching every spars
   values <- rep(c(980L, NA_integer_, 981L, 982L, 980L), 265L)
   x <- structure(values, levels = sprintf("v%05d", seq_len(5400L)), class = "factor",
                  names = paste0("j", seq_along(values)))
-  f <- .recode_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched every contiguous sparse factor row")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   args <- list(newlevels = list("pair" = c(980L, 982L)), checked_indices = TRUE)
   expect_identical(do.call(f, c(list(x), args)), do.call(.recode_factor, c(list(x), args)))
 })
@@ -1688,23 +1648,21 @@ test_that("Distinct ordered dates and timestamps do not allocate factor runs", {
 
 test_that("Distinct integer factor labels do not need a text dictionary", {
   x <- seq.int(-8000L, 8000L, by = 4L)
-  f <- .as_factor
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(.as_factor, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(labels)) && length(x) > 1024L)
       stop("checked for duplicate integer factor labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(x))
   expect_identical(f(rev(x)), factor(rev(x)))
 })
 
 test_that("Compact numeric factor offsets keep signed integer limits", {
   x <- rep(c(12L, 10L, 13L, NA_integer_), 450L)
-  f <- .as_factor
-  environment(f) <- list2env(list("+" = function(a, b) {
+  f <- with_test_bindings(.as_factor, "+" = function(a, b) {
     if (length(a) == length(x) && identical(b, 1L)) stop("allocated the second numeric factor offset")
     .Primitive("+")(a, b)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(x))
   edge <- rep(-.Machine$integer.max + c(2L, 0L, 1L, NA_integer_), 450L)
   expect_identical(.as_factor(edge), factor(edge))
@@ -1713,11 +1671,10 @@ test_that("Compact numeric factor offsets keep signed integer limits", {
 test_that("An all missing numeric factor does not build a dictionary", {
   x <- rep(c(NA_real_, NaN), 850L)
   names(x) <- paste0("subject", seq_along(x))
-  f <- .as_factor
-  environment(f) <- list2env(list(.pal_use_unique = function(values) {
+  f <- with_test_bindings(.as_factor, .pal_use_unique = function(values) {
     if (length(values) == length(x) && all(is.na(values))) stop("grouped an all missing numeric factor")
     .pal_use_unique(values)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .as_factor(x))
   expect_identical(levels(f(x)), character())
   x[[10L]] <- Inf
@@ -1729,22 +1686,20 @@ test_that("Contiguous sparse factor levels relevel without matching every row", 
   x <- structure(rep(c(3502L, 3504L, NA, 3503L), 400L), levels = levels, class = "factor")
   target <- rev(levels)
   expected <- .relevel_factor(x, target)
-  f <- .relevel_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.relevel_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched each contiguous factor code")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, target), expected)
   expect_identical(as.character(expected), as.character(x))
 })
 
 test_that("Descending character runs preserve factor order and names", {
   x <- setNames(rep(c("z", "b", "a"), c(1100L, 330L, 610L)), paste0("r", seq_len(2040L)))
-  f <- .as_factor
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(.as_factor, factor = function(x, ...) {
     if (is.character(x) && length(x) >= 1024L) stop("factored all descending character rows")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(x))
 })
 
@@ -1753,23 +1708,21 @@ test_that("Mixed singleton and empty recodes use previously validated indices", 
   picked <- seq.int(1L, 1300L, by = 2L)
   groups[picked] <- as.list(picked)
   x <- factor(seq_len(1400L))
-  f <- fct_to_group
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(fct_to_group, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(selected)) && identical(substitute(FUN), quote(as.integer)))
       stop("coerced each already checked recode index")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, groups), fct_to_group(x, groups))
 })
 
 test_that("An already leading factor selection does not create a complement", {
   x <- ordered(rep(c("a", "b", "c"), 500L), levels = c("a", "b", "c", "d"))
-  f <- fct_cat
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(fct_cat, rep.int = function(x, times) {
     if (identical(x, TRUE) && identical(substitute(times), quote(length(cur))))
       stop("built a complement for the unchanged factor")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, 1:2), x)
   expect_identical(f(x, integer()), x)
   expect_error(f(x, 2:1), "built a complement for the unchanged factor")
@@ -1795,11 +1748,10 @@ test_that("A matching factor level prefix needs no lookup and retains its attrib
   levels <- sprintf("lv%04d", 1:1300)
   x <- structure(c(1L, 10L, NA_integer_), levels = levels, class = "factor",
                  label = "Category")
-  f <- fct_cat
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(fct_cat, match = function(x, table, ...) {
     if (identical(substitute(x), quote(new_order))) stop("looked up a factor prefix already in order")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, levels[1:300]), x)
   expect_identical(fct_cat(x, levels[1:300]), x)
 })
@@ -1810,11 +1762,10 @@ test_that("Sorted replacement labels keep factor codes and metadata", {
     levels = sprintf("old_%04d", seq_len(200L))), paste0("row", seq_len(51L)))
   attr(x, "label") <- "Band"
   expected <- fct_cat(x, new_labels = labels)
-  f <- fct_cat
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(fct_cat, anyDuplicated = function(x, ...) {
     if (identical(x, labels)) stop("hashed sorted replacement labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, new_labels = labels), expected)
   expect_identical(levels(expected), labels)
   expect_identical(attr(expected, "label"), "Band")
@@ -1835,11 +1786,10 @@ test_that("Opposite logical endpoints suffice to declare both factor levels", {
 
 test_that("Long double factor indices reuse the checked integer conversion", {
   x <- seq_len(1700L) / 1
-  fn <- .check_integer_index
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(.check_integer_index, trunc = function(x, ...) {
     if (length(x) > 1024L && all(x == base::trunc(x))) stop("truncated already convertible factor indices")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, "indices", length(x)), seq_along(x))
   expect_error(fn(c(1, 2.5), "indices", 3L), "finite integer values")
   expect_error(fn(c(1, 5), "indices", 3L), "between 1 and 3")
@@ -1847,12 +1797,11 @@ test_that("Long double factor indices reuse the checked integer conversion", {
 
 test_that("All-missing sparse factors do not look up empty recode targets", {
   x <- ordered(rep.int(NA_character_, 1300L), levels = sprintf("k%04d", 1:5400))
-  fn <- .recode_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.recode_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && !length(table))
       stop("looked up wholly missing factor codes")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, list(known = "k0001")), ordered(rep.int(NA_character_, 1300L)))
   expect_error(fn(x, list(known = "unseen")), "not found")
 })
@@ -1861,11 +1810,10 @@ test_that("Ascending recode positions establish uniqueness without a hash table"
   x <- ordered(seq_len(1536L), levels = seq_len(1536L))
   groups <- list(lo = 1:768, hi = 769:1536)
   expected <- .recode_factor(x, groups, checked_indices = TRUE)
-  recode <- .recode_factor
-  environment(recode) <- list2env(list(anyDuplicated = function(x, ...) {
+  recode <- with_test_bindings(.recode_factor, anyDuplicated = function(x, ...) {
     if (length(x) == 1536L) stop("hashed ascending recode positions")
     base::anyDuplicated(x, ...)
-  }), parent = environment(recode))
+  })
   expect_identical(recode(x, groups, checked_indices = TRUE), expected)
   expect_identical(levels(expected), c("lo", "hi"))
 })
@@ -1875,11 +1823,10 @@ test_that("Plain numeric factor groups share one checked index vector", {
   x <- ordered(seq_len(n), levels = seq_len(n))
   g <- stats::setNames(as.list(as.double(seq_len(n))), paste0("group", seq_len(n)))
   expected <- fct_cat(x, groups = g)
-  recode <- fct_cat
-  environment(recode) <- list2env(list(.check_integer_index = function(x, ...) {
+  recode <- with_test_bindings(fct_cat, .check_integer_index = function(x, ...) {
     if (length(x) == 1L) stop("validated each numeric recode group")
     .check_integer_index(x, ...)
-  }), parent = environment(recode))
+  })
   expect_identical(recode(x, groups = g), expected)
   expect_identical(levels(expected), names(g))
   g[[10L]] <- 2.5
@@ -1888,21 +1835,19 @@ test_that("Plain numeric factor groups share one checked index vector", {
 
 test_that("Unnamed factor positions do not allocate a vector of missing argument names", {
   input <- ordered(c("a", "b", NA, "c"), levels = letters[1:3])
-  reorder <- fct_cat
-  environment(reorder) <- list2env(list(logical = function(length = 0L) {
+  reorder <- with_test_bindings(fct_cat, logical = function(length = 0L) {
     if (identical(substitute(length), quote(length(dots)))) stop("allocated a mask for unnamed factor arguments")
     base::logical(length)
-  }), parent = environment(reorder))
+  })
   expect_identical(reorder(input, 3L, 1L), fct_cat(input, 3L, 1L))
   expect_error(reorder(input, 3L, a = 1L), "must be ALL named")
 })
 
 test_that("Small native factor index vectors reuse validated extrema", {
-  check <- .check_integer_index
-  environment(check) <- list2env(list(anyNA = function(x, ...) {
+  check <- with_test_bindings(.check_integer_index, anyNA = function(x, ...) {
     if (is.integer(x)) stop("checked native index missingness again")
     base::anyNA(x, ...)
-  }), parent = environment(check))
+  })
   expect_identical(check(c(first = 3L, second = 2L, last = 1L), "ref_idx", 3L), c(3L, 2L, 1L))
   expect_error(.check_integer_index(c(1L, NA_integer_), "ref_idx", 3L), "finite integer")
   expect_error(.check_integer_index(c(1L, 4L), "ref_idx", 3L), "between 1 and 3")
@@ -1911,11 +1856,10 @@ test_that("Small native factor index vectors reuse validated extrema", {
 test_that("Wholly missing native integers do not need two factor range probes", {
   x <- stats::setNames(rep.int(NA_integer_, 1500L), rep.int("missing", 1500L))
   expected <- .as_factor(x)
-  convert <- .as_factor
-  environment(convert) <- list2env(list(max = function(...) {
+  convert <- with_test_bindings(.as_factor, max = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("read a second integer missingness sentinel")
     base::max(...)
-  }), parent = environment(convert))
+  })
   expect_identical(convert(x), expected)
   nonfinite <- c(NA_real_, -Inf, rep.int(NA_real_, 1498L))
   expect_identical(levels(.as_factor(nonfinite)), "-Inf")
@@ -1926,32 +1870,29 @@ test_that("Binary factor splits index native codes without an integer copy", {
   x <- ordered(rep(c("early", "late", NA, "mid"), 510L),
                levels = c("early", "mid", "late"))
   names(x) <- rep(c("p", "q"), length.out = length(x))
-  f <- .do_binary
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(.do_binary, as.integer = function(x, ...) {
     if (is.factor(x) && length(x) > 2000L) stop("copied the factor codes before applying the binary lookup")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, c(1L, 3L)), fct_cat(x, ref_idx = c(1L, 3L)))
 
 })
 
 test_that("Releveling a wholly missing sparse factor keeps its missing positions directly", {
   x <- ordered(rep.int(NA_integer_, 1200L), levels = seq_len(1600L))
-  f <- .relevel_factor
-  environment(f) <- list2env(list("match" = function(v, ...) {
+  f <- with_test_bindings(.relevel_factor, "match" = function(v, ...) {
     if (identical(substitute(v), quote(tally$row_codes))) stop("performed redundant work")
     base::"match"(v, ...)
-  }), parent = environment(f))
+  })
   want <- rev(levels(x))
   expect_identical(f(x, want, rev(seq_along(want))), .relevel_factor(x, want, rev(seq_along(want))))
 })
 
 test_that("All-missing binary factors allocate only final missing codes", {
-  f <- .do_binary
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(NA_character_, 1600L), levels = c("control", "treatment"))
   names(x) <- paste0("row", seq_along(x))
   out <- f(x, 1:2)
@@ -1964,33 +1905,30 @@ test_that("Single-target factor recodes handle fully missing codes without a mas
   x <- ordered(rep(NA_character_, 1500L), levels = c("a", "b"))
   names(x) <- paste0("row", seq_along(x))
   expected <- fct_cat(x, any = c("a", "b"))
-  f <- .recode_factor
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "is.na" = function(x, ...) {
     if (is.integer(x) && length(x) == 1500L) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, list(any = c("a", "b"))), expected)
   expect_identical(levels(expected), character())
 })
 
 test_that("Native integer index vectors use validated plain storage", {
   plain <- rep.int(c(1L, 3L, 2L), 420L)
-  f <- .check_integer_index
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(.check_integer_index, "as.integer" = function(x, ...) {
     if (identical(x, plain)) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(plain, "recode index", 3L), plain)
   expect_identical(f(setNames(plain, seq_along(plain)), "recode index", 3L), plain)
   expect_error(f(c(plain, NA_integer_), "recode index", 3L), "finite integer")
 })
 
 test_that("Reverse factor codes with a single subtraction", {
-  f <- fct_cat
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(fct_cat, "+" = function(e1, e2) {
     if (length(e1) > 1024L && identical(e2, 1L)) stop("performed redundant work")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(c(1L, NA, 2L, 3L), 400L))
   got <- f(x, reverse = TRUE)
   expect_identical(as.integer(got), 4L - as.integer(x))
@@ -1998,42 +1936,38 @@ test_that("Reverse factor codes with a single subtraction", {
 })
 
 test_that("Use matched level positions for character reorder duplicate checks", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(new_order))) stop("performed redundant work")
     base::"anyDuplicated"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(letters)
   expect_identical(levels(f(x, rev(letters))), rev(letters))
   expect_error(f(x, c("b", "b")), "duplicated")
 })
 
 test_that("Match complete character level orders without copying the level vector", {
-  f <- fct_cat
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_cat, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(cur)) && identical(substitute(i), quote(seq_along(new_order)))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(1800L))
   expect_identical(f(x, levels(x)), x)
 })
 
 test_that("Validate sorted binary references without a duplicate table", {
-  f <- .do_binary
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(ref_idx))) stop("performed redundant work")
     base::"anyDuplicated"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(1800L))
   expect_identical(as.integer(f(x, 1:900)), rep(1:2, each = 900L))
 })
 
 test_that("Skip empty level position lookups for missing sparse factors", {
-  f <- .relevel_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.relevel_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(observed))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(NA_integer_, 1250L), levels = 1:1500)
   got <- f(x, rev(levels(x)), 1500:1)
   expect_identical(levels(got), rev(levels(x)))
@@ -2041,22 +1975,20 @@ test_that("Skip empty level position lookups for missing sparse factors", {
 })
 
 test_that("Reuse singleton character recode names without repeating them", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("rep" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "rep" = function(x, ...) {
     if (identical(substitute(x), quote(names(newlevels)))) stop("performed redundant work")
     base::"rep"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(letters)
   groups <- setNames(as.list(letters), LETTERS)
   expect_identical(levels(f(x, groups)), LETTERS)
 })
 
 test_that("Map a complete ordered recode without allocating a level replacement copy", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(.recode_factor, "[<-" = function(x, i, value) {
     if (identical(substitute(i), quote(pos)) && is.character(x)) stop("performed redundant work")
     base::"[<-"(x, i, value = value)
-  }), parent = environment(f))
+  })
   x <- factor(1:1800)
   groups <- setNames(as.list(1:1800), paste0("id", 1:1800))
   got <- f(x, groups, checked_indices = TRUE, indices = 1:1800)
@@ -2065,11 +1997,10 @@ test_that("Map a complete ordered recode without allocating a level replacement 
 })
 
 test_that("Keep native missing integer storage when constructing a factor", {
-  f <- .as_factor
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "rep.int" = function(x, ...) {
     if (identical(x, NA_integer_)) stop("performed redundant work")
     base::"rep.int"(x, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(rep.int(NA_integer_, 1500L), paste0("id", 1:1500))
   expect_identical(f(x), factor(x))
   tagged <- structure(x, label = "raw data")
@@ -2077,22 +2008,20 @@ test_that("Keep native missing integer storage when constructing a factor", {
 })
 
 test_that("Encode strictly descending text factors without a run dictionary", {
-  f <- .as_factor
-  environment(f) <- list2env(list("getExportedValue" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "getExportedValue" = function(x, ...) {
     if (identical(x, "vctrs")) stop("performed redundant work")
     base::"getExportedValue"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   x <- sprintf("v%04d", 1600:1)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Reuse ordered distinct keys for repeated numeric category encodings", {
-  f <- .as_factor
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "order" = function(x, ...) {
     if (identical(substitute(x), quote(keys)) && !anyNA(x)) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(0.5, 1.5, 2.5), 520L)
   expect_identical(f(x), factor(x))
   for (blank in list(NA_integer_, NA_real_, NaN)) {
@@ -2103,55 +2032,50 @@ test_that("Reuse ordered distinct keys for repeated numeric category encodings",
 })
 
 test_that("Select mixed recode label lists only once", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("lengths" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "lengths" = function(x, ...) {
     if (identical(substitute(x), quote(newlevels[literal]))) stop("performed redundant work")
     base::"lengths"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("v1", "v5", "v9", NA), levels = paste0("v", 1:200))
   groups <- list(first = c("v1", "v3"), second = 5L, third = "v9")
   expect_identical(f(x, groups), .recode_factor(x, groups))
 })
 
 test_that("Use the sparse tally codes directly when no level is observed", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(NA_integer_))) stop("performed redundant work")
     base::"rep.int"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(NA_character_, 50L), levels = as.character(1:100))
   names(x) <- paste0("r", seq_along(x))
   expect_identical(f(x, list(first = 2L)), .recode_factor(x, list(first = 2L)))
 })
 
 test_that("Map complete sparse recodes by their observed level numbers", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(observed))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c(1L, 900L, 400L, NA), levels = 1:1200)
   g <- setNames(as.list(1:1200), paste0("label", 1:1200))
   expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
 })
 
 test_that("Reuse mapped labels when every sparse observation is recoded", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(lvls)) && identical(substitute(i), quote(observed))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(2L, 10L, 22L, NA), levels = 1:50)
   g <- list(B = c(2L, 22L), A = 10L)
   expect_identical(f(x, g), .recode_factor(x, g))
 })
 
 test_that("Retain dense observation codes for pure level relabelling", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(target_id)) && identical(substitute(i), quote(x))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(c(1:6, NA_integer_), 240L))
   names(x) <- paste0("r", seq_along(x))
   g <- setNames(as.list(1:6), LETTERS[1:6])
@@ -2160,83 +2084,75 @@ test_that("Retain dense observation codes for pure level relabelling", {
 })
 
 test_that("Return existing missing binary codes for a fully selected reference", {
-  f <- .do_binary
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(NA_integer_))) stop("performed redundant work")
     base::"rep.int"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(NA_character_, 1500L), levels = c("ref", "other"))
   names(x) <- paste0("r", seq_along(x))
   expect_identical(f(x, 1:2), .do_binary(x, 1:2))
 })
 
 test_that("Recognize entirely missing character categories before ordering labels", {
-  f <- .as_factor
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(rep(NA_character_, 1200L), as.character(1:1200))
   expect_identical(f(x), factor(x))
 })
 
 test_that("Validate group labels without a vector of negated names", {
-  f <- fct_cat
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "!" = function(x, ...) {
     if (identical(substitute(x), quote(nzchar(names(groups))))) stop("performed redundant work")
     base::"!"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, groups = list(early = 1:100, late = 101:300)), fct_cat(x, groups = list(early = 1:100, late = 101:300)))
 })
 
 test_that("Reuse plain character labels in factor relabelling", {
-  f <- fct_cat
-  environment(f) <- list2env(list("as.character" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(new_labels))) stop("performed redundant work")
     base::"as.character"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, new_labels = sprintf("key%03d", 1:300)), fct_cat(x, new_labels = sprintf("key%03d", 1:300)))
 })
 
 test_that("Avoid collecting unused factor mode arguments", {
-  f <- fct_cat
-  environment(f) <- list2env(list("list" = function(...) {
+  f <- with_test_bindings(fct_cat, "list" = function(...) {
     if (...length() == 0L) stop("performed redundant work")
     base::"list"(...)
-  }), parent = environment(f))
+  })
   x <- factor(c("high", "low", NA))
   expect_identical(f(x), x)
   expect_identical(f(1:12), factor(1:12))
 })
 
 test_that("Keep a single plain character level order intact", {
-  f <- fct_cat
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(c(...)))) stop("performed redundant work")
     base::"unname"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, rev(levels(x))), fct_cat(x, rev(levels(x))))
 })
 
 test_that("Validate a lone numeric factor order directly", {
-  f <- fct_cat
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("performed redundant work")
     base::"unlist"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(seq_len(300L), 2L))
   expect_identical(f(x, c(9L, 3L, 5L, 8L)), fct_cat(x, c(9L, 3L, 5L, 8L)))
 })
 
 test_that("Classify literal recode arguments only once for mixed mappings", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(newlevels)) && { passes <<- passes + 1L; passes > 1L }) stop("performed redundant work")
     base::"vapply"(x, ...)
-  }), parent = environment(f))
+  })
   passes <- 0L
   x <- factor(1:256)
   g <- list(alpha = "1", beta = c("2", "3"), gamma = 4:9)
@@ -2244,184 +2160,166 @@ test_that("Classify literal recode arguments only once for mixed mappings", {
 })
 
 test_that("Detect singleton recoding widths without an equality mask", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(.recode_factor, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(sizes))) stop("performed redundant work")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   x <- factor(1:160)
   g <- stats::setNames(as.list(1:160), paste0("group", 1:160))
   expect_identical(f(x, g, checked_indices = TRUE), .recode_factor(x, g, checked_indices = TRUE))
 })
 
 test_that("Derive dense merged factor levels from occupied group names", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(mapped))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:1600, 2L))
   g <- list(a = 1:800, empty = integer(), b = 801:1600)
   expect_identical(f(x, g, checked_indices = TRUE), factor(rep(rep(c("a", "b"), each = 800L), 2L)))
 })
 
 test_that("Use native codes for binary factors already in reference order", {
-  f <- .do_binary
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.do_binary, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(level_codes)) && identical(substitute(i), quote(x))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(c("a", "b", NA), 500L))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
 test_that("Skip binary set subtraction for empty observed factor domains", {
-  f <- .do_binary
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(candidate_codes))) stop("performed redundant work")
     base::"setdiff"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_integer_, 6L), levels = 1:20)
   expect_identical(f(x, 5L), .do_binary(x, 5L))
 })
 
 test_that("Reuse integer conversion for short whole double factor indices", {
-  f <- .check_integer_index
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(.check_integer_index, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) > 1L) stop("performed redundant work")
     base::"trunc"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(3, 1, 2), "index", 5L), c(3L, 1L, 2L))
   expect_error(f(0.1, "index", 5L), "finite integer")
 })
 
 test_that("Filter unused recoding names only when a group is empty", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(newlevels))) && !missing(i) && identical(substitute(i), quote(sizes > 0L))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(letters[1:6])
   expect_identical(levels(f(x, list(ab = 1:2, rest = 3:6))), c("ab", "rest"))
 })
 
 test_that("Bypass level lookup when sparse recodes miss all observed levels", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(groups)) && !missing(i) && identical(substitute(i), quote(recoded))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("b", "c", NA_character_), levels = letters)
   expect_identical(f(x, list(tail = 20:26)), droplevels(x))
 })
 
 test_that("Resolve date run support only for repeated sorted timestamps", {
-  f <- .as_factor
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + 1:1300
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Reuse cumulative run endpoints for repeated date labels", {
-  f <- .as_factor
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.as_factor, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + rep(20:1, each = 80)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Construct descending time factor codes from the run count", {
-  f <- .as_factor
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.POSIXct("2020-01-01", tz = "UTC") + rep(20:1, each = 80)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Delay character run discovery until the factor order is known", {
-  f <- .as_factor
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("c%04d", 1500:1)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Generate descending category run codes without reversing indices", {
-  f <- .as_factor
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(sprintf("c%04d", 30:1), each = 60)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Read integer category representatives directly at run ends", {
-  f <- .as_factor
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.as_factor, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(c(1L, 6000L, 24000L), each = 600)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Construct reverse numeric category indices in one step", {
-  f <- .as_factor
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(8.5, 3.1, 2.2), each = 600)
   expect_identical(f(x), .as_factor(x))
 })
 
 test_that("Use native missing codes for fully collapsed recodes", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("rep.int" = function(x, times) {
+  f <- with_test_bindings(.recode_factor, "rep.int" = function(x, times) {
     if (identical(substitute(x), quote(NA_integer_)) && identical(substitute(times), quote(n))) stop("performed redundant work")
     base::"rep.int"(x, times)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(NA_integer_, 1500), levels = 1:3)
   g <- list(all = 1:3)
   expect_identical(f(x, g), .recode_factor(x, g))
 })
 
 test_that("Keep both observed binary labels without subsetting", {
-  f <- .do_binary
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.do_binary, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(labels)) && !missing(i) && identical(substitute(i), quote(present))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("A", "B"), 850))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
 test_that("Bypass duplicate tables for single binary references", {
-  f <- .do_binary
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(ref_idx))) stop("performed redundant work")
     base::"anyDuplicated"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("A", "B", "C"))
   expect_identical(f(x, 2L), .do_binary(x, 2L))
 })
 
 test_that("Read a single plain recode label vector without flattening a list", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(newlevels))) stop("redundant unlist call")
     base::`unlist`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(letters, 20))
   y <- f(x, list(first = letters[1:3]))
   expect_identical(levels(y), c("first", letters[4:26]))
@@ -2429,22 +2327,20 @@ test_that("Read a single plain recode label vector without flattening a list", {
 })
 
 test_that("Skip the duplicate table for singleton factor recodes", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(pos))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   y <- f(factor(letters), list(start = "b"))
   expect_identical(levels(y), c("start", letters[-2L]))
   expect_identical(as.integer(y)[1:2], 2:1)
 })
 
 test_that("Reuse observed factor keys when a sparse recode follows their exact order", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(observed))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
   y <- f(x, list(low = "1", high = "2"))
   expect_identical(levels(y), c("low", "high"))
@@ -2452,22 +2348,20 @@ test_that("Reuse observed factor keys when a sparse recode follows their exact o
 })
 
 test_that("Avoid filtering complete sparse recode labels against themselves", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(new_levels))) stop("redundant %in% call")
     base::`%in%`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
   y <- f(x, list(a = 1L, b = 2L))
   expect_identical(as.character(y), c("b", NA, "a", "a"))
 })
 
 test_that("Index sparse recode targets directly after dropping unused labels", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(target))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
   y <- f(x, list(absent = "5000", a = "1", b = "2"))
   expect_identical(levels(y), c("a", "b"))
@@ -2475,11 +2369,10 @@ test_that("Index sparse recode targets directly after dropping unused labels", {
 })
 
 test_that("Retain sparse row codes when a recode changes only the observed labels", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
   names(x) <- letters[1:4]
   y <- f(x, list(first = 1L, second = 2L))
@@ -2489,11 +2382,10 @@ test_that("Retain sparse row codes when a recode changes only the observed label
 })
 
 test_that("Reuse short ordered sparse rows for nonidentity recodes", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(4, 5, 9), levels = 1:100)
   y <- f(x, list(first = "9", rest = c("4", "5")))
   expect_identical(levels(y), c("first", "rest"))
@@ -2501,43 +2393,39 @@ test_that("Reuse short ordered sparse rows for nonidentity recodes", {
 })
 
 test_that("Use the new level positions directly for a single observed row", {
-  f <- .relevel_factor
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.relevel_factor, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("redundant rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered("b", levels = letters)
   y <- f(x, rev(letters))
   expect_identical(y, ordered("b", levels = rev(letters)))
 })
 
 test_that("Use a constant binary lookup for a two-level reference in original order", {
-  f <- .do_binary
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(2L))) stop("redundant rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("a", NA, "b", "a"))
   y <- f(x, 1L)
   expect_identical(y, ordered(c("a", NA, "Oth", "a"), levels = c("a", "Oth")))
 })
 
 test_that("Use a present final code to confirm a single binary level", {
-  f <- .do_binary
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(NA_character_, 4000L), "ref"))
   expect_identical(f(x, 1L), x)
 })
 
 test_that("Retain original rows when releveling only unused factor levels", {
-  f <- .relevel_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.relevel_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(2L, NA_integer_, 1L, 1L), levels = as.character(1:5000), class = "factor")
   p <- c(1:2, 5000:3)
   y <- f(x, levels(x)[p], p)
@@ -2546,82 +2434,74 @@ test_that("Retain original rows when releveling only unused factor levels", {
 })
 
 test_that("Establish a present logical level from equal nonmissing endpoints", {
-  f <- .as_factor
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "all" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(FALSE, NA, FALSE), 1000)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Read repeated character factor labels at cumulative run ends", {
-  f <- .as_factor
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("c", "b", "a"), each = 500L)
   names(x) <- seq_along(x)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Check compact factor bin coverage without allocating a presence mask", {
-  f <- .as_factor
-  environment(f) <- list2env(list(">" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, ">" = function(x, ...) {
     if (identical(substitute(x), quote(tabulate(bins, nbins = span + 1L)))) stop("redundant > call")
     base::`>`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(4L, 2L, 3L, NA_integer_), 1000)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Generate only occupied compact integer labels for gapped category ranges", {
-  f <- .as_factor
-  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "seq.int" = function(x, ...) {
     if (identical(substitute(x), quote(lower))) stop("redundant seq.int call")
     base::`seq.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(100L, NA_integer_, -4L, 17L), 1000)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Skip ordered category checks when a grouped numeric key begins with a reversal", {
-  f <- .as_factor
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3.25, 1.5, -2.5), 2000L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Validate a single double factor index without computing extrema", {
-  f <- .check_integer_index
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.check_integer_index, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(named = 2), "index", 3L), 2L)
   expect_identical(f(1, "index", 2L), 1L)
 })
 
 test_that("Accept an empty native index before range validation", {
-  f <- .check_integer_index
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.check_integer_index, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(integer(), "index", 4L), integer())
   expect_identical(f(numeric(), "index", 4L), integer())
 })
 
 test_that("Validate a decreasing factor permutation without a duplicate table", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:512)
   y <- f(x, 512:1)
   expect_identical(levels(y), rev(levels(x)))
@@ -2629,431 +2509,388 @@ test_that("Validate a decreasing factor permutation without a duplicate table", 
 })
 
 test_that("Keep short matched character prefixes in their current factor order", {
-  f <- fct_cat
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(TRUE))) stop("redundant rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("d", "c", "b", "a"))
   expect_identical(f(x, c("a", "b")), x)
 })
 
 test_that("Keep one validated group vector instead of flattening it again", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(newlevels))) stop("redundant unlist call")
     base::`unlist`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(first = 1:2), checked_indices = TRUE), .recode_factor(x, list(first = 1:2), checked_indices = TRUE))
 })
 
 test_that("Avoid hashing a single replacement level", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(new_labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("a", NA))
   expect_identical(f(x, new_labels = "only"), fct_cat(x, new_labels = "only"))
 })
 
 test_that("Send labels with equal endpoints directly to factor merging", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(new_labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, new_labels = c("X", "Y", "X")), fct_cat(x, new_labels = c("X", "Y", "X")))
 })
 
 test_that("Reuse the checked replacement vector when updating label metadata", {
-  f <- fct_cat
-  environment(f) <- list2env(list("levels" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "levels" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(attr(x, "levels"), LETTERS[1:3])) stop("redundant levels call")
     base::`levels`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, new_labels = LETTERS[1:3]), fct_cat(x, new_labels = LETTERS[1:3]))
 })
 
 test_that("Bypass name reductions on unnamed reorder arguments", {
-  f <- fct_cat
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "any" = function(x, ...) {
     if (identical(substitute(x), quote(has_names))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, 3L, 2L), fct_cat(x, 3L, 2L))
 })
 
 test_that("Classify a single reorder vector without a list traversal", {
-  f <- fct_cat
-  environment(f) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+  f <- with_test_bindings(fct_cat, "vapply" = function(X, FUN, FUN.VALUE, ...) {
     if (identical(substitute(FUN), quote(is.character))) stop("redundant vapply call")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, c("b", "c")), fct_cat(x, c("b", "c")))
 })
 
 test_that("Reuse a complete short level order for the identity check", {
-  f <- fct_cat
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_cat, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(cur)) && !missing(i) && identical(substitute(i), quote(indices))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, c("a", "b", "c")), fct_cat(x, c("a", "b", "c")))
 })
 
 test_that("Skip the reorder identity sequence when the first index moves", {
-  f <- fct_cat
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, 2048:1), fct_cat(x, 2048:1))
 })
 
 test_that("Check strictly increasing numeric orders without duplicate hashing", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, 2:1024), fct_cat(x, 2:1024))
 })
 
 test_that("Skip the duplicate table for a scalar numeric level move", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, 2L), fct_cat(x, 2L))
 })
 
 test_that("Skip duplicate lookups for single character level moves", {
-  f <- fct_cat
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_cat, "anyDuplicated" = function(x, ...) {
     if (is.integer(x) && length(x) == 1L) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, "b"), fct_cat(x, "b"))
 })
 
 test_that("Test position endpoints before scanning a long ascending recode", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(pos))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, list(rev = 2048:1), checked_indices = TRUE), .recode_factor(x, list(rev = 2048:1), checked_indices = TRUE))
 })
 
 test_that("Accept strictly descending recode positions without a duplicate table", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(pos))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(seq_len(2048L), levels = seq_len(2048L))
   expect_identical(f(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE), .recode_factor(x, list(first = 2048:1025, second = 1024:1), checked_indices = TRUE))
 })
 
 test_that("Locate a multiple recode from the first width before reducing all sizes", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "min" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(ab = c("a", "b"))), .recode_factor(x, list(ab = c("a", "b"))))
 })
 
 test_that("Use the supplied label for a single singleton recode", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "max" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", "c", NA, "a"))
   expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
 })
 
 test_that("Use observed codes for short complete increasing sparse recodes", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "match" = function(x, ...) {
     if (identical(substitute(x), quote(observed))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
 })
 
 test_that("Avoid scanning known complete sparse recode positions for gaps", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(groups))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = 1:13, B = 14:26), checked_indices = TRUE), .recode_factor(x, list(A = 1:13, B = 14:26), checked_indices = TRUE))
 })
 
 test_that("Reuse mapped sparse labels when all targets are in order", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(mapped)) && !missing(i) && identical(substitute(i), quote(groups))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(A = "a", B = "b")), .recode_factor(x, list(A = "a", B = "b")))
 })
 
 test_that("Reduce repeated sparse group labels before expanding the output dictionary", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(mapped))) stop("redundant unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA), levels = letters)
   expect_identical(f(x, list(X = c("a", "b"))), .recode_factor(x, list(X = c("a", "b"))))
 })
 
 test_that("Check the middle code before scanning a collapsed factor for missingness", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
 
 test_that("Reuse the known trailing gap when collapsing a complete recode", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
 
 test_that("Keep the single label when a dense recode merges the whole dictionary", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(if (min(sizes) > 0L) names(newlevels) else names(newlevels)[sizes > 0L]))) stop("redundant unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep_len(letters[1:3], 3000L))
   expect_identical(f(x, list(X = letters[1:3])), .recode_factor(x, list(X = letters[1:3])))
 })
 
 test_that("Drop unused original labels directly for a dense identity mapping", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.recode_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(target_id)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA, "b"), levels = letters[1:3])
   expect_identical(f(x, list(X = "a")), .recode_factor(x, list(X = "a")))
 })
 
 test_that("Bypass the recode coverage mask for a dense factor with no observed levels", {
-  f <- .recode_factor
-  environment(f) <- list2env(list("logical" = function(x, ...) {
+  f <- with_test_bindings(.recode_factor, "logical" = function(x, ...) {
     if (identical(substitute(x), quote(length(new_levels)))) stop("redundant logical call")
     base::`logical`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_character_, 256L), levels = letters)
   expect_identical(f(x, list(Z = "c")), .recode_factor(x, list(Z = "c")))
 })
 
 test_that("Use reference endpoints before checking ascending binary indices", {
-  f <- .do_binary
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ref_idx))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:512)
   expect_identical(f(x, 400:1), .do_binary(x, 400:1))
 })
 
 test_that("Confirm a single binary level from a middle row", {
-  f <- .do_binary
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(NA, rep("a", 3000L), NA))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
 test_that("Avoid scanning all binary references when a middle row is observed", {
-  f <- .do_binary
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(NA, rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, 1:3), .do_binary(x, 1:3))
 })
 
 test_that("Mark trailing missing binary rows without a preliminary full scan", {
-  f <- .do_binary
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(letters[1:3], 1000L), NA))
   expect_identical(f(x, 1:3), .do_binary(x, 1:3))
 })
 
 test_that("Detect both binary outcomes from an interior code when endpoints agree", {
-  f <- .do_binary
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "tabulate" = function(x, ...) {
     if (identical(substitute(x), quote(out))) stop("redundant tabulate call")
     base::`tabulate`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", rep("b", 3000L), "a"))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
 test_that("Retain both binary labels when a short tally has no empty cell", {
-  f <- .do_binary
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.do_binary, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(labels)) && !missing(i) && identical(substitute(i), quote(present))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("a", "b", NA))
   expect_identical(f(x, 1L), .do_binary(x, 1L))
 })
 
 test_that("Filter sparse singleton references without set subtraction", {
-  f <- .do_binary
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(.do_binary, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(candidate_codes))) stop("redundant setdiff call")
     base::`setdiff`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b"), levels = letters)
   expect_identical(f(x, 20L), .do_binary(x, 20L))
 })
 
 test_that("Use boolean labels directly for complete logical domains", {
-  f <- .as_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.as_factor, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(c("FALSE", "TRUE"))) && !missing(i) && identical(substitute(i), quote(c(has_false, has_true)))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = TRUE, b = FALSE, d = NA)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Use a present final logical value after a missing first observation", {
-  f <- .as_factor
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "any" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(rep(NA, 4096L), TRUE)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Skip a full character missing mask for an observed middle label", {
-  f <- .as_factor
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "all" = function(x, ...) {
     if (identical(substitute(x), quote(is.na(x)))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA, rep("b", 3000L), NA)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Reject constant category text before allocating a whole equality vector", {
-  f <- .as_factor
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "all" = function(x, ...) {
     if (identical(substitute(x), quote(x == first))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("a", rep("b", 3000L), "a")
   expect_identical(f(x), factor(x))
 })
 
 test_that("Exclude an entirely missing numeric category when its midpoint is observed", {
-  f <- .as_factor
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "min" = function(x, ...) {
     if (identical(substitute(x), quote(Inf))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_integer_, 1:4096, NA_integer_)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Avoid constant category extrema for varying numeric interiors", {
-  f <- .as_factor
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, rep(8L, 4096L), 1L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Use the direction of numeric endpoints before testing strict order", {
-  f <- .as_factor
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered_values))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(1:3, 3073L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Exclude compact integer bins for fractional lower or upper limits", {
-  f <- .as_factor
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant trunc call")
     base::`trunc`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(2.5, 1, 3.5), 4096L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Avoid whole-vector truncation for fractional interior observations", {
-  f <- .as_factor
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant trunc call")
     base::`trunc`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(1, 3, 2, 1.5), 4096L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Skip duplicate label hashing for a single distinct numeric value", {
-  f <- .as_factor
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(2, 2, NA_real_)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Skip strict date order scans when endpoint instants coincide", {
-  f <- .as_factor
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.as_factor, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered)) && isTRUE(list(...)[["strictly"]])) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2024-01-01") + rep_len(c(0, 1, 0), 3000L)
   expect_identical(f(x), factor(x))
 })

@@ -240,12 +240,11 @@ test_that("CI formatting skips hashing large nearly unique inputs", {
 })
 
 test_that("numeric interval formatting retains complete input storage", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(stat_ci, `[` = function(x, i, ...) {
     if (is.double(x) && length(x) == 400L && is.logical(i) && all(i))
       stop("copied complete numeric formatting inputs")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   x <- as.double(1:400)
   y <- x - .5
   z <- x + .5
@@ -339,11 +338,10 @@ test_that("complete high precision CI and SD inputs skip full vector slicing", {
 
 test_that("complete interval formatting avoids scanning an empty invalid subset", {
   x <- c(low = "-1.5 (-2.5, -0.5)", high = "2.3 [1.01 to 4.54]")
-  fn <- stat_ci
-  environment(fn) <- list2env(list(.ci_unparsed_count = function(x) {
+  fn <- with_test_bindings(stat_ci, .ci_unparsed_count = function(x) {
     if (!length(x)) stop("inspected an empty malformed interval subset")
     .ci_unparsed_count(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), stat_ci(x))
   expect_warning(out <- fn(c(x, "text", NA_character_, " ")), "1 element")
   expect_identical(unname(out[3:5]), c("text", NA_character_, " "))
@@ -352,56 +350,51 @@ test_that("complete interval formatting avoids scanning an empty invalid subset"
 test_that("character confidence intervals use scalar uniform precision", {
   x <- rep(c("0.10 (0.01, 0.20)", "0.12 (0.08, 0.27)"), 550L)
   expected <- stat_ci(x)
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(varying)) &&
         length(i) > 3L) stop("grouped a repeated CI precision column")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), expected)
 })
 
 test_that("confidence display precision needs no row-sized finite test", {
   x <- rep(c("2.50 (1.50, 3.50)", "0.2 (-0.3, 0.7)"), 60L)
-  fn <- stat_ci
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(stat_ci, is.finite = function(x) {
     if (identical(substitute(x), quote(d)) && length(x) == 120L)
       stop("allocated a vector of interval digit flags")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), stat_ci(x))
   expect_identical(fn(numeric(), numeric()), character())
 })
 
 test_that("confidence interval text skips a regular expression on unaffected values", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list(grepl = function(pattern, x, ...) {
+  fn <- with_test_bindings(stat_ci, grepl = function(pattern, x, ...) {
     if (identical(substitute(pattern), quote(pattern)) && length(x) == 4L)
       stop("ran the signed-zero regular expression over every interval")
     base::grepl(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(c(5, -0.0001, -0.01, 0), rep(0.001, 4L), digits = 2)
   expect_identical(out, c("5.00(0.00)", "0.00(0.00)", "-0.01(0.00)", "0.00(0.00)"))
 })
 
 test_that("scalar high precision checks do not expand the digits vector", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list(rep_len = function(x, length.out) {
+  fn <- with_test_bindings(stat_ci, rep_len = function(x, length.out) {
     if (identical(x, 7882L) && length.out == 6L)
       stop("expanded a scalar interval precision across the data")
     base::rep_len(x, length.out)
-  }), parent = environment(fn))
+  })
   x <- seq_len(6L)
   expect_identical(fn(x, x + 1L, digits = 7882L), stat_ci(x, x + 1L, digits = 7882L))
   expect_error(fn(rep(-1e308, 6), x, digits = 7882L), "8192-byte")
 })
 
 test_that("all incomplete numeric intervals skip formatting work", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(stat_ci, do.call = function(what, args, ...) {
     if (identical(what, sprintf)) stop("formatted zero complete interval rows")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   x <- c(a = NA_real_, b = 1, c = NA_real_)
   y <- c(4, NA, 3)
   expected <- stats::setNames(rep(NA_character_, 3), names(x))
@@ -413,22 +406,20 @@ test_that("numeric intervals mask only incomplete inputs", {
   x <- stats::setNames(as.double(1:5), letters[1:5])
   y <- c(.2, .4, NA_real_, NaN, .3)
   z <- as.double(3:7)
-  fn <- stat_ci
-  environment(fn) <- list2env(list(is.na = function(value) {
+  fn <- with_test_bindings(stat_ci, is.na = function(value) {
     if (identical(value, x) || identical(value, z)) stop("masked a complete interval component")
     base::is.na(value)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y, z), stat_ci(x, y, z))
   expect_identical(fn(x, y), stat_ci(x, y))
   expect_identical(fn(x, y, z)[3:4], stats::setNames(c(NA_character_, NA_character_), c("c", "d")))
 })
 
 test_that("one repeated interval uses its first formatting input directly", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(stat_ci, "match" = function(x, table, ...) {
     if (identical(substitute(table), quote(ids)) && length(x) == 1L) stop("unexpected match in stat_ci")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- setNames(rep(-0, 1400L), paste0("row", 1:1400))
   expect_identical(fn(x, rep(-1.2, length(x)), rep(.4, length(x)), sep = ", "),
                    setNames(rep("0.00 (-1.20, 0.40)", length(x)), names(x)))
@@ -436,44 +427,40 @@ test_that("one repeated interval uses its first formatting input directly", {
 })
 
 test_that("ordinary interval precisions reuse their checked upper bound", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list(">" = function(e1, e2) {
+  fn <- with_test_bindings(stat_ci, ">" = function(e1, e2) {
     if (identical(substitute(e1), quote(d)) && length(e1) > 1L && e2 == 7881L) stop("unexpected > in stat_ci")
     base::">"(e1, e2)
-  }), parent = environment(fn))
+  })
   x <- rep(c("0.1 (0, 2)", "0.025 (0, 1)"), 800L)
   expect_identical(fn(x, sep = ", "), rep(c("0.1 (0.0, 2.0)", "0.025 (0.000, 1.000)"), 800L))
   expect_error(fn(1e300, 0, 1, digits = 8190L), "8192-byte")
 })
 
 test_that("short interval inputs avoid duplicate grouping preparation", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list("which" = function(x, ...) {
+  fn <- with_test_bindings(stat_ci, "which" = function(x, ...) {
     if (identical(substitute(x), quote(lens == n))) stop("unexpected which in stat_ci")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c(1, 3), c(.5, .4)), c("1.0(0.5)", "3.0(0.4)"))
   expect_identical(fn(c("2.34 (1.2,3.6)", "0.07 [0.01,0.08]"), sep = ", "),
     c("2.34 (1.20, 3.60)", "0.07 (0.01, 0.08)"))
 })
 
 test_that("interval precision dictionaries take first group rows with bounded tracking", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(stat_ci, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(seq_len(count))) && identical(substitute(table), quote(ids))) stop("unexpected match in stat_ci")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   keys <- c("1.1 (0.6, 1.6)", "8.00 (7.50, 8.50)", "2.123 (1.623, 2.623)")
   x <- rep(keys, 450L)
   expect_identical(fn(x), rep(stat_ci(keys), 450L))
 })
 
 test_that("formatted interval signs check only possible negative zeros", {
-  fn <- stat_ci
-  environment(fn) <- list2env(list("which" = function(x, ...) {
+  fn <- with_test_bindings(stat_ci, "which" = function(x, ...) {
     if (identical(substitute(x), quote(grepl("-0", text, fixed = TRUE)))) stop("unexpected which in stat_ci")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   values <- c(-0.004, -0.05, -0, 3, NA_real_)
   got <- fn(values, rep(0.125, 5L), digits = 2L)
   expect_identical(got, stat_ci(values, rep(0.125, 5L), digits = 2L))
@@ -548,11 +535,10 @@ test_that("Format a complete constant confidence interval only once", {
 
 test_that("Positive interval text skips negative-zero cleanup", {
   x <- seq_len(1400L) / 100
-  fn <- stat_ci
-  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+  fn <- with_test_bindings(stat_ci, grep = function(pattern, x, ...) {
     if (identical(pattern, "-0") && length(x) > 1024L) stop("scanned positive intervals for negative zero")
     base::grep(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, x / 2, x + 1, sep = " to "), stat_ci(x, x / 2, x + 1, sep = " to "))
   expect_identical(fn(-0.0001, -0, 1, digits = 2L), stat_ci(0, 0, 1, digits = 2L))
 })
@@ -561,12 +547,11 @@ test_that("Entirely missing CI components retain all output names", {
   n <- 1500L
   x <- stats::setNames(seq_len(n), paste0("r", seq_len(n)))
   absent <- rep(c(NA_real_, NaN), n / 2L)
-  fn <- stat_ci
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(stat_ci, "is.na" = function(x) {
     if (identical(substitute(x), quote(incomplete_inputs[[1L]])) && length(x) == n)
       stop("allocated a row mask for wholly missing interval data")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, absent), stat_ci(x, absent))
   expect_identical(fn(x, x / 3, absent), stats::setNames(rep.int(NA_character_, n), names(x)))
   absent[7L] <- Inf
@@ -612,12 +597,11 @@ test_that("A descending distinct estimate identifies each confidence interval by
 
 test_that("Large wholly negative intervals keep their exact text without a zero scan", {
   x <- seq(-12, -2, length.out = 1530L)
-  f <- stat_ci
-  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+  f <- with_test_bindings(stat_ci, grep = function(pattern, x, ...) {
     if (identical(pattern, "-0") && length(x) == 1530L)
       stop("scanned a wholly negative interval for signed zero")
     base::grep(pattern, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x - .1, x + .1), stat_ci(x, x - .1, x + .1))
   expect_identical(f(-1e-8, -.001, .001), stat_ci(-1e-8, -.001, .001))
 })
@@ -626,12 +610,11 @@ test_that("Shared confidence interval separator spacing is normalized consistent
   n <- 1480L
   i <- seq_len(n)
   x <- sprintf("%d (%d   ,  %d)", i, i - 1L, i + 1L)
-  f <- .ci_extract
-  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(.ci_extract, gsub = function(pattern, replacement, x, ...) {
     if (identical(substitute(x), quote(raw_separator[other])) && length(x) >= 1024L)
       stop("normalized every copy of a confidence interval separator")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expected <- .ci_extract(x)
   expect_identical(f(x), expected)
   expect_identical(expected$sep, rep(", ", n))
@@ -675,12 +658,11 @@ test_that("Complex interval components fail before numeric formatting", {
 test_that("Repeated interval inputs share their missingness mask", {
   a <- rep(c(1.25, NA_real_, 2.5, 4), 600L)
   b <- a + 1
-  f <- stat_ci
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(stat_ci, is.na = function(x) {
     if (identical(substitute(x), quote(values)) && rlang::is_reference(x, a))
       stop("masked the same CI vector again")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(a, a, b), stat_ci(a, a, b))
 })
 
@@ -699,12 +681,11 @@ test_that("Large missing logical intervals avoid a coercion mask", {
   missing <- rep(NA, 1300L)
   labels <- paste0("patient", seq_along(missing))
   values <- stats::setNames(rep(.5, length(missing)), labels)
-  f <- stat_ci
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(stat_ci, is.na = function(x) {
     if (is.logical(x) && length(x) == 1300L && all(base::is.na(x)))
       stop("allocated a logical coercion mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(values, missing, values), stats::setNames(rep(NA_character_, 1300L), labels))
   expect_error(f(values, replace(missing, 3L, TRUE), values), "All inputs must be numeric")
 })
@@ -745,12 +726,11 @@ test_that("Equal confidence limits use one missingness mask even when estimates 
 
 test_that("Nonnegative integer intervals skip signed zero cleanup", {
   x <- seq.int(0L, 1400L)
-  fn <- stat_ci
-  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+  fn <- with_test_bindings(stat_ci, grep = function(pattern, x, ...) {
     if (identical(pattern, "-0") && length(x) > 1024L)
       stop("scanned integer intervals for signed zero")
     base::grep(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, x, x + 1L), sprintf("%.2f (%.2f\u2013%.2f)", x, x, x + 1L))
   expect_identical(stat_ci(-0.0001, -0, 1), stat_ci(0, 0, 1))
 })
@@ -760,12 +740,11 @@ test_that("A distinct interval field ends the row uniqueness scan", {
   estimate <- seq_len(n)
   lower <- rep(c(-2, -1), length.out = n)
   upper <- rep(c(1500, 1501), length.out = n)
-  f <- stat_ci
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(stat_ci, is.unsorted = function(x, ...) {
     if (identical(x, lower) || identical(x, upper))
       stop("checked another interval field after finding unique rows")
     base::is.unsorted(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(estimate, lower, upper), stat_ci(estimate, lower, upper))
 })
 
@@ -773,13 +752,12 @@ test_that("Distinct interval values probe descending order before negation", {
 
   n <- 1500L
   x <- c(n, seq_len(n - 2L), 0L)
-  f <- stat_ci
-  environment(f) <- list2env(list(as.double = function(x, ...) {
+  f <- with_test_bindings(stat_ci, as.double = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == n &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.format_values)), logical(1L))))
       stop("negated all interval values before probing their order")
     base::as.double(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x - 1L, x + 1L, digits = 2L), stat_ci(x, x - 1L, x + 1L, digits = 2L))
 
 })
@@ -803,14 +781,13 @@ test_that("Aliased incomplete interval columns reuse the selected numeric values
   x <- rep(seq_len(650L) / 5, 2L)
   x[35L] <- NA_real_
   mixed <- FALSE
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(v, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(v, i, ...) {
     if (identical(substitute(i), quote(observed)) && is.numeric(v) &&
         length(v) == length(x) &&
         (identical(substitute(v), quote(z)) ||
          identical(substitute(v), quote(y)) && rlang::is_reference(v, x) && !mixed)) stop("performed redundant work")
     base::"["(v, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x), stat_ci(x, x))
   expect_identical(f(x, x, x), stat_ci(x, x, x))
   mixed <- TRUE
@@ -818,11 +795,10 @@ test_that("Aliased incomplete interval columns reuse the selected numeric values
 })
 
 test_that("Fixed high precision checks only native interval extrema", {
-  f <- stat_ci
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(values[at])) && length(x) >= 128L) stop("performed redundant work")
     base::"trunc"(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq(-512, 500, length.out = 128L)
   run <- function(fn) fn(x, x - 1, x + 1, digits = 7882L)
   expect_identical(run(f), run(stat_ci))
@@ -833,440 +809,397 @@ test_that("Fixed high precision checks only native interval extrema", {
 })
 
 test_that("Retain integer storage for descending confidence fields", {
-  f <- stat_ci
-  environment(f) <- list2env(list("as.double" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "as.double" = function(x, ...) {
     if (is.integer(x) && length(x) == 1400L) stop("performed redundant work")
     base::"as.double"(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1400:1
   expect_identical(f(x, x - 1L, x + 1L), stat_ci(x, x - 1L, x + 1L))
 })
 
 test_that("Reuse the validated precision range when formatting interval strings", {
-  f <- stat_ci
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "max" = function(x, ...) {
     if (identical(substitute(x), quote(d))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("1.2 (1.0, 1.4)", "0.4 (0.3, 0.5)")
   expect_identical(f(x, sep = ", "), x)
   expect_identical(f(c(x, "1 (0, 2)")), stat_ci(c(x, "1 (0, 2)")))
 })
 
 test_that("Avoid slicing all invalid interval labels just to count warnings", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(i), quote(!valid)) && length(x) == 1536L) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(NA_character_, ""), 768L)
   expect_identical(f(x), x)
 })
 
 test_that("Normalize complete negative zero interval batches in place", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(text)) && identical(substitute(i), quote(hit))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(-0.01, -0.02, -0.03)
   expect_identical(f(x, c(1, 2, 3)), c("0.0(1.0)", "0.0(2.0)", "0.0(3.0)"))
 })
 
 test_that("Keep constant confidence fields scalar during dictionary formatting", {
-  f <- stat_ci
-  environment(f) <- list2env(list("sprintf" = function(fmt, ...) {
+  f <- with_test_bindings(stat_ci, "sprintf" = function(fmt, ...) {
     if (length(list(...)) == 3L && length(list(...)[[2L]]) > 1L) stop("performed redundant work")
     base::"sprintf"(fmt, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 450L)
   expect_identical(f(x, rep(0, length(x)), x + 1),
                    stat_ci(x, rep(0, length(x)), x + 1))
 })
 
 test_that("Clean rounded negative zero without reindexing full candidate columns", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(-0.003, -0.22, -0.001)
   expect_identical(f(x, abs(x), digits = 2), c("0.00(0.00)", "-0.22(0.22)", "0.00(0.00)"))
 })
 
 test_that("Reuse a single interval field for adjacent run detection", {
-  f <- stat_ci
-  environment(f) <- list2env(list("Reduce" = function(f, x, ...) {
+  f <- with_test_bindings(stat_ci, "Reduce" = function(f, x, ...) {
     if (length(x) == 1L) stop("performed redundant work")
     base::"Reduce"(f, x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:3, each = 600L)
   expect_identical(f(x, x), rep(stat_ci(1:3, 1:3), each = 600L))
 })
 
 test_that("Keep distinct confidence inputs together for missingness checks", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(inputs)) && identical(substitute(i), quote(keep))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, x - 0.25, x + 0.6), stat_ci(x, x - 0.25, x + 0.6))
 })
 
 test_that("Use all incomplete interval fields directly", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(inputs)) && identical(substitute(i), quote(incomplete))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA, 2, 3, 4, NA_real_)
   expect_identical(f(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)), stat_ci(x, c(1, NA, 2, 0, 1), c(2, 4, 4, NA, 3)))
 })
 
 test_that("Normalize rounded zero directly on fully matched candidate subsets", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit)) && identical(substitute(i), quote(matches))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(-0.0001, 1.25, -0.004, 2, 3)
   expect_identical(f(x, x + 1, digits = 2L), stat_ci(x, x + 1, digits = 2L))
 })
 
 test_that("Reuse all interval argument fields for constant detection", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(varying))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep.int(1.5, 2000L)
   expect_identical(f(x, x - 1, x + 1), stat_ci(x, x - 1, x + 1))
 })
 
 test_that("Share nonconstant interval positions between uniqueness and grouping", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(varying)) && identical(substitute(i), quote(!constant)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   reads <- 0L
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, rep(0, length(x)), x + 0.9), stat_ci(x, rep(0, length(x)), x + 0.9))
 })
 
 test_that("Keep independent confidence grouping fields in place", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(key_args)) && identical(substitute(i), quote(keep))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.52, 5.31, 8.13), 450L)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
 
 test_that("Collect representative numeric intervals from cumulative run lengths", {
-  f <- stat_ci
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(stat_ci, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(c(2.01, 5.02, 7.03), each = 900L)
   expect_identical(f(x, x - 0.2, x + 0.4), stat_ci(x, x - 0.2, x + 0.4))
 })
 
 test_that("Reject populated logical CI inputs before counting every missing entry", {
-  f <- stat_ci
-  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, ".count_missing_values" = function(x, ...) {
     if (identical(substitute(x), quote(value))) stop("performed redundant work")
     .count_missing_values(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(TRUE, FALSE), 900L)
   expect_error(f(x, seq_along(x)), "numeric")
   expect_error(f(rev(x), seq_along(x)), "numeric")
 })
 
 test_that("Avoid repeated precision bounds for a single interval digit count", {
-  f <- stat_ci
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "min" = function(x, ...) {
     if (identical(substitute(x), quote(d))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1.345, 0.222, -1.253)
   expect_identical(f(x, x + 0.12, digits = 3L), stat_ci(x, x + 0.12, digits = 3L))
 })
 
 test_that("Skip CI hit remapping when no negative zero rounded away", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(matches))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(-0.2, 1.5, -0.5)
   expect_identical(f(x, x), stat_ci(x, x))
 })
 
 test_that("Reuse all changing interval fields in the ordering probe", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && !missing(i) && identical(substitute(i), quote(changing))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:4, 512)
   expect_identical(f(x, rev(x)), stat_ci(x, rev(x)))
 })
 
 test_that("Avoid materializing the complement of a fully missing CI mask", {
-  f <- stat_ci
-  environment(f) <- list2env(list("!" = function(x) {
+  f <- with_test_bindings(stat_ci, "!" = function(x) {
     if (identical(substitute(x), quote(missing))) stop("performed redundant work")
     base::"!"(x)
-  }), parent = environment(f))
+  })
   x <- c(1, NA_real_, NA_real_, 2)
   y <- c(NA_real_, 1, 2, NA_real_)
   expect_identical(f(x, y), rep(NA_character_, 4))
 })
 
 test_that("Reuse valid row positions for partially parsed confidence labels", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(est)) && !missing(i) && identical(substitute(i), quote(valid)) && is.logical(i)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("2 (1, 3)", NA_character_, NA_character_), 512)
   expect_identical(f(x), stat_ci(x))
 })
 
 test_that("Index measured CI triples once before formatting incomplete rows", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(observed)) && is.logical(i)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3, NA_real_, 5), 512)
   expect_identical(f(x, x - 1, x + 1), stat_ci(x, x - 1, x + 1))
 })
 
 test_that("Share selected CI positions across centre and spread", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(observed)) && is.logical(i)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3, NA_real_, NA_real_), 512)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
 
 test_that("Reuse candidate positions across multi-field CI run probes", {
-  f <- stat_ci
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(stat_ci, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(adjacent)) && { probes <<- probes + 1L; probes > 1L }) stop("performed redundant work")
     if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   probes <- 0L
   x <- rep(1:5, each = 300)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
 
 test_that("Reuse prepared confidence fields as complete grouping keys", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && !missing(i) && identical(substitute(i), quote(varying))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1:800, 0), 2)
   expect_identical(f(x, x + 1), stat_ci(x, x + 1))
 })
 
 test_that("Compare the first confidence field directly when dropping shared inputs", {
-  f <- stat_ci
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(inputs[seq_len(i - 1L)])) && length(x) == 1L) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
 
 test_that("Avoid building an incomplete field mask for one shared numeric interval", {
-  f <- stat_ci
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(inputs)) && length(x) == 1L) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
 
 test_that("Recognize fully missing integer confidence fields from one bound", {
-  f <- stat_ci
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(NA_integer_, 2500L)
   expect_identical(f(x, 1:2500), rep(NA_character_, 2500L))
 })
 
 test_that("Skip the remaining missingness loop for a lone incomplete interval column", {
-  f <- stat_ci
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(incomplete_inputs))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3, NA_real_), 800L)
   expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
 })
 
 test_that("Check numeric interval edges before scanning the whole missing mask", {
-  f <- stat_ci
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "all" = function(x, ...) {
     if (identical(substitute(x), quote(missing))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3, NA_real_), 800L)
   expect_identical(f(x, x, x, sep = ", "), rep(c("1.00 (1.00, 1.00)", "2.00 (2.00, 2.00)", "3.00 (3.00, 3.00)", NA), 800L))
 })
 
 test_that("Collapse fully constant interval fields without selecting every argument", {
-  f <- stat_ci
-  environment(f) <- list2env(list("lapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "lapply" = function(x, ...) {
     if (identical(substitute(x), quote(fields)) && identical(list(...)[[1L]], `[`)) stop("redundant lapply call")
     base::`lapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1.1, 1800L)
   expect_identical(f(x, x, x, sep = " to "), rep("1.10 (1.10 to 1.10)", 1800L))
 })
 
 test_that("Reject a constant interval column as soon as a smaller value is found", {
-  f <- stat_ci
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 2400L) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("3.0(3.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
 
 test_that("Use interval endpoints to exclude a strictly increasing field", {
-  f <- stat_ci
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 2000:1
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
 
 test_that("Compare interval dictionary keys directly for a two-field display", {
-  f <- stat_ci
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(key_args[seq_len(i - 1L)]))) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
 
 test_that("Reuse probed interval fields after extracting constant arguments", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, i, ...) {
     if (!exists("first", envir = parent.frame(), inherits = FALSE) &&
         length(x) == 2L && length(x[[2L]]) == 1L &&
         identical(substitute(x), quote(args)) && identical(substitute(i), quote(varying))) stop("redundant [ call")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, rep(0, 2400L)), sprintf("%.1f(0.0)", x))
 })
 
 test_that("Reuse changing interval positions when choosing dictionary fields", {
-  f <- stat_ci
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "any" = function(x, ...) {
     if (identical(substitute(x), quote(constant)) && exists("probes", envir = parent.frame(), inherits = FALSE)) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:3, 600L)
   expect_identical(f(x, rep(0, length(x))), sprintf("%.1f(0.0)", x))
 })
 
 test_that("Skip reselecting every field for consecutive interval rows", {
-  f <- stat_ci
-  environment(f) <- list2env(list("lapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "lapply" = function(x, ...) {
     if (identical(substitute(x), quote(args[varying]))) stop("redundant lapply call")
     base::`lapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:10, each = 400L)
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
 
 test_that("Remove rounded negative zeros on wholly matched candidates in one pass", {
-  f <- stat_ci
-  environment(f) <- list2env(list("gsub" = function(x, replacement, subject, ...) {
+  f <- with_test_bindings(stat_ci, "gsub" = function(x, replacement, subject, ...) {
     if (identical(substitute(subject), quote(text))) stop("redundant gsub call")
     base::`gsub`(x, replacement, subject, ...)
-  }), parent = environment(f))
+  })
   x <- c(-0.001, -0.002)
   expect_identical(f(x, x), rep("0.0(0.0)", 2L))
 })
 
 test_that("Exclude negative zero directly for complete integer interval fields", {
-  f <- stat_ci
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 2000L) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- -1000:999
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
 
 test_that("Skip the upper sign scan when an interval field starts above zero", {
-  f <- stat_ci
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 2000L) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq(1000, -999, length.out = 2000L)
   expect_identical(f(x, x), sprintf("%.1f(%.1f)", x, x))
 })
 
 test_that("Return fully unparsed interval labels before constructing a format", {
-  f <- stat_ci
-  environment(f) <- list2env(list("names<-" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "names<-" = function(x, ...) {
     if (identical(x, c(a = NA_character_, b = "", c = "   "))) stop("redundant names<- call")
     base::`names<-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = NA_character_, b = "", c = "   ")
   expect_identical(f(x), x)
 })
 
 test_that("Gather repeated interval representatives directly from all numeric fields", {
-  f <- stat_ci
-  environment(f) <- list2env(list("lapply" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "lapply" = function(x, ...) {
     if (identical(substitute(x), quote(args[varying]))) stop("redundant lapply call")
     base::`lapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 2, 3), 800L)
   expect_identical(f(x, x), rep(c("1.0(1.0)", "2.0(2.0)", "3.0(3.0)"), 800L))
 })
 
 test_that("Format small confidence intervals without constructing a dynamic call", {
-  f <- stat_ci
-  environment(f) <- list2env(list("do.call" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "do.call" = function(x, ...) {
     if (identical(x, sprintf)) stop("unnecessary do.call work")
     base::`do.call`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = 1.125, b = NA_real_, c = 2)
   expect_identical(f(x, x - .25, x + .25, sep = ", "), c(a = "1.12 (0.88, 1.38)", b = NA, c = "2.00 (1.75, 2.25)"))
   expect_identical(f(1.25, .25), "1.2(0.2)")
 })
 
 test_that("Reuse the requested precision for scalar interval width checks", {
-  f <- stat_ci
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf)) && identical(..1, 3L)) stop("unnecessary max work")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(2, 1, 3, digits = 3, sep = " to "), "2.000 (1.000 to 3.000)")
   expect_identical(f(4, 2, digits = 3), "4.000(2.000)")
 })
@@ -1284,21 +1217,19 @@ test_that("Validate nonadjacent shared interval limits only once at high precisi
 })
 
 test_that("Check the last observation before scanning a confidence field for gaps", {
-  f <- stat_ci
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "anyNA" = function(x, ...) {
     if (length(x) == 1500L && is.na(x[[1500L]])) stop("unnecessary anyNA work")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(seq_len(1499L), NA_real_)
   expect_identical(f(x, seq_along(x)), stat_ci(x, seq_along(x)))
 })
 
 test_that("Discard the all-missing interval case after observing the middle value", {
-  f <- stat_ci
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "min" = function(x, ...) {
     if (identical(substitute(x), quote(Inf)) && length(..1) == 2048L) stop("unnecessary min work")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(NA_real_, 2048L)
   x[[1024L]] <- 1
   out <- rep(NA_character_, length(x))
@@ -1307,22 +1238,20 @@ test_that("Discard the all-missing interval case after observing the middle valu
 })
 
 test_that("Short circuit interval mask unions when the first row is already observed", {
-  f <- stat_ci
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "all" = function(x, ...) {
     if (identical(substitute(x), quote(missing))) stop("unnecessary all work")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1, 2, NA, 4)
   y <- c(2, NA, 3, 0)
   expect_identical(f(x, y), c("1.0(2.0)", NA, NA, "4.0(0.0)"))
 })
 
 test_that("Reject nonmissing logical interval components from an interior observation", {
-  f <- stat_ci
-  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, ".count_missing_values" = function(x, ...) {
     if (is.logical(x) && isTRUE(x[[1024L]])) stop("unnecessary .count_missing_values work")
     .count_missing_values(x, ...)
-  }), parent = environment(f))
+  })
   v <- rep(NA, 2048L)
   v[[1024L]] <- TRUE
   expect_error(f(seq_along(v), v), "inputs must be numeric")
@@ -1331,11 +1260,10 @@ test_that("Reject nonmissing logical interval components from an interior observ
 })
 
 test_that("Match rounded interval zeros literally at fixed decimal precision", {
-  f <- stat_ci
-  environment(f) <- list2env(list("grep" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "grep" = function(x, ...) {
     if (identical(substitute(x), quote(pattern))) stop("unnecessary grep work")
     base::`grep`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-0.001, -0.01, -0.1, -1), 100L)
   expect_identical(f(x, x, digits = 2), rep(c("0.00(0.00)", "-0.01(-0.01)",
     "-0.10(-0.10)", "-1.00(-1.00)"), 100L))
@@ -1343,53 +1271,48 @@ test_that("Match rounded interval zeros literally at fixed decimal precision", {
 })
 
 test_that("Embed uniform precision and separators once in parsed interval formats", {
-  f <- stat_ci
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "sprintf" = function(x, ...) {
     if (startsWith(x, "%.*f")) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.03 (0.01, 0.07)", "2.38 [1.08, 3.41]")
   expect_identical(f(x, bracket = "[", sep = " to "), c("0.03 [0.01 to 0.07]", "2.38 [1.08 to 3.41]"))
   expect_identical(f(c(x, NA), digits = 1L, sep = ", "), c("0.0 (0.0, 0.1)", "2.4 (1.1, 3.4)", NA))
 })
 
 test_that("Recover shared precision after filtering incomplete confidence strings", {
-  f <- stat_ci
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "sprintf" = function(x, ...) {
     if (startsWith(x, "%.*f")) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("1.123 (0.100, 2.000)", NA_character_, "", "3.120 (1.123, 4.121)")
   expect_identical(f(x, sep = ", "), x)
 })
 
 test_that("Pass original interval fields directly to sprintf when grouping leaves them intact", {
-  f <- stat_ci
-  environment(f) <- list2env(list("do.call" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "do.call" = function(x, ...) {
     if (identical(substitute(x), quote(sprintf))) stop("unnecessary do.call work")
     base::`do.call`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq_len(1200L) / 8
   expect_identical(f(x, x - 2, x + 2, digits = 3L, sep = ", "),
                    sprintf("%.3f (%.3f, %.3f)", x, x - 2, x + 2))
 })
 
 test_that("Use direct argument positions for equal length interval columns", {
-  f <- stat_ci
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "which" = function(x, ...) {
     if (identical(substitute(x), quote(lens == n))) stop("unnecessary which work")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.25, 2.50), 800L)
   expect_identical(f(x, x + 1, digits = 2L), rep(c("1.25(2.25)", "2.50(3.50)"), 800L))
 })
 
 test_that("Render shared numeric interval and deviation columns only once", {
-  f <- stat_ci
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "sprintf" = function(x, ...) {
     if (sum(lengths(list(...)) == 1400L) > 1L) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   x <- (seq_len(1400L) - 700.1) / 100
   expected <- sprintf("%.2f", x)
   expected[700L] <- "0.00"
@@ -1399,66 +1322,60 @@ test_that("Render shared numeric interval and deviation columns only once", {
 })
 
 test_that("Probe sampled interval columns before building a full grouping frame", {
-  f <- stat_ci
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "[" = function(x, ...) {
     if (identical(substitute(x), quote(keys)) && is.data.frame(x) && nrow(x) > 1024L) stop("unnecessary [ work")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(4L, seq_len(1499L))
   expect_identical(f(x, x - 1L, x + 1L, digits = 0, sep = ", "),
                    sprintf("%d (%d, %d)", x, x - 1L, x + 1L))
 })
 
 test_that("Compare adjacent interval pairs without a reduction list", {
-  f <- stat_ci
-  environment(f) <- list2env(list("Reduce" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "Reduce" = function(x, ...) {
     stop("unnecessary Reduce work")
     base::`Reduce`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3, 1, 4), each = 500L)
   y <- rep(c(2, 5), each = 750L)
   expect_identical(f(x, y, digits = 0), sprintf("%.0f(%.0f)", x, y))
 })
 
 test_that("Skip alias tracking for a lone changing confidence field", {
-  f <- stat_ci
-  environment(f) <- list2env(list("rep.int" = function(x, times) {
+  f <- with_test_bindings(stat_ci, "rep.int" = function(x, times) {
     if (identical(substitute(times), quote(length(key_args)))) stop("unnecessary rep.int work")
     base::`rep.int`(x, times)
-  }), parent = environment(f))
+  })
   x <- rep(c(0, 1, 2), 500L)
   expect_identical(f(x, rep(0, 1500L), rep(3, 1500L), digits = 0, sep = ", "),
                    paste0(x, " (0, 3)"))
 })
 
 test_that("Format short interval labels before collecting grouping metadata", {
-  f <- stat_ci
-  environment(f) <- list2env(list("lengths" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "lengths" = function(x, ...) {
     if (identical(substitute(x), quote(args))) stop("unnecessary lengths work")
     base::`lengths`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(-.04, 2.12), c(1, 3)), c("0.0(1.0)", "2.1(3.0)"))
   expect_identical(f(c("1.020 [1, 3]", "2 (0, 3)"), sep = ", "),
                    c("1.020 (1.000, 3.000)", "2 (0, 3)"))
 })
 
 test_that("Check the middle value before scanning a seemingly constant confidence field", {
-  f <- stat_ci
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 1500L && x[[1L]] == 4) stop("unnecessary min work")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(4, 1500L)
   x[[750L]] <- 1
   expect_identical(f(x, rep(6, 1500L)), sprintf("%.1f(6.0)", x))
 })
 
 test_that("Skip formatting width validation for previously checked ordinary numeric digits", {
-  f <- stat_ci
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(largest)) && x <= 7881L) stop("unnecessary is.na work")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(2, NA_real_, 4)
   expect_identical(f(x, x), c("2.0(2.0)", NA, "4.0(4.0)"))
   expect_identical(f(2, 1, 3, sep = ", "), "2.00 (1.00, 3.00)")
@@ -1466,22 +1383,20 @@ test_that("Skip formatting width validation for previously checked ordinary nume
 })
 
 test_that("Validate uniform long decimal intervals from their shared precision", {
-  f <- stat_ci
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "which" = function(x, ...) {
     if (identical(substitute(x), quote(d > 7881L))) stop("unnecessary which work")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(paste0("1.", strrep("0", 7882L), " (0, 2)"), 130L)
   out <- f(x, sep = ", ")
   expect_identical(out, rep(sprintf("%.7882f (%.7882f, %.7882f)", 1, 0, 2), 130L))
 })
 
 test_that("Reuse literal decimal suffixes for large integer confidence intervals", {
-  f <- stat_ci
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(stat_ci, "sprintf" = function(x, ...) {
     if (length(..1) >= 1024L && is.integer(..1)) stop("unnecessary sprintf work")
     base::`sprintf`(x, ...)
-  }), parent = environment(f))
+  })
   i <- -700:700
   expect_identical(f(i, i + 1L, digits = 0L, bracket = "["),
                    sprintf("%d[%d]", i, i + 1L))

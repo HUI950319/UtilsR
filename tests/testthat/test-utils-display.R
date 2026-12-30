@@ -1331,12 +1331,11 @@ test_that("ordinary table colour domains avoid finite row slices", {
   values <- c(-2, 0, 5, NA_real_, Inf, -Inf)
   d <- data.frame(value = values)
   expected <- .cat_tb(d, numeric_columns = "value", theme = "none")
-  fn <- .cat_tb
-  environment(fn) <- list2env(list("[" = function(x, ...) {
+  fn <- with_test_bindings(.cat_tb, "[" = function(x, ...) {
     if (identical(x, values) && length(list(...)) &&
         is.logical(list(...)[[1L]])) stop("finite row slice")
     base::"["(x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(d, numeric_columns = "value", theme = "none")
   expect_identical(result[["_styles"]], expected[["_styles"]])
   expect_no_warning(fn(data.frame(value = c(NA_real_, Inf)),
@@ -1347,11 +1346,10 @@ test_that("table highlighting skips unused sparse factor labels", {
   d <- data.frame(group = factor(rep(c("flag", "other", NA), 10),
     levels = c("flag", "other", paste0("unused", 1:5000))))
   expected <- .cat_tb(d, highlight_pattern = "flag", theme = "none")
-  fn <- .cat_tb
-  environment(fn) <- list2env(list(grepl = function(pattern, x, ...) {
+  fn <- with_test_bindings(.cat_tb, grepl = function(pattern, x, ...) {
     if (length(x) > nrow(d)) stop("unused highlight labels")
     base::grepl(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(d, highlight_pattern = "flag", theme = "none")
   expect_identical(result[["_styles"]], expected[["_styles"]])
   expect_identical(result[["_data"]], expected[["_data"]])
@@ -1359,11 +1357,10 @@ test_that("table highlighting skips unused sparse factor labels", {
 
 test_that("console swatches validate distinct colour spellings only once", {
   colors <- rep(c("red", "blue", NA_character_, "transparent"), 300)
-  fn <- show_color
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(show_color, as.numeric = function(x, ...) {
     if (length(x) > 4L) stop("repeated colour numeric validation")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   expected <- capture_display(show_color(colors))
   result <- capture_display(returned <- fn(colors))
   expect_identical(result, expected)
@@ -1427,11 +1424,10 @@ test_that("table gradients need no infinity selector for integer columns", {
 
 test_that("hex console swatches bypass numeric palette-index coercion", {
   withr::local_options(cli.num_colors = 1L)
-  fn <- show_color
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(show_color, as.numeric = function(x, ...) {
     if (is.character(x) && any(startsWith(x, "#"))) stop("tried to parse a hex swatch as a numeric index")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   x <- c(red = "#FF0A0CCC", blue = "blue", black = "#000000", missing = NA_character_)
   expect_identical(capture.output(fn(x)), capture.output(show_color(x)))
   expect_error(fn(c("#FFFFFF", "0x2", "#broken")), "positions.*2.*3")
@@ -1441,11 +1437,10 @@ test_that("repeated console colours reuse their first swatch index", {
   withr::local_options(cli.num_colors = 256L, width = 90L)
   x <- c(pale = "#00000000", blue = "blue", again = "#0000FF", black = "#000000",
          white = "#FFFFFF", faded = "#00000000")
-  fn <- show_color
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(show_color, match = function(x, table, ...) {
     if (identical(substitute(x), quote(hex))) stop("rematched rendered console swatches to their colours")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (reverse in c(TRUE, FALSE)) {
     expect_identical(capture.output(fn(x, rev = reverse)),
                      capture.output(show_color(x, rev = reverse)))
@@ -1454,11 +1449,10 @@ test_that("repeated console colours reuse their first swatch index", {
 
 test_that("console swatch width comes from decoded alpha instead of all labels", {
   withr::local_options(cli.num_colors = 1L, width = 21L)
-  fn <- show_color
-  environment(fn) <- list2env(list(nchar = function(x, ...) {
+  fn <- with_test_bindings(show_color, nchar = function(x, ...) {
     if (identical(substitute(x), quote(hex))) stop("measured every hexadecimal swatch label")
     base::nchar(x, ...)
-  }), parent = environment(fn))
+  })
   for (values in list(character(), c("black", "white"), c("#00000000", "#FFFFFF", "red"))) {
     expect_identical(capture.output(fn(values)), capture.output(show_color(values)))
   }
@@ -1468,12 +1462,11 @@ test_that("valid repeated colour swatches avoid expanding validation masks", {
   withr::local_options(cli.num_colors = 1L)
   cols <- rep(c("red", "#10101080", "blue"), 402L)
   allow_invalid <- FALSE
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(bad_encoding)) && !missing(i) && length(i) == length(cols) &&
         is.integer(i) && !allow_invalid) stop("expanded the success-path colour validation mask")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(cols)), capture.output(show_color(cols)))
   allow_invalid <- TRUE
   cols[11L] <- "not a palette colour"
@@ -1503,11 +1496,10 @@ test_that("opaque console swatches reuse decoded RGB bytes", {
 
 test_that("composited console swatches group preview positions once", {
   cols <- c("#FEFEFE00", "#00000000", "#FFFFFF", "#004488", "#00110000")
-  f <- show_color
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(show_color, match = function(x, table, ...) {
     if (identical(substitute(x), quote(preview))) stop("rematched composited swatch colour keys")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   for (depth in c(16L, 256L, 16777216L)) {
     withr::local_options(cli.num_colors = depth)
     expect_identical(capture.output(f(cols, rev = TRUE)), capture.output(show_color(cols, rev = TRUE)))
@@ -1516,12 +1508,11 @@ test_that("composited console swatches group preview positions once", {
 
 test_that("console swatch contrast avoids calculating both transforms per channel", {
   x <- c("black", "#00000000", "#7F7F7F", "#222222", "#10AAC2", "#CE200080")
-  f <- show_color
-  environment(f) <- list2env(list(ifelse = function(test, yes, no) {
+  f <- with_test_bindings(show_color, ifelse = function(test, yes, no) {
     if (identical(substitute(test), quote(v <= 0.03928)))
       stop("calculated both transformations for console channels")
     base::ifelse(test, yes, no)
-  }), parent = environment(f))
+  })
   for (depth in c(16L, 256L, 16777216L)) {
     withr::local_options(cli.num_colors = depth)
     expect_identical(capture.output(f(x)), capture.output(show_color(x)))
@@ -1546,11 +1537,10 @@ test_that("binary model notices skip distinct outcome hashing", {
 
 test_that("hex swatch previews skip numeric index flag allocation", {
   x <- c("#123456", "#98765488", "#ABCDEF")
-  fn <- show_color
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(show_color, rep = function(x, ...) {
     if (identical(x, FALSE)) stop("allocated numeric palette index flags for hex swatches")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(x)), capture.output(show_color(x)))
   expect_error(fn(c(x, "#BADHEX")), "BADHEX")
 })
@@ -1558,23 +1548,21 @@ test_that("hex swatch previews skip numeric index flag allocation", {
 test_that("distinct forward swatches reuse their RGBA matrix", {
   cols <- c("#A06030", "blue", "#0D8329A0", "#FAC07080")
   withr::local_options(cli.num_colors = 16777216L)
-  fn <- show_color
-  environment(fn) <- list2env(list(`[` = function(x, i, j, ...) {
+  fn <- with_test_bindings(show_color, `[` = function(x, i, j, ...) {
     if (!missing(j) && identical(substitute(j), quote(source)) && is.matrix(x))
       stop("copied all resolved console swatch channels")
     cl <- sys.call()
     cl[[1L]] <- base::`[`
     eval(cl, envir = parent.frame())
-  }), parent = environment(fn))
+  })
   expect_identical(utils::capture.output(fn(cols)), utils::capture.output(show_color(cols)))
 })
 
 test_that("explicit table colouring visits only the selected numeric columns", {
-  fn <- .cat_tb
-  environment(fn) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+  fn <- with_test_bindings(.cat_tb, "vapply" = function(X, FUN, FUN.VALUE, ...) {
     if (identical(FUN, is.numeric) && identical(names(X), c("score", "other", "label"))) stop("unexpected vapply in .cat_tb")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(score = c(1, 2, 3), other = 6:8, label = c("A", "B", "C"))
   result <- fn(d, numeric_columns = "score", theme = "none")
   expected <- .cat_tb(d, numeric_columns = "score", theme = "none")
@@ -1583,11 +1571,10 @@ test_that("explicit table colouring visits only the selected numeric columns", {
 })
 
 test_that("unmatched repeated table highlights avoid remapping row positions", {
-  fn <- .cat_tb
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_tb, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(table), quote(keys)) && isTRUE(getOption("utilsr.test.empty_highlight"))) stop("unexpected match in .cat_tb")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   withr::local_options(utilsr.test.empty_highlight = TRUE)
   d <- data.frame(a = rep(c("text", "answer", NA), 500L))
   result <- fn(d, highlight_pattern = "^find$", theme = "none")
@@ -1598,11 +1585,10 @@ test_that("unmatched repeated table highlights avoid remapping row positions", {
 })
 
 test_that("unmatched factor table highlights skip row position lookup", {
-  fn <- .cat_tb
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit)) && !any(x)) stop("unexpected [ in .cat_tb")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   values <- rep(c("yes", "no", NA), 40L)
   d <- data.frame(small = factor(values),
     sparse = factor(values, levels = c("yes", "no", paste0("unused", 1:1000))))
@@ -1613,12 +1599,11 @@ test_that("unmatched factor table highlights skip row position lookup", {
 })
 
 test_that("Fully matched dense factors use observed table rows", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit)) && length(i) > 64L)
       stop("looked up all matched factor rows")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(status = factor(rep(c("Hit A", "Hit B", NA), 40L)))
   tbl <- f(d, highlight_pattern = "^hit", theme = "none")
   expect_equal(sort(tbl[["_styles"]]$rownum), which(!is.na(d$status)))
@@ -1641,12 +1626,11 @@ test_that("Constant double outcomes avoid cardinality hashing for formula labels
 
 test_that("Uniform table highlight columns need no complete label dictionary", {
   d <- data.frame(label = rep.int("ready", 1800L))
-  f <- .cat_tb
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == nrow(d))
       stop("deduplicated a uniform table highlight column")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (pattern in c("^ready$", "^missing$")) {
     got <- f(d, highlight_pattern = pattern, theme = "none")
     expect_identical(got[["_styles"]],
@@ -1671,11 +1655,10 @@ test_that("Repeated message wrapping keeps lines and indentation while reusing r
 test_that("Windows line breaks are normalized without rescanning unrelated messages", {
   msg <- rep("simple line", 700L)
   msg[c(11L, 355L, 698L)] <- c("first\r\nsecond", "quoted\ntext", "last\n")
-  f <- .cat_message
-  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+  f <- with_test_bindings(.cat_message, grep = function(pattern, x, ...) {
     if (identical(pattern, "\r\n") && length(x) > 3L) stop("searched nonmultiline messages for CRLF")
     base::grep(pattern, x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(msg, timestamp_format = NULL, wrap = FALSE)))
   expect_identical(draw(f), draw(.cat_message))
 })
@@ -1683,24 +1666,22 @@ test_that("Windows line breaks are normalized without rescanning unrelated messa
 test_that("Identically wrapped console messages expand directly in chip and text styles", {
   withr::local_options(width = 34L, cli.num_colors = 1L)
   lines <- rep("two words are followed by other words beyond the line width", 160L)
-  f <- .cat_message
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_message, match = function(x, table, ...) {
     if (identical(substitute(x), quote(lines)) && length(table) == 1L)
       stop("rematched identical wrapped messages")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   render <- function(fn, style) cli::ansi_strip(cli::cli_fmt(fn(lines, style = style, timestamp_format = NULL)))
   for (style in c("chip", "full")) expect_identical(render(f, style), render(.cat_message, style))
 })
 
 test_that("Complete console messages do not build a missing label mask", {
   msg <- rep(c("a line", "", "another\tline"), 180L)
-  f <- .cat_message
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.cat_message, is.na = function(x) {
     if (identical(substitute(x), quote(lines)) && !anyNA(x))
       stop("built missing flags for complete console lines")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   render <- function(fn, x) cli::ansi_strip(cli::cli_fmt(fn(x, timestamp_format = NULL, wrap = FALSE)))
   expect_identical(render(f, msg), render(.cat_message, msg))
   msg[22L] <- NA_character_
@@ -1709,12 +1690,11 @@ test_that("Complete console messages do not build a missing label mask", {
 
 test_that("Wrapping many uniform messages never builds the full line dictionary", {
   lines <- rep.int("one repeatable message", 1200L)
-  f <- .cat_message
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.cat_message, unique = function(x, ...) {
     if (identical(substitute(x), quote(lines)) && length(x) == length(lines))
       stop("deduplicated a uniform message buffer")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.width = 80L)
   run <- function(fn) cli::cli_fmt(fn(lines, timestamp_format = NULL))
   actual <- run(f)
@@ -1726,11 +1706,10 @@ test_that("A fully matched sparse factor table does not index missing row positi
   skip_if_not_installed("gt")
   d <- data.frame(cell = factor(rep(c("matchOne", "matchTwo"), 42L),
                    levels = c("matchOne", "matchTwo", paste0("spare", 1:512))))
-  f <- .cat_tb
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, which = function(x, ...) {
     if (identical(substitute(x), quote(!is.na(codes)))) stop("indexed complete sparse factor rows")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, highlight_pattern = "^match", theme = "none")[["_styles"]]
   expect_identical(run(f), run(.cat_tb))
   d$cell[19L] <- NA
@@ -1740,12 +1719,11 @@ test_that("A fully matched sparse factor table does not index missing row positi
 test_that("Ordered sparse table factors align highlights without rematching codes", {
   lv <- sprintf("level%05d", 1:3600)
   d <- data.frame(key = factor(lv[seq.int(2L, 2400L, 2L)], levels = lv))
-  f <- .cat_tb
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_tb, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
       stop("rematched ordered sparse factor codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   out <- f(d, highlight_pattern = "00$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], seq.int(50L, 1200L, 50L))
 })
@@ -1755,12 +1733,11 @@ test_that("Descending sparse table keys keep their highlighted rows", {
   labels <- sprintf("key%05d", seq_len(3L * n))
   ids <- seq.int(2L * n, 2L, by = -2L)
   d <- data.frame(group = structure(ids, levels = labels, class = "factor"))
-  f <- .cat_tb
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_tb, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
       stop("rematched decreasing sparse table keys")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   out <- f(d, highlight_pattern = "40$", theme = "none")[["_styles"]]
   expect_identical(out$rownum[!is.na(out$rownum)], grep("40$", labels[ids]))
 })
@@ -1768,12 +1745,11 @@ test_that("Descending sparse table keys keep their highlighted rows", {
 test_that("Text highlights select contiguous rows without matching every cell", {
   n <- 1400L
   data <- data.frame(cell = rep(c("none", "YES", NA_character_, "yes"), c(300L, 400L, 400L, 300L)))
-  f <- .cat_tb
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_tb, match = function(x, table, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == n)
       stop("matched every highlighted cell label")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(data, highlight_pattern = "^yes$")
   want <- draw(.cat_tb)
   got <- draw(f)
@@ -1783,21 +1759,19 @@ test_that("Text highlights select contiguous rows without matching every cell", 
 test_that("Repeated multiline notices preserve blank lines without repeated splitting", {
   msg <- rep(c("first\r\n", "", "second\nthird\n", "first\r\n"), 90L)
   run <- function(fn) capture.output(fn(msg, timestamp_format = NULL, wrap = FALSE), type = "message")
-  f <- .cat_message
-  environment(f) <- list2env(list(strsplit = function(x, ...) {
+  f <- with_test_bindings(.cat_message, strsplit = function(x, ...) {
     if (length(x) == length(msg)) stop("split all repeated multiline notices")
     base::strsplit(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), run(.cat_message))
 })
 
 test_that("Console notices skip wrapping already fitting plain lines", {
   values <- c(sprintf("Item %03d", seq_len(400L)), strrep("long", 20L), "leading  spaces", "   ")
-  f <- .cat_message
-  environment(f) <- list2env(list(._pr_wrap = function(text, width, ...) {
+  f <- with_test_bindings(.cat_message, ._pr_wrap = function(text, width, ...) {
     if (startsWith(text, "Item ")) stop("wrapped a fitting plain message line")
     ._pr_wrap(text, width, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(list(width = 65L))
   run <- function(fn) capture.output(fn(values, timestamp_format = NULL), type = "message")
   expect_identical(run(f), run(.cat_message))
@@ -1820,12 +1794,11 @@ test_that("Unstyled console boxes preserve line breaks without ANSI splitting", 
 test_that("Long formula notices only quote terms requiring R name escaping", {
   heads <- c(paste0("var", seq_len(128L)), "if", ".1", "café", "a b")
   data <- data.frame(outcome = 0:1)
-  f <- .cat_formula
-  environment(f) <- list2env(list(deparse1 = function(expr, ...) {
+  f <- with_test_bindings(.cat_formula, deparse1 = function(expr, ...) {
     if (is.name(expr) && startsWith(as.character(expr), "var"))
       stop("deparsed an ordinary formula name")
     base::deparse1(expr, ...)
-  }), parent = environment(f))
+  })
   capture <- function(fn) cli::ansi_strip(cli::cli_fmt(fn(data, heads, time = NULL, outcome = "outcome")))
   expect_identical(capture(f), capture(.cat_formula))
 })
@@ -1836,11 +1809,10 @@ test_that("Adjacent table highlights reuse the same rows for shared text columns
   pattern <- "^match$"
   expected <- .cat_tb(d, highlight_pattern = pattern, theme = "none")[["_styles"]]
   calls <- 0L
-  f <- .cat_tb
-  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+  f <- with_test_bindings(.cat_tb, grepl = function(pattern, x, ...) {
     if (identical(pattern, "^match$") && length(x) > 1L) calls <<- calls + 1L
     base::grepl(pattern, x, ...)
-  }), parent = environment(f))
+  })
   out <- f(d, highlight_pattern = pattern, theme = "none")
   expect_identical(calls, 1L)
   expect_identical(out[["_styles"]], expected)
@@ -1931,11 +1903,10 @@ test_that("Console boxes normalize only lines with carriage returns", {
   x <- c(sprintf("entry %02d", 1:40), "line A\r\nline B", "with\nnewline", NA)
   show <- function(f) cli::ansi_strip(cli::cli_fmt(f(x)))
   expected <- show(.cat_box)
-  fn <- .cat_box
-  environment(fn) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(.cat_box, gsub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "\r\n") && length(x) > 1L) stop("rewrote unaffected console box lines")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(show(fn), expected)
   expect_match(paste(expected, collapse = "\n"), "line B")
 })
@@ -1970,23 +1941,21 @@ test_that("A chip notice does not style its timestamp twice", {
 test_that("Plain boxes split only their multiline entries", {
   withr::local_options(cli.num_colors = 1L, cli.width = 55L)
   value <- c("", paste("Line", 1:149), "A\r\nB\n")
-  display <- .cat_box
-  environment(display) <- list2env(list(strsplit = function(x, ...) {
+  display <- with_test_bindings(.cat_box, strsplit = function(x, ...) {
     if (length(x) == length(value)) stop("split every plain box line")
     base::strsplit(x, ...)
-  }), parent = environment(display))
+  })
   show <- function(fn) capture.output(fn(value), type = "message")
   expect_identical(show(display), show(.cat_box))
 })
 
 test_that("Unmatched dense factor highlights skip converting their row codes", {
   d <- data.frame(a = factor(rep(c("blue", "red", NA), 430L)))
-  f <- .cat_tb
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(values)) && rlang::is_reference(x, d[["a"]]))
       stop("converted all table factor codes for a pattern with no matching label")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, highlight_pattern = "^unmatched$", theme = "none")[["_styles"]]
   expect_identical(draw(f), draw(.cat_tb))
 })
@@ -1994,11 +1963,10 @@ test_that("Unmatched dense factor highlights skip converting their row codes", {
 test_that("Repeated multiline box notices expand shared split rows", {
 
   lines <- rep(c("one line\nnext", "second\npart"), 150L)
-  f <- .cat_box
-  environment(f) <- list2env(list(strsplit = function(x, ...) {
+  f <- with_test_bindings(.cat_box, strsplit = function(x, ...) {
     if (length(x) > 10L) stop("split every repeated multiline box message")
     base::strsplit(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(list(width = 50L, cli.num_colors = 1L))
   expect_identical(capture.output(f(lines), type = "message"),
                    capture.output(.cat_box(lines), type = "message"))
@@ -2008,23 +1976,21 @@ test_that("Repeated multiline box notices expand shared split rows", {
 test_that("Colour diagnostics reuse the existing distinct input dictionary", {
 
   x <- rep(c("red", "#12345688", "not-a-colour", "2"), 440L)
-  fn <- show_color
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(show_color, unique = function(x, ...) {
     if (identical(substitute(x), quote(x[!bad_encoding])) && length(x) > 1000L)
       stop("rehashed colour labels after their batched validation failed")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   error <- function(f) tryCatch(f(x), error = conditionMessage)
   expect_identical(error(fn), error(show_color))
 
 })
 
 test_that("All multiline box entries reuse the original text for carriage-return checks", {
-  f <- .cat_box
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.cat_box, "[" = function(x, ...) {
     if (identical(substitute(x), quote(cat_text)) && identical(substitute(list(...))[[2L]], quote(multiline))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   values <- c("a\nb", "c\r\nd", "e\nf\ng")
   expect_identical(cli::ansi_strip(cli::cli_fmt(f(values))),
                    cli::ansi_strip(cli::cli_fmt(.cat_box(values))))
@@ -2045,32 +2011,29 @@ test_that("Unwrapped one-line notices skip measuring an existing timestamp", {
 })
 
 test_that("Well-encoded colour diagnostics reuse the original vector", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(substitute(list(...))[[2L]], quote(!bad_encoding))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   values <- c("red", "not-a-colour", "3")
   expect_error(f(values), "positions.*2.*3")
 })
 
 test_that("Hex swatches find numeric candidates without a missingness mask", {
-  f <- show_color
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(show_color, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(colours))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   values <- c("#FF0000", "#AAAA0010", "#00007F", NA_character_)
   output <- function(fn) capture.output(out <- fn(values))
   expect_identical(output(f), output(show_color))
 })
 
 test_that("Probe descending sparse highlight codes before allocating their negatives", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "-" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   labels <- sprintf("key%05d", 1:3200)
   codes <- c(3000L, rep(1:120, 10L), 1L)
   d <- data.frame(group = structure(codes, levels = labels, class = "factor"))
@@ -2079,11 +2042,10 @@ test_that("Probe descending sparse highlight codes before allocating their negat
 })
 
 test_that("Use row-aligned hits for unordered distinct sparse factors", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "match" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   labels <- sprintf("key%05d", 1:3000)
   codes <- c(601:1200, 1:600)
   d <- data.frame(group = structure(codes, levels = labels, class = "factor"))
@@ -2092,33 +2054,30 @@ test_that("Use row-aligned hits for unordered distinct sparse factors", {
 })
 
 test_that("Avoid rebuilding the numeric field frame for all-numeric tables", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(candidates)) && identical(substitute(i), quote(num_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:6, b = (1:6) / 5, c = 6:1)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Pass unscaled double values directly to ordinary table gradients", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("/" = function(e1, e2) {
+  f <- with_test_bindings(.cat_tb, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(x)) && identical(substitute(e2), quote(magnitude))) stop("performed redundant work")
     base::"/"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = c(-0.5, (1:40) / 10, NA_real_))
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Check named console colours without gathering every non-hex entry", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(colours)) && identical(substitute(i), quote(non_hex))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- grDevices::colors()[1:140]
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
@@ -2126,11 +2085,10 @@ test_that("Check named console colours without gathering every non-hex entry", {
 })
 
 test_that("Reuse ordered validation results for distinct colour diagnostics", {
-  f <- show_color
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(show_color, "match" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(grDevices::colors()[1:300], "not-a-colour", "6")
   diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
   expect_match(diagnostic(f), "positions.*301.*302")
@@ -2138,22 +2096,20 @@ test_that("Reuse ordered validation results for distinct colour diagnostics", {
 })
 
 test_that("Keep opaque ANSI previews free of a second duplicate search", {
-  f <- show_color
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(show_color, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(preview))) stop("performed redundant work")
     base::"anyDuplicated"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 256L)
   x <- rep(c("navy", "blue", "#0000FF", "#00AF00"), 30L)
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Reuse distinct hexadecimal swatches for the ANSI preview", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hex)) && identical(substitute(i), quote(ids))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 256L)
   x <- c(ink = "#001122", faded = "#FF000080", paper = "white")
   for (reverse in c(TRUE, FALSE)) {
@@ -2163,22 +2119,20 @@ test_that("Reuse distinct hexadecimal swatches for the ANSI preview", {
 })
 
 test_that("Expand a single repeated swatch without indexing every ANSI group", {
-  f <- show_color
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(show_color, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(swatch_ids))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 256L)
   x <- rep(c("navy", "#000080"), 600L)
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Reuse sparse highlight missingness from the observed factor dictionary", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   labels <- sprintf("cat%04d", 1:3000)
   for (ids in list(rep(1:4, 300L), c(NA_integer_, rep(1:4, 300L)))) {
     d <- data.frame(x = structure(ids, levels = labels, class = "factor"))
@@ -2188,55 +2142,50 @@ test_that("Reuse sparse highlight missingness from the observed factor dictionar
 })
 
 test_that("Defer table run support lookup until text repeats", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = sprintf("key%04d", 1:1152))
   styles <- function(fn) fn(d, highlight_pattern = "101$", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Skip missing pair checks for complete table highlight probes", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(left))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = rep(c("sun", "moon", "earth"), each = 400L))
   styles <- function(fn) fn(d, highlight_pattern = "moon", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Return tables immediately when no requested numeric fields exist", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(fmt_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:4, b = letters[1:4])
   styles <- function(fn) fn(d, numeric_columns = "absent", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Reuse complete table selections for numeric formatting", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(fmt_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(one = 1:8, two = (1:8) / 3)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Reuse complete domain checks in table gradients", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "is.finite" = function(x, ...) {
     if (identical(substitute(x), quote(domain)) && { scans <<- scans + 1L; scans > 1L }) stop("performed redundant work")
     base::"is.finite"(x, ...)
-  }), parent = environment(f))
+  })
   scans <- 0L
   d <- data.frame(score = (1:40) / 17)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
@@ -2244,55 +2193,50 @@ test_that("Reuse complete domain checks in table gradients", {
 })
 
 test_that("Pass plain data frames directly into table preparation", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "as.data.frame" = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("performed redundant work")
     base::"as.data.frame"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(id = 1:6, group = factor(letters[1:6]))
   styles <- function(fn) fn(d, highlight_pattern = "a", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Inspect fully classed table columns without copying the frame", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(classed))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(day = as.Date("2021-01-01") + 1:6, group = factor(letters[1:6]))
   styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Check palette index and encoding failures without a combined mask", {
-  f <- show_color
-  environment(f) <- list2env(list("|" = function(e1, e2) {
+  f <- with_test_bindings(show_color, "|" = function(e1, e2) {
     if (identical(substitute(e1), quote(numeric_index))) stop("performed redundant work")
     base::"|"(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- grDevices::colors()[1:150]
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Delay mixed colour index allocation until a numeric entry is found", {
-  f <- show_color
-  environment(f) <- list2env(list("logical" = function(x, ...) {
+  f <- with_test_bindings(show_color, "logical" = function(x, ...) {
     if (identical(substitute(x), quote(length(colours)))) stop("performed redundant work")
     base::"logical"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- c("#FFEEDD", "red", "#B00600AA", "grey70")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Escape only invalid colour entries with unsafe encoding", {
-  f <- show_color
-  environment(f) <- list2env(list("encodeString" = function(x, ...) {
+  f <- with_test_bindings(show_color, "encodeString" = function(x, ...) {
     if (identical(substitute(x), quote(invalid_colors[escaped]))) stop("performed redundant work")
     base::"encodeString"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(grDevices::colors()[1:300], "not-a-colour", "8")
   diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
   expect_match(diagnostic(f), "301.*302")
@@ -2300,11 +2244,10 @@ test_that("Escape only invalid colour entries with unsafe encoding", {
 })
 
 test_that("Share the white background contribution across translucent swatch channels", {
-  f <- show_color
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(show_color, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(1)) && identical(substitute(e2), quote(a)) && { blends <<- blends + 1L; blends > 1L }) stop("performed redundant work")
     base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   blends <- 0L
   withr::local_options(cli.num_colors = 16777216L)
   x <- c("#12345688", "#ABCDEF11", "red", "#FAFAFA00")
@@ -2312,11 +2255,10 @@ test_that("Share the white background contribution across translucent swatch cha
 })
 
 test_that("Reuse failed console colour chunks during detailed diagnosis", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(to_check)) && identical(substitute(i), quote(at)) && { blocks <<- blocks + 1L; blocks > 2L }) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   blocks <- 0L
   x <- c(grDevices::colors()[1:300], "not-a-colour", "8")
   diagnostic <- function(fn) tryCatch(fn(x), error = conditionMessage)
@@ -2326,110 +2268,100 @@ test_that("Reuse failed console colour chunks during detailed diagnosis", {
 })
 
 test_that("Skip repeated selection of full numeric table columns", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("intersect" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "intersect" = function(x, ...) {
     if (identical(substitute(x), quote(cols))) stop("performed redundant work")
     base::"intersect"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, 2, 3), b = 3:1)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Reuse complete numeric table headings without indexing", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(candidates))) && !missing(i) && identical(substitute(i), quote(vapply(candidates, is.numeric, logical(1))))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:6, b = (2:7) / 3)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Avoid collecting unlabelled table column names", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_tb, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(num_cols))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:6, b = (2:7) / 3)
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Use integer table extrema directly when missing values occur", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "range" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("performed redundant work")
     base::"range"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA_integer_, 1:3), b = rep(NA_integer_, 4))
   styles <- function(fn) fn(d, numeric_columns = names(d), theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Use whole column positions for fully classed tables", {
-  f <- .cat_tb
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.cat_tb, "which" = function(x, ...) {
     if (startsWith(deparse1(substitute(x)), "vapply(df,")) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(day = as.Date("2020-01-01") + 1:5, g = factor(letters[1:5]))
   styles <- function(fn) fn(d, highlight_pattern = "b", theme = "none")[["_styles"]]
   expect_identical(styles(f), styles(.cat_tb))
 })
 
 test_that("Reuse the first translucent endpoint when measuring colour width", {
-  f <- show_color
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(show_color, "min" = function(x, ...) {
     if (identical(substitute(x), quote(rgba[4L, ]))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- c("#12345680", "blue", "red")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Gather translucent alpha only for mixed console swatches", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(alpha)) && !missing(i) && identical(substitute(i), quote(translucent))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 16777216L)
   x <- c("#12345680", "#ABCDEF66", "#10101077")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Share a single foreground across uniform true colour previews", {
-  f <- show_color
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(show_color, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(foreground_cols))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 16777216L)
   x <- c("white", "ivory", "yellow")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Avoid copying console colour lines that already fit", {
-  f <- show_color
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(show_color, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(styled)) && !missing(i) && identical(substitute(i), quote(first:last))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- c("red", "blue")
   expect_identical(capture.output(f(x)), capture.output(show_color(x)))
 })
 
 test_that("Keep the original hex labels for a single reversed colour", {
-  f <- show_color
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(show_color, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(hex))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- "tomato"
   expect_identical(capture.output(f(x, rev = TRUE)), capture.output(show_color(x, rev = TRUE)))

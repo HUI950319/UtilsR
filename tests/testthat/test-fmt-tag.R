@@ -644,11 +644,10 @@ test_that("Reject plot tags containing only Unicode whitespace", {
 })
 
 test_that("Long automatic tags use the alphabet directly", {
-  f <- .fmt_tag_labels
-  environment(f) <- list2env(list("%%" = function(x, y) {
+  f <- with_test_bindings(.fmt_tag_labels, "%%" = function(x, y) {
     if (length(x) == 2400L) stop("allocated a remainder for every tag")
     base::`%%`(x, y)
-  }), parent = environment(f))
+  })
   expected <- vapply(seq_len(2400L), function(i) {
     letters_at <- character()
     while (i > 0L) {
@@ -662,12 +661,11 @@ test_that("Long automatic tags use the alphabet directly", {
 })
 
 test_that("Automatic tags avoid a final empty continuation scan", {
-  f <- .fmt_tag_labels
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.fmt_tag_labels, which = function(x, ...) {
     if (identical(substitute(x), quote(digits >= 26L)) && !any(x))
       stop("scanned completed automatic tag digits")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   for (n in c(702L, 703L, 2500L)) expect_identical(f(n), .fmt_tag_labels(n))
   expect_identical(tail(f(703L), 3L), c("ZY", "ZZ", "AAA"))
 })
@@ -705,12 +703,11 @@ test_that("Mixed physical tag padding validates without a temporary PDF", {
 test_that("Wide patchwork tags scan their existing children together", {
   p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
   pw <- patchwork::wrap_plots(rep(list(p), 16L), ncol = 4L)
-  fn <- fmt_tag
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(fmt_tag, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_along(p))) && length(X) == 16L)
       stop("read every patchwork child separately for tags")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(pw, family = "mono")
   expect_identical(length(result), 16L)
   expect_identical(result[[1L]]$layers[[2L]]$data$label, "A")
@@ -788,11 +785,10 @@ test_that("Tag panels with matching facet mappings reuse the column inspection",
 
 test_that("Generated tags retain their letters without rescanning for blank labels", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
-  f <- fmt_tag
-  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+  f <- with_test_bindings(fmt_tag, grepl = function(pattern, x, ...) {
     if (identical(substitute(x), quote(labels))) stop("validated the generated letter tags")
     base::grepl(pattern, x, ...)
-  }), parent = environment(f))
+  })
   out <- f(rep(list(p), 4L))
   expect_identical(vapply(out, function(p) p$layers[[2L]]$data$label, character(1L)),
                    LETTERS[1:4])
@@ -827,11 +823,10 @@ test_that("Static tag facets ignore omitted subscripts", {
 })
 
 test_that("Fully specified plot-tag sizes and colors retain their vectors", {
-  f <- fmt_tag
-  environment(f) <- list2env(list("rep_len" = function(x, ...) {
+  f <- with_test_bindings(fmt_tag, "rep_len" = function(x, ...) {
     if (identical(substitute(x), quote(size)) || identical(substitute(x), quote(color))) stop("performed redundant work")
     base::"rep_len"(x, ...)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   draw <- function(fn) fn(list(p, p), labels = c("a", "b"), size = c(3, 5),
                          color = c("red", "blue"), label_position = "tl")

@@ -651,8 +651,10 @@ test_that("plt_cat pie and ring use shared radii and stable angular totals", {
   for (type in c("pie", "ring")) {
     builds <- lapply(c(FALSE, TRUE), function(label) {
       p <- cat_test_plot(d, "category", type = type, stat = "count", label = label)
-      expect_warning(g <- ggplot2::ggplotGrob(p), NA)
-      b <- ggplot2::ggplot_build(p)
+      expect_no_warning({
+        b <- ggplot2::ggplot_build(p)
+        ggplot2::ggplot_gtable(b)
+      })
       expect_length(unique(b$data[[1]]$x), 1L)
       expect_equal(sort(b$data[[1]]$ymax - b$data[[1]]$ymin), c(1, 2))
       expect_equal(b$layout$panel_params[[1]]$theta.range, c(0, 3))
@@ -914,7 +916,7 @@ test_that("plt_cat UpSet preserves set names containing its backend separator", 
   b <- ggplot2::ggplot_build(p)
   expect_equal(sort(b$data[[1]]$count), c(1, 2))
   expect_equal(sum(b$data[[1]]$count), 3)
-  expect_true(all(names(d) %in% cat_test_text(ggplot2::ggplotGrob(p))))
+  expect_true(all(names(d) %in% cat_test_text(ggplot2::ggplot_gtable(b))))
   many <- expand.grid(A = c(FALSE, TRUE), B = c(FALSE, TRUE), C = c(FALSE, TRUE),
                       D = c(FALSE, TRUE), E = c(FALSE, TRUE))[-1, ]
   names(many)[3] <- names(d)[3]
@@ -1711,11 +1713,10 @@ test_that("categorical numeric positions reuse ordinary factor codes", {
 test_that("compound time keys format only distinct repeated tuples", {
   x <- lubridate::period(month = rep(c(1, 2, 4, NA_real_), 600))
   expected <- .cat_time_key(x)
-  fn <- .cat_time_key
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(.cat_time_key, sprintf = function(fmt, ...) {
     if (any(lengths(list(...)) > 8L)) stop("repeated time formatting")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), expected)
   start <- as.POSIXct("2020-01-01", tz = "UTC") + rep(0:3, 600)
   interval <- lubridate::interval(start, start + rep(c(10, 20, 30, 40), 600))
@@ -1728,11 +1729,10 @@ test_that("categorical Sankey stages reuse numeric factor codes", {
     b = ordered(c("B", "A", "B"), levels = c("A", "B", "unused")))
   cols <- c(A = "red", B = "blue")
   expected <- .plt_cat_sankey(d, c("a", "b"), cols)
-  fn <- .plt_cat_sankey
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(.plt_cat_sankey, factor = function(x, ...) {
     if (is.factor(x)) stop("factor stage text expansion")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(d, c("a", "b"), cols)
   expect_identical(result$data, expected$data)
   expect_identical(ggplot2::ggplot_build(result)$data, ggplot2::ggplot_build(expected)$data)
@@ -1740,11 +1740,10 @@ test_that("categorical Sankey stages reuse numeric factor codes", {
 
 test_that("sparse factor set membership scans only observed labels", {
   x <- factor(c("A", "B", NA, "A"), levels = c("A", "B", paste0("unused", 1:5000)))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(.cat_set_members, "%in%" = function(x, table) {
     if (length(x) > 4L) stop("unused membership dictionary")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, "A"), c(TRUE, FALSE, FALSE, TRUE))
   x <- addNA(x)
   expect_identical(fn(x, c("A", NA)), .cat_set_members(x, c("A", NA)))
@@ -1752,11 +1751,10 @@ test_that("sparse factor set membership scans only observed labels", {
 
 test_that("complete ordinary set members skip missingness masks", {
   x <- stats::setNames(rep(c("A", "B"), 30), paste0("r", 1:60))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list(is.na = function(value) {
+  fn <- with_test_bindings(.cat_set_members, is.na = function(value) {
     if (identical(value, x)) stop("complete membership missingness rescan")
     base::is.na(value)
-  }), parent = environment(fn))
+  })
   expected <- x == "A"
   expect_identical(fn(x, "A"), expected)
   missing <- c("A", NA_character_, "B")
@@ -1779,11 +1777,10 @@ test_that("sparse grouped tallies exclude missing rows without a full grid", {
 test_that("numeric categorical labels format only distinct observations", {
   d <- data.frame(s = rep(c(1, 1 + 2^-50, 2, NA_real_), 320), g = rep(c("B", "A"), 640))
   expected <- suppressMessages(plt_cat(d, "s", group.by = "g", NA_stat = TRUE, stat = "count"))
-  fn <- plt_cat
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_cat, as.character = function(x, ...) {
     if (is.double(x) && length(x) > 1000L) stop("expanded numeric category text")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   actual <- suppressMessages(fn(d, "s", group.by = "g", NA_stat = TRUE, stat = "count"))
   expect_identical(actual$data, expected$data)
 })
@@ -1792,11 +1789,10 @@ test_that("categorical plot factor drops use observed codes", {
   d <- data.frame(s = ordered(c("c", "a", "c"), levels = c("a", "unused", "c")),
     g = factor(c("B", "A", "B"), levels = c("A", "unused", "B")))
   expected <- plt_cat(d, "s", group.by = "g", stat = "count")
-  fn <- plt_cat
-  environment(fn) <- list2env(list(droplevels = function(x, ...) {
+  fn <- with_test_bindings(plt_cat, droplevels = function(x, ...) {
     if (is.factor(x)) stop("text-based categorical level drop")
     base::droplevels(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, "s", group.by = "g", stat = "count")$data, expected$data)
 })
 
@@ -1817,11 +1813,10 @@ test_that("missing categories use integer codes in ordinary factors", {
   d <- data.frame(s = structure(c(1L, 2L, 3L, NA_integer_, 2L), levels = c("NA", NA, "c"),
     class = c("ordered", "factor")), g = factor(c("A", "B", "A", "B", "A")))
   expected <- plt_cat(d, "s", group.by = "g", NA_stat = TRUE, stat = "count")
-  fn <- plt_cat
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_cat, as.character = function(x, ...) {
     if (is.factor(x) && anyNA(levels(x))) stop("decoded missing categorical factor rows")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, "s", group.by = "g", NA_stat = TRUE, stat = "count")$data, expected$data)
 })
 
@@ -2052,11 +2047,10 @@ test_that("unsplit category panels keep their already prepared levels", {
 test_that("background band checks avoid converting each factor observation to text", {
   d <- data.frame(grp = factor(rep(letters[1:3], each = 5L)),
     bg = ordered(rep(c("n", "m", "n"), each = 5L), levels = c("m", "n", "unused")))
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(.build_bg_layer, as.character = function(x, ...) {
     if (identical(x, d[["bg"]])) stop("decoded all categorical background observations")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   for (continuous in c(TRUE, FALSE)) {
     actual <- fn(d, "grp", "bg", .2, axis_levels = c("c", "b", "a"), continuous = continuous)
     expected <- .build_bg_layer(d, "grp", "bg", .2, axis_levels = c("c", "b", "a"), continuous = continuous)
@@ -2069,11 +2063,10 @@ test_that("background band checks avoid converting each factor observation to te
 
 test_that("one-way categorical summaries drop unused counts before making a frame", {
   d <- data.frame(cat = factor(c("c", "a", "a", NA, "d"), levels = letters[1:5]))
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list(data.frame = function(stat_var, n, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, data.frame = function(stat_var, n, ...) {
     if (any(n == 0L)) stop("built categorical rows for unused counts")
     base::data.frame(stat_var = stat_var, n = n, ...)
-  }), parent = environment(fn))
+  })
   for (stat in c("count", "percent")) {
     expect_identical(fn(d, "cat", NULL, stat), .prepare_cat_data(d, "cat", NULL, stat))
     expect_identical(fn(d[0L, , drop = FALSE], "cat", NULL, stat), .prepare_cat_data(d[0L, , drop = FALSE], "cat", NULL, stat))
@@ -2083,11 +2076,10 @@ test_that("one-way categorical summaries drop unused counts before making a fram
 test_that("dense categorical axes compact unused levels by code", {
   x <- ordered(rep(c("b", NA, "d", "b"), 20L), levels = letters[1:5])
   names(x) <- paste0("r", seq_along(x))
-  fn <- .cat_axis_factor
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_axis_factor, match = function(x, table, ...) {
     if (length(x) > 20L) stop("matched each dense categorical axis observation")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), droplevels(x))
   expect_identical(fn(x[1:3]), droplevels(x[1:3]))
 })
@@ -2095,11 +2087,10 @@ test_that("dense categorical axes compact unused levels by code", {
 test_that("complete chord tables preserve their matrix axis names directly", {
   skip_if_not_installed("circlize")
   d <- data.frame(a = factor(c("a", "b", "a")), b = factor(c("c", "c", "d")))
-  fn <- .plt_cat_chord
-  environment(fn) <- list2env(list("colnames<-" = function(x, value) {
+  fn <- with_test_bindings(.plt_cat_chord, "colnames<-" = function(x, value) {
     if (identical(colnames(x), value)) stop("reassigned complete chord matrix column names")
     base::"colnames<-"(x, value)
-  }), parent = environment(fn))
+  })
   seen <- NULL
   local_mocked_bindings(chordDiagram = function(x, ...) { seen <<- x }, .package = "circlize")
   grDevices::pdf(NULL)
@@ -2113,11 +2104,10 @@ test_that("complete chord tables preserve their matrix axis names directly", {
 test_that("unique sparse category pairs retain their codes without recounting", {
   d <- data.frame(s = factor(c("c", "a", "c", "b"), levels = c("b", "a", "c", "unused")),
                   g = factor(c("B", "A", "A", "B"), levels = c("A", "B", "unused")))
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, tabulate = function(bin, nbins, ...) {
     if (length(bin) == 4L && identical(attr(bin, "n"), 4L)) stop("recounted unique sparse category keys")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   for (stat in c("count", "percent")) {
     expect_identical(fn(d, "s", "g", stat), .prepare_cat_data(d, "s", "g", stat))
     repeated <- rbind(d, d[1L, ])
@@ -2140,12 +2130,11 @@ test_that("stacked integer rose labels pool counts without formula aggregation",
 test_that("complete categorical axes retain ordinary factor storage", {
   x <- setNames(ordered(rep(c("b", "a", "c"), 12L)), seq_len(36L))
   check_copy <- TRUE
-  f <- .cat_axis_factor
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_axis_factor, "[" = function(x, i, ...) {
     if (check_copy && identical(substitute(x), quote(labels)) && identical(i, seq_along(x)))
       stop("rebuilt the level vector of a complete categorical axis")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .cat_axis_factor(x))
   expect_identical(f(x[as.character(x) != "a"]), .cat_axis_factor(x[as.character(x) != "a"]))
   check_copy <- FALSE
@@ -2178,12 +2167,11 @@ test_that("dense categorical percentages sum contiguous support columns", {
 
 test_that("sorted sparse categorical cells retain their counted order", {
   d <- data.frame(x = factor(c("a", "a", "b", "c", "d")), g = factor(c(1L, 1L, 1L, 2L, 2L)))
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(i), quote(order_at)) && !is.unsorted(i))
       stop("reindexed already ordered categorical cells")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   for (rows in list(seq_len(5L), rev(seq_len(5L)))) {
     ref <- d[rows, , drop = FALSE]
     expect_identical(fn(ref, "x", "g", "count"), .prepare_cat_data(ref, "x", "g", "count"))
@@ -2193,12 +2181,11 @@ test_that("sorted sparse categorical cells retain their counted order", {
 test_that("sparse categorical masks inspect only incomplete code columns", {
   d <- data.frame(x = factor(c("A", NA, "B", "A", NA)),
     g = factor(c("a", "a", "b", "b", "c")))
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.prepare_cat_data, is.na = function(x) {
     if (identical(substitute(x), quote(group_code)) && !anyNA(x))
       stop("scanned complete categorical codes for missing entries")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
   d$g[1L] <- NA
   expect_identical(fn(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
@@ -2206,12 +2193,11 @@ test_that("sparse categorical masks inspect only incomplete code columns", {
 
 test_that("sparse categorical set membership retains nonmissing level codes", {
   x <- factor(c("l5", "l8", "l5", "l1"), levels = paste0("l", 1:200))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.cat_set_members, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(observed)) && is.logical(i) && all(i))
       stop("filtered a complete sparse set level dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, c("l8", "l1")), c(FALSE, TRUE, FALSE, TRUE))
   expect_identical(fn(x[c(1:4, NA_integer_)], "l5"), c(TRUE, FALSE, TRUE, FALSE, FALSE))
 })
@@ -2237,12 +2223,11 @@ test_that("sparse categorical pairs use exact single row grid keys", {
 test_that("singleton categorical group labels use one percentage formatting call", {
   k <- 24L
   d <- data.frame(category = factor(rep("A", k)), group = factor(seq_len(k)))
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, sprintf = function(fmt, ...) {
     if (identical(fmt, "%.1f%%") && length(list(...)[[1L]]) == k)
       stop("formatted every singleton categorical percentage")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   actual <- fn(d, "category", "group", "percent", FALSE, FALSE)
   expect_identical(actual$value, rep.int(100, k))
   expect_identical(actual$label_text, rep.int(sprintf("%.1f%%", 100), k))
@@ -2251,12 +2236,11 @@ test_that("singleton categorical group labels use one percentage formatting call
 
 test_that("background axes reuse an already aligned factor dictionary", {
   d <- data.frame(g = factor(rep(c("a", "b"), each = 6L)), bg = rep(c("left", "right"), each = 6L))
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.build_bg_layer, match = function(x, table, ...) {
     if (identical(substitute(x), quote(levels(groups))) && identical(x, table))
       stop("rematched an already aligned background group dictionary")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, levels) f(d, "g", "bg", .2, axis_levels = levels)$data
   expect_identical(run(fn, c("a", "b")), run(.build_bg_layer, c("a", "b")))
   expect_identical(run(fn, c("b", "a")), run(.build_bg_layer, c("b", "a")))
@@ -2265,12 +2249,11 @@ test_that("background axes reuse an already aligned factor dictionary", {
 test_that("complete axis factor labels skip gathering their dictionary", {
   x <- ordered(c(a = "B", b = "A", c = "B"), levels = c("B", "A"))
   attr(x, "label") <- "axis notes"
-  fn <- .cat_axis_factor
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(.cat_axis_factor, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(labels)) && length(i) == length(x))
       stop("gathered every category while removing extra axis factor metadata")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .cat_axis_factor(x))
   expect_identical(fn(x[1L]), .cat_axis_factor(x[1L]))
   expect_null(attr(fn(x), "label"))
@@ -2303,12 +2286,11 @@ test_that("one observed categorical group uses a shared count sum", {
 test_that("complete dense categorical totals skip zero denominator flags", {
   d <- data.frame(a = factor(rep(c("A", "B"), each = 4L)),
                   b = factor(rep(c("a", "b"), 4L)))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(ifelse = function(test, yes, no) {
+  f <- with_test_bindings(.prepare_cat_data, ifelse = function(test, yes, no) {
     if (identical(substitute(test), quote(total > 0)) && all(test))
       stop("masked complete dense categorical denominators")
     base::ifelse(test, yes, no)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "a", "b", "percent", keep_empty = TRUE)$value, rep(50, 4L))
   d$b <- factor(d$b, levels = c("a", "b", "empty"))
   expect_identical(f(d, "a", "b", "percent", keep_empty = TRUE)$value, c(rep(50, 4L), 0, 0))
@@ -2316,23 +2298,21 @@ test_that("complete dense categorical totals skip zero denominator flags", {
 
 test_that("complete background groups reuse consistency comparisons", {
   d <- data.frame(g = factor(rep(c("a", "b"), each = 3L)), bg = rep(c("left", "right"), each = 3L))
-  f <- .build_bg_layer
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.build_bg_layer, is.na = function(x) {
     if (identical(substitute(x), quote(group_codes)) && !anyNA(x))
       stop("flagged missing groups on a complete axis")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "g", "bg", .35)$data, .build_bg_layer(d, "g", "bg", .35)$data)
   expect_identical(f(d, "g", "bg", .35, axis_levels = "a")$data,
                    .build_bg_layer(d, "g", "bg", .35, axis_levels = "a")$data)
 })
 
 test_that("a single complete sparse factor level uses a constant membership result", {
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_set_members, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && !anyNA(x) && length(table) == 1L) stop("unnecessary match in .cat_set_members")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   vals <- stats::setNames(factor(rep("keep", 4L), c("keep", paste0("u", 1:100))), letters[1:4])
   expect_identical(fn(vals, "keep"), setNames(rep(TRUE, 4L), letters[1:4]))
   expect_identical(fn(vals, "drop"), setNames(rep(FALSE, 4L), letters[1:4]))
@@ -2341,11 +2321,10 @@ test_that("a single complete sparse factor level uses a constant membership resu
 })
 
 test_that("a single populated category pair uses one representative row", {
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list("duplicated" = function(x, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(ids)) && attr(x, "n") == 1L) stop("unnecessary duplicated in .prepare_cat_data")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(rep("yes", 1500L), c("no", "yes")),
     b = factor(rep("left", 1500L), c("left", "right")))
   out <- fn(d, "a", "b", "count")
@@ -2355,11 +2334,10 @@ test_that("a single populated category pair uses one representative row", {
 })
 
 test_that("already sorted count groups identify single cells without hashing", {
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list("anyDuplicated" = function(x, ...) {
+  fn <- with_test_bindings(.prepare_cat_data, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(j))) stop("unnecessary anyDuplicated in .prepare_cat_data")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(c("A", "B", "C")), b = factor(c("left", "middle", "right")))
   expect_identical(fn(d, "a", "b", "percent")$value, rep(100, 3L))
   d$b <- factor(c("left", "left", "right"))
@@ -2367,11 +2345,10 @@ test_that("already sorted count groups identify single cells without hashing", {
 })
 
 test_that("complete categorical palettes skip missing-colour lookups", {
-  fn <- plt_cat
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(plt_cat, "%in%" = function(x, table) {
     if (identical(substitute(table), quote(missing_levels)) && !length(table)) stop("unnecessary %in% in plt_cat")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   d <- data.frame(status = factor(c("A", "A", "B")))
   draw <- function(f, d) suppressMessages(f(d, "status", type = "bar"))
   expect_identical(draw(fn, d)$data, draw(plt_cat, d)$data)
@@ -2380,11 +2357,10 @@ test_that("complete categorical palettes skip missing-colour lookups", {
 })
 
 test_that("complete background axes reuse their levels without a missing mask", {
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(.build_bg_layer, "is.na" = function(x) {
     if (identical(substitute(x), quote(axis_levels)) && !anyNA(x)) stop("unnecessary is.na in .build_bg_layer")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(g = c("a", "b", "b"), bg = c("shade", "clear", "clear"))
   layer <- fn(d, "g", "bg", .2)
   expect_identical(layer$data, .build_bg_layer(d, "g", "bg", .2)$data)
@@ -2392,11 +2368,10 @@ test_that("complete background axes reuse their levels without a missing mask", 
 })
 
 test_that("one fully observed sparse axis level fills its remapped code", {
-  fn <- .cat_axis_factor
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_axis_factor, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && length(table) == 1L && !anyNA(x)) stop("unexpected match in .cat_axis_factor")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- setNames(ordered(rep("b", 6L), levels = c(paste0("u", 1:100), "b")), letters[1:6])
   expect_identical(fn(x), setNames(ordered(rep("b", 6L)), names(x)))
   x[2L] <- NA
@@ -2404,11 +2379,10 @@ test_that("one fully observed sparse axis level fills its remapped code", {
 })
 
 test_that("single-sided chord tables count existing row codes", {
-  fn <- .plt_cat_chord
-  environment(fn) <- list2env(list("*" = function(e1, e2) {
+  fn <- with_test_bindings(.plt_cat_chord, "*" = function(e1, e2) {
     if (identical(substitute(e2), quote(n_from)) && e2 == 1L) stop("unexpected * in .plt_cat_chord")
     base::"*"(e1, e2)
-  }), parent = environment(fn))
+  })
   withr::local_pdf(NULL)
   d <- data.frame(a = factor("one"), b = factor(c("right", "left", "right")))
   seen <- NULL
@@ -2420,11 +2394,10 @@ test_that("single-sided chord tables count existing row codes", {
 })
 
 test_that("compound time keys use bounded representative lookup", {
-  fn <- .cat_time_key
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_time_key, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(seq_len(count))) && identical(substitute(table), quote(groups))) stop("unexpected match in .cat_time_key")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("lubridate")
   period <- lubridate::period(month = rep(c(1, 2, 3), 600L), day = rep(c(2, 1, 3), 600L))
   expect_identical(fn(period), .cat_time_key(period[1:3])[rep(1:3, 600L)])
@@ -2432,11 +2405,10 @@ test_that("compound time keys use bounded representative lookup", {
 })
 
 test_that("packed categorical UpSet keys reuse their observed group count", {
-  fn <- .plt_cat_upset
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(.plt_cat_upset, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) > 100L) stop("unexpected unique in .plt_cat_upset")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ggupset")
   d <- data.frame(A = rep(c(TRUE, FALSE, TRUE, FALSE), 100L),
     B = rep(c(FALSE, TRUE, TRUE, FALSE), 100L))
@@ -2447,11 +2419,10 @@ test_that("packed categorical UpSet keys reuse their observed group count", {
 })
 
 test_that("wide categorical UpSet keys bound their representative search", {
-  fn <- .plt_cat_upset
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(.plt_cat_upset, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(groups)) && length(x) > 100L && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in .plt_cat_upset")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ggupset")
   d <- data.frame(A = rep(c(TRUE, FALSE, TRUE, FALSE), 70L),
     B = rep(c(FALSE, TRUE, TRUE, FALSE), 70L))
@@ -2463,11 +2434,10 @@ test_that("wide categorical UpSet keys bound their representative search", {
 })
 
 test_that("constant factor backgrounds skip validating every outcome row", {
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.build_bg_layer, "match" = function(x, table, ...) {
     if (identical(substitute(table), quote(group_codes)) && isTRUE(getOption("utilsr.test.background_uniform"))) stop("unexpected match in .build_bg_layer")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(g = factor(rep(c("a", NA, "b"), 80L)), bg = factor(rep("cohort", 240L)))
   draw <- function(f) f(d, "g", "bg", .5, c(cohort = "red"), axis_levels = c("a", "b", NA))$data
   withr::local_options(utilsr.test.background_uniform = TRUE)
@@ -2478,11 +2448,10 @@ test_that("constant factor backgrounds skip validating every outcome row", {
 })
 
 test_that("sparse category row IDs use a scalar integer range guard", {
-  fn <- .prepare_cat_data
-  environment(fn) <- list2env(list("<=" = function(e1, e2) {
+  fn <- with_test_bindings(.prepare_cat_data, "<=" = function(e1, e2) {
     if (identical(substitute(e1), quote(row_id)) && length(e1) > 1L) stop("unexpected <= in .prepare_cat_data")
     base::"<="(e1, e2)
-  }), parent = environment(fn))
+  })
   dictionary <- paste0("v", seq_len(50000L))
   d <- data.frame(a = structure(c(1L, 2L, 3L, 4L), levels = dictionary, class = "factor"),
     b = structure(c(2L, 50000L, 1L, 50000L), levels = dictionary, class = "factor"))
@@ -2492,11 +2461,10 @@ test_that("sparse category row IDs use a scalar integer range guard", {
 })
 
 test_that("factor set membership with no matching level skips row mapping", {
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_set_members, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)) && length(x) == 120L && isTRUE(getOption("utilsr.test.absent_set"))) stop("unexpected match in .cat_set_members")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- factor(rep(c("red", NA, "blue"), 40L), levels = c("red", "blue", paste0("unused", 1:500)))
   names(x) <- paste0("g", seq_along(x))
   withr::local_options(utilsr.test.absent_set = TRUE)
@@ -2525,12 +2493,11 @@ test_that("categorical pair grouping reuses row codes on singleton axes", {
 
 test_that("plain character category levels preserve encounter order without recoercion", {
   d <- data.frame(x = c("z", NA, "", "a", "a"), g = c("first", "first", "first", "last", "last"))
-  fn <- plt_cat
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_cat, as.character = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.character(x) && length(x) == 5L)
       stop("reconverted a plain character group column")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   out <- suppressMessages(fn(d, "x", "g", NA_stat = TRUE, force = TRUE))
   expected <- suppressMessages(plt_cat(d, "x", "g", NA_stat = TRUE, force = TRUE))
   expect_identical(out$data, expected$data)
@@ -2541,22 +2508,20 @@ test_that("Compare native sparse factor codes for singleton set selections", {
   x <- factor(rep(c("red", NA, "blue", "yellow"), 80L),
               levels = c("red", "blue", "yellow", paste0("k", 1:1000)))
   names(x) <- paste0("row", seq_along(x))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.cat_set_members, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed)))
       stop("mapped every sparse factor code through its dictionary")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, "blue"), setNames(as.character(x) %in% "blue", names(x)))
   expect_identical(fn(x, c("blue", "yellow")), .cat_set_members(x, c("blue", "yellow")))
 })
 
 test_that("Tabulate complete singleton categorical axes with native codes", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(.prepare_cat_data, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(as.integer(a)))) stop("packed a complete singleton table axis")
     base::`+`(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep("only", 6L)), b = factor(rep(c("a", "b"), 3L)))
   args <- list(data = d, stat.by = "a", group.by = "b", stat = "count", keep_empty = TRUE)
   expect_identical(do.call(f, args), do.call(.prepare_cat_data, args))
@@ -2578,12 +2543,11 @@ test_that("Sum stacked rose shares directly in their factor groups", {
 
 test_that("Reuse the only background colour across all observed categories", {
   d <- data.frame(g = factor(letters[1:7]), bg = factor("one"))
-  f <- .build_bg_layer
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.build_bg_layer, match = function(x, table, ...) {
     if (identical(substitute(x), quote(bg_data[["bg"]])))
       stop("looked up a single background colour for every group")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   reference <- .build_bg_layer(d, "g", "bg", 0.3, bg_palette = c(one = "blanchedalmond"))
   observed <- f(d, "g", "bg", 0.3, bg_palette = c(one = "blanchedalmond"))
   expect_identical(observed$data, reference$data)
@@ -2592,22 +2556,20 @@ test_that("Reuse the only background colour across all observed categories", {
 test_that("Reuse a fixed group code for large single-strip backgrounds", {
   d <- data.frame(g = factor(rep("shown", 1600L), levels = c("unused", "shown")),
                   bg = factor("background"))
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.build_bg_layer, unique = function(x, ...) {
     if (identical(substitute(x), quote(group_codes))) stop("deduplicated the only observed background group")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, "g", "bg", .25, axis_levels = levels(d$g))$data
   expect_identical(run(fn), run(.build_bg_layer))
 })
 
 test_that("Compare one character set selection without dictionary matching", {
   x <- setNames(rep(c("red", "b\u00e9", NA_character_, ""), 400L), paste0("row", seq_len(1600L)))
-  f <- .cat_set_members
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.cat_set_members, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(members))) stop("hashed a singleton text selection")
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, "b\u00e9"), .cat_set_members(x, "b\u00e9"))
   expect_identical(f(x, ""), .cat_set_members(x, ""))
 })
@@ -2615,11 +2577,10 @@ test_that("Compare one character set selection without dictionary matching", {
 test_that("Keep already ordered sparse singleton-axis categorical counts", {
   d <- data.frame(stat = factor(rep("one", 30L)),
     g = factor(rep(letters[1:3], each = 10L), levels = letters))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(.prepare_cat_data, order = function(...) {
     if (identical(substitute(list(...)), quote(list(group_code)))) stop("ordered sorted sparse frequency codes")
     base::order(...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, data) fn(data, "stat", "g", "count", keep_empty = FALSE)
   expect_identical(draw(f, d), draw(.prepare_cat_data, d))
   expect_identical(draw(.prepare_cat_data, d[30:1, ])$n, rep.int(10L, 3L))
@@ -2656,11 +2617,10 @@ test_that("Full factor selections distinguish coded and absent missing values", 
                levels = c("first", "other", NA), exclude = NULL)
   is.na(v)[[3L]] <- TRUE
   names(v) <- paste0("row", seq_along(v))
-  f <- .cat_set_members
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.cat_set_members, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(member))) stop("indexed an entirely selected factor dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(v, levels(v)), .cat_set_members(v, levels(v)))
   expect_identical(unname(f(v, levels(v))), !is.na(as.integer(v)))
 })
@@ -2669,11 +2629,10 @@ test_that("One chord link uses the known row count", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
   d <- data.frame(left = factor(rep.int("A", 2048L)), right = factor("B"))
-  f <- .plt_cat_chord
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(.plt_cat_chord, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(bin), quote(cells))) stop("tabulated a single chord cell")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   seen <- NULL
   local_mocked_bindings(chordDiagram = function(x, ...) seen <<- x, .package = "circlize")
   f(d, names(d), c(A = "black", B = "green"))
@@ -2713,12 +2672,11 @@ test_that("Packed distinct categorical cells already determine grouped order", {
   n <- 192L
   x <- factor(seq_len(96L), levels = 1:110)
   d <- data.frame(x = rep(x, 2L), g = factor(rep(c("A", "B"), each = length(x))))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(.prepare_cat_data, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(args[[1L]], quote(group_code))) stop("sorted already ordered packed category cells")
     base::order(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
   expect_identical(f(d, "x", "g", "percent"), .prepare_cat_data(d, "x", "g", "percent"))
 })
@@ -2727,11 +2685,10 @@ test_that("A single observed categorical axis level preserves missing names and 
   lvls <- paste0("level", seq_len(2600L))
   x <- ordered(rep(c("level1200", NA_character_), 600L), levels = lvls)
   names(x) <- paste0("row", seq_along(x))
-  f <- .cat_axis_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_axis_factor, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed))) stop("matched all categorical axis codes to one level")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .cat_axis_factor(x))
   expect_identical(levels(f(x)), "level1200")
   expect_identical(names(f(x)), names(x))
@@ -2741,12 +2698,11 @@ test_that("One-axis dense categorical counts use the varying factor codes", {
   n <- 5000L
   full <- factor(rep(letters[1:8], length.out = n))
   fixed <- factor(rep.int("single", n))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(.prepare_cat_data, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(stat_code)) && length(e1) == n)
       stop("packed a dense categorical grid with one varying axis")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   inputs <- list(data.frame(x = full, g = fixed), data.frame(x = fixed, g = full))
   for (d in inputs) {
     expect_identical(f(d, "x", "g", "count"), .prepare_cat_data(d, "x", "g", "count"))
@@ -2755,11 +2711,10 @@ test_that("One-axis dense categorical counts use the varying factor codes", {
 })
 
 test_that("Uniform native time values retain exact keys without a dictionary", {
-  fn <- .cat_time_key
-  environment(fn) <- list2env(list(.pal_use_unique = function(x, ...) {
+  fn <- with_test_bindings(.cat_time_key, .pal_use_unique = function(x, ...) {
     if (isTRUE(min(x) == max(x))) stop("sampled identical native time keys")
     .pal_use_unique(x, ...)
-  }), parent = environment(fn))
+  })
   zero <- structure(rep(c(-0, 0), 601L), class = "Date")
   epoch <- structure(rep(1722222222.125, 1202L), class = c("POSIXct", "POSIXt"), tzone = "UTC")
   elapsed <- as.difftime(rep(1.25, 1202L), units = "mins")
@@ -2798,11 +2753,10 @@ test_that("Percentages reuse contiguous grouped count totals across unobserved l
 
 test_that("Known small factor dictionaries need no high-cardinality row scan", {
   d <- data.frame(x = factor(rep(c("A", "B", NA), 400L), levels = c("B", "unused", "A")))
-  f <- plt_cat
-  environment(f) <- list2env(list(.factor_tally = function(x) {
+  f <- with_test_bindings(plt_cat, .factor_tally = function(x) {
     if (identical(substitute(x), quote(x))) stop("tallied a factor with a known small level bound")
     UtilsR:::.factor_tally(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, stat.by = "x", type = "bar", NA_stat = TRUE)$data
   expect_identical(run(f), run(plt_cat))
   wide <- data.frame(x = factor(seq_len(101L)))
@@ -2844,11 +2798,10 @@ test_that("Ordered sparse categorical axes reuse ascending row positions", {
   x <- ordered(dictionary[seq.int(2L, 2700L, by = 2L)], levels = dictionary)
   names(x) <- paste0("p", seq_along(x))
   observed <- .cat_axis_factor(x)
-  encode <- .cat_axis_factor
-  environment(encode) <- list2env(list(match = function(x, table, ...) {
+  encode <- with_test_bindings(.cat_axis_factor, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed))) stop("rematched ordered categorical axis levels")
     base::match(x, table, ...)
-  }), parent = environment(encode))
+  })
   expect_identical(encode(x), observed)
   expect_identical(as.integer(observed), seq_along(x))
 })
@@ -2856,10 +2809,9 @@ test_that("Ordered sparse categorical axes reuse ascending row positions", {
 test_that("Exact ascending times need no repeated-key probe", {
   days <- as.Date("2025-01-01") + seq_len(1500L)
   elapsed <- as.difftime(seq(1, 10, length.out = 1500L), units = "mins")
-  f <- .cat_time_key
-  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+  f <- with_test_bindings(.cat_time_key, .pal_use_unique = function(x) {
     stop("sampled unique ordered time values")
-  }), parent = environment(f))
+  })
   expect_identical(f(days), sprintf("%.17g", as.numeric(days)))
   expect_identical(f(elapsed, "secs"), sprintf("%.17g", as.numeric(elapsed, units = "secs")))
 })
@@ -2870,11 +2822,10 @@ test_that("Ascending sparse set rows preserve named membership and explicit NA l
   codes <- seq.int(2L, 2800L, by = 2L)
   x <- structure(codes, levels = levels, class = "factor", names = paste0("id", seq_along(codes)))
   selected <- levels[c(2L, 200L, 804L)]
-  f <- .cat_set_members
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) >= 1024L) stop("hashed sorted categorical memberships")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, selected), .cat_set_members(x, selected))
   expect_identical(which(unname(f(x, selected))), c(1L, 100L, 402L))
 })
@@ -2882,12 +2833,11 @@ test_that("Ascending sparse set rows preserve named membership and explicit NA l
 test_that("Identical categorical shares keep their text without row formatting", {
   d <- expand.grid(x = factor(c("positive", "negative")),
                    g = factor(sprintf("g%04d", 1:185L)))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(.prepare_cat_data, sprintf = function(fmt, ...) {
     if (identical(fmt, "%.1f%%") && length(list(...)[[1L]]) == nrow(d))
       stop("formatted every identical categorical share")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   expected <- .prepare_cat_data(d, "x", "g", "percent")
   expect_identical(f(d, "x", "g", "percent"), expected)
   expect_true(all(expected$label_text == "50.0%"))
@@ -2897,12 +2847,11 @@ test_that("Ordered interval starts determine exact compound time keys without sa
   skip_if_not_installed("lubridate")
   start <- as.POSIXct("2024-01-01", tz = "UTC") + seq_len(1550L) * 10
   x <- lubridate::interval(start, start + 2)
-  f <- .cat_time_key
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(.cat_time_key, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(parts)) && identical(substitute(list(...)), quote(list(sample))))
       stop("sampled compound keys with unique starts")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   expected <- paste(sprintf("%.17g", as.numeric(start)), "2", sep = "/")
   expect_identical(f(x), expected)
   expect_identical(anyDuplicated(expected), 0L)
@@ -2930,12 +2879,11 @@ test_that("Sparse decreasing categorical axes retain their ordered factor positi
   labels <- paste0("level", seq_len(3L * n))
   x <- structure(rows, levels = labels, class = c("ordered", "factor"))
   names(x) <- paste0("r", seq_len(n))
-  f <- .cat_axis_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_axis_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)))
       stop("remapped a decreasing distinct category axis")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), droplevels(x))
 })
 
@@ -2955,12 +2903,11 @@ test_that("Compact unsorted integer plot limits keep base quantile results", {
 test_that("Grouped categorical percentages use consecutive group sizes", {
   d <- expand.grid(x = factor(seq_len(17L)), g = factor(seq_len(70L)))
   d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), ]
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(diff = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, diff = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && identical(substitute(x), quote(j)))
       stop("differenced every categorical group code")
     base::diff(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "x", "g", "percent", keep_empty = FALSE)
   expect_identical(run(f), run(.prepare_cat_data))
   expect_equal(unname(rowsum(run(f)$value, run(f)$group_var)[, 1]), rep(100, nlevels(d$g)))
@@ -2972,11 +2919,10 @@ test_that("Decreasing sparse categorical sets retain exact member rows", {
   labels <- sprintf("id%04d", seq_len(3L * n))
   x <- structure(raw, levels = labels, class = c("ordered", "factor"))
   names(x) <- paste0("r", seq_len(n))
-  f <- .cat_set_members
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("deduplicated decreasing set factor keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   keep <- labels[seq.int(2L, 1200L, 20L)]
   expect_identical(f(x, keep), stats::setNames(labels[raw] %in% keep, names(x)))
 })
@@ -2985,11 +2931,10 @@ test_that("Sparse categorical axes use an offset for consecutive observed levels
   x <- structure(rep(c(2203L, 2201L, NA_integer_, 2202L), 300L),
     levels = paste0("l", seq_len(4000L)), class = c("ordered", "factor"))
   names(x) <- paste0("r", seq_along(x))
-  f <- .cat_axis_factor
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_axis_factor, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched consecutive observed axis levels")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), droplevels(x))
 })
 
@@ -3025,12 +2970,11 @@ test_that("Uniform continuous dot labels retain a single count", {
 test_that("Ungrouped factor percentages reuse labels across repeated counts", {
   labels <- paste0("level", seq_len(1450L))
   d <- data.frame(x = factor(rep(labels[1:1200], rep(c(2L, 5L), 600L)), levels = labels))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(.prepare_cat_data, sprintf = function(fmt, ...) {
     if (fmt == "%.1f%%" && length(list(...)[[1L]]) >= 1024L)
       stop("formatted every ungrouped factor percentage")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   for (data in list(d, d[FALSE, , drop = FALSE])) {
     expected <- .prepare_cat_data(data, "x", NULL, "percent", keep_empty = TRUE)
     expect_identical(f(data, "x", NULL, "percent", keep_empty = TRUE), expected)
@@ -3043,10 +2987,9 @@ test_that("One observed rose stack preserves its label arc height", {
   d <- data.frame(stat_var = factor(rep(c("a", "b"), n / 2L)),
                   group_var = factor(rep("used", n), levels = c("used", "empty")),
                   value = rep(c(2L, 7L), n / 2L))
-  f <- .plt_cat_rose
-  environment(f) <- list2env(list(rowsum = function(...) {
+  f <- with_test_bindings(.plt_cat_rose, rowsum = function(...) {
     stop("grouped values for a single rose stack")
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, c(a = "red", b = "blue"), position = "stack")$layers[[2L]]$data
   expected <- draw(.plt_cat_rose)
   expect_identical(draw(f), expected)
@@ -3061,12 +3004,11 @@ test_that("Repeated grouped percentages keep all original rounding and labels", 
   group <- factor(rep(groups, each = 4L), levels = groups)
   category <- factor(rep(c("a", "b", "b", "b", "a", "a", "b", "b"), 400L))
   d <- data.frame(x = category, g = group)
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(.prepare_cat_data, sprintf = function(fmt, ...) {
     if (fmt == "%.1f%%" && length(list(...)[[1L]]) >= 1024L)
       stop("formatted repeated grouped category shares row by row")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   data <- f(d, "x", "g", "percent")
   expect_identical(data, .prepare_cat_data(d, "x", "g", "percent"))
   expect_setequal(unique(data$label_text), c("25.0%", "50.0%", "75.0%"))
@@ -3132,12 +3074,11 @@ test_that("Repeated sparse categorical cells preserve factor order and denominat
 test_that("Consecutive exact time keys do not need an observation lookup", {
   codes <- rep(c(921.125, -0, -11.125, 921.125), c(740L, 480L, 690L, 375L))
   x <- structure(codes, class = c("POSIXct", "POSIXt"), tzone = "UTC")
-  f <- .cat_time_key
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.cat_time_key, match = function(x, table, ...) {
     if (identical(substitute(x), quote(value)) && length(x) == length(codes))
       stop("matched each exact time key")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), sprintf("%.17g", codes + 0))
 })
 
@@ -3170,22 +3111,20 @@ test_that("Uniform factor set membership only examines the observed level", {
   d <- factor(rep("b", 4000L), levels = c("a", "b", NA), exclude = NULL)
   names(d) <- paste0("row", seq_along(d))
   native <- base::`%in%`
-  f <- .cat_set_members
-  environment(f) <- list2env(list(`%in%` = function(x, table) {
+  f <- with_test_bindings(.cat_set_members, `%in%` = function(x, table) {
     if (identical(substitute(x), quote(levels(values)))) stop("matched unused factor set levels")
     native(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "b"), setNames(rep(TRUE, length(d)), names(d)))
   expect_identical(f(d, "a"), setNames(rep(FALSE, length(d)), names(d)))
 })
 
 test_that("Uniform character backgrounds reuse one label for every group", {
   d <- data.frame(group = factor(rep(c("a", "b"), 800L)), bg = "shared")
-  f <- .build_bg_layer
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.build_bg_layer, match = function(x, table, ...) {
     if (identical(substitute(table), quote(group_codes))) stop("looked up every uniform background key")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "group", "bg", 0.2, axis_levels = c("a", "b"))$data
   expect_identical(run(f), run(.build_bg_layer))
 })
@@ -3195,27 +3134,25 @@ test_that("Descending unique category cells reuse row order for counts and perce
   d <- data.frame(a = factor((i - 1L) %% 37L + 1L, levels = seq_len(150L)),
                   b = factor((i - 1L) %/% 37L + 1L, levels = seq_len(70L)))
   expected <- lapply(c("count", "percent"), function(stat) .prepare_cat_data(d, "a", "b", stat))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+  f <- with_test_bindings(.prepare_cat_data, getExportedValue = function(ns, name) {
     native <- base::getExportedValue(ns, name)
     if (!identical(ns, "vctrs") || !identical(name, "vec_run_sizes")) return(native)
     function(x, ...) {
       if (identical(substitute(x), quote(cells))) stop("constructed runs for descending unique category cells")
       native(x, ...)
     }
-  }), parent = environment(f))
+  })
   expect_identical(lapply(c("count", "percent"), function(stat) f(d, "a", "b", stat)),
                    expected)
 })
 
 test_that("A complete selected factor set uses an all-member vector", {
   value <- factor(rep(c("b", "a"), 700L))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.cat_set_members, is.na = function(x) {
     if (identical(substitute(x), quote(codes)) && !anyNA(x))
       stop("built a missing mask for a complete factor set")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(value, c("a", "b")), rep(TRUE, length(value)))
   value[[2L]] <- NA
   expect_identical(fn(value, c("a", "b")), .cat_set_members(value, c("a", "b")))
@@ -3228,11 +3165,10 @@ test_that("Identical chord axes calculate only the shared diagonal frequencies",
   data <- vctrs::new_data_frame(list(a = years, b = years))
   plotted <- NULL
   local_mocked_bindings(chordDiagram = function(x, ...) plotted <<- x, .package = "circlize")
-  f <- .plt_cat_chord
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(.plt_cat_chord, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(bin), quote(cells))) stop("packed a full diagonal chord grid")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   palette <- stats::setNames(c("red", "green", "blue"), levels(years))
   f(data, c("a", "b"), palette)
   reference <- diag(500L, nrow = 3L)
@@ -3272,10 +3208,9 @@ test_that("Categorical Sankey paths use compact complete counts across three sta
 
 test_that("Two ordinary axis levels are retained when the boundaries certify both", {
   x <- ordered(rep(c("first", NA, "second"), 500L), levels = c("second", "first"))
-  fn <- .cat_axis_factor
-  environment(fn) <- list2env(list(.factor_tally = function(...) {
+  fn <- with_test_bindings(.cat_axis_factor, .factor_tally = function(...) {
     stop("tallied two axis levels already present at the boundaries")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), x)
 })
 
@@ -3283,11 +3218,10 @@ test_that("Categorical logical sets preserve names and exclude missing values", 
   v <- stats::setNames(rep(c(FALSE, NA, TRUE), 520L), sprintf("r%d", 1:1560))
   choices <- list("TRUE", "FALSE", c("TRUE", "FALSE"), c("NA", "Not a level"))
   expected <- lapply(choices, function(selected) .cat_set_members(v, selected))
-  fn <- .cat_set_members
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(.cat_set_members, as.character = function(x, ...) {
     if (is.logical(x) && length(x) > 1024L) stop("converted all logical categorical set members to text")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(lapply(choices, function(selected) fn(v, selected)), expected)
 })
 
@@ -3295,11 +3229,10 @@ test_that("A constant categorical intersection avoids a repeated row-index vecto
   skip_if_not_installed("ggupset")
   n <- 1050L
   data <- data.frame(first = rep(TRUE, n), second = rep(FALSE, n))
-  fun <- .plt_cat_upset
-  environment(fun) <- list2env(list(rep.int = function(x, times) {
+  fun <- with_test_bindings(.plt_cat_upset, rep.int = function(x, times) {
     if (identical(x, 1L) && identical(times, n)) stop("allocated indices for one categorical intersection")
     base::rep.int(x, times)
-  }), parent = environment(fun))
+  })
   reference <- .plt_cat_upset(data, names(data), "red", stat_level = TRUE)
   actual <- fun(data, names(data), "red", stat_level = TRUE)
   expect_identical(actual$data, reference$data)
@@ -3310,13 +3243,12 @@ test_that("Categorical intersection data builds list cells only for included row
   skip_if_not_installed("ggupset")
   d <- data.frame(one = rep(c(FALSE, TRUE, FALSE), 420L),
                   two = rep(c(FALSE, FALSE, TRUE), 420L))
-  f <- .plt_cat_upset
-  environment(f) <- list2env(list(`[` = function(x, i, ...) {
+  f <- with_test_bindings(.plt_cat_upset, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(combinations)) &&
         identical(substitute(i), quote(groups)) && length(i) == nrow(d))
       stop("constructed list cells for excluded intersections")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expected <- .plt_cat_upset(d, names(d), "red", stat_level = TRUE)
   actual <- f(d, names(d), "red", stat_level = TRUE)
   expect_identical(actual$data, expected$data)
@@ -3339,12 +3271,11 @@ test_that("Ordered category tables count consecutive cells without expanding row
   b <- factor(rep(c("first", "first", "second"), c(400L, 500L, 600L)),
               levels = c("first", "second", paste0("B", 1:100)))
   d <- data.frame(a = a, b = b)
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(.prepare_cat_data, rep.int = function(x, times) {
     if (identical(x, 1:3) && identical(times, c(400L, 500L, 600L)))
       stop("expanded one category cell ID per observation")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   for (i in list(seq_len(nrow(d)), rev(seq_len(nrow(d))))) {
     result <- f(d[i, ], "a", "b", "freq")
     expected <- .prepare_cat_data(d[i, ], "a", "b", "freq")
@@ -3357,11 +3288,10 @@ test_that("Distinct ordered background groups use their existing IDs", {
   n <- 1300L
   groups <- sprintf("g%04d", seq_len(n))
   data <- data.frame(g = factor(groups, levels = groups), bg = "cohort")
-  fn <- .build_bg_layer
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.build_bg_layer, unique = function(x, ...) {
     if (is.integer(x) && length(x) == n) stop("deduplicated ordered background positions")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   native <- .build_bg_layer(data, "g", "bg", 0.3, axis_levels = groups)
   expect_identical(fn(data, "g", "bg", 0.3, axis_levels = groups)$data, native$data)
   expect_identical(native$data$group, groups)
@@ -3369,11 +3299,10 @@ test_that("Distinct ordered background groups use their existing IDs", {
 
 test_that("Categorical axes read observed endpoint codes directly", {
   x <- ordered(rep(c("first", "second"), 650L))
-  f <- .cat_axis_factor
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.cat_axis_factor, "[" = function(x, ...) {
     if (is.factor(x) && length(x) == 1300L) stop("sliced full axis factors to read scalar codes")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), x)
   y <- ordered(c(rep.int("first", 1300L), NA), levels = levels(x))
   expect_identical(f(y), ordered(c(rep.int("first", 1300L), NA)))
@@ -3437,12 +3366,11 @@ test_that("Categorical backgrounds reuse native group codes for an aliased fill"
 test_that("Single character set targets normalize comparison gaps directly", {
 
   labels <- stats::setNames(rep(c("keep", NA, "", "other"), 770L), rep(letters[1:4], 770L))
-  f <- .cat_set_members
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == length(labels))
       stop("rescanned character values already compared with the set target")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(labels, "keep"), stats::setNames(!is.na(labels) & labels == "keep", names(labels)))
   expect_identical(f(labels, "keep"), .cat_set_members(labels, "keep"))
 
@@ -3451,12 +3379,11 @@ test_that("Single character set targets normalize comparison gaps directly", {
 test_that("Distinct calendar endpoints skip the constant time-key scan", {
 
   x <- as.Date("2025-02-03") + seq_len(3600L)
-  f <- .cat_time_key
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.cat_time_key, min = function(x, ...) {
     if (identical(substitute(x), quote(value)) && length(x) == 3600L)
       stop("scanned calendar extrema before checking different endpoints")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .cat_time_key(x))
 
 })
@@ -3465,12 +3392,11 @@ test_that("Singleton chord tables use the known observation count", {
 
   n <- 1450L
   d <- data.frame(from = factor(rep.int("start", n)), to = factor(rep.int("end", n)))
-  f <- .plt_cat_chord
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(.plt_cat_chord, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(to)) && length(x) == n)
       stop("materialized all codes for a one-cell chord table")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   plotted <- NULL
   local_mocked_bindings(chordDiagram = function(x, ...) plotted <<- x, .package = "circlize")
   grDevices::pdf(NULL)
@@ -3485,11 +3411,10 @@ test_that("Aliased category-set conditions reuse UpSet members", {
   x <- rep(c(TRUE, FALSE, NA), 630L)
   d <- vctrs::new_data_frame(list(left = x, right = x))
   reads <- 0L
-  f <- .plt_cat_upset
-  environment(f) <- list2env(list(.cat_set_members = function(...) {
+  f <- with_test_bindings(.plt_cat_upset, .cat_set_members = function(...) {
     reads <<- reads + 1L
     .cat_set_members(...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, names(d), "red", stat_level = TRUE)$data
   expect_identical(draw(f), draw(.plt_cat_upset))
   expect_identical(reads, 1L)
@@ -3512,11 +3437,10 @@ test_that("Singleton background groups use their attached values directly", {
   n <- 1200L
   labs <- sprintf("g%04d", seq_len(n))
   d <- data.frame(g = factor(labs, levels = labs), bg = factor(rep(c("L", "R"), n / 2L)))
-  f <- .build_bg_layer
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.build_bg_layer, match = function(x, table, ...) {
     if (identical(substitute(table), quote(group_codes))) stop("performed redundant work")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "g", "bg", .2, axis_levels = labs)$data
   expect_identical(run(f), run(.build_bg_layer))
 })
@@ -3525,11 +3449,10 @@ test_that("Different background code endpoints bypass uniform range scans", {
   n <- 1280L
   d <- data.frame(g = factor(rep(c("a", "b"), each = n / 2L)),
                   bg = factor(rep(c("L", "R"), each = n / 2L)))
-  f <- .build_bg_layer
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.build_bg_layer, min = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "g", "bg", .2, axis_levels = c("a", "b"))$data
   expect_identical(run(f), run(.build_bg_layer))
 })
@@ -3556,31 +3479,28 @@ test_that("Nonuniform categorical percentage endpoints need no constant scan", {
   n <- 42L
   labs <- sprintf("g%02d",seq_len(n))
   d <- data.frame(a = factor(c(labs, labs[n]), levels = labs), b = factor("all"))
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "min" = function(x, ...) {
     if (identical(substitute(x), quote(df$value))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "a", "b", "percent", keep_empty = FALSE, NA_stat = FALSE)
   expect_identical(run(f), run(.prepare_cat_data))
 })
 
 test_that("Complete factor membership results reuse their known missing mask", {
   g <- factor(rep(c("a", "b", NA_character_), 410L))
-  f <- .cat_set_members
-  environment(f) <- list2env(list("anyNA" = function(z, ...) {
+  f <- with_test_bindings(.cat_set_members, "anyNA" = function(z, ...) {
     if (identical(substitute(z), quote(found)) && length(z) == length(g)) stop("performed redundant work")
     base::"anyNA"(z, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(g, c("a", "b")), .cat_set_members(g, c("a", "b")))
 })
 
 test_that("Single-category percentages reuse the two fixed labels", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "ifelse" = function(x, ...) {
     if (identical(substitute(x), quote(df$n > 0L))) stop("performed redundant work")
     base::"ifelse"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep("chosen", 12L)),
                   g = factor(rep(c("a", "c"), 6L), letters[1:3]))
   out <- f(d, "x", "g", "percent", keep_empty = TRUE, NA_stat = FALSE)
@@ -3590,11 +3510,10 @@ test_that("Single-category percentages reuse the two fixed labels", {
 })
 
 test_that("Dense one-dimensional category counts read factor codes directly", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(a)) || identical(substitute(x), quote(b))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("b", "a"), each = 800L), levels = c("a", "b", "unused"))
   fixed <- factor(rep("all", length(x)))
   d <- data.frame(x = x, fixed = fixed)
@@ -3619,43 +3538,39 @@ test_that("Dense category counts convert only the varying specialized factor", {
 })
 
 test_that("Categorical backgrounds with no missing axis level leave missing codes alone", {
-  f <- .build_bg_layer
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.build_bg_layer, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(c("a", "b", NA_character_, "a")), bg = factor(c("left", "right", "right", "left")))
   run <- function(fn) suppressWarnings(fn(d, "g", "bg", 0.2, axis_levels = c("a", "b")))
   expect_identical(run(f)$data, run(.build_bg_layer)$data)
 })
 
 test_that("Singleton background groups need no uniform fill range check", {
-  f <- .build_bg_layer
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.build_bg_layer, "min" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 1300L) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(seq_len(1300L), levels = seq_len(1300L)), bg = factor("only"))
   out <- f(d, "g", "bg", .2, axis_levels = levels(d$g))
   expect_identical(out$data, .build_bg_layer(d, "g", "bg", .2, axis_levels = levels(d$g))$data)
 })
 
 test_that("Build the category keep mask from the sole incomplete group axis", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("&" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "&" = function(x, ...) {
     if (identical(substitute(x), quote(keep))) stop("redundant & call")
     base::`&`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(c(2, 1, 2)), b = factor(c("A", NA, "B")))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
 
 test_that("Tabulate aliased bounded category axes on their diagonal", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "tabulate" = function(x, ...) {
     if (identical(substitute(x), quote(cells))) stop("redundant tabulate call")
     base::`tabulate`(x, ...)
-  }), parent = environment(f))
+  })
   d <- local({
     x <- factor(rep(c("x", "z"), 2500L))
     data.frame(a = x, b = x)
@@ -3664,11 +3579,10 @@ test_that("Tabulate aliased bounded category axes on their diagonal", {
 })
 
 test_that("Retain the count vector for a fully populated categorical grid", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(all_counts)) && !missing(i) && identical(substitute(i), quote(present))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(c("A", "B"), 3000L)),
                   b = factor(rep(c("l", "l", "r", "r"), 1500L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
@@ -3690,92 +3604,83 @@ test_that("Decode categorical grid rows and columns from a common offset", {
 })
 
 test_that("Check endpoint order before scanning for increasing category cells", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(cells))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
 
 test_that("Count strictly ordered categorical cells without synthetic identifiers", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("structure" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "structure" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(cells)))) stop("redundant structure call")
     base::`structure`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:600, 2L)), b = factor(rep(1:2, each = 600L)))
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
 
 test_that("Select cumulative category run endpoints without index arithmetic", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
 
 test_that("Use the known row count for one occupied categorical cell", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "tabulate" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("redundant tabulate call")
     base::`tabulate`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(c("a", "a", "a")), b = factor(c("b", "b", "b"), levels = c("a", "b")))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
 
 test_that("Generate reversed categorical positions in descending order", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(stat_code)))) stop("redundant rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "count"), .prepare_cat_data(d, "a", "b", "count"))
 })
 
 test_that("Reuse known descending order for reversed categorical permutations", {
-  f <- .prepare_cat_data
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.prepare_cat_data, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(order_at))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(600:1, each = 2L)), b = factor(rep(2:1, each = 600L)))
   expect_identical(f(d, "a", "b", "percent"), .prepare_cat_data(d, "a", "b", "percent"))
 })
 
 test_that("Avoid normalizing missing logical memberships for complete selections", {
-  f <- .cat_set_members
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(found))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   v <- rep(c(NA, FALSE, TRUE), 400L)
   expect_identical(f(v, c("FALSE", "TRUE")), !is.na(v))
   expect_identical(f(v, "unused"), rep(FALSE, length(v)))
 })
 
 test_that("Stop uniform category membership checks at lower interior codes", {
-  f <- .cat_set_members
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, "max" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   v <- factor(rep(c("b", "a", "b"), 450L))
   expect_identical(f(v, "a"), rep(c(FALSE, TRUE, FALSE), 450L))
 })
 
 test_that("Use sparse ordered membership flags without another missing scan", {
-  f <- .cat_set_members
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.cat_set_members, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(found))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   v <- factor(seq_len(1200L), levels = seq_len(3000L))
   names(v) <- paste0("r", seq_along(v))
   expect_identical(f(v, c("1", "9")), stats::setNames(seq_len(1200L) %in% c(1L, 9L), names(v)))

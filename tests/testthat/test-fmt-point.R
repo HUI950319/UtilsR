@@ -994,12 +994,11 @@ test_that("point sampling visits only observed factor strata", {
     levels = c("a", paste0("unused", 1:30))))
   mapping <- ggplot2::aes(x, y, group = group)
   expected <- .fmt_point_sample(d, mapping, sample_n = 3L, seed = 12L)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, lapply = function(X, FUN, ...) {
     if (length(X) > 1L && all(vapply(X, is.integer, logical(1))) && any(lengths(X) == 0L))
       stop("empty stratum callback")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, mapping, sample_n = 3L, seed = 12L), expected)
   d$group <- addNA(d$group)
   d$group[1L] <- NA
@@ -1151,11 +1150,10 @@ test_that("point sampling preserves complete factor strata without recoding miss
   d <- data.frame(row = 1:15, group = ordered(rep(c("b", "a", "c"), 5L),
     levels = c("c", "b", "unused", "a")))
   mapping <- ggplot2::aes(group = group)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(addNA = function(x, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, addNA = function(x, ...) {
     if (is.factor(x) && !anyNA(x)) stop("recoded a complete point sampling stratum")
     base::addNA(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, mapping, 2L, 481L), .fmt_point_sample(d, mapping, 2L, 481L))
   d[["group"]][1L] <- NA
   expect_identical(fn(d, mapping, 2L, 481L), .fmt_point_sample(d, mapping, 2L, 481L))
@@ -1165,13 +1163,12 @@ test_that("point sampling retains all rows directly when every stratum fits", {
   d <- data.frame(row = seq_len(15L), group = ordered(rep(c("b", "a", "c"), 5L),
     levels = c("c", "b", "unused", "a")))
   map <- ggplot2::aes(group = group)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(rows)) && identical(names(formals(FUN)), "indices") &&
         all(lengths(X) <= 5L))
       stop("called the sampler for every group already within the cap")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, map, 5L, 11L), .fmt_point_sample(d, map, 5L, 11L))
   d[["group"]][1:4] <- "a"
   expect_identical(fn(d, map, 3L, 11L), .fmt_point_sample(d, map, 3L, 11L))
@@ -1180,11 +1177,10 @@ test_that("point sampling retains all rows directly when every stratum fits", {
 test_that("complete numeric point sampling strata keep their sorted distinct order", {
   d <- data.frame(x = seq_len(30L), y = 31:60, g = rep(c(1, -1, 0, Inf, -Inf), 6L))
   mapping <- ggplot2::aes(x, y, group = g)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(as.factor = function(x) {
+  fn <- with_test_bindings(.fmt_point_sample, as.factor = function(x) {
     if (is.double(x) && length(x) == 5L && !anyNA(x)) stop("refactored sorted complete numeric strata")
     base::as.factor(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, mapping, sample_n = 2L, seed = 917L)
   expect_identical(draw(fn), draw(.fmt_point_sample))
   d$g[1:2] <- c(NA_real_, NaN)
@@ -1209,12 +1205,11 @@ test_that("point sampling distinguishes literal lookups of external and data vec
 test_that("point sampling keeps complete single-stratum partitions", {
   d <- data.frame(x = seq_len(12L), y = 13:24, g = factor(rep(c("b", "a"), 6L)))
   mapping <- ggplot2::aes(x, y, group = g)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(rows)) && is.logical(i) && all(i))
       stop("sliced complete sampling partitions")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expected <- .fmt_point_sample(d, mapping, sample_n = 2L, seed = 8L)
   expect_identical(fn(d, mapping, sample_n = 2L, seed = 8L), expected)
 })
@@ -1233,12 +1228,11 @@ test_that("point sampling rejects injected row vector literals", {
 
 test_that("point sampling reuses ordered multicolumn group partitions", {
   d <- data.frame(x = 1:12, y = 1:12, f = rep(c("a", "b"), each = 3L), g = rep(c("L", "R"), each = 6L))
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(groups$loc)) && !is.unsorted(i))
       stop("reordered existing point sampling group lists")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, d) f(d, ggplot2::aes(x, y, fill = f, colour = g), 1L, 7L)
   expect_identical(run(fn, d), run(.fmt_point_sample, d))
   expect_identical(run(fn, d[12:1, ]), run(.fmt_point_sample, d[12:1, ]))
@@ -1257,11 +1251,10 @@ test_that("sparse point sampling splits native codes without dropping all unused
     levels = c("a", paste0("unused", seq_len(1000L)), "b")))
   mapping <- ggplot2::aes(x, y, group = group)
   expected <- .fmt_point_sample(d, mapping, sample_n = 3L, seed = 12L)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(droplevels = function(x, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, droplevels = function(x, ...) {
     if (is.factor(x) && length(x) == nrow(d)) stop("rebuilt the sparse point sampling factor")
     base::droplevels(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, mapping, sample_n = 3L, seed = 12L), expected)
   expect_identical(as.character(expected$group), rep(c("a", "b"), each = 3L))
 })
@@ -1270,12 +1263,11 @@ test_that("factor sampling tuples need codes without synthetic levels", {
   g <- structure(rep(c(3L, 9000L, NA_integer_, 3L, 9000L, NA_integer_), 4L),
                  levels = c(as.character(1:8999), NA_character_), class = "factor")
   d <- data.frame(id = seq_along(g), g = g, f = rep(c("x", "x", "x", "y", "y", "y"), 4L))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, as.character = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(levels(x)))))
       stop("built synthetic labels for complete factor dictionaries")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(d, ggplot2::aes(group = g), sample_n = 1L, seed = 31L, facets = list(rlang::quo(f)))
   expect_identical(sort(unique(as.integer(out$g))), c(3L, 9000L))
   expect_equal(sum(is.na(as.integer(out$g))), 2L)
@@ -1283,21 +1275,19 @@ test_that("factor sampling tuples need codes without synthetic levels", {
 })
 
 test_that("converted fill shapes skip mapping a second time", {
-  f <- .shape_convert
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.shape_convert, match = function(x, table, ...) {
     if (is.integer(x) && identical(x, 21:25)) stop("matched already fillable point shapes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(21:25), 21:25)
   expect_identical(f(c(a = 19, b = 24, c = NA)), c(a = 21, b = 24, c = NA_real_))
 })
 
 test_that("fillable integer point panels avoid foreground row flags", {
-  f <- .fmt_point_draw_panel
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.fmt_point_draw_panel, "%in%" = function(x, table) {
     if (identical(x, rep(21:25, 4L))) stop("built a foreground mask for filled point shapes")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot(data.frame(x = 1:20, s = rep(21:25, 4L)), ggplot2::aes(x, x, shape = I(s))) +
     ggplot2::geom_point()
   built <- ggplot2::ggplot_build(p)
@@ -1322,11 +1312,10 @@ test_that("point sampling reads ordinary symbol grouping columns directly", {
 })
 
 test_that("unmapped numeric shape codes with missing entries skip the lookup", {
-  fn <- .shape_convert
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.shape_convert, "match" = function(x, table, ...) {
     if (is.numeric(x) && anyNA(x) && all(x[!is.na(x)] > 20L)) stop("unnecessary match in .shape_convert")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   shape <- c(a = 21L, b = NA_integer_, c = 25L)
   expect_identical(fn(shape), shape)
   expect_identical(fn(NA_integer_), NA_integer_)
@@ -1334,11 +1323,10 @@ test_that("unmapped numeric shape codes with missing entries skip the lookup", {
 })
 
 test_that("single complete sampling strata reuse row order", {
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("split" = function(x, f, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "split" = function(x, f, ...) {
     if (is.factor(f) && nlevels(f) == 1L && !anyNA(f)) stop("unnecessary split in .fmt_point_sample")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = seq_len(50L), y = 50:1, g = factor("only"))
   map <- ggplot2::aes(x, y, colour = g)
   expect_identical(fn(d, map, 10L, 813L), .fmt_point_sample(d, map, 10L, 813L))
@@ -1347,11 +1335,10 @@ test_that("single complete sampling strata reuse row order", {
 })
 
 test_that("complete fixed point attributes skip empty mapping validation", {
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("lengths" = function(x, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "lengths" = function(x, ...) {
     if (identical(substitute(x), quote(fixed)) && !length(x)) stop("unnecessary lengths in .fmt_point_sample")
     base::lengths(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = 1:20, y = 20:1)
   map <- ggplot2::aes(x, y)
   expect_identical(fn(d, map, 5L, 121L), .fmt_point_sample(d, map, 5L, 121L))
@@ -1369,11 +1356,10 @@ test_that("point sampling diagnoses external row vectors read through get0", {
 })
 
 test_that("point sampling exits a staged expression at the first calculated piece", {
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "vapply" = function(X, FUN, FUN.VALUE, ...) {
     if (identical(substitute(X), quote(as.list(expr)[-1L])) && length(X) > 1L) stop("unexpected vapply in .fmt_point_sample")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = 1:30)
   mapping <- ggplot2::aes(x, colour = paste0(ggplot2::after_stat(x), "-point"))
   expect_identical(fn(d, mapping, 3L, 40L), .fmt_point_sample(d, mapping, 3L, 40L))
@@ -1393,11 +1379,10 @@ test_that("facet symbol sampling reads ordinary source columns directly", {
 })
 
 test_that("repeated numeric point shapes reuse one conversion", {
-  fn <- .shape_convert
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.shape_convert, "match" = function(x, table, ...) {
     if (is.numeric(x) && length(x) > 100L && !anyNA(x) && min(x) == max(x)) stop("unexpected match in .shape_convert")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- stats::setNames(rep(16L, 300L), as.character(seq_len(300L)))
   expect_identical(fn(x), rep(21, 300L))
   x[] <- 3L
@@ -1407,11 +1392,10 @@ test_that("repeated numeric point shapes reuse one conversion", {
 })
 
 test_that("complete labelled sampling strata keep their raw values directly", {
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(.fmt_point_sample, "is.na" = function(x) {
     if (inherits(x, "haven_labelled") && !is.object(vctrs::vec_data(x)) && !anyNA(vctrs::vec_data(x)) && !inherits(x, "haven_labelled_spss")) stop("unexpected is.na in .fmt_point_sample")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("haven")
   d <- data.frame(x = 1:40, g = haven::labelled(rep(c(1, 2), 20L), c(one = 1, two = 2)))
   mapping <- ggplot2::aes(x, group = g)
@@ -1421,11 +1405,10 @@ test_that("complete labelled sampling strata keep their raw values directly", {
 })
 
 test_that("distinct sorted point strata reuse row codes", {
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, "unique" = function(x, ...) {
     if (is.numeric(x) && length(x) == 200L && isFALSE(is.unsorted(x, strictly = TRUE))) stop("unexpected unique in .fmt_point_sample")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = 1:200, group = seq(4, 8, length.out = 200L))
   mapping <- ggplot2::aes(group = group)
   expect_identical(fn(d, mapping, 2L, 95L), .fmt_point_sample(d, mapping, 2L, 95L))
@@ -1434,10 +1417,9 @@ test_that("distinct sorted point strata reuse row codes", {
 })
 
 test_that("mixed open point symbols without fill equivalents avoid conversion", {
-  fn <- .shape_convert
-  environment(fn) <- list2env(list(match = function(...) {
+  fn <- with_test_bindings(.shape_convert, match = function(...) {
     stop("looked up shapes in an interval without convertible codes")
-  }), parent = environment(fn))
+  })
   for (codes in list(c(3L, 4L, NA_integer_), c(7, 8, 10, 14, NA_real_))) {
     x <- setNames(rep(codes, 32L), seq_len(length(codes) * 32L))
     expect_identical(fn(x), x)
@@ -1450,10 +1432,9 @@ test_that("mixed open point symbols without fill equivalents avoid conversion", 
 })
 
 test_that("ordered singleton sampling strata do not allocate a split of every row", {
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(split = function(...) {
+  f <- with_test_bindings(.fmt_point_sample, split = function(...) {
     stop("allocated a split for already ordered singleton strata")
-  }), parent = environment(f))
+  })
   id <- factor(paste0("id", 1:120), levels = paste0("id", 1:130))
   d <- data.frame(x = 1:120, id = id, row.names = paste0("r", 1:120))
   want <- d
@@ -1489,9 +1470,7 @@ test_that("unordered singleton strata avoid constructing a list of singleton row
   expected <- d[order(d$g), , drop = FALSE]
   rownames(expected) <- NULL
   expect_identical(fmt_point(p, sample_n = 1L)$layers[[1L]]$data, expected)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(split = function(...) stop("split singleton groups")),
-                              parent = environment(fn))
+  fn <- with_test_bindings(.fmt_point_sample, split = function(...) stop("split singleton groups"))
   expect_identical(fn(d, mapped, 1L, 42L), expected)
 })
 
@@ -1546,12 +1525,11 @@ test_that("Use themed shape and colour inside bordered points", {
 })
 
 test_that("Avoid building the character point shape dictionary for numeric vectors", {
-  f <- .shape_convert
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(.shape_convert, c = function(...) {
     if ("square open" %in% names(as.list(substitute(list(...)))[-1L]))
       stop("built the character shape dictionary")
     base::c(...)
-  }), parent = environment(f))
+  })
   x <- rep(c(17, 14, 19, 20, NA), 200L)
   expect_identical(f(x), rep(c(24, 14, 21, 21, NA), 200L))
   expect_identical(.shape_convert(c("square", "triangle down f")), c(22, 25))
@@ -1560,12 +1538,11 @@ test_that("Avoid building the character point shape dictionary for numeric vecto
 test_that("Sample one complete point group without creating all row indices", {
   d <- data.frame(x = seq_len(5000L), g = factor("all"))
   mapping <- ggplot2::aes(x = x, group = g)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(seq_len = function(length.out) {
+  f <- with_test_bindings(.fmt_point_sample, seq_len = function(length.out) {
     if (identical(substitute(length.out), quote(nrow(data))))
       stop("allocated all indices for a single sampled stratum")
     base::seq_len(length.out)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, mapping, 25L, 4001L), .fmt_point_sample(d, mapping, 25L, 4001L))
 })
 
@@ -1587,11 +1564,10 @@ test_that("Restore a present NULL seed binding after point sampling", {
 
 test_that("Convert ordinary integer point shapes through their bounded code range", {
   x <- rep(c(0L, 1L, 14L, 25L, NA_integer_), 300L)
-  fn <- .shape_convert
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.shape_convert, match = function(x, table, ...) {
     if (length(x) == 1500L && is.integer(x)) stop("hashed bounded integer point shapes")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), rep(c(22, 21, 14, 25, NA), 300L))
   expect_identical(fn(x[1:5]), .shape_convert(x[1:5]))
 })
@@ -1599,12 +1575,11 @@ test_that("Convert ordinary integer point shapes through their bounded code rang
 test_that("Reuse sampling column names for each inspected aesthetic", {
   d <- data.frame(x = seq_len(40L), y = 41:80, g = rep(c("a", "b"), 20L))
   mapping <- ggplot2::aes(x, y, colour = g)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(.fmt_point_sample, c = function(...) {
     if (identical(substitute(list(...)), quote(list(names(data), ".data", ".env"))))
       stop("rebuilt the input names for a point aesthetic")
     base::c(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, mapping, 3L, 81L), .fmt_point_sample(d, mapping, 3L, 81L))
 })
 
@@ -1643,11 +1618,10 @@ test_that("Constant point facet keys preserve the seeded sample", {
 
 test_that("Repeated literal shape aliases preserve filled conversions", {
   d <- setNames(rep.int("triangle down open", 1800L), rep("row", 1800L))
-  f <- .shape_convert
-  environment(f) <- list2env(list(charmatch = function(x, ...) {
+  f <- with_test_bindings(.shape_convert, charmatch = function(x, ...) {
     if (length(x) >= 1024L) stop("matched every copy of one literal shape")
     base::charmatch(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d), .shape_convert(d))
   expect_identical(f(d), rep.int(25, length(d)))
   d[] <- "unknown alias"
@@ -1657,11 +1631,10 @@ test_that("Repeated literal shape aliases preserve filled conversions", {
 test_that("Repeated point aliases keep numeric codes and missing shapes", {
   values <- setNames(rep(c("triangle down op", "circle open", NA_character_, "plus"), 450L),
                      paste0("row", seq_len(1800L)))
-  f <- .shape_convert
-  environment(f) <- list2env(list(charmatch = function(x, ...) {
+  f <- with_test_bindings(.shape_convert, charmatch = function(x, ...) {
     if (length(x) > 1024L) stop("matched every repeated point alias")
     base::charmatch(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values), .shape_convert(values))
   expect_identical(f(values)[1:4], c(25, 21, NA_real_, 3))
   values[9L] <- "invalid literal"
@@ -1674,12 +1647,11 @@ test_that("A single large filled double shape draws without a row membership tes
     ggplot2::geom_point(shape = 21))
   v <- built$data[[1L]]
   v$shape <- rep.int(21, nrow(v))
-  f <- .fmt_point_draw_panel
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.fmt_point_draw_panel, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(shapes)) && length(x) >= 1024L)
       stop("matched every copy of a filled shape")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(v, built$layout$panel_params[[1L]], built$layout$coord)
   expect_s3_class(draw(f), "points")
   expect_identical(draw(f)$pch, draw(.fmt_point_draw_panel)$pch)
@@ -1703,12 +1675,11 @@ test_that("Removing constant point strata preserves lexical sample order", {
 test_that("Repeated point glyphs and digit shapes retain their visible shape", {
   inputs <- lapply(c("+", "A", "1"), function(v) stats::setNames(rep.int(v, 1400L),
                    paste0("point", 1:1400)))
-  f <- .shape_convert
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(.shape_convert, as.character = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.character(x) && length(x) == 1400L)
       stop("decoded every copy of a repeated point glyph")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(lapply(inputs, f), lapply(inputs, .shape_convert))
 })
 
@@ -1731,12 +1702,11 @@ test_that("Single varying point strata preserve lexical order and seeded rows", 
 test_that("Descending unique point strata retain ascending singleton group order", {
   n <- 1420L
   d <- data.frame(g = seq.int(n, 1L) / 8, feature = paste0("f", seq_len(n)))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.double(x) && length(x) == n)
       stop("collected distinct keys for descending point strata")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, ggplot2::aes(group = g), 1L, 23L)
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(draw(f)$g, rev(d$g))
@@ -1745,23 +1715,21 @@ test_that("Descending unique point strata retain ascending singleton group order
 test_that("Dense convertible point symbols reuse the filled codes around missing values", {
   x <- rep(c(NA_integer_, 15:20), 180L)
   want <- .shape_convert(x)
-  f <- .shape_convert
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.shape_convert, is.na = function(x) {
     if (identical(substitute(x), quote(converted)) && length(x) > 1024L)
       stop("indexed fillable point shapes after converting all observed symbols")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), want)
   expect_identical(f(x)[1:7], c(NA_real_, 22, 21, 24, 23, 21, 21))
 })
 
 test_that("One long numeric point stratum keeps its sampled rows", {
   d <- data.frame(x = seq_len(1600L), y = rev(seq_len(1600L)), g = rep.int(.125, 1600L))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, unique = function(x, ...) {
     if (is.double(x) && length(x) == nrow(d)) stop("hashed a single constant point stratum")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, ggplot2::aes(x, y, group = g), 48L, 1029L)
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(nrow(draw(f)), 48L)
@@ -1769,11 +1737,10 @@ test_that("One long numeric point stratum keeps its sampled rows", {
 
 test_that("Complete mixed point shape names need no missing row mask", {
   x <- rep(c("triangle", "square", "diamond open", "circle filled"), 420L)
-  f <- .shape_convert
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.shape_convert, is.na = function(x) {
     if (is.character(x) && length(x) > 1024L && !anyNA(x)) stop("made a complete shape missing mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .shape_convert(x))
   expect_identical(f(replace(x, 1L, NA_character_)), .shape_convert(replace(x, 1L, NA_character_)))
 })
@@ -1781,13 +1748,12 @@ test_that("Complete mixed point shape names need no missing row mask", {
 test_that("Repeated ordered point samples keep their seeded strata rows", {
   d <- data.frame(x = seq_len(1800L), y = 3, g = rep(seq(.125, by = .25, length.out = 90L), each = 20L))
   mapping <- ggplot2::aes(x, y, group = g)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.fmt_point_sample, match = function(x, table, ...) {
     if ("vec_identify_runs" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(x)) && identical(substitute(table), quote(values)))
       stop("rematched sorted repeated point groups")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   want <- .fmt_point_sample(d, mapping, sample_n = 4, seed = 22)
   expect_identical(f(d, mapping, sample_n = 4, seed = 22), want)
 })
@@ -1795,12 +1761,11 @@ test_that("Repeated ordered point samples keep their seeded strata rows", {
 test_that("Decreasing repeated point strata keep the same fixed-seed sample", {
   key <- rep(seq.int(47L, 1L) / 3, each = 30L)
   d <- data.frame(g = key, score = seq_along(key))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && identical(x, key))
       stop("hashed repeated decreasing point keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, ggplot2::aes(group = g), 4L, 31L)
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(draw(f)$g, rep(sort(unique(key)), each = 4L))
@@ -1810,16 +1775,14 @@ test_that("Repeated factor sampling keeps level order through consecutive strata
   g <- factor(rep(c("a", "b", "NA"), c(680L, 420L, 304L)),
               levels = c("unused", "a", "b", "NA", "later"))
   d <- data.frame(row = seq_along(g), g = g)
-  fn <- .fmt_point_sample
-  environment(fn) <- list2env(list(split = function(x, f, ...) {
+  fn <- with_test_bindings(.fmt_point_sample, split = function(x, f, ...) {
     if (identical(substitute(x), quote(seq_len(nrow(data)))))
       stop("split ordered factor sampling indices")
     base::split(x, f, ...)
-  }), parent = environment(fn))
-  legacy <- .fmt_point_sample
-  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+  })
+  legacy <- with_test_bindings(.fmt_point_sample, getNamespaceExports = function(ns) {
     setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
-  }), parent = environment(legacy))
+  })
   for (idx in list(seq_len(nrow(d)), rev(seq_len(nrow(d))))) {
     input <- d[idx, , drop = FALSE]
     draw <- function(f) f(input, ggplot2::aes(group = g), 31L, 42L)
@@ -1830,12 +1793,11 @@ test_that("Repeated factor sampling keeps level order through consecutive strata
 test_that("Consecutive point shape strings retain glyphs and missing symbols", {
   x <- rep(c("square", "triangle down open", NA_character_, "circle open", "square"),
            c(332L, 380L, 149L, 485L, 218L))
-  fn <- .shape_convert
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.shape_convert, match = function(x, table, ...) {
     if (identical(substitute(table), quote(keys)) && is.character(x) && length(x) >= 1024L)
       stop("rematched every repeated point shape name")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .shape_convert(x))
   expect_identical(fn(x)[c(1L, 333L, 713L, 861L, 862L)], c(22, 25, NA, NA, 21))
 })
@@ -1876,11 +1838,10 @@ test_that("Packed aesthetic columns sample within their original groups", {
 
 test_that("Whole double shapes keep original missing values while using symbol indices", {
   x <- setNames(rep(c(0, 1, 14, 20, 21, NA_real_, NaN), 220L), paste0("p", seq_len(1540L)))
-  f <- .shape_convert
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.shape_convert, match = function(x, table, ...) {
     if (length(x) > 1024L) stop("searched the dictionary for every whole double shape")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .shape_convert(x))
   expect_identical(is.nan(f(x)), is.nan(x))
 })
@@ -1889,11 +1850,10 @@ test_that("Ordered point strata sample directly and preserve random state", {
   groups <- rep(seq_len(300L), times = rep(c(2L, 18L, 10L), 100L))
   d <- data.frame(i = seq_along(groups), y = seq_along(groups), g = factor(groups))
   mapping <- ggplot2::aes(i, y, group = g)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(Map = function(f, ...) {
+  f <- with_test_bindings(.fmt_point_sample, Map = function(f, ...) {
     if (identical(f, base::seq.int)) stop("materialized full row ranges for sorted sampling")
     base::Map(f, ...)
-  }), parent = environment(f))
+  })
   set.seed(123L)
   seed <- .Random.seed
   for (frame in list(d, d[rev(seq_len(nrow(d))), , drop = FALSE])) {
@@ -1907,11 +1867,10 @@ test_that("Compact sampling tuples keep seeded lexical group order", {
   d <- expand.grid(a = factor(c("r", "q")), b = factor(c("p", "o")), row = seq_len(15))
   mapping <- ggplot2::aes(x = row, y = row, colour = a, fill = b)
   expected <- .fmt_point_sample(d, mapping, sample_n = 3L, seed = 17L)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(paste = function(..., sep = " ") {
+  f <- with_test_bindings(.fmt_point_sample, paste = function(..., sep = " ") {
     if (identical(sep, ":")) stop("formatted single-digit sampling tuple keys")
     base::paste(..., sep = sep)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, mapping, sample_n = 3L, seed = 17L), expected)
 })
 
@@ -1919,11 +1878,10 @@ test_that("Uniform character point strata preserve the sample without refactorin
   d <- data.frame(row = seq_len(2200L), group = "fixed")
   mapping <- ggplot2::aes(x = row, y = row, group = group)
   expected <- .fmt_point_sample(d, mapping, 7L, 36L)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(as.factor = function(x) {
+  f <- with_test_bindings(.fmt_point_sample, as.factor = function(x) {
     if (is.character(x) && length(x) == nrow(d)) stop("factored each uniform point stratum row")
     base::as.factor(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, mapping, 7L, 36L), expected)
 })
 
@@ -1970,11 +1928,10 @@ test_that("Consecutive time strata convert only their distinct run values", {
   time <- as.POSIXct("2025-01-10 12:00", tz = "America/New_York") +
     rep(c(2, 0, 1, NA_real_), each = n / 4L)
   d <- data.frame(row = seq_along(time), time = time)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(as.factor = function(x) {
+  f <- with_test_bindings(.fmt_point_sample, as.factor = function(x) {
     if (inherits(x, "POSIXct") && length(x) == n) stop("factored every repeated sampling timestamp")
     base::as.factor(x)
-  }), parent = environment(f))
+  })
   rng <- if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) .Random.seed
   mapping <- ggplot2::aes(group = time)
   expect_identical(f(d, mapping, 4L, 19L), .fmt_point_sample(d, mapping, 4L, 19L))
@@ -2014,11 +1971,10 @@ test_that("Compact point strata preserve the seed when sampled from packed integ
 })
 
 test_that("Native logical point strata preserve seeded FALSE TRUE and missing groups", {
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(as.factor = function(x) {
+  f <- with_test_bindings(.fmt_point_sample, as.factor = function(x) {
     if (is.logical(x)) stop("converted every logical point stratum through as.factor")
     base::as.factor(x)
-  }), parent = environment(f))
+  })
   for (keys in list(c(FALSE, TRUE, NA), c(NA, TRUE), NA, c(TRUE, FALSE))) {
     d <- data.frame(x = seq_len(1400L), g = rep_len(keys, 1400L))
     expect_identical(f(d, ggplot2::aes(colour = g), 5L, 3L),
@@ -2071,22 +2027,20 @@ test_that("Integer jitter dodge groups use native factor encoding", {
   native <- .fmt_point_jitterdodge_setup
   position <- ggplot2::ggproto(NULL, self)
   expected <- native(position, d)
-  fn <- .fmt_point_jitterdodge_setup
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(.fmt_point_jitterdodge_setup, factor = function(x, ...) {
     if (identical(x, d$group)) stop("used base factor on large jitter dodge groups")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(position, d), expected)
 })
 
 test_that("Complete double filled-shape conversions need no update mask", {
   x <- rep(c(15, 16, 17, 18, 19, 20), 220L)
-  fn <- .shape_convert
-  environment(fn) <- list2env(list(is.na = function(v) {
+  fn <- with_test_bindings(.shape_convert, is.na = function(v) {
     if (identical(substitute(v), quote(converted)) && length(v) == length(x))
       stop("masked completely converted double point shapes")
     base::is.na(v)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), rep(c(22, 21, 24, 23, 21, 21), 220L))
   x[[17L]] <- NaN
   expect_true(is.nan(.shape_convert(x)[[17L]]))
@@ -2094,11 +2048,10 @@ test_that("Complete double filled-shape conversions need no update mask", {
 
 test_that("Jitter dodge detection stops at the first discrete aesthetic", {
   d <- data.frame(fill = factor(c("left", "right")), colour = c(1, 2))
-  fn <- .fmt_point_position_setup
-  environment(fn) <- list2env(list(is.factor = function(x) {
+  fn <- with_test_bindings(.fmt_point_position_setup, is.factor = function(x) {
     if (identical(x, d$colour)) stop("inspected further aesthetics after selecting dodge")
     base::is.factor(x)
-  }), parent = environment(fn))
+  })
   choose <- list(explicit_group = FALSE,
                  dodge = list(setup_params = function(...) "dodge"),
                  plain = list(setup_params = function(...) "plain"))
@@ -2112,12 +2065,11 @@ test_that("Varying point strata skip an independent missing code scan", {
   d[["group"]][17L] <- NA
   mapping <- ggplot2::aes(group = group)
   expected <- .fmt_point_sample(d, mapping, 9L, 26L)
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("checked missing codes before testing for a constant stratum")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, mapping, 9L, 26L), expected)
   expect_identical(nrow(expected), 19L)
 })
@@ -2140,12 +2092,11 @@ test_that("A constant native calendar stratum keeps its seeded sample without ru
 test_that("Interleaved named point shapes skip counting full runs", {
 
   x <- rep(c("square", "triangle", "circle"), 1450L)
-  f <- .shape_convert
-  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+  f <- with_test_bindings(.shape_convert, getExportedValue = function(ns, name) {
     if (identical(ns, "vctrs") && identical(name, "vec_run_sizes"))
       stop("counted all runs of interleaved point shapes")
     base::getExportedValue(ns, name)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .shape_convert(x))
   expect_identical(head(f(x), 3L), c(22, 24, 21))
 
@@ -2155,12 +2106,11 @@ test_that("Decreasing numeric point strata share order check inputs", {
 
   n <- 2400L
   d <- data.frame(g = rep(seq.int(24, 1), each = n / 24L), value = seq_len(n))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, is.unsorted = function(x, ...) {
     if (identical(substitute(x), quote(-x)) && length(x) == n)
       stop("negated the whole sampling stratum during an order check")
     base::is.unsorted(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, ggplot2::aes(group = g), 7L, 297L)
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(nrow(draw(f)), 168L)
@@ -2185,11 +2135,10 @@ test_that("Shared calendar point and facet strata normalize once", {
   days <- as.Date("2025-10-15") + rep(0:2, each = n / 3L)
   d <- data.frame(when = days, facet = days, value = seq_len(n))
   calls <- 0L
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(.butterfly_category_labels = function(values, ...) {
+  f <- with_test_bindings(.fmt_point_sample, .butterfly_category_labels = function(values, ...) {
     if (inherits(values, "Date") && length(values) == n) calls <<- calls + 1L
     .butterfly_category_labels(values, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, ggplot2::aes(group = when), 9L, 27L, facets = ggplot2::vars(facet))
   expect_identical(draw(f), draw(.fmt_point_sample))
   expect_identical(calls, 1L)
@@ -2199,11 +2148,10 @@ test_that("Shared calendar point and facet strata normalize once", {
 test_that("Different native shape endpoints skip a constant foreground check", {
   d <- data.frame(x = seq_len(1300L), y = seq_len(1300L), shape = rep(c(21, 22), 650L),
     colour = "black", fill = "red", size = 1, alpha = 1, stroke = .5)
-  f <- .fmt_point_draw_panel
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_draw_panel, min = function(x, ...) {
     if (identical(substitute(x), quote(shapes))) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot_build(ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point())
   run <- function(fn) fn(d, p$layout$panel_params[[1L]], p$layout$coord)
   expect_identical(run(f)$pch, run(.fmt_point_draw_panel)$pch)
@@ -2211,11 +2159,10 @@ test_that("Different native shape endpoints skip a constant foreground check", {
 
 test_that("Distinct numeric point strata build factor codes without recoding them", {
   d <- data.frame(group = seq(200.5, 1600.5, by = 1), id = seq_len(1401L))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list("as.factor" = function(x, ...) {
+  f <- with_test_bindings(.fmt_point_sample, "as.factor" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
     base::"as.factor"(x, ...)
-  }), parent = environment(f))
+  })
   map <- ggplot2::aes(group = group)
   expect_identical(f(d, map, 2L, 31L), .fmt_point_sample(d, map, 2L, 31L))
   expect_identical(f(d[nrow(d):1L, ], map, 2L, 31L),
@@ -2224,12 +2171,11 @@ test_that("Distinct numeric point strata build factor codes without recoding the
 
 test_that("Unchanged negative point glyphs retain their original storage", {
   x <- setNames(rep(c(-42L, -45L, NA_integer_, -64L), 350L), rep("glyph", 1400L))
-  f <- .shape_convert
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.shape_convert, match = function(x, table, ...) {
     if (is.integer(x) && identical(substitute(x), quote(x)) && length(x) == 1400L && max(x, na.rm = TRUE) < 0)
       stop("performed redundant work")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), x)
   expect_identical(f(c(20L, x[-1L])), .shape_convert(c(20L, x[-1L])))
 })
@@ -2238,11 +2184,10 @@ test_that("A single observed sparse factor code needs no sampling dictionary", {
   lev <- c(sprintf("level-%05d", seq_len(1500L)), NA_character_)
   x <- structure(rep.int(1501L, 1200L), levels = lev, class = "factor")
   d <- data.frame(group = x, id = seq_along(x))
-  f <- .fmt_point_sample
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.fmt_point_sample, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && !anyNA(x)) stop("performed redundant work")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   sample <- function(fn, d) fn(d, ggplot2::aes(group = group), 5L, 3L)
   expect_identical(sample(f, d), sample(.fmt_point_sample, d))
   is.na(d$group)[3:5] <- TRUE

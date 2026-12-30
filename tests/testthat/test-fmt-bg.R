@@ -712,11 +712,10 @@ test_that("background placeholders stay invisible to dynamic facet columns", {
 })
 
 test_that("free background stripes use trained scale indices directly", {
-  fn <- fmt_bg
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(fmt_bg, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(distinct)) && identical(substitute(table), quote(scale_ids))) stop("unexpected match in fmt_bg")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   environment(fn)$fmt_bg <- fn
   d <- data.frame(category = c("A", "B", "A", "C", "B", "C"), value = 1:6,
     row = rep(c("p", "q"), each = 3L), column = rep(c("r", "s", "s"), 2L))
@@ -731,11 +730,10 @@ test_that("free background stripes use trained scale indices directly", {
 })
 
 test_that("complete trained stripe labels skip a second missing-value mask", {
-  fn <- fmt_bg
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(fmt_bg, "is.na" = function(x) {
     if (identical(substitute(x), quote(trained_limits)) && length(x) > 5L && !anyNA(x)) stop("unexpected is.na in fmt_bg")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   environment(fn)$fmt_bg <- fn
   d <- data.frame(g = letters[seq_len(12L)], y = seq_len(12L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
@@ -746,12 +744,11 @@ test_that("complete trained stripe labels skip a second missing-value mask", {
 })
 
 test_that("per-panel and shared background scales need no remapping lookup", {
-  fn <- fmt_bg
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(fmt_bg, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(scale_ids)) && identical(substitute(table), quote(distinct)) &&
       (length(x) == length(table) || length(table) == 1L)) stop("unexpected match in fmt_bg")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   environment(fn)$fmt_bg <- fn
   d <- data.frame(g = rep(c("A", "B", "A", "C"), 3L), y = 1:12, panel = rep(1:6, each = 2L))
   p <- ggplot2::ggplot(d, ggplot2::aes(g, y)) + ggplot2::geom_point()
@@ -765,12 +762,11 @@ test_that("per-panel and shared background scales need no remapping lookup", {
 test_that("Sort ordinary text categories without refactoring a plot axis", {
   d <- data.frame(x = c("c", "b", "", NA, "a", "b"), y = 1:6)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  fn <- fmt_bg
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(fmt_bg, factor = function(x, ...) {
     if (identical(substitute(x), quote(if (is.object(axis_values)) axis_values else unique(axis_values))))
       stop("refactored the character background dictionary")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   actual <- fn(p)
   expect_identical(ggplot2::layer_data(actual, 2L)$x, ggplot2::layer_data(fmt_bg(p), 2L)$x)
   expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(actual)))
@@ -802,12 +798,11 @@ test_that("An explicitly removed inherited axis never supplies stripe colors", {
 })
 
 test_that("Background stripes can use an aligned color palette directly", {
-  fn <- fmt_bg
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(fmt_bg, match = function(x, table, ...) {
     if (identical(substitute(x), quote(values)) && identical(x, table))
       stop("matched the same ordered background color labels")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   environment(fn)$fmt_bg <- fn
   d <- data.frame(x = factor(rep(c("C", "A", "B"), 10L), levels = c("C", "A", "B")),
                   y = seq_len(30L))
@@ -820,12 +815,11 @@ test_that("Background stripes can use an aligned color palette directly", {
 test_that("Ordered character background categories need no distinct-level sort", {
   d <- data.frame(x = sprintf("x%05d", 1:1100), y = 1:1100)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_bg
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(fmt_bg, unique = function(x, ...) {
     if (identical(substitute(x), quote(axis_values)) && length(x) >= 1024L)
       stop("deduplicated ordered character background categories")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) bg_fills(fn(p, palcolor = c("red", "blue")))
   expect_identical(run(f), run(fmt_bg))
   expect_length(run(f), nrow(d))
@@ -834,12 +828,11 @@ test_that("Ordered character background categories need no distinct-level sort",
 test_that("Logical background stripe labels retain their native discrete order", {
   d <- data.frame(x = rep(c(TRUE, FALSE, TRUE), 450L), y = seq_len(1350L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  fn <- fmt_bg
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(fmt_bg, unique = function(x, ...) {
     if (identical(substitute(x), quote(axis_values)) && is.logical(x))
       stop("deduplicated each logical background value")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) ggplot2::ggplot_build(f(p))$data[[1L]]
   expect_identical(draw(fn), draw(fmt_bg))
 })
@@ -847,14 +840,13 @@ test_that("Logical background stripe labels retain their native discrete order",
 test_that("Partial stripe palettes match their named entries once per resolution", {
   data <- data.frame(x = factor(c("a", "b", "c")), y = 1:3)
   plot <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_col()
-  f <- fmt_bg
-  environment(f) <- list2env(list(`%in%` = function(x, table) {
+  f <- with_test_bindings(fmt_bg, `%in%` = function(x, table) {
     if (identical(substitute(x), quote(lvs)) && identical(table, "b") &&
         any(vapply(sys.calls(), function(call) {
           is.call(call) && identical(call[[1L]], quote(resolve_bg_colors))
         }, logical(1)))) stop("looked up partial stripe colors again")
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   scope <- environment(f)
   scope$fmt_bg <- f
   p <- fmt_bg(plot, palcolor = c(b = "#AA3300"))
@@ -871,12 +863,11 @@ test_that("Partial stripe palettes match their named entries once per resolution
 test_that("Observed factor stripe palettes retain their full level dictionary", {
   data <- data.frame(x = factor(c("b", "a", "c", "b")), y = 1:4)
   p <- ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_col()
-  f <- fmt_bg
-  environment(f) <- list2env(list(`[` = function(x, ...) {
+  f <- with_test_bindings(fmt_bg, `[` = function(x, ...) {
     if (identical(substitute(x), quote(levels(axis_values))))
       stop("copied all background factor labels")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   a <- f(p)
   b <- fmt_bg(p)
   stripe_data <- function(p) ggplot2::ggplot_build(p)$data[[1L]]
@@ -911,11 +902,10 @@ test_that("Adjacent categorical backgrounds reuse their prepared colours", {
 test_that("Categorical background scans stop when the first category is available", {
   d <- data.frame(x = factor(rep(c("B", NA, "A"), 700L)), y = seq_len(2100L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_bg
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(fmt_bg, anyNA = function(x, ...) {
     if (is.factor(x) && length(x) == nrow(d)) stop("rescanned an already observed background column")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(p)
   expect_s3_class(out$layers[[1L]]$geom, "GeomBgStripes")
   expect_identical(ggplot2::layer_data(out, 2L), ggplot2::layer_data(p, 1L))
@@ -947,12 +937,11 @@ test_that("Aligned named stripe palettes bypass a second index lookup", {
 test_that("Logical background axes use their distinct observed endpoints", {
   d <- data.frame(x = rep(c(FALSE, TRUE), 650L), y = seq_len(1300L))
   plot <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_bg
-  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(fmt_bg, sum = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(axis_values)))
       stop("summed all logical background observations to find both levels")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(bg_fills(f(plot)), bg_fills(fmt_bg(plot)))
 })
 
@@ -961,12 +950,11 @@ test_that("Complete wide background stripes skip their finite-position mask", {
   d <- data.frame(x = sprintf("X%04d", seq_len(n)), y = seq_len(n))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
     ggplot2::theme(axis.text.x = ggplot2::element_blank())
-  f <- fmt_bg
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(fmt_bg, is.finite = function(x) {
     if (identical(substitute(x), quote(positions)) && length(x) == n)
       stop("allocated finite-position flags for complete background stripes")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   environment(f)[["fmt_bg"]] <- f
   expect_identical(bg_rects(ggplot2::ggplotGrob(f(p))), bg_rects(ggplot2::ggplotGrob(fmt_bg(p))))
 })

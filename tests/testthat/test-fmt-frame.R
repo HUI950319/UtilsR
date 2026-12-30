@@ -502,11 +502,10 @@ test_that("Distinct axis guides share calculated ticks from the same theme", {
 })
 
 test_that("Native frame segments keep the established side positions directly", {
-  f <- .frame_sides_grob
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.frame_sides_grob, match = function(x, table, ...) {
     if (identical(substitute(x), quote(sides))) stop("looked up an already ordered frame side")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   spec <- list(sides = "rrbtz", colour = "black", fill = "white")
   native <- f(spec, x = .3, y = .4, width = .5, height = .6)[["children"]][[2L]]
   expected <- .frame_sides_grob(spec, x = .3, y = .4, width = .5, height = .6)[["children"]][[2L]]

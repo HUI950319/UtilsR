@@ -378,9 +378,7 @@ test_that("valid integer cut points need no second finiteness mask", {
 
 test_that("repeated interval labels reuse checked bin codes", {
   x <- setNames(c(-Inf, -1, 0, 1, 2, Inf, NA, NaN), letters[1:8])
-  fn <- .fct_num_cut
-  environment(fn) <- list2env(list(cut = function(...) stop("re-binned validated intervals")),
-    parent = environment(fn))
+  fn <- with_test_bindings(.fct_num_cut, cut = function(...) stop("re-binned validated intervals"))
   breaks <- c(-Inf, 0, 1, Inf)
   for (labels in list(c("A", "A", "B"), c(NA_character_, "B", "A"), c("", "a", ""))) {
     expect_identical(fn(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
@@ -404,10 +402,9 @@ test_that("fixed break labels assemble without assigning a full placeholder vect
 test_that("plain numeric bin labels reuse bin codes and keep merged levels", {
   x <- c(-Inf, -3, -1, 0, 1, 3, Inf, NA)
   knots <- c(-Inf, -1, 0, 1, Inf)
-  fn <- .fct_num_cut
-  environment(fn) <- list2env(list(cut = function(...) {
+  fn <- with_test_bindings(.fct_num_cut, cut = function(...) {
     stop("rebuilt cuts for ordinary numeric bin labels")
-  }), parent = environment(fn))
+  })
   for (labels in list(c(1L, 3L, NA_integer_, 1L), c(-0, 1.5, Inf, NaN), c(1, 2, 3, 4))) {
     expect_identical(fn(x, knots, labels), cut(x, knots, labels = labels, include.lowest = TRUE))
   }
@@ -415,23 +412,21 @@ test_that("plain numeric bin labels reuse bin codes and keep merged levels", {
 
 test_that("automatic factor bins use numeric endpoint summaries", {
   d <- c(-8.1, 4.4, NA_real_, 0, 15)
-  f <- fct_num
-  environment(f) <- list2env(list(range = function(x, ...) {
+  f <- with_test_bindings(fct_num, range = function(x, ...) {
     if (identical(substitute(x), quote(numeric_x))) stop("rebuilt the full range of automatic bin values")
     base::range(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, nbins = 2L, type = "equal"), fct_num(d, nbins = 2L, type = "equal"))
   expect_identical(f(d, nbins = 2L), fct_num(d, nbins = 2L))
   expect_identical(f(1:12, nbins = 3L), fct_num(1:12, nbins = 3L))
 })
 
 test_that("quantile bins keep distinct breakpoints without deduplication", {
-  fn <- fct_num
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(fct_num, unique = function(x, ...) {
     if (identical(substitute(x), quote(bin_breaks)) && !anyDuplicated(x))
       stop("deduplicated distinct quantile breakpoints")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   values <- c(seq_len(120L), NA_integer_)
   expect_identical(fn(values, nbins = 10L), fct_num(values, nbins = 10L))
   tied <- c(rep(0, 100), rep(1, 20), 2)
@@ -441,12 +436,11 @@ test_that("quantile bins keep distinct breakpoints without deduplication", {
 
 test_that("fixed ordinary bin thresholds avoid full comparison masks", {
   breaks <- seq(0.5, 70.5, length.out = 71L)
-  fn <- fct_num
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(fct_num, is.finite = function(x) {
     if (identical(substitute(x), quote(breaks)) && length(x) == 71L)
       stop("built finiteness flags for ordinary cut points")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(1:90, breaks = breaks), fct_num(1:90, breaks = breaks))
   expect_error(fn(1:90, breaks = c(breaks, Inf)), "finite, non-missing")
 })
@@ -467,11 +461,10 @@ test_that("plain integer quantile bins do not precompute numeric bounds", {
 })
 
 test_that("plain bin labels enter the factor dictionary without coercion", {
-  fn <- .fct_num_cut
-  environment(fn) <- list2env(list("as.character" = function(x, ...) {
+  fn <- with_test_bindings(.fct_num_cut, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(labels)) && is.null(attributes(x)) && is.character(x)) stop("unnecessary as.character in .fct_num_cut")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   x <- c(0, 1, 1.5, 2, 3, NA)
   breaks <- c(0, 1, 2, 3)
   expect_identical(fn(x, breaks, c("low", "mid", "high")), cut(x, breaks, c("low", "mid", "high"), include.lowest = TRUE))
@@ -481,11 +474,10 @@ test_that("plain bin labels enter the factor dictionary without coercion", {
 })
 
 test_that("distinct equal-width bin boundaries do not need a duplicate search", {
-  fn <- fct_num
-  environment(fn) <- list2env(list("anyDuplicated" = function(x, ...) {
+  fn <- with_test_bindings(fct_num, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(bin_breaks)) && !is.unsorted(x, strictly = TRUE)) stop("unexpected anyDuplicated in fct_num")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   x <- 1:1000
   labels <- paste0("g", 1:50)
   expect_identical(fn(x, nbins = 50L, labels = labels, type = "equal"),
@@ -494,11 +486,10 @@ test_that("distinct equal-width bin boundaries do not need a duplicate search", 
 })
 
 test_that("strictly increasing quantile boundaries skip duplicate hashing", {
-  fn <- fct_num
-  environment(fn) <- list2env(list("anyDuplicated" = function(x, ...) {
+  fn <- with_test_bindings(fct_num, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(bin_breaks)) && !is.unsorted(x, strictly = TRUE)) stop("unexpected anyDuplicated in fct_num")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   x <- 1:1024
   expect_identical(fn(x, nbins = 16L),
     cut(x, breaks = stats::quantile(x, probs = (0:16) / 16), labels = paste0("g", 1:16), include.lowest = TRUE))
@@ -530,11 +521,10 @@ test_that("Keep distinct sorted interval labels without hashing them", {
   breaks <- seq.int(0, 1500)
   labels <- sprintf("bin%04d", seq_len(length(breaks) + 1L))
   x <- c(400, 0, 900, NA, 1750)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, anyDuplicated = function(x, ...) {
     if (is.character(x) && length(x) == length(labels)) stop("hashed already sorted bin labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, c(-Inf, breaks, Inf), labels),
                    cut(x, c(-Inf, breaks, Inf), labels, include.lowest = TRUE))
   expect_identical(.fct_num_cut(c(-1, 1), c(-Inf, 0, Inf), c("a", "a")), factor(c("a", "a")))
@@ -543,11 +533,10 @@ test_that("Keep distinct sorted interval labels without hashing them", {
 })
 
 test_that("Ordered integer bin labels need no string hash", {
-  cut_bins <- .fct_num_cut
-  environment(cut_bins) <- list2env(list(anyDuplicated = function(x, ...) {
+  cut_bins <- with_test_bindings(.fct_num_cut, anyDuplicated = function(x, ...) {
     if (is.character(x) && length(x) > 1024L) stop("hashed ordered integer label strings")
     base::anyDuplicated(x, ...)
-  }), parent = environment(cut_bins))
+  })
   cutoff <- c(-Inf, seq_len(1999L), Inf)
   x <- c(-5, 1L, 1251.5, 4000, NA)
   expect_identical(cut_bins(x, cutoff, seq_len(2000L)),
@@ -566,11 +555,10 @@ test_that("Descending numeric values need no second quantile sort", {
 test_that("Descending integer bin labels retain their original order", {
   bounds <- c(-Inf, 1:260, Inf)
   labels <- 261:1
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, anyDuplicated = function(x, ...) {
     if (is.character(x) && length(x) == length(labels)) stop("hashed descending integer bin labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   v <- c(-Inf, 0, 11, 110, 260, Inf, NA_real_)
   expect_identical(f(v, bounds, labels), cut(v, bounds, labels, include.lowest = TRUE))
 })
@@ -603,12 +591,11 @@ test_that("Wide integer cut dictionaries keep their exact interval labels", {
   breaks <- seq.int(-480L, 720L)
   x <- c(-1000, -3.5, 0, 2, 728, NA)
   want <- fct_num(x, breaks = breaks)
-  f <- .make_break_labels
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(.make_break_labels, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(break_text)) && length(x) >= 1024L)
       stop("deduplicated exact integer interval text")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.make_break_labels = f, .package = "UtilsR")
   expect_identical(fct_num(x, breaks = breaks), want)
   expect_identical(levels(want)[c(1L, 1202L)], c("below_-480", "above_720"))
@@ -617,11 +604,10 @@ test_that("Wide integer cut dictionaries keep their exact interval labels", {
 test_that("Descending numeric cut points require no general sort", {
   breaks <- seq.int(1400L, 1L)
   x <- c(-Inf, 1, 1000, 1399.9, Inf, NA_real_)
-  f <- fct_num
-  environment(f) <- list2env(list(sort = function(x, ...) {
+  f <- with_test_bindings(fct_num, sort = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("sorted descending cut points")
     base::sort(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, breaks = breaks), fct_num(x, breaks = rev(breaks)))
   expect_identical(f(x, breaks = breaks + 0.25), fct_num(x, breaks = rev(breaks + 0.25)))
   expect_error(f(x, breaks = c(breaks, 1L)), "distinct values")
@@ -655,9 +641,7 @@ test_that("An entirely one-sided numeric bin uses a single repeated code", {
 test_that("Same exterior fixed bin is reused for complete numeric inputs", {
   cuts <- c(-Inf, 1500, 1700, 2000, Inf)
   labels <- c("low", "a", "b", "high")
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(...) stop("searched repeated exterior bins")),
-                             parent = environment(f))
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(...) stop("searched repeated exterior bins"))
   for (x in list(c(-Inf, seq_len(1300L), 1500), c(seq_len(1300L) + 2000, Inf))) {
     expect_identical(f(x, cuts, labels), cut(x, cuts, labels, include.lowest = TRUE))
   }
@@ -668,11 +652,10 @@ test_that("Same exterior fixed bin is reused for complete numeric inputs", {
 test_that("Explicit numeric bins need one cut for constant vectors", {
   breaks <- c(-5, 2, 8, 20)
   labels <- c("Low", "Middle", "High")
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) >= 1024L) stop("binned each row of a constant measurement")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   for (value in c(-10, -5, 2, 3.125, 8, Inf)) {
     x <- rep.int(value, 1800L)
     expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
@@ -683,12 +666,11 @@ test_that("Wide bounded bin assignments retain right-closed interval membership"
   x <- rep(c(4, 1, 2, 3), 500L)
   breaks <- seq.int(-64L, 64L, by = 4L)
   labels <- paste0("Bin ", seq_len(length(breaks) - 1L))
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) >= 1024L && !anyNA(x) && all(x > 0 & x <= 4))
       stop("binned each value inside one common bounded interval")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
   x[c(15L, 23L)] <- c(NA, 8)
   expect_identical(f(x, breaks, labels), cut(x, breaks, labels, include.lowest = TRUE))
@@ -699,22 +681,20 @@ test_that("Consecutive repeated numeric bins retain boundary and missing members
   x <- rep(c(-Inf, -15, -7.5, -.1, NA, 0, 1.5, 19, Inf), each = 281L)
   limits <- c(-Inf, breaks, Inf)
   labels <- paste0("b", seq_len(length(limits) - 1L))
-  fn <- .fct_num_cut
-  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+  fn <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) >= 1024L) stop("binned all consecutive repeated observations")
     base::.bincode(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, limits, labels), cut(x, limits, labels = labels, include.lowest = TRUE))
 })
 
 test_that("Finite bin cuts avoid classifying long columns with no covered value", {
   cuts <- c(0, 1, 2, 4)
   x <- seq.int(-1600L, -1L)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) == 1600L) stop("binned all observations outside the cut range")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   for (values in list(x, -x + 5L)) {
     expect_identical(f(values, cuts, letters[1:3]),
                      cut(values, cuts, labels = letters[1:3], include.lowest = TRUE))
@@ -724,11 +704,10 @@ test_that("Finite bin cuts avoid classifying long columns with no covered value"
 test_that("Ordered bin ranges keep all repeated right boundary observations", {
   x <- rep(seq.int(-30L, 30L), each = 181L)
   breaks <- c(-30L, -10L, 0L, 10L, 30L)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) > 8192L) stop("searched every ordered value against the cut points")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   for (v in list(x, as.double(x))) {
     expect_identical(f(v, breaks, letters[1:4]),
                      cut(v, breaks, labels = letters[1:4], include.lowest = TRUE))
@@ -739,11 +718,10 @@ test_that("Short cut dictionaries reuse one proven interior bin", {
   limits <- c(-10, -2, 1, 4, 6)
   labels <- c("a", "b", "c", "d")
   x <- rep(c(1.5, 2.75, 4, 3.25), 600L)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(values, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(values, ...) {
     if (length(values) > 1024L && all(values > 1 & values <= 4)) stop("searched rows inside one short dictionary bin")
     base::.bincode(values, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, limits, labels), cut(x, limits, labels, include.lowest = TRUE))
   x[[6L]] <- -2
   expect_identical(f(x, limits, labels), cut(x, limits, labels, include.lowest = TRUE))
@@ -753,11 +731,10 @@ test_that("Complete values inside one numeric interval share their bin", {
   x <- rep(c(2L, 0L, 5L, 1L), 1024L)
   expected <- cut(x, c(0, 5), labels = "retained", include.lowest = TRUE)
   native <- base::.bincode
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (is.integer(x) && !anyNA(x) && length(x) > 2L) stop("recomputed each single-interval bin")
     native(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, c(0, 5), "retained"), expected)
   fractional <- as.double(x) / 2
   expect_identical(f(fractional, c(0, 5), "retained"),
@@ -772,11 +749,10 @@ test_that("Descending numeric bins retain right-closed cut points", {
   b <- c(1, 2, 75, 100, 400, 472, 1100)
   labels <- letters[seq_len(length(b) - 1L)]
   expected <- cut(x, b, labels = labels, include.lowest = TRUE)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) > 2L) stop("binned each descending numeric value")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, b, labels), expected)
 })
 
@@ -784,11 +760,10 @@ test_that("AsIs numeric bins reuse one repeated observed code", {
   x <- I(rep(11.5, 3000L))
   breaks <- c(-Inf, seq_len(50L), Inf)
   expected <- .fct_num_cut(x, breaks, paste0("bin", seq_len(51L)))
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(.bincode = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) == 3000L) stop("binned every AsIs observation")
     base::.bincode(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, breaks, paste0("bin", seq_len(51L))), expected)
   expect_identical(f(I(c(NA, NaN, Inf, -Inf, 0.5)), breaks, seq_len(51L)),
                    .fct_num_cut(c(NA, NaN, Inf, -Inf, 0.5), breaks, seq_len(51L)))
@@ -826,11 +801,10 @@ test_that("Compact whole-number double quantiles use cumulative counts", {
 test_that("One surviving automatic quantile bin fills its observed codes", {
   values <- c(rep.int(0L, 2000L), 1L, NA_integer_)
   fn <- fct_num
-  cut <- .fct_num_cut
-  environment(cut) <- list2env(list(.bincode = function(x, ...) {
+  cut <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) == length(values)) stop("binned every value of a single automatic interval")
     base::.bincode(x, ...)
-  }), parent = environment(cut))
+  })
   environment(fn) <- list2env(list(.fct_num_cut = cut), parent = environment(fn))
   expect_warning(ref <- fct_num(values, nbins = 2L), "Ties in quantiles")
   expect_warning(out <- fn(values, nbins = 2L), "Ties in quantiles")
@@ -840,11 +814,10 @@ test_that("One surviving automatic quantile bin fills its observed codes", {
 
 test_that("One covered interval assigns complete doubles without a per-value bin search", {
   x <- c(-0, seq(0, 2.5, length.out = 2400L))
-  fn <- .fct_num_cut
-  environment(fn) <- list2env(list(.bincode = function(x, ...) {
+  fn <- with_test_bindings(.fct_num_cut, .bincode = function(x, ...) {
     if (length(x) > 1000L) stop("searched every covered numeric value in one bin")
     base::.bincode(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, c(0, 2.5), "one"), factor(rep("one", length(x))))
   boundary <- c(x, NA_real_, 3)
   expect_identical(.fct_num_cut(boundary, c(0, 2.5), "one"),
@@ -853,11 +826,10 @@ test_that("One covered interval assigns complete doubles without a per-value bin
 
 test_that("All-missing numeric factors reject large inputs without a missingness allocation", {
   x <- rep(c(NA, NaN), 900L)
-  f <- fct_num
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(fct_num, is.na = function(x) {
     if (length(x) >= 1024L && all(base::is.na(x))) stop("created a missingness flag for every numeric bin input")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_error(f(x, nbins = 3), "all NA")
   x[800L] <- 3
   expect_identical(f(x, breaks = 5), fct_num(x, breaks = 5))
@@ -902,23 +874,21 @@ test_that("Ordered integer bin labels reuse the established missingness check", 
   labels <- seq.int(162L, 1L)
   x <- c(-1, breaks, 161, NA)
   expected <- .fct_num_cut(x, c(-Inf, breaks, Inf), labels)
-  cut <- .fct_num_cut
-  environment(cut) <- list2env(list(anyNA = function(x, ...) {
+  cut <- with_test_bindings(.fct_num_cut, anyNA = function(x, ...) {
     if (is.character(x) && length(x) > 128L) stop("rescanned complete integer label text")
     base::anyNA(x, ...)
-  }), parent = environment(cut))
+  })
   expect_identical(cut(x, c(-Inf, breaks, Inf), labels), expected)
   expect_identical(levels(expected), as.character(labels))
 })
 
 test_that("Descending integer quantiles retain integer storage for their order check", {
   x <- seq.int(6000L, -2000L)
-  f <- fct_num
-  environment(f) <- list2env(list(as.double = function(x, ...) {
+  f <- with_test_bindings(fct_num, as.double = function(x, ...) {
     if (identical(substitute(x), quote(source)) && is.integer(x))
       stop("allocated double storage to check sorted integer quantile input")
     base::as.double(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(x, nbins = 6L, type = "quantile")
   expect_identical(out, fct_num(x, nbins = 6L, type = "quantile"))
   expect_identical(is.na(out), rep.int(FALSE, length(x)))
@@ -929,12 +899,11 @@ test_that("Descending explicit cuts reuse their reversed break sequence", {
   n <- 1550L
   breaks <- seq.int(n, 1L)
   x <- c(-Inf, 0, 1, 1.5, 55, n, n + 1, Inf, NA_real_)
-  f <- fct_num
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(fct_num, is.unsorted = function(x, ...) {
     if (identical(substitute(x), quote(-breaks)) && length(x) == n)
       stop("negated a break vector that also needs reversal")
     base::is.unsorted(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, breaks), fct_num(x, rev(breaks)))
 
 })
@@ -944,11 +913,10 @@ test_that("Constant cut buckets retain the already computed outside code", {
   x <- rep.int(2, 4600L)
   limits <- c(4, 7, 8, 11)
   lookups <- 0L
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(max = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, max = function(x, ...) {
     if (rlang::is_reference(x, values)) lookups <<- lookups + 1L
     base::max(x, ...)
-  }), parent = environment(f))
+  })
   values <- x
   expect_identical(f(x, limits, letters[1:3]), cut(x, limits, labels = letters[1:3], include.lowest = TRUE))
   expect_identical(lookups, 1L)
@@ -957,20 +925,18 @@ test_that("Constant cut buckets retain the already computed outside code", {
 
 test_that("Out-of-range direct cut endpoints prevent coverage scans", {
   x <- c(-12L, rep(c(2L, 3L), 650L))
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("min" = function(v, ...) {
+  f <- with_test_bindings(.fct_num_cut, "min" = function(v, ...) {
     if (identical(substitute(v), quote(x)) && length(v) >= 1024L) stop("performed redundant work")
     base::"min"(v, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, c(0L, 7L), "seen"), .fct_num_cut(x, c(0L, 7L), "seen"))
 })
 
 test_that("Unordered numeric cut points bypass full reversal", {
-  f <- fct_num
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(breaks)) && length(x) == 1600L) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   breaks <- c(1600L, seq_len(1598L) + 1L, 1L)
   x <- c(0, 1, 17, 128.5, 1600, 1700, NA_real_)
   expect_identical(f(x, breaks = breaks), fct_num(x, breaks = sort(breaks)))
@@ -978,11 +944,10 @@ test_that("Unordered numeric cut points bypass full reversal", {
 
 test_that("Unordered quantiles reject decreasing order with a small sample", {
   x <- c(2001.25, seq_len(1900L) / 2, -3.5)
-  f <- fct_num
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "-" = function(x, ...) {
     if (identical(substitute(x), quote(source)) && length(x) > 1024L) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, nbins = 5L, type = "quantile"), fct_num(x, nbins = 5L, type = "quantile"))
 })
 
@@ -990,54 +955,49 @@ test_that("Unordered integer bin labels avoid a full descending order key", {
   labels <- c(2001L, seq_len(1500L), -2L)
   breaks <- c(-Inf, seq_len(length(labels) - 1L), Inf)
   x <- c(-3, seq(1, 1499, by = 3), NA_real_, 2000)
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "-" = function(x, ...) {
     if (identical(substitute(x), quote(labels)) && length(x) == length(labels)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expected <- .fct_num_cut(x, breaks, labels)
   expect_identical(f(x, breaks, labels), expected)
   expect_identical(levels(expected), as.character(labels))
 })
 
 test_that("Shift compact quantile histograms by their one-based origin", {
-  f <- fct_num
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "+" = function(x, ...) {
     if (length(x) >= 4096L && identical(list(...)[[1L]], 1L)) stop("performed redundant work")
     base::"+"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(25L, 30L, 24L, 42L, 31L, 34L), 1000L)
   expect_identical(f(x, nbins = 3), fct_num(x, nbins = 3))
   expect_identical(f(as.double(x), nbins = 3), fct_num(x, nbins = 3))
 })
 
 test_that("Skip interpolation assignment for tied quantile neighbours", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(fractional)) && identical(substitute(i), quote(different))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:3, each = 4L)
   probs <- c(0, 0.1, 0.5, 0.9, 1)
   expect_identical(f(length(x), probs, function(i) x[i]), c(1, 1, 2, 3, 3))
 })
 
 test_that("Reuse the integer endpoint observations in quantile validation", {
-  f <- fct_num
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_num, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(c(1L, length(x))))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:20, 300L)
   expect_identical(f(x, nbins = 4L, type = "quantile"), fct_num(x, nbins = 4L, type = "quantile"))
 })
 
 test_that("Use fractional ranks directly when all quantile neighbours differ", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(fractional)) && identical(substitute(i), quote(different))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- as.double(1:1200)
   p <- seq(0, 1, length.out = 16L)
   expect_identical(f(length(x), p, function(i) x[i]),
@@ -1045,44 +1005,40 @@ test_that("Use fractional ranks directly when all quantile neighbours differ", {
 })
 
 test_that("Reuse the scalar cutpoint when classifying two numeric bins", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.fct_num_cut, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(breaks)) && identical(substitute(i), quote(2L))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(c(-Inf, 0, 1, Inf, NA_real_), letters[1:5])
   breaks <- c(left = -Inf, mid = 0, right = Inf)
   expect_identical(f(x, breaks, c("A", "B")), .fct_num_cut(x, breaks, c("A", "B")))
 })
 
 test_that("Exclude exterior checks for covered numeric bin ranges", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("<" = function(e1, e2) {
+  f <- with_test_bindings(.fct_num_cut, "<" = function(e1, e2) {
     if (identical(substitute(e1), quote(max(x[[1L]], x[[n]])))) stop("performed redundant work")
     base::"<"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(c(0, .4, 1), 400L)
   b <- c(-Inf, .1, .5, Inf)
   expect_identical(f(x, b, letters[1:3]), cut(x, breaks = b, labels = letters[1:3], include.lowest = TRUE))
 })
 
 test_that("Detect missing numeric bin endpoints before scanning the sample", {
-  f <- fct_num
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_integer_, 1:1500, NA_integer_)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
   expect_identical(f(x, nbins = 5L, type = "equal"), fct_num(x, nbins = 5L, type = "equal"))
 })
 
 test_that("Read compact integer histogram limits without collecting nonmissing rows", {
-  f <- fct_num
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "range" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"range"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1L, 5L, NA_integer_, 3L, 7L, 1L), 1100L)
   expect_identical(suppressWarnings(f(x, nbins = 4L)), suppressWarnings(fct_num(x, nbins = 4L)))
   y <- rep(c(3L, NA_integer_, -6L, 0L), 1200L)
@@ -1090,11 +1046,10 @@ test_that("Read compact integer histogram limits without collecting nonmissing r
 })
 
 test_that("Use endpoint direction to choose the ordered quantile check", {
-  f <- fct_num
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(source))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(8:1, each = 500L)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
   x[2010L] <- 8L
@@ -1102,55 +1057,50 @@ test_that("Use endpoint direction to choose the ordered quantile check", {
 })
 
 test_that("Skip integer histogram probes for a fractional upper bound", {
-  f <- fct_num
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(2, 1, 4, 3), 2048L)
   x[17L] <- 4.75
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
 
 test_that("Return exact type seven ranks without an interpolation mask", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "which" = function(x, ...) {
     if (identical(substitute(x), quote(index > lower))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1:4097
   p <- seq(0, 1, length.out = 1025)
   expect_identical(f(length(x), p, function(i) x[i]), x[1L + 4096L * p])
 })
 
 test_that("Classify sorted descending intervals without an ascending pass", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- 9000:1
   b <- c(0, 100, 5000, 10000)
   expect_identical(f(x, b, letters[1:3]), cut(x, b, letters[1:3], include.lowest = TRUE))
 })
 
 test_that("Probe the cut values before looking up run support", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "getNamespaceExports" = function(x, ...) {
     if (TRUE) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:30, 100L)
   b <- 0:30
   expect_identical(f(x, b, as.character(1:30)), cut(x, b, as.character(1:30), include.lowest = TRUE))
 })
 
 test_that("Take the final observation of each repeated numeric cut run", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.fct_num_cut, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   x <- rep(c(11L, 29L, NA_integer_, 1L), each = 500L)
   b <- 0:30
@@ -1158,41 +1108,37 @@ test_that("Take the final observation of each repeated numeric cut run", {
 })
 
 test_that("Reject ascending integer label order at reversed endpoints", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, 10L, 300L, NA_integer_)
   expect_identical(f(x, 0:300, 300:1), cut(x, 0:300, as.character(300:1), include.lowest = TRUE))
 })
 
 test_that("Validate a single floating cut point without two range scans", {
-  f <- fct_num
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "min" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("unnecessary min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-Inf, 0, 0.125, 1, Inf, NA)
   expect_identical(f(x, breaks = 0.125), fct_num(x, breaks = 0.125))
 })
 
 test_that("Avoid ordering a one-element numeric break vector", {
-  f <- fct_num
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("unnecessary is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1:30
   expect_identical(f(x, breaks = 5L, labels = c("lo", "hi")), fct_num(x, breaks = 5L, labels = c("lo", "hi")))
 })
 
 test_that("Use missing endpoints before scanning numeric bin input", {
-  f <- fct_num
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("unnecessary anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:4096, NA_integer_)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
@@ -1209,51 +1155,46 @@ test_that("Reuse trimmed quantile observations for unsorted samples", {
 })
 
 test_that("Drop the names of sorted quantile ranks only when present", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("unnecessary unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq_len(2049L)
   expect_identical(f(length(x), c(0, .5, 1), function(i) x[i]), c(1L, 1025L, 2049L))
 })
 
 test_that("Skip building interpolation positions for fully distinct quantile neighbours", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "which" = function(x, ...) {
     if (identical(substitute(x), quote(next_values != current)) || identical(substitute(x), quote(unequal))) stop("unnecessary which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq_len(1100L)
   p <- seq(0, 1, length.out = 201L)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
 
 test_that("Read two-bin bounds directly without their labels", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.fct_num_cut, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(breaks))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:5, NA_integer_)
   b <- c(low = -Inf, mid = 3, top = Inf)
   expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
 })
 
 test_that("Preserve plain threshold codes without clearing absent names", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("unname" = function(...) stop("unnecessary unname call")), parent = environment(f))
+  f <- with_test_bindings(.fct_num_cut, "unname" = function(...) stop("unnecessary unname call"))
   x <- rep(c(-1L, NA, 1L), 500L)
   b <- c(-Inf, 0, Inf)
   expect_identical(f(x, b, letters[1:2]), cut(x, b, labels = letters[1:2]))
 })
 
 test_that("Skip numeric endpoint classification for missing edge observations", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, ".bincode" = function(x, ...) {
     if (length(x) == 2L) stop("unnecessary .bincode call")
     base::`.bincode`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_real_, rep(1:3, 400L))
   b <- c(0, 1, 2, 3)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1261,11 +1202,10 @@ test_that("Skip numeric endpoint classification for missing edge observations", 
 })
 
 test_that("Bypass ascending bin scans for an out-of-range decreasing sample", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("unnecessary is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(4, rep(1:3, 3000L), -1)
   b <- c(0, 1, 2, 3)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1273,11 +1213,10 @@ test_that("Bypass ascending bin scans for an out-of-range decreasing sample", {
 })
 
 test_that("Read descending interval counts in reverse cut order", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(diff(c(0L, ends, n))))) stop("unnecessary rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(3:0, each = 3000L)
   b <- c(0, 1, 2, 3)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1285,11 +1224,10 @@ test_that("Read descending interval counts in reverse cut order", {
 })
 
 test_that("Check extreme numeric bin endpoints before computing outer ranges", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x[[1L]]))) stop("unnecessary max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-5, -4), 800L)
   b <- c(-Inf, 0, 1, Inf)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1303,54 +1241,49 @@ test_that("Avoid duplicate searches when generating a single threshold label", {
 })
 
 test_that("Check the upper quantile endpoint before constructing an integer histogram", {
-  f <- fct_num
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("unnecessary as.integer call")
     base::`as.integer`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-100, -50, -35, -98), 1200L)
   x[[3L]] <- 1e-16
   expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
 })
 
 test_that("Check the middle observation before counting a numerically missing sample", {
-  f <- fct_num
-  environment(f) <- list2env(list(".count_missing_values" = function(x, ...) {
+  f <- with_test_bindings(fct_num, ".count_missing_values" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant .count_missing_values call")
     .count_missing_values(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_real_, 1:2000, NA_real_)
   y <- f(x, breaks = 1000, labels = c("a", "b"))
   expect_identical(y, cut(x, c(-Inf, 1000, Inf), labels = c("a", "b"), include.lowest = TRUE))
 })
 
 test_that("Reverse a pair of distinct numeric cut points without sorting", {
-  f <- fct_num
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("redundant sort call")
     base::`sort`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-Inf, 1:6, Inf, NA_real_)
   y <- f(x, breaks = c(4, 2), labels = letters[1:3])
   expect_identical(y, cut(x, c(-Inf, 2, 4, Inf), labels = letters[1:3], include.lowest = TRUE))
 })
 
 test_that("Use the direction of numeric break endpoints before testing ascending order", {
-  f <- fct_num
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-1, 1, 1100, 2050)
   expect_identical(f(x, 2048:1), fct_num(x, 1:2048))
 })
 
 test_that("Compute integer quantile limits without filtering short incomplete samples", {
-  f <- fct_num
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "range" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant range call")
     base::`range`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_integer_, 1:99, NA_integer_)
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1358,11 +1291,10 @@ test_that("Compute integer quantile limits without filtering short incomplete sa
 })
 
 test_that("Reject wide integer histograms from observed quantile endpoints", {
-  f <- fct_num
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "range" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant range call")
     base::`range`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, 4000:1, 1:3000, 20000L)
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1370,11 +1302,10 @@ test_that("Reject wide integer histograms from observed quantile endpoints", {
 })
 
 test_that("Tabulate only the interior observed integer quantile sample", {
-  f <- fct_num
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "tabulate" = function(x, ...) {
     if (length(x) > 4000L) stop("redundant tabulate call")
     base::`tabulate`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(rep(NA_integer_, 2048L), rep(1:20, 200L), rep(NA_integer_, 2048L))
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1382,11 +1313,10 @@ test_that("Tabulate only the interior observed integer quantile sample", {
 })
 
 test_that("Check the first fractional observation before probing a whole number histogram", {
-  f <- fct_num
-  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "seq.int" = function(x, ...) {
     if (identical(substitute(x), quote(1L)) && identical(list(...)[[1L]], 6000L)) stop("redundant seq.int call")
     base::`seq.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(0.5, rep(0:10, length.out = 5998L), 9)
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1394,11 +1324,10 @@ test_that("Check the first fractional observation before probing a whole number 
 })
 
 test_that("Convert only the trimmed double sample for compact quantile bins", {
-  f <- fct_num
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) > 4000L) stop("redundant as.integer call")
     base::`as.integer`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(rep(NA_real_, 2048L), rep(1:20, 200L), rep(NA_real_, 2048L))
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1406,33 +1335,30 @@ test_that("Convert only the trimmed double sample for compact quantile bins", {
 })
 
 test_that("Return tied type seven neighbours before allocating difference positions", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "which" = function(x, ...) {
     if (identical(substitute(x), quote(unequal))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:3, each = 4L)
   p <- c(0, 0.1, 0.5, 0.9, 1)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
 
 test_that("Keep unnamed interpolated quantile values in place", {
-  f <- .ordered_type_seven
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(.ordered_type_seven, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq(1, 20, by = 1)
   p <- c(0, 0.25, 0.5, 0.75, 1)
   expect_identical(f(length(x), p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
 })
 
 test_that("Use distinct initial integer observations to avoid premature quantile bounds", {
-  f <- fct_num
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:100, NA_integer_)
   y <- f(x, nbins = 4L)
   cuts <- stats::quantile(x, seq(0, 1, by = 0.25), names = FALSE, na.rm = TRUE)
@@ -1440,11 +1366,10 @@ test_that("Use distinct initial integer observations to avoid premature quantile
 })
 
 test_that("Assign the sole unbounded numeric interval without a bin search", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, ".bincode" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant .bincode call")
     base::`.bincode`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-Inf, -2, 0, 1, Inf, NA_real_, NaN)
   b <- c(-Inf, Inf)
   labels <- "all"
@@ -1452,11 +1377,10 @@ test_that("Assign the sole unbounded numeric interval without a bin search", {
 })
 
 test_that("Skip label hashing for a one-interval numeric factor", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-1, 1, 3, 4, NA_real_)
   b <- c(0, 3)
   labels <- "valid"
@@ -1464,11 +1388,10 @@ test_that("Skip label hashing for a one-interval numeric factor", {
 })
 
 test_that("Use ordered endpoint comparisons before scanning for exterior bins", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x[[1L]]))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(-1, -4), 900L)
   b <- c(0, 1, 2, 3)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1476,11 +1399,10 @@ test_that("Use ordered endpoint comparisons before scanning for exterior bins", 
 })
 
 test_that("Stop constant bin checks when the minimum differs from the first value", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3, 1, 3), 500L)
   b <- c(0, 2, 4)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1488,11 +1410,10 @@ test_that("Stop constant bin checks when the minimum differs from the first valu
 })
 
 test_that("Reuse the endpoint bin for equal numeric cutoff bounds", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, ".bincode" = function(x, ...) {
     if (identical(substitute(x), quote(bounds))) stop("redundant .bincode call")
     base::`.bincode`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(2.5, 3, 4), 600L)
   b <- c(0, 2, 4, 6)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1502,11 +1423,10 @@ test_that("Reuse the endpoint bin for equal numeric cutoff bounds", {
 })
 
 test_that("Use integer label span to rule out strict descending order", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "-" = function(x, ...) {
     if (identical(substitute(x), quote(labels[seq.int(1L, n_labels, length.out = 32L)]))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-1:10, 258L, NA_integer_)
   b <- 0:256
   labels <- rep(16:1, each = 16L)
@@ -1514,11 +1434,10 @@ test_that("Use integer label span to rule out strict descending order", {
 })
 
 test_that("Rule out one shared bin when endpoints straddle the first cut", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, ".bincode" = function(x, ...) {
     if (identical(substitute(x), quote(x[c(1L, n)]))) stop("redundant .bincode call")
     base::`.bincode`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 3, 2, 4), 450L)
   b <- c(-Inf, 1, 3, Inf)
   labels <- as.character(seq_len(length(b) - 1L))
@@ -1526,21 +1445,19 @@ test_that("Rule out one shared bin when endpoints straddle the first cut", {
 })
 
 test_that("Recognize distinct ordered integer cut labels for short dictionaries", {
-  f <- .make_break_labels
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.make_break_labels, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(break_text))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   b <- 1:200
   expect_identical(f(b), c("below_1", paste(1:199, 2:200, sep = "-"), "above_200"))
 })
 
 test_that("Reuse strictly ordered integer labels in small bin dictionaries", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1, 4, 9, 128, NA_real_)
   b <- 0:100
   labels <- 1:100
@@ -1548,91 +1465,82 @@ test_that("Reuse strictly ordered integer labels in small bin dictionaries", {
 })
 
 test_that("Check finite pairs of fixed breaks without computing extrema", {
-  f <- fct_num
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "min" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1, 2, 5, NA)
   expect_identical(f(x, breaks = c(1, 3)), fct_num(x, breaks = c(1, 3)))
   expect_error(f(x, breaks = c(1, Inf)), "finite")
 })
 
 test_that("Reuse the strict descending comparison for reversed break pairs", {
-  f <- fct_num
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(reversed))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-Inf, 1, 2, 4, Inf)
   expect_identical(f(x, breaks = c(3, 1)), fct_num(x, breaks = c(3, 1)))
 })
 
 test_that("Diagnose repeated extreme cut points before building a hash table", {
-  f <- fct_num
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(breaks))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   expect_error(f(1:4, breaks = c(1, 4:100, 1)), "distinct")
 })
 
 test_that("Check missingness only for binning paths that use it", {
-  f <- fct_num
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(1, NA, 3, 7), 4096L)
   expect_identical(f(x, nbins = 3L, type = "equal"), fct_num(x, nbins = 3L, type = "equal"))
 })
 
 test_that("Avoid copying double bounds during numeric bin validation", {
-  f <- fct_num
-  environment(f) <- list2env(list("as.double" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "as.double" = function(x, ...) {
     if (identical(substitute(x), quote(c(min(numeric_x, na.rm = remove_na), max(numeric_x, na.rm = remove_na))))) stop("redundant as.double call")
     base::`as.double`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1.1, 3.2, NA, 7.4)
   expect_identical(f(x, nbins = 2L), fct_num(x, nbins = 2L))
 })
 
 test_that("Compute numeric bin magnitudes without allocating an absolute range", {
-  f <- fct_num
-  environment(f) <- list2env(list("abs" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "abs" = function(x, ...) {
     if (identical(substitute(x), quote(bounds))) stop("redundant abs call")
     base::`abs`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-6, -2, -1, NA, 4)
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
 
 test_that("Bypass full integer range checks when a middle value proves variation", {
-  f <- fct_num
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "range" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant range call")
     base::`range`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, 1L, 2:2047, 1L)
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
 
 test_that("Use plain integer extrema for compact quantile histograms", {
-  f <- fct_num
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "range" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant range call")
     base::`range`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(1:23, 6000L)
   expect_identical(f(x, nbins = 3L), fct_num(x, nbins = 3L))
 })
 
 test_that("Detect a missing last observation before scanning a single interval", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:4096, NA_integer_)
   b <- c(-Inf, Inf)
   labels <- "all"
@@ -1640,11 +1548,10 @@ test_that("Detect a missing last observation before scanning a single interval",
 })
 
 test_that("Use a middle observation to rule out one-sided binary cuts", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(0, rep(1, 2048), 0)
   b <- c(-Inf, 0, Inf)
   labels <- c("a", "b")
@@ -1652,11 +1559,10 @@ test_that("Use a middle observation to rule out one-sided binary cuts", {
 })
 
 test_that("Rule out a shared top interval from an interior observation", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(6, rep(0, 2048), 7)
   b <- c(-Inf, 1, 3, 5, Inf)
   labels <- letters[1:4]
@@ -1664,11 +1570,10 @@ test_that("Rule out a shared top interval from an interior observation", {
 })
 
 test_that("Reject constant numeric samples from an interior value before reducing them", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(2, rep(9, 3000), 2)
   b <- c(1, 3, 8)
   labels <- letters[1:2]
@@ -1676,11 +1581,10 @@ test_that("Reject constant numeric samples from an interior value before reducin
 })
 
 test_that("Screen exterior ranges against a middle value before scanning", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-2, rep(2, 3000), -3)
   b <- c(1, 3, 8)
   labels <- letters[1:2]
@@ -1688,11 +1592,10 @@ test_that("Screen exterior ranges against a middle value before scanning", {
 })
 
 test_that("Bypass lower extrema for an unbounded first interval", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(-1, rep(8, 2048), 0)
   b <- c(-Inf, 1, 3, Inf)
   labels <- letters[1:3]
@@ -1700,11 +1603,10 @@ test_that("Bypass lower extrema for an unbounded first interval", {
 })
 
 test_that("Skip shared-bin probes when the outer split separates the endpoints", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list(".bincode" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, ".bincode" = function(x, ...) {
     if (identical(substitute(x), quote(x[c(1L, n)]))) stop("redundant .bincode call")
     base::`.bincode`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 2:4097
   b <- c(-Inf, 1, 10, Inf)
   labels <- letters[1:3]
@@ -1712,11 +1614,10 @@ test_that("Skip shared-bin probes when the outer split separates the endpoints",
 })
 
 test_that("Exclude nonconstant runs with matching endpoints from ascending bin scans", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(2, rep_len(1:4, 9000L), 2)
   b <- c(0, 1, 3, 6)
   labels <- letters[1:3]
@@ -1724,11 +1625,10 @@ test_that("Exclude nonconstant runs with matching endpoints from ascending bin s
 })
 
 test_that("Rule out impossible integer label spans before checking strict order", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1:3
   b <- 0:4
   labels <- c(1L, 2L, 2L, 3L)
@@ -1736,11 +1636,10 @@ test_that("Rule out impossible integer label spans before checking strict order"
 })
 
 test_that("Check for equal label endpoints before a long ascending character scan", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1:200
   b <- 0:200
   labels <- rep("same", 200L)
@@ -1748,11 +1647,10 @@ test_that("Check for equal label endpoints before a long ascending character sca
 })
 
 test_that("Use known repeated label endpoints to avoid duplicate hashing", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 1:3
   b <- 0:3
   labels <- c("A", "B", "A")
@@ -1760,11 +1658,10 @@ test_that("Use known repeated label endpoints to avoid duplicate hashing", {
 })
 
 test_that("Check the middle value before scanning a proposed lowest interval", {
-  f <- .fct_num_cut
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.fct_num_cut, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1, 2:4096, 0)
   b <- c(-Inf, 1, 34, Inf)
   labels <- letters[1:3]
@@ -1772,21 +1669,19 @@ test_that("Check the middle value before scanning a proposed lowest interval", {
 })
 
 test_that("Use the final pair to prove variation in incomplete integer quantiles", {
-  f <- fct_num
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_integer_, 1:100)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })
 
 test_that("Exclude wide integer histograms using a distant middle observation", {
-  f <- fct_num
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_num, "min" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, 2:5000, 1L)
   expect_identical(f(x, nbins = 4L), fct_num(x, nbins = 4L))
 })

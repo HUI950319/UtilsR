@@ -104,14 +104,12 @@ test_that("plt_sankey wrapping preserves flows, counts, ordering and colours", {
   original <- data
   for (reverse in c(TRUE, FALSE)) {
     for (palette in list(NULL, c("#114477", "#77AADD"))) {
-      single <- ggplot2::ggplot_build(sankey_plot(
-        data, show_text = "all", reverse_levels = reverse,
+      build <- function(style) ggplot2::ggplot_build(sankey_plot(
+        data, show_text = style, reverse_levels = reverse,
         palette = palette, node_args = list(space = 0)
       ))$data
-      wrapped <- ggplot2::ggplot_build(sankey_plot(
-        data, show_text = "all_wrap", reverse_levels = reverse,
-        palette = palette, node_args = list(space = 0)
-      ))$data
+      single <- build("all")
+      wrapped <- build("all_wrap")
       expect_length(wrapped, length(single))
       for (i in seq_along(wrapped)) {
         for (field in intersect(c("node", "label"), names(wrapped[[i]]))) {
@@ -178,8 +176,9 @@ test_that("plt_sankey isolates counting and stage fields from input names", {
     paths <- paste(p$data$node[!is.na(p$data$next_x)],
                    p$data$next_node[!is.na(p$data$next_x)])
     expect_equal(length(unique(paths)), 4L)
-    expect_equal(ggplot2::ggplot_build(p)$data, reference)
-    expect_identical(as.character(ggplot2::ggplot_build(p)$layout$panel_scales_x[[1]]$get_labels()),
+    built <- ggplot2::ggplot_build(p)
+    expect_equal(built$data, reference)
+    expect_identical(as.character(built$layout$panel_scales_x[[1]]$get_labels()),
                      paste0(columns, "_label"))
     expect_identical(renamed, original)
   }
@@ -646,13 +645,12 @@ test_that("Sankey count and name labels do not format percentages", {
 test_that("Sankey reshaping does not round-trip stage node factors", {
   skip_if_not_installed("ggsankey")
   withr::local_options(lifecycle_verbosity = "quiet")
-  format <- plt_sankey
-  environment(format) <- list2env(list(lapply = function(X, FUN, ...) {
+  format <- with_test_bindings(plt_sankey, lapply = function(X, FUN, ...) {
     if (is.data.frame(X) && ncol(X) == 3L && all(vapply(X, is.factor, logical(1)))) {
       stop("converted stage node factors")
     }
     base::lapply(X, FUN, ...)
-  }), parent = environment(format))
+  })
   data <- sankey_data()
   original <- suppressMessages(plt_sankey(data, names(data), show_text = "none"))
   result <- suppressMessages(format(data, names(data), show_text = "none"))
@@ -1022,11 +1020,10 @@ test_that("complete Sankey stages keep their existing membership codes", {
 
 test_that("Sankey node paths drop matrix dimensions without character coercion", {
   d <- data.frame(a = factor(c("A", NA, "B")), b = c("", "two", "two"), c = ordered(c("x", "x", "y")))
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(.sankey_path_rows, as.character = function(x, ...) {
     if (is.matrix(x)) stop("coerced the complete Sankey node matrix to character")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   for (data in list(d, d[0L, ])) for (stages in list(names(d), "a", character())) {
     expect_identical(fn(data, stages), .sankey_path_rows(data, stages))
   }
@@ -1037,12 +1034,11 @@ test_that("dense Sankey stages reuse code positions with distinct missing observ
   x <- structure(rep(c(1L, 2L, 1L, 4L), 4L),
     levels = c("one", NA_character_, "unused", "two"), class = "factor")
   d <- data.frame(a = x, b = factor(rep(c("A", "B"), 8L)))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)) && !anyNA(x))
       stop("rematched complete Sankey stage observations to their original codes")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f, rev) suppressMessages(f(d, c("a", "b"), show_text = "none",
     reverse_levels = rev, theme_use = ggplot2::theme_minimal())[["data"]])
   for (rev in c(TRUE, FALSE)) {
@@ -1058,12 +1054,11 @@ test_that("Sankey unique node captions retain their original indices", {
   skip_if_not_installed("ggsankey")
   withr::local_options(lifecycle_verbosity = "quiet")
   d <- data.frame(first = c("a", "b", "a", "c"), next_step = c("I", "II", "I", "III"))
-  f <- plt_sankey
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(node_labels)) && !anyDuplicated(x))
       stop("rematched unique Sankey node captions")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, names(d), palette = "red", show_text = "name"))$data
   expect_identical(draw(f), draw(plt_sankey))
   d$next_step <- d$first
@@ -1074,13 +1069,12 @@ test_that("complete Sankey stages retain their original level names", {
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(rep(c("A", "B", "C"), 4L)),
     b = ordered(rep(c("I", "II", "III"), 4L)))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_sankey, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(levels(value))) &&
         identical(substitute(i), quote(observed)) && !is.unsorted(i))
       stop("sliced a complete Sankey caption dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressMessages(f(d, names(d), palette = "red", show_text = "none",
     reverse_levels = FALSE, theme_use = ggplot2::theme_minimal()))$data
   expect_identical(run(fn), run(plt_sankey))
@@ -1089,12 +1083,11 @@ test_that("complete Sankey stages retain their original level names", {
 test_that("zero threshold Sankey labels skip repeated share lookup", {
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = rep(c("A", "B"), 8L), b = rep(c("I", "II", "II", "III"), 4L))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_sankey, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(node_pct)) && identical(substitute(i), quote(positions)))
       stop("looked up share values for an unrestricted Sankey label")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressMessages(f(d, names(d), palette = "red", show_text = "name",
     label_args = list(min_pct = 0), theme_use = ggplot2::theme_minimal()))$layers[[3L]]$data
   expect_identical(run(fn), run(plt_sankey))
@@ -1105,12 +1098,11 @@ test_that("Sankey captions reuse their node codes when all labels are distinct",
   withr::local_options(lifecycle_verbosity = "quiet")
   d <- data.frame(a = rep(c("left A", "left B"), each = 40L),
                   b = rep(c("right A", "right B"), times = 40L))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(plt_sankey, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(caption_codes)))
       stop("gathered identity caption codes for Sankey nodes")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   p <- suppressMessages(fn(d, vars = c("a", "b"), show_text = "name", label_args = list(min_pct = 1)))
   expect_identical(as.character(p$data$label), as.vector(rbind(d$a, d$b)))
   expect_identical(as.integer(p$data$label), as.integer(p$data$node))
@@ -1121,12 +1113,11 @@ test_that("built Sankey labels use native node codes with matching levels", {
   withr::local_options(lifecycle_verbosity = "quiet")
   d <- data.frame(a = factor(rep(c("a", "b"), 6L), levels = c("unused", "b", "a")),
                   b = rep(c("b", "other", NA), each = 4L))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_sankey, as.character = function(x, ...) {
     if (identical(substitute(x), quote(label_data$node)) && is.factor(x))
       stop("converted aligned built Sankey node labels to text")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, rev) suppressMessages(f(d, vars = c("a", "b"), show_text = "n",
       reverse_levels = rev))$layers[[3L]]$data
   for (rev in c(FALSE, TRUE)) expect_identical(run(fn, rev), run(plt_sankey, rev))
@@ -1134,11 +1125,10 @@ test_that("built Sankey labels use native node codes with matching levels", {
 
 test_that("adjacent Sankey nodes are laid out without row successor indexes", {
   d <- data.frame(a = factor(c("a", "b", "c")), b = c("p", "", NA), c = c("x", "y", "z"))
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list(seq_along = function(x) {
+  fn <- with_test_bindings(.sankey_path_rows, seq_along = function(x) {
     if (identical(substitute(x), quote(nodes))) stop("indexed every Sankey successor row")
     base::seq_along(x)
-  }), parent = environment(fn))
+  })
   result <- fn(d, c("b", "a", "c"))
   expect_identical(result$next_node, c("a", "x", NA, "b", "y", NA, "c", "z", NA))
   expect_identical(fn(d, "a")$next_node, rep(NA_character_, 3L))
@@ -1159,11 +1149,10 @@ test_that("equal Sankey proportions use one percentage formatting call", {
 })
 
 test_that("uncontested Sankey stage names are used directly", {
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("make.unique" = function(names, ...) {
+  fn <- with_test_bindings(plt_sankey, "make.unique" = function(names, ...) {
     if (identical(names, c("a", "b", "a_label", "b_label"))) stop("unnecessary make.unique in plt_sankey")
     base::make.unique(names, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = c("yes", "no", "yes"), b = c("x", "x", "z"))
   p <- fn(d, theme_use = ggplot2::theme_void(), vars = c(a = "First", b = "Second"))
   expect_identical(levels(p$data$x), c("a_label", "b_label"))
@@ -1173,11 +1162,10 @@ test_that("uncontested Sankey stage names are used directly", {
 })
 
 test_that("name-only Sankey captions keep complete labels", {
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("sprintf" = function(fmt, ...) {
+  fn <- with_test_bindings(plt_sankey, "sprintf" = function(fmt, ...) {
     if (identical(fmt, "%s") && !anyNA(list(...)[[1L]])) stop("unnecessary sprintf in plt_sankey")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(c("x", "y", "x")), b = factor(c("m", "n", "m")))
   expect_setequal(levels(fn(d, theme_use = ggplot2::theme_void(), vars = names(d), show_text = "name")$data$label), c("x", "y", "m", "n"))
   d$a[1L] <- NA
@@ -1185,11 +1173,10 @@ test_that("name-only Sankey captions keep complete labels", {
 })
 
 test_that("reversing one complete Sankey level reuses dense codes", {
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("-" = function(e1, e2) {
+  fn <- with_test_bindings(plt_sankey, "-" = function(e1, e2) {
     if (!missing(e2) && identical(substitute(e2), quote(codes)) && length(unique(e2)) == 1L) stop("unnecessary - in plt_sankey")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(rep("one", 6L)), b = factor(rep(c("x", "y"), 3L)))
   draws <- fn(d, theme_use = ggplot2::theme_void(), vars = names(d), reverse_levels = TRUE, show_text = "name")
   expect_identical(as.character(draws$data$label), rep(c("one", "x", "one", "y"), 3L))
@@ -1197,11 +1184,10 @@ test_that("reversing one complete Sankey level reuses dense codes", {
 })
 
 test_that("one-stage Sankey paths require no matrix reshape", {
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list("do.call" = function(what, args, ...) {
+  fn <- with_test_bindings(.sankey_path_rows, "do.call" = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 1L) stop("unexpected do.call in .sankey_path_rows")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(c("b", NA, "a")), b = c("one", "two", "two"))
   expect_identical(fn(d, "a"), .sankey_path_rows(d, "a"))
   expect_identical(fn(d[0L, ], "a"), .sankey_path_rows(d[0L, ], "a"))
@@ -1211,11 +1197,10 @@ test_that("one-stage Sankey paths require no matrix reshape", {
 
 test_that("Sankey paths remove node dimensions without a vector conversion", {
   d <- data.frame(a = c("A", NA, "B"), b = c("x", "y", NA), c = c("b", "a", "b"))
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list(as.vector = function(x, ...) {
+  fn <- with_test_bindings(.sankey_path_rows, as.vector = function(x, ...) {
     if (is.matrix(x)) stop("copied a Sankey node matrix")
     base::as.vector(x, ...)
-  }), parent = environment(fn))
+  })
   p <- fn(d, names(d))
   expect_identical(p$node, unname(c(t(d))))
   expect_identical(p$next_node, c("x", "b", NA, "y", "a", NA, NA, "b", NA))
@@ -1260,11 +1245,10 @@ test_that("an all-missing Sankey stage reuses its single node code", {
 test_that("Reuse native logical and ordered stage factor encodings", {
   skip_if_not_installed("ggsankey")
   d <- data.frame(flag = c(TRUE, NA, TRUE, FALSE), group = c("D", "A", "A", "Z"))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(plt_sankey, factor = function(x, ...) {
     if (is.logical(x) && identical(x, d$flag)) stop("ran full logical stage factorization")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressMessages(f(d, vars = names(d), show_text = "none", theme_use = ggplot2::theme_minimal))$data
   expect_identical(run(fn), run(plt_sankey))
 })
@@ -1272,12 +1256,11 @@ test_that("Reuse native logical and ordered stage factor encodings", {
 test_that("Select requested tibble stages before data-frame coercion", {
   skip_if_not_installed("ggsankey")
   d <- tibble::tibble(a = c("X", "Y", "X"), b = c("I", "II", "I"), unused = 1:3)
-  f <- plt_sankey
-  environment(f) <- list2env(list(as.data.frame = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, as.data.frame = function(x, ...) {
     if (inherits(x, "tbl_df") && "unused" %in% names(x))
       stop("converted unused Sankey input columns")
     base::as.data.frame(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fun, data) suppressMessages(fun(data, c("b", "a"), show_text = "none",
     theme_use = ggplot2::theme_minimal))$data
   expect_identical(draw(f, d), draw(plt_sankey, d[c("b", "a")]))
@@ -1285,12 +1268,11 @@ test_that("Select requested tibble stages before data-frame coercion", {
 
 test_that("Single-category Sankey stages reuse their offset code", {
   skip_if_not_installed("ggsankey")
-  f <- plt_sankey
-  environment(f) <- list2env(list("+" = function(a, b) {
+  f <- with_test_bindings(plt_sankey, "+" = function(a, b) {
     if (identical(substitute(a), quote(node_codes)) && length(a) > 1024L)
       stop("added the offset to every constant Sankey row")
     base::`+`(a, b)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep.int("A", 2100L)), b = factor(rep.int("B", 2100L)))
   run <- function(f) suppressMessages(f(d, c("a", "b"), palette = "red", show_text = "name", theme_use = ggplot2::theme_minimal))
   out <- run(f)
@@ -1321,12 +1303,11 @@ test_that("Sankey stage indices distinguish missing rows from an explicit NA lev
     levels = c(sprintf("g%04d", seq_len(k)), NA_character_, "unused"),
     class = c("ordered", "factor"))
   d <- data.frame(a = a, b = factor(rep(c("x", "y"), length.out = length(a))))
-  f <- plt_sankey
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
       stop("matched all rows to a compact Sankey stage")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(f, reverse) suppressMessages(f(d, c("a", "b"), reverse_levels = reverse,
     show_text = "none", theme_use = ggplot2::theme_void()))$data
   for (reverse in c(FALSE, TRUE)) expect_identical(run(f, reverse), run(plt_sankey, reverse))
@@ -1337,12 +1318,11 @@ test_that("Sankey labels retain node positions when all shares meet a positive c
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   d <- data.frame(first = factor(rep(c("a", "b"), 6L)),
                   last = factor(rep(c("X", "Y", "Y", "X"), 3L)))
-  f <- plt_sankey
-  environment(f) <- list2env(list(unname = function(obj, ...) {
+  f <- with_test_bindings(plt_sankey, unname = function(obj, ...) {
     if (identical(substitute(obj), quote(eligible_labels[positions])))
       stop("reapplied a threshold to qualifying Sankey labels")
     base::unname(obj, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, min_pct) {
     p <- suppressMessages(fn(d, names(d), show_text = "name",
       label_args = list(min_pct = min_pct), palette = "#353EAA", theme_use = ggplot2::theme_void()))
@@ -1355,12 +1335,11 @@ test_that("Sankey labels retain node positions when all shares meet a positive c
 test_that("Sankey name captions can reuse the present names around missing nodes", {
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(c("one", NA, "two", "NA")), b = ordered(c("x", "x", "y", NA)))
-  f <- plt_sankey
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(plt_sankey, sprintf = function(fmt, ...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(fmt, "%s") && identical(args, list(quote(names_at)))) stop("formatted every Sankey name caption")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressWarnings(fn(d, c("a", "b"), show_text = "name"))$data
   expect_identical(run(f), run(plt_sankey))
   expect_true("NA" %in% levels(run(f)$label))
@@ -1372,12 +1351,11 @@ test_that("Sorted sparse Sankey nodes retain the requested level direction", {
   keys <- sprintf("node%04d", seq_len(n * 3L))
   a <- factor(keys[seq.int(2L, 2L * n, 2L)], levels = keys)
   d <- data.frame(a = a, b = factor(rep(c("A", "B"), length.out = n)))
-  f <- plt_sankey
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
       stop("matched increasing sparse Sankey stage codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, reverse) suppressMessages(fn(d, names(d), palette = "red", show_text = "none",
     reverse_levels = reverse, theme_use = ggplot2::theme_void()))$data
   for (reverse in c(FALSE, TRUE)) {
@@ -1394,12 +1372,11 @@ test_that("Descending sparse Sankey nodes keep the requested stage direction", {
   keys <- sprintf("step%04d", seq_len(3L * n))
   a <- structure(seq.int(2L * n, 2L, by = -2L), levels = keys, class = c("ordered", "factor"))
   d <- data.frame(a = a, b = factor(rep(c("A", "B"), length.out = n)))
-  f <- plt_sankey
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
       stop("matched decreasing unique Sankey stage codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, reverse) suppressMessages(fn(d, names(d), palette = "red", show_text = "none",
     reverse_levels = reverse, theme_use = ggplot2::theme_void()))$data
   for (reverse in c(FALSE, TRUE)) {
@@ -1454,12 +1431,11 @@ test_that("Compact sparse Sankey stage levels retain node order and missing labe
   codes <- rep(c(2001L, 2003L, NA_integer_, 2002L), length.out = n)
   d <- data.frame(stage = structure(codes, levels = sprintf("lvl%05d", seq_len(5500L)), class = "factor"),
                   outcome = factor(rep(c("yes", "no"), n / 2L)))
-  f <- plt_sankey
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("matched compact sparse Sankey codes row by row")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   for (reverse in c(FALSE, TRUE)) {
     run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", reverse_levels = reverse,
                                         theme_use = ggplot2::theme_void()))$data
@@ -1471,11 +1447,10 @@ test_that("Indexed two-stage Sankey paths use successor slots directly", {
   d <- data.frame(a = rep(c(1L, 2L), 701L), b = rep(c(3L, NA_integer_), 701L))
   levels <- c("A", "B", "C")
   needle <- quote(c(columns[-1L], list(rep.int(missing_node, n))))
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(substitute(args), needle)) stop("assembled a two-stage successor matrix")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   expected <- .sankey_path_rows(d, c("a", "b"), levels)
   expect_identical(fn(d, c("a", "b"), levels), expected)
   expect_identical(expected$next_node[1:4], c("C", NA_character_, NA_character_, NA_character_))
@@ -1487,12 +1462,11 @@ test_that("Sparse ordered Sankey nodes preserve stage direction and labels", {
   codes <- rep(c(8L, 2300L, 4000L), c(220L, 541L, 739L))
   d <- data.frame(a = structure(codes, levels = lev, class = "factor"),
                   b = factor(rep(c("b", "c"), n / 2L)))
-  fn <- plt_sankey
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_sankey, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("matched every sparse ordered Sankey code")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   for (reverse in c(FALSE, TRUE)) {
     for (idx in list(seq_len(n), rev(seq_len(n)))) {
       do_plot <- function(f) f(d[idx, , drop = FALSE], names(d), reverse_levels = reverse, theme_use = ggplot2::theme_void(), save = NULL)$data
@@ -1510,12 +1484,11 @@ test_that("Long indexed Sankey paths avoid a successor matrix", {
   expect_equal(run(.sankey_path_rows)$next_node[1:8],
                c("C", "D", "D", NA, NA, "C", NA, NA))
   want <- run(.sankey_path_rows)
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(substitute(args), quote(c(columns[-1L], list(rep.int(missing_node, n))))))
       stop("assembled a full Sankey successor matrix")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), want)
 })
 
@@ -1523,11 +1496,10 @@ test_that("Sankey calendar stages keep their exact typed order and transitions",
   n <- 1410L
   days <- as.Date(rep(c(900, 30, 2), each = n / 3L), origin = "1970-01-01")
   d <- data.frame(stage = days, outcome = rep(c("yes", "no"), length.out = n))
-  f <- plt_sankey
-  environment(f) <- list2env(list(.butterfly_category_labels = function(x) {
+  f <- with_test_bindings(plt_sankey, .butterfly_category_labels = function(x) {
     if (inherits(x, "Date") && length(x) == n) stop("rebuilt the entire Sankey calendar label vector")
     .butterfly_category_labels(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", theme_use = ggplot2::theme_void()))$data
   expect_identical(run(f), run(plt_sankey))
 })
@@ -1539,23 +1511,21 @@ test_that("Constant Sankey successors need one node label lookup", {
                   final = rep.int(c(4L, 5L), n / 2L))
   lev <- letters[1:5]
   expected <- .sankey_path_rows(d, names(d), lev)
-  read_rows <- .sankey_path_rows
-  environment(read_rows) <- list2env(list("[" = function(x, i, ...) {
+  read_rows <- with_test_bindings(.sankey_path_rows, "[" = function(x, i, ...) {
     if (identical(x, lev) && length(i) == n && all(i == 3L))
       stop("decoded every constant Sankey successor")
     .Primitive("[")(x, i, ...)
-  }), parent = environment(read_rows))
+  })
   expect_identical(read_rows(d, names(d), lev), expected)
 })
 
 test_that("Uniform indexed Sankey paths repeat their rows without transposition", {
   d <- data.frame(a = rep.int(1L, 1800L), b = rep.int(2L, 1800L), c = rep.int(3L, 1800L))
   levels <- c("nodeA", "nodeB", "nodeC")
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(what, rbind)) stop("transposed repeated Sankey paths")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   expected <- .sankey_path_rows(d, names(d), levels)
   expect_identical(f(d, names(d), levels), expected)
   expect_identical(head(expected$next_node, 6L), rep(c("nodeB", "nodeC", NA_character_), 2L))
@@ -1567,11 +1537,10 @@ test_that("Count-only Sankey labels skip unused share calculation", {
   run <- function(fn, threshold) suppressMessages(fn(d, names(d), show_text = "n",
                                                      label_args = list(min_pct = threshold), theme_use = ggplot2::theme_minimal()))
   expected <- run(plt_sankey, 0)
-  fn <- plt_sankey
-  environment(fn) <- list2env(list("/" = function(e1, e2) {
+  fn <- with_test_bindings(plt_sankey, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(counts))) stop("computed unused Sankey proportions")
     base::`/`(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(run(fn, 0)$data, expected$data)
   expect_error(run(fn, 0.26), "computed unused Sankey proportions")
 })
@@ -1580,12 +1549,11 @@ test_that("Two-stage Sankey successors use the native terminal node labels", {
   data <- data.frame(a = rep(1:2, 10L), b = rep(c(3L, 4L, 4L, 3L), 5L))
   levels <- c("first-a", "first-b", "last-a", "last-b")
   expected <- .sankey_path_rows(data, c("a", "b"), levels)
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(substitute(args), quote(c(columns[-1L], list(rep.int(missing_node, n))))))
       stop("transposed all Sankey successors")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(data, c("a", "b"), levels), expected)
   expect_identical(expected$next_node[seq.int(1L, nrow(expected), by = 2L)], levels[data$b])
   expect_true(all(is.na(expected$next_node[seq.int(2L, nrow(expected), by = 2L)])))
@@ -1594,12 +1562,11 @@ test_that("Two-stage Sankey successors use the native terminal node labels", {
 test_that("Sorted Sankey captions require no repeated label dictionary", {
   labels <- sprintf("item%04d", 1:1800)
   data <- data.frame(a = factor(labels), b = factor("zzzzzz"))
-  f <- plt_sankey
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(node_labels)) && length(x) == 1801L)
       stop("hashed sorted Sankey captions")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(data, c("a", "b"), show_text = "name", reverse_levels = FALSE,
     label_args = list(min_pct = 1), theme_use = ggplot2::theme_void()))$data
   expect_identical(draw(f), draw(plt_sankey))
@@ -1610,11 +1577,10 @@ test_that("Repeated indexed Sankey stages keep all paths without assembling a ma
   d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
   levels <- c("first", "second", "third")
   ref <- .sankey_path_rows(d, names(d), levels)
-  fn <- .sankey_path_rows
-  environment(fn) <- list2env(list(do.call = function(what, args, ...) {
+  fn <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(what, base::rbind)) stop("assembled duplicate sankey stage columns")
     base::do.call(what, args, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(d, names(d), levels)
   expect_identical(out, ref)
   expect_identical(out$next_node[1:9], c("second", "second", NA, "third", "third", NA, NA, NA, NA))
@@ -1629,13 +1595,12 @@ test_that("Repeated Sankey palette cycles keep the same ramp assignments without
   run <- function(fn) fn(d, vars = names(d), show_text = "none",
                           theme_use = ggplot2::theme_minimal(), save = NULL)$scales$get_scales("fill")$palette(26L)
   ref <- run(plt_sankey)
-  f <- plt_sankey
-  environment(f) <- list2env(list(paste = function(..., sep = " ", collapse = NULL) {
+  f <- with_test_bindings(plt_sankey, paste = function(..., sep = " ", collapse = NULL) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(stage_palette)))
       stop("created string keys for repeated Sankey palettes")
     base::paste(..., sep = sep, collapse = collapse)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), ref)
 })
 
@@ -1662,12 +1627,11 @@ test_that("Shared Sankey nodes use the same row path with two indexed stages", {
 
 test_that("Character successors for a two-stage path avoid constructing a second matrix", {
   d <- data.frame(a = rep(c("first", "other"), 700L), b = rep(c("second", NA, "last", "next"), 350L))
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 2L && all(is.na(args[[2L]])))
       stop("constructed a padded character successor matrix")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   out <- f(d, names(d))
   expect_identical(out, .sankey_path_rows(d, names(d)))
   expect_identical(out$next_node, as.vector(rbind(d$b, NA_character_)))
@@ -1769,12 +1733,11 @@ test_that("Sankey stages sharing counts also share the missing-row total", {
 test_that("Sankey stages reuse their level dictionary while indexing nodes", {
   stage <- ordered(rep(c("open", "closed", NA), 430L), levels = c("open", "closed", "unused"))
   d <- vctrs::new_data_frame(list(first = stage, second = stage))
-  f <- plt_sankey
-  environment(f) <- list2env(list(nlevels = function(x) {
+  f <- with_test_bindings(plt_sankey, nlevels = function(x) {
     if (identical(substitute(x), quote(value)) && identical(x, stage))
       stop("repeated a Sankey stage dictionary lookup")
     base::nlevels(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, vars = names(d), show_text = "name",
     reverse_levels = TRUE, theme_use = ggplot2::theme_minimal()))[["data"]]
   expect_identical(run(f), run(plt_sankey))
@@ -1802,11 +1765,10 @@ test_that("Two shared indexed Sankey stages avoid transposing node codes", {
   n <- 1400L
   codes <- rep(c(1L, 2L, 3L), length.out = n)
   d <- vctrs::new_data_frame(list(a = codes, b = codes))
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.sankey_path_rows, do.call = function(what, args, ...) {
     if (identical(what, base::rbind)) stop("transposed two aliased Sankey stages")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   lev <- c("A", "B", "C")
   expect_identical(f(d, names(d), lev), .sankey_path_rows(d, names(d), lev))
   expect_identical(head(f(d, names(d), lev)$next_node, 4L), c("A", NA, "B", NA))
@@ -1817,11 +1779,10 @@ test_that("Sparse Sankey captions find their stage without expanding all nodes",
 
   d <- data.frame(a = c(rep("A major", 140L), paste("A", seq_len(64L))),
                   b = c(rep("B major", 140L), paste("B", seq_len(64L))))
-  f <- plt_sankey
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(plt_sankey, rep.int = function(x, times) {
     if (identical(substitute(x), quote(seq_along(node_counts)))) stop("expanded one stage code for every hidden Sankey caption")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, names(d), show_text = "name", palette = "red",
     label_args = list(min_pct = .5), theme_use = ggplot2::theme_void())$layers[[3L]]$data
   expect_identical(draw(f), draw(plt_sankey))
@@ -1834,11 +1795,10 @@ test_that("Aliased Sankey stages reuse the observed size and captions", {
   v <- factor(rep(c("main", "other", NA), 460L))
   d <- vctrs::new_data_frame(list(a = v, b = v, c = v))
   calls <- 0L
-  f <- plt_sankey
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(names_at))) calls <<- calls + 1L
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", palette = "blue",
                                             theme_use = ggplot2::theme_void()))$data
   expect_identical(draw(f), draw(plt_sankey))
@@ -1892,12 +1852,11 @@ test_that("Sankey paths use the precomputed number of nodes per stage", {
                   b = factor("last"))
   run <- function() suppressMessages(plt_sankey(d, names(d), show_text = "none"))$data
   expected <- run()
-  original <- .sankey_path_rows
-  environment(original) <- list2env(list(min = function(x, ...) {
+  original <- with_test_bindings(.sankey_path_rows, min = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
       stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(original))
+  })
   local_mocked_bindings(.sankey_path_rows = original)
   expect_identical(run(), expected)
 })
@@ -1905,11 +1864,10 @@ test_that("Sankey paths use the precomputed number of nodes per stage", {
 test_that("Varied Sankey share endpoints avoid a uniform percentage scan", {
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(rep(c("x","y"), c(850L, 480L))), b = factor("end"))
-  f <- plt_sankey
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "min" = function(x, ...) {
     if (identical(substitute(x), quote(proportion))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d,names(d),show_text="none"))$data
   expect_identical(run(f), run(plt_sankey))
 })
@@ -1934,11 +1892,10 @@ test_that("Shared Sankey stages reverse their frequency tables once", {
 })
 
 test_that("Uniform Sankey percentages recycle a single formatted share", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "rep.int" = function(x, ...) {
     if (grepl("scales::percent", paste(deparse(substitute(x)), collapse = " "), fixed = TRUE)) stop("performed redundant work")
     base::"rep.int"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = rep(letters[1:3], 8L), b = rep(letters[2:4], each = 8L))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -1948,11 +1905,10 @@ test_that("Uniform Sankey percentages recycle a single formatted share", {
 })
 
 test_that("Constant indexed Sankey stages need no comparison of column references", {
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list("vapply" = function(X, ...) {
+  f <- with_test_bindings(.sankey_path_rows, "vapply" = function(X, ...) {
     if (identical(substitute(X), quote(columns[-1L]))) stop("performed redundant work")
     base::"vapply"(X, ...)
-  }), parent = environment(f))
+  })
   d <- vctrs::new_data_frame(list(x = rep.int(1L, 1300L), y = rep.int(2L, 1300L),
                                  z = rep.int(3L, 1300L)))
   names <- c("before", "during", "after")
@@ -1961,19 +1917,17 @@ test_that("Constant indexed Sankey stages need no comparison of column reference
 })
 
 test_that("Index Sankey successor slots directly at their stage stride", {
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(.sankey_path_rows, "+" = function(x, ...) {
     if (identical(substitute(x), quote(offsets))) stop("unnecessary + call")
     base::`+`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = rep(1:2, 600), b = rep(3:4, 600), c = rep(5:6, 600))
   z <- f(d, names(d), letters)
   expect_identical(z$next_node, rep(c("c", "e", NA, "d", "f", NA), 600))
 })
 
 test_that("Extract the shared Sankey pattern without building a list of singletons", {
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list("unlist" = function(...) stop("unnecessary unlist call")), parent = environment(f))
+  f <- with_test_bindings(.sankey_path_rows, "unlist" = function(...) stop("unnecessary unlist call"))
   d <- data.frame(a = rep.int(1L, 1024L), b = rep.int(2L, 1024L))
   z <- f(d, names(d), c("x", "y"))
   expect_identical(as.integer(z$node), rep(1:2, 1024))
@@ -1981,14 +1935,13 @@ test_that("Extract the shared Sankey pattern without building a list of singleto
 })
 
 test_that("Use shared text columns for two-stage Sankey paths", {
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list("do.call" = function(x, ...) {
+  f <- with_test_bindings(.sankey_path_rows, "do.call" = function(x, ...) {
     if (identical(substitute(x), quote(rbind))) stop("unnecessary do.call call")
     base::`do.call`(x, ...)
   }, rep = function(x, ...) {
     if (is.character(x)) stop("expanded text nodes one by one")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("a", "b", NA_character_, "d"), 300L)
   d <- vctrs::new_data_frame(list(a = x, b = x))
   z <- f(d, names(d))
@@ -1997,11 +1950,10 @@ test_that("Use shared text columns for two-stage Sankey paths", {
 })
 
 test_that("Skip collecting Sankey node percentages when label filtering is off", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(node_pct))) stop("unnecessary unlist call")
     base::`unlist`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2010,11 +1962,10 @@ test_that("Skip collecting Sankey node percentages when label filtering is off",
 })
 
 test_that("Reverse sparse Sankey ranks directly in run order", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(ranks))) stop("unnecessary rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(rep(c(1L, 10L, 100L), each = 400L), levels = 1:5000), b = "x")
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2023,11 +1974,10 @@ test_that("Reverse sparse Sankey ranks directly in run order", {
 })
 
 test_that("Use the full observed Sankey key vector for complete stages", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_sankey, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(observed)) && identical(substitute(i), quote(valid))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(rep(c(1L, 3L), 50), levels = 1:4), b = "x")
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2036,11 +1986,10 @@ test_that("Use the full observed Sankey key vector for complete stages", {
 })
 
 test_that("Use a single offset for sparse increasing Sankey codes", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "-" = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(list(...))[[2L]], quote(observed[[1L]]))) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = factor(rep(5:9, 300L), levels = 1:5000), b = "x")
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none", reverse_levels = FALSE,
@@ -2049,11 +1998,10 @@ test_that("Use a single offset for sparse increasing Sankey codes", {
 })
 
 test_that("Build decreasing Sankey codes with one vector subtraction", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "+" = function(x, ...) {
     if (identical(substitute(x), quote(length(observed) - codes))) stop("unnecessary + call")
     base::`+`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2062,11 +2010,10 @@ test_that("Build decreasing Sankey codes with one vector subtraction", {
 })
 
 test_that("Select Sankey palette ramps in their existing stage order", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_sankey, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(ramps)) && identical(substitute(i), quote(stage_palette))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- data.frame(a = rep(letters[1:4], 8L), b = rep(letters[3:6], each = 8L))
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2075,11 +2022,10 @@ test_that("Select Sankey palette ramps in their existing stage order", {
 })
 
 test_that("Enumerate Sankey palettes once up to the number of stages", {
-  f <- plt_sankey
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(plt_sankey, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(stage_palette))) stop("unnecessary unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggsankey")
   d <- as.data.frame(matrix(rep(letters[1:3], 8L), ncol = 8L))
   run <- function(fn) suppressMessages(fn(d, names(d), show_text = "none",
@@ -2088,12 +2034,11 @@ test_that("Enumerate Sankey palettes once up to the number of stages", {
 })
 
 test_that("Reuse known Sankey stage variation in the constant pattern decision", {
-  f <- .sankey_path_rows
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.sankey_path_rows, "all" = function(x, ...) {
     if (identical(substitute(x), quote(constant)) && exists("shared_columns", parent.frame(), inherits = FALSE))
       stop("unnecessary second check")
     base::all(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = rep(1:2, 600), b = rep(3:4, 600), c = rep(5:6, 600))
   expect_identical(f(d, names(d), letters, rep(2L, 3)), .sankey_path_rows(d, names(d), letters))
 })

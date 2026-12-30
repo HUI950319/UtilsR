@@ -631,12 +631,11 @@ test_that("missingness summary labels use earlier column ordering positions", {
 test_that("missingness matrices collect observed column totals directly", {
   d <- data.frame(x = c(NA, 1, Inf), y = c("a", "b", NA), z = rep(NA_integer_, 3L),
     complete = 1:3)
-  fn <- plt_na
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(plt_na, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(missing_data)) && identical(FUN, sum))
       stop("allocated a list of column missing totals")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   actual <- suppressMessages(fn(d, output = "matrix"))
   expected <- suppressMessages(plt_na(d, output = "matrix"))
   expect_identical(actual[["data"]], expected[["data"]])
@@ -645,22 +644,20 @@ test_that("missingness matrices collect observed column totals directly", {
 
 test_that("missing percentage plots collect column counts without a result list", {
   d <- data.frame(u = c(NA, 2, 3), v = c("a", NA, "c"), stable = 1:3)
-  fn <- plt_na
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(plt_na, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(df))) stop("allocated the percentage count result list")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, output = "percentage"))
   expect_identical(draw(fn)$data, draw(plt_na)$data)
 })
 
 test_that("noncolliding missing labels keep their original keys", {
   d <- data.frame(a = c(NA, 2, 3, NA), b = c(1, NA, 3, 4))
-  fn <- plt_na
-  environment(fn) <- list2env(list(make.unique = function(names, ...) {
+  fn <- with_test_bindings(plt_na, make.unique = function(names, ...) {
     if (!anyDuplicated(names)) stop("disambiguated distinct missingness labels")
     base::make.unique(names, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f, keys) suppressMessages(f(d, name.map = keys, output = "percentage"))$data
   expect_identical(draw(fn, c(a = "x", b = "y")), draw(plt_na, c(a = "x", b = "y")))
   expect_identical(draw(fn, c(a = "same", b = "same")), draw(plt_na, c(a = "same", b = "same")))
@@ -668,38 +665,35 @@ test_that("noncolliding missing labels keep their original keys", {
 
 test_that("missingness plots select names before slicing counts", {
   d <- data.frame(a = c(1, NA, 1), b = c(NA, 1, NA), complete = 1:3)
-  fn <- plt_na
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_counts)) && is.logical(i))
       stop("copied missingness counts just to get column names")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, output = "percentage")$data, plt_na(d, output = "percentage")$data)
 })
 
 test_that("missingness summary row codes compute source positions only once", {
   d <- data.frame(a = c(1, NA, NA), b = c(NA, 1, 3), c = c(NA_real_, NA_real_, NA_real_))
   n <- 0L
-  fn <- plt_na
-  environment(fn) <- list2env(list("%/%" = function(e1, e2) {
+  fn <- with_test_bindings(plt_na, "%/%" = function(e1, e2) {
     if (identical(substitute(e1), quote((included + 1))) ||
         identical(substitute(e1), quote(included + 1))) {
       n <<- n + 1L
       if (n > 1L) stop("recomputed missingness column positions")
     }
     base::"%/%"(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, output = "percentage")$data, plt_na(d, output = "percentage")$data)
 })
 
 test_that("partly observed columns keep complete missingness summary pairs", {
   d <- data.frame(a = c(1, 2, NA, 3), b = c(NA, 1, NA, 3), ignored = 1:4)
-  fn <- plt_na
-  environment(fn) <- list2env(list(which = function(x, ...) {
+  fn <- with_test_bindings(plt_na, which = function(x, ...) {
     if (identical(substitute(x), quote(numbers > 0)) && all(x))
       stop("filtered already populated missingness summary rows")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, value) f(value, output = "percentage")$data
   expect_identical(run(fn, d), run(plt_na, d))
   expect_identical(run(fn, d)$isna, rep(c(FALSE, TRUE), 2L))
@@ -722,22 +716,20 @@ test_that("matrix output skips percentages", {
 
 test_that("incomplete ordinary columns use their existing missing classification", {
   d <- data.frame(b = c(2, NA, 3, 4), a = factor(c("X", "Y", NA, "X")))
-  fn <- plt_na
-  environment(fn) <- list2env(list(any = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(plt_na, any = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[-1L], alist(mask)))
       stop("rescanned a known incomplete column mask")
     base::any(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   p <- fn(d, output = "matrix")
   expect_identical(p$data$value, c(FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE))
 })
 
 test_that("one variable missingness matrices use the column mask", {
-  f <- .plt_na_plot
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.plt_na_plot, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 1L) stop("reshaped a single missing column")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.plt_na_plot = f, .package = "UtilsR")
   p <- plt_na(data.frame(g = c("a", NA, "b", NA)), output = "matrix")
   expect_identical(p$data$value, c(FALSE, TRUE, FALSE, TRUE))
@@ -745,11 +737,10 @@ test_that("one variable missingness matrices use the column mask", {
 })
 
 test_that("complete missingness name maps skip a fallback mask", {
-  fn <- plt_na
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(plt_na, "is.na" = function(x) {
     if (identical(substitute(x), quote(mapped)) && !anyNA(x)) stop("unnecessary is.na in plt_na")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c(1, NA, NA))
   result <- fn(d, name.map = c(a = "First", b = "Second"), output = "matrix")
   expect_setequal(levels(result$data$label), c("First", "Second"))
@@ -757,11 +748,10 @@ test_that("complete missingness name maps skip a fallback mask", {
 })
 
 test_that("single missingness variables do not compute a sorting permutation", {
-  fn <- plt_na
-  environment(fn) <- list2env(list("sort" = function(x, ...) {
+  fn <- with_test_bindings(plt_na, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(missing_vars)) && length(x) == 1L) stop("unnecessary sort in plt_na")
     base::sort(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(z = c(NA, 1, 2), a = c(1, 4, 8))
   p <- fn(d, output = "percentage")
   expect_identical(levels(p$data$label), "z")
@@ -771,11 +761,10 @@ test_that("single missingness variables do not compute a sorting permutation", {
 })
 
 test_that("fully missing columns need only their missing bars", {
-  fn <- plt_na
-  environment(fn) <- list2env(list("rbind" = function(...) {
+  fn <- with_test_bindings(plt_na, "rbind" = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(n_rows - counts)) && all(list(...)[[1L]] == 0)) stop("unexpected rbind in plt_na")
     base::rbind(...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(z = rep(NA_real_, 50L), a = rep(NA_character_, 50L), b = 1:50)
   got <- fn(d, output = "percentage")
   expect_identical(got$data, plt_na(d, output = "percentage")$data)
@@ -786,11 +775,10 @@ test_that("fully missing columns need only their missing bars", {
 })
 
 test_that("single-column missingness matrices retain their compact observation sequence", {
-  f <- .plt_na_plot
-  environment(f) <- list2env(list(rep = function(x, ...) {
+  f <- with_test_bindings(.plt_na_plot, rep = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(n)))) stop("expanded single-column row IDs")
     base::rep(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.plt_na_plot = f, .package = "UtilsR")
   d <- data.frame(a = rep(c(NA, 1), 1000L), b = 1)
   p <- plt_na(d, output = "matrix")
@@ -800,10 +788,9 @@ test_that("single-column missingness matrices retain their compact observation s
 
 test_that("Reuse a single missing value for a fully missing matrix", {
   d <- data.frame(x = rep(NA_real_, 20L), y = rep(NA_character_, 20L), z = rep(NA_integer_, 20L))
-  native <- .plt_na_plot
-  environment(native) <- list2env(list(rbind = function(...) {
+  native <- with_test_bindings(.plt_na_plot, rbind = function(...) {
     stop("bound complete missingness masks column by column")
-  }), parent = environment(native))
+  })
   reference <- suppressMessages(plt_na(d, output = "matrix"))$data
   local_mocked_bindings(.plt_na_plot = native)
   actual <- suppressMessages(plt_na(d, output = "matrix"))$data
@@ -812,11 +799,10 @@ test_that("Reuse a single missing value for a fully missing matrix", {
 })
 
 test_that("Level-less missing plot factors share one mask", {
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (is.factor(x) && !nlevels(x)) stop("computed another level-less missingness mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(NA_character_, 64L)), b = factor(rep(NA_character_, 64L)),
                   c = rep(c(NA_character_, "actual"), 32L))
   p <- suppressMessages(f(d, output = "matrix"))
@@ -828,11 +814,10 @@ test_that("Factor columns with only true missing codes reuse the shared mask", {
   d <- data.frame(a = factor(rep.int(NA_character_, 1800L), levels = c("a", "b")),
                   b = ordered(rep.int(NA_character_, 1800L), levels = c("x", NA), exclude = NULL))
   is.na(d$b) <- seq_len(nrow(d))
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (is.factor(x) && length(x) >= 1024L) stop("built another fully missing factor mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   suppressMessages(expect_identical(f(d, output = "percentage")$data,
                                    plt_na(d, output = "percentage")$data))
   d$a[2L] <- "a"
@@ -866,9 +851,7 @@ test_that("Repeated partial missingness uses one mask in the matrix", {
   mask <- rep(c(FALSE, TRUE), n / 2L)
   keys <- LETTERS[1:6]
   masks <- vctrs::new_data_frame(stats::setNames(rep(list(mask), 6L), keys), n = n)
-  fn <- .plt_na_plot
-  environment(fn) <- list2env(list(rbind = function(...) stop("bound identical missingness masks")),
-                             parent = environment(fn))
+  fn <- with_test_bindings(.plt_na_plot, rbind = function(...) stop("bound identical missingness masks"))
   run <- function(f) f(masks, NULL, keys, keys, stats::setNames(keys, keys),
     stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL)$data
   expect_identical(run(fn), run(.plt_na_plot))
@@ -879,11 +862,10 @@ test_that("Aligned missing-matrix levels retain the original column identities",
   keys <- sprintf("field%03d", seq_len(36L))
   mask <- c(TRUE, FALSE, FALSE, TRUE)
   masks <- vctrs::new_data_frame(stats::setNames(rep(list(mask), length(keys)), keys), n = length(mask))
-  f <- .plt_na_plot
-  environment(f) <- list2env(list(factor = function(x, levels, ...) {
+  f <- with_test_bindings(.plt_na_plot, factor = function(x, levels, ...) {
     if (identical(x, keys) && identical(levels, keys)) stop("matched missing-matrix labels already in order")
     base::factor(x, levels = levels, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(masks, NULL, keys, keys, stats::setNames(keys, keys),
     stats::setNames(keys, keys), c("red", "green", "blue"), "matrix", NULL))$data
   expect_identical(draw(f), draw(.plt_na_plot))
@@ -893,11 +875,10 @@ test_that("Previously ordered missingness counts keep tie order in both directio
   counts <- rep(seq_len(20L), each = 2L)
   d <- as.data.frame(stats::setNames(lapply(counts, function(k) c(rep(NA_integer_, k), seq_len(22L - k))),
                                     sprintf("g%03d", seq_along(counts))))
-  f <- plt_na
-  environment(f) <- list2env(list(order = function(x, ...) {
+  f <- with_test_bindings(plt_na, order = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("sorted an already ordered missingness summary")
     base::order(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, x, direction) fn(x, output = "percentage", sort = direction)$data
   expect_identical(run(f, d, "asc"), run(plt_na, d, "asc"))
   rev_counts <- d[rev(seq_along(d))]
@@ -908,14 +889,13 @@ test_that("Previously ordered missingness counts keep tie order in both directio
 test_that("An aligned missingness label map retains replacements and fallback names", {
   d <- data.frame(first = c(NA, NA, 1), second = c(1, NA, 2))
   labels <- c(first = "First", second = NA_character_)
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(name.map)) && identical(i, names(labels)))
       stop("rematched the aligned missingness labels")
     call <- sys.call()
     call[[1L]] <- base::`[`
     eval(call, parent.frame())
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, name.map = labels, output = "matrix"))
   expect_identical(run(f)$data, run(plt_na)$data)
   expect_setequal(levels(run(f)$data$label), c("First", "second"))
@@ -938,9 +918,7 @@ test_that("Fully missing numeric and logical columns share the retained matrix m
   n <- 1600L
   d <- data.frame(a = rep.int(NA_real_, n), b = rep.int(NA, n),
                   c = factor(rep.int(NA_character_, n)), mixed = rep(c(NA, 1), n / 2))
-  f <- plt_na
-  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data),
-                             parent = environment(f))
+  f <- with_test_bindings(plt_na, .plt_na_plot = function(missing_data, ...) missing_data)
   masks <- f(d, output = "matrix")
   expect_identical(unname(as.list(masks)), unname(lapply(d, is.na)))
   expect_length(unique(vapply(masks[c("a", "b", "c")], rlang::obj_address, "")), 1L)
@@ -950,11 +928,10 @@ test_that("Fully missing numeric and logical columns share the retained matrix m
 test_that("Percentage-only missingness can count wholly missing numeric columns without masks", {
   n <- 1600L
   d <- data.frame(x = rep.int(NA_real_, n), y = rep(c(NA_real_, -Inf), n / 2L))
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (is.numeric(x) && length(x) == n && all(base::is.na(x))) stop("built a missingness percentage mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, output = "percentage"))$data
   expect_identical(run(f), run(plt_na))
   expect_equal(sum(run(f)$num[run(f)$isna]), 2400)
@@ -981,11 +958,10 @@ test_that("Missing time percentages need no classed time masks", {
   day <- structure(rep(c(NA_real_, NaN), n / 2L), class = "Date")
   elapsed <- structure(c(rep(NA_real_, n - 1L), 4), class = "difftime", units = "hours")
   d <- data.frame(day = day, elapsed = elapsed)
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (inherits(x, c("Date", "difftime"))) stop("created a time percentage missingness mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   out <- f(d, output = "percentage")$data
   expect_identical(out, plt_na(d, output = "percentage")$data)
   expect_equal(sort(out$pct[out$isna]), c((n - 1) / n * 100, 100))
@@ -995,13 +971,12 @@ test_that("Known missing matrix masks need no additional full numeric mask", {
   n <- 1400L
   d <- data.frame(first = factor(rep(NA_character_, n)), double = rep(NaN, n),
                   integer = rep(NA_integer_, n), observed = rep(c(NA_real_, -Inf), n / 2L))
-  f <- plt_na
-  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data,
+  f <- with_test_bindings(plt_na, .plt_na_plot = function(missing_data, ...) missing_data,
     is.na = function(x) {
       if (is.numeric(x) && length(x) == n && all(base::is.na(x)))
         stop("allocated a second fully missing matrix mask")
       base::is.na(x)
-    }), parent = environment(f))
+    })
   expect_identical(as.list(f(d, output = "matrix")), lapply(d, is.na))
 })
 
@@ -1009,12 +984,11 @@ test_that("Native missingness matrix masks use stored calendar and factor codes"
   d <- data.frame(clock = hms::hms(seconds = c(11, NA, 39, 40)),
                   f = structure(c(1L, 2L, NA_integer_, 1L), levels = c("real", NA_character_),
                                 class = "factor"))
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (inherits(x, c("factor", "hms")) && length(x) == nrow(d))
       stop("dispatched the native missingness matrix masks")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, output = "matrix", save = NULL)$data
   expect_identical(draw(f), draw(plt_na))
 })
@@ -1024,12 +998,11 @@ test_that("Calendar columns reuse an existing all missing matrix mask", {
   d <- data.frame(a = factor(rep(NA_character_, n)),
                   date = structure(rep(NA_real_, n), class = "Date"),
                   clock = structure(rep(NA_real_, n), class = c("POSIXct", "POSIXt"), tzone = "UTC"))
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (identical(substitute(x), quote(unclass(x))) && is.double(x) && length(x) == n)
       stop("allocated a second all-missing calendar mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, output = "matrix")$data
   expect_identical(draw(f), draw(plt_na))
 })
@@ -1037,11 +1010,10 @@ test_that("Calendar columns reuse an existing all missing matrix mask", {
 test_that("Unmapped missingness labels keep the validated column names", {
   d <- setNames(as.data.frame(matrix(rep(c(1, NA, 2, 3), 450L), nrow = 4L)),
                 paste0("variable", seq_len(450L)))
-  f <- plt_na
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(plt_na, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(display_labels))) stop("rechecked validated missingness labels")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, output = "percentage")$data, plt_na(d, output = "percentage")$data)
 })
 
@@ -1102,11 +1074,10 @@ test_that("Aliased missing-data columns retain their separate labels with one ro
   run <- function(fun, output) suppressMessages(fun(d, output = output))$data
   before <- lapply(c("matrix", "percentage"), function(output) run(plt_na, output))
   calls <- 0L
-  f <- plt_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_na, is.na = function(x) {
     if (length(x) == nrow(d) && identical(x, d$a)) calls <<- calls + 1L
     base::is.na(x)
-  }), parent = environment(f))
+  })
   for (i in 1:2) {
     calls <- 0L
     expect_identical(run(f, c("matrix", "percentage")[[i]]), before[[i]])
@@ -1172,11 +1143,10 @@ test_that("Native aliased dates reuse their inspection in missingness plots", {
 test_that("Shared missing matrix masks use one sentinel for native integer storage", {
   n <- 1400L
   d <- data.frame(first = factor(rep.int(NA_character_, n)), second = rep.int(NA_integer_, n), third = rep.int(NA, n))
-  draw <- plt_na
-  environment(draw) <- list2env(list(max = function(...) {
+  draw <- with_test_bindings(plt_na, max = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(-Inf))) stop("read a second native missingness sentinel")
     base::max(...)
-  }, .plt_na_plot = function(missing_data, ...) missing_data), parent = environment(draw))
+  }, .plt_na_plot = function(missing_data, ...) missing_data)
   expect_identical(unname(as.list(draw(d, output = "matrix"))), rep(list(rep.int(TRUE, n)), 3L))
 })
 
@@ -1184,13 +1154,12 @@ test_that("The first all missing native column initializes one retained mask", {
   n <- 1400L
   d <- data.frame(a = rep(NA_integer_, n), b = rep(NaN, n),
     c = rep(c(NA_real_, Inf, -Inf, 1), length.out = n))
-  f <- plt_na
-  environment(f) <- list2env(list(.plt_na_plot = function(missing_data, ...) missing_data,
+  f <- with_test_bindings(plt_na, .plt_na_plot = function(missing_data, ...) missing_data,
     is.na = function(x) {
       if (is.numeric(x) && length(x) == n && all(base::is.na(x)))
         stop("built the first wholly missing native column mask row by row")
       base::is.na(x)
-    }), parent = environment(f))
+    })
   observed <- f(d, output = "matrix")
   expect_identical(as.list(observed), lapply(d, is.na))
   expect_true(rlang::is_reference(observed[["a"]], observed[["b"]]))
@@ -1201,12 +1170,11 @@ test_that("Missingness display sorts the count positions without matching names 
   labels <- c(paste0("col", rev(seq_len(n - 2L))), "\u00e9", "A")
   values <- lapply(seq_len(n), function(i) c(NA_integer_, if (i %% 2L) i else NA_integer_, i))
   d <- vctrs::new_data_frame(stats::setNames(values, labels))
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_counts)) && is.character(i))
       stop("matched sorted missingness names against the original count dictionary")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   for (direction in c("asc", "desc")) {
     expect_identical(f(d, output = "percentage", sort = direction)[["data"]],
                      plt_na(d, output = "percentage", sort = direction)[["data"]])
@@ -1215,12 +1183,11 @@ test_that("Missingness display sorts the count positions without matching names 
 
 test_that("Selected missingness masks reuse their original column positions", {
   d <- data.frame(none = 1:3, z = c(1, NA, 2), done = 1:3, a = c(NA, NA, 1))
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(missing_data)) && is.character(i))
       stop("matched missingness mask names after selecting columns")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
   expect_identical(run(f), run(plt_na))
 })
@@ -1229,12 +1196,11 @@ test_that("Missingness plots know empty factor dictionary masks directly", {
 
   n <- 1050L
   d <- data.frame(f = factor(rep.int(NA_character_, n)), id = seq_len(n))
-  f <- plt_na
-  environment(f) <- list2env(list(unclass = function(x) {
+  f <- with_test_bindings(plt_na, unclass = function(x) {
     if (is.factor(x) && nlevels(x) == 0L && length(x) == n)
       stop("extracted all codes from a missing factor without levels")
     base::unclass(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
   expect_identical(draw(f), draw(plt_na))
   expect_true(all(draw(f)$isna))
@@ -1244,12 +1210,11 @@ test_that("Missingness plots know empty factor dictionary masks directly", {
 test_that("Missingness matrix labels reuse the unchanged column order", {
 
   d <- data.frame(a = c(1, NA, 3), b = c(1, NA, 3), c = c(1, NA, 3))
-  f <- .plt_na_plot
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.plt_na_plot, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(variable_keys)) && is.character(i))
       stop("looked up matrix labels already in the source column order")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   main <- plt_na
   environment(main) <- list2env(list(.plt_na_plot = f), parent = environment(main))
   draw <- function(fn) suppressMessages(fn(d, output = "matrix"))[["data"]]
@@ -1262,10 +1227,9 @@ test_that("Retained wholly missing masks provide their row count directly", {
   d <- data.frame(left = rep.int(NA_integer_, n),
                   partial = rep(c(NA_real_, 1), n / 2L),
                   right = rep.int(NA_real_, n))
-  reference <- plt_na
-  environment(reference) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
+  reference <- with_test_bindings(plt_na, .plt_na_plot = function(missing_data, missing_summary, ...) {
     list(mask = missing_data, counts = missing_summary)
-  }), parent = environment(reference))
+  })
   f <- reference
   environment(f) <- list2env(list(sum = function(x, ...) {
     if (identical(substitute(x), quote(mask)) && length(x) == n && all(x))
@@ -1279,11 +1243,10 @@ test_that("Retained wholly missing masks provide their row count directly", {
 })
 
 test_that("A present last entry excludes a wholly missing plot column", {
-  f <- plt_na
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "all" = function(x, ...) {
     if (identical(substitute(x), quote(mask)) && length(x) == 1400L) stop("performed redundant work")
     base::"all"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.plt_na_plot = function(missing_data, ...) missing_data)
   x <- c(rep(NA_character_, 1399L), "present")
   out <- f(data.frame(x = x), output = "matrix")
@@ -1294,21 +1257,19 @@ test_that("Opposing summary count endpoints avoid a signed order allocation", {
   counts <- rep(seq_len(20L), each = 2L)
   d <- as.data.frame(stats::setNames(lapply(counts, function(k) c(rep(NA_integer_, k), seq_len(22L - k))),
                                     sprintf("v%03d", seq_along(counts))))
-  f <- plt_na
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "-" = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && length(x) == ncol(d)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, output = "percentage", sort = "desc")$data
   expect_identical(run(f), run(plt_na))
 })
 
 test_that("Stop empty-factor checks at an observed interior category", {
-  f <- plt_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(c(NA, rep(1L, 1200L), NA)))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1320,11 +1281,10 @@ test_that("Stop empty-factor checks at an observed interior category", {
 })
 
 test_that("Reject a fully missing numerical mask from its midpoint", {
-  f <- plt_na
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "min" = function(x, ...) {
     if (identical(substitute(x), quote(Inf))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, rep(3, 1200L), NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1336,11 +1296,10 @@ test_that("Reject a fully missing numerical mask from its midpoint", {
 })
 
 test_that("Reuse missing boundary codes when inspecting factor masks", {
-  f <- plt_na
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(c(rep('a', 2048L), NA)))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1352,11 +1311,10 @@ test_that("Reuse missing boundary codes when inspecting factor masks", {
 })
 
 test_that("Use a missing last native observation to skip a full presence check", {
-  f <- plt_na
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(rep("present", 1400L), NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1368,11 +1326,10 @@ test_that("Use a missing last native observation to skip a full presence check",
 })
 
 test_that("Certify missing integer dates with a single bound", {
-  f <- plt_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(blank = rep(NA, 1600L), day = structure(rep(NA_integer_, 1600L), class = "Date"))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1384,11 +1341,10 @@ test_that("Certify missing integer dates with a single bound", {
 })
 
 test_that("Exclude partial character masks from complete-mask reductions", {
-  f <- plt_na
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "all" = function(x, ...) {
     if (identical(substitute(x), quote(mask))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, rep("alpha", 1500L), NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1400,11 +1356,10 @@ test_that("Exclude partial character masks from complete-mask reductions", {
 })
 
 test_that("Use the known mask size for short fully missing columns", {
-  f <- plt_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(mask))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(NA, 6L), y = rep(NA_real_, 6L))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1416,11 +1371,10 @@ test_that("Use the known mask size for short fully missing columns", {
 })
 
 test_that("Select all missing variable names without copying them by position", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(missing_counts))) && !missing(i) && identical(substitute(i), quote(missing_at))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, 1, NA), y = c(1, NA, 1))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1432,11 +1386,10 @@ test_that("Select all missing variable names without copying them by position", 
 })
 
 test_that("Pass complete missingness mask lists directly to the matrix plot", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_data)) && !missing(i) && identical(substitute(i), quote(missing_at))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, 1, NA), y = c(1, NA, 1))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1448,11 +1401,10 @@ test_that("Pass complete missingness mask lists directly to the matrix plot", {
 })
 
 test_that("Avoid testing an entire time column with a present midpoint for emptiness", {
-  f <- plt_na
-  environment(f) <- list2env(list("min" = function(x, y, ...) {
+  f <- with_test_bindings(plt_na, "min" = function(x, y, ...) {
     if (identical(substitute(x), quote(Inf)) && identical(substitute(y), quote(raw))) stop("redundant min call")
     if (missing(y)) base::min(x, ...) else base::min(x, y, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(blank = rep(NA, 1202L), day = structure(c(NA, rep(12, 1200L), NA), class = "Date"))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1464,11 +1416,10 @@ test_that("Avoid testing an entire time column with a present midpoint for empti
 })
 
 test_that("Keep original labels when a missingness map has no replacements", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x)) && !missing(i) && identical(substitute(i), quote(missing))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1480,11 +1431,10 @@ test_that("Keep original labels when a missingness map has no replacements", {
 })
 
 test_that("Reuse single-column missing counts without subsetting", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_counts))) stop("redundant [ call")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(1, NA, 2))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1496,11 +1446,10 @@ test_that("Reuse single-column missing counts without subsetting", {
 })
 
 test_that("Apply the missing name permutation directly to complete selections", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_at)) && !missing(i) && identical(substitute(i), quote(order(missing_vars, method = "radix")))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1512,11 +1461,10 @@ test_that("Apply the missing name permutation directly to complete selections", 
 })
 
 test_that("Read a single missingness count directly as both bounds", {
-  f <- plt_na
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "min" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(1, NA, 2), y = 1:3)
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1528,11 +1476,10 @@ test_that("Read a single missingness count directly as both bounds", {
 })
 
 test_that("Order two missingness bars by a direct comparison", {
-  f <- plt_na
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "order" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("redundant order call")
     base::`order`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1544,11 +1491,10 @@ test_that("Order two missingness bars by a direct comparison", {
 })
 
 test_that("Skip duplicate label checks for a single missing variable", {
-  f <- plt_na
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(display_labels))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(1, NA, 2))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1560,11 +1506,10 @@ test_that("Skip duplicate label checks for a single missing variable", {
 })
 
 test_that("Keep complete missing column names in summary order", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(counts))) && !missing(i) && identical(substitute(i), quote(columns))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(NA, 8L), y = rep(NA_integer_, 8L))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1576,11 +1521,10 @@ test_that("Keep complete missing column names in summary order", {
 })
 
 test_that("Reuse summary label codes for wholly missing variables", {
-  f <- plt_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(codes)) && !missing(i) && identical(substitute(i), quote(columns))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(NA, 8L), y = rep(NA_integer_, 8L))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1592,11 +1536,10 @@ test_that("Reuse summary label codes for wholly missing variables", {
 })
 
 test_that("Use the self-inverse two-bar permutation in missingness summaries", {
-  f <- plt_na
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordering))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(z = c(1, NA, 1), a = c(NA, 1, NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {
@@ -1608,11 +1551,10 @@ test_that("Use the self-inverse two-bar permutation in missingness summaries", {
 })
 
 test_that("Assemble equal missingness pairs from a single count", {
-  f <- plt_na
-  environment(f) <- list2env(list("rbind" = function(x, ...) {
+  f <- with_test_bindings(plt_na, "rbind" = function(x, ...) {
     if (identical(substitute(x), quote(n_rows - counts))) stop("redundant rbind call")
     base::`rbind`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, 2, 3), y = c(0, NA, 1), z = c(0, 1, NA))
   run <- function(fun) {
     environment(fun) <- list2env(list(.plt_na_plot = function(missing_data, missing_summary, ...) {

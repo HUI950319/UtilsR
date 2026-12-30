@@ -1239,11 +1239,10 @@ test_that("butterfly completion does not generate discarded grid labels", {
 test_that("time collision labels format distinct representatives only", {
   x <- lubridate::period(month = rep(c(1, 2, 3), 800))
   expected <- .butterfly_category_labels(x)
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, as.character = function(x, ...) {
     if (inherits(x, "Period") && length(x) > 3L) stop("repeated time label expansion")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), expected)
   y <- structure(rep(c(1, 2), 1000), units = "secs", class = "difftime")
   expect_identical(fn(y), .butterfly_category_labels(y))
@@ -1256,11 +1255,10 @@ test_that("sparse butterfly gradient shapes count only observed levels", {
   args <- list(data = d, stat.by = "cat", value.by = "score", group.by = "group",
     fill.by = "fill", type = "beeswarm", color_by = "logFC")
   expected <- suppressMessages(do.call(PlotButterfly2, args))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(PlotButterfly2, tabulate = function(bin, nbins, ...) {
     if (nbins > nrow(d)) stop("unused butterfly shape tally")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   result <- suppressMessages(do.call(fn, args))
   for (i in seq_along(result)) {
     expect_identical(result[[i]]$data, expected[[i]]$data)
@@ -1275,12 +1273,11 @@ test_that("butterfly gradient limits reuse complete finite score vectors", {
   args <- list(data = d, stat.by = "cat", value.by = "score", group.by = "group",
     fill.by = "fill", type = "beeswarm", color_by = "logFC")
   expected <- suppressMessages(do.call(PlotButterfly2, args))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotButterfly2, "[" = function(x, i, ...) {
     if (!missing(i) && identical(x, d$score) && is.logical(i) &&
         length(i) == length(x) && all(i)) stop("complete butterfly score slice")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   result <- suppressMessages(do.call(fn, args))
   for (i in seq_along(result)) expect_identical(result[[i]]$data, expected[[i]]$data)
 })
@@ -1367,11 +1364,10 @@ test_that("wide butterfly preparation reuses ordinary category codes", {
 test_that("butterfly distribution wings reuse factor codes in appearance order", {
   d <- data.frame(feature = rep(c("a", "b"), 6L), score = 1:12, fill = "one",
     wing = ordered(rep(c("R", "L"), each = 6L), levels = c("L", "R", "unused")))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly2, as.character = function(x, ...) {
     if (identical(x, d[["wing"]])) stop("decoded every butterfly wing label")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   for (fill in list(NULL, "fill")) {
     draw <- function(f) suppressMessages(f(d, "feature", "score", "wing", fill.by = fill, type = "box"))
     actual <- draw(fn)
@@ -1398,11 +1394,10 @@ test_that("unique time labels skip bidirectional collision masks", {
 
 test_that("distinct numeric category labels preserve exact labels without rematching", {
   x <- c(1 + 2*.Machine$double.eps, 1 + .Machine$double.eps, 1, NA_real_)
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, match = function(x, table, ...) {
     if (identical(substitute(x), quote(raw))) stop("rematched distinct numeric values after formatting labels")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .butterfly_category_labels(x))
   expect_equal(length(unique(fn(x)[1:3])), 3L)
 })
@@ -1410,11 +1405,10 @@ test_that("distinct numeric category labels preserve exact labels without rematc
 test_that("complete butterfly factor categories avoid a missing row mask", {
   d <- data.frame(item = factor(rep(c("A", "A", "B", "B"), 2L)),
                   side = rep(c("L", "R"), each = 4L), score = seq_len(8L))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotButterfly2, is.na = function(x) {
     if (identical(substitute(x), quote(codes))) stop("allocated a complete butterfly category mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   run <- function(f, data) {
     p <- f(data, stat.by = "item", group.by = "side", value.by = "score", type = "box")
     lapply(seq_along(p), function(i) p[[i]]$data)
@@ -1427,12 +1421,11 @@ test_that("complete butterfly factor categories avoid a missing row mask", {
 test_that("balanced butterfly columns skip padding their row indices", {
   d <- data.frame(item = rep(c("A", "A", "B", "B"), 2L),
                   side = rep(c("L", "R"), each = 4L), score = seq_len(8L))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(PlotButterfly2, `[` = function(x, i, ...) {
     if (identical(substitute(i), quote(padding)) && length(x) == length(i))
       stop("padded already full butterfly sample indices")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, data) {
     p <- f(data, stat.by = "item", group.by = "side", value.by = "score", type = "box")
     lapply(seq_along(p), function(i) p[[i]]$data$Value)
@@ -1457,12 +1450,11 @@ test_that("missing butterfly wing values get a grouping diagnostic", {
 test_that("complete ordinary butterfly score blocks skip missing masks", {
   d <- data.frame(category = rep(letters[1:5], 2L), fill = "total",
                   score = c(12:16, rep(6L, 5L)), wing = rep(c("L", "R"), each = 5L))
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotButterfly, is.na = function(x) {
     if (identical(substitute(x), quote(values)) && length(x) == 5L && !anyNA(x))
       stop("allocated missing flags for a complete butterfly score block")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   run <- function(f, d) {
     p <- f(d, stat.by = "category", fill.by = "fill", value.by = "score",
       group.by = "wing", minmax = TRUE)
@@ -1474,11 +1466,10 @@ test_that("complete ordinary butterfly score blocks skip missing masks", {
 })
 
 test_that("plain categories bypass time key discovery", {
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(.cat_time_key = function(x, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, .cat_time_key = function(x, ...) {
     if (!is.object(x)) stop("computed a time key for an ordinary category")
     .cat_time_key(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(stats::setNames(c("NA", "close"), c("a", "b"))),
                    stats::setNames(c("NA", "close"), c("a", "b")))
   expect_identical(fn(c(1 + 2^-52, 1)), c("1.0000000000000002", "1"))
@@ -1487,12 +1478,11 @@ test_that("plain categories bypass time key discovery", {
 })
 
 test_that("plain butterfly palette names allocate a duplicate list only on failure", {
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(palette_names)) && !anyDuplicated(x))
       stop("built duplicate flags for unique butterfly palette names")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(var = rep(c("a", "b"), 2L), wing = rep(c("left", "right"), each = 2L),
                   score = c(1, 2, 3, 4))
   call <- function(pal) fn(d, stat.by = "var", value.by = "score", group.by = "wing", fill.by = "var",
@@ -1502,11 +1492,10 @@ test_that("plain butterfly palette names allocate a duplicate list only on failu
 })
 
 test_that("complete merged butterfly bar scores reuse their values", {
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(PlotButterfly, "is.na" = function(x) {
     if (identical(substitute(x), quote(data[[value.by]])) && !anyNA(x)) stop("unnecessary is.na in PlotButterfly")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   d <- expand.grid(category = c("A", "B"), side = c("left", "right"), fill = c("u", "v"))
   d$score <- 1:8
   run <- function(f, d) f(d, stat.by = "category", group.by = "side", value.by = "score", fill.by = "fill", type = "bar")
@@ -1518,11 +1507,10 @@ test_that("complete merged butterfly bar scores reuse their values", {
 })
 
 test_that("already increasing numeric category keys are retained without deduplication", {
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(raw)) && isFALSE(is.unsorted(x, strictly = TRUE))) stop("unexpected unique in .butterfly_category_labels")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   x <- setNames(seq(.1, 300, length.out = 1000L), seq_len(1000L))
   expect_identical(fn(x), x)
   x <- c(1, 1 + .Machine$double.eps, 2)
@@ -1531,11 +1519,10 @@ test_that("already increasing numeric category keys are retained without dedupli
 })
 
 test_that("complete gradient scores use their endpoints directly", {
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list("is.finite" = function(x) {
+  fn <- with_test_bindings(PlotButterfly2, "is.finite" = function(x) {
     if (identical(substitute(x), quote(gradient_values)) && length(x) > 2L && all(base::is.finite(x))) stop("unexpected is.finite in PlotButterfly2")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cat = rep(c("A", "B"), 6L), side = rep(c("left", "right"), each = 6L),
     score = 1:12, fill = rep(c("one", "two"), 6L))
   run <- function(f, d) suppressMessages(f(d, stat.by = "cat", group.by = "side", value.by = "score",
@@ -1547,12 +1534,11 @@ test_that("complete gradient scores use their endpoints directly", {
 })
 
 test_that("complete named butterfly palettes avoid verifying the same coverage twice", {
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(PlotButterfly, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(categories)) &&
         identical(substitute(table), quote(palette_names)) && all(base::"%in%"(x, table))) stop("unexpected %in% in PlotButterfly")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   d <- expand.grid(cat = c("A", "B"), side = c("left", "right"), fill = c("x", "y"))
   d$score <- 1:8
   run <- function(f) f(d, stat.by = "cat", group.by = "side", value.by = "score", fill.by = "fill",
@@ -1561,11 +1547,10 @@ test_that("complete named butterfly palettes avoid verifying the same coverage t
 })
 
 test_that("two complete factor wings derive their observed order from the first row", {
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly2, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(wing_codes)) && !anyNA(x) && length(x) > 100L) stop("unexpected unique in PlotButterfly2")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(feature = rep(c("a", "b"), 60L), score = rep(1:15, 8L),
     wing = factor(rep(c("right", "left"), each = 60L), levels = c("left", "right")))
   out <- fn(d, "feature", "score", "wing", type = "box")
@@ -1576,11 +1561,10 @@ test_that("two complete factor wings derive their observed order from the first 
 })
 
 test_that("one distinct native time label needs no representative match", {
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(distinct)) && length(x) == 1L && length(table) > 100L) stop("unexpected match in .butterfly_category_labels")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   d <- rep(as.POSIXct("2022-07-01 16:00:00", tz = "UTC"), 500L)
   expect_identical(fn(d), d)
   date <- rep(as.Date(NA_character_), 500L)
@@ -1640,11 +1624,10 @@ test_that("Group butterfly min-max scaling without a factor product", {
 test_that("Single-category butterfly wings reuse observed row positions", {
   d <- data.frame(category = factor("one"), score = c(1:128, 3:130),
                   group = rep(c("left", "right"), each = 128L))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(intersect = function(x, y) {
+  f <- with_test_bindings(PlotButterfly2, intersect = function(x, y) {
     if (length(x) == 128L && length(y) == 128L) stop("intersected a known butterfly category")
     base::intersect(x, y)
-  }), parent = environment(f))
+  })
   call <- function(f) suppressMessages(f(d, "category", "score", "group"))
   expected <- call(PlotButterfly2)
   got <- call(f)
@@ -1659,12 +1642,11 @@ test_that("Butterfly category order is preserved without decoding every factor r
                   score = seq_len(n) / n,
                   group = rep(c("Left", "Right"), each = n / 2L),
                   fill = factor(rep(c("one", "two"), length.out = n)))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, as.character = function(x, ...) {
     if (identical(substitute(x), quote(data[[stat.by]])) && length(x) == n)
       stop("decoded every butterfly category label")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "category", "score", "group", fill.by = "fill", type = "box"))
   expect_identical(levels(run(f)[[1L]]$data$category), levels(run(PlotButterfly2)[[1L]]$data$category))
   expect_identical(levels(run(f)[[1L]]$data$category), c("beta", "alpha"))
@@ -1675,24 +1657,22 @@ test_that("Repeated butterfly fills keep encounter order with missing values", {
   d <- data.frame(category = rep(c("a", "b"), length.out = n), score = seq_len(n) / n,
                   group = rep(c("Left", "Right"), each = n / 2L),
                   fill = rep(c("second", "first", NA_character_), length.out = n))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, factor = function(x, ...) {
     if (identical(substitute(x), quote(data[[fill.by]])) && length(x) >= 1024L)
       stop("rebuilt repeated butterfly fill labels")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "category", "score", "group", fill.by = "fill", type = "box"))
   expect_identical(run(f)[[1L]]$data, run(PlotButterfly2)[[1L]]$data)
 })
 
 test_that("Uniform numeric category labels preserve the original values and names", {
   x <- stats::setNames(rep.int(3.14159, 4096L), paste0("row", seq_len(4096L)))
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, unique = function(x, ...) {
     if (identical(substitute(x), quote(raw)) && length(x) == 4096L && !anyNA(x))
       stop("collected distinct labels for a uniform category")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), x)
   x[6L] <- NA_real_
   expect_identical(fn(x), .butterfly_category_labels(x))
@@ -1701,11 +1681,10 @@ test_that("Uniform numeric category labels preserve the original values and name
 test_that("Wide butterfly columns retain category order and padded rows", {
   data <- data.frame(stat = c("c", "a", "a", "c", "a", "a", "c", "c", "a"),
     value = c(13L, 18L, 21L, 32L, 37L, 39L, 42L, 46L, 51L), group = rep(c("L", "R"), c(4L, 5L)))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(as.data.frame = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, as.data.frame = function(x, ...) {
     if (identical(substitute(x), quote(unname(mat)))) stop("coerced ordinary wide butterfly columns")
     base::as.data.frame(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     p <- butterfly_without_text_warning(fn(data, stat.by = "stat", value.by = "value", group.by = "group",
                                            type = "violin"))
@@ -1755,12 +1734,11 @@ test_that("Butterfly grid labels follow ordered factor codes directly", {
   n <- 1100L
   d <- data.frame(category = factor(seq_len(n), levels = seq_len(2L * n)),
                   value = seq_len(n) / n, side = rep(c("L", "R"), n / 2))
-  f <- PlotButterfly
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly, unique = function(x, ...) {
     if (identical(substitute(x), quote(as.integer(x))) && length(x) == n)
       stop("hashed every ordered butterfly factor code")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, stat.by = "category", fill.by = "side",
                          value.by = "value", group.by = "side")
   expect_identical(run(f)[[1L]]$data, run(PlotButterfly)[[1L]]$data)
@@ -1770,11 +1748,10 @@ test_that("Butterfly grid labels follow ordered factor codes directly", {
 test_that("Uniform butterfly side colours collapse before recycling to the grid", {
   d <- data.frame(category = rep(letters[1:8], each = 8L), side = rep(c("L", "R"), 32L),
                   value = seq_len(64L))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+  f <- with_test_bindings(PlotButterfly2, rep_len = function(x, length.out) {
     if (identical(substitute(x), quote(text.colors))) stop("recycled uniform butterfly label colours")
     base::rep_len(x, length.out)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "category", "value", "side", fill.by = "category", type = "box",
                           text.colors = c("red", "red"))
   expect_identical(run(f)[[1L]]$theme$axis.text.y, run(PlotButterfly2)[[1L]]$theme$axis.text.y)
@@ -1784,12 +1761,11 @@ test_that("Logical butterfly wings retain their first-seen title and panel rows"
   n <- 1200L
   d <- data.frame(feature = factor(rep(c("a", "b"), n / 2L)),
                   score = seq_len(n) / 8, wing = rep(c(TRUE, FALSE), each = n / 2L))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, as.character = function(x, ...) {
     if (identical(substitute(x), quote(group)) && is.logical(x) && length(x) == n)
       stop("converted every logical butterfly wing")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "feature", "score", "wing", type = "box")
   actual <- run(f)
   expected <- run(PlotButterfly2)
@@ -1816,12 +1792,11 @@ test_that("Butterfly wings retain their data with a long repeated text category"
 test_that("Ordered subday Date categories retain their precise unique labels", {
   n <- 1500L
   x <- as.Date("2024-01-01") + seq_len(n) / 10
-  f <- .butterfly_category_labels
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.butterfly_category_labels, unique = function(x, ...) {
     if (identical(substitute(x), quote(key)) && length(x) == n)
       stop("hashed ascending distinct Date category keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expected <- .butterfly_category_labels(x)
   expect_identical(f(x), expected)
   expect_equal(anyDuplicated(expected), 0L)
@@ -1830,11 +1805,10 @@ test_that("Ordered subday Date categories retain their precise unique labels", {
 test_that("Decreasing fractional dates retain the butterfly display identities", {
   n <- 1250L
   x <- as.Date("2025-10-06") - 0.125 * seq_len(n)
-  f <- .butterfly_category_labels
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.butterfly_category_labels, unique = function(x, ...) {
     if (identical(substitute(x), quote(key))) stop("hashed distinct decreasing butterfly date keys")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .butterfly_category_labels(x))
   expect_length(unique(f(x)), n)
 })
@@ -1844,11 +1818,10 @@ test_that("Aligned filled butterfly categories keep their order and class", {
   category <- ordered(rep(c("one", "two"), length.out = n), levels = c("one", "two"))
   d <- data.frame(item = category, wing = rep(c("left", "right"), each = n / 2L),
                   score = seq_len(n) / n, fill = rep(c("sample", "reference"), each = 3L))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, factor = function(x, ...) {
     if (identical(x, category)) stop("rebuilt an already aligned butterfly factor")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, "item", "score", "wing", fill.by = "fill", type = "box"))
   want <- draw(PlotButterfly2)
   out <- draw(f)
@@ -1859,11 +1832,10 @@ test_that("Ordered butterfly min-max strata retain exact scaled values", {
   d <- data.frame(wing = factor(rep(c("L", "R"), each = 600L)),
                   fill = factor(rep(c("a", "b"), each = 1200L)),
                   category = factor(rep(letters[1:6], 400L)), score = rep(c(3, 4, 9, NA, -7), 480L))
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list(split = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly, split = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(nrow(data))))) stop("split every ordered min-max row")
     base::split(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, stat.by = "category", fill.by = "fill", value.by = "score",
                         group.by = "wing", type = "bar", minmax = TRUE)
   p <- draw(fn)
@@ -1875,11 +1847,10 @@ test_that("Repeated ordered calendar category labels bypass full exact keys", {
   day <- as.Date(rep(c(-150, 8, 11), c(339L, 419L, 690L)), origin = "1970-01-01")
   instant <- as.POSIXct(rep(c(-1000, .7, 10), c(510L, 470L, 498L)),
                         origin = "1970-01-01", tz = "UTC")
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(.cat_time_key = function(x, ...) {
+  fn <- with_test_bindings(.butterfly_category_labels, .cat_time_key = function(x, ...) {
     if (length(x) >= 1024L) stop("formatted an entire ordered calendar key")
     .cat_time_key(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(day), day)
   expect_identical(fn(instant), instant)
 })
@@ -1887,12 +1858,11 @@ test_that("Repeated ordered calendar category labels bypass full exact keys", {
 test_that("Two complete butterfly factor wings retain first observed group order", {
   d <- data.frame(stat = rep(c("a", "b", "c"), 480L), score = seq_len(1440L) / 5.3,
                   side = ordered(rep(c("R", "L"), 720L), levels = c("L", "R")))
-  fn <- PlotButterfly
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly, unique = function(x, ...) {
     if (identical(substitute(x), quote(as.integer(x))) && length(x) == nrow(d))
       stop("deduplicated both complete butterfly wings")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, stat.by = "stat", fill.by = "stat", value.by = "score", group.by = "side", type = "bar")
   p <- draw(fn)
   q <- draw(PlotButterfly)
@@ -1909,22 +1879,20 @@ test_that("Delegated butterfly wings only split common categories", {
   run <- function(f) f(d, "category", "score", "group", type = "box")
   get_data <- function(p) lapply(seq_along(p), function(i) p[[i]]$data)
   want <- get_data(run(PlotButterfly2))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(PlotButterfly2, split = function(x, f, ...) {
     if (identical(substitute(x), quote(index)) &&
         (!is.factor(f) || nlevels(f) != 2L || !anyNA(f)))
       stop("split all private butterfly categories")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   expect_identical(get_data(run(f)), want)
 })
 
 test_that("Descending calendar categories avoid a full key vector", {
   x <- as.Date(rep(c(1179, 1065, 44, -31), each = 480L), origin = "1970-01-01")
-  fn <- .butterfly_category_labels
-  environment(fn) <- list2env(list(.cat_time_key = function(x) {
+  fn <- with_test_bindings(.butterfly_category_labels, .cat_time_key = function(x) {
     stop("computed every descending calendar key")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), x)
   collision <- structure(rep(c(1636266600, 1636263000), each = 600L),
                          class = c("POSIXct", "POSIXt"), tzone = "America/New_York")
@@ -1957,12 +1925,11 @@ test_that("Butterfly wings encode complete logical fills with native codes", {
                   subgroup = rep(c(TRUE, FALSE, TRUE, TRUE), length.out = n))
   run <- function(f, data) f(data, "category", "value", "wing", type = "box", fill.by = "subgroup")
   layers <- function(x) lapply(seq_along(x), function(j) x[[j]]$data)
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, unique = function(x, ...) {
     if (identical(substitute(x), quote(fill_values)) && length(x) == n)
       stop("deduplicated every butterfly fill row")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (mode in c("logical", "integer")) {
     if (mode == "integer") d$subgroup <- c(23L, 11L)[d$subgroup + 1L]
     expect_identical(layers(run(f, d)), layers(run(PlotButterfly2, d)))
@@ -1974,12 +1941,11 @@ test_that("Large calendar butterfly wings only format representative group label
   g <- as.Date(rep(c(17.5, 99.25), each = n / 2L), origin = "1970-01-01")
   d <- data.frame(wing = g, category = rep(c("a", "b"), length.out = n),
                   fill = "one", value = seq_len(n))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, as.character = function(x, ...) {
     if (identical(substitute(x), quote(group)) && length(x) == n)
       stop("formatted every calendar wing group label")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     p <- fn(d, "category", "value", "wing", type = "box", fill.by = "fill")
     lapply(seq_along(p), function(i) list(data = p[[i]]$data, title = p[[i]]$labels$title))
@@ -2017,12 +1983,11 @@ test_that("Long logical butterfly labels encode their observed order once", {
   d <- data.frame(group = rep(c(TRUE, FALSE), each = n / 2L),
                   stat = rep(c("z", "x"), length.out = n),
                   fill = rep(c(FALSE, TRUE, TRUE), length.out = n), value = seq_len(n) / n)
-  f <- PlotButterfly
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly, as.character = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.logical(x) && length(x) == n)
       stop("formatted every logical butterfly label")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(type = "bar", data = d, stat.by = "stat", group.by = "group",
             fill.by = "fill", value.by = "value")
@@ -2055,12 +2020,11 @@ test_that("Reversed butterfly scaling groups retain the same scores and row orde
   d <- data.frame(group = factor(rep(c("B", "A", "B", "A"), each = n / 4L), levels = c("A", "B")),
                   fill = factor(rep(c("high", "low"), each = n / 2L), levels = c("low", "high")),
                   stat = rep(c("x", "y"), length.out = n), score = seq_len(n) ^ .5)
-  f <- PlotButterfly
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(PlotButterfly, split = function(x, f, ...) {
     if (identical(substitute(f), quote(strata)) && length(x) == n)
       stop("split all rows in descending butterfly scaling groups")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(type = "bar", data = d, stat.by = "stat", value.by = "score",
             group.by = "group", fill.by = "fill", minmax = TRUE)
@@ -2077,12 +2041,11 @@ test_that("Complete ordinary butterfly labels need no row filtering mask", {
     lapply(seq_len(2L), function(i) p[[i]]$data)
   }
   expected <- run(PlotButterfly2)
-  draw <- PlotButterfly2
-  environment(draw) <- list2env(list(is.na = function(x) {
+  draw <- with_test_bindings(PlotButterfly2, is.na = function(x) {
     if (identical(substitute(x), quote(category)) && length(x) == nrow(d))
       stop("allocated an unused butterfly category mask")
     base::is.na(x)
-  }), parent = environment(draw))
+  })
   expect_identical(run(draw), expected)
 })
 
@@ -2095,12 +2058,11 @@ test_that("Chronological butterfly wings use their two observed boundaries", {
     lapply(seq_len(2L), function(i) p[[i]]$data)
   }
   expected <- draw(PlotButterfly2)
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly2, unique = function(x, ...) {
     if (identical(substitute(x), quote(wing_codes)) && length(x) == n)
       stop("hashed a complete chronological butterfly wing")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(draw(fn), expected)
 })
 
@@ -2126,11 +2088,10 @@ test_that("Descending calendar butterfly groups use their contiguous boundary", 
   n <- 1400L
   d <- data.frame(item = rep(c("a", "b"), length.out = n), value = seq_len(n),
                   wing = as.Date("2025-01-01") + rep(c(2, 1), each = n / 2L))
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotButterfly2, unique = function(x, ...) {
     if (identical(substitute(x), quote(wing_codes))) stop("built a descending butterfly wing dictionary")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "item", "value", "wing"))
   expect_identical(draw(fn)$data, draw(PlotButterfly2)$data)
   expect_identical(draw(fn)$labels, draw(PlotButterfly2)$labels)
@@ -2139,12 +2100,11 @@ test_that("Descending calendar butterfly groups use their contiguous boundary", 
 test_that("Repeated wide butterfly columns keep row-major score order", {
   v <- c(NA_integer_, seq_len(1299L))
   wide <- vctrs::new_data_frame(list(a = v, b = v, c = v))
-  f <- PlotButterfly
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(PlotButterfly, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && length(args) == 3L)
       stop("bound repeated butterfly values into a temporary matrix")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(type = "violin", data.left = wide, data.right = wide)
     lapply(seq_along(p), function(i) p[[i]]$data)
@@ -2155,13 +2115,12 @@ test_that("Repeated wide butterfly columns keep row-major score order", {
 test_that("Butterfly violin means pool plain numeric wings without temporary frames", {
   left <- data.frame(a = c(NA_integer_, 1:49), b = 51:100)
   right <- data.frame(a = seq(1, 3, length.out = 32L), b = seq(10, 20, length.out = 32L))
-  f <- PlotButterfly
-  environment(f) <- list2env(list(rbind = function(...) {
+  f <- with_test_bindings(PlotButterfly, rbind = function(...) {
     if (all(vapply(list(...), function(x) is.data.frame(x) &&
         identical(names(x), c("Variable", "Value")), logical(1L))))
       stop("bound temporary butterfly mean tables")
     base::rbind(...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(type = "violin", data.left = left, data.right = right, levels = "down")
     lapply(seq_along(p), function(i) p[[i]]$data)
@@ -2174,13 +2133,12 @@ test_that("Adjacent time butterfly wings use their existing boundary instead of 
   d <- data.frame(category = factor(rep(c("c", "b", "a"), length.out = n)),
                   score = seq_len(n) / 7,
                   wing = as.Date("2024-03-01") + rep(c(1L, 2L), each = n / 2L))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, which = function(x, ...) {
     expr <- substitute(x)
     if (is.call(expr) && identical(expr[[2L]], quote(wing_codes)))
       stop("built a full butterfly time group mask")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(d, "category", "score", "wing")
     lapply(seq_along(p), function(i) p[[i]]$data)
@@ -2197,11 +2155,10 @@ test_that("Butterfly beeswarm fill levels are counted only once", {
                          fill.by = "fill", type = "beeswarm", color_by = "logFC")
   ref <- run(PlotButterfly2)
   calls <- 0L
-  fn <- PlotButterfly2
-  environment(fn) <- list2env(list(.factor_tally = function(x) {
+  fn <- with_test_bindings(PlotButterfly2, .factor_tally = function(x) {
     if (identical(x, d$fill)) calls <<- calls + 1L
     .factor_tally(x)
-  }), parent = environment(fn))
+  })
   result <- run(fn)
   expect_identical(calls, 1L)
   expect_identical(result[[1L]]$scales$get_scales("shape")$get_limits(),
@@ -2235,13 +2192,12 @@ test_that("Opposite endpoints identify two complete native butterfly wings", {
   d <- data.frame(wings = factor(rep(c("a", "b"), each = n / 2L)),
                   features = factor(rep(letters[1:3], length.out = n)),
                   amount = rep(c(.1, .7, .9), length.out = n))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotButterfly2, min = function(..., na.rm = FALSE) {
     x <- list(...)
     if (length(x) == 1L && is.integer(x[[1L]]) && length(x[[1L]]) == n)
       stop("rescanned the two complete butterfly wings")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   result <- suppressMessages(f(d, stat.by = "features", value.by = "amount", group.by = "wings"))
   expect_s3_class(result, "patchwork")
 })
@@ -2276,12 +2232,11 @@ test_that("Alias butterfly logical wings use their two observed endpoints", {
   d <- data.frame(wing = rep(c(TRUE, FALSE), n / 2L),
                   feature = factor(rep(c("A", "B"), each = n / 2L)),
                   value = seq_len(n) / n)
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotButterfly2, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(wing_codes)))
       stop("scanned complete alias butterfly wings to rediscover the end group")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     p <- fn(d, stat.by = "feature", value.by = "value", group.by = "wing")
     lapply(seq_along(p), function(i) p[[i]][["data"]])
@@ -2294,12 +2249,11 @@ test_that("Opposite native flag endpoints resolve the butterfly wing order", {
   d <- data.frame(wing = rep(c(TRUE, FALSE), n / 2L),
                   feature = rep(c("b", "a"), each = n / 2L),
                   value = seq_len(n) / n)
-  f <- PlotButterfly
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotButterfly, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(x)) && length(list(...)[[1L]]) == n)
       stop("scanned butterfly wing flags after finding both endpoints")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     p <- fn(d, stat.by = "feature", value.by = "value", group.by = "wing", fill.by = "feature")
     lapply(seq_along(p), function(i) p[[i]][["data"]])
@@ -2313,12 +2267,11 @@ test_that("Wing fill limits reuse observed counts for missing values", {
   d <- data.frame(feature = rep(letters[1:4], length.out = n), score = seq_len(n) / 13,
                   wing = rep(c("left", "right"), each = n / 2L),
                   fill = factor(rep(c("v1", "v2", NA), length.out = n)))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(value)) && identical(x, d$fill))
       stop("rescanned observed fill values to find missing codes")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, stat.by = "feature", value.by = "score", group.by = "wing", fill.by = "fill")
   scale <- function(p) p[[1L]]$scales$get_scales("fill")$limits
   expect_identical(scale(draw(f)), scale(draw(PlotButterfly2)))
@@ -2343,12 +2296,11 @@ test_that("Sorted colliding dates reuse their measured display keys", {
 test_that("Distinct decreasing numeric butterfly categories skip hashing", {
 
   x <- seq.int(1600, 1) + .125
-  f <- .butterfly_category_labels
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.butterfly_category_labels, unique = function(x, ...) {
     if (identical(substitute(x), quote(raw)) && length(x) == 1600L)
       stop("hashed already distinct decreasing numeric butterfly values")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), x)
 
 })
@@ -2359,24 +2311,22 @@ test_that("Complete wing categories do not require stripped codes for filtering"
   d <- data.frame(feature = factor(rep(c("a", "b", "c"), length.out = n)),
                   score = rep(c(-1, 2, 3), length.out = n),
                   wing = rep(c("left", "right"), length.out = n))
-  f <- PlotButterfly2
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(category)) && length(x) == n &&
         !exists("keep", envir = parent.frame(), inherits = FALSE))
       stop("converted every wing category before checking its missing labels")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   p <- f(d, stat.by = "feature", value.by = "score", group.by = "wing")
   expect_identical(p[[1L]]$data, PlotButterfly2(d, stat.by = "feature", value.by = "score", group.by = "wing")[[1L]]$data)
 
 })
 
 test_that("Binary butterfly presence checks reuse native extrema", {
-  f <- PlotButterfly
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(unclass(x))) && length(x) == 1200L) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cat = rep(c("a", "b", "c"), 400L),
                   wing = factor(rep(c("right", "left"), each = 600L)), value = seq_len(1200L))
   plot <- function(fn) fn(d, stat.by = "cat", fill.by = "wing", value.by = "value", group.by = "wing")[[1L]]$data
@@ -2384,11 +2334,10 @@ test_that("Binary butterfly presence checks reuse native extrema", {
 })
 
 test_that("A complete single butterfly fill keeps the original scaling strata", {
-  f <- PlotButterfly
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(fill_factor))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cat = rep(c("a", "b", "c"), 400L),
     wing = factor(rep(c("up", "down"), each = 600L)), fill = factor("fixed"),
     value = seq_len(1200L))
@@ -2398,11 +2347,10 @@ test_that("A complete single butterfly fill keeps the original scaling strata", 
 })
 
 test_that("Distinct end colors exclude a uniform butterfly palette", {
-  f <- PlotButterfly2
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly2, "all" = function(x, ...) {
     if (identical(substitute(x), quote(text.colors == text.colors[[1L]]))) stop("performed redundant work")
     base::"all"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(category = rep(letters[1:8], each = 8L), side = rep(c("L", "R"), 32L),
                   value = seq_len(64L))
   run <- function(fn) suppressWarnings(fn(d, "category", "value", "side", fill.by = "category", type = "box",
@@ -2411,11 +2359,10 @@ test_that("Distinct end colors exclude a uniform butterfly palette", {
 })
 
 test_that("Varying native butterfly strata avoid a missingness scan before scaling", {
-  f <- PlotButterfly
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(PlotButterfly, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 560L) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(wing = factor(rep(c("L", "R"), each = 560L)),
                   cat = factor(rep(c("a", "b"), 560L)), score = seq_len(1120L) / 3)
   d$score[50L] <- NA_real_

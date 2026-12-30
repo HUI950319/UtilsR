@@ -179,10 +179,9 @@ test_that("grob-to-ggplot conversion does not retain unused analysis payloads", 
 
 test_that("An unavailable patchwork backend leaves the graphics device unopened", {
   p <- structure(list(), class = "patchwork")
-  f <- grob_as
-  environment(f) <- list2env(list(requireNamespace = function(package, ...) {
+  f <- with_test_bindings(grob_as, requireNamespace = function(package, ...) {
     if (package == "patchwork") FALSE else base::requireNamespace(package, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(dev.cur = function() 1L, pdf = function(...) {
     stop("opened a graphics device for an unavailable patchwork backend")
   }, .package = "grDevices")
@@ -193,11 +192,10 @@ test_that("An unavailable patchwork backend leaves the graphics device unopened"
 test_that("Finite-unit validation checks each nested stored operand directly", {
   u <- grid::unit.pmax(grid::unit(1, "cm"), grid::unit(2, "npc") + grid::unit(3, "mm"))
   invalid <- grid::unit.pmin(grid::unit(1, "mm"), grid::unit(2, "cm") + grid::unit(Inf, "npc"))
-  f <- .grob_finite_unit
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.grob_finite_unit, "[" = function(x, ...) {
     if (identical(substitute(x), quote(operands))) stop("sliced a stored compound unit operand")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   expect_true(f(u))
   expect_false(f(invalid))
 })

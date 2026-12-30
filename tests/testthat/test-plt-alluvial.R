@@ -937,13 +937,12 @@ test_that("alluvial stratum counts keep observed pairs and empty groups", {
 
 test_that("alluvial gaps reuse one row for each observed pair", {
   skip_if_not_installed("ggalluvial")
-  format <- plt_alluvial
-  environment(format) <- list2env(list(unique = function(x, ...) {
+  format <- with_test_bindings(plt_alluvial, unique = function(x, ...) {
     if (is.data.frame(x) && identical(names(x), c(".facet", ".cat_var", "group_total"))) {
       stop("recounted the observed facet pairs")
     }
     base::unique(x, ...)
-  }), parent = environment(format))
+  })
   args <- list(data = alluvial_data(), cat_var = "category", group = "group",
                facet = "panel", y_type = "count", stratum_args = list(gap = .1))
   p <- suppressMessages(do.call(format, args))
@@ -954,13 +953,12 @@ test_that("alluvial gaps reuse one row for each observed pair", {
 
 test_that("alluvial gap rows avoid per-gap data frames", {
   skip_if_not_installed("ggalluvial")
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(data.frame = function(...) {
+  fn <- with_test_bindings(plt_alluvial, data.frame = function(...) {
     args <- list(...)
     if (length(args[[".is_gap"]]) && isTRUE(args[[".is_gap"]]) &&
         length(args[[".group"]]) == 1L) stop("allocated one data frame per gap")
     base::data.frame(...)
-  }), parent = environment(fn))
+  })
   data <- expand.grid(category = c("A", "B"), group = c("G1", "G2", "G3"),
                       facet = c("P1", "P2"))
   for (y_type in c("percent", "count")) {
@@ -1368,10 +1366,9 @@ test_that("unfaceted alluvial counts use category codes alone for pair grouping"
 test_that("unfaceted count gaps do not allocate a per-facet summary", {
   d <- data.frame(category = c("a", "b", "b", "b", "c", "c"),
     group = rep(c("left", "right"), 3L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(tapply = function(...) {
+  fn <- with_test_bindings(plt_alluvial, tapply = function(...) {
     stop("grouped alluvial gap heights by a constant facet")
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "category", "group", y_type = "count",
     stratum_args = list(gap = .1))[["data"]])
   expect_identical(draw(fn), draw(plt_alluvial))
@@ -1381,13 +1378,12 @@ test_that("unfaceted count gaps do not allocate a per-facet summary", {
 test_that("alluvial pairs already in display order retain their original keys", {
   d <- data.frame(category = factor(rep(c("a", "b", "c"), each = 4L)),
     group = rep(c("left", "right"), 6L), panel = factor(rep(c("first", "second"), each = 2L, times = 3L)))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(integer = function(length = 0L) {
+  fn <- with_test_bindings(plt_alluvial, integer = function(length = 0L) {
     if (identical(substitute(length), quote(length(pair_order))) &&
         !is.unsorted(get("pair_order", envir = parent.frame())))
       stop("rebuilt counting keys for already ordered alluvial pairs")
     base::integer(length)
-  }), parent = environment(fn))
+  })
   draw <- function(f, data) suppressMessages(f(data, "category", "group", facet = "panel")[["data"]])
   expect_identical(draw(fn, d), draw(plt_alluvial, d))
   expect_identical(draw(fn, d[12:1, ]), draw(plt_alluvial, d[12:1, ]))
@@ -1396,12 +1392,11 @@ test_that("alluvial pairs already in display order retain their original keys", 
 test_that("alluvial distinct category and facet pairs skip duplicate row filters", {
   d <- data.frame(cat = factor(letters[1:6]), g = rep(c("I", "II"), 3L),
                   facet = rep(c("A", "B", "C"), 2L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(pair_id)) && length(x) == attr(x, "n"))
       stop("filtered distinct alluvial stratum keys again")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "cat", "g", facet = "facet"))$data
   expect_identical(draw(fn), draw(plt_alluvial))
   d <- rbind(d, d[1L, ])
@@ -1410,12 +1405,11 @@ test_that("alluvial distinct category and facet pairs skip duplicate row filters
 
 test_that("alluvial all-distinct text columns keep their level vectors", {
   d <- data.frame(cat = c("b", "a", "c", "d"), g = rep(c("x", "y"), 2L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == attr(x, "n"))
       stop("built duplicate flags for unique alluvial text values")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "cat", "g"))$data
   expect_identical(draw(fn), draw(plt_alluvial))
   expect_identical(levels(draw(fn)$.cat_var), d$cat)
@@ -1425,11 +1419,10 @@ test_that("gap free alluvial heights directly retain their shares", {
   skip_if_not_installed("ggalluvial")
   local_mocked_bindings(.save_sized = function(p, ...) p)
   d <- data.frame(x = rep(letters[1:20], each = 3L), g = rep(c("one", "two", "two"), 20L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list("*" = function(e1, e2) {
+  fn <- with_test_bindings(plt_alluvial, "*" = function(e1, e2) {
     if (identical(substitute(e1), quote(stat$percent)) && e2 == 1) stop("rescaled alluvial shares by one")
     base::"*"(e1, e2)
-  }), parent = environment(fn))
+  })
   run <- function(f, gap) suppressMessages(f(d, "x", "g", stratum_args = list(gap = gap)))$data
   expect_identical(run(fn, 0), run(plt_alluvial, 0))
   expect_identical(run(fn, 0.05), run(plt_alluvial, 0.05))
@@ -1439,12 +1432,11 @@ test_that("zero threshold alluvial labels skip the share condition", {
   skip_if_not_installed("ggalluvial")
   local_mocked_bindings(.save_sized = function(p, ...) p)
   d <- data.frame(x = rep(letters[1:20], each = 3L), g = rep(c("one", "two", "two"), 20L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(">=" = function(e1, e2) {
+  fn <- with_test_bindings(plt_alluvial, ">=" = function(e1, e2) {
     if (identical(substitute(e1), quote(stat$percent)) && e2 == 0)
       stop("checked every share against a zero threshold")
     base::">="(e1, e2)
-  }), parent = environment(fn))
+  })
   run <- function(f, threshold) suppressMessages(f(d, "x", "g",
     label_args = list(min_pct = threshold)))$data
   expect_identical(run(fn, 0), run(plt_alluvial, 0))
@@ -1455,12 +1447,11 @@ test_that("dense alluvial factors retain fully observed codes", {
   skip_if_not_installed("ggalluvial")
   local_mocked_bindings(.save_sized = function(p, ...) p)
   d <- data.frame(x = ordered(rep(c("b", "a", "c"), 8L)), g = factor(rep(c("L", "R"), 12L)))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(">" = function(e1, e2) {
+  fn <- with_test_bindings(plt_alluvial, ">" = function(e1, e2) {
     if (identical(substitute(e1), quote(tabulate(codes, length(value_levels)))))
       stop("built alluvial factor coverage flags for complete levels")
     base::">"(e1, e2)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressMessages(f(d, "x", "g"))$data
   expect_identical(run(fn), run(plt_alluvial))
 })
@@ -1485,11 +1476,10 @@ test_that("alluvial filters explicit levels and missing factor codes in one pass
   skip_if_not_installed("ggalluvial")
   d <- data.frame(category = structure(c(1L, 2L, NA_integer_, 3L, 1L),
     levels = c("A", NA_character_, "B"), class = "factor"), group = c("left", "left", "right", "right", "left"))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(plt_alluvial, is.na = function(x) {
     if (is.factor(x) && length(x) == nrow(d)) stop("allocated separate row flags for coded alluvial missingness")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, "category", "group", label_args = list(style = "none"))
   expect_message(p <- run(fn), "Removed 2 rows")
   expect_identical(p$data, suppressMessages(run(plt_alluvial))$data)
@@ -1499,12 +1489,11 @@ test_that("alluvial filters explicit levels and missing factor codes in one pass
 test_that("bounded alluvial count grid uses integer positions", {
   skip_if_not_installed("ggalluvial")
   d <- alluvial_data()
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(plt_alluvial, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(bin), quote(count_id)) && !is.integer(bin))
       stop("expanded alluvial count positions to double")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, facet) suppressMessages(f(d, "category", "group", facet = facet,
     label_args = list(style = "none")))$data
   for (facet in list(NULL, "panel")) expect_identical(run(fn, facet), run(plt_alluvial, facet))
@@ -1513,11 +1502,10 @@ test_that("bounded alluvial count grid uses integer positions", {
 test_that("alluvial tibble preparation narrows columns before coercion", {
   skip_if_not_installed("ggalluvial")
   d <- tibble::tibble(a = rep(c("A", "B"), 6L), g = rep(c("x", "y"), each = 6L), extra = seq_len(12))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(as.data.frame = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, as.data.frame = function(x, ...) {
     if ("extra" %in% names(x)) stop("coerced unrelated alluvial input columns")
     base::as.data.frame(x, ...)
-  }), parent = environment(fn))
+  })
   act <- fn(d, "a", "g", label_args = list(style = "none"))
   expect_identical(act$data, plt_alluvial(as.data.frame(d), "a", "g",
     label_args = list(style = "none"))$data)
@@ -1526,11 +1514,10 @@ test_that("alluvial tibble preparation narrows columns before coercion", {
 test_that("alluvial removal counts reuse the retained-row mask", {
   skip_if_not_installed("ggalluvial")
   d <- data.frame(a = c("one", NA, "two", "one"), g = c("A", "B", "B", NA))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list("!" = function(x) {
+  fn <- with_test_bindings(plt_alluvial, "!" = function(x) {
     if (identical(substitute(x), quote(keep))) stop("allocated the inverse alluvial row mask")
     base::"!"(x)
-  }), parent = environment(fn))
+  })
   expect_message(p <- fn(d, "a", "g"), "Removed 2 rows")
   expect_equal(sum(p$data$count), 2)
 })
@@ -1538,11 +1525,10 @@ test_that("alluvial removal counts reuse the retained-row mask", {
 test_that("ordinary numeric alluvial levels format only group keys", {
   skip_if_not_installed("ggalluvial")
   d <- data.frame(a = rep(c(1 + 2^-52, 1, 7), 12L), g = rep(c(TRUE, FALSE), 18L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, as.character = function(x, ...) {
     if (identical(x, d$a)) stop("formatted every alluvial category observation")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   p <- fn(d, "a", "g", label_args = list(style = "none"))
   expect_identical(levels(p$data$.cat_var), format(unique(d$a), digits = 17, trim = TRUE))
   expect_identical(levels(p$data$.group)[c(1L, 3L)], c("TRUE", "FALSE"))
@@ -1567,23 +1553,21 @@ test_that("one observed facet reuses alluvial category codes", {
 test_that("sparse single level alluvial factors skip row lookup", {
   d <- data.frame(a = factor(rep("only", 80L), c("only", paste0("unused", 1:150))),
     g = rep(c("x", "y"), 40L))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_alluvial, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && length(table) == 1L)
       stop("looked up a single sparse alluvial level per row")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   p <- fn(d, "a", "g", label_args = list(style = "none"))
   expect_equal(p$data$count[!p$data$.is_gap], c(40, 40))
   expect_identical(levels(p$data$.cat_var), "only")
 })
 
 test_that("one observed alluvial group uses its pair codes as count keys", {
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list("as.integer" = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(plot_input$.group)) && length(levels(x)) == 1L) stop("unnecessary as.integer in plt_alluvial")
     base::as.integer(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = c("a", "a", "a", "b", "b"), g = "one", f = c("left", "left", "right", "right", "right"))
   p <- fn(d, "a", "g", facet = "f", label_args = list(style = "none"))
   expect_equal(p$data$count, c(2, 1, 2))
@@ -1605,11 +1589,10 @@ test_that("bounded alluvial facet pairs group packed integer codes", {
 })
 
 test_that("alluvial pair representatives bound duplicate tracking to observed keys", {
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(plt_alluvial, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(pair_id)) && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in plt_alluvial")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   d <- data.frame(stage = rep(c("second", "first", "first", "final"), 300L),
     group = rep(c("A", "B"), each = 600L), facet = rep(c("west", "east"), 600L))
   draw <- function(f) f(d, "stage", "group", facet = "facet", stratum_args = list(gap = 0),
@@ -1638,10 +1621,9 @@ test_that("single-group alluvial totals reuse their stratum tally", {
 test_that("a single observed facet uses one count gap height", {
   d <- data.frame(x = c("A", "A", "A", "B"), g = c("u", "v", "v", "u"),
                   f = factor("one", levels = c("unused", "one")))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(tapply = function(...) {
+  fn <- with_test_bindings(plt_alluvial, tapply = function(...) {
     stop("grouped gap heights despite a single observed facet")
-  }), parent = environment(fn))
+  })
   out <- suppressMessages(fn(d, "x", "g", facet = "f", y_type = "count",
                              stratum_args = list(gap = .1)))$data
   expect_equal(out$.y[out$.is_gap], c(.3, .3))
@@ -1650,11 +1632,10 @@ test_that("a single observed facet uses one count gap height", {
 
 test_that("single-group alluvial composition does not divide stratum totals", {
   d <- data.frame(x = c("a", "a", "b", "b", "b"), g = "only")
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(`/` = function(a, b) {
+  fn <- with_test_bindings(plt_alluvial, `/` = function(a, b) {
     if (identical(a, b)) stop("divided identical stratum counts")
     base::`/`(a, b)
-  }), parent = environment(fn))
+  })
   out <- suppressMessages(fn(d, "x", "g", stratum_args = list(gap = 0)))$data
   expect_identical(out$count, c(2L, 3L))
   expect_identical(out$percent, c(1, 1))
@@ -1681,11 +1662,10 @@ test_that("Tabulate one alluvial category across observed facet codes", {
 
 test_that("Keep each facet total for a one-category count gap", {
   skip_if_not_installed("ggalluvial")
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(tapply = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, tapply = function(x, ...) {
     if (identical(substitute(x), quote(observed$group_total))) stop("regrouped a single category")
     base::tapply(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(category = "X", group = rep(c("a", "b"), 5L),
                   facet = factor(rep(c("B", "A"), c(7L, 3L))))
   run <- function(f) suppressMessages(f(d, "category", "group", facet = "facet",
@@ -1697,11 +1677,10 @@ test_that("Keep each facet total for a one-category count gap", {
 
 test_that("A single alluvial stratum needs no bin counting", {
   skip_if_not_installed("ggalluvial")
-  f <- plt_alluvial
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(plt_alluvial, tabulate = function(bin, nbins, ...) {
     if (nbins == 1L && length(bin) == 4096L) stop("tabulated an alluvial total")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep.int("X", 4096L)), g = factor(rep.int("A", 4096L)))
   p <- suppressMessages(f(d, "x", "g", y_type = "count"))
   expect_identical(p$data$count, 4096L)
@@ -1711,12 +1690,11 @@ test_that("A single alluvial stratum needs no bin counting", {
 test_that("Uniform alluvial labels bypass repeated-count hashing", {
   skip_if_not_installed("ggalluvial")
   testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
-  f <- plt_alluvial
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, unique = function(x, ...) {
     if (is.numeric(x) && length(x) > 1024L && isTRUE(min(x) == max(x)))
       stop("hashed a constant set of alluvial labels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep(seq_len(1030L), each = 2L)), g = factor("case"))
   p <- suppressMessages(f(d, "x", "g", label_args = list(style = "count")))
   expect_identical(p$data$.label, rep.int("case (2)", 1030L))
@@ -1745,12 +1723,11 @@ test_that("Distinct sparse alluvial factor rows do not need a second lookup", {
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   d <- data.frame(cat = structure(2L * seq_len(135L), levels = sprintf("l%03d", 1:300), class = "factor"),
                   group = factor("one"))
-  fn <- plt_alluvial
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(plt_alluvial, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) >= 128L)
       stop("deduplicated ordered sparse alluvial rows")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "cat", "group", label_args = list(style = "none")))$data
   expect_identical(draw(fn), draw(plt_alluvial))
 })
@@ -1779,13 +1756,12 @@ test_that("Distinct ordered alluvial categories already establish facet pair ord
     group = factor(rep(c("A", "B"), n / 2L)), facet = rep(c("X", "Y"), n / 2L))
   run <- function(f) suppressMessages(f(d, "category", "group", facet = "facet",
      stratum_args = list(gap = 0), label_args = list(style = "none")))$data
-  f <- plt_alluvial
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(plt_alluvial, order = function(...) {
     exprs <- as.list(substitute(list(...)))[-1L]
     if (identical(exprs[[1L]], quote(category_codes)))
       stop("sorted alluvial facet pairs already ordered by category")
     base::order(...)
-  }), parent = environment(f))
+  })
   expected <- run(plt_alluvial)
   expect_identical(run(f), expected)
   expect_identical(sum(expected$count), n)
@@ -1796,12 +1772,11 @@ test_that("Every observed single-group alluvial stratum qualifies for its label"
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   d <- data.frame(x = factor(c("b", "a", "b"), levels = c("unused", "a", "b")),
                   g = factor("case"), facet = c("x", "y", "x"))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, which = function(x, ...) {
     if (identical(substitute(x), quote(stat$count > 0 & stat$percent >= label_args$min_pct)))
       stop("filtered positive labels in a single-group alluvial plot")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, "x", "g", facet = "facet",
       label_args = list(style = "count", min_pct = 1)))$data
   expect_identical(draw(f), draw(plt_alluvial))
@@ -1813,12 +1788,11 @@ test_that("Alluvial counts skip unused levels of a long uniform ordered factor",
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   d <- data.frame(x = ordered(rep("B", 1450L), levels = c("A", "B", "C")),
                   group = factor(rep(c("one", "two"), 725L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(plt_alluvial, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(nbins), quote(length(value_levels))) && length(bin) >= 1024L &&
         identical(nbins, 3L)) stop("tallied unused alluvial categories")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, "x", "group", label_args = list(style = "none")))$data
   expect_identical(draw(f), draw(plt_alluvial))
   expect_equal(sum(draw(f)$count), nrow(d))
@@ -1843,12 +1817,11 @@ test_that("Consecutive alluvial facet-category pairs retain their stratum counts
 test_that("Below-threshold alluvial strata do not allocate label row positions", {
   skip_if_not_installed("ggalluvial")
   d <- expand.grid(x = factor(letters[1:15]), g = factor(c("A", "B", "C")))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, which = function(x, ...) {
     if (identical(substitute(x), quote(stat$count > 0 & stat$percent >= label_args$min_pct)))
       stop("indexed invisible alluvial labels")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "x", "g", label_args = list(style = "name", min_pct = .7))$data
   expect_identical(draw(f), draw(plt_alluvial))
   expect_true(all(is.na(draw(f)$.label)))
@@ -1876,12 +1849,11 @@ test_that("Descending sparse alluvial categories preserve their level order and 
   n <- 1040L
   d <- data.frame(category = factor(seq.int(2L * n, 2L, by = -2L), levels = seq_len(3L * n)),
                   group = factor(rep("shared", n)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("hashed distinct descending alluvial codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "category", "group", label_args = list(style = "none"))$data
   expect_identical(draw(f), draw(plt_alluvial))
   expect_equal(sum(draw(f)$count), n)
@@ -1892,12 +1864,11 @@ test_that("Equal single-group alluvial captions are composed once", {
   testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   n <- 1250L
   d <- data.frame(x = factor(rep(seq_len(n), each = 3L)), g = factor("Cohort"))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(plt_alluvial, sprintf = function(fmt, ...) {
     if (identical(fmt, "%s (%s, %s)") && any(lengths(list(...)) > 1L))
       stop("repeated the same complete alluvial caption")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   p <- suppressMessages(f(d, "x", "g", label_args = list(style = "count_percent")))
   expect_identical(p$data$.label, rep.int("Cohort (3, 100.0%)", n))
   expect_identical(p$data$count, rep.int(3L, n))
@@ -1925,13 +1896,12 @@ test_that("Repeated sorted alluvial facet pairs reuse consecutive counts", {
   testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   d <- expand.grid(g = factor(c("A", "B")), x = factor(seq_len(60L)),
                    f = factor(seq_len(12L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(diff = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, diff = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(codes)) && length(x) >= 1024L)
       stop("differenced every repeated alluvial pair")
     base::diff(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, "x", "g", facet = "f",
     label_args = list(style = "none")))$data
   expect_identical(draw(f), draw(plt_alluvial))
@@ -1942,12 +1912,11 @@ test_that("Sparse alluvial factor runs retain counts and unused-level order", {
   testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   keys <- rep(seq.int(10L, 200L, by = 10L), each = 60L)
   dictionary <- sprintf("L%05d", seq_len(4000L))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == length(keys))
       stop("hashed sparse repeated alluvial factor codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (codes in list(keys, rev(keys))) {
     d <- data.frame(cat = structure(codes, levels = dictionary, class = c("ordered", "factor")),
                     group = factor("all"))
@@ -2034,23 +2003,21 @@ test_that("Sparse alluvial factors with one observed category share its stratum 
   lv <- paste0("v", seq_len(4200L))
   d <- data.frame(category = factor(rep(lv[[3100L]], 1800L), levels = lv),
                   group = factor(rep(c("a", "b"), 900L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+  f <- with_test_bindings(plt_alluvial, getNamespaceExports = function(ns) {
     if (identical(ns, "vctrs"))
       stop("enumerated uniform sparse alluvial factor codes")
     base::getNamespaceExports(ns)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "category", "group")$data, plt_alluvial(d, "category", "group")$data)
 })
 
 test_that("Singleton alluvial pairs populate exactly one group stratum", {
   d <- data.frame(category = letters[1:8], group = rep(c("b", "a"), 4L),
                   facet = rep(c("f1", "f2"), each = 4L))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+  f <- with_test_bindings(plt_alluvial, tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
     if (identical(substitute(bin), quote(count_id))) stop("tabulated singleton alluvial strata")
     base::tabulate(bin, nbins)
-  }), parent = environment(f))
+  })
   expected <- plt_alluvial(d, cat_var = "category", group = "group", facet = "facet")
   actual <- f(d, cat_var = "category", group = "group", facet = "facet")
   expect_identical(actual$data, expected$data)
@@ -2059,12 +2026,11 @@ test_that("Singleton alluvial pairs populate exactly one group stratum", {
 test_that("Alluvial calendar validity formats only distinct run values", {
   date <- as.Date("2025-08-08") + rep(c(0, NA, 2, 4), each = 600L)
   d <- data.frame(day = date, group = rep(c("a", "b"), length.out = length(date)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, as.character = function(x, ...) {
     if (identical(substitute(x), quote(value)) && inherits(x, "Date") && length(x) == nrow(d))
       stop("formatted every calendar row for validity")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "day", "group", label_args = list(style = "none")))$data
   expect_identical(run(f), run(plt_alluvial))
   expect_false(anyNA(run(f)$.cat_var))
@@ -2109,12 +2075,11 @@ test_that("Sorted repeated alluvial counts expand label text from their run size
   vals <- rep(stages, times = rep(2:3, each = 550L))
   d <- data.frame(stage = vals, group = "present")
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
-  f <- plt_alluvial
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_alluvial, match = function(x, table, ...) {
     if (identical(table, 2:3) && length(x) == length(stages))
       stop("matched repeated alluvial count labels once per stratum")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, cat_var = "stage", group = "group", label_args = list(style = "count"))
   expect_identical(draw(f)$data, draw(plt_alluvial)$data)
 })
@@ -2183,12 +2148,11 @@ test_that("Opposite logical alluvial endpoints establish both observed levels", 
   n <- 1240L
   flags <- rep(c(TRUE, FALSE), n / 2L)
   d <- data.frame(category = flags, group = rep(c("A", "B"), each = n / 2L))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(plt_alluvial, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(value)) && identical(list(...)[[1L]], flags))
       stop("scanned alluvial flags after finding both endpoint levels")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, cat_var = "category", group = "group"))[["data"]]
   expect_identical(run(f), run(plt_alluvial))
 })
@@ -2197,12 +2161,11 @@ test_that("Alluvial facet and category aliases use their observed factor codes d
   category <- factor(rep(c("C", "A", "B", "A"), 350L), levels = c("C", "A", "B", "unused"))
   d <- vctrs::new_data_frame(list(cat = category, facet = category,
     group = rep(c("case", "control"), 700L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(plot_input$.facet)))
       stop("packed redundant facet and category codes in alluvial pairs")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "cat", "group", facet = "facet",
     label_args = list(style = "none")))[["data"]]
   expect_identical(run(f), run(plt_alluvial))
@@ -2213,12 +2176,11 @@ test_that("Dense alluvial tables reuse counted strata for pair totals", {
   n <- 6000L
   d <- data.frame(x = factor(rep(letters[1:6], length.out = n)),
                   g = factor(rep(c("a", "b", "c"), each = n / 3L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+  f <- with_test_bindings(plt_alluvial, tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
     if (identical(substitute(bin), quote(pair_id)) && length(bin) == n)
       stop("retallied each alluvial row for its pair total")
     base::tabulate(bin, nbins)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "x", "g")$data
   expect_identical(draw(f), draw(plt_alluvial))
 
@@ -2228,12 +2190,11 @@ test_that("Positive alluvial label cutoffs use percentages directly", {
 
   d <- data.frame(x = rep(letters[1:5], each = 40L),
                   g = rep(c("a", "b"), times = c(160L, 40L)))
-  f <- plt_alluvial
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, which = function(x, ...) {
     expr <- paste(deparse(substitute(x)), collapse = " ")
     if (grepl("stat$count > 0 &", expr, fixed = TRUE)) stop("tested a second positive count for the label cutoff")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "x", "g", label_args = list(style = "count_percent", min_pct = .7))$data
   expect_identical(draw(f), draw(plt_alluvial))
   expect_identical(sum(!is.na(draw(f)$.label)), 5L)
@@ -2246,21 +2207,19 @@ test_that("Alluvial label ranges check count endpoints before testing uniformity
   d <- data.frame(category = factor(c(cats, tail(cats, 1L)), levels = cats))
   d$group <- factor("yes")
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
-  f <- plt_alluvial
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, min = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == n) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "category", "group", label_args = list(style = "count"), fmt_text = NULL, save = NULL))$data
   expect_identical(run(f), run(plt_alluvial))
 })
 
 test_that("A single alluvial pair counts groups from factor storage", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(plot_input$.group))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
   d <- data.frame(cat = factor(rep("A", 1400L)), group = rep(c("one", "two"), c(900L, 500L)))
   plot <- function(fn) fn(d, "cat", "group", fmt_text = NULL, save = NULL)$data
@@ -2268,11 +2227,10 @@ test_that("A single alluvial pair counts groups from factor storage", {
 })
 
 test_that("Ordered alluvial counts format their consecutive runs", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 1200L) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if(!"vec_run_sizes" %in% getNamespaceExports("vctrs"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
   cats <- sprintf("c%04d", 1:1200)
@@ -2307,8 +2265,7 @@ test_that("Repeated descending numeric alluvial keys use one signed ordering vec
   d <- data.frame(cat = rep(seq.int(350L, 1L) / 3, each = 4L),
                   group = factor(rep(c("a", "b"), n / 2L)))
   signed <- 0L
-  f <- plt_alluvial
-  environment(f) <- list2env(list(
+  f <- with_test_bindings(plt_alluvial,
     .save_sized = function(p, ...) p,
     "-" = function(x, y) {
       if (missing(y) && identical(substitute(x), quote(value)) && length(x) == n) {
@@ -2317,9 +2274,8 @@ test_that("Repeated descending numeric alluvial keys use one signed ordering vec
       }
       if (missing(y)) base::"-"(x) else base::"-"(x, y)
     }
-  ), parent = environment(f))
-  expected <- plt_alluvial
-  environment(expected) <- list2env(list(.save_sized = function(p, ...) p), parent = environment(expected))
+  )
+  expected <- with_test_bindings(plt_alluvial, .save_sized = function(p, ...) p)
   draw <- function(fn) suppressMessages(fn(d, "cat", "group", label_args = list(style = "none")))$data
   expect_identical(draw(f), draw(expected))
   expect_identical(signed, 1L)
@@ -2333,11 +2289,10 @@ test_that("Probe calendar repetition before looking up alluvial run support", {
 })
 
 test_that("Read sorted alluvial calendar labels from their run ends", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes))) && exists("ordered", parent.frame(), inherits = FALSE)) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = as.Date("2026-01-01") + rep(1:24, each = 60), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2346,11 +2301,10 @@ test_that("Read sorted alluvial calendar labels from their run ends", {
 })
 
 test_that("Generate decreasing sparse alluvial ranks in the required order", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("unnecessary rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = ordered(rep(7:1, each = 200L), levels = 1:1900), g = c("j", "m"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2359,11 +2313,10 @@ test_that("Generate decreasing sparse alluvial ranks in the required order", {
 })
 
 test_that("Extract integer alluvial categories at cumulative counts", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(1:30, each = 48L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2372,11 +2325,10 @@ test_that("Extract integer alluvial categories at cumulative counts", {
 })
 
 test_that("Avoid rechecking integer alluvial labels for formatting collisions", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(value_levels))) stop("unnecessary anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(c(7L, 0L, -3L, 7L), 50L), g = factor(c("a", "b")))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2385,11 +2337,10 @@ test_that("Avoid rechecking integer alluvial labels for formatting collisions", 
 })
 
 test_that("Reuse consecutive pair boundaries when extracting alluvial strata", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(pair_id))) stop("unnecessary duplicated call")
     base::`duplicated`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(1:10, each = 120), g = c("a", "b"), panel = rep(1:2, each = 600))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2398,11 +2349,10 @@ test_that("Reuse consecutive pair boundaries when extracting alluvial strata", {
 })
 
 test_that("Sum alluvial strata without copying them into a matrix", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("matrix" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "matrix" = function(x, ...) {
     if (identical(substitute(x), quote(stratum_counts))) stop("unnecessary matrix call")
     base::`matrix`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(1:5, 80), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2411,11 +2361,10 @@ test_that("Sum alluvial strata without copying them into a matrix", {
 })
 
 test_that("Check calendar completeness at the ends of alluvial runs", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes))) && exists("required", parent.frame(), inherits = FALSE)) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = as.Date("2026-01-01") + rep(1:24, each = 60), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2424,11 +2373,10 @@ test_that("Check calendar completeness at the ends of alluvial runs", {
 })
 
 test_that("Defer calendar run discovery until duplicate timestamps are found", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "getNamespaceExports" = function(x, ...) {
     if (exists("calendar", parent.frame(), inherits = FALSE)) stop("unnecessary getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = as.Date("2000-01-01") + 1:1050, g = factor("one"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2437,11 +2385,10 @@ test_that("Defer calendar run discovery until duplicate timestamps are found", {
 })
 
 test_that("Use the retained row count for a single alluvial pair", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(stratum_counts))) stop("unnecessary sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = "one", g = rep(letters[1:5], 3))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2450,11 +2397,10 @@ test_that("Use the retained row count for a single alluvial pair", {
 })
 
 test_that("Use unreplicated pair codes in single group alluvial tables", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(facet_codes)) || identical(substitute(x), quote(category_codes))) stop("unnecessary rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:4], 12L), g = "a")
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2463,11 +2409,10 @@ test_that("Use unreplicated pair codes in single group alluvial tables", {
 })
 
 test_that("Use the group code sequence for one alluvial category pair", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("rep" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "rep" = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(n_groups)))) stop("unnecessary rep call")
     base::`rep`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = "one", g = rep(letters[1:4], 6L))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2476,11 +2421,10 @@ test_that("Use the group code sequence for one alluvial category pair", {
 })
 
 test_that("Omit alluvial annotation scans when no labels qualify", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(stat$.label))) stop("unnecessary is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2489,11 +2433,10 @@ test_that("Omit alluvial annotation scans when no labels qualify", {
 })
 
 test_that("Use declared group levels for complete alluvial annotations", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("as.character" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "as.character" = function(x, ...) {
     if (is.factor(x) && length(x) == 6L) stop("unnecessary as.character call")
     base::`as.character`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2502,11 +2445,10 @@ test_that("Use declared group levels for complete alluvial annotations", {
 })
 
 test_that("Use known group blocks when interleaving alluvial gap levels", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(stat$.group))) stop("unnecessary as.integer call")
     base::`as.integer`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2515,11 +2457,10 @@ test_that("Use known group blocks when interleaving alluvial gap levels", {
 })
 
 test_that("Reuse alluvial pair totals directly for a single spacer", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(observed$group_total))) stop("unnecessary rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2528,11 +2469,10 @@ test_that("Reuse alluvial pair totals directly for a single spacer", {
 })
 
 test_that("Assign single alluvial spacer factors from existing pair columns", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(observed$.facet))) stop("unnecessary rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
@@ -2541,11 +2481,10 @@ test_that("Assign single alluvial spacer factors from existing pair columns", {
 })
 
 test_that("Compute alluvial facet gap maxima from existing pair indices", {
-  f <- plt_alluvial
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(plt_alluvial, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(observed$.facet))) stop("unnecessary as.integer call")
     base::`as.integer`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ggalluvial")
   d <- data.frame(cat = rep(letters[1:3], 12L), g = c("a", "b"), panel = rep(1:2, each = 18L))
   local_mocked_bindings(.save_sized = function(plot, ...) plot)

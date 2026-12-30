@@ -1,3 +1,9 @@
+expect_native_boxplot <- function(plot, reference) {
+  built <- ggplot2::ggplot_build(plot)
+  expect_identical(built$data, ggplot2::ggplot_build(reference)$data)
+  expect_s3_class(ggplot2::ggplot_gtable(built), "gtable")
+}
+
 test_that("boxplot controls reject dimensional flags and option lists", {
   expect_error(fmt_boxplot(stop("plot evaluated"), inherit.aes = matrix(TRUE)), "inherit.aes")
   args <- structure(list(0.2), dim = c(1L, 1L), names = "width")
@@ -30,9 +36,9 @@ test_that("independent boxplots retain explicit data and complete mappings", {
     width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
   expect_identical(q$layers[[2L]]$data, external)
   expect_identical(q$layers[[2L]]$inherit.aes, FALSE)
-  expect_equal(ggplot2::ggplot_build(q)$data[[2L]]$middle, c(22.5, 26.5))
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(native)$data)
+  layers <- ggplot2::ggplot_build(q)$data
+  expect_equal(layers[[2L]]$middle, c(22.5, 26.5))
+  expect_identical(layers, ggplot2::ggplot_build(native)$data)
   expect_identical(args$data, external)
   expect_length(p$layers, 1L)
 })
@@ -177,10 +183,11 @@ test_that("explicit outlier shapes render like native layers", {
     q <- fmt_boxplot(p, list(outlier.shape = shape))
     native <- p + ggplot2::geom_boxplot(width = 0.3, alpha = 0.2,
       na.rm = TRUE, outlier.shape = shape)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_identical(point_shapes(ggplot2::ggplotGrob(q)),
-                     point_shapes(ggplot2::ggplotGrob(native)))
+    actual <- ggplot2::ggplot_build(q)
+    reference <- ggplot2::ggplot_build(native)
+    expect_identical(actual$data, reference$data)
+    expect_identical(point_shapes(ggplot2::ggplot_gtable(actual)),
+                     point_shapes(ggplot2::ggplot_gtable(reference)))
   }
   expect_identical(is.na(point_shapes(ggplot2::ggplotGrob(fmt_boxplot(p)))), TRUE)
   q <- fmt_boxplot(fmt_boxplot(p, list(outlier.shape = 16)),
@@ -238,8 +245,9 @@ test_that("explicit NULL position mappings remain cleared in both orientations",
     expected <- ggplot2::ggplot_build(native)$data
     q <- fmt_boxplot(case$plot, list(mapping = case$mapping), inherit.aes = FALSE)
     expect_identical(q$layers[[2L]]$mapping, case$mapping)
-    expect_identical(ggplot2::ggplot_build(q)$data, expected)
-    expect_equal(nrow(ggplot2::ggplot_build(q)$data[[2L]]), 1L)
+    layers <- ggplot2::ggplot_build(q)$data
+    expect_identical(layers, expected)
+    expect_equal(nrow(layers[[2L]]), 1L)
   }
 })
 
@@ -266,9 +274,9 @@ test_that("annotation layers are not selected as automatic boxplot samples", {
     q <- fmt_boxplot(p, inherit.aes = FALSE)
     native <- p + ggplot2::geom_boxplot(data = d, ggplot2::aes(x, y),
       inherit.aes = FALSE, width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_equal(ggplot2::ggplot_build(q)$data[[3L]]$middle, c(5.5, 15.5))
+    layers <- ggplot2::ggplot_build(q)$data
+    expect_identical(layers, ggplot2::ggplot_build(native)$data)
+    expect_equal(layers[[3L]]$middle, c(5.5, 15.5))
   }
 })
 
@@ -522,9 +530,7 @@ test_that("explicit vector mappings remain deferred on an empty plot", {
   expect_identical(calls, 0L)
   native <- p + ggplot2::geom_boxplot(mapping = mapping, inherit.aes = FALSE,
     width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(native)$data)
-  expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+  expect_native_boxplot(q, native)
 })
 
 test_that("range-only blank layers are tried after ordinary sample layers", {
@@ -589,9 +595,7 @@ test_that("scalar fixed source coordinates align independent boxplots", {
       native <- p + ggplot2::geom_boxplot(data = d, mapping = case$expected,
         orientation = case$orientation, inherit.aes = FALSE,
         width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-      expect_identical(ggplot2::ggplot_build(q)$data,
-                       ggplot2::ggplot_build(native)$data)
-      expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+      expect_native_boxplot(q, native)
       expect_length(p$layers, 1L)
     }
   }
@@ -664,9 +668,7 @@ test_that("automatic boxplots use raw positions instead of computed source mappi
     native <- p + ggplot2::geom_boxplot(data = d, ggplot2::aes(x = value),
       inherit.aes = FALSE, orientation = "y", width = 0.3, alpha = 0.2,
       na.rm = TRUE, outlier.shape = NA)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_native_boxplot(q, native)
   }
   p <- ggplot2::ggplot(d, ggplot2::aes(value, ggplot2::after_stat(density))) +
     ggplot2::geom_density()
@@ -687,9 +689,8 @@ test_that("automatic staged positions keep their raw expression and environment"
   q <- fmt_boxplot(p, inherit.aes = FALSE)
   native <- p + ggplot2::geom_boxplot(data = d, ggplot2::aes(x = 1, y = value + shift),
     inherit.aes = FALSE, width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-  expect_no_warning(ggplot2::ggplot_build(q))
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(native)$data)
+  expect_no_warning(built <- ggplot2::ggplot_build(q))
+  expect_identical(built$data, ggplot2::ggplot_build(native)$data)
   expect_identical(rlang::get_expr(p$layers[[1L]]$mapping$y),
                    quote(stage(value + shift, after_scale = y + 10)))
 })
@@ -841,9 +842,7 @@ test_that("automatic positions accept anonymous and dynamic function calls", {
     q <- fmt_boxplot(p, inherit.aes = FALSE)
     native <- p + ggplot2::geom_boxplot(data = d, mapping = mapping,
       inherit.aes = FALSE, width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_native_boxplot(q, native)
   }
 })
 
@@ -869,9 +868,7 @@ test_that("identity notches retain auxiliary mappings and layer overrides", {
         stat = "identity", notch = TRUE, inherit.aes = FALSE, width = 0.3,
         alpha = 0.2, na.rm = TRUE, outlier.shape = NA),
         "Ignoring unknown aesthetics:.*notchlower")
-      expect_identical(ggplot2::ggplot_build(q)$data,
-                       ggplot2::ggplot_build(native)$data)
-      expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+      expect_native_boxplot(q, native)
     }
   }
   expect_warning(p <- ggplot2::ggplot(d, mappings[[1L]]) +
@@ -898,9 +895,7 @@ test_that("identity variable widths retain the source width ratios", {
       stat = "identity", varwidth = TRUE, inherit.aes = FALSE, width = 0.3,
       alpha = 0.2, na.rm = TRUE, outlier.shape = NA),
       "Ignoring unknown aesthetics:.*relvarwidth")
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_native_boxplot(q, native)
   }
 })
 
@@ -940,9 +935,7 @@ test_that("variable widths cannot mutate a position shared with the source layer
   native <- p + ggplot2::geom_boxplot(varwidth = TRUE,
     position = ggplot2::position_dodge2(width = 0.8, preserve = "single"),
     width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(native)$data)
-  expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+  expect_native_boxplot(q, native)
 })
 
 test_that("added boxplot layers do not retain unrelated source data", {
@@ -998,9 +991,7 @@ test_that("automatic positions retain raw stages nested inside expressions", {
     q <- fmt_boxplot(p, inherit.aes = FALSE)
     native <- p + ggplot2::geom_boxplot(data = d, mapping = case$raw,
       inherit.aes = FALSE, width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_native_boxplot(q, native)
     expect_identical(p$mapping, case$source)
   }
   d$value <- matrix(1:40, nrow = 20)
@@ -1058,9 +1049,7 @@ test_that("identity overlays retain outlier mappings when shape is explicit", {
       expect_warning(native <- p + ggplot2::geom_boxplot(data = d, mapping = mapping,
         stat = "identity", outlier.shape = shape, inherit.aes = FALSE,
         width = 0.3, alpha = 0.2, na.rm = TRUE), "Ignoring unknown aesthetics:.*outliers")
-      expect_identical(ggplot2::ggplot_build(q)$data,
-                       ggplot2::ggplot_build(native)$data)
-      expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+      expect_native_boxplot(q, native)
     }
     expect_no_warning(q <- fmt_boxplot(p,
       list(stat = "identity", outlier.shape = 8, outliers = FALSE), inherit.aes = FALSE))
@@ -1082,9 +1071,7 @@ test_that("identity overlays combine mapped axes with fixed summary arguments", 
       width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
     expect_s3_class(ggplot2::ggplotGrob(native), "gtable")
     q <- fmt_boxplot(p, c(list(stat = "identity"), case$fixed), inherit.aes = FALSE)
-    expect_identical(ggplot2::ggplot_build(q)$data,
-                     ggplot2::ggplot_build(native)$data)
-    expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+    expect_native_boxplot(q, native)
   }
 })
 
@@ -1096,9 +1083,7 @@ test_that("identity overlays combine mapped and fixed summary statistics", {
   native <- p + ggplot2::geom_boxplot(data = d, mapping = mapping, stat = "identity",
     upper = 8, inherit.aes = FALSE, width = 0.3, alpha = 0.2, na.rm = TRUE, outlier.shape = NA)
   q <- fmt_boxplot(p, list(stat = "identity", upper = 8), inherit.aes = FALSE)
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(native)$data)
-  expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+  expect_native_boxplot(q, native)
   expect_error(fmt_boxplot(p, list(stat = "identity", upper = NULL), inherit.aes = FALSE),
                "Cannot resolve boxplot data and position mappings")
 })
@@ -1264,11 +1249,10 @@ test_that("Explicit fixed boxplot axis positions need no source discovery", {
   data <- data.frame(y = c(2, 3, 5, 8, 10, 11))
   p <- ggplot2::ggplot()
   args <- list(mapping = ggplot2::aes(y = y), data = data, x = 1)
-  f <- fmt_boxplot
-  environment(f) <- list2env(list(Filter = function(f, x) {
+  f <- with_test_bindings(fmt_boxplot, Filter = function(f, x) {
     if (identical(substitute(x), quote(p$layers))) stop("searched the plot for explicit box coordinates")
     base::Filter(f, x)
-  }), parent = environment(f))
+  })
   expected <- fmt_boxplot(p, boxplot.args = args, inherit.aes = FALSE)
   result <- f(p, boxplot.args = args, inherit.aes = FALSE)
   expect_identical(ggplot2::layer_data(result), ggplot2::layer_data(expected))
@@ -1280,11 +1264,10 @@ test_that("Boxplot resolution only looks up columns referred to by its mapping",
   data <- cbind(data, as.data.frame(extra))
   p <- ggplot2::ggplot(data) + ggplot2::geom_point(ggplot2::aes(x, y))
   control <- fmt_boxplot(p, boxplot.args = list(mapping = ggplot2::aes(x)), inherit.aes = FALSE)
-  fn <- fmt_boxplot
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(fmt_boxplot, unique = function(x, ...) {
     if (is.character(x) && length(x) > 1024L) stop("combined every boxplot source column")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(p, boxplot.args = list(mapping = ggplot2::aes(x)), inherit.aes = FALSE)
   expect_identical(ggplot2::layer_data(out, 2), ggplot2::layer_data(control, 2))
 })

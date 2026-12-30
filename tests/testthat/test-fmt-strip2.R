@@ -1322,11 +1322,10 @@ test_that("unique facet keys use their positional strip labels directly", {
 })
 
 test_that("plain strip replacements reuse their complete label order", {
-  fn <- .fmt_strip_labeller
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(.fmt_strip_labeller, "unique" = function(x, ...) {
     if (identical(x, c("a", "b"))) stop("unnecessary unique in .fmt_strip_labeller")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   lookup <- fn(ggplot2::label_value, "facet", c("A", "B"))
   expect_identical(lookup(data.frame(facet = c("a", "b"))), list(facet = c("A", "B")))
   expect_identical(lookup(data.frame(facet = c("a", "b", "a"))), list(facet = c("A", "B", "A")))
@@ -1347,12 +1346,11 @@ test_that("Partial strip labels keep cross-variable text", {
 test_that("Exact named strip replacements reuse the supplied label sequence", {
   d <- data.frame(f = letters[1:4])
   labels <- c(a = "first", b = NA, c = "third", d = "fourth")
-  f <- .fmt_strip_labeller
-  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+  f <- with_test_bindings(.fmt_strip_labeller, setdiff = function(x, y, ...) {
     if (identical(substitute(x), quote(names(replacement))) && identical(x, y))
       stop("compared already aligned strip label keys")
     base::setdiff(x, y, ...)
-  }), parent = environment(f))
+  })
   apply_labels <- function(fn) fn(ggplot2::label_value, "f", labels)(d)
   expect_identical(apply_labels(f), apply_labels(.fmt_strip_labeller))
   expect_identical(apply_labels(f)$f, c("first", "b", "third", "fourth"))
@@ -1361,11 +1359,10 @@ test_that("Exact named strip replacements reuse the supplied label sequence", {
 test_that("Nested strip grid placement avoids repeated child indexing", {
   p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
   nested <- (p | p) / (p | p)
-  f <- fmt_strip2
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(fmt_strip2, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_along(p)))) stop("indexed children again for strip layout")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) lapply(.to_plot_list(fn(nested, c("L", "R"), c("A", "B"), ncol = 2),
     recurse = TRUE)$plots, function(p) vapply(.fmt_strip_text(p), `[[`, character(1), "label"))
   expect_identical(draw(f), draw(fmt_strip2))
@@ -1387,25 +1384,23 @@ test_that("Top-only strip labels need no per-row right edge calculation", {
 test_that("Simple column-major strip grids reuse their known cell positions", {
   p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) + ggplot2::geom_point()
   pw <- patchwork::wrap_plots(rep(list(p), 6L), ncol = 2, byrow = FALSE)
-  f <- fmt_strip2
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(fmt_strip2, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_len(n))) && is.function(FUN) &&
         any(grepl("child_index", deparse(body(FUN)), fixed = TRUE)))
       stop("built child grids for ordinary strip cells")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) patchwork::patchworkGrob(fn(pw, c("L", "R"), LETTERS[1:3]))$layout
   expect_identical(draw(f), draw(fmt_strip2))
 })
 
 test_that("Repeated named facet strip keys retain the same label vector", {
   n <- 1800L
-  make <- .fmt_strip_labeller
-  environment(make) <- list2env(list(setdiff = function(x, y, ...) {
+  make <- with_test_bindings(.fmt_strip_labeller, setdiff = function(x, y, ...) {
     if (identical(substitute(y), quote(keys)) && length(y) >= 1024L)
       stop("compared every repeated strip key to replacement names")
     base::setdiff(x, y, ...)
-  }), parent = environment(make))
+  })
   label <- make(ggplot2::label_value, "key", c(alpha = "Updated"))
   expect_identical(label(data.frame(key = rep("alpha", n))), list(key = rep("Updated", n)))
   expect_warning(actual <- label(data.frame(key = rep("other", n))), "match no level")
@@ -1437,11 +1432,10 @@ test_that("Small flat strip grids skip nested row and column offsets", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Width, Petal.Width)) + ggplot2::geom_point()
   flat <- patchwork::wrap_plots(p, p, ncol = 2L)
   original <- fmt_strip2
-  f <- original
-  environment(f) <- list2env(list(cumsum = function(x) {
+  f <- with_test_bindings(original, cumsum = function(x) {
     if (identical(substitute(x), quote(row_sizes))) stop("built nested strip offsets")
     base::cumsum(x)
-  }), parent = environment(f))
+  })
   actual <- f(flat, top_label = c("First", "Second"))
   reference <- original(flat, top_label = c("First", "Second"))
   expect_identical(actual$patches$layout, reference$patches$layout)
@@ -1453,12 +1447,11 @@ test_that("Repeated named strip runs match their labels before expansion", {
   n <- 900L
   values <- data.frame(key = rep(c("a", "b", "a", "c"), each = n))
   labels <- c(a = "Alpha", b = "Beta", c = "Gamma")
-  f <- .fmt_strip_labeller
-  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+  f <- with_test_bindings(.fmt_strip_labeller, setdiff = function(x, y, ...) {
     if (identical(substitute(y), quote(keys)) && length(y) >= 1024L)
       stop("looked up every repeated strip key")
     base::setdiff(x, y, ...)
-  }), parent = environment(f))
+  })
   actual <- f(ggplot2::label_value, "key", labels)(values)
   expect_identical(actual, .fmt_strip_labeller(ggplot2::label_value, "key", labels)(values))
   expect_identical(actual$key, rep(c("Alpha", "Beta", "Alpha", "Gamma"), each = n))
@@ -1554,14 +1547,13 @@ test_that("Consecutive same-colour headers reuse the contrast result", {
 test_that("Fully supplied strip captions and fills reuse their vectors", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
   grid <- patchwork::wrap_plots(p, p, p, p, ncol = 2L)
-  f <- fmt_strip2
-  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+  f <- with_test_bindings(fmt_strip2, rep_len = function(x, length.out) {
     if (length(x) == length.out && is.null(attributes(x)) &&
         deparse(substitute(x)) %in% c("top_label", "right_label", "top_fill", "right_fill")) {
       stop("performed redundant work")
     }
     base::rep_len(x, length.out)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     out <- fn(grid, top_label = c("Left", "Right"), right_label = c("Upper", "Lower"),
               top_fill = c("red", "blue"), right_fill = c("ivory", "wheat"), top_right_fill = NULL)

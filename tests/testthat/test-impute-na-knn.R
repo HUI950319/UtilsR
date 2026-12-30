@@ -810,12 +810,11 @@ test_that("KNN donor counts use direct missing totals", {
 test_that("scaled complete KNN predictors skip observation restoration masks", {
   d <- data.frame(x = c(1, NA, 3, 4), y = 1e15 + c(1, 2, 3, 4))
   expected <- impute_na_knn(d, k = 1, verbose = FALSE)
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(original)) && identical(x, d$y))
       stop("complete predictor missingness rescanned")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1, verbose = FALSE), expected)
 })
 
@@ -928,33 +927,30 @@ test_that("complete KNN results do not allocate a final missing mask", {
   skip_if_not_installed("VIM")
   d <- data.frame(value = c(4, 7, NA, 2, 8), partner = c(1, 2, 2, 4, 5))
   expected <- impute_na_knn(d, k = 1, verbose = FALSE)
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(x, expected$value)) stop("scanned every row of a complete KNN result")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1, verbose = FALSE), expected)
 })
 
 test_that("integer KNN predictors skip numeric range stabilisation work", {
   skip_if_not_installed("VIM")
   d <- data.frame(query = c(-1, 0, 1, NA, 4), predictor = c(0L, 4L, 9L, 10L, 20L))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(range = function(x, ...) {
+  fn <- with_test_bindings(impute_na_knn, range = function(x, ...) {
     if (identical(x, d[["predictor"]])) stop("measured a range for an ordinary integer KNN predictor")
     base::range(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("KNN checks double infinities with scalar extrema", {
   value <- c(0, 2, NA_real_, 3, 5)
   d <- data.frame(value = value, aux = c(0, 1, 2, 3, 4))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(is.infinite = function(x) {
+  fn <- with_test_bindings(impute_na_knn, is.infinite = function(x) {
     if (identical(x, value)) stop("allocated a KNN infinity mask for plain values")
     base::is.infinite(x)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("VIM")
   expect_identical(fn(d, k = 1L), impute_na_knn(d, k = 1L))
   d$value[1L] <- Inf
@@ -966,12 +962,11 @@ test_that("KNN checks double infinities with scalar extrema", {
 test_that("KNN backend preparation reuses validated numeric extrema", {
   skip_if_not_installed("VIM")
   d <- data.frame(target = c(2, 4, NA_real_, 9), depth = c(0.3, 0.4, 0.9, 1.1))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(range = function(x, ...) {
+  fn <- with_test_bindings(impute_na_knn, range = function(x, ...) {
     if (identical(substitute(x), quote(values)) && is.double(x) && !is.object(x))
       stop("recomputed a validated KNN double range")
     base::range(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
   d$depth <- d$depth + 1e10
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
@@ -1001,13 +996,12 @@ test_that("complete labelled predictors do not build a restoration lookup", {
   skip_if_not_installed("haven")
   d <- data.frame(x = c(NA_real_, 2, 3, 4), complete = haven::labelled(c(1, 2, 1, 2)),
                   target = haven::labelled(c(8, NA_real_, 8, 9)))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(impute_na_knn, match = function(x, table, ...) {
     if (identical(substitute(x), quote(seq_len(nlevels(categories)))) &&
         identical(get("var_name", envir = parent.frame()), "complete"))
       stop("built a restoration lookup for a complete KNN label")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(d, k = 1L, verbose = FALSE)
   expect_identical(result, impute_na_knn(d, k = 1L, verbose = FALSE))
   expect_identical(result$complete, d$complete)
@@ -1017,22 +1011,20 @@ test_that("complete labelled predictors do not build a restoration lookup", {
 test_that("ordinary KNN keeps initial missing column positions", {
   skip_if_not_installed("VIM")
   d <- data.frame(x = c(NA, 2L, 3L, 4L), keep = 1:4, y = c(0, NA, 0, 1))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(impute_na_knn, match = function(x, table, ...) {
     if (identical(substitute(x), quote(vars_with_missing)))
       stop("rematched KNN column names after missingness classification")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("ordinary KNN weights retain existing weighted and fallback means", {
   skip_if_not_installed("VIM")
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(impute_na_knn, is.finite = function(x) {
     if (identical(substitute(x), quote(weights))) stop("allocated a donor weight finiteness mask")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(kNN = function(data, variable, k, numFun, ...) {
     x <- c(2, 4, 8)
     expect_equal(numFun(x, weights = c(0.5, 0, 1)), 6)
@@ -1049,45 +1041,41 @@ test_that("complete labelled integer predictors skip restoration code conversion
   skip_if_not_installed("VIM")
   skip_if_not_installed("haven")
   d <- data.frame(x = c(0, 1, NA_real_, 2), g = haven::labelled(c(1L, 2L, 1L, 2L)))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(as.integer = function(x, ...) {
+  fn <- with_test_bindings(impute_na_knn, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(categories))) stop("converted unused restoration codes for a complete KNN predictor")
     base::as.integer(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("ordinary KNN data bypass empty labelled conversion", {
   skip_if_not_installed("VIM")
   d <- data.frame(x = c(1, 2, 3, NA), group = factor(c("a", "a", "b", "b")))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list("[<-" = function(x, i, ..., value) {
+  fn <- with_test_bindings(impute_na_knn, "[<-" = function(x, i, ..., value) {
     if (identical(substitute(i), quote(labelled_cols)) && !any(i))
       stop("replaced an empty KNN labelled selection")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("KNN starts observed rows from the first column mask", {
   skip_if_not_installed("VIM")
   d <- data.frame(a = c(1, NA, 3, 4, 8, 9), b = c(1, 2, NA, 4, 8, 9))
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(impute_na_knn, rep = function(x, ...) {
     if (isFALSE(x) && identical(substitute(list(...))[[2L]], quote(nrow(data_for_impute))))
       stop("allocated an empty KNN eligibility mask")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, k = 1L, verbose = FALSE),
                    impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("complete tibble KNN inputs return before frame coercion", {
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(as.data.frame = function(x, ...) {
+  fn <- with_test_bindings(impute_na_knn, as.data.frame = function(x, ...) {
     if (inherits(x, "tbl_df") && !any(vapply(x, anyNA, logical(1)))) stop("coerced a complete tibble")
     base::as.data.frame(x, ...)
-  }), parent = environment(fn))
+  })
   d <- tibble::tibble(x = 1:7, group = rep(letters[1:2], length.out = 7L))
   expect_identical(fn(d, k = 1L, verbose = FALSE), d)
   skip_if_not_installed("VIM")
@@ -1096,11 +1084,10 @@ test_that("complete tibble KNN inputs return before frame coercion", {
 })
 
 test_that("ordinary KNN columns skip bounds-warning handlers", {
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list("suppressWarnings" = function(expr, ...) {
+  fn <- with_test_bindings(impute_na_knn, "suppressWarnings" = function(expr, ...) {
     if (identical(substitute(expr), quote(c(min(x, na.rm = TRUE), max(x, na.rm = TRUE))))) stop("unnecessary suppressWarnings in impute_na_knn")
     base::suppressWarnings(expr, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = c(1, 2, NA, 4), z = c(8, 9, 10, 11), g = factor(c("a", "a", "b", "b")))
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
   d$z[1L] <- Inf
@@ -1108,12 +1095,11 @@ test_that("ordinary KNN columns skip bounds-warning handlers", {
 })
 
 test_that("plain KNN frames skip optional class inspections", {
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(inherits = function(x, what, ...) {
+  fn <- with_test_bindings(impute_na_knn, inherits = function(x, what, ...) {
     if (identical(what, "haven_labelled") && !is.object(x) && length(x) == 12L)
       stop("checked optional class for ordinary KNN data")
     base::inherits(x, what, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = c(1, NA, 3:12), z = 1:12)
   expect_identical(fn(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
   d$z <- haven::labelled(d$z, c(one = 1L))
@@ -1139,11 +1125,10 @@ test_that("complete KNN donors skip missing-value removal in weighted means", {
 })
 
 test_that("KNN result checks reuse ordinary factor codes for complete targets", {
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(impute_na_knn, "is.na" = function(x) {
     if (is.factor(x) && length(x) == 5L && !anyNA(unclass(x)) && identical(substitute(x), quote(x))) stop("unexpected is.na in impute_na_knn")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(g = factor(c("a", "a", NA, "b", "b")), x = c(1, 1, 1, 8, 8))
   expect_identical(fn(d, k = 1L, verbose = FALSE)$g, factor(c("a", "a", "a", "b", "b")))
@@ -1209,21 +1194,19 @@ test_that("Constant sparse KNN predictors reuse their known code", {
   levels <- c(paste0("old", seq_len(128L)), NA_character_)
   x <- structure(rep.int(129L, 24L), levels = levels, class = "factor")
   d <- data.frame(main = c(1:23, NA), id = 1:24, group = x)
-  f <- impute_na_knn
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(impute_na_knn, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("rematched a complete sparse KNN predictor")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Insufficient KNN donors are reported before the optional backend loads", {
   d <- data.frame(value = c(NA_real_, NA_real_, 1, 2), predictor = 1:4)
-  f <- impute_na_knn
-  environment(f) <- list2env(list(requireNamespace = function(package, ...) {
+  f <- with_test_bindings(impute_na_knn, requireNamespace = function(package, ...) {
     if (identical(package, "VIM")) stop("loaded VIM before checking donor counts")
     base::requireNamespace(package, ...)
-  }), parent = environment(f))
+  })
   expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
 })
 
@@ -1232,12 +1215,11 @@ test_that("Ordered complete labelled predictors skip matching every numeric code
   skip_if_not_installed("haven")
   d <- data.frame(value = c(NA_real_, seq_len(1099L)),
                   predictor = haven::labelled(as.double(seq_len(1100L)), labels = c(first = 1)))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(impute_na_knn, match = function(x, table, ...) {
     if (identical(substitute(table), quote(raw)) && length(table) >= 1024L)
       stop("matched ordered labelled KNN codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(kNN = function(data, variable, ...) {
     data[[variable]][1L] <- 4
     data
@@ -1254,12 +1236,11 @@ test_that("Typed KNN restoration reuses the original donor missing positions", {
                   count = bit64::as.integer64(c(1L, NA_integer_, 3:8)),
                   predictor = 1:8)
   expected <- impute_na_knn(d, k = 1, verbose = FALSE)
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(original)) && inherits(x, c("Date", "integer64")))
       stop("rescanned missing rows of a typed KNN column")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1, verbose = FALSE), expected)
 })
 
@@ -1267,13 +1248,12 @@ test_that("KNN keeps full row coverage without rechecking the completed mask", {
   skip_if_not_installed("VIM")
   d <- data.frame(a = c(1, NA, 3, 4, 5), b = c(NA, 2, 3, 4, 5))
   want <- impute_na_knn(d, k = 1L, verbose = FALSE)
-  f <- impute_na_knn
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(impute_na_knn, all = function(..., na.rm = FALSE) {
     expr <- as.list(substitute(list(...)))[-1L]
     if (identical(expr, list(quote(observed_rows))) && length(list(...)[[1L]]) == nrow(d))
       stop("rescanned full KNN observation coverage")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1L, verbose = FALSE), want)
 })
 
@@ -1291,11 +1271,10 @@ test_that("KNN contiguous sparse factor recoding preserves the explicit NA level
     data
   }, .package = "VIM")
   ref <- impute_na_knn(d, k = 1L, verbose = FALSE)
-  f <- impute_na_knn
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(impute_na_knn, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched contiguous sparse KNN codes")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1L, verbose = FALSE), ref)
   expect_identical(as.integer(ref$key)[n], 81L)
   expect_true(is.na(levels(ref$key)[81L]))
@@ -1304,12 +1283,11 @@ test_that("KNN contiguous sparse factor recoding preserves the explicit NA level
 test_that("Labelled KNN restores donor rows without rechecking the original column", {
   skip_if_not_installed("VIM")
   skip_if_not_installed("haven")
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(original)) && inherits(x, "haven_labelled"))
       stop("rescanned original labelled missing values")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   for (x in list(haven::labelled_spss(c(1, 2, 99, NA_real_), c(Unknown = 99), na_values = 99),
                  haven::labelled(c("a", "b", NA, NA), c(B = "b")))) {
     d <- data.frame(value = x, helper = c(0, 10, 10, 10))
@@ -1336,11 +1314,10 @@ test_that("Recoding sparse KNN factor predictors preserves the requested neighbo
 test_that("Complete KNN time columns use native completeness checks", {
   dates <- as.Date("2020-01-01") + seq_len(1400L)
   d <- data.frame(day = dates, instant = as.POSIXct(dates), span = as.difftime(seq_along(dates), units = "mins"))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, anyNA = function(x, ...) {
     if (inherits(x, c("Date", "POSIXct", "difftime"))) stop("checked classed time completeness before KNN")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, verbose = FALSE), d)
 })
 
@@ -1349,12 +1326,11 @@ test_that("KNN factor restoration reuses the originally missing row positions", 
   value <- structure(c(1L, 2L, NA_integer_, 2L), levels = c("observed", NA_character_),
                      class = c("ordered", "factor"))
   d <- data.frame(value = value, x = c(0, 7, 8, 9))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(original)) && inherits(x, "factor"))
       stop("recomputed missing rows of an explicit factor level")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   p <- f(d, k = 1L, verbose = FALSE)
   expect_identical(p, impute_na_knn(d, k = 1L, verbose = FALSE))
   expect_identical(as.integer(p$value), c(1L, 2L, 2L, 2L))
@@ -1363,24 +1339,22 @@ test_that("KNN factor restoration reuses the originally missing row positions", 
 test_that("KNN factor NA detection skips plain predictors", {
   d <- data.frame(value = c(1, NA, 5, 7), predictor = c(0, .8, 6, 8),
                   category = factor(c("a", NA, "b", "b"), exclude = NULL))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.factor = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.factor = function(x) {
     if (identical(substitute(x), quote(x)) && identical(x, d$predictor))
       stop("searched a native KNN predictor for NA factor levels")
     base::is.factor(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Native clock KNN donor masks preserve missing restoration positions", {
   d <- data.frame(clock = hms::hms(seconds = c(3420, NA, 3600, 3700)),
                   predictor = c(.1, .5, 2, 4))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(x)) && inherits(x, "hms") && length(x) == nrow(d))
       stop("dispatched missingness on every native KNN donor time")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
@@ -1447,23 +1421,21 @@ test_that("One finite numeric KNN donor contributes its original value", {
 
 test_that("All-missing ordinary KNN variables need no donor mask", {
   d <- data.frame(a = rep(NA_real_, 1200L), b = seq_len(1200L))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(if (native_time) unclass(x) else x)) && length(x) == 1200L)
       stop("allocated a complete absent donor mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_error(f(d, k = 2L, verbose = FALSE), "Not enough observed donors")
 })
 
 test_that("KNN donor validation counts typed missing positions without summing them again", {
   d <- data.frame(date = as.Date(c("2020-01-01", NA, "2020-01-03", NA)), value = 1:4)
-  fn <- impute_na_knn
-  environment(fn) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(impute_na_knn, sum = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(missing)))
       stop("scanned the recorded missing donors twice")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   expect_error(fn(d, k = 3, verbose = FALSE), "Insufficient donors.*date.*2")
 })
 
@@ -1598,11 +1570,10 @@ test_that("Shared integer64 KNN predictors validate and convert once", {
   x <- bit64::as.integer64(seq_len(n))
   d <- vctrs::new_data_frame(list(a = x, b = x, target = replace(seq_len(n), 4L, NA_integer_)))
   scans <- 0L
-  f <- impute_na_knn
-  environment(f) <- list2env(list(range = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, range = function(x, ...) {
     if (identical(class(x), "integer64") && length(x) == n) scans <<- scans + 1L
     base::range(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(kNN = function(...) stop("reached KNN"), .package = "VIM")
   expect_error(f(d, k = 1L, verbose = FALSE), "reached KNN")
   expect_identical(scans, 1L)
@@ -1615,21 +1586,19 @@ test_that("Aliased ordinary factor donor counts use native factor missingness", 
   one <- factor(rep(NA_character_, n), levels = c("a", "b"))
   one[c(7L, 12L)] <- "a"
   d <- vctrs::new_data_frame(list(a = one, b = one, x = seq_len(n)))
-  f <- impute_na_knn
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(impute_na_knn, is.na = function(x) {
     if (identical(substitute(x), quote(x)) && is.factor(x) && length(x) == n) stop("allocated a complete donor mask for an ordinary factor")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_error(f(d, k = 3L, verbose = FALSE), "a [(]2[)], b [(]2[)]")
 
 })
 
 test_that("Sparse single-code KNN factors restore coded and actual missing entries", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   codes <- c(rep.int(42L, 1039L), NA_integer_)
   levels <- sprintf("f%04d", seq_len(1500L))
@@ -1672,11 +1641,10 @@ test_that("Aliased KNN predictors share centered or scaled coordinates", {
 })
 
 test_that("Complete native KNN dates carry their observation proof through conversion", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(data_for_impute[[complete_columns[[1L]]]]))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(day = as.Date("2024-01-01") + 0:5, score = c(1L, 2L, NA_integer_, 4L, 5L, 6L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
@@ -1698,11 +1666,10 @@ test_that("Complete native KNN dates carry their observation proof through conve
 })
 
 test_that("Distinct labelled KNN codes need no repeated raw values lookup", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "unique" = function(x, ...) {
     if (length(x) == 1200L && is.double(x) && grepl("raw", paste(deparse(substitute(x)), collapse = " "), fixed = TRUE)) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   skip_if_not_installed("haven")
   score <- c(seq.int(600L, 1L), seq.int(1200L, 601L)) / 8
@@ -1717,11 +1684,10 @@ test_that("Distinct labelled KNN codes need no repeated raw values lookup", {
 })
 
 test_that("Native KNN donor counts identify holes after empty rows are removed", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("vapply" = function(X, ...) {
+  f <- with_test_bindings(impute_na_knn, "vapply" = function(X, ...) {
     if (identical(substitute(X), quote(backend_data[candidates]))) stop("performed redundant work")
     base::"vapply"(X, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(x = c(NA, NA, 2, 3, 4, 5), y = c(NA, 1:5))
   fill <- function(data, variable, ...) {
@@ -1738,11 +1704,10 @@ test_that("Native KNN donor counts identify holes after empty rows are removed",
 })
 
 test_that("Sparse KNN observation coverage uses its scalar sentinel", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "all" = function(x, ...) {
     if (identical(substitute(x), quote(observed_rows)) && length(x) > 1L) stop("performed redundant work")
     base::"all"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(x = c(NA, 1, 2, 3, NA, 5), y = c(NA, 2, 3, 4, 5, 6))
   compare <- function(fn) {
@@ -1753,11 +1718,10 @@ test_that("Sparse KNN observation coverage uses its scalar sentinel", {
 })
 
 test_that("Wide native KNN tables extract only the classed predictors", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("as.list" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "as.list" = function(x, ...) {
     if (inherits(x, "data.table") && length(x) == 1100L) stop("performed redundant work")
     base::"as.list"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("data.table")
   d <- data.table::as.data.table(setNames(rep(list(1:8), 1100L), sprintf("c%04d", 1:1100)))
   d[[550L]] <- as.Date("2026-01-01") + seq_len(8L)
@@ -1765,11 +1729,10 @@ test_that("Wide native KNN tables extract only the classed predictors", {
 })
 
 test_that("Reuse factor completeness across aliased imputation inputs", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "anyNA" = function(x, ...) {
     if (is.factor(x) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   calls <- 0L
   x <- factor(rep(letters, 60L))
   d <- vctrs::new_data_frame(list(x = x, y = x))
@@ -1777,32 +1740,29 @@ test_that("Reuse factor completeness across aliased imputation inputs", {
 })
 
 test_that("Return complete KNN inputs before gathering variable names", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(data_for_impute))) && identical(substitute(i), quote(missing_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(matrix(seq_len(1500L), nrow = 3L))
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Avoid empty restoration frames for ordinary KNN predictors", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(integer64_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Compact contiguous sparse KNN codes with a single offset", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "+" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes - observed[[1L]]))) stop("performed redundant work")
     base::"+"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   n <- 1530L
   observed <- rep(c(81L, 82L, 83L), 510L)
@@ -1820,22 +1780,20 @@ test_that("Compact contiguous sparse KNN codes with a single offset", {
 })
 
 test_that("Reuse known complete predictors when determining KNN row coverage", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "which" = function(x, ...) {
     if (identical(substitute(x), quote(!missing_cols))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Skip the backend conversion scan for unconverted KNN targets", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "any" = function(x, ...) {
     if (identical(substitute(x), quote(converted_columns)) && { scans <<- scans + 1L; scans > 1L }) stop("performed redundant work")
     base::"any"(x, ...)
-  }), parent = environment(f))
+  })
   scans <- 0L
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
@@ -1843,63 +1801,57 @@ test_that("Skip the backend conversion scan for unconverted KNN targets", {
 })
 
 test_that("Restore imputed time columns from the original missingness flag", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(var_name))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Use known class positions for typed KNN predictor checks", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = as.Date("2020-01-01") + seq_len(30L), g = factor(rep(1:3, 10L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Inspect plain KNN frames without a redundant coercion", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "as.data.frame" = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("performed redundant work")
     base::"as.data.frame"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = seq_len(50L), y = letters[1:5])
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Read fully classed KNN frames without slicing every column", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed_indices))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(letters), day = as.Date("2026-01-01") + seq_along(letters))
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Limit KNN donor factor checks to objects", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("class" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "class" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"class"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(y = c(NA, 1L), x = 1:2)
   expect_error(f(d, k = 2L, verbose = FALSE), "Insufficient donors")
 })
 
 test_that("Reuse KNN class inputs to identify time predictors", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(classed_indices)) && { slices <<- slices + 1L; slices > 2L }) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   slices <- 0L
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), day = as.Date("2025-02-01") + seq_len(30L))
@@ -1907,33 +1859,30 @@ test_that("Reuse KNN class inputs to identify time predictors", {
 })
 
 test_that("Bypass empty KNN time restoration frames", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(time_cols))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Avoid empty KNN factor level backups", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(factor_na))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = factor(rep(letters[1:3], 10L)))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Restore KNN integer64 values using the missing column map", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(var_name))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("bit64")
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = bit64::as.integer64(seq_len(30L)))
@@ -1941,33 +1890,30 @@ test_that("Restore KNN integer64 values using the missing column map", {
 })
 
 test_that("Compare native KNN row identifiers before formatting names", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("rownames" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "rownames" = function(x, ...) {
     if (identical(substitute(x), quote(result))) stop("performed redundant work")
     base::"rownames"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Avoid reloading ordinary KNN columns without numeric bounds", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && identical(substitute(i), quote(i))) stop("performed redundant work")
     base::"[["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = seq_len(30L))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Use original KNN flags for labelled predictor restoration", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(var_name))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("haven")
   skip_if_not_installed("labelled")
   skip_if_not_installed("VIM")
@@ -1976,128 +1922,116 @@ test_that("Use original KNN flags for labelled predictor restoration", {
 })
 
 test_that("Check KNN column names without an inverse validity mask", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("!" = function(x) {
+  f <- with_test_bindings(impute_na_knn, "!" = function(x) {
     if (identical(substitute(x), quote(nzchar(names(data))))) stop("performed redundant work")
     base::"!"(x)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:3, b = letters[1:3])
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Keep the full name vector when every KNN variable is incomplete", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(data_for_impute))) && !missing(i) && identical(substitute(i), quote(missing_cols))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Keep original time predictors together for whole date frames", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && !missing(i) && identical(substitute(i), quote(time_cols))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = as.Date("2021-01-01") + 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Scan complete classed KNN frames directly for factor level missingness", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data_for_impute)) && !missing(i) && identical(substitute(i), quote(classed_indices))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = as.Date("2021-01-01") + 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Leave KNN time coverage unindexed when all predictors are incomplete", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "which" = function(x, ...) {
     if (identical(substitute(x), quote(!missing_cols))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = as.Date("2020-01-01") + c(NA, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Use all KNN variables directly for the unconverted backend", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "which" = function(x, ...) {
     if (identical(substitute(x), quote(missing_cols))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Retain backend KNN names when every variable requires donors", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(backend_names)) && !missing(i) && identical(substitute(i), quote(missing_backend))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Reuse a full KNN result for the remaining missing value check", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(result)) && !missing(i) && identical(substitute(i), quote(vars_with_missing))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = c(1:29, NA_integer_))
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Return complete KNN class maps without indexed replacement", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[<-" = function(x, i, ...) {
     if (identical(substitute(i), quote(classed_indices))) stop("redundant [<- call")
     base::`[<-`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(1:6), day = as.Date("2020-01-01") + 1:6)
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Skip optional class checks for ordinary KNN frames", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "any" = function(x, ...) {
     if (as.character(substitute(x))[1L] %in% c("time_methods", "labelled_cols", "integer64_cols")) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = 1:20, y = as.double(1:20))
   expect_identical(f(d, verbose = FALSE), d)
 })
 
 test_that("Use known trailing gaps when scanning ordinary KNN inputs", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 1500L && is.na(x[[1500L]])) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1:1499, NA), b = seq_len(1500L))
   expect_error(f(d, k = 1500L, verbose = FALSE), "Not enough observed donors")
 })
 
 test_that("Reuse native temporal recognition for KNN row restoration", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("inherits" = function(x, what, ...) {
+  f <- with_test_bindings(impute_na_knn, "inherits" = function(x, what, ...) {
     if (identical(substitute(x), quote(x)) && identical(what, c("Date", "POSIXt", "difftime", "Duration"))) stop("redundant inherits call")
     base::inherits(x, what, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(date = as.Date("2021-01-01") + c(1, NA, 3), x = 1:3)
   expect_error(f(d, k = 3L, verbose = FALSE), "Not enough observed donors")
 })
@@ -2118,54 +2052,49 @@ test_that("Reuse the negative factor dictionary check in KNN donor validation", 
 })
 
 test_that("Use full KNN donor details when every target is deficient", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(impute_na_knn, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(donor_counts)) && !missing(i) && identical(substitute(i), quote(insufficient))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, NA), b = c(3, 2, NA))
   expect_error(f(d, k = 3L, verbose = FALSE), "a \\(1\\), b \\(2\\)")
 })
 
 test_that("Reuse KNN special storage flags when saving source columns", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "any" = function(x, ...) {
     if (identical(substitute(x), quote(integer64_cols)) || identical(substitute(x), quote(labelled_cols))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Avoid calendar coverage scans on native KNN data", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "all" = function(x, ...) {
     if (identical(substitute(x), quote(time_cols))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Avoid reducing an empty factor flag set for plain KNN inputs", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "any" = function(x, ...) {
     if (identical(substitute(x), quote(factor_na))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(y = c(NA_real_, 2:30), x = 1:30)
   expect_identical(f(d, k = 1L, verbose = FALSE), impute_na_knn(d, k = 1L, verbose = FALSE))
 })
 
 test_that("Use native donor counts directly for filtered KNN rows", {
-  f <- impute_na_knn
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(impute_na_knn, "which" = function(x, ...) {
     if (identical(substitute(x), quote(missing_cols | converted_columns | classed))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("VIM")
   d <- data.frame(x = c(NA_real_, NA_real_, 3:30), y = c(NA, 1:29))
   run <- function(fn) suppressWarnings(fn(d, k = 1L, verbose = FALSE))

@@ -747,11 +747,10 @@ test_that("repeated panel themes reuse the most recent cached theme", {
 
 test_that("keeping panel styles with empty controls skips theme creation", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
-  f <- fmt_panel
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(fmt_panel, do.call = function(what, args, ...) {
     if (identical(what, ggplot2::theme) && !length(args)) stop("built an empty panel theme")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(p, grid = "keep"), p)
   expect_identical(f(list(p, p), grid = "keep"), list(p, p))
   expect_error(f(list(p, 1), grid = "keep"), "Input must be")
@@ -772,11 +771,10 @@ test_that("keeping panel styling skips creation of unused blank elements", {
 })
 
 test_that("hidden panel grids skip filtering unused line styles", {
-  fn <- fmt_panel
-  environment(fn) <- list2env(list("Filter" = function(f, x) {
+  fn <- with_test_bindings(fmt_panel, "Filter" = function(f, x) {
     if (identical(substitute(x), quote(line_args))) stop("unnecessary Filter in fmt_panel")
     base::Filter(f, x)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot()
   expect_identical(fn(p, grid = "keep"), p)
   expect_equal(fn(p, grid = "major", grid_color = "blue")$theme$panel.grid.major$colour, "blue")
@@ -803,13 +801,12 @@ test_that("Panels with no enabled gridlines reuse the prepared theme directly", 
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   plots <- list(first = p, second = p + ggplot2::theme(plot.title = ggplot2::element_text(size = 13)))
   expected <- fmt_panel(plots, grid = "none", bg = "white", border = TRUE)
-  fn <- fmt_panel
-  environment(fn) <- list2env(list("$" = function(x, field) {
+  fn <- with_test_bindings(fmt_panel, "$" = function(x, field) {
     name <- as.character(substitute(field))
     if (identical(substitute(x), quote(p)) && identical(name, "theme"))
       stop("read the existing theme with no gridline inheritance to resolve")
     do.call(base::`$`, list(x, name))
-  }), parent = environment(fn))
+  })
   result <- fn(plots, grid = "none", bg = "white", border = TRUE)
   expect_identical(lapply(result, function(p) p$theme), lapply(expected, function(p) p$theme))
 })

@@ -555,11 +555,10 @@ test_that("factor combination reuses the row codes from its tally", {
   x <- structure(c(2L, 1L, NA_integer_, 2L), levels = c("B", "A", "unused"),
     class = c("ordered", "factor"))
   expected <- fct_to_combine(x)
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(as.integer = function(x, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, as.integer = function(x, ...) {
     if (is.factor(x)) stop("factor row codes decoded again")
     base::as.integer(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), expected)
   expect_identical(.factor_tally(x)$row_codes, as.integer(x))
 })
@@ -628,13 +627,12 @@ test_that("plain combination columns avoid a second value dictionary lookup", {
 test_that("ordered factor combinations retain their counting codes", {
   x <- factor(c("b", "b", "a", "a", NA), levels = c("b", "a"))
   y <- factor(c("z", "z", "z", "y", "y"), levels = c("z", "y"))
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(integer = function(length = 0L) {
+  fn <- with_test_bindings(fct_to_combine.default, integer = function(length = 0L) {
     if (identical(substitute(length), quote(length(ord))) &&
         !is.unsorted(get("ord", envir = parent.frame())))
       stop("allocated an inverse permutation for already ordered combinations")
     base::integer(length)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y), fct_to_combine(x, y))
   expect_identical(as.character(fn(x, y)), c("b & z", "b & z", "a & z", "a & y", NA_character_))
   expect_identical(fn(rev(x), rev(y)), fct_to_combine(rev(x), rev(y)))
@@ -643,12 +641,11 @@ test_that("ordered factor combinations retain their counting codes", {
 test_that("all distinct factor tuples sort without gathering complete columns", {
   a <- factor(rep(c("c", "b", "a"), 4L))
   b <- rep(4:1, each = 3L)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(first)) &&
         identical(i, seq_along(x))) stop("gathered every distinct combination code before sorting")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(a, b), fct_to_combine(a, b))
   expect_identical(f(c(a, a), c(b, b)), fct_to_combine(c(a, a), c(b, b)))
 })
@@ -656,25 +653,23 @@ test_that("all distinct factor tuples sort without gathering complete columns", 
 test_that("factor combination keeps sorted ordinary value dictionaries", {
   a <- rep(c("a", "b", "c"), each = 5L)
   b <- rep(c(1.1, 4.4, 7.7, 8.8, 9.9), 3L)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(ord)) &&
         !is.object(x) && identical(i, seq_along(x)))
       stop("gathered an already sorted combination value dictionary")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(a, b), fct_to_combine(a, b))
   expect_identical(f(rev(a), rev(b)), fct_to_combine(rev(a), rev(b)))
 })
 
 test_that("single factor combinations reuse the fully observed level dictionary", {
   x <- ordered(rep(c("b", NA, "a"), 10L), levels = c("a", "b"))
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(levels(x))) && identical(substitute(i), quote(observed)))
       stop("sliced a complete combined factor level dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), fct_to_combine(x))
   na_level <- addNA(x)
   expect_identical(fn(na_level), fct_to_combine(na_level))
@@ -709,12 +704,11 @@ test_that("single input combination can group its codes without a frame", {
 
 test_that("ordered character dictionaries keep existing group codes", {
   x <- rep(c("alpha", "epsilon", "zeta"), 1024L)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(integer = function(length = 0L) {
+  f <- with_test_bindings(fct_to_combine.default, integer = function(length = 0L) {
     if (identical(substitute(length), quote(length(order_at))))
       stop("reindexed an already ordered character dictionary")
     base::integer(length)
-  }), parent = environment(f))
+  })
   result <- f(x, TRUE | seq_along(x) > 2L)
   expect_identical(levels(result), paste(c("alpha", "epsilon", "zeta"), "TRUE", sep = " & "))
   expect_identical(as.integer(result), rep(1:3, 1024L))
@@ -723,11 +717,10 @@ test_that("ordered character dictionaries keep existing group codes", {
 test_that("factor combinations bound first-row lookup by their unique keys", {
   a <- rep(c("north", "north", "west", "west"), 800L)
   b <- rep(1:2, 1600L)
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, match = function(x, table, ...) {
     if (identical(substitute(table), quote(ids))) stop("hashed every row to find distinct factor tuples")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expected <- paste(a, b, sep = " / ")
   actual <- fct_to_combine(a[1:4], b[1:4], sep = " / ")
   out <- fn(a, b, sep = " / ")
@@ -738,45 +731,41 @@ test_that("factor combinations bound first-row lookup by their unique keys", {
 
 test_that("ordered character combination keys skip a sorting permutation", {
   x <- rep(c("alpha", "beta", "gamma"), 500L)
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(fct_to_combine.default, order = function(...) {
     if (identical(substitute(list(...)), quote(list(values))) && !is.unsorted(...))
       stop("sorted a complete ordered character dictionary")
     base::order(...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, rep(TRUE, length(x))), fct_to_combine(x, rep(TRUE, length(x))))
   x <- rev(x)
   expect_identical(fn(x, rep(TRUE, length(x))), fct_to_combine(x, rep(TRUE, length(x))))
 })
 
 test_that("factor combination lengths are checked without allocating a dictionary", {
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, unique = function(x, ...) {
     if (identical(substitute(x), quote(lens))) stop("hashed all combination input lengths")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(1:3, c(TRUE, TRUE, FALSE)), fct_to_combine(1:3, c(TRUE, TRUE, FALSE)))
   expect_error(fn(1:3, c(TRUE, FALSE)), "same length")
   expect_length(fn(integer(), logical()), 0L)
 })
 
 test_that("named factor groups do not build an unnamed index when all keys are supplied", {
-  fn <- fct_to_group
-  environment(fn) <- list2env(list("which" = function(x, ...) {
+  fn <- with_test_bindings(fct_to_group, "which" = function(x, ...) {
     if (identical(substitute(x), quote(is.na(cur_names) | cur_names == ""))) stop("unexpected which in fct_to_group")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   x <- factor(c("A", "B", "C", "D"))
   expect_identical(fn(x, list(M = c(1L, 3L), N = 2L)), factor(c("M", "N", "M", "D"), levels = c("M", "N", "D")))
   expect_identical(fn(x, setNames(list(1L, 2L), c(NA, ""))), fct_to_group(x, list(1L, 2L)))
 })
 
 test_that("repeated character combinations bound key lookup by the dictionary", {
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(fct_to_combine.default, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(ids)) && length(x) == 1500L && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in fct_to_combine.default")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   x <- rep(c("late", "early", "middle"), 500L)
   y <- factor(rep(c("b", "a"), 750L))
   expect_identical(fn(x, y), fct_to_combine(x, y))
@@ -786,11 +775,10 @@ test_that("repeated character combinations bound key lookup by the dictionary", 
 })
 
 test_that("complete ordinary combinations skip combining empty masks", {
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list("Reduce" = function(f, x, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, "Reduce" = function(f, x, ...) {
     if (identical(substitute(x), quote(lapply(args[incomplete], is.na))) && !length(x)) stop("unexpected Reduce in fct_to_combine.default")
     base::Reduce(f, x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = rep(LETTERS[1:3], 200L), y = rep(c(TRUE, FALSE), 300L))
   expect_identical(fn(d$x, d$y), fct_to_combine(d$x, d$y))
   d$x[2L] <- NA_character_
@@ -798,11 +786,10 @@ test_that("complete ordinary combinations skip combining empty masks", {
 })
 
 test_that("one observed sparse factor uses its only output code", {
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list("match" = function(x, table, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, "match" = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes)) && !anyNA(x) && length(table) == 1L) stop("unexpected match in fct_to_combine.default")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- factor(rep("live", 170L), levels = c(paste0("unused", 1:400), "live"))
   expect_identical(fn(x), factor(rep("live", 170L)))
   x[1L] <- NA
@@ -872,11 +859,10 @@ test_that("fully excluded plain rows skip further missing-value masks", {
   a <- c(1L, NA_integer_, 1L, NA_integer_)
   b <- c(NA_integer_, 2L, NA_integer_, 2L)
   extra <- c(8L, NA_integer_, 9L, NA_integer_)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(fct_to_combine.default, is.na = function(x) {
     if (identical(x, extra)) stop("rebuilt a missing mask after excluding all rows")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(a, b, extra), factor(rep(NA_character_, 4L)))
 })
 
@@ -901,11 +887,10 @@ test_that("Pack three or four logical columns without filtering missing rows", {
   d <- c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE)
   expected <- c("TRUE/FALSE/TRUE/FALSE", NA, "TRUE/TRUE/FALSE/TRUE",
                 "FALSE/FALSE/TRUE/TRUE", "FALSE/TRUE/FALSE/FALSE", NA)
-  combine <- fct_to_combine.default
-  environment(combine) <- list2env(list(anyNA = function(x, ...) {
+  combine <- with_test_bindings(fct_to_combine.default, anyNA = function(x, ...) {
     if (is.logical(x) && length(x) == 6L) stop("scanned missing flags before packing")
     base::anyNA(x, ...)
-  }), parent = environment(combine))
+  })
   out <- combine(a, b, c, d, sep = "/")
   expect_identical(as.character(out), expected)
   expect_identical(levels(out), sort(expected[!is.na(expected)], method = "radix"))
@@ -933,8 +918,7 @@ test_that("Encode an already sorted single numeric combination directly", {
 })
 
 test_that("Single-level combination fields use no row arithmetic", {
-  combine <- fct_to_combine.default
-  environment(combine) <- list2env(list(
+  combine <- with_test_bindings(fct_to_combine.default,
     "*" = function(x, y) {
       if (length(x) >= 1024L) stop("packed a single-level field for each row")
       base::`*`(x, y)
@@ -943,7 +927,7 @@ test_that("Single-level combination fields use no row arithmetic", {
       if (nbins == 1L) stop("tabulated a known single combination")
       base::tabulate(bin, nbins)
     }
-  ), parent = environment(combine))
+  )
   first <- factor(rep.int("site", 4096L))
   second <- factor(rep(c("east", "west", NA), length.out = length(first)), levels = c("west", "east"))
   last <- ordered(rep.int("day", length(first)))
@@ -957,13 +941,12 @@ test_that("Single-level combination fields use no row arithmetic", {
 test_that("Existing one-based integer combination codes avoid rebasing", {
   d <- rep(c(3L, 1L, 2L), 1000L)
   other <- factor(rep(c("T", "F"), 1500L), levels = c("T", "F"))
-  combine <- fct_to_combine.default
-  environment(combine) <- list2env(list("-" = function(x, y) {
+  combine <- with_test_bindings(fct_to_combine.default, "-" = function(x, y) {
     if (!missing(y) && identical(y, 1L) &&
         identical(substitute(x), quote(v)) && length(x) > 1024L)
       stop("rebased one-based combination codes")
     if (missing(y)) base::`-`(x) else base::`-`(x, y)
-  }), parent = environment(combine))
+  })
   expect_identical(combine(d, other), fct_to_combine(d, other))
   expect_identical(combine(d + 4L, other), fct_to_combine(d + 4L, other))
 })
@@ -1017,11 +1000,10 @@ test_that("One compact integer combination avoids grouping its encoded rows agai
 test_that("One observed combination encodes missing rows without matching a level", {
   values <- rep(c("middle", NA_character_, "middle"), 512L)
   x <- factor(values, levels = c("last", "middle", "first"))
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(fct_to_combine.default, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed))) stop("matched the only occupied combination level")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), factor(values))
 })
 
@@ -1141,12 +1123,11 @@ test_that("Repeated sorted wide factor pairs use native run counts", {
   a <- factor(rep(seq_len(80L), each = 96L), levels = seq_len(100L))
   b <- factor(rep(rep(seq_len(48L), each = 2L), 80L), levels = seq_len(80L))
   a[14L] <- NA
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(diff = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, diff = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(packed_wide))) stop("differenced all wide combination rows")
     base::diff(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(a, b), fct_to_combine(a, b))
 })
 
@@ -1276,11 +1257,10 @@ test_that("Contiguous text combinations preserve their sorted level order", {
 })
 
 test_that("Identical long flag pairs retain tuple levels without packed arithmetic", {
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list("*" = function(e1, e2) {
+  fn <- with_test_bindings(fct_to_combine.default, "*" = function(e1, e2) {
     if (is.logical(e2) && length(e2) >= 1024L) stop("packed identical logical columns")
     base::`*`(e1, e2)
-  }), parent = environment(fn))
+  })
   flags <- rep(c(NA, TRUE, TRUE, FALSE), 800L)
   actual <- fn(flags, flags, sep = "/")
   expect_identical(actual, fct_to_combine(flags, flags, sep = "/"))
@@ -1321,11 +1301,10 @@ test_that("A combined factor keeps contiguous observed codes and genuine missing
   raw <- rep(c(1000L, 1002L, NA_integer_, 1001L), 410L)
   x <- structure(raw, levels = sprintf("lv%d", 1:1400), class = "factor")
   ref <- fct_to_combine(x)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(fct_to_combine.default, match = function(x, table, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("matched a contiguous combined factor interval")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), ref)
   expect_identical(as.integer(ref), raw - 999L)
   x[] <- NA
@@ -1334,9 +1313,8 @@ test_that("A combined factor keeps contiguous observed codes and genuine missing
 })
 
 test_that("Combining shared logical flags keeps all tuple labels and missing codes", {
-  combine <- fct_to_combine.default
-  environment(combine) <- list2env(list(tabulate = function(...)
-    stop("tabulated repeated flag tuples")), parent = environment(combine))
+  combine <- with_test_bindings(fct_to_combine.default, tabulate = function(...)
+    stop("tabulated repeated flag tuples"))
   n <- 1800L
   for (keys in list(c(FALSE, TRUE, NA), c(TRUE, NA), c(FALSE, NA), NA)) {
     flags <- rep_len(keys, n)
@@ -1369,12 +1347,11 @@ test_that("Descending packed factor tuples generate final codes directly from ru
   labels <- sprintf("k%03d", seq_len(80L))
   x <- structure(ids, levels = labels, class = "factor")
   y <- structure(ids, levels = paste0("q", labels), class = "factor")
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(fct_to_combine.default, rep.int = function(x, times) {
     if (identical(x, seq_len(80L)) && identical(times, rep.int(30L, 80L)))
       stop("expanded temporary ascending tuple IDs")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   expected <- structure(ids, levels = paste(labels, paste0("q", labels), sep = "|"), class = "factor")
   expect_identical(f(x, y, sep = "|"), expected)
   expect_identical(fct_to_combine(rev(x), rev(y), sep = "|"), rev(expected))
@@ -1403,12 +1380,11 @@ test_that("Repeated flag columns format only their observed levels", {
 test_that("Compact double factor tuples reuse integer conversion", {
   x <- rep(c(3, 1, 2, 3, NA), 330L)
   y <- rep(c("b", "c", "a", "d", "a"), 330L)
-  fn <- fct_to_combine.default
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(fct_to_combine.default, trunc = function(x, ...) {
     if (identical(substitute(x), quote(v)) && length(x) > 1024L)
       stop("truncated and then separately converted a compact factor component")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y), fct_to_combine.default(x, y))
   x[[18L]] <- 1.5
   expect_identical(fn(x, y), fct_to_combine.default(x, y))
@@ -1429,12 +1405,11 @@ test_that("Repeated factor components share their missingness scan", {
 
 test_that("Shared flags retain both tuple labels when their endpoints differ", {
   flags <- rep(c(TRUE, FALSE, NA, TRUE, FALSE), 280L)
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(fct_to_combine.default, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(flags)))
       stop("scanned shared tuple flags after observing both endpoint values")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expected <- fct_to_combine.default(flags, flags)
   expect_identical(f(flags, flags), expected)
   expect_identical(levels(expected), c("FALSE & FALSE", "TRUE & TRUE"))
@@ -1489,11 +1464,10 @@ test_that("Descending numeric runs use one ordering vector", {
 test_that("Uniform logical combination inputs use a single observed key", {
   x <- rep.int(TRUE, 1500L)
   y <- factor(rep(c("b", "a", "c"), 500L))
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "+" = function(x, ...) {
     if (identical(substitute(x), quote(v)) && is.logical(x) && length(x) == 1500L) stop("performed redundant work")
     base::"+"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, y), fct_to_combine(x, y))
   expect_identical(f(!x, y), fct_to_combine(!x, y))
 })
@@ -1501,97 +1475,88 @@ test_that("Uniform logical combination inputs use a single observed key", {
 test_that("Shuffled numeric combinations reject descending order before allocating a key", {
   x <- c(2001.25, seq_len(1410L) / 3, -5.5)
   y <- factor(rep(c("t1", "t2"), length.out = length(x)))
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(x, ...) {
     if (identical(substitute(x), quote(v)) && length(x) == length(y)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Keep original factor codes when only a level suffix is unused", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(1, 3, 2, NA), 400L), levels = 1:9)
   expect_identical(as.integer(f(x)), as.integer(x))
   expect_identical(f(x), fct_to_combine(x))
 })
 
 test_that("Reuse complete row filtering when encoding character combinations", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("performed redundant work")
     base::"anyNA"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("b", "a", "x", NA), 450L)
   y <- rep(c(1L, 2L), 900L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Combine compact numeric offsets in one integer pass", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "+" = function(x, ...) {
     if (length(x) == 1500L && is.integer(x) && identical(substitute(x), quote(codes - lower))) stop("performed redundant work")
     base::"+"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(21L, 23L, 22L), 500L)
   y <- rep.int(TRUE, 1500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Decode constant combination components from a single label", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("%%" = function(e1, e2) {
+  f <- with_test_bindings(fct_to_combine.default, "%%" = function(e1, e2) {
     if (identical(substitute(e1), quote(key)) && e2 == 1L) stop("performed redundant work")
     base::"%%"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(c(1L, 2L, 3L), 500L)
   y <- rep("fixed", 1500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Read ordered combination labels from their original code columns", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(codes[[i]])) && identical(substitute(i), quote(first))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:1800)
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Use consecutive run ends as representative combination rows", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(ends)) && identical(substitute(i), quote(-length(ends)))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(80:1, each = 30L))
   y <- factor(rep(1:80, each = 30L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Bypass tuple label decoding for wholly missing logical combinations", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("bitwAnd" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "bitwAnd" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("performed redundant work")
     base::"bitwAnd"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(NA, TRUE), 600L)
   y <- rep(c(FALSE, NA), 600L)
   expect_identical(f(x, y), factor(rep(NA_character_, length(x))))
 })
 
 test_that("Use packed positions directly for prefix-only logical tuples", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "cumsum" = function(x, ...) {
     if (identical(substitute(x), quote(present))) stop("performed redundant work")
     base::"cumsum"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(FALSE, FALSE, TRUE, NA), 400L)
   y <- rep(c(FALSE, TRUE, FALSE, TRUE), 400L)
   expect_identical(f(x, y), fct_to_combine(x, y))
@@ -1599,42 +1564,38 @@ test_that("Use packed positions directly for prefix-only logical tuples", {
 })
 
 test_that("Avoid unpacking a single factor with no declared levels", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list(".factor_tally" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, ".factor_tally" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     .factor_tally(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep.int(NA_character_, 2048L))
   expect_identical(f(x), factor(rep.int(NA_character_, 2048L)))
 })
 
 test_that("Remap increasing sparse single factors with consecutive output codes", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(seq.int(1L, 3000L, by = 2L), levels = 1:3000)
   expect_identical(f(x), factor(as.character(x), levels = as.character(x)))
 })
 
 test_that("Merge complete sets of incomplete tuple inputs without a list copy", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(incomplete))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("x", "y", NA_character_), 500L)
   y <- rep(c(1L, NA_integer_, 2L), 500L)
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Screen long text run counts before materializing combination keys", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(cumsum(sizes) - sizes + 1L))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("t%04d", rev(seq_len(1400L)))
   at <- seq.int(1L, length(x) - 1L, length.out = 32L)
   x[at + 1L] <- x[at]
@@ -1643,223 +1604,202 @@ test_that("Screen long text run counts before materializing combination keys", {
 })
 
 test_that("Select full factor combination frames by position", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "match" = function(x, ...) {
     if (identical(substitute(x), quote(vars))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   df <- data.frame(a = 1:3, b = c("E", "G", "J"))
   expect_identical(f(df, names(df)), fct_to_combine(df, names(df)))
 })
 
 test_that("Use the first complete tuple mask without a redundant presence scan", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "any" = function(x, ...) {
     if (identical(substitute(x), quote(missing_rows))) stop("performed redundant work")
     base::"any"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NA_integer_, 1:2000)
   y <- rep(c("A", "B"), length.out = length(x))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Avoid slicing fully classed tuple input lists", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(args)) && identical(substitute(i), quote(incomplete))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2022-01-01") + c(NA_integer_, 0:20)
   y <- factor(rep(c("x", "y"), 11L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Probe character tuple runs before loading run support", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("b", "a", "c"), 400L)
   y <- factor(rep(1:4, 300L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Reuse bounded tuple codes when only an unused suffix is absent", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "cumsum" = function(x, ...) {
     if (identical(substitute(x), quote(present))) stop("performed redundant work")
     base::"cumsum"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:3, 500L), levels = 1:12)
   y <- factor(rep(1L, 1500L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Allocate tuple field names only for data frame grouping", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "paste0" = function(x, ...) {
     if (identical(substitute(x), quote("v"))) stop("performed redundant work")
     base::"paste0"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:1800)
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Reuse ascending tuple representatives without permuting run ends", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(first)) && identical(substitute(i), quote(ord))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:80, each = 32L))
   y <- factor(rep(80:1, each = 32L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Use monotone tuple order directly for ascending factor codes", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ord))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:1800)
   y <- factor(rep(1:5, 360L))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Decode constant components once in wide combination labels", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(inputs[[i]]$labels)) && identical(substitute(i), quote(field)) && length(x) == 1L) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:5500, 2L))
   y <- factor(rep("fixed", length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Use run endpoints for repeated single numeric combinations", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(seq(0.25, 450.25, by = 0.5), each = 3L)
   for (v in list(x, rev(x))) expect_identical(f(v), fct_to_combine(v))
 })
 
 test_that("Extract ordered numeric tuple labels at the existing run endpoints", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- rep(seq(0.25, 400.25, by = 0.5), each = 3L)
   y <- factor(rep(c("X", "Y", "Z"), length.out = length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Collect time tuple labels directly at cumulative run lengths", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- as.Date("2021-02-03") + rep(390:1, each = 4L)
   y <- factor(rep(c("X", "Y"), length.out = length(x)))
   expect_identical(f(x, y), fct_to_combine(x, y))
 })
 
 test_that("Reuse the validated column uniqueness for full combination frames", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(frame_names))) stop("performed redundant work")
     base::"anyDuplicated"(x, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:3, b = c("x", "y", "x"))
   expect_identical(f(x, names(x)), fct_to_combine(x, names(x)))
 })
 
 test_that("Reuse the declared level count when combining one factor", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("nlevels" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "nlevels" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && { queries <<- queries + 1L; queries > 1L }) stop("performed redundant work")
     base::"nlevels"(x, ...)
-  }), parent = environment(f))
+  })
   queries <- 0L
   x <- factor(c("a", NA, "c"), levels = letters)
   expect_identical(f(x), fct_to_combine(x))
 })
 
 test_that("Skip integer conversion for constant prefix combination codes", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rep.int" = function(x, times) {
+  f <- with_test_bindings(fct_to_combine.default, "rep.int" = function(x, times) {
     if (identical(substitute(x), quote(1L)) && identical(substitute(times), quote(group_n))) stop("performed redundant work")
     base::"rep.int"(x, times)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1L, 1500), levels = 1:3)
   expect_identical(f(x, x), fct_to_combine(x, x))
 })
 
 test_that("Omit unused leading quotients in compact tuple decoding", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("%/%" = function(e1, e2) {
+  f <- with_test_bindings(fct_to_combine.default, "%/%" = function(e1, e2) {
     if (identical(substitute(e1), quote(key)) && { divisions <<- divisions + 1L; divisions > 1L }) stop("performed redundant work")
     base::"%/%"(e1, e2)
-  }), parent = environment(f))
+  })
   divisions <- 0L
   x <- rep(1:4, 400)
   expect_identical(f(x, rev(x)), fct_to_combine(x, rev(x)))
 })
 
 test_that("Avoid reversing consecutive codes for descending numeric tuple runs", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(3.75, 2.5, 0.1), each = 600)
   expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
 })
 
 test_that("Form descending time tuple positions without reversing an index", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + rep(3:1, each = 600)
   expect_identical(f(x, seq_along(x)), fct_to_combine(x, seq_along(x)))
 })
 
 test_that("Generate decreasing single input run codes directly", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(sizes)))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.25, 0.5), each = 900)
   expect_identical(f(x), fct_to_combine(x))
 })
 
 test_that("Construct reverse tuple run order directly from the group count", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(keys)))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(120:1, each = 12)
   expect_identical(f(x, x), fct_to_combine(x, x))
 })
 
 test_that("Skip missing position checks when combining every frame column in order", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 3:1, b = factor(letters[1:3]))
   z <- f(d, names(d), sep = "-")
   expect_identical(as.character(z$a_b), c("3-a", "2-b", "1-c"))
@@ -1867,21 +1807,19 @@ test_that("Skip missing position checks when combining every frame column in ord
 })
 
 test_that("Bypass length range comparisons for a single combination input", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(lens))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("z", "b", NA))
   expect_identical(f(x), factor(c("z", "b", NA)))
 })
 
 test_that("Generate logical combination bit offsets in descending order", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(args) - 1L))) stop("redundant rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   a <- c(TRUE, FALSE, NA, TRUE)
   y <- f(a, !a, a)
   expect_identical(levels(y), c("FALSE & TRUE & FALSE", "TRUE & FALSE & TRUE"))
@@ -1889,11 +1827,10 @@ test_that("Generate logical combination bit offsets in descending order", {
 })
 
 test_that("Decode every logical combination without selecting occupied positions", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "which" = function(x, ...) {
     if (identical(substitute(x), quote(present))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   a <- rep(c(FALSE, TRUE, FALSE, TRUE, NA), 600L)
   b <- rep(c(FALSE, TRUE, TRUE, FALSE, TRUE), 600L)
   y <- f(a, b)
@@ -1902,11 +1839,10 @@ test_that("Decode every logical combination without selecting occupied positions
 })
 
 test_that("Use known logical endpoints for shared tuple membership", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "any" = function(x, ...) {
     if (identical(substitute(x), quote(flags))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(TRUE, NA, TRUE), 500L)
   z <- f(x, x)
   expect_identical(levels(z), "TRUE & TRUE")
@@ -1914,41 +1850,37 @@ test_that("Use known logical endpoints for shared tuple membership", {
 })
 
 test_that("Use both endpoints to recognize an occupied singleton factor", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(2L))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(NA_character_, 2000L), "a"))
   expect_identical(f(x), x)
 })
 
 test_that("Remap short contiguous factor combinations by offset", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(c("d", "c", NA, "c"), levels = letters)
   expect_identical(f(x), factor(c("d", "c", NA, "c")))
 })
 
 test_that("Check single numeric combination order before loading run support", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1, 3, 2), 1000L)
   expect_identical(f(x), factor(x))
 })
 
 test_that("Pack a pair of logical columns without constructing a third index", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(args))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   a <- rep(c(FALSE, TRUE, FALSE, TRUE, NA), 600L)
   b <- rep(c(FALSE, TRUE, TRUE, FALSE, TRUE), 600L)
   y <- f(a, b)
@@ -1957,21 +1889,19 @@ test_that("Pack a pair of logical columns without constructing a third index", {
 })
 
 test_that("Skip collision hashing for sparse factors with one used label", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("b", NA, "b"), levels = letters)
   expect_identical(f(x), factor(c("b", NA, "b")))
 })
 
 test_that("Collect combination text representatives at cumulative run ends", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("d", "a", "b"), each = 500L)
   y <- f(x, rep(1L, length(x)))
   expect_identical(levels(y), c("a & 1", "b & 1", "d & 1"))
@@ -1979,11 +1909,10 @@ test_that("Collect combination text representatives at cumulative run ends", {
 })
 
 test_that("Defer numeric tuple run lookup until the key order is verified", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(1.5, 0.5, 2.5), 600L)
   z <- f(x, rep("a", length(x)))
   expect_identical(as.integer(z), rep(c(2L, 1L, 3L), 600L))
@@ -1991,11 +1920,10 @@ test_that("Defer numeric tuple run lookup until the key order is verified", {
 })
 
 test_that("Check timestamp tuple order before resolving run support", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("redundant getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + rep(c(2, 0, 1), 500)
   y <- f(x, rep(1L, length(x)))
   expect_identical(as.integer(y), rep(c(3L, 1L, 2L), 500L))
@@ -2003,11 +1931,10 @@ test_that("Check timestamp tuple order before resolving run support", {
 })
 
 test_that("Use direct sequence codes for distinct ordered time tuples", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("redundant rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + 1500:1
   y <- f(x, rep(1L, 1500))
   expect_identical(as.integer(y), 1500:1)
@@ -2015,11 +1942,10 @@ test_that("Use direct sequence codes for distinct ordered time tuples", {
 })
 
 test_that("Check known missingness before scanning the last classed combination row", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "any" = function(x, ...) {
     if (identical(substitute(x), quote(missing_rows))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2020-01-01") + c(1:1500, NA_integer_)
   y <- f(x, seq_along(x))
   expect_identical(is.na(y), is.na(x))
@@ -2027,11 +1953,10 @@ test_that("Check known missingness before scanning the last classed combination 
 })
 
 test_that("Compare two shared tuple inputs without slicing the argument list", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(args[-1L]))) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("z", "y", NA), 1000L))
   y <- f(x, x)
   expect_identical(levels(y), c("y & y", "z & z"))
@@ -2039,11 +1964,10 @@ test_that("Compare two shared tuple inputs without slicing the argument list", {
 })
 
 test_that("Use consecutive keys directly for fully occupied tuple dictionaries", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "which" = function(x, ...) {
     if (identical(substitute(x), quote(present))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(2L, 1L, 2L, 1L), 500L)
   y <- f(x, rep(c("b", "a", "a", "b"), 500L))
   expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
@@ -2051,11 +1975,10 @@ test_that("Use consecutive keys directly for fully occupied tuple dictionaries",
 })
 
 test_that("Decode compact factor dimensions in direct reverse order", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(codes)))) stop("redundant rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(2L, 1L, 2L, 1L), 500L)
   y <- f(x, rep(c("b", "a", "a", "b"), 500L))
   expect_identical(levels(y), c("1 & a", "1 & b", "2 & a", "2 & b"))
@@ -2063,11 +1986,10 @@ test_that("Decode compact factor dimensions in direct reverse order", {
 })
 
 test_that("Read the leading component of a compact tuple from its remaining key", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("%%" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "%%" = function(x, ...) {
     if (identical(substitute(x), quote(key)) && identical(list(...)[[1L]], 3L)) stop("redundant %% call")
     base::`%%`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1:3, 600L)
   y <- f(x, rep(c(1L, 2L), 900L))
   expect_identical(levels(y), paste(rep(1:3, each = 2L), 1:2, sep = " & "))
@@ -2075,11 +1997,10 @@ test_that("Read the leading component of a compact tuple from its remaining key"
 })
 
 test_that("Skip label collision hashing for constant compact combinations", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(12L, 2500L)
   y <- f(x, rep("s", 2500L))
   expect_identical(levels(y), "12 & s")
@@ -2087,11 +2008,10 @@ test_that("Skip label collision hashing for constant compact combinations", {
 })
 
 test_that("Skip the variable field search for constant combination domains", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "which" = function(x, ...) {
     if (identical(substitute(x), quote(sizes > 1L))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(12L, 2500L)
   y <- f(x, rep("s", 2500L))
   expect_identical(levels(y), "12 & s")
@@ -2099,11 +2019,10 @@ test_that("Skip the variable field search for constant combination domains", {
 })
 
 test_that("Group large identical combination inputs by their common codes", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("prod" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "prod" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant prod call")
     base::`prod`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(120:1, each = 12L)
   z <- f(x, x)
   expect_identical(as.integer(z), x)
@@ -2111,22 +2030,20 @@ test_that("Group large identical combination inputs by their common codes", {
 })
 
 test_that("Reuse all labels of the sole varying compact dimension", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "+" = function(x, ...) {
     if (identical(substitute(x), quote(index))) stop("redundant + call")
     base::`+`(x, ...)
-  }), parent = environment(f))
+  })
   z <- f(rep(1:3, 500L), rep("a", 1500L))
   expect_identical(levels(z), paste(1:3, "a", sep = " & "))
   expect_identical(as.integer(z), rep(1:3, 500L))
 })
 
 test_that("Use variable positions directly to choose the wide tuple encoder", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(sizes > 1L))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(2L, 3L, 1L), 500L), levels = 1:5000)
   y <- factor(rep(letters[1:3], 500L))
   z <- f(x, y)
@@ -2135,11 +2052,10 @@ test_that("Use variable positions directly to choose the wide tuple encoder", {
 })
 
 test_that("Rule out strictly increasing tuple codes at reversed endpoints", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(packed_wide))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 2000:1
   y <- f(x, x)
   expect_identical(as.integer(y), x)
@@ -2147,11 +2063,10 @@ test_that("Rule out strictly increasing tuple codes at reversed endpoints", {
 })
 
 test_that("Avoid a strict tuple scan when the first descending pair is tied", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered_codes)) && isTRUE(list(...)$strictly)) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(120:1, each = 12L)
   z <- f(x, x)
   expect_identical(as.integer(z), x)
@@ -2159,342 +2074,308 @@ test_that("Avoid a strict tuple scan when the first descending pair is tied", {
 })
 
 test_that("Keep group codes directly for a single unordered tuple", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ord))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep("z", 12))
   expect_identical(f(x, x), factor(rep("z & z", 12)))
 })
 
 test_that("Skip collision checks for a single wide tuple label", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(lvls))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(100L, 1500L), levels = 1:5000)
   expect_identical(f(x, x), factor(rep("100 & 100", 1500L)))
 })
 
 test_that("Keep unnamed combination selectors in their original vector", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(vars))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
 })
 
 test_that("Validate nonempty combination selectors without a negation vector", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "!" = function(x, ...) {
     if (identical(substitute(x), quote(nzchar(vars)))) stop("redundant ! call")
     base::`!`(x, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, c("b", "a")), fct_to_combine.data.frame(x, c("b", "a")))
 })
 
 test_that("Combine complete plain frames directly from their column list", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("lapply" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "lapply" = function(x, ...) {
     if (identical(substitute(x), quote(positions))) stop("redundant lapply call")
     base::`lapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
 })
 
 test_that("Avoid materializing positions for complete ordinary combination frames", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(vars))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, names(x)), fct_to_combine.data.frame(x, names(x)))
 })
 
 test_that("Skip the output column read when appending a new combined variable", {
-  f <- fct_to_combine.data.frame
-  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.data.frame, "[[" = function(x, i, ...) {
     if (identical(substitute(i), quote(new_var))) stop("redundant [[ call")
     base::`[[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- data.frame(a = 1:6, b = rep(1:2, 3L), c = letters[1:6])
   expect_identical(f(x, c("a", "b"), var_name = "ab"), fct_to_combine.data.frame(x, c("a", "b"), var_name = "ab"))
 })
 
 test_that("Compare the two combination lengths directly", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(lens))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, !x), fct_to_combine.default(x, !x))
 })
 
 test_that("Select the logical packing path without temporary argument ranges", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(n_args))) stop("redundant %in% call")
     base::`%in%`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, !x), fct_to_combine.default(x, !x))
 })
 
 test_that("Use the observed trailing value in repeated incomplete flag columns", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "any" = function(x, ...) {
     if (identical(substitute(x), quote(flags))) stop("redundant any call")
     base::`any`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(rep(NA, 4096L), TRUE)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
 
 test_that("Use both known shared flag values without slicing them", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(c(FALSE, TRUE))) && !missing(i) && identical(substitute(i), quote(c(has_false, has_true)))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
 
 test_that("Paste a shared flag pair directly instead of constructing a call", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("do.call" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "do.call" = function(x, ...) {
     if (identical(substitute(x), quote(paste))) stop("redundant do.call call")
     base::`do.call`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
 
 test_that("Keep plain shared flag codes without an unname pass", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(TRUE, FALSE, NA), 3000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
 
 test_that("Reuse unlabelled packed codes for entirely missing tuples", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(packed))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(NA, 1024L)
   expect_identical(f(x, rep(TRUE, 1024L)), fct_to_combine.default(x, rep(TRUE, 1024L)))
 })
 
 test_that("Reuse prefix tuple codes with no row names", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(packed))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(rep(FALSE, length(x)), x), fct_to_combine.default(rep(FALSE, length(x)), x))
 })
 
 test_that("Decode flag pairs from the four possible logical combinations", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("do.call" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "do.call" = function(x, ...) {
     if (identical(substitute(x), quote(paste))) stop("redundant do.call call")
     base::`do.call`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(FALSE, TRUE), 2048L)
   expect_identical(f(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))), fct_to_combine.default(x, rep_len(c(FALSE, FALSE, TRUE, TRUE), length(x))))
 })
 
 test_that("Reject ascending single numeric tuples from endpoint order", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.double(4096:1)
   expect_identical(f(x), fct_to_combine.default(x))
 })
 
 test_that("Use an observed middle row in a single-level combination", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(2L))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(NA, rep("X", 4096L), NA))
   expect_identical(f(x), fct_to_combine.default(x))
 })
 
 test_that("Skip missing-label scans for a dictionary known to end in NA", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(lvls))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "b", NA), exclude = NULL)
   expect_identical(f(x), fct_to_combine.default(x))
 })
 
 test_that("Detect incomplete native tuple fields from their final observation", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyNA" = function(x, ...) {
     if (!is.object(x) && length(x) == 3000L && is.na(x[[3000L]])) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:2999, NA_integer_)
   expect_identical(f(x, 1:3000), fct_to_combine.default(x, 1:3000))
 })
 
 test_that("Exclude entirely absent tuples from an observed first row", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "all" = function(x, ...) {
     if (identical(substitute(x), quote(missing_rows))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:2999, NA_integer_)
   expect_identical(f(x, 1:3000), fct_to_combine.default(x, 1:3000))
 })
 
 test_that("Avoid checking a partial missing union after a known complete leading row", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "all" = function(x, ...) {
     if (identical(substitute(x), quote(combined))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:1000, NA_integer_)
   expect_identical(f(x, rev(x)), fct_to_combine.default(x, rev(x)))
 })
 
 test_that("Check an interior flag before reducing mixed logical components", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "all" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(TRUE, rep(FALSE, 4096L), TRUE)
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
 
 test_that("Reject a constant numeric tuple component from its midpoint", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1L, rep(2L, 4096L), 1L)
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
 
 test_that("Disqualify fractional trailing tuple keys before collecting integer bounds", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "min" = function(x, ...) {
     if (identical(substitute(x), quote(Inf))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:2000, 3.5)
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
 
 test_that("Test the middle character key before making a constant tuple mask", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "all" = function(x, ...) {
     if (identical(substitute(x), quote(v == label))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("a", rep("Z", 4096L), "a")
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
 
 test_that("Reject repeated run labels at equal dictionary endpoints", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("anyDuplicated" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("redundant anyDuplicated call")
     base::`anyDuplicated`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("a", rep("Z", 4096L), "a")
   expect_identical(f(x, seq_along(x)), fct_to_combine.default(x, seq_along(x)))
 })
 
 test_that("Use endpoint order to bypass ascending numeric tuple scans", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- 6000:1
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
 
 test_that("Return missing factor codes before selecting an empty label dictionary", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(all_levels)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_character_, 1024L), levels = letters)
   expect_identical(f(x), fct_to_combine.default(x))
   expect_identical(f(x), factor(rep(NA_character_, 1024L)))
 })
 
 test_that("Use each individual timestamp directly for distinct time runs", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "cumsum" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant cumsum call")
     base::`cumsum`(x, ...)
-  }), parent = environment(f))
+  })
   x <- as.Date("2025-01-01") + 1:1500
   expect_identical(f(x, factor(rep(1L, length(x)))), fct_to_combine.default(x, factor(rep(1L, length(x)))))
 })
 
 test_that("Bypass the packed dimension loop for constant or single varying fields", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(varying)) && !missing(i) && identical(substitute(i), quote(-1L))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep_len(c(1L, 2L, 4L), 6000L)
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })
 
 test_that("Use the sole compact tuple key without an occupancy reduction", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "all" = function(x, ...) {
     if (identical(substitute(x), quote(present))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(1L, 6000L)
   expect_identical(f(x, x), fct_to_combine.default(x, x))
 })
 
 test_that("Reuse plain prefix codes for compact factor tuples", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(packed))) stop("redundant unname call")
     base::`unname`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep_len(1:3, 3000L))
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })
 
 test_that("Skip the wide packing loop for a single varying component", {
-  f <- fct_to_combine.default
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fct_to_combine.default, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(varying)) && !missing(i) && identical(substitute(i), quote(-1L))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(1:5000)
   expect_identical(f(x, rep(1L, length(x))), fct_to_combine.default(x, rep(1L, length(x))))
 })

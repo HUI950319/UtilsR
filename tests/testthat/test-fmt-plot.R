@@ -320,10 +320,9 @@ test_that("scale inference reads ordinary mapped columns directly", {
 test_that("recursive plot discovery keeps ordinary flat leaves directly", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point()
   plots <- list(alpha = p, beta = p + ggplot2::labs(title = "B"))
-  fn <- .to_plot_list
-  environment(fn) <- list2env(list(.map_plot_leaves = function(...) {
+  fn <- with_test_bindings(.to_plot_list, .map_plot_leaves = function(...) {
     stop("walked a validated flat list of plot leaves")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(plots, recurse = TRUE), .to_plot_list(plots, recurse = TRUE))
   expect_identical(fn(p, recurse = TRUE), .to_plot_list(p, recurse = TRUE))
   expect_error(fn(list(checked = p, invalid = 1), recurse = TRUE), "ggplot objects")
@@ -334,32 +333,29 @@ test_that("recursive plot discovery keeps ordinary flat leaves directly", {
 test_that("recursive single-plot restoration skips remapping the plot tree", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point()
   q <- p + ggplot2::labs(title = "Replacement")
-  fn <- .from_plot_list
-  environment(fn) <- list2env(list(.map_plot_leaves = function(...) {
+  fn <- with_test_bindings(.from_plot_list, .map_plot_leaves = function(...) {
     stop("walked the source to return a single formatted plot")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(list(q), FALSE, TRUE, pw_orig = p, recurse = TRUE), q)
 })
 
 test_that("unfaceted plots skip the facet expression walk", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point()
-  fn <- .plot_facet_columns
-  environment(fn) <- list2env(list(lapply = function(x, fun, ...) {
+  fn <- with_test_bindings(.plot_facet_columns, lapply = function(x, fun, ...) {
     if (!length(x)) stop("walked an empty set of facet expressions")
     base::lapply(x, fun, ...)
-  }), parent = environment(fn))
+  })
   expect_null(fn(p))
   facets <- p + ggplot2::facet_wrap(ggplot2::vars(Species))
   expect_identical(fn(facets), "Species")
 })
 
 test_that("complete named facet labels do not allocate replacement flags", {
-  f <- .fmt_strip_labeller
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.fmt_strip_labeller, is.na = function(x) {
     if (identical(substitute(x), quote(mapped)) && !anyNA(x))
       stop("masked completely replaced strip labels")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   values <- data.frame(g = c("a", "b", "a"))
   actual <- f(ggplot2::label_value, "g", c(a = "A", b = "B"))
   expect_identical(actual(values), list(g = c("A", "B", "A")))
@@ -391,22 +387,20 @@ test_that("scale inference reads the base mapping only once", {
     ggplot2::geom_vline(xintercept = 2) +
     ggplot2::geom_point()
   reads <- 0L
-  f <- .detect_scale_type
-  environment(f) <- list2env(list("$" = function(x, name) {
+  f <- with_test_bindings(.detect_scale_type, "$" = function(x, name) {
     field <- as.character(substitute(name))
     if (identical(substitute(x), quote(plot)) && identical(field, "data")) reads <<- reads + 1L
     do.call(base::"$", list(x, field))
-  }), parent = environment(f))
+  })
   expect_identical(f(p, "x"), "scale_x_discrete")
   expect_identical(reads, 1L)
 })
 
 test_that("plot text uses already sized ordinary label vectors", {
-  fn <- fmt_text
-  environment(fn) <- list2env(list("rep_len" = function(x, length.out) {
+  fn <- with_test_bindings(fmt_text, "rep_len" = function(x, length.out) {
     if (length(x) == length.out && is.character(x) && is.null(attributes(x))) stop("unnecessary rep_len in fmt_text")
     base::rep_len(x, length.out)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot()
   out <- fn(list(p, p), title = c("One", "Two"), subtitle = "Shared")
   expect_identical(lapply(out, function(x) x$labels$title), list("One", "Two"))
@@ -414,11 +408,10 @@ test_that("plot text uses already sized ordinary label vectors", {
 })
 
 test_that("flattening without overrides retains existing layout arguments", {
-  fn <- fmt_flatten
-  environment(fn) <- list2env(list("setdiff" = function(x, y) {
+  fn <- with_test_bindings(fmt_flatten, "setdiff" = function(x, y) {
     if (identical(substitute(x), quote(names(layout_args))) && !length(y)) stop("unnecessary setdiff in fmt_flatten")
     base::setdiff(x, y)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot()
   result <- fn(list(p, p))
   expect_length(result, 2L)
@@ -464,12 +457,11 @@ test_that("Plot readers enumerate ordinary patchworks once", {
 test_that("A uniform character axis produces the same single background stripe", {
   d <- data.frame(x = rep.int("one group", 1500L), y = seq_len(1500L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_bg
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(fmt_bg, unique = function(x, ...) {
     if (identical(substitute(x), quote(axis_values)) && length(x) == nrow(d))
       stop("hashed every copy of the background axis")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(ggplot2::ggplot_build(f(p))$data[[1L]],
                    ggplot2::ggplot_build(fmt_bg(p))$data[[1L]])
 })
@@ -504,11 +496,10 @@ test_that("Formatted patchwork children retain the original layout and annotatio
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   pw <- patchwork::wrap_plots(p, p, ncol = 1L) + patchwork::plot_annotation(title = "Original")
   updated <- list(p + ggplot2::labs(title = "First"), p + ggplot2::labs(title = "Second"))
-  f <- .from_plot_list
-  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+  f <- with_test_bindings(.from_plot_list, "[[" = function(x, i, ...) {
     if (inherits(x, "patchwork")) stop("restored patchwork through individual lookups")
     base::`[[`(x, i, ...)
-  }), parent = environment(f))
+  })
   got <- f(updated, TRUE, FALSE, pw_orig = pw)
   expect_identical(got, .from_plot_list(updated, TRUE, FALSE, pw_orig = pw))
   expect_identical(got$patches$annotation$title, "Original")
@@ -519,11 +510,10 @@ test_that("Wide patchwork leaf edits retain cell classes and order", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   pw <- patchwork::wrap_plots(c(rep(list(p), 16L), list(patchwork::guide_area(), p)), ncol = 4L)
   edit <- function(p) p + ggplot2::labs(title = "Updated")
-  f <- .map_plot_leaves
-  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+  f <- with_test_bindings(.map_plot_leaves, "[[" = function(x, i, ...) {
     if (inherits(x, "patchwork")) stop("read wide patchwork leaves one at a time")
     base::`[[`(x, i, ...)
-  }), parent = environment(f))
+  })
   got <- f(pw, edit)
   expect_identical(got, .map_plot_leaves(pw, edit))
   expect_s3_class(got[[17L]], "guide_area")
@@ -596,11 +586,10 @@ test_that("Facet masks combine shared layer schemas only once per run", {
   p <- ggplot2::ggplot(source, ggplot2::aes(x, x)) +
     ggplot2::geom_point(data = source) + ggplot2::geom_point(data = extra) +
     ggplot2::geom_point(data = extra) + ggplot2::geom_point(data = later)
-  get_columns <- .facet_possible_columns
-  environment(get_columns) <- list2env(list(unlist = function(x, ...) {
+  get_columns <- with_test_bindings(.facet_possible_columns, unlist = function(x, ...) {
     if (sum(lengths(x)) > 4L) stop("flattened duplicate facet layer schemas")
     base::unlist(x, ...)
-  }), parent = environment(get_columns))
+  })
   expect_identical(get_columns(p, ggplot2::vars(factor(panel))),
                    c("x", "panel", "layer_only", "later_only"))
   expect_null(get_columns(p, ggplot2::vars(panel)))
@@ -644,11 +633,10 @@ test_that("Local position direction survives unavailable derivatives", {
 
 test_that("Facet masks skip name comparison when no candidates exist", {
   d <- data.frame(x = 1L, y = 2L)
-  fn <- .facet_layer_mask
-  environment(fn) <- list2env(list(setdiff = function(x, y) {
+  fn <- with_test_bindings(.facet_layer_mask, setdiff = function(x, y) {
     if (!length(x)) stop("compared layer names with no facet candidates")
     base::setdiff(x, y)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, NULL), d)
   expect_identical(fn(d, character()), d)
   expect_identical(fn(d, "x"), d)
@@ -683,11 +671,10 @@ test_that("Direct scale inference reuses source column names", {
   d <- data.frame(x = c(1, 2), y = c(3, 4))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
   reads <- 0L
-  detect <- .detect_scale_type
-  environment(detect) <- list2env(list(names = function(x) {
+  detect <- with_test_bindings(.detect_scale_type, names = function(x) {
     if (is.data.frame(x)) reads <<- reads + 1L
     base::names(x)
-  }), parent = environment(detect))
+  })
   expect_identical(detect(p, "x", defer = TRUE), "scale_x_continuous")
   expect_identical(reads, 1L)
 })
@@ -757,8 +744,7 @@ test_that("Flat all-plot patchworks keep the extracted child list", {
   pw <- p + (p + ggplot2::labs(title = "second"))
   expected <- .to_plot_list(pw)
   raw <- .patchwork_children(pw)
-  f <- .to_plot_list
-  environment(f) <- list2env(list(.patchwork_children = function(plot) raw), parent = environment(f))
+  f <- with_test_bindings(.to_plot_list, .patchwork_children = function(plot) raw)
   out <- f(pw)
   expect_identical(out, expected)
   expect_true(rlang::is_reference(out[["plots"]], raw))
@@ -770,11 +756,10 @@ test_that("Independent layer names with the same facet schema reuse the column u
   duplicate <- stats::setNames(data.frame(x = 2:5, z = 2:5), paste0(c("x", "extra")))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, x)) +
     ggplot2::geom_point(data = extra) + ggplot2::geom_point(data = duplicate)
-  f <- .facet_possible_columns
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(.facet_possible_columns, unlist = function(x, ...) {
     if (identical(substitute(x), quote(layer_names)) && sum(lengths(x)) > 2L) stop("performed redundant work")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(p, ggplot2::vars(factor(p))), c("x", "p", "extra"))
 })
 
@@ -791,11 +776,10 @@ test_that("Flat plot restoration keeps names already present on the list", {
 })
 
 test_that("Shared facet schemas reuse already distinct source names", {
-  f <- .facet_possible_columns
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.facet_possible_columns, "unique" = function(x, ...) {
     if (length(x) == 145L) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   data <- vctrs::new_data_frame(setNames(rep(list(1:5), 145L), paste0("k", 1:145)))
   p <- ggplot2::ggplot(data, ggplot2::aes(k1, k2)) + ggplot2::geom_point(data = data)
   vars <- ggplot2::vars(as.character(k3))
@@ -803,11 +787,10 @@ test_that("Shared facet schemas reuse already distinct source names", {
 })
 
 test_that("Ordinary named facet variables retain their declaration order", {
-  f <- .plot_facet_columns
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(.plot_facet_columns, "unlist" = function(x, ...) {
     if (identical(substitute(x)[[1L]], quote(lapply))) stop("performed redundant work")
     base::"unlist"(x, ...)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
     ggplot2::facet_grid(ggplot2::vars(gear), ggplot2::vars(cyl))
   expect_identical(f(p), c("gear", "cyl"))

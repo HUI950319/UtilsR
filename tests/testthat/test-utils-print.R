@@ -1383,9 +1383,7 @@ test_that("console numeric checks understand the current decimal mark", {
 })
 
 test_that("console P-value bounds keep significance across line breaks", {
-  format_cells <- ._p_cells
-  environment(format_cells) <- list2env(list(._pr_colour = function() FALSE),
-                                       parent = environment(format_cells))
+  format_cells <- with_test_bindings(._p_cells, ._pr_colour = function() FALSE)
   result <- format_cells(c("<\n0.01", "\u2264\n0.004", ">\n0.004", "<=\n0.05"))
   expect_true(endsWith(result[1L], "0.01**"))
   expect_true(endsWith(result[2L], "0.004**"))
@@ -1394,12 +1392,11 @@ test_that("console P-value bounds keep significance across line breaks", {
 })
 
 test_that("console P-value parsing skips invalid decimal strings", {
-  fn <- ._p_cells
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(._p_cells, sub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "^0+") && any(nchar(x) > 1000L, na.rm = TRUE))
       stop("parsed invalid decimal text")
     base::sub(pattern, replacement, x, ...)
-  }, ._pr_colour = function() FALSE), parent = environment(fn))
+  }, ._pr_colour = function() FALSE)
   malformed <- paste0("bad", strrep("0", 3000L), "text")
   result <- fn(c(malformed, NA, "<0.001", ">0.05", "0.049"))
   expect_true(identical(result, c(malformed, "NA", "<0.001***", ">0.05", "0.049*")))
@@ -1997,11 +1994,10 @@ test_that("console escaping processes distinct repeated ASCII control labels", {
   text <- rep(c("first\nsecond", "tab\tvalue", "plain"), 800)
   names(text) <- paste0("r", seq_along(text))
   expected <- ._pr_escape(text)
-  fn <- ._pr_escape
-  environment(fn) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(._pr_escape, gsub = function(pattern, replacement, x, ...) {
     if (length(x) > 4L) stop("repeated control escaping")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(text), expected)
 })
 
@@ -2212,12 +2208,11 @@ test_that("console sparklines use a single maximum per bin count vector", {
 
 test_that("decimal console p values skip irrelevant scientific text substitutions", {
   withr::local_options(cli.num_colors = 1L)
-  fn <- ._p_cells
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(._p_cells, sub = function(pattern, replacement, x, ...) {
     if (pattern %in% c("^.*[eE]", "[eE].*$") && any(!grepl("[eE]", x)))
       stop("parsed every console p value as scientific notation")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   values <- c(".049", "0.05", "< 1e-3", ">=2E-3", "missing", "<0.001", NA, "0e20000")
   expect_identical(fn(values), ._p_cells(values))
   expect_identical(fn(values[1:2]), c(".049*", "0.05"))
@@ -2226,24 +2221,22 @@ test_that("decimal console p values skip irrelevant scientific text substitution
 test_that("zero-decimal console display skips probing whole-number equality", {
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(name = letters[1:5], estimate = c(-.00002, 0, 2.5, NA, 15.75))
-  fn <- pr_table
-  environment(fn) <- list2env(list(round = function(x, ...) {
+  fn <- with_test_bindings(pr_table, round = function(x, ...) {
     if (identical(substitute(x), quote(fin)))
       stop("rounded every number to infer explicitly zero decimals")
     base::round(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d, digits = 0L)), capture.output(pr_table(d, digits = 0L)))
 })
 
 test_that("integer console table highlights need no floating-point validation", {
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(label = letters[1:6], score = c(3, 4, 2, 1, NA, 8))
-  fn <- pr_table
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(pr_table, trunc = function(x, ...) {
     if (is.integer(x) && identical(substitute(x), quote(highlight)))
       stop("rounded integer console highlight positions")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   at <- c(0L, 3L, 6L, 100L, 3L)
   expect_identical(capture.output(fn(d, highlight = at)), capture.output(pr_table(d, highlight = at)))
   expect_error(fn(d, highlight = -1L), "non-negative whole row")
@@ -2252,12 +2245,11 @@ test_that("integer console table highlights need no floating-point validation", 
 
 test_that("complete numeric sparkline values skip full finite masks", {
   d <- data.frame(value = seq(-2.3, 6.7, length.out = 120L))
-  fn <- pr_spark
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(pr_spark, is.finite = function(x) {
     if (identical(substitute(x), quote(num)) && identical(x, d$value) &&
         !anyNA(x) && all(base::is.finite(x))) stop("allocated a finite mask for complete sparkline values")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(f(d))
   expect_identical(draw(fn), draw(pr_spark))
   d$value[1:3] <- c(NA_real_, -Inf, Inf)
@@ -2266,12 +2258,11 @@ test_that("complete numeric sparkline values skip full finite masks", {
 
 test_that("complete console table columns skip finite row masks", {
   d <- data.frame(value = c(-1.01, 3.15, 0, 4.2, 2.001))
-  fn <- pr_table
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(pr_table, is.finite = function(x) {
     if (identical(x, d$value) && identical(substitute(x), quote(v)) && !anyNA(x) && all(base::is.finite(x)))
       stop("allocated a finite mask for a complete console table column")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(f(d, n = NULL, width = 60))
   expect_identical(draw(fn), draw(pr_table))
   d$value[2L] <- Inf
@@ -2281,13 +2272,12 @@ test_that("complete console table columns skip finite row masks", {
 test_that("mixed tree siblings only format missing names", {
   value <- setNames(as.list(seq_len(30L)), paste0("col", seq_len(30L)))
   names(value)[c(2L, 8L)] <- c("", NA_character_)
-  fn <- pr_tree
-  environment(fn) <- list2env(list(sprintf = function(fmt, ...) {
+  fn <- with_test_bindings(pr_tree, sprintf = function(fmt, ...) {
     items <- list(...)
     if (identical(fmt, "[[%d]]") && length(items[[1L]]) > 2L)
       stop("formatted positions for already named siblings")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(value, max_items = 24L)),
     capture.output(pr_tree(value, max_items = 24L)))
 })
@@ -2306,21 +2296,19 @@ test_that("atomic tree previews skip formatting absent names", {
 
 test_that("constant numeric sparklines avoid rematching one bin", {
   d <- data.frame(x = rep(8, 6000L))
-  fn <- pr_spark
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(pr_spark, match = function(x, table, ...) {
     if (length(x) == 6000L && identical(table, 8)) stop("rematched every value of a constant sparkline")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
 })
 
 test_that("complete factor sparkline bins reuse existing counts", {
   d <- data.frame(x = ordered(rep(c("c", "a", "b"), 80L), levels = c("a", "b", "c")))
-  fn <- pr_spark
-  environment(fn) <- list2env(list(integer = function(length = 0L) {
+  fn <- with_test_bindings(pr_spark, integer = function(length = 0L) {
     if (identical(substitute(length), quote(k))) stop("allocated a second vector of sparkline factor counts")
     base::integer(length)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
 })
 
@@ -2340,24 +2328,22 @@ test_that("console numeric probability formatting reuses valid value flags", {
 
 test_that("constant sparkline spreads skip per-measurement inequality flags", {
   d <- data.frame(x = rep(8.125, 500L))
-  fn <- pr_spark
-  environment(fn) <- list2env(list("!=" = function(e1, e2) {
+  fn <- with_test_bindings(pr_spark, "!=" = function(e1, e2) {
     if (identical(substitute(e1), quote(shape)))
       stop("scanned every measurement for constant sparkline spread")
     base::"!="(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
 })
 
 test_that("factor sparklines sort only their displayed largest counts", {
   codes <- rep(seq_len(200L), times = rep(1:9, length.out = 200L))
   d <- data.frame(group = factor(codes, levels = seq_len(260L)))
-  fn <- pr_spark
-  environment(fn) <- list2env(list(sort = function(x, ...) {
+  fn <- with_test_bindings(pr_spark, sort = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && length(x) == 200L)
       stop("fully sorted the counts of a wide sparkline factor")
     base::sort(x, ...)
-  }), parent = environment(fn))
+  })
   render <- function(f) cli::ansi_strip(utils::capture.output(f(d, bins = 4)))
   expect_identical(render(fn), render(pr_spark))
   expect_match(paste(render(fn), collapse = " "), "260 levels.*top 9")
@@ -2367,49 +2353,45 @@ test_that("finite numeric sparkline data reuse checked histogram endpoints", {
   x <- seq(0.031, 10.031, length.out = 1000L)
   d <- data.frame(series = x)
   reads <- 0L
-  fn <- pr_spark
-  environment(fn) <- list2env(list(min = function(value, ...) {
+  fn <- with_test_bindings(pr_spark, min = function(value, ...) {
     if (identical(value, x)) {
       reads <<- reads + 1L
       if (reads > 1L) stop("recomputed the bounds of a complete numeric sparkline")
     }
     base::min(value, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(utils::capture.output(fn(d)), utils::capture.output(pr_spark(d)))
   expect_identical(reads, 1L)
 })
 
 test_that("logical table highlights do not need sorting and deduplication", {
   d <- data.frame(id = letters[1:6], score = 1:6)
-  fn <- pr_table
-  environment(fn) <- list2env(list(sort = function(x, ...) {
+  fn <- with_test_bindings(pr_table, sort = function(x, ...) {
     if (identical(x, c(2L, 4L))) stop("resorted logical table highlight positions")
     base::sort(x, ...)
-  }), parent = environment(fn))
+  })
   flags <- c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE)
   draw <- function(f) utils::capture.output(f(d, highlight = flags, n = 4L))
   expect_identical(draw(fn), draw(pr_table))
 })
 
 test_that("complete console wrapping skips replacement of missing text", {
-  fn <- ._pr_wrap
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(._pr_wrap, is.na = function(x) {
     if (identical(substitute(x), quote(text)) && !anyNA(x))
       stop("allocated a missing mask before wrapping complete text")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   x <- c("alpha beta gamma", "two words")
   expect_identical(fn(x, width = 8), ._pr_wrap(x, width = 8))
   expect_identical(fn(c(x, NA), width = 8), ._pr_wrap(c(x, NA), width = 8))
 })
 
 test_that("complete console labels skip missing replacements", {
-  fn <- pr_table
-  environment(fn) <- list2env(list(ifelse = function(test, yes, no) {
+  fn <- with_test_bindings(pr_table, ifelse = function(test, yes, no) {
     if (identical(substitute(test), quote(is.na(txt))) && !any(test))
       stop("rebuilt complete text cells")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   d <- data.frame(field = c("a", "b", ""), value = c(1L, 2L, 3L))
   expect_identical(capture.output(fn(d, width = 60)), capture.output(pr_table(d, width = 60)))
   d$field[2L] <- NA_character_
@@ -2417,22 +2399,20 @@ test_that("complete console labels skip missing replacements", {
 })
 
 test_that("same-sign console numbers use scalar smallest magnitudes", {
-  fn <- pr_table
-  environment(fn) <- list2env(list(abs = function(x) {
+  fn <- with_test_bindings(pr_table, abs = function(x) {
     if (identical(substitute(x), quote(fin[fin != 0]))) stop("sliced a same-sign console column")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = c(.5, 1e-7, .25), y = c(-.5, -1e-7, -.25))
   expect_identical(capture.output(fn(d, n = NULL, width = 75)), capture.output(pr_table(d, n = NULL, width = 75)))
 })
 
 test_that("complete character sparklines retain their value vector", {
-  fn <- pr_spark
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(!missing)) &&
         length(i) == 1L && isTRUE(i) && is.character(x)) stop("copied complete sparkline categories")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cat = rep(c("low", "mid", "high"), 40L))
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
   d$cat[1L] <- NA_character_
@@ -2440,57 +2420,52 @@ test_that("complete character sparklines retain their value vector", {
 })
 
 test_that("integer sparkline bins skip whole-number rescreening", {
-  fn <- pr_spark
-  environment(fn) <- list2env(list(round = function(x, ...) {
+  fn <- with_test_bindings(pr_spark, round = function(x, ...) {
     if (identical(substitute(x), quote(x)) || identical(substitute(x), quote(probe)))
       stop("rounded integer sparkline observations")
     base::round(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = rep(c(1L, 3L, 9L, NA_integer_), 40L))
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
 })
 
 test_that("date sparklines reuse endpoints for bins and captions", {
-  fn <- pr_spark
-  environment(fn) <- list2env(list(min = function(x, ...) {
+  fn <- with_test_bindings(pr_spark, min = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.double(x) && length(x) > 1L)
       stop("scanned date bounds again during binning")
     base::min(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(day = as.Date("2024-10-01") + c(0, 2, 3, 6, NA))
   d$time <- as.POSIXct("2024-10-01 07:00:00", tz = "Asia/Shanghai") + c(0, 9, 12, 55, NA)
   expect_identical(capture.output(fn(d)), capture.output(pr_spark(d)))
 })
 
 test_that("factor identifier sparklines use the maximum count", {
-  fn <- pr_spark
-  environment(fn) <- list2env(list(">" = function(e1, e2) {
+  fn <- with_test_bindings(pr_spark, ">" = function(e1, e2) {
     if (identical(substitute(e1), quote(counts))) stop("dense flags for factor sparkle counts")
     base::">"(e1, e2)
-  }), parent = environment(fn))
+  })
   d <- data.frame(id = factor(rep(letters[1L:26L], 1L)))
   expect_identical(capture.output(fn(d, bins = 5L)), capture.output(pr_spark(d, bins = 5L)))
   expect_match(paste(capture.output(fn(d, bins = 5L)), collapse = " "), "26 unique values")
 })
 
 test_that("console tree reuses the standard attribute exclusion list", {
-  fn <- pr_tree
-  environment(fn) <- list2env(list(attr = function(x, which, ...) {
+  fn <- with_test_bindings(pr_tree, attr = function(x, which, ...) {
     if (identical(which, "S7_class") && is.atomic(x) && !is.object(x))
       stop("looked up an absent S7 descriptor for a tree leaf")
     base::attr(x, which, ...)
-  }), parent = environment(fn))
+  })
   d <- list(first = structure(2L, note = "alpha"), second = structure(c(1, 2), note = "beta"))
   expect_identical(capture.output(fn(d)), capture.output(pr_tree(d)))
 })
 
 test_that("wide tree children avoid growing the shown child vector", {
-  f <- pr_tree
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(pr_tree, c = function(...) {
     if (identical(as.list(substitute(list(...)))[-1L], alist(kids, kid)))
       stop("grew the console tree child vector one at a time")
     base::c(...)
-  }), parent = environment(f))
+  })
   d <- stats::setNames(as.list(1:200), paste0("child", seq_len(200L)))
   for (cap in c(0L, 6L, 30L, Inf)) {
     ref <- capture.output(pr_tree(d, max_items = 150L, max_lines = cap))
@@ -2499,24 +2474,22 @@ test_that("wide tree children avoid growing the shown child vector", {
 })
 
 test_that("large P-value columns bypass near-cutoff rounding flags", {
-  f <- ._p_cells
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(._p_cells, which = function(x, ...) {
     if (identical(substitute(x), quote(v < 0.001)) && !any(x))
       stop("looked for tiny values in a large P-value column")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   v <- c(.15, .35, .45, .98)
   expect_identical(f(v), ._p_cells(v))
   expect_identical(f(c(.0002, .0099, .0499)), ._p_cells(c(.0002, .0099, .0499)))
 })
 
 test_that("repeated labels without width overflow keep their original vector", {
-  f <- ._pr_trim
-  environment(f) <- list2env(list("[<-" = function(x, i, ..., value) {
+  f <- with_test_bindings(._pr_trim, "[<-" = function(x, i, ..., value) {
     if (length(x) == 1400L && is.character(x) && all(nchar(x) < 20L))
       stop("expanded complete repeat labels after a width check")
     if (missing(i)) base::"[<-"(x, , ..., value = value) else base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(f))
+  })
   x <- stats::setNames(rep(c("first", "second"), 700L), seq_len(1400L))
   expect_identical(f(x, width = 20L), x)
   x2 <- rep(c("a", strrep("b", 25L)), 700L)
@@ -2524,12 +2497,11 @@ test_that("repeated labels without width overflow keep their original vector", {
 })
 
 test_that("fitting repeated console labels defer reverse lookup", {
-  fn <- ._pr_trim
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(._pr_trim, match = function(x, table, ...) {
     if (identical(substitute(x), quote(text)) && max(nchar(x)) <= 10L)
       stop("matched repeated text needing no trimming")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   x <- setNames(rep(c("plain", "small"), 1000L), paste0("k", 1:2000))
   expect_identical(fn(x, 10L), x)
   y <- setNames(rep(c("small", strrep("z", 25)), 1000L), names(x))
@@ -2537,11 +2509,10 @@ test_that("fitting repeated console labels defer reverse lookup", {
 })
 
 test_that("ordinary bare text retains its existing missing strings", {
-  fn <- ._as_text
-  environment(fn) <- list2env(list("as.character" = function(x, ...) {
+  fn <- with_test_bindings(._as_text, "as.character" = function(x, ...) {
     if (is.character(x) && is.null(attributes(x))) stop("unnecessary as.character in ._as_text")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   x <- rep(c("NA", NA_character_, "plain", "论文"), 200L)
   expect_identical(fn(x), x)
   expect_identical(fn(setNames(x, seq_along(x))), unname(x))
@@ -2549,22 +2520,20 @@ test_that("ordinary bare text retains its existing missing strings", {
 })
 
 test_that("complete factor console labels bypass a second missing mask", {
-  fn <- ._as_text
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(._as_text, "is.na" = function(x) {
     if (identical(substitute(x), quote(text)) && !anyNA(x)) stop("unnecessary is.na in ._as_text")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(factor(c("z", "a", "z"))), c("z", "a", "z"))
   f <- structure(c(1L, 2L, NA_integer_), levels = c("z", NA_character_), class = "factor")
   expect_identical(fn(f), c("z", "<NA>", NA_character_))
 })
 
 test_that("complete key-value fields are not sliced after validation", {
-  fn <- ._kv_lines
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(._kv_lines, "[" = function(x, i, ...) {
     if (is.logical(i) && all(i) && identical(substitute(i), quote(keep))) stop("unnecessary [ in ._kv_lines")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   withr::local_options(cli.num_colors = 1L)
   expect_identical(fn(list(a = "one", longer = 10L), width = 65L),
                    ._kv_lines(list(a = "one", longer = 10L), width = 65L))
@@ -2573,11 +2542,10 @@ test_that("complete key-value fields are not sliced after validation", {
 })
 
 test_that("a complete headline keeps all converted parts without slicing", {
-  fn <- pr_head
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(pr_head, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(parts)) && is.logical(i) && all(i)) stop("unnecessary [ in pr_head")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   withr::local_options(cli.num_colors = 1L)
   expect_identical(capture.output(fn("sample", "first", 8L)), capture.output(pr_head("sample", "first", 8L)))
   expect_identical(capture.output(fn("sample", "", "first", NA_character_, 8L)),
@@ -2596,11 +2564,10 @@ test_that("short ordinary lines bypass full ANSI word wrapping", {
 })
 
 test_that("plain console P-value stars use one output vector", {
-  fn <- ._p_cells
-  environment(fn) <- list2env(list("ifelse" = function(test, yes, no) {
+  fn <- with_test_bindings(._p_cells, "ifelse" = function(test, yes, no) {
     if (identical(substitute(test), quote(strong))) stop("unnecessary ifelse in ._p_cells")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- c(.0001, .002, .04, .5, NA)
   expect_identical(fn(x), c("<0.001***", "0.002**", "0.040*", "0.500", "NA"))
@@ -2608,11 +2575,10 @@ test_that("plain console P-value stars use one output vector", {
 })
 
 test_that("console factor descriptions reuse their computed missing flags", {
-  fn <- ._obj_desc
-  environment(fn) <- list2env(list("ifelse" = function(test, yes, no) {
+  fn <- with_test_bindings(._obj_desc, "ifelse" = function(test, yes, no) {
     if (identical(substitute(test), quote(is.na(first)))) stop("unnecessary ifelse in ._obj_desc")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   x <- structure(c(1L, 2L, NA_integer_), levels = c("x", NA_character_), class = "factor")
   expect_identical(fn(x), ._obj_desc(x))
   expect_match(fn(x), "x")
@@ -2620,11 +2586,10 @@ test_that("console factor descriptions reuse their computed missing flags", {
 })
 
 test_that("console descriptions only interpolate labels for matched codes", {
-  fn <- ._obj_desc
-  environment(fn) <- list2env(list("sprintf" = function(fmt, ...) {
+  fn <- with_test_bindings(._obj_desc, "sprintf" = function(fmt, ...) {
     if (identical(fmt, "%s [%s]") && length(list(...)[[1L]]) > 1L) stop("unnecessary sprintf in ._obj_desc")
     base::sprintf(fmt, ...)
-  }), parent = environment(fn))
+  })
   x <- haven::labelled(c(1, 4, 5, NA), c(y = 1))
   expect_identical(fn(x), ._obj_desc(x))
   expect_match(fn(x), "1 \\[y\\]")
@@ -2644,11 +2609,10 @@ test_that("nonsignificant console P-values bypass colour replacement", {
 })
 
 test_that("nonsignificant ordinary p-value columns require no row classifications", {
-  fn <- ._p_cells
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(._p_cells, "is.na" = function(x) {
     if (identical(substitute(x), quote(num)) && length(x) > 100L) stop("unexpected is.na in ._p_cells")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   x <- stats::setNames(rep(c(.05, .3, .89), 180L), paste0("g", 1:540))
   for (colors in c(1L, 256L)) {
     withr::local_options(cli.num_colors = colors)
@@ -2658,11 +2622,10 @@ test_that("nonsignificant ordinary p-value columns require no row classification
 })
 
 test_that("invalid complete text cells do not classify each value as missing", {
-  fn <- ._p_cells
-  environment(fn) <- list2env(list("ifelse" = function(test, yes, no) {
+  fn <- with_test_bindings(._p_cells, "ifelse" = function(test, yes, no) {
     if (identical(substitute(test), quote(is.na(txt))) && length(test) == 160L && !any(test)) stop("unexpected ifelse in ._p_cells")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   x <- rep(c("not estimated", "n/a", "<oops", "  text "), 40L)
   expect_identical(fn(x), ._p_cells(x))
   x[2L] <- NA_character_
@@ -2671,11 +2634,10 @@ test_that("invalid complete text cells do not classify each value as missing", {
 })
 
 test_that("console decimal cells collect bound positions directly", {
-  fn <- ._p_cells
-  environment(fn) <- list2env(list("which" = function(x, ...) {
+  fn <- with_test_bindings(._p_cells, "which" = function(x, ...) {
     if (identical(substitute(x), quote(grepl(paste0("^", bound), parsed, perl = TRUE)))) stop("unexpected which in ._p_cells")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   x <- c("<0.05", "<=0.001", "9.99E-3", "1e-4", ">0.01", "1", NA_character_, "text")
   expect_identical(fn(x), ._p_cells(x))
   expect_identical(fn(rep(x, 210L)), ._p_cells(rep(x, 210L)))
@@ -2694,11 +2656,10 @@ test_that("constant complete sparkline columns have exactly zero spread", {
 })
 
 test_that("numeric table columns skip tiny-value scans beyond the rounding boundary", {
-  fn <- pr_table
-  environment(fn) <- list2env(list("abs" = function(x) {
+  fn <- with_test_bindings(pr_table, "abs" = function(x) {
     if (identical(substitute(x), quote(v)) && length(x) >= 300L && min(x) > 0.1) stop("unexpected abs in pr_table")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(x = seq(1, 2, length.out = 300L), y = -seq(2, 3, length.out = 300L))
   run <- function(f, d) cli::ansi_strip(capture.output(f(d, n = 300L)))
   expect_identical(run(fn, d), run(pr_table, d))
@@ -2708,11 +2669,10 @@ test_that("numeric table columns skip tiny-value scans beyond the rounding bound
 
 test_that("Avoid rounding every console value when an endpoint is fractional", {
   d <- data.frame(value = seq(1.25, 20.75, length.out = 101L))
-  fn <- pr_table
-  environment(fn) <- list2env(list(round = function(x, ...) {
+  fn <- with_test_bindings(pr_table, round = function(x, ...) {
     if (identical(substitute(x), quote(fin))) stop("rounded a column with known fractional endpoints")
     base::round(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, x) capture.output(f(x, n = NULL, digits = 3L, width = 24L))
   expect_identical(run(fn, d), run(pr_table, d))
   e <- data.frame(value = c(1, 4.125, 9, NA, Inf))
@@ -2733,12 +2693,11 @@ test_that("Format complete constant console columns once", {
 
 test_that("Reuse the mean of an already constant console sparkline", {
   d <- data.frame(value = rep.int(3.125, 1800L), zero = rep.int(-0, 1800L))
-  f <- pr_spark
-  environment(f) <- list2env(list(mean = function(x, ...) {
+  f <- with_test_bindings(pr_spark, mean = function(x, ...) {
     if (identical(substitute(x), quote(fin)) && length(x) == 1800L)
       stop("computed a sample mean for a constant sparkline")
     base::mean(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fun) capture.output(fun(d))
   expect_identical(draw(f), draw(pr_spark))
 })
@@ -2746,22 +2705,20 @@ test_that("Reuse the mean of an already constant console sparkline", {
 test_that("Use finite Date and POSIXct columns directly in sparklines", {
   d <- data.frame(day = as.Date("2020-01-01") + seq_len(128L),
     time = as.POSIXct("2020-01-01", tz = "UTC") + seq_len(128L) * 60)
-  f <- pr_spark
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(pr_spark, is.na = function(x) {
     if (inherits(x, c("Date", "POSIXct")) && length(x) == 128L)
       stop("scanned missing flags for a complete date-time column")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   draw <- function(fun) capture.output(fun(d))
   expect_identical(draw(f), draw(pr_spark))
 })
 
 test_that("Constant text sparklines reuse their single observed category", {
-  print_spark <- pr_spark
-  environment(print_spark) <- list2env(list(table = function(x, ...) {
+  print_spark <- with_test_bindings(pr_spark, table = function(x, ...) {
     if (is.character(x) && length(x) > 1024L) stop("built a table for repeated text")
     base::table(x, ...)
-  }), parent = environment(print_spark))
+  })
   d <- data.frame(a = rep(c("site", "site", "site", NA_character_), 1500L),
                   b = rep("", 6000L))
   small <- d[seq_len(4L), , drop = FALSE]
@@ -2788,12 +2745,11 @@ test_that("Console tables skip formatting columns beyond their width budget", {
 
 test_that("Hidden tree descendants do not get display keys", {
   generated <- 0L
-  f <- pr_tree
-  environment(f) <- list2env(list(paste0 = function(..., collapse = NULL, recycle0 = FALSE) {
+  f <- with_test_bindings(pr_tree, paste0 = function(..., collapse = NULL, recycle0 = FALSE) {
     args <- list(...)
     if (length(args) == 3L && identical(args[[2L]], "/")) generated <<- generated + 1L
     base::paste0(..., collapse = collapse, recycle0 = recycle0)
-  }), parent = environment(f))
+  })
   child <- as.list(seq_len(8L))
   x <- rep(list(rep(list(child), 8L)), 8L)
   expect_identical(capture.output(f(x, max_lines = 4L, max_depth = 5L)),
@@ -2803,57 +2759,52 @@ test_that("Hidden tree descendants do not get display keys", {
 
 test_that("Whole constant console columns need no truncation vector", {
   d <- data.frame(value = rep.int(12, 1250L))
-  f <- pr_table
-  environment(f) <- list2env(list(trunc = function(x, ...) {
+  f <- with_test_bindings(pr_table, trunc = function(x, ...) {
     if (length(x) > 1024L) stop("truncated each identical console value")
     base::trunc(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d, n = NULL, width = 30L)),
                    capture.output(pr_table(d, n = NULL, width = 30L)))
 })
 
 test_that("Numeric sparkline bins detect wide cardinality beyond the leading run", {
   d <- data.frame(value = rep(1:80, each = 100L), few = rep(c(0L, 100L), 4000L))
-  f <- pr_spark
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(pr_spark, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) > 1024L && max(x) == 80L)
       stop("deduplicated a high-cardinality sparkline column")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d, bins = 10L)),
                    capture.output(pr_spark(d, bins = 10L)))
 })
 
 test_that("Uniform escaped console text needs no full dictionary", {
   text <- setNames(rep.int("first\tsecond\nthird", 2048L), rep("name", 2048L))
-  f <- ._pr_escape
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(._pr_escape, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) > 1024L)
       stop("deduplicated uniform escaped text")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(text), ._pr_escape(text))
   expect_identical(unname(f(text)[1L]), "first\\tsecond\\nthird")
 })
 
 test_that("Uniform long console cells keep their names and ANSI widths", {
   s <- setNames(rep.int("very wide label", 2600L), rep("key", 2600L))
-  f <- ._pr_trim
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(._pr_trim, unique = function(x, ...) {
     if (identical(substitute(x), quote(text))) stop("deduplicated a uniform trim vector")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(s, 9L), ._pr_trim(s, 9L))
   expect_identical(names(f(s, 9L)), names(s))
 })
 
 test_that("Repeated near-cutoff probabilities are refined once per distinct value", {
   p <- rep(c(0.0499, 0.04999999, 0.0099999, 0.4, NA_real_), 512L)
-  f <- ._p_cells
-  environment(f) <- list2env(list(formatC = function(x, ...) {
+  f <- with_test_bindings(._p_cells, formatC = function(x, ...) {
     if (length(x) >= 1024L) stop("refined every repeated p-value cell")
     base::formatC(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(p), ._p_cells(p))
   expect_identical(f(p[1:5]), ._p_cells(p[1:5]))
 })
@@ -2906,12 +2857,11 @@ test_that("Named atomic key-value rows retain decimal precision and missing disp
 test_that("Wide character glimpses sort only ranked displayed counts", {
   x <- c(rep(sprintf("id%05d", 1:1800), each = 2L), rep("id00012", 13L), NA_character_)
   d <- data.frame(x = x)
-  f <- pr_spark
-  environment(f) <- list2env(list(sort = function(x, ...) {
+  f <- with_test_bindings(pr_spark, sort = function(x, ...) {
     if (identical(substitute(x), quote(tab)) && length(x) > 1024L)
       stop("sorted every long glimpse tally")
     base::sort(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d, bins = 8L)), capture.output(pr_spark(d, bins = 8L)))
   expect_true(any(grepl("id00012", capture.output(f(d, bins = 8L)), fixed = TRUE)))
 })
@@ -2919,11 +2869,10 @@ test_that("Wide character glimpses sort only ranked displayed counts", {
 test_that("Sorted table highlight indices keep the same marked rows", {
   d <- data.frame(id = seq_len(22L), label = rep(c("a", "b"), 11L))
   rows <- stats::setNames(seq(2L, 20L, 2L), letters[1:10])
-  f <- pr_table
-  environment(f) <- list2env(list(sort = function(x, ...) {
+  f <- with_test_bindings(pr_table, sort = function(x, ...) {
     if (identical(unname(x), unname(rows))) stop("sorted already ordered table highlights")
     base::sort(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(f, rows) capture.output(f(d, highlight = rows, n = NULL, width = 48L))
   expect_identical(draw(f, rows), draw(pr_table, rows))
   expect_identical(draw(f, c(30L, 2L, 2L)), draw(pr_table, 2L))
@@ -2946,23 +2895,21 @@ test_that("Repeated key-value text keeps the continuation indent and distinct ke
 
 test_that("Logical previews keep TRUE FALSE and missing names", {
   x <- stats::setNames(c(TRUE, FALSE, NA, FALSE, TRUE), c("first", "", "third", "", "fifth"))
-  f <- ._obj_desc
-  environment(f) <- list2env(list(format = function(x, ...) {
+  f <- with_test_bindings(._obj_desc, format = function(x, ...) {
     if (is.logical(x)) stop("formatted a logical preview cell separately")
     base::format(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), ._obj_desc(x))
   expect_match(f(x), "third = NA", fixed = TRUE)
 })
 
 test_that("Wholly missing numeric table columns render identical styled labels", {
   d <- data.frame(a = rep(c(NA_real_, NaN), 80L), id = seq_len(160L))
-  f <- pr_table
-  environment(f) <- list2env(list(formatC = function(x, ...) {
+  f <- with_test_bindings(pr_table, formatC = function(x, ...) {
     if (length(x) && is.double(x) && all(is.na(x)))
       stop("formatted a wholly missing numeric column")
     base::formatC(x, ...)
-  }), parent = environment(f))
+  })
   for (colours in c(1L, 256L)) {
     withr::local_options(cli.num_colors = colours)
     expect_identical(capture.output(f(d, n = NULL, width = 40)),
@@ -2990,34 +2937,31 @@ test_that("Plain BMP Han wrapping preserves display columns at odd and even widt
 
 test_that("An identical key-value body is reused with its newline and indent", {
   x <- stats::setNames(rep.int("alpha\r\nbeta gamma delta", 180L), paste0("key", seq_len(180L)))
-  f <- ._kv_lines
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(._kv_lines, match = function(x, table, ...) {
     if (identical(substitute(x), quote(vals)) && length(table) == 1L)
       stop("matched every copy of the same key-value body")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, width = 27L), ._kv_lines(x, width = 27L))
 })
 
 test_that("Long sorted integer sparkline columns avoid a row-level category lookup", {
   d <- data.frame(x = rep(c(1L, 60L, 250L), c(350L, 780L, 549L)))
   expected <- capture.output(pr_spark(d, bins = 8L))
-  f <- pr_spark
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(pr_spark, unique = function(x, ...) {
     if (length(x) == nrow(d)) stop("deduplicated every ordered sparkline observation")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d, bins = 8L)), expected)
 })
 
 test_that("Uniform logical table highlighting uses positions in the displayed prefix", {
   d <- data.frame(a = rep("x", 96L), b = rep("y", 96L))
   selected <- rep(TRUE, 110L)
-  f <- pr_table
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(pr_table, which = function(x, ...) {
     if (identical(substitute(x), quote(highlight)) && all(x)) stop("indexed a fully highlighted table")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(fn(d, highlight = selected, n = 40L, width = 42L))
   expect_identical(run(f), run(pr_table))
 })
@@ -3037,56 +2981,51 @@ test_that("Control escaping can process the original complete character vector",
 
 test_that("Equal factor frequencies can supply all sparkline bars directly", {
   d <- data.frame(v = factor(rep.int(1:250, 4L), levels = seq_len(300L)))
-  f <- pr_spark
-  environment(f) <- list2env(list(sort.int = function(x, ...) {
+  f <- with_test_bindings(pr_spark, sort.int = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && length(x) == 250L)
       stop("sorted equal factor sparkline heights")
     base::sort.int(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Sorted character identifiers do not need duplicate tracking in sparkline output", {
   d <- data.frame(id = sprintf("patient-%06d", 1:1300))
-  f <- pr_spark
-  environment(f) <- list2env(list(anyDuplicated = function(x, ...) {
+  f <- with_test_bindings(pr_spark, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(ok)) && length(x) == nrow(d))
       stop("checked duplicate sorted sparkline identifiers")
     base::anyDuplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Standard tree attributes need no separate attribute dictionary", {
   d <- list(a = ordered("b"), b = list(extra = structure(1, quality = "good")), at = Sys.Date())
-  f <- pr_tree
-  environment(f) <- list2env(list(setdiff = function(x, y, ...) {
+  f <- with_test_bindings(pr_tree, setdiff = function(x, y, ...) {
     if (identical(substitute(x), quote(attrs)) &&
         any(grepl("standard", deparse(substitute(y)), fixed = TRUE)) && all(x %in% y))
       stop("used a set difference for standard tree attributes")
     base::setdiff(x, y, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d, attrs = TRUE)), capture.output(pr_tree(d, attrs = TRUE)))
 })
 
 test_that("Console cells reuse the numeric probability formatter below its smallest step", {
   withr::local_options(cli.num_colors = 1L)
   x <- c(0, 0.00099, 0.001, 0.0499, 0.05, NA_real_)
-  f <- ._p_cells
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(._p_cells, which = function(x, ...) {
     if (identical(substitute(x), quote(v < 0.001))) stop("indexed sub-step P-value cells again")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(x)[1:3], c("<0.001***", "<0.001***", "0.001**"))
 })
 
 test_that("Native console values carry missing entries through direct character conversion", {
-  f <- ._as_text
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(._as_text, is.na = function(x) {
     if (!is.object(x) && !is.double(x) && length(x) > 1L) stop("masked native console missing entries")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   for (x in list(c(1L, NA_integer_, 3L), c(NA, TRUE, FALSE), c(a = "x", b = NA_character_),
                  c(1, NaN, NA_real_))) {
     expect_identical(f(x), ._as_text(x))
@@ -3110,12 +3049,11 @@ test_that("Long named dates format together with the original missing display", 
 })
 
 test_that("Uniform near-threshold probabilities use one corrected label", {
-  render <- ._p_cells
-  environment(render) <- list2env(list(unique = function(x, ...) {
+  render <- with_test_bindings(._p_cells, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) >= 1024L)
       stop("hashed every repeated near-threshold probability")
     base::unique(x, ...)
-  }), parent = environment(render))
+  })
   for (p in c(.04999, .00999)) {
     x <- c(rep.int(p, 1500L), .5, NA_real_)
     expect_identical(render(x), c(rep.int(._p_cells(p), 1500L), ._p_cells(c(.5, NA))))
@@ -3124,12 +3062,11 @@ test_that("Uniform near-threshold probabilities use one corrected label", {
 
 test_that("Unnamed tree siblings keep their padding within a short line budget", {
   x <- as.list(seq_len(17000L))
-  f <- pr_tree
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(pr_tree, sprintf = function(fmt, ...) {
     if (identical(fmt, "[[%d]]") && length(list(...)[[1L]]) > 20L)
       stop("formatted labels for hidden tree siblings")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(x, max_depth = 1L, max_items = Inf, max_lines = 6L))
   expect_identical(draw(f), draw(pr_tree))
   expect_match(draw(f)[2L], "[[1]]", fixed = TRUE)
@@ -3137,21 +3074,19 @@ test_that("Unnamed tree siblings keep their padding within a short line budget",
 
 test_that("Integer console sparklines retain counts and summaries without conversion", {
   d <- data.frame(count = rep(c(-3L, 0L, 3L, NA_integer_), 350L))
-  render <- pr_spark
-  environment(render) <- list2env(list(as.numeric = function(x, ...) {
+  render <- with_test_bindings(pr_spark, as.numeric = function(x, ...) {
     if (is.integer(x) && length(x) == nrow(d)) stop("converted the full integer sparkline column")
     base::as.numeric(x, ...)
-  }), parent = environment(render))
+  })
   expect_identical(capture.output(render(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Tied textual sparkline counts need no top-count sort", {
   d <- data.frame(key = rep(sprintf("g%04d", seq_len(600L)), each = 4L))
-  f <- pr_spark
-  environment(f) <- list2env(list(sort.int = function(x, ...) {
+  f <- with_test_bindings(pr_spark, sort.int = function(x, ...) {
     if (identical(substitute(x), quote(as.vector(tab)))) stop("sorted equal textual sparkline tallies")
     base::sort.int(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d, bins = 11L))
   expect_identical(draw(f), draw(pr_spark))
   expect_true(any(grepl("600 levels", draw(f), fixed = TRUE)))
@@ -3182,11 +3117,10 @@ test_that("Named ordered factor key-values preserve explicit NA levels in bulk",
                  class = c("ordered", "factor"))
   names(x) <- paste0("k", seq_along(x))
   expected <- ._kv_lines(stats::setNames(lapply(seq_along(x), function(i) x[i]), names(x)))
-  f <- ._kv_lines
-  environment(f) <- list2env(list(._as_text = function(x) {
+  f <- with_test_bindings(._kv_lines, ._as_text = function(x) {
     if (is.factor(x) && length(x) == 1L) stop("formatted named factors one level at a time")
     ._as_text(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), expected)
   expect_true(endsWith(f(x)[2L], "<NA>"))
   expect_true(endsWith(f(x)[4L], "  NA"))
@@ -3195,23 +3129,21 @@ test_that("Named ordered factor key-values preserve explicit NA levels in bulk",
 test_that("Wide constant numeric table cells reuse scientific text", {
   n <- 1440L
   d <- data.frame(value = rep.int(1.23456789012345e36, n))
-  f <- pr_table
-  environment(f) <- list2env(list(formatC = function(x, ..., format = NULL) {
+  f <- with_test_bindings(pr_table, formatC = function(x, ..., format = NULL) {
     if (identical(format, "e") && length(x) == n)
       stop("formatted every identical scientific table value")
     base::formatC(x, ..., format = format)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
   expect_identical(draw(f), draw(pr_table))
 })
 
 test_that("Mixed UTF-8 console labels only replace observed controls", {
   x <- sprintf("日%04d		月", seq_len(1600L))
-  f <- ._pr_escape
-  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(._pr_escape, gsub = function(pattern, replacement, x, ...) {
     if (length(x) == 1600L && pattern != "	") stop("replaced an absent console control character")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), ._pr_escape(x))
   expect_identical(f(x[2L]), paste0("日0002", "\\t\\t", "月"))
 })
@@ -3231,11 +3163,10 @@ test_that("Plain ASCII console trimming keeps the same text without an ANSI leng
 test_that("Repeated multiline key-value entries share their wrapped body", {
   n <- 1450L
   x <- setNames(rep.int("repeated\nsecond line", n), paste0("k", seq_len(n)))
-  f <- ._kv_lines
-  environment(f) <- list2env(list(rep.int = function(x, times) {
+  f <- with_test_bindings(._kv_lines, rep.int = function(x, times) {
     if (is.list(x) && length(x) == 1L && times == n) stop("copied the shared wrapped list")
     base::rep.int(x, times)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, width = 29L), ._kv_lines(x, width = 29L))
   expect_length(f(x, width = 29L), 2L * n)
 })
@@ -3243,23 +3174,21 @@ test_that("Repeated multiline key-value entries share their wrapped body", {
 test_that("Distinct ascending console table values need no duplicate probe", {
   n <- 1460L
   d <- data.frame(value = seq(.125, 30, length.out = n))
-  f <- pr_table
-  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+  f <- with_test_bindings(pr_table, .pal_use_unique = function(x) {
     if (is.numeric(x) && length(x) == n) stop("probed a distinct ordered console table column")
     .pal_use_unique(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 25L))
   expect_identical(draw(f), draw(pr_table))
 })
 
 test_that("Repeated textual probability cells retain their bound spelling", {
   n <- 1600L
-  f <- ._p_cells
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(._p_cells, unique = function(x, ...) {
     if (identical(substitute(x), quote(txt)) && length(x) == n)
       stop("hashed one repeated probability text cell")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   for (text in c("  <0.001", "0.0499999", "")) {
     expect_identical(f(rep.int(text, n)), rep.int(._p_cells(text), n))
   }
@@ -3285,12 +3214,11 @@ test_that("Sorted sparse sparkline values reuse their run counts", {
 test_that("Decreasing whole-number sparklines retain left-to-right levels", {
   x <- rep(c(2147483647L, 17000L, 0L, -2147483647L), c(330L, 460L, 520L, 710L))
   render <- function(fn, x) capture.output(fn(data.frame(value = x), bins = 8L))
-  f <- pr_spark
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(pr_spark, unique = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 2020L)
       stop("collected a dictionary for decreasing sparkline runs")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(render(f, x), render(pr_spark, rev(x)))
 })
 
@@ -3323,12 +3251,11 @@ test_that("Long printable console table columns retain the same text widths", {
 
 test_that("Sorted text sparklines retain ordering and shared top counts", {
   d <- data.frame(group = rep(c("", "Alpha", "Beta", "Zeta"), c(700L, 800L, 800L, 450L)))
-  f <- pr_spark
-  environment(f) <- list2env(list(table = function(...) {
+  f <- with_test_bindings(pr_spark, table = function(...) {
     args <- list(...)
     if (identical(args[[1L]], d$group)) stop("built a frequency table for sorted text runs")
     base::table(...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d, bins = 4L))
   expect_identical(draw(f), draw(pr_spark))
   expect_true(any(grepl("top Alpha", draw(f), fixed = TRUE)))
@@ -3338,23 +3265,21 @@ test_that("Named integer64 values format in one pass", {
   x <- setNames(rep(bit64::as.integer64(c("9007199254740993", "-9223372036854775807", NA)), 64L),
                 rep(c("a", "b", "missing"), 64L))
   parsed <- setNames(lapply(seq_along(x), function(i) x[i]), names(x))
-  fn <- ._kv_lines
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(._kv_lines, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_along(x))))
       stop("split named integer64 values into scalars")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), ._kv_lines(parsed))
   expect_identical(fn(x, width = 14L), ._kv_lines(parsed, width = 14L))
 })
 
 test_that("Integer64 console text needs no separate missing mask", {
   x <- rep(bit64::as.integer64(c("-9223372036854775807", NA, "9007199254740993")), 320L)
-  fn <- ._as_text
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(._as_text, is.na = function(x) {
     if (identical(class(x), "integer64")) stop("built an integer64 console missing mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), rep(c("-9223372036854775807", NA_character_, "9007199254740993"), 320L))
   expect_identical(fn(x[FALSE]), character())
 })
@@ -3363,12 +3288,11 @@ test_that("Native time spark bins use the underlying observations", {
   d <- data.frame(day = as.Date(rep(c(-150L, -2L, 150L, NA_integer_), 360L), origin = "1970-01-01"),
                   time = as.POSIXct(rep(c(-150.5, -2, 150.5, NA), 360L),
                                     origin = "1970-01-01", tz = "Pacific/Auckland"))
-  fn <- pr_spark
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(pr_spark, as.numeric = function(x, ...) {
     if (length(x) > 2L && inherits(x, c("Date", "POSIXct")))
       stop("coerced all native spark calendar observations")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(f(d))
   expect_identical(draw(fn), draw(pr_spark))
 })
@@ -3376,11 +3300,10 @@ test_that("Native time spark bins use the underlying observations", {
 test_that("Native calendar console text needs no separate missing mask", {
   d <- as.Date(c(1L, NA_integer_, 7L), origin = "1970-01-01")
   t <- as.POSIXct(c(1, NA_real_, 86000), origin = "1970-01-01", tz = "America/New_York")
-  fn <- ._as_text
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(._as_text, is.na = function(x) {
     if (inherits(x, c("Date", "POSIXct"))) stop("built separate calendar text missing mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d), as.character(d))
   expect_identical(fn(t), as.character(t))
 })
@@ -3388,11 +3311,10 @@ test_that("Native calendar console text needs no separate missing mask", {
 test_that("Integer64 table digits and missing labels need no padded formatter", {
   d <- data.frame(id = bit64::as.integer64(c("9007199254740993", NA, "-9223372036854775807")),
                   note = c("x", "y", "z"))
-  fn <- pr_table
-  environment(fn) <- list2env(list(format = function(x, ...) {
+  fn <- with_test_bindings(pr_table, format = function(x, ...) {
     if (inherits(x, "integer64")) stop("used padded integer64 table formatting")
     base::format(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(f(d, width = 60L))
   expect_identical(draw(fn), draw(pr_table))
   expect_true(any(grepl("9007199254740993", draw(fn), fixed = TRUE)))
@@ -3400,12 +3322,11 @@ test_that("Integer64 table digits and missing labels need no padded formatter", 
 
 test_that("Tree counts hidden atomic siblings without descending into each one", {
   x <- as.list(seq_len(1000L))
-  f <- pr_tree
-  environment(f) <- list2env(list(is.list = function(x) {
+  f <- with_test_bindings(pr_tree, is.list = function(x) {
     if (identical(substitute(x), quote(v)) && is.integer(x) && length(x) == 1L && x > 10L)
       stop("inspected each hidden atomic tree sibling")
     base::is.list(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(x, max_depth = 5L, max_items = 1000L, max_lines = 7L))
   expect_identical(draw(f), draw(pr_tree))
 })
@@ -3427,11 +3348,10 @@ test_that("Modern timestamps in console values preserve their per-entry formatti
   times <- structure(rep(c(1636263000.125, 1636266600, 1636257600, NA_real_, NaN, Inf), 34L),
                      class = c("POSIXct", "POSIXt"), tzone = "America/New_York")
   names(times) <- sprintf("key%03d", seq_along(times))
-  fn <- ._kv_lines
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(._kv_lines, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_along(x)))) stop("formatted each timestamp individually")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   withr::local_options(list(digits.secs = 3L))
   expected <- lapply(c(17L, 42L, 120L), function(width) ._kv_lines(times, width = width))
   expect_identical(lapply(c(17L, 42L, 120L), function(width) fn(times, width = width)), expected)
@@ -3439,45 +3359,41 @@ test_that("Modern timestamps in console values preserve their per-entry formatti
 
 test_that("P-value cell runs retain exact bounded labels without rematching rows", {
   x <- rep(c("<0.001", ">0.85", "0.050", NA_character_, "<0.001"), c(350L, 480L, 500L, 290L, 110L))
-  f <- ._p_cells
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(._p_cells, match = function(x, table, ...) {
     if (identical(substitute(x), quote(txt)) && length(x) > 1024L)
       stop("rematched every repeated p-value cell")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Consecutive numeric table cells format without matching displayed rows", {
   d <- data.frame(values = rep(c(.0021, -1.75, .32, 44.3, .32), c(300L, 260L, 180L, 325L, 300L)))
-  f <- pr_table
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(pr_table, match = function(x, table, ...) {
     if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
       stop("matched every consecutive numeric console cell")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(fn(d, n = NULL, width = 46L))
   expect_identical(run(f), run(pr_table))
 })
 
 test_that("Numerical console columns only parse potential printed zeros", {
   d <- data.frame(v = c(seq_len(1200L) / 4 + 2, 1e12))
-  f <- pr_table
-  environment(f) <- list2env(list(._pr_decimal_number = function(x) {
+  f <- with_test_bindings(pr_table, ._pr_decimal_number = function(x) {
     if (!length(x)) stop("parsed an empty set of possible printed zeros")
     ._pr_decimal_number(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 20L))
   expect_identical(draw(f), draw(pr_table))
 })
 
 test_that("Ordinary console factors decode their missing codes only once", {
   x <- ordered(rep(c("late", NA_character_, "early"), 440L), levels = c("late", "early", "unused"))
-  f <- ._as_text
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(._as_text, is.na = function(x) {
     if (identical(substitute(x), quote(v)) && is.factor(x)) stop("recomputed a factor missing mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), as.character(x))
   coded <- factor(c("a", NA), exclude = NULL)
   expect_identical(._as_text(coded), c("a", "<NA>"))
@@ -3486,11 +3402,10 @@ test_that("Ordinary console factors decode their missing codes only once", {
 test_that("Small numeric probabilities need no rounding edge search", {
   v <- rep(c(NA_real_, 0.0004, 0.004, 0.0091), 512L)
   expected <- ._p_cells(v)
-  display <- ._p_cells
-  environment(display) <- list2env(list(which = function(x, ...) {
+  display <- with_test_bindings(._p_cells, which = function(x, ...) {
     if (length(x) == length(v) && !any(x, na.rm = TRUE)) stop("searched an absent probability rounding edge")
     base::which(x, ...)
-  }), parent = environment(display))
+  })
   expect_identical(display(v), expected)
   v[[90L]] <- .0499
   expect_identical(display(v), ._p_cells(v))
@@ -3498,12 +3413,11 @@ test_that("Small numeric probabilities need no rounding edge search", {
 
 test_that("Constant numeric table labels share one width measurement", {
   d <- data.frame(value = rep(3.14159, 1200L))
-  print_table <- pr_table
-  environment(print_table) <- list2env(list(nchar = function(x, ...) {
+  print_table <- with_test_bindings(pr_table, nchar = function(x, ...) {
     if (identical(substitute(x), quote(txt)) && length(x) == nrow(d))
       stop("measured every constant numeric table label")
     base::nchar(x, ...)
-  }), parent = environment(print_table))
+  })
   capture <- function(fn, data) capture.output(fn(data, n = nrow(data), width = 45, digits = 4L))
   expect_identical(capture(print_table, d), capture(pr_table, d))
   d$value <- rep(1e60, nrow(d))
@@ -3514,12 +3428,11 @@ test_that("Whole-valued compact double sparklines share direct bin counts", {
   withr::local_options(cli.num_colors = 1L, cli.width = 90L)
   d <- data.frame(v = rep(c(-1, 0, 0, 2, 3), 300L))
   expect <- utils::capture.output(pr_spark(d))
-  f <- pr_spark
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(pr_spark, match = function(x, table, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == nrow(d) && length(table) == 4L)
       stop("matched each compact numeric sparkline value")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(utils::capture.output(f(d)), expect)
   d$v[[1L]] <- 0.5
   expect_identical(utils::capture.output(f(d)), utils::capture.output(pr_spark(d)))
@@ -3570,24 +3483,22 @@ test_that("Accented single-word console wrapping keeps every complete character"
 
 test_that("Long empty numeric console columns repeat their missing cell", {
   d <- data.frame(a = rep(c(NA_real_, NaN), 1200L))
-  f <- pr_table
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(pr_table, is.na = function(x) {
     if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
       stop("allocated an empty console column mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   print <- function(fn) utils::capture.output(fn(d, n = NULL, width = 60))
   expect_identical(print(f), print(pr_table))
 })
 
 test_that("A wholly missing sparkline variable keeps its summary without allocating a mask", {
   d <- data.frame(a = rep(c(NA_real_, NaN), 1100L), b = rep(NA, 2200L))
-  f <- pr_spark
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(pr_spark, is.na = function(x) {
     if (identical(substitute(x), quote(v)) && length(x) == nrow(d))
       stop("allocated an empty sparkline mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   render <- function(fn) utils::capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
   expect_true(any(grepl("all missing", render(f), fixed = TRUE)))
@@ -3627,12 +3538,11 @@ test_that("Console probabilities assign significance to copied scientific text",
 
 test_that("Uniformly strong complete probabilities use one significance style", {
   x <- seq(.0001, .0009, length.out = 1600L)
-  f <- ._p_cells
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(._p_cells, is.na = function(x) {
     if (identical(substitute(x), quote(num)) && length(x) == 1600L)
       stop("created significance flags for an entirely strong column")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), {
       expect_identical(f(x), ._p_cells(x))
@@ -3686,12 +3596,11 @@ test_that("ASCII console trimming handles missing labels without ANSI parsing", 
 })
 
 test_that("Escape mappings are built only for text with layout controls", {
-  fn <- ._pr_escape
-  environment(fn) <- list2env(list(c = function(...) {
+  fn <- with_test_bindings(._pr_escape, c = function(...) {
     if (length(list(...)) == 6L && identical(list(...)[[1L]], "\n"))
       stop("allocated control mappings for plain console labels")
     base::c(...)
-  }), parent = environment(fn))
+  })
   labels <- c(a = "plain", b = "literal\\tab", c = NA_character_)
   expect_identical(fn(labels), labels)
   expect_identical(._pr_escape(c("a\tb", "c\n")), c("a\\tb", "c\\n"))
@@ -3701,11 +3610,10 @@ test_that("Escape mappings are built only for text with layout controls", {
 test_that("Probability cell precision stops cleanly when all candidates are resolved", {
   x <- c(.049991, .009991, .037, NA_real_)
   expected <- ._p_cells(x)
-  fn <- ._p_cells
-  environment(fn) <- list2env(list(formatC = function(x, ...) {
+  fn <- with_test_bindings(._p_cells, formatC = function(x, ...) {
     if (!length(x)) stop("formatted an empty set of probability cells")
     base::formatC(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), expected)
   expect_identical(fn(c(.0495, .0012)), ._p_cells(c(.0495, .0012)))
 })
@@ -3726,12 +3634,11 @@ test_that("Uniform ASCII console keys already have the requested alignment", {
 })
 
 test_that("Complete console previews need no missing-value mask", {
-  fn <- ._obj_desc
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(._obj_desc, is.na = function(x) {
     if (identical(substitute(x), quote(first)) && !is.object(x) && length(x) && !anyNA(x))
       stop("masked a complete console preview")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c(a = 5, b = 7)), ._obj_desc(c(a = 5, b = 7)))
   expect_identical(fn(c("a", NA, "b")), ._obj_desc(c("a", NA, "b")))
   expect_identical(fn(factor(c("a", NA))), ._obj_desc(factor(c("a", NA))))
@@ -3755,12 +3662,11 @@ test_that("Console tables measure the same formatted column only once", {
 test_that("Hidden console columns skip alignment type inference", {
   d <- vctrs::new_data_frame(c(list(label = "Alpha", value = 12L),
     stats::setNames(rep(list("very long field"), 320L), paste0("wide_heading_", seq_len(320L)))))
-  f <- pr_table
-  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+  f <- with_test_bindings(pr_table, vapply = function(X, FUN, FUN.VALUE, ...) {
     if (identical(FUN, is.numeric) && is.data.frame(X) && ncol(X) > 300L)
       stop("inferred alignment for all hidden console columns")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(f))
+  })
   for (align in list(NULL, c("center", "left"))) {
     run <- function(fn) capture.output(fn(d, width = 18L, align = align, indent = 0L))
     expect_identical(run(f), run(pr_table))
@@ -3795,12 +3701,11 @@ test_that("Console boxes pass short ordinary lines directly to the layout", {
 test_that("Complete extreme sparkline statistics scale from known interval endpoints", {
 
   d <- data.frame(value = rep(c(-1e308, 1e308), 650L))
-  f <- pr_spark
-  environment(f) <- list2env(list(abs = function(x) {
+  f <- with_test_bindings(pr_spark, abs = function(x) {
     if (identical(substitute(x), quote(shifted)) && length(x) == nrow(d))
       stop("allocated an absolute copy of complete sparkline coordinates")
     base::abs(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) capture.output(fn(d))
   expect_identical(draw(f), draw(pr_spark))
 
@@ -3811,13 +3716,12 @@ test_that("Complete integer64 sparkline storage is reused when centering", {
   n <- 1350L
   values <- bit64::as.integer64("9007199254740993") + bit64::as.integer64(seq_len(n))
   d <- vctrs::new_data_frame(list(value = values))
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(!missing)) &&
         identical(class(x), "integer64") && length(x) == n)
       stop("copied the complete integer64 sparkline input")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 
 })
@@ -3827,13 +3731,12 @@ test_that("Repeated tree labels reuse whether a displayed child can expand", {
   child <- list(1L, 2L)
   x <- list(example = child)
   visits <- 0L
-  f <- pr_tree
-  environment(f) <- list2env(list(is.list = function(x) {
+  f <- with_test_bindings(pr_tree, is.list = function(x) {
     if (identical(substitute(x), quote(v)) && rlang::is_reference(x, child) &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(descend)), logical(1L))))
       visits <<- visits + 1L
     base::is.list(x)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(x, max_depth = 1L)), capture.output(pr_tree(x, max_depth = 1L)))
   expect_identical(visits, 1L)
 
@@ -3842,11 +3745,10 @@ test_that("Repeated tree labels reuse whether a displayed child can expand", {
 test_that("Long styled console wraps append pieces without repeated concatenation", {
 
   x <- paste0("\033[31m", strrep("\u03b1", 1500L), "\033[39m")
-  f <- ._pr_wrap
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(._pr_wrap, c = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(out))) stop("concatenated all wrapped pieces again")
     base::c(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, 12L), ._pr_wrap(x, 12L))
   expect_identical(paste0(cli::ansi_strip(f(x, 12L)), collapse = ""), cli::ansi_strip(x))
 
@@ -3855,12 +3757,11 @@ test_that("Long styled console wraps append pieces without repeated concatenatio
 test_that("Sparkline factor identifiers use the occupied level count", {
   n <- 1600L
   x <- factor(c(seq_len(n), NA_integer_), levels = seq_len(n + 10L))
-  f <- pr_spark
-  environment(f) <- list2env(list(max = function(x, ...) {
+  f <- with_test_bindings(pr_spark, max = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && length(x) == n)
       stop("scanned unique factor sparkline counts")
     base::max(x, ...)
-  }), parent = environment(f))
+  })
   out <- capture.output(f(data.frame(id = x)))
   expect_match(out, "1600 unique values", fixed = TRUE)
   expect_match(out, "NA 0.1%", fixed = TRUE)
@@ -3884,11 +3785,10 @@ test_that("Wide printable table headings use their native byte widths", {
 
 test_that("Numeric small probability cells reuse the computed upper bound", {
   v <- rep(c(0.00001, 0.0005), 600L)
-  f <- ._p_cells
-  environment(f) <- list2env(list(max = function(...) {
+  f <- with_test_bindings(._p_cells, max = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(v))) stop("performed redundant work")
     base::max(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(v), ._p_cells(v))
   v[10L] <- NA_real_
   expect_identical(f(v), ._p_cells(v))
@@ -3909,22 +3809,20 @@ test_that("Unclipped long ASCII console columns avoid ANSI alignment", {
 
 test_that("Balanced factor sparklines reuse the highest count and observed total", {
   d <- data.frame(g = factor(rep(seq_len(64L), 30L)))
-  f <- pr_spark
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "min" = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && length(x) == 64L) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Wide console tree names keep their measured sibling widths", {
   values <- stats::setNames(as.list(seq_len(150L)), sprintf("col%03d", seq_len(150L)))
-  f <- pr_tree
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(pr_tree, "[" = function(x, ...) {
     if (identical(substitute(x), quote(wid)) &&
         identical(substitute(list(...))[[2L]], quote(seq_len(sibling_count)))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(fn(values, max_items = 150L, max_lines = 8L))
   expect_identical(run(f), run(pr_tree))
 })
@@ -3941,11 +3839,10 @@ test_that("Many wrapped ASCII lines use their byte lengths", {
 })
 
 test_that("Distinct P-value edge endpoints exclude a uniform display key", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "min" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) >= 1024L) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   values <- c(rep.int(0.00999, 600L), rep.int(0.04999, 600L))
   expect_identical(f(values), ._p_cells(values))
 })
@@ -3965,115 +3862,104 @@ test_that("Positive table values need no search for signed zeros", {
 
 test_that("Compact sparklines tabulate one-based samples without shifting them", {
   d <- data.frame(score = rep(c(3L, 1L, 2L, 1L), 370L))
-  f <- pr_spark
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "-" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && is.integer(x) && length(x) == nrow(d)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Detect mixed console encodings at the endpoints", {
-  f <- ._pr_shared_encoding
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(._pr_shared_encoding, "all" = function(x, ...) {
     if (identical(substitute(x), quote(encoding == first))) stop("performed redundant work")
     base::"all"(x, ...)
-  }), parent = environment(f))
+  })
   labels <- c(rep.int("ascii", 1200L), enc2utf8("\u4e2d"))
   expect_false(f(labels))
   expect_true(._pr_shared_encoding(rep.int("text", 128L)))
 })
 
 test_that("Return complete escaped console fields without a second scatter", {
-  f <- ._pr_escape
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(._pr_escape, "[<-" = function(x, i, value) {
     if (identical(substitute(i), quote(affected)) && length(i) == length(x)) stop("performed redundant work")
     base::"[<-"(x, i, value = value)
-  }), parent = environment(f))
+  })
   expect_identical(f(rep.int("A\tB", 1400L)), rep.int("A\\tB", 1400L))
   expect_identical(f(c("A\n", "\tB")), c("A\\n", "\\tB"))
   expect_identical(f(c("a", "b\n")), c("a", "b\\n"))
 })
 
 test_that("Clip full columns of long console labels without gathering them", {
-  f <- ._pr_trim
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._pr_trim, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(working)) && identical(substitute(i), quote(over))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   labels <- sprintf("Measurement-%04d", 1:500)
   expect_identical(f(labels, 8L), ._pr_trim(labels, 8L))
   expect_identical(f("short", 8L), "short")
 })
 
 test_that("Reuse full numeric P columns when every row needs threshold checks", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(v)) && identical(substitute(i), quote(candidates)) && length(i) == length(x)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   values <- rep(c(0.04999, 0.00999), 640L)
   expect_identical(f(values), rep(._p_cells(values[1:2]), 640L))
 })
 
 test_that("Expand distinct runs of P labels without rematching them", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "match" = function(x, ...) {
     if (identical(substitute(x), quote(heads))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   keys <- c("0.1", "<0.001", "0.05")
   expect_identical(f(rep(keys, each = 480L)), rep(._p_cells(keys), each = 480L))
 })
 
 test_that("Parse valid P text directly without replacing empty sets of invalid rows", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("replace" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "replace" = function(x, ...) {
     if (identical(substitute(x), quote(normalized))) stop("performed redundant work")
     base::"replace"(x, ...)
-  }), parent = environment(f))
+  })
   x <- sprintf("%.5f", (1:800) / 1000)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Parse entirely bounded P columns without a second row index", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(parsed)) && identical(substitute(i), quote(bounded))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(">0.5", "<=0.01", "<0.05", "< 0.001"), 128L)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Count decimal places directly for all-dotted P text", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(mantissa)) && identical(substitute(i), quote(dotted))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(".001", "0.050", "<.01", "1.2e-4"), 128L)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Classify directional P bounds once for all significance levels", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(._p_cells, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(op)) && identical(x, "")) stop("performed redundant work")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   x <- rep(c("0.0009", "0.01", "0.05"), 260L)
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(c("<0.01", ">0.1")), ._p_cells(c("<0.01", ">0.1")))
 })
 
 test_that("Mark missing P labels only when the formatted cells contain gaps", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "ifelse" = function(x, ...) {
     if (identical(substitute(x), quote(is.na(txt)))) stop("performed redundant work")
     base::"ifelse"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- rep(c("0.3", "<0.001", "0.01"), 300L)
   expect_identical(f(x), rep(c("0.3", "<0.001***", "0.01*"), 300L))
@@ -4081,22 +3967,20 @@ test_that("Mark missing P labels only when the formatted cells contain gaps", {
 })
 
 test_that("Exclude constant zero columns from dictionary and small-value scans", {
-  f <- pr_table
-  environment(f) <- list2env(list("abs" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "abs" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("performed redundant work")
     base::"abs"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(c(-0, 0), 620L))
   draw <- function(fn) capture.output(fn(d, n = NULL, width = 38L))
   expect_identical(draw(f), draw(pr_table))
 })
 
 test_that("Skip the missing-name subset for fully resolved sparkline selectors", {
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(vars)) && identical(substitute(i), quote(is.na(columns)))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(matrix(1:36, nrow = 3))
   draw <- function(fn) capture.output(fn(d, vars = rev(names(d))))
   expect_identical(draw(f), draw(pr_spark))
@@ -4104,22 +3988,20 @@ test_that("Skip the missing-name subset for fully resolved sparkline selectors",
 })
 
 test_that("Shift compact sparkline integer bins in a single vector operation", {
-  f <- pr_spark
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(pr_spark, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(x - rng[1L]))) stop("performed redundant work")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(-4:-1, 390L), low = rep(-.Machine$integer.max + 0:3, 390L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Keep populated compact sparkline counts in place", {
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(counts)) && identical(substitute(i), quote(counts > 0L)) &&
         all(x > 0L)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(1:3, 470L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
   expect_identical(capture.output(f(data.frame(x = c(1L, 3L)))),
@@ -4127,21 +4009,19 @@ test_that("Keep populated compact sparkline counts in place", {
 })
 
 test_that("Reuse the integer missing mask when filtering sparkline measurements", {
-  f <- pr_spark
-  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "is.finite" = function(x, ...) {
     if (identical(substitute(x), quote(num))) stop("performed redundant work")
     base::"is.finite"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(c(2L, NA_integer_, -3L), 550L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Pad sparse factor bars only when fewer counts than bins are available", {
-  f <- pr_spark
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(tab))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = factor(rep(1:60, times = 1:60)))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
   d <- data.frame(key = factor(rep(c(2, 5), 600), levels = 1:50))
@@ -4149,11 +4029,10 @@ test_that("Pad sparse factor bars only when fewer counts than bins are available
 })
 
 test_that("Use already ordered text runs for sparkline frequency ties", {
-  f <- pr_spark
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "order" = function(x, ...) {
     if (identical(substitute(x), quote(labels))) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   d <- data.frame(key = rep(sprintf("key%03d", 1:100), each = 18L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
@@ -4161,64 +4040,58 @@ test_that("Use already ordered text runs for sparkline frequency ties", {
 })
 
 test_that("Derive sparkline presence totals from the missing count", {
-  f <- pr_spark
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(!missing))) stop("performed redundant work")
     base::"sum"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(c(1, 2, NA), 420L), y = rep(c(TRUE, NA, FALSE), 420L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Use the first refined cell directly for uniform rounding candidates", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(._p_cells, "[<-" = function(x, i, value) {
     if (identical(substitute(i), quote(repeated$rows))) stop("performed redundant work")
     base::"[<-"(x, i, value = value)
-  }), parent = environment(f))
+  })
   x <- rep(.049999, 1700L)
   expect_identical(f(x), rep(._p_cells(x[[1L]]), length(x)))
 })
 
 test_that("Build decimal place storage only for partially dotted probability text", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("integer" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "integer" = function(x, ...) {
     if (identical(substitute(x), quote(length(mantissa)))) stop("performed redundant work")
     base::"integer"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Check impossible inequality endpoints only on bounded console text", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(op)) && identical(e2, ">")) stop("performed redundant work")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Skip a second star threshold in plain tables without moderate significance", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(sig))) stop("performed redundant work")
     base::"&"(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- c("0.3", "0.0005", "<.001", "0.05", "missing", NA_character_)
   expect_identical(f(x), c("0.3", "0.0005***", "<.001***", "0.05", "missing", "NA"))
 })
 
 test_that("Validate long integer row highlights with a scalar minimum", {
-  f <- pr_table
-  environment(f) <- list2env(list("<" = function(e1, e2) {
+  f <- with_test_bindings(pr_table, "<" = function(e1, e2) {
     if (identical(substitute(e1), quote(highlight))) stop("performed redundant work")
     base::"<"(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(x = 1:12)
   expect_identical(capture.output(f(d, highlight = 1:4096, width = 80)),
@@ -4227,11 +4100,10 @@ test_that("Validate long integer row highlights with a scalar minimum", {
 })
 
 test_that("Omit the empty highlight sorting pass in console tables", {
-  f <- pr_table
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(unique(highlight[highlight >= 1L & highlight <= nrow(data)])))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(x = 1:4, y = letters[1:4])
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
@@ -4239,11 +4111,10 @@ test_that("Omit the empty highlight sorting pass in console tables", {
 })
 
 test_that("Skip probability column matching for ordinary console tables", {
-  f <- pr_table
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(p_col))) stop("performed redundant work")
     base::"setdiff"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(x = 1:4, y = letters[1:4])
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
@@ -4251,11 +4122,10 @@ test_that("Skip probability column matching for ordinary console tables", {
 })
 
 test_that("Use complete finite row widths directly for scientific notation checks", {
-  f <- pr_table
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(pr_table, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(finite)) && identical(substitute(e2), quote(nchar(txt) > limit))) stop("performed redundant work")
     base::"&"(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(x = c(0.03, 1.25, 1e80, 2.3))
   expect_identical(capture.output(f(d, width = 38)),
@@ -4263,11 +4133,10 @@ test_that("Use complete finite row widths directly for scientific notation check
 })
 
 test_that("Avoid rewriting complete console column names", {
-  f <- pr_table
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(headers))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(a = 1:5, b = letters[1:5])
   expect_identical(capture.output(f(d, width = 80, n = 12L)),
@@ -4275,22 +4144,20 @@ test_that("Avoid rewriting complete console column names", {
 })
 
 test_that("Classify complete numeric probability cells without a validity mask", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(num)) && !anyNA(x)) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(.0499, .0099, .0004, .75), 420L)
   expect_identical(f(x), ._p_cells(x))
   expect_identical(f(c(NA, x[1:4])), ._p_cells(c(NA, x[1:4])))
 })
 
 test_that("Keep required console columns in their original order without deduplication", {
-  f <- pr_table
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(c(1L, which(is_p))))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 48)),
@@ -4298,11 +4165,10 @@ test_that("Keep required console columns in their original order without dedupli
 })
 
 test_that("Skip sorting the visible column positions when no optional field fits", {
-  f <- pr_table
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(c(keep, optional[seq_len(fitted)])))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 14)),
@@ -4310,11 +4176,10 @@ test_that("Skip sorting the visible column positions when no optional field fits
 })
 
 test_that("Build omitted console headers from the remaining optional positions", {
-  f <- pr_table
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(cells))) && exists("fitted", parent.frame(), inherits = FALSE)) stop("performed redundant work")
     base::"setdiff"(x, ...)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   d <- data.frame(p = c(.01, .9), measure = 1:2, other = c("alpha", "beta"), q = c(.04, .06))
   expect_identical(capture.output(f(d, p_col = c("p", "q"), width = 27)),
@@ -4324,12 +4189,11 @@ test_that("Build omitted console headers from the remaining optional positions",
 })
 
 test_that("Limit exact console threshold comparisons to strict upper bounds", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(significant)) && identical(substitute(e2), quote(as.character(cut_digit))) &&
         !length(get("bounded", envir = parent.frame()))) stop("performed redundant work")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   withr::local_options(cli.num_colors = 1L)
   x <- rep(c(".05", "0.01", "0.009", "0.001", "0.05"), 140L)
   expect_identical(f(x), ._p_cells(x))
@@ -4338,132 +4202,120 @@ test_that("Limit exact console threshold comparisons to strict upper bounds", {
 })
 
 test_that("Validate sparkline selectors without filtering unique headers", {
-  f <- pr_spark
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(names(data)))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = 1:6, z = 6:1)
   render <- function(fn) capture.output(fn(d, vars = c("z", "x", "z")))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Use the original headers when summarizing every sparkline column", {
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(data))) && identical(substitute(i), quote(columns))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(one = 1:12, two = letters[1:12])
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Use the full sample directly for small sparkline bin probes", {
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(x)) && identical(substitute(i), quote(seq_len(min(length(x), bins + 1))))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = c(3L, 77L, 91L, -12L), ratio = c(1.1, 2, 1.3, 100))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Reuse sorted distinct sparkline values before counting sparse bins", {
-  f <- pr_spark
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(u))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(c(1L, 90L, 170L), each = 20L))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Normalize sparkline counts without a separate double vector", {
-  f <- pr_spark
-  environment(f) <- list2env(list("as.numeric" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "as.numeric" = function(x, ...) {
     if (identical(substitute(x), quote(counts)) && is.null(attributes(x))) stop("performed redundant work")
     base::"as.numeric"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = rep(2:9, 10L), kind = rep(c("a", "b"), 40L), flag = rep(c(TRUE, FALSE), 40L))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Omit the missing predicate for complete nonfinite sparkline inputs", {
-  f <- pr_spark
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(pr_spark, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(!missing)) && identical(substitute(e2), quote(is.finite(num)))) stop("performed redundant work")
     base::"&"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(score = c(-Inf, 0, 1, Inf, 9, 7))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Use occupied factor bars directly when all fit the sparkline", {
-  f <- pr_spark
-  environment(f) <- list2env(list("head" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "head" = function(x, ...) {
     if (identical(substitute(x), quote(sort(counts, decreasing = TRUE)))) stop("performed redundant work")
     utils::"head"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(group = factor(c(1L, 3L, 3L, 6L, NA), levels = 1:90))
   render <- function(fn) capture.output(fn(d, bins = 5L))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Keep both logical sparkline bars in place when populated", {
-  f <- pr_spark
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(pr_spark, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(tab)) && identical(substitute(i), quote(tab > 0L))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(flag = c(TRUE, FALSE, TRUE, NA))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Compare tied character sparkline frequencies with the known peak", {
-  f <- pr_spark
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "max" = function(x, ...) {
     if (identical(substitute(x), quote(tab))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(kind = rep(sprintf("label%03d", 1:70), 5L))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Check text ordering before requesting sparkline run helpers", {
-  f <- pr_spark
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(word = rep(c("zinc", "iron", "gold"), 400L))
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Reserve sparkline alias type checks for long inputs", {
-  f <- pr_spark
-  environment(f) <- list2env(list("class" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "class" = function(x, ...) {
     if (identical(substitute(x), quote(value))) stop("performed redundant work")
     base::"class"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(kind = factor(letters[1:9]), date = as.Date('2026-01-01') + 1:9)
   render <- function(fn) capture.output(fn(d))
   expect_identical(render(f), render(pr_spark))
 })
 
 test_that("Reuse sparkline indentation on narrow consoles", {
-  f <- pr_spark
-  environment(f) <- list2env(list("strrep" = function(x, times) {
+  f <- with_test_bindings(pr_spark, "strrep" = function(x, times) {
     if (identical(substitute(times), quote(indent)) && { calls <<- calls + 1L; calls > 1L }) stop("performed redundant work")
     base::"strrep"(x, times)
-  }), parent = environment(f))
+  })
   calls <- 0L
   withr::local_options(width = 32L, cli.width = 32L)
   d <- data.frame(a_long_variable_heading = 1:12, another_long_variable_heading = 21:32)
@@ -4472,53 +4324,48 @@ test_that("Reuse sparkline indentation on narrow consoles", {
 })
 
 test_that("Invert key value exclusions only when null entries occur", {
-  f <- ._kv_lines
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(._kv_lines, "!" = function(x, ...) {
     if (identical(substitute(x), quote(vapply(x, is.null, logical(1))))) stop("performed redundant work")
     base::"!"(x, ...)
-  }), parent = environment(f))
+  })
   x <- list(item = "abc", count = 2L, sample = 1:3)
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
   expect_identical(f(list(a = NULL, b = "keep")), f(list(b = "keep")))
 })
 
 test_that("Defer integer key value run discovery until the probe repeats", {
-  f <- ._kv_lines
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(._kv_lines, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- stats::setNames(1:1300, sprintf("k%04d", 1:1300))
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
 })
 
 test_that("Render scalar key value fields without joining a singleton", {
-  f <- ._kv_lines
-  environment(f) <- list2env(list("paste" = function(x, ...) {
+  f <- with_test_bindings(._kv_lines, "paste" = function(x, ...) {
     if (identical(substitute(x), quote(v)) && length(x) == 1L && !is.na(x)) stop("performed redundant work")
     base::"paste"(x, ...)
-  }), parent = environment(f))
+  })
   x <- list(a = "text", b = 3L, c = NA_real_, d = 1:3)
   expect_identical(f(x, width = 55L), ._kv_lines(x, width = 55L))
 })
 
 test_that("Wrap single key value segments without list flattening", {
-  f <- ._kv_lines
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(._kv_lines, "unlist" = function(x, ...) {
     if (is.call(substitute(x)) && identical(substitute(x)[[1L]], quote(lapply)) &&
         identical(substitute(x)[[2L]][[1L]], quote(`if`))) stop("performed redundant work")
     base::"unlist"(x, ...)
-  }), parent = environment(f))
+  })
   x <- list(abc = "one two three four", def = "two", g = "")
   expect_identical(f(x, width = 13L), ._kv_lines(x, width = 13L))
 })
 
 test_that("Validate double row highlights with endpoint bounds", {
-  f <- pr_table
-  environment(f) <- list2env(list("is.finite" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "is.finite" = function(x, ...) {
     if (identical(substitute(x), quote(highlight))) stop("performed redundant work")
     base::"is.finite"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(item = letters, score = 1:26)
   render <- function(fn) capture.output(fn(d, highlight = as.double(1:2000), width = 70L))
   expect_identical(render(f), render(pr_table))
@@ -4526,77 +4373,70 @@ test_that("Validate double row highlights with endpoint bounds", {
 })
 
 test_that("Render ordinary console frames without coercing them again", {
-  f <- pr_table
-  environment(f) <- list2env(list("as.data.frame" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "as.data.frame" = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("performed redundant work")
     base::"as.data.frame"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(item = letters[1:4], score = 11:14, p = c(0.001, 0.5, 0.02, 0.86))
   render <- function(fn) capture.output(fn(d, width = 62L, n = 2L, rownames = TRUE))
   expect_identical(render(f), render(pr_table))
 })
 
 test_that("Keep required probability positions for narrow console heading layout", {
-  f <- pr_table
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(keep))) stop("performed redundant work")
     base::"setdiff"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(description = letters[1:4], probability = c(0, 1, 0.03, 0.8))
   render <- function(fn) capture.output(fn(d, width = 14L, p_col = "probability"))
   expect_identical(render(f), render(pr_table))
 })
 
 test_that("Skip optional position matching for fully required console tables", {
-  f <- pr_table
-  environment(f) <- list2env(list("setdiff" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "setdiff" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(cells)))) stop("performed redundant work")
     base::"setdiff"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(description = letters[1:4], p = c(0, 1, 0.03, 0.8))
   render <- function(fn) capture.output(fn(d, width = 30L, p_col = "p"))
   expect_identical(render(f), render(pr_table))
 })
 
 test_that("Reuse sequential column order when every console field fits", {
-  f <- pr_table
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(pr_table, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(c(keep, optional[seq_len(fitted)])))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(item = letters[1:4], score = 11:14, p = c(0.001, 0.5, 0.02, 0.86))
   render <- function(fn) capture.output(fn(d, width = 100L, p_col = "p"))
   expect_identical(render(f), render(pr_table))
 })
 
 test_that("Return fully aligned ASCII table cells without padding", {
-  f <- pr_table
-  environment(f) <- list2env(list("strrep" = function(x, times) {
+  f <- with_test_bindings(pr_table, "strrep" = function(x, times) {
     if (identical(substitute(times), quote(gap))) stop("performed redundant work")
     base::"strrep"(x, times)
-  }), parent = environment(f))
+  })
   d <- data.frame(key = sprintf("%03d", 1:180))
   render <- function(fn) capture.output(fn(d, n = Inf, width = 40L, align = 'left'))
   expect_identical(render(f), render(pr_table))
 })
 
 test_that("Return repeated clipped labels without scattering into a plain vector", {
-  f <- ._pr_trim
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(._pr_trim, "[<-" = function(x, i, value) {
     if (missing(i) && length(x) > 1024L) stop("performed redundant work")
     base::"[<-"(x, i, value = value)
-  }), parent = environment(f))
+  })
   values <- rep(c("long heading", "short heading"), 700L)
   expect_identical(f(values, 5L), ._pr_trim(values, 5L))
   expect_identical(f(rep.int("heading", 1100L), 4L), ._pr_trim(rep.int("heading", 1100L), 4L))
 })
 
 test_that("Check the last console probability before scanning for a low upper bound", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq(.0001, .8, length.out = 2000L)
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4604,11 +4444,10 @@ test_that("Check the last console probability before scanning for a low upper bo
 })
 
 test_that("Reuse complete console labels when checking rounded probabilities", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(txt)) && !missing(i) && identical(substitute(i), quote(candidates)) && length(i) == length(x)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- seq(.04951, .04999, length.out = 240L)
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4616,11 +4455,10 @@ test_that("Reuse complete console labels when checking rounded probabilities", {
 })
 
 test_that("Avoid reselecting complete threshold rows during decimal refinement", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(candidates)) && is.logical(i) && isTRUE(all(i))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(.049999999, .009999999, NA_real_, .5)
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4628,11 +4466,10 @@ test_that("Avoid reselecting complete threshold rows during decimal refinement",
 })
 
 test_that("Preserve plain character probability text before trimming", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("as.character" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "as.character" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("performed redundant work")
     base::"as.character"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(" 0.050 ", "0.009", "<0.001", NA_character_, "n/a")
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4640,11 +4477,10 @@ test_that("Preserve plain character probability text before trimming", {
 })
 
 test_that("Render uniform textual probability columns before testing run boundaries", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep("<0.0005", 2100L)
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4653,11 +4489,10 @@ test_that("Render uniform textual probability columns before testing run boundar
 })
 
 test_that("Remove leading signs only when console probability text contains them", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("sub" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "sub" = function(x, ...) {
     if (identical(x, "^[+-]")) stop("performed redundant work")
     base::"sub"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.050", ".1", "1e-4", NA_character_, "<0.005")
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4665,11 +4500,10 @@ test_that("Remove leading signs only when console probability text contains them
 })
 
 test_that("Keep dotless probability coefficients intact in console cells", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("gsub" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "gsub" = function(x, ...) {
     if (identical(x, ".")) stop("performed redundant work")
     base::"gsub"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("1", "0", "2e-3", "<1e-2", "5e-2", NA_character_)
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4677,11 +4511,10 @@ test_that("Keep dotless probability coefficients intact in console cells", {
 })
 
 test_that("Validate unsupported probability directions with the existing operator set", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(op)) && identical(e2, ">")) stop("performed redundant work")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c(">1", ">=1", "<0", "<.05", "<=.01", "3e-4")
   for (cols in c(1L, 16777216L)) {
     withr::with_options(list(cli.num_colors = cols), expect_identical(f(x), ._p_cells(x)))
@@ -4689,54 +4522,49 @@ test_that("Validate unsupported probability directions with the existing operato
 })
 
 test_that("Skip colour selection for complete object summaries", {
-  f <- ._obj_desc
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._obj_desc, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(vals)) && !missing(i) && identical(substitute(i), quote(missing))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(a = 11, b = 23)
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
 
 test_that("Label all matching preview values without gathering each vector", {
-  f <- ._obj_desc
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._obj_desc, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(hit)) && !missing(i) && identical(substitute(i), quote(labelled))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(1L, 2L, 1L), labels = c(one = 1L, two = 2L))
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
 
 test_that("Render fully named atomic previews without two name lookups", {
-  f <- ._obj_desc
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._obj_desc, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(nm)) && !missing(i) && identical(substitute(i), quote(named))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(first = 5, second = 8, third = NA_real_)
   expect_identical(f(x), ._obj_desc(x))
   expect_identical(f(x, colour = TRUE), ._obj_desc(x, colour = TRUE))
 })
 
 test_that("Take a bounded sequence directly for named list summaries", {
-  f <- ._obj_desc
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(._obj_desc, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(v))) stop("performed redundant work")
     base::"seq_along"(x, ...)
-  }), parent = environment(f))
+  })
   x <- setNames(as.list(1:1000), paste0("item", 1:1000))
   expect_identical(f(x, inside = TRUE), ._obj_desc(x, inside = TRUE))
 })
 
 test_that("Capture probability operators and decimal starts in one pass", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(._p_cells, "sub" = function(pattern, replacement, x, ...) {
     if (identical(substitute(x), quote(parsed))) stop("performed redundant work")
     base::"sub"(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   x <- c("< 0.05", "<=0.001", "> 0.5", "\u2264\t0.01", "<\n0.01", "\u2265 0.8")
   expect_identical(f(x), ._p_cells(x))
   x <- c(x, NA_character_, "0.03", "bad")
@@ -4744,21 +4572,19 @@ test_that("Capture probability operators and decimal starts in one pass", {
 })
 
 test_that("Strip explicit probability signs by position", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(._p_cells, "sub" = function(pattern, replacement, x, ...) {
     if (identical(pattern, "^[+-]")) stop("performed redundant work")
     base::"sub"(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0", "+0.001", "-1", "< -0", "+1e-5", "-0.05", NA_character_)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Count probability decimal places from the dot offset", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(._p_cells, "sub" = function(pattern, replacement, x, ...) {
     if (identical(substitute(x), quote(mantissa))) stop("performed redundant work")
     base::"sub"(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   x <- c(".04", "0.5", "+0.0010", "001.25e-2", "1.", ".0")
   expect_identical(f(x), ._p_cells(x))
   x <- c(x, "1", NA_character_)
@@ -4766,101 +4592,91 @@ test_that("Count probability decimal places from the dot offset", {
 })
 
 test_that("Keep nonzero precision tails without stripping absent zeroes", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("sub" = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(._p_cells, "sub" = function(pattern, replacement, x, ...) {
     if (identical(pattern, "0+$")) stop("performed redundant work")
     base::"sub"(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0", "1", NA_character_, "1e-4", "< 0.05", "0.03")
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Bypass the sign validity mask for unsigned probability text", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("|" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "|" = function(e1, e2) {
     if (identical(substitute(e1), quote(!negative))) stop("performed redundant work")
     base::"|"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c("0.00001", "0", "1", "2", NA_character_, "< 0.1")
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Omit strict zero checks for positive probability limits", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(strict)) && identical(substitute(e2), quote(zero))) stop("performed redundant work")
     base::"&"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c("< 0.05", "< 0.01", "0.1", NA_character_)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Reuse the minimum when screening strong numeric probability cells", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("<" = function(e1, e2) {
+  f <- with_test_bindings(._p_cells, "<" = function(e1, e2) {
     if (identical(substitute(e1), quote(num)) && identical(e2, 0.001)) stop("performed redundant work")
     base::"<"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- c(0.001, 0.004, 0.0497, NA_real_)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Stop decimal refinement before selecting empty probability subsets", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(._p_cells, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(candidates)) && !missing(i) && identical(substitute(i), quote(refine)) && !any(i)) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c(0.04999, 0.00999, 0.6)
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Keep unsuffixed probability columns out of star concatenation", {
-  f <- ._p_cells
-  environment(f) <- list2env(list("paste0" = function(x, ...) {
+  f <- with_test_bindings(._p_cells, "paste0" = function(x, ...) {
     if (identical(substitute(x), quote(txt))) stop("performed redundant work")
     base::"paste0"(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("0.5", "0.1", "> 0.7", "NA", "1.0")
   expect_identical(f(x), ._p_cells(x))
 })
 
 test_that("Reuse all sparkline column positions for an exact header selection", {
-  f <- pr_spark
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "match" = function(x, ...) {
     if (identical(substitute(x), quote(vars))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = 1:4, y = letters[1:4])
   expect_identical(capture.output(f(d, vars = names(d))), capture.output(pr_spark(d, vars = names(d))))
 })
 
 test_that("Avoid a second extrema scan for entirely missing integer sparklines", {
-  f <- pr_spark
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "max" = function(x, ...) {
     if (identical(substitute(x), quote(-Inf))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = rep(NA_integer_, 1800), y = rep(NA, 1800))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Assign unit frequencies directly to distinct sparse sparkline values", {
-  f <- pr_spark
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "match" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("performed redundant work")
     base::"match"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(300L, 1L, 20L, 4L))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
 
 test_that("Keep single occupied factor bars out of frequency sorting", {
-  f <- pr_spark
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(pr_spark, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(g = factor(rep(c(17L, NA_integer_), 25), levels = 1:60))
   expect_identical(capture.output(f(d)), capture.output(pr_spark(d)))
 })
@@ -4917,66 +4733,61 @@ test_that("Validate plain integer console limits without double truncation", {
   expect_invisible(._pr_count(0L, "limit"))
 })
 
-test_that("Skip the lower rounding interval for probabilities starting at one percent", {
+plain_p_cells <- function(x) {
   withr::local_options(cli.num_colors = 1L)
+  ._p_cells(x)
+}
+
+test_that("Skip the lower rounding interval for probabilities starting at one percent", {
   x <- c(0.01, 0.0499, 0.05, NA_real_)
-  expect_identical(._p_cells(x), c("0.010*", "0.0499*", "0.050", "NA"))
+  expect_identical(plain_p_cells(x), c("0.010*", "0.0499*", "0.050", "NA"))
 })
 
 test_that("Reuse the column minimum when every probability needs refinement", {
-  withr::local_options(cli.num_colors = 1L)
   x <- rep(0.0099, 1200L)
-  expect_identical(._p_cells(x), rep("0.0099**", length(x)))
+  expect_identical(plain_p_cells(x), rep("0.0099**", length(x)))
 })
 
 test_that("Avoid a second significance mask for numeric cells bounded below by one percent", {
-  withr::local_options(cli.num_colors = 1L)
   x <- c(0.01, 0.025, 0.05, 0.20)
-  expect_identical(._p_cells(x), c("0.010*", "0.025*", "0.050", "0.200"))
+  expect_identical(plain_p_cells(x), c("0.010*", "0.025*", "0.050", "0.200"))
 })
 
 test_that("Check the middle probability before scanning for a small upper bound", {
-  withr::local_options(cli.num_colors = 1L)
   v <- rep(0.003, 1400L)
   v[700L] <- 0.07
-  out <- ._p_cells(v)
+  out <- plain_p_cells(v)
   expect_identical(out[c(1L, 700L, 1400L)], c("0.003**", "0.070", "0.003**"))
 })
 
 test_that("Use the known upper bound for complete two-star numeric columns", {
-  withr::local_options(cli.num_colors = 1L)
   v <- rep(c(0.001, 0.0094), 700L)
-  expect_identical(._p_cells(v), rep(c("0.001**", "0.009**"), 700L))
+  expect_identical(plain_p_cells(v), rep(c("0.001**", "0.009**"), 700L))
 })
 
 test_that("Rule out constant P text with a central comparison before scanning all cells", {
-  withr::local_options(cli.num_colors = 1L)
   x <- rep("0.2", 1600L)
   x[800L] <- "0.04"
-  expect_identical(._p_cells(x)[c(1L, 800L, 1600L)], c("0.2", "0.04*", "0.2"))
+  expect_identical(plain_p_cells(x)[c(1L, 800L, 1600L)], c("0.2", "0.04*", "0.2"))
 })
 
 test_that("Read two consecutive probability text runs without hashing their labels", {
-  withr::local_options(cli.num_colors = 1L)
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   x <- rep(c("<0.001", "0.03"), each = 750L)
-  expect_identical(._p_cells(x), rep(c("<0.001***", "0.03*"), each = 750L))
+  expect_identical(plain_p_cells(x), rep(c("<0.001***", "0.03*"), each = 750L))
 })
 
 test_that("Remove signs directly when every probability coefficient is signed", {
-  withr::local_options(cli.num_colors = 1L)
   x <- c("+0.04", "-0", "-0.7", "+1e-4")
-  expect_identical(._p_cells(x), c("+0.04*", "-0***", "-0.7", "+1e-4***"))
+  expect_identical(plain_p_cells(x), c("+0.04*", "-0***", "-0.7", "+1e-4***"))
 })
 
 test_that("Bypass operator matching when all console P bounds are strict upper limits", {
-  withr::local_options(cli.num_colors = 1L)
   x <- c("<0.05", "<0.01", "<0.001", "<0")
-  expect_identical(._p_cells(x), c("<0.05*", "<0.01**", "<0.001***", "<0"))
+  expect_identical(plain_p_cells(x), c("<0.05*", "<0.01**", "<0.001***", "<0"))
 })
 
 test_that("Restrict the exact one check to probability columns containing unit powers", {
-  withr::local_options(cli.num_colors = 1L)
   x <- c("0.4", "0.04", "5e-4", "0.01", NA_character_)
-  expect_identical(._p_cells(x), c("0.4", "0.04*", "5e-4***", "0.01*", "NA"))
+  expect_identical(plain_p_cells(x), c("0.4", "0.04*", "5e-4***", "0.01*", "NA"))
 })

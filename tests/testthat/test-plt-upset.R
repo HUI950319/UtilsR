@@ -994,23 +994,21 @@ test_that("UpSet membership matches only observed sparse factor labels", {
   d <- data.frame(a = factor(c("Yes", "No", "Yes", "No"), levels = c("No", "Yes", paste0("unused", 1:5000))),
     b = c("No", "Yes", "Yes", "No"))
   expected <- plt_upset(d, vars = c("a", "b"), levels = "Yes", output = "data")
-  fn <- plt_upset
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(plt_upset, "%in%" = function(x, table) {
     if (is.character(x) && length(x) > nrow(d)) stop("unused UpSet factor dictionary")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, vars = c("a", "b"), levels = "Yes", output = "data"), expected)
 })
 
 test_that("complete logical UpSet membership skips missingness rescans", {
   d <- data.frame(a = rep(c(TRUE, FALSE), 4), b = rep(c(FALSE, TRUE, TRUE, FALSE), 2))
   expected <- plt_upset(d, vars = c("a", "b"), levels = "TRUE", output = "data")
-  fn <- plt_upset
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(plt_upset, is.na = function(x) {
     if (is.logical(x) && length(x) == nrow(d) && !anyNA(x))
       stop("complete logical membership rescan")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, vars = c("a", "b"), levels = "TRUE", output = "data"), expected)
 })
 
@@ -1135,11 +1133,10 @@ test_that("UpSet classifies a time selector before scanning the columns", {
 test_that("UpSet sorts bounded intersection counts without negating them", {
   sets <- setNames(lapply(seq_len(16L), function(i) c("shared", as.character(i))),
                    sprintf("S%02d", seq_len(16L)))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(order = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, order = function(x, ...) {
     if (length(x) == 65535L && any(x < 0L)) stop("allocated negated intersection counts")
     base::order(x, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(sets, output = "data")
   groups <- out[["intersect_group"]]
   expect_identical(length(levels(groups)), 65536L)
@@ -1155,22 +1152,20 @@ test_that("UpSet uses shared factor codes with explicit missing levels", {
   b <- structure(c(4001L, NA_integer_, 4L, 1L), levels = labels, class = c("ordered", "factor"))
   query <- structure(4001L, levels = labels, class = "factor")
   df <- data.frame(a = a, b = b)
-  fn <- plt_upset
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, unique = function(x, ...) {
     if (length(x) == 2L * length(labels)) stop("rebuilt a shared factor dictionary")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   groups <- fn(df, vars = c("a", "b"), levels = query, output = "data")
   expect_identical(as.character(groups[["intersect_group"]]), c("b", "a", "None", "None"))
 })
 
 test_that("full UpSet sets combine bits without reindexing every row", {
-  fn <- .upset_row_codes
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(codes)) && length(i) == length(x) &&
         identical(i, seq_along(x))) stop("gathered every existing UpSet membership code")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   sets <- list(A = c(1L, 3L), B = 1:4, C = c(2L, 4L))
   expect_identical(fn(sets, 4L), c(3L, 6L, 3L, 6L))
   expect_identical(fn(sets), .upset_row_codes(sets))
@@ -1180,11 +1175,10 @@ test_that("integer64 UpSet membership skips range masks for complete integers", 
   skip_if_not_installed("bit64")
   d <- data.frame(a = 1:10, b = bit64::as.integer64(10:1))
   ask <- bit64::as.integer64(c(1L, 5L))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, trunc = function(x, ...) {
     if (identical(x, d$a) && !anyNA(x)) stop("checked representability for a complete integer vector")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f, q = ask) f(d, c("a", "b"), levels = q, output = "data")
   expect_identical(draw(fn), draw(plt_upset))
   d$a[6L] <- NA_integer_
@@ -1208,11 +1202,10 @@ test_that("complete UpSet list membership is filled once", {
 
 test_that("UpSet bit columns sum without a second combination matrix", {
   d <- data.frame(a = c(1, 0, 1, 0), b = c(0, 1, 1, 0), c = c(1, 1, 1, 0))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(matrix = function(data, ...) {
+  fn <- with_test_bindings(plt_upset, matrix = function(data, ...) {
     if (identical(substitute(data), quote(bits[indices]))) stop("constructed a second combination matrix")
     base::matrix(data, ...)
-  }), parent = environment(fn))
+  })
   reference <- plt_upset(d, vars = names(d), levels = 1, output = "data")
   expect_identical(fn(d, vars = names(d), levels = 1, output = "data"), reference)
   expect_identical(as.character(reference$intersect_group), c("a/c", "b/c", "a/b/c", "None"))
@@ -1220,11 +1213,10 @@ test_that("UpSet bit columns sum without a second combination matrix", {
 
 test_that("full first UpSet set initializes its row codes directly", {
   sets <- list(a = 1:200, b = c(1L, 25L, 81L), c = c(25L, 200L))
-  fn <- .upset_row_codes
-  environment(fn) <- list2env(list("[<-" = function(x, i, ..., value) {
+  fn <- with_test_bindings(.upset_row_codes, "[<-" = function(x, i, ..., value) {
     if (length(i) == 200L) stop("replaced every row code for the first UpSet set")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(sets), .upset_row_codes(sets))
   expect_identical(fn(list(a = integer(), b = integer()), 0L), integer())
   sets$a <- c(1L, 2L, 50L)
@@ -1233,23 +1225,21 @@ test_that("full first UpSet set initializes its row codes directly", {
 
 test_that("UpSet grouped data skip counting plotted regions", {
   d <- data.frame(x = c(1L, 0L, 1L), y = c(1L, 1L, 0L))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(sum = function(...) {
+  fn <- with_test_bindings(plt_upset, sum = function(...) {
     if (any(grepl("counts[-1L]", deparse(substitute(list(...))), fixed = TRUE)))
       stop("counted intersections for unrequested UpSet panels")
     base::sum(...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, vars = names(d), levels = 1, output = "data"),
                    plt_upset(d, vars = names(d), levels = 1, output = "data"))
 })
 
 test_that("empty UpSet regions use their existing combination order", {
   d <- data.frame(A = rep.int(0L, 80L), B = rep.int(0L, 80L))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+  fn <- with_test_bindings(plt_upset, tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
     if (identical(substitute(bin), quote(row_keys))) stop("tabulated absent UpSet intersections")
     base::tabulate(bin, nbins)
-  }), parent = environment(fn))
+  })
   expected <- factor(rep.int("None", 80L), levels = c("A", "B", "A/B", "None"))
   expect_identical(fn(d, vars = names(d), levels = 1L, output = "data")$intersect_group, expected)
   expect_identical(fn(list(A = NULL, B = NULL), output = "data"),
@@ -1257,11 +1247,10 @@ test_that("empty UpSet regions use their existing combination order", {
 })
 
 test_that("empty Upset memberships skip row-length comparison flags", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list(`!=` = function(e1, e2) {
+  fn <- with_test_bindings(plt_upset, `!=` = function(e1, e2) {
     if (identical(substitute(e1), quote(row_codes))) stop("allocated the empty UpSet membership mask")
     base::`!=`(e1, e2)
-  }), parent = environment(fn))
+  })
   d <- data.frame(A = rep.int(FALSE, 200L), B = rep.int(FALSE, 200L))
   got <- fn(d, vars = c("A", "B"), output = "data")
   expect_identical(levels(got$intersect_group), c("A", "B", "A/B", "None"))
@@ -1270,11 +1259,10 @@ test_that("empty Upset memberships skip row-length comparison flags", {
 })
 
 test_that("disjoint homogeneous set members keep their contiguous indices", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_upset, match = function(x, table, ...) {
     if (identical(substitute(x), quote(prototype)) && length(x) == length(table)) stop("rematched disjoint UpSet members")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   sets <- list(A = c("b", "a", NA), B = c("d", "c"), Empty = character())
   got <- fn(sets, output = "data")
   expect_identical(got$.element, c("b", "a", NA, "d", "c"))
@@ -1284,12 +1272,11 @@ test_that("disjoint homogeneous set members keep their contiguous indices", {
 })
 
 test_that("distinct UpSet member dictionaries skip copying unique values", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, unique = function(x, ...) {
     if (identical(substitute(x), quote(prototype %||% character())) && length(x) > 1L &&
         !anyDuplicated(x)) stop("rebuilt a dictionary of already unique UpSet members")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   distinct <- list(A = c(x = "alpha", y = NA_character_), B = c(x = "beta"), Empty = character())
   shared <- list(A = c(1, 2, 4), B = c(2, 3))
   for (sets in list(distinct, shared)) {
@@ -1298,11 +1285,10 @@ test_that("distinct UpSet member dictionaries skip copying unique values", {
 })
 
 test_that("full UpSet memberships are initialized in one vector", {
-  fn <- .upset_row_codes
-  environment(fn) <- list2env(list(bitwOr = function(a, b) {
+  fn <- with_test_bindings(.upset_row_codes, bitwOr = function(a, b) {
     if (length(a) == 100L) stop("combined another full set across all rows")
     base::bitwOr(a, b)
-  }), parent = environment(fn))
+  })
   sets <- list(a = 1:100, b = c(5L, 80L), c = 1:100, d = 1:100, e = c(2L, 5L))
   expected <- rep.int(13L, 100L)
   expected[c(2L, 5L, 80L)] <- c(29L, 31L, 15L)
@@ -1313,12 +1299,11 @@ test_that("full UpSet memberships are initialized in one vector", {
 test_that("UpSet membership flattening avoids generating named rows", {
   d <- list(a = c(first = "alpha", second = "alpha", third = "beta"),
             b = c(fourth = "gamma", fifth = "beta"))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(unlist = function(x, recursive = TRUE, use.names = TRUE) {
+  fn <- with_test_bindings(plt_upset, unlist = function(x, recursive = TRUE, use.names = TRUE) {
     if (identical(substitute(x), quote(data)) && use.names)
       stop("generated unused UpSet membership names")
     base::unlist(x, recursive = recursive, use.names = use.names)
-  }), parent = environment(fn))
+  })
   out <- fn(d, output = "data")
   expect_identical(out$.element, c("alpha", "beta", "gamma"))
   expect_identical(as.character(out$intersect_group), c("a", "a/b", "b"))
@@ -1326,22 +1311,20 @@ test_that("UpSet membership flattening avoids generating named rows", {
 
 test_that("sorted membership positions bypass deduplication sorting", {
   d <- list(a = c("a", "a", "b", "c"), b = c("a", "c"), c = c("c", "b", "a"))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(sort = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, sort = function(x, ...) {
     if (identical(x, c(1L, 3L))) stop("sorted an already ordered UpSet row subset")
     base::sort(x, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(d, output = "data")
   expect_identical(out$.element, letters[1:3])
   expect_identical(as.character(out$intersect_group), c("a/b/c", "a/c", "a/b/c"))
 })
 
 test_that("different factor set dictionaries only remap query labels", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(c(base::levels(values), base::levels(query))))) stop("unnecessary unique in plt_upset")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = factor(c("yes", "no", "yes", NA), c("yes", "no", "unused")),
     b = factor(c("no", "yes", "yes", NA), c("no", "yes")))
   query <- factor(c("yes", "extra"), c("extra", "yes", "not used"))
@@ -1355,11 +1338,10 @@ test_that("different factor set dictionaries only remap query labels", {
 })
 
 test_that("set display labels reuse one name lookup", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list("ifelse" = function(test, yes, no) {
+  fn <- with_test_bindings(plt_upset, "ifelse" = function(test, yes, no) {
     if (identical(substitute(no), quote(old_names))) stop("unnecessary ifelse in plt_upset")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   x <- data.frame(a = c(1, 0, 1, 0), b = c(0, 1, 1, 0))
   run <- function(map) fn(x, vars = c("a", "b"), levels = 1, set.labels = map, output = "data")
   expect_identical(as.character(run(c(b = "Group B"))$intersect_group),
@@ -1368,22 +1350,20 @@ test_that("set display labels reuse one name lookup", {
 })
 
 test_that("UpSet selections including missing values do not build an intermediate exclusion mask", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list("&" = function(e1, e2) {
+  fn <- with_test_bindings(plt_upset, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(selected)) && identical(substitute(e2), quote(!missing))) stop("unnecessary & in plt_upset")
     base::`&`(e1, e2)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = c("yes", NA, "no"), b = c("no", "yes", NA))
   result <- fn(d, vars = c("a", "b"), levels = c("yes", NA), output = "data")
   expect_identical(as.character(result$intersect_group), c("a", "a/b", "b"))
 })
 
 test_that("disjoint ordered numeric sets skip duplicate tracking", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list("anyDuplicated" = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, "anyDuplicated" = function(x, ...) {
     if (identical(substitute(x), quote(prototype)) && !is.unsorted(x, strictly = TRUE)) stop("unexpected anyDuplicated in plt_upset")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   sets <- list(first = 1:700, second = 701:1400)
   expect_identical(fn(sets, output = "data"), plt_upset(sets, output = "data"))
   sets$second <- c(700L, sets$second)
@@ -1392,11 +1372,10 @@ test_that("disjoint ordered numeric sets skip duplicate tracking", {
 })
 
 test_that("large UpSet membership codes count combinations with bounded bins", {
-  fn <- plt_upset
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) > 100L) stop("unexpected unique in plt_upset")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ggVennDiagram")
   frame <- data.frame(A = rep(c(TRUE, FALSE, TRUE), 200L), B = rep(c(FALSE, TRUE, TRUE), 200L))
   captured <- NULL
@@ -1415,12 +1394,11 @@ test_that("UpSet resolves data.table binary columns by column name", {
   before <- data.table::copy(d)
   input <- as.data.frame(d)
   ref <- plt_upset(input, vars = c("b", "a"), levels = c("yes", NA), output = "data")
-  fn <- plt_upset
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(plt_upset, `[` = function(x, i, ...) {
     if (inherits(x, "data.table") && identical(substitute(i), quote(vars)))
       stop("looked up data.table columns with a row subset")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(d, vars = c("b", "a"), levels = c("yes", NA), output = "data")
   expect_identical(out$intersect_group, ref$intersect_group)
   expect_identical(d, before)
@@ -1430,12 +1408,11 @@ test_that("UpSet repeats one observed sparse factor membership without row match
   lev <- c("yes", "no", as.character(1:5000))
   d <- data.frame(a = factor(rep("yes", 600L), levels = lev),
                   b = factor(rep("no", 600L), levels = lev))
-  fn <- plt_upset
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(plt_upset, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)))
       stop("matched every row to the single observed factor level")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(as.character(fn(d, names(d), levels = "yes", output = "data")$intersect_group),
                    rep("a", 600L))
 })
@@ -1468,11 +1445,10 @@ test_that("Count two nonempty UpSet patterns directly from common members", {
 test_that("Compact overlapping sparse UpSet rows with one identifier pass", {
   sets <- list(A = c(1L, 800000L, 980000L), B = c(80L, 800000L, 980000L, 990000L),
     Empty = integer(), C = c(980000L, 1000000L))
-  fn <- .upset_observed_intersections
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.upset_observed_intersections, unique = function(x, ...) {
     if (identical(substitute(x), quote(members))) stop("built a separate sparse row dictionary")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(sets), 5L)
   expect_identical(fn(list(c(1L, 800000L), 960000L, 1000000L)), 3L)
 })
@@ -1490,10 +1466,9 @@ test_that("Reuse the full set membership for a data-only UpSet request", {
 })
 
 test_that("Disjoint ordered UpSet sets avoid hashing members", {
-  count <- .upset_observed_intersections
-  environment(count) <- list2env(list("%in%" = function(x, table) {
+  count <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, table) {
     stop("matched members of disjoint ranges")
-  }), parent = environment(count))
+  })
   sets <- list(A = 1:4000, Empty = integer(), B = 4001:8000)
   expect_identical(count(sets), 2L)
   expect_identical(count(rev(sets)), 2L)
@@ -1502,10 +1477,9 @@ test_that("Disjoint ordered UpSet sets avoid hashing members", {
 
 test_that("Uniform UpSet data reuse the known combination", {
   d <- data.frame(A = rep.int("yes", 2048L), B = "no", C = "yes")
-  f <- plt_upset
-  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+  f <- with_test_bindings(plt_upset, .upset_row_codes = function(...) {
     stop("built row codes for a known UpSet combination")
-  }), parent = environment(f))
+  })
   run <- function(fn, data) fn(data, vars = names(data), output = "data")
   ans <- run(f, d)$intersect_group
   expect_identical(ans, run(plt_upset, d)$intersect_group)
@@ -1516,10 +1490,9 @@ test_that("Uniform UpSet data reuse the known combination", {
 })
 
 test_that("Contiguous UpSet memberships avoid matching overlapping rows", {
-  count <- .upset_observed_intersections
-  environment(count) <- list2env(list("%in%" = function(...) {
+  count <- with_test_bindings(.upset_observed_intersections, "%in%" = function(...) {
     stop("matched overlapping contiguous memberships")
-  }), parent = environment(count))
+  })
   expect_identical(count(list(1:5000, 4500:8500)), 3L)
   expect_identical(count(list(1:5000, 2500:4999)), 2L)
   expect_identical(count(list(1:5000, 1:5000)), 1L)
@@ -1527,10 +1500,9 @@ test_that("Contiguous UpSet memberships avoid matching overlapping rows", {
 })
 
 test_that("Several disjoint UpSet ranges avoid membership coding", {
-  count <- .upset_observed_intersections
-  environment(count) <- list2env(list(.upset_row_codes = function(...) {
+  count <- with_test_bindings(.upset_observed_intersections, .upset_row_codes = function(...) {
     stop("coded separate UpSet membership ranges")
-  }), parent = environment(count))
+  })
   sets <- list(C = 50005:60000, Empty = integer(), A = 1:30000, B = 30001:50004)
   expect_identical(count(sets), 3L)
   expect_identical(count(rev(sets)), 3L)
@@ -1538,10 +1510,9 @@ test_that("Several disjoint UpSet ranges avoid membership coding", {
 })
 
 test_that("Overlapping consecutive UpSet memberships count exact boundary patterns", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+  f <- with_test_bindings(.upset_observed_intersections, .upset_row_codes = function(...) {
     stop("coded every row of overlapping UpSet intervals")
-  }), parent = environment(f))
+  })
   cases <- list(list(11:19000, 300:3101, integer(), 3101:40001),
                 list(5:50000, 25:100, 25:100, 101:5000),
                 list(1:10, 10:20, 30:40, 35:50))
@@ -1563,10 +1534,9 @@ test_that("Full UpSet memberships need no repeated row identity comparison", {
 })
 
 test_that("Several equal sparse UpSet memberships need no row code vector", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+  f <- with_test_bindings(.upset_observed_intersections, .upset_row_codes = function(...) {
     stop("coded identical sparse UpSet rows")
-  }), parent = environment(f))
+  })
   rows <- seq.int(1L, 30001L, by = 3L)
   sets <- list(A = rows, B = rows, empty = integer(), C = rows)
   expect_identical(f(sets), 1L)
@@ -1578,12 +1548,11 @@ test_that("Several equal sparse UpSet memberships need no row code vector", {
 test_that("Full ordinary factor selectors reuse row missingness in UpSet data", {
   d <- data.frame(a = factor(rep(c("A", "B", NA), 500L)),
                   b = factor(rep(c("B", NA, "A"), 500L)))
-  f <- plt_upset
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_upset, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(i), quote(codes)) && is.logical(x))
       stop("looked up selected levels for every factor row")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, levels) suppressMessages(fn(d, vars = names(d), levels = levels, output = "data"))
   expect_identical(run(f, c("A", "B")), run(plt_upset, c("A", "B")))
   expect_identical(run(f, c("A", "B", NA)), run(plt_upset, c("A", "B", NA)))
@@ -1592,11 +1561,10 @@ test_that("Full ordinary factor selectors reuse row missingness in UpSet data", 
 test_that("Unequal sparse UpSet sets count overlaps in either input order", {
   large <- seq.int(3L, 60001L, by = 4L)
   small <- c(1L, 3L, 12L, 1011L, 60002L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(left))) stop("built a hash match for unbalanced set memberships")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(A = small, B = large)), 3L)
   expect_identical(f(list(B = large, Empty = integer(), A = small)), 3L)
   expect_identical(f(list(B = c(15L, 19L), A = large)), 2L)
@@ -1608,24 +1576,22 @@ test_that("Factor set lists preserve coded missing membership without remapping 
   b <- ordered(c(NA, "key0100", "key0010"), levels = levels, exclude = NULL)
   is.na(a)[4L] <- TRUE
   input <- list(A = a, B = b)
-  f <- plt_upset
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_upset, match = function(x, table, ...) {
     if (identical(substitute(x), quote(base::levels(x))) && identical(x, table))
       stop("rematched the same UpSet factor level dictionary")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(input, output = "data"), plt_upset(input, output = "data"))
 })
 
 test_that("Numeric scalar UpSet membership keeps mixed storage and missing rows", {
   d <- data.frame(A = c(1L, 0L, NA_integer_, 1L, 1L),
                   B = c(0, 1, 1, NaN, Inf))
-  f <- plt_upset
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(plt_upset, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(values)) && identical(substitute(table), quote(query)))
       stop("matched each row to a scalar numeric set level")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   for (levels in list(1, c(1, NA_real_))) {
     expect_identical(f(d, vars = c("A", "B"), levels = levels, output = "data"),
                      plt_upset(d, vars = c("A", "B"), levels = levels, output = "data"))
@@ -1635,11 +1601,10 @@ test_that("Numeric scalar UpSet membership keeps mixed storage and missing rows"
 test_that("One contiguous UpSet membership counts the sparse rows inside its boundaries", {
   a <- seq.int(2100L, 6080L)
   b <- seq.int(1L, 8001L, by = 3L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(left))) stop("matched overlapping members against a contiguous interval")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(a, b)), 3L)
   expect_identical(f(list(b, a)), 3L)
   expect_identical(f(list(a, b[b > 2200L & b < 5800L])), 2L)
@@ -1733,10 +1698,9 @@ test_that("An aligned sparse subset gives the UpSet overlap without hashing rows
 test_that("An UpSet suffix intersection uses its two observed regions", {
   large <- seq.int(2L, 6400L, by = 2L)
   small <- utils::tail(large, 1200L)
-  count <- .upset_observed_intersections
-  environment(count) <- list2env(list(`%in%` = function(x, table) {
+  count <- with_test_bindings(.upset_observed_intersections, `%in%` = function(x, table) {
     stop("hashed nested suffix membership")
-  }), parent = environment(count))
+  })
   expect_equal(count(list(large, small)), 2L)
   expect_equal(count(list(small, large, integer())), 2L)
   altered <- c(small[1L] - 1L, small[-1L])
@@ -1747,13 +1711,12 @@ test_that("Sorted sparse UpSet factors map character members in row order", {
   lv <- sprintf("item%05d", 1:4800)
   ids <- seq.int(2L, 2800L, by = 2L)
   d <- data.frame(a = factor(lv[ids], levels = lv), b = factor(lv[ids], levels = lv))
-  f <- plt_upset
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_upset, match = function(x, table, ...) {
     if (identical(substitute(table), quote(observed)) && identical(substitute(x), quote(codes))) {
       stop("rematched sorted factor membership")
     }
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, vars = c("a", "b"),
                           levels = c(lv[seq.int(20L, 2400L, 20L)], "unobserved"),
                           output = "data")
@@ -1763,12 +1726,11 @@ test_that("Sorted sparse UpSet factors map character members in row order", {
 test_that("Mixed native numeric UpSet vectors keep exact membership and missing identities", {
   d <- list(int = c(2L, 4L, 9L, NA_integer_), dbl = c(4, 8.75, 9, NA_real_, NaN),
             other = c(2L, 7L))
-  f <- plt_upset
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_upset, which = function(x, ...) {
     if (identical(substitute(x), quote(member_in(all_elements, x))))
       stop("scanned all numeric rows independently for each mixed set")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
@@ -1777,12 +1739,11 @@ test_that("Decreasing sparse UpSet categories keep their row memberships", {
   levels <- sprintf("r%04d", seq_len(3L * n))
   a <- structure(seq.int(2L * n, 2L, by = -2L), levels = levels, class = "factor")
   d <- data.frame(a = a, b = rep(c("yes", "no"), length.out = n))
-  f <- plt_upset
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_upset, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("deduplicated decreasing sparse UpSet membership codes")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, names(d), levels = c(levels[c(2L, 4L, 42L)], "yes"), output = "data")
   expect_identical(draw(f), draw(plt_upset))
 })
@@ -1791,10 +1752,9 @@ test_that("Universal UpSet membership reuses sparse residual intersections", {
   n <- 30000L
   a <- seq.int(2L, n, by = 8L)
   b <- seq.int(4L, n, by = 7L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(.upset_row_codes = function(...) {
+  f <- with_test_bindings(.upset_observed_intersections, .upset_row_codes = function(...) {
     stop("allocated all row codes below universal UpSet membership")
-  }), parent = environment(f))
+  })
   expect_identical(f(list(universal = seq_len(n), a = a, b = b)), 4L)
   expect_identical(f(list(universal = seq_len(n), a = a, b = a)), 2L)
 })
@@ -1805,12 +1765,11 @@ test_that("Sparse repeated UpSet factor labels preserve selected rows", {
   x <- structure(rep(c(3001L, 2700L, 271L, 1L), each = n / 4L),
                  levels = dictionary, class = c("ordered", "factor"))
   d <- data.frame(a = x, b = rep(c(dictionary[3001L], "other"), n / 2L))
-  f <- plt_upset
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_upset, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("hashed repeated sparse UpSet labels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, vars = c("a", "b"), levels = dictionary[c(271L, 3001L)], output = "data")
   expect_identical(draw(f), draw(plt_upset))
 })
@@ -1844,12 +1803,11 @@ test_that("Native calendar UpSet matches need no complete row mask", {
   d <- data.frame(a = as.Date(rep(c(-3, 0, 14), 490L), origin = "1970-01-01"),
                   b = as.Date(rep(c(0, 27), 735L), origin = "1970-01-01"))
   wanted <- as.Date(c(0, 14, NA), origin = "1970-01-01")
-  fn <- plt_upset
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(plt_upset, is.na = function(x) {
     if (identical(substitute(x), quote(values)) && inherits(x, "Date") && length(x) == nrow(d))
       stop("added a complete calendar UpSet mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, vars = names(d), levels = wanted, output = "data")
   expect_identical(draw(fn), draw(plt_upset))
 })
@@ -1913,22 +1871,20 @@ test_that("Disconnected upset ranges preserve each component's observed intersec
 test_that("Dense upset intersections sweep distinct row boundaries", {
   sets <- list(1:15, 3:10, 5:16, 11:17, c(3L, 13L))
   expected <- .upset_observed_intersections(sets)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(`>=` = function(e1, e2) {
+  f <- with_test_bindings(.upset_observed_intersections, `>=` = function(e1, e2) {
     if (identical(substitute(e1), quote(starts_at)))
       stop("classified every dense interval boundary")
     base::`>=`(e1, e2)
-  }), parent = environment(f))
+  })
   expect_identical(f(sets), expected)
   expect_identical(f(sets[1:4]), .upset_observed_intersections(sets[1:4]))
 })
 
 test_that("Out-of-order disjoint UpSet memberships do not need bitwise merges", {
   sets <- list(3001:5000, 1:2000, 2001:3000)
-  fn <- .upset_row_codes
-  environment(fn) <- list2env(list(bitwOr = function(...) {
+  fn <- with_test_bindings(.upset_row_codes, bitwOr = function(...) {
     stop("merged bitmasks for disjoint upset memberships")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(sets), rep.int(c(2L, 4L, 1L), c(2000, 1000, 2000)))
   overlap <- list(3001:5000, 1:2000, 2000:3001)
   expect_identical(.upset_row_codes(overlap)[c(1L, 2000L, 2001L, 3001L, 3002L)],
@@ -1939,11 +1895,10 @@ test_that("Identically referenced UpSet sets reuse the original member vector", 
   members <- rep(c("z", "a", NA_character_, "b"), 600L)
   input <- list(A = members, B = members, C = members)
   ref <- plt_upset(input, output = "data")
-  fn <- plt_upset
-  environment(fn) <- list2env(list(unlist = function(x, ...) {
+  fn <- with_test_bindings(plt_upset, unlist = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("concatenated the same upset set repeatedly")
     base::unlist(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(input, output = "data"), ref)
 })
 
@@ -1952,11 +1907,10 @@ test_that("Matching factor UpSet sets keep coded and genuine missing member iden
                  levels = c("a", NA_character_, "b", "unused"), class = "factor")
   sets <- list(first = x, second = x, third = x)
   ref <- plt_upset(sets, output = "data")
-  f <- plt_upset
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(plt_upset, unlist = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("assembled multiple references to the same factor set")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(sets, output = "data"), ref)
 })
 
@@ -1980,11 +1934,10 @@ test_that("Aliased binary set columns keep their separate UpSet group names", {
 
 test_that("Complete logical sets selected on both flags need no missingness mask", {
   d <- data.frame(a = rep(c(TRUE, FALSE), 650L), b = rep(c(FALSE, TRUE, TRUE, FALSE), 325L))
-  f <- plt_upset
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(plt_upset, is.na = function(x) {
     if (is.logical(x) && length(x) == nrow(d)) stop("allocated a mask for already complete logical sets")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   run <- function(fn, d) fn(d, vars = c("a", "b"), levels = c(TRUE, FALSE), output = "data")
   expect_identical(run(f, d), run(plt_upset, d))
 })
@@ -1992,11 +1945,10 @@ test_that("Complete logical sets selected on both flags need no missingness mask
 test_that("Interior sparse membership subsets avoid full set matching", {
   large <- seq.int(1L, 18001L, by = 2L)
   subset <- large[1001:3000]
-  fn <- .upset_observed_intersections
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, table) {
     if (identical(x, subset) && identical(table, large)) stop("matched a complete interior set slice")
     base::`%in%`(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(list(subset, large)), 2L)
   changed <- subset
   changed[[20L]] <- changed[[20L]] + 1L
@@ -2048,13 +2000,12 @@ test_that("Overlapping contiguous membership codes need no synthetic index range
   left <- seq_len(3500L)
   right <- seq.int(1800L, 4200L)
   sets <- list(left, right, seq_len(n))
-  f <- .upset_row_codes
-  environment(f) <- list2env(list(seq.int = function(from, ...) {
+  f <- with_test_bindings(.upset_row_codes, seq.int = function(from, ...) {
     if (identical(substitute(from), quote(left[[1L]])) ||
         identical(substitute(from), quote(right[[1L]])))
       stop("compared a contiguous membership vector with a duplicate range")
     base::seq.int(from, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(sets, n), .upset_row_codes(sets, n))
   sets[[1L]] <- rev(left)
   expect_identical(f(sets, n), .upset_row_codes(sets, n))
@@ -2064,11 +2015,10 @@ test_that("Venn treatment formats each outline set identifier once", {
 
   outline <- data.frame(X = seq_len(4800L), Y = 0, id = factor(rep(c("b", "a", "c"), each = 1600L)))
   base <- ggplot2::ggplot() + ggplot2::geom_polygon(data = outline) + ggplot2::geom_polygon(data = outline)
-  f <- .plt_upset_venn_fill
-  environment(f) <- list2env(list(as.character = function(x, ...) {
+  f <- with_test_bindings(.plt_upset_venn_fill, as.character = function(x, ...) {
     if (is.factor(x) && length(x) == nrow(outline)) stop("converted every Venn outline vertex to text")
     base::as.character(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(base, "category", c("red", "blue", "green"), 0.6, "black")
   expect_identical(draw(f)[["scales"]]$get_scales("fill")$palette(3L),
                    draw(.plt_upset_venn_fill)[["scales"]]$get_scales("fill")$palette(3L))
@@ -2087,10 +2037,9 @@ test_that("Sparse two-set UpSet intersections avoid the sorted lookup clamp", {
 
   left <- seq.int(2L, 200000L, by = 2L)
   right <- c(5L, 8L, 10L, 220001L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(pmax.int = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(.upset_observed_intersections, pmax.int = function(..., na.rm = FALSE) {
     stop("clamped all sparse UpSet lookup indices")
-  }), parent = environment(f))
+  })
   expect_identical(f(list(a = left, b = right)), 3L)
   expect_identical(f(list(a = left, b = c(5L, 220001L))), 2L)
 
@@ -2101,12 +2050,11 @@ test_that("Ordered aliased UpSet lists retain their shared factor dictionary", {
   n <- 1400L
   x <- ordered(rep(c("early", "late", NA), length.out = n), levels = c("late", "early", "unused"))
   x_copy <- x[seq_len(n)]
-  f <- plt_upset
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(plt_upset, unlist = function(x, ...) {
     if (identical(substitute(x), quote(data)) && all(vapply(x, is.ordered, logical(1L))))
       stop("merged the same ordered UpSet dictionary for each set")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(A = x, B = x), output = "data"),
                    plt_upset(list(A = x, B = x_copy), output = "data"))
 
@@ -2116,12 +2064,11 @@ test_that("Sparse in-range UpSet members keep all lookup positions", {
 
   a <- seq.int(2L, 160000L, by = 2L)
   b <- c(5L, 8L, 10L, 140007L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(at)) && is.logical(i))
       stop("resliced the full valid UpSet lookup")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(a = a, b = b)), 3L)
 
 })
@@ -2129,13 +2076,12 @@ test_that("Sparse in-range UpSet members keep all lookup positions", {
 test_that("A completely contained UpSet membership uses its known size", {
   full <- seq_len(22000L)
   contained <- seq.int(2L, 20000L, by = 2L)
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, findInterval = function(x, vec, ...) {
     if (identical(substitute(vec), quote(sparse)) && identical(x, c(1, 20000))) {
       stop("searched the boundaries of a fully contained UpSet membership")
     }
     base::findInterval(x, vec, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(a = full, b = contained)), 2L)
   expect_identical(f(list(a = contained, b = full)), 2L)
   expect_identical(f(list(a = seq.int(3L, 15000L), b = contained)), 3L)
@@ -2144,21 +2090,19 @@ test_that("A completely contained UpSet membership uses its known size", {
 test_that("Aliased named native UpSet vectors share their member dictionary", {
   x <- stats::setNames(rep(seq_len(600L), 3L), sprintf("m%04d", seq_len(1800L)))
   d <- list(a = x, b = x)
-  f <- plt_upset
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(plt_upset, unlist = function(x, ...) {
     if (identical(substitute(x), quote(data))) stop("performed redundant work")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
 test_that("Two sparse memberships touching at one endpoint share that row", {
   sets <- list(a = seq.int(1L, 4001L, 2L), b = seq.int(4001L, 8001L, 2L))
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(left))) stop("performed redundant work")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(sets), 3L)
   expect_identical(f(rev(sets)), 3L)
 })
@@ -2167,11 +2111,10 @@ test_that("Explicit factor missing levels reuse the flattened member positions",
   a <- factor(c("x","y",NA,"x"), exclude = NULL)
   b <- factor(c("q","y",NA,"q"), exclude = NULL)
   d <- list(A = a, B = b)
-  f <- plt_upset
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && exists("all_elements", envir = parent.frame(), inherits = FALSE)) stop("performed redundant work")
     base::"unlist"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
@@ -2189,11 +2132,10 @@ test_that("UpSet intersection counting reuses observed endpoints", {
 })
 
 test_that("A sparse UpSet edge singleton needs no interval search", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "findInterval" = function(x, ...) {
     if (TRUE) stop("performed redundant work")
     base::"findInterval"(x, ...)
-  }), parent = environment(f))
+  })
   sets <- list(a = 12L, b = seq.int(12L, 4400L, by = 2L))
   expect_identical(f(sets), .upset_observed_intersections(sets))
   expect_identical(f(sets), 2L)
@@ -2203,41 +2145,37 @@ test_that("A sparse UpSet edge singleton needs no interval search", {
 
 test_that("Presorted disjoint UpSet spans need no interval ordering pass", {
   sets <- lapply(seq_len(30L), function(j) seq.int(100L * j, length.out = 55L))
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "order" = function(x, ...) {
     if (identical(substitute(x), quote(starts)) && length(x) == 30L && x[[1L]] < x[[30L]]) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(sets), 30L)
   expect_identical(f(rev(sets)), .upset_observed_intersections(sets))
 })
 
 test_that("Reuse the positions of populated sets for UpSet intersection counts", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(sizes > 0L))) stop("unnecessary sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(integer(), 2:6, 5:7)), 3L)
   expect_identical(f(list(integer(), 1:2)), 1L)
 })
 
 test_that("Count residual members from the two selected set lengths", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sizes)) && identical(substitute(i), quote(observed))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(3:9, integer(), 4:7)), 2L)
   expect_identical(f(list(3:9, 3:9)), 1L)
 })
 
 test_that("Use the smaller sparse set for the remaining membership probes", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, ...) {
     if (length(x) > 10L) stop("unnecessary %in% call")
     base::`%in%`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq.int(1L, 1000L, by = 3L)
   expect_identical(f(list(x, c(4L, 9L, 13L))), 3L)
   large <- seq.int(1L, 120000L, by = 2L)
@@ -2248,21 +2186,19 @@ test_that("Use the smaller sparse set for the remaining membership probes", {
 })
 
 test_that("Reuse the sparse lookup offset to exclude only leading misses", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "which" = function(x, ...) {
     if (identical(substitute(x), quote(at > 0L))) stop("unnecessary which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq.int(11L, 10000L, by = 3L)
   expect_identical(f(list(c(1L, 11L, 13L, 14L), x)), 3L)
 })
 
 test_that("Bypass repeated equality checks for identical dense spans", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(sets[observed[-1L]]))) stop("unnecessary vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- seq_len(4096L)
   expect_identical(f(list(x, as.double(x), integer(), x)), 1L)
 })
@@ -2277,58 +2213,52 @@ test_that("Count singleton UpSet components without another intersection pass", 
 })
 
 test_that("Reuse dense span endpoints for the UpSet boundary sweep", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("as.double" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "as.double" = function(x, ...) {
     if (identical(substitute(x), quote(ends[dense]))) stop("unnecessary as.double call")
     base::`as.double`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:1000, 501:1500, c(1L, 1000L))), 5L)
 })
 
 test_that("Count all positive UpSet patterns without a second code vector", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(i), quote(codes > 0L))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:10, 3:9, 5:12)), 5L)
   expect_identical(f(list(2:11, 4:10, 6:13)), 5L)
 })
 
 test_that("Reuse grouped membership metadata for sparse UpSet row encoding", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "max" = function(x, ...) {
     if (identical(substitute(x), quote(last))) stop("unnecessary max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(c(2L, 9L), c(3L, 9L), c(2L, 8L), integer())), 4L)
 })
 
 test_that("Allocate integer UpSet codes directly without universal sets", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(full_code))) stop("unnecessary rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(2:4, 3:5), 6L), c(0L, 1L, 3L, 3L, 2L, 0L))
 })
 
 test_that("Bypass overlap processing for one partial UpSet membership", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(partial))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:5, 2:3, integer())), c(1L, 3L, 3L, 1L, 1L))
   expect_identical(f(list(integer()), 3L), integer(3))
 })
 
 test_that("Fill matching contiguous UpSet ranges in one pass", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[<-" = function(x, i, value) {
+  f <- with_test_bindings(.upset_row_codes, "[<-" = function(x, i, value) {
     if (identical(substitute(i), quote(left))) stop("unnecessary range assignment")
     base::`[<-`(x, i, value)
-  }), parent = environment(f))
+  })
   x <- 1001:4000
   expect_identical(f(list(x, 1:4000), 5000L), rep(c(2L, 3L, 0L), c(1000, 3000, 1000)))
 })
@@ -2340,67 +2270,60 @@ test_that("Avoid duplicate size sorting for small UpSet memberships", {
 })
 
 test_that("Inspect only earlier candidates when merging equal UpSet sets", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("duplicated" = function(x, ..., fromLast = FALSE) {
+  f <- with_test_bindings(.upset_row_codes, "duplicated" = function(x, ..., fromLast = FALSE) {
     if (!fromLast) stop("unnecessary forward duplicate scan")
     base::duplicated(x, ..., fromLast = fromLast)
-  }), parent = environment(f))
+  })
   x <- 1:1100
   y <- 2:1101
   expect_identical(f(list(x, y, x), 1102L), c(5L, rep.int(7L, 1099), 2L, 0L))
 })
 
 test_that("Leave distinct equal-size UpSet groups out of bit merging", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(bits[same]))) stop("unnecessary sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:1500, 1501:3000, 3001:4500)), rep(c(1L, 2L, 4L), each = 1500L))
 })
 
 test_that("Use natural span order for sorted UpSet row assignments", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "order" = function(x, ...) {
     if (identical(substitute(x), quote(first))) stop("unnecessary order call")
     base::`order`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:2200, 2201:5000)), rep(c(1L, 2L), c(2200L, 2800L)))
 })
 
 test_that("Build singleton UpSet combinations directly from set names", {
-  f <- plt_upset
-  environment(f) <- list2env(list(".colSums" = function(x, m, n, ...) {
+  f <- with_test_bindings(plt_upset, ".colSums" = function(x, m, n, ...) {
     if (m == 1L) stop("unnecessary singleton aggregation")
     base::.colSums(x, m, n, ...)
-  }), parent = environment(f))
+  })
   d <- list(A = 1:3, B = 2:4, C = 4:6)
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
 test_that("Build the full intersection label without a combination matrix", {
-  f <- plt_upset
-  environment(f) <- list2env(list(".colSums" = function(x, m, n, ...) {
+  f <- with_test_bindings(plt_upset, ".colSums" = function(x, m, n, ...) {
     if (m == 3L) stop("unnecessary full intersection matrix")
     base::.colSums(x, m, n, ...)
-  }), parent = environment(f))
+  })
   d <- list(A = 1:3, B = 2:4, C = 4:6)
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
 test_that("Pass known UpSet set sizes to row coding", {
-  f <- plt_upset
-  environment(f) <- list2env(list(".upset_row_codes" = function(sets, n, sizes) {
+  f <- with_test_bindings(plt_upset, ".upset_row_codes" = function(sets, n, sizes) {
     if (missing(sizes)) stop("unnecessary membership recount")
     .upset_row_codes(sets, n, sizes)
-  }), parent = environment(f))
+  })
   d <- list(A = 1:3, B = 2:4, C = 4:6)
   expect_identical(f(d, output = "data"), plt_upset(d, output = "data"))
 })
 
 test_that("Keep natural group order for empty UpSet results", {
-  f <- plt_upset
-  environment(f) <- list2env(list("setdiff" = function(...) stop("unnecessary setdiff call")), parent = environment(f))
+  f <- with_test_bindings(plt_upset, "setdiff" = function(...) stop("unnecessary setdiff call"))
   d <- data.frame(A = c(FALSE, FALSE), B = c(FALSE, FALSE))
   x <- f(d, vars = names(d), levels = TRUE, output = "data")$intersect_group
   expect_identical(as.character(x), c("None", "None"))
@@ -2408,129 +2331,116 @@ test_that("Keep natural group order for empty UpSet results", {
 })
 
 test_that("Count partially enclosed UpSet ranges from one open end", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("diff" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "diff" = function(x, ...) {
     if (identical(substitute(x), quote(findInterval(c(as.double(lo) - 1, hi), sparse)))) stop("redundant diff call")
     base::`diff`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:40, c(10L, 32L, 80L))), 3L)
   expect_identical(f(list(c(1L, 8L, 32L), 5:40)), 3L)
 })
 
 test_that("Handle short aligned UpSet subsets at either outer edge", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(small))) stop("redundant %in% call")
     base::`%in%`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(c(1L, 4L), c(1L, 4L, 10L))), 2L)
   expect_identical(f(list(c(4L, 10L), c(1L, 4L, 10L))), 2L)
 })
 
 test_that("Inspect complete UpSet lists without reselecting all entries", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sets)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Preserve all populated UpSet endpoints without an index copy", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(last)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Use supplied membership sizes directly across a complete UpSet list", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sizes)) && !missing(i) && identical(substitute(i), quote(observed))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, c(1L, 1000L))
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Skip cumulative endpoint scans for sets with a shared start", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("cummax" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "cummax" = function(x, ...) {
     if (identical(substitute(x), quote(ends[by_start]))) stop("redundant cummax call")
     base::`cummax`(x, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:200, 1:100, 1:900)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Use ordered endpoints directly when scanning for UpSet span gaps", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(ends)) && !missing(i) && identical(substitute(i), quote(by_start))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:100, 201:300, 401:500)), 3L)
 })
 
 test_that("Read a lone sparse membership size from the occupied subset", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sizes)) && !missing(i) && identical(substitute(i), quote(observed[sparse]))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, c(1L, 1000L))
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Take dense UpSet sweep coordinates without filtering all spans", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(starts)) && !missing(i) && identical(substitute(i), quote(dense))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Use only observed edges for fully dense UpSet sweeps", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "max" = function(x, ...) {
     if (identical(substitute(x), quote(ends))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   s <- list(11:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Reuse all dense intersection bits during an UpSet sweep", {
-  f <- .upset_observed_intersections
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_observed_intersections, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(bits)) && !missing(i) && identical(substitute(i), quote(dense))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   s <- list(1:1000, 501:1500, 701:1800)
   expect_identical(f(s), .upset_observed_intersections(s))
 })
 
 test_that("Return full UpSet bitsets without gathering a full logical selection", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(bits)) && !missing(i) && identical(substitute(i), quote(full))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(1:10, 1:10, 1:10)), rep.int(7L, 10L))
 })
 
 test_that("Skip complementing universal memberships when none exist", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "!" = function(x, ...) {
     if (identical(substitute(x), quote(full))) stop("redundant ! call")
     base::`!`(x, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:3, 5:7, integer())
   expect_identical(f(sets, 8L), .upset_row_codes(sets, 8L))
 })
@@ -2550,112 +2460,101 @@ test_that("Avoid summing a pair of partial set sizes twice", {
 })
 
 test_that("Use existing UpSet member rows for a contained intersection", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "seq.int" = function(x, ...) {
     if (identical(substitute(x), quote(lo))) stop("redundant seq.int call")
     base::`seq.int`(x, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:4000, 1001:3500)
   expect_identical(f(sets, 4500L), .upset_row_codes(sets, 4500L))
 })
 
 test_that("Compare equal-sized UpSet pairs without an intermediate list", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(sets[partial[-1L]]))) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(list(c(1L, 3L), c(1L, 3L)), 4L), c(3L, 0L, 3L, 0L))
 })
 
 test_that("Avoid duplicate searches for two distinct large set sizes", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+  f <- with_test_bindings(.upset_row_codes, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(matching_sizes))) stop("redundant duplicated call")
     base::`duplicated`(x, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:1800, 10:2300, 11:20)
   expect_identical(f(sets, 3000L), .upset_row_codes(sets, 3000L))
 })
 
 test_that("Compare single UpSet merge candidates directly", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sets)) && !missing(i) && identical(substitute(i), quote(candidates))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:1400, 1:1400, 1:800)
   expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
 })
 
 test_that("Retain complete sets of matching UpSet candidates", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(candidates)) && !missing(i) && identical(substitute(i), quote(equal))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:1400, 1:1400, 1:1400, 1:500)
   expect_identical(f(sets, 2000L), .upset_row_codes(sets, 2000L))
 })
 
 test_that("Avoid rewriting partial membership positions when no bits merge", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(partial)) && !missing(i) && identical(substitute(i), quote(bits[partial] != 0L))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:1800, 500:2299, 1801:3600)
   expect_identical(f(sets, 4000L), .upset_row_codes(sets, 4000L))
 })
 
 test_that("Use the original list to check spans across all partial memberships", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sets)) && !missing(i) && identical(substitute(i), quote(partial))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:2000, 2001:4100, 4101:6500)
   expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
 })
 
 test_that("Compare adjacent disjoint ranges directly in natural order", {
-  f <- .upset_row_codes
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.upset_row_codes, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(first)) && !missing(i) && identical(substitute(i), quote(by_start[-1L]))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   sets <- list(1:2000, 2001:4100, 4101:6500)
   expect_identical(f(sets, 6800L), .upset_row_codes(sets, 6800L))
 })
 
 test_that("Reuse a complete UpSet input frame for set selection", {
-  f <- plt_upset
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_upset, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data)) && !missing(i) && identical(substitute(i), quote(vars))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, TRUE, TRUE))
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Check missing UpSet variables only for partial selections", {
-  f <- plt_upset
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_upset, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(vars)) && !missing(i) && identical(substitute(i), quote(!vars %in% names(data)))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Skip time-class filtering for unclassed UpSet selectors", {
-  f <- plt_upset
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(time_classes))) stop("redundant vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
@@ -2677,33 +2576,30 @@ test_that("Share logical UpSet selector flags across columns", {
 })
 
 test_that("Avoid building logical missing flags for complete UpSet members", {
-  f <- plt_upset
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(TRUE, FALSE), b = c(FALSE, TRUE))
   run <- function(fn) fn(d, vars = names(d), levels = c(TRUE, NA), output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Use plain nonmissing UpSet matches directly when gaps are excluded", {
-  f <- plt_upset
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("Y", NA, "N"), b = c("N", "Y", "Y"))
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Reuse sparse UpSet selection flags that already exclude missing codes", {
-  f <- plt_upset
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(selected))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(c(1L, NA, 3L), levels = 1:12), b = factor(c(1L, 2L, 1L), levels = 1:12))
   run <- function(fn) fn(d, vars = names(d), levels = "1", output = "data")
   expect_identical(run(f), run(plt_upset))
@@ -2726,66 +2622,60 @@ test_that("Reuse negated UpSet codes for descending sparse factor runs", {
 })
 
 test_that("Bypass missing flag repairs for fully selected factor levels", {
-  f <- plt_upset
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(selected))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(c("Y","Y",NA)), b = factor(c("Y", NA, "Y")))
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Avoid gathering unselected factor levels for empty UpSet matches", {
-  f <- plt_upset
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_upset, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(selected_levels)) && !missing(i) && identical(substitute(i), quote(codes))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(c("x","z",NA)), b = factor(c("a", "b", "a")))
   run <- function(fn) fn(d, vars = names(d), levels = "Y", output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Read aligned UpSet display labels without matching names", {
-  f <- plt_upset
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "match" = function(x, ...) {
     if (identical(substitute(x), quote(display_names))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(TRUE, FALSE, NA), b = c(FALSE, TRUE, TRUE))
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data", set.labels = c(a = "First", b = "Second"))
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Use occupied UpSet regions directly for a lone partial set", {
-  f <- plt_upset
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "match" = function(x, ...) {
     if (identical(substitute(x), quote(added))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(TRUE, FALSE, TRUE), b = rep(FALSE, 3L))
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Assign the sole universal UpSet region without a name lookup", {
-  f <- plt_upset
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(plt_upset, "match" = function(x, ...) {
     if (identical(substitute(x), quote(region))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = rep(TRUE, 4L), b = rep(FALSE, 4L))
   run <- function(fn) fn(d, vars = names(d), levels = TRUE, output = "data")
   expect_identical(run(f), run(plt_upset))
 })
 
 test_that("Skip empty UpSet variable subsets after successful name validation", {
-  f <- plt_upset
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(plt_upset, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(vars)) && !missing(i) && identical(substitute(i), quote(!vars %in% names(data)))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(TRUE, FALSE), b = c(FALSE, TRUE), extra = 1:2)
   vars <- c("a", "b")
   expect_identical(f(d, vars, levels = TRUE, output = "data"),

@@ -472,11 +472,10 @@ test_that("size selector collection avoids copying earlier arguments", {
 
 test_that("object size inspection reuses an enumerated binding inventory", {
   calls <- 0L
-  measure <- check_size
-  environment(measure) <- list2env(list(exists = function(...) {
+  measure <- with_test_bindings(check_size, exists = function(...) {
     calls <<- calls + 1L
     base::exists(...)
-  }), parent = environment(measure))
+  })
   bindings <- list2env(setNames(as.list(rep(1L, 30)), sprintf("sample_%02d", 1:30)))
   report <- measure(pattern = "^sample_", envir = bindings)
   expect_identical(calls, 0L)
@@ -556,9 +555,7 @@ test_that("object size captions reuse the displayed total", {
 test_that("large size selections share one binding inventory", {
   keys <- sprintf("object%04d", 1:1100)
   e <- list2env(stats::setNames(rep(list(1), length(keys)), keys), parent = emptyenv())
-  fn <- check_size
-  environment(fn) <- list2env(list(exists = function(...) stop("per name existence lookup")),
-    parent = environment(fn))
+  fn <- with_test_bindings(check_size, exists = function(...) stop("per name existence lookup"))
   result <- fn(keys, envir = e)
   expect_identical(result[["_data"]][["Object"]], c("**TOTAL**", keys))
   expect_equal(result[["_data"]][["Size"]][1L], sum(result[["_data"]][["Size"]][-1L]))
@@ -584,11 +581,10 @@ test_that("size reports reuse names already selected from the environment listin
 
 test_that("integer object positions use their integer bounds directly", {
   env <- list2env(list(B = 1:3, a = c(TRUE, FALSE), q = "value"), parent = emptyenv())
-  fn <- check_size
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(check_size, trunc = function(x, ...) {
     if (is.integer(x)) stop("rounded already integer object indices")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(c(1L, 3L), envir = env, method = "object.size")
   expect_identical(result[["_data"]], check_size(c(1L, 3L), envir = env, method = "object.size")[["_data"]])
   expect_error(fn(c(1L, NA_integer_), envir = env), "within the available names")
@@ -596,12 +592,11 @@ test_that("integer object positions use their integer bounds directly", {
 
 test_that("object size reports keep already ranked object rows", {
   e <- list2env(list(a = raw(16000L), b = raw(2000L), c = raw(10L)))
-  f <- check_size
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_size, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(object_info)) && identical(substitute(i), quote(rows)) &&
         identical(i, seq_len(nrow(x)))) stop("reordered an object size frame in its existing order")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(envir = e)[["_data"]], check_size(envir = e)[["_data"]])
   e$c <- raw(50000L)
   expect_identical(f(envir = e)[["_data"]], check_size(envir = e)[["_data"]])
@@ -609,21 +604,19 @@ test_that("object size reports keep already ranked object rows", {
 
 test_that("object size formatting selects labels in one vector operation", {
   e <- list2env(list(a = raw(900L), b = raw(15000L), c = raw(1.2e6)))
-  f <- check_size
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(check_size, which = function(x, ...) {
     if (identical(substitute(x), quote(unit == i))) stop("selected object size display units in a loop")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(envir = e)[["_data"]], check_size(envir = e)[["_data"]])
 })
 
 test_that("object size selectors check bounds without row sized masks", {
   e <- list2env(list(a = 1L, b = 1:5, c = 1:20), parent = emptyenv())
-  fn <- check_size
-  environment(fn) <- list2env(list("<" = function(e1, e2) {
+  fn <- with_test_bindings(check_size, "<" = function(e1, e2) {
     if (identical(substitute(e1), quote(obj))) stop("allocated a lower bound mask for size indices")
     base::"<"(e1, e2)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c(2L, 1L, 3L), envir = e)[["_data"]],
     check_size(c(2L, 1L, 3L), envir = e)[["_data"]])
   expect_error(fn(c(1L, 4L), envir = e), "indices must be finite")
@@ -632,12 +625,11 @@ test_that("object size selectors check bounds without row sized masks", {
 
 test_that("sorted unique explicit size selections skip duplicate collection", {
   e <- list2env(list(a = 1, b = 1:10, c = 1:200), parent = emptyenv())
-  fn <- check_size
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(check_size, unique = function(x, ...) {
     if (identical(substitute(x), quote(objects)) && !is.unsorted(x, strictly = TRUE))
       stop("deduplicated sorted distinct size selectors")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   for (x in list(c("a", "b", "c"), c("c", "b", "a", "b"))) {
     expect_identical(fn(x, envir = e)[["_data"]], check_size(x, envir = e)[["_data"]])
   }
@@ -645,12 +637,11 @@ test_that("sorted unique explicit size selections skip duplicate collection", {
 
 test_that("size inspection uses scalar bounds for large numeric selections", {
   e <- list2env(stats::setNames(as.list(seq_len(8L)), letters[1:8]), parent = emptyenv())
-  fn <- check_size
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(check_size, is.finite = function(x) {
     if (identical(substitute(x), quote(obj)) && length(x) > 1L)
       stop("allocated a finite flag for every size inspection index")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f, positions) {
     invisible(utils::capture.output(x <- f(positions, envir = e)))
     x[["_data"]]
@@ -663,11 +654,10 @@ test_that("size inspection uses scalar bounds for large numeric selections", {
 
 test_that("external size selections skip reconstructing argument expressions", {
   env <- list2env(list(a = raw(13), b = raw(170)))
-  f <- check_size
-  environment(f) <- list2env(list(as.list = function(x, ...) {
+  f <- with_test_bindings(check_size, as.list = function(x, ...) {
     if (is.call(x) && identical(x[[1L]], as.name("list"))) stop("inspected unrelated size selector expressions")
     base::as.list(x, ...)
-  }), parent = environment(f))
+  })
   act <- f(c("a", "b"), envir = env)
   expect_identical(act[["_data"]][["Object"]], c("**TOTAL**", "b", "a"))
 })
@@ -675,23 +665,21 @@ test_that("external size selections skip reconstructing argument expressions", {
 test_that("size reports use one shared summary row position", {
   env <- list2env(list(a = raw(17), z = raw(700)))
   seen <- 0L
-  f <- check_size
-  environment(f) <- list2env(list(seq_len = function(length.out) {
+  f <- with_test_bindings(check_size, seq_len = function(length.out) {
     if (identical(substitute(length.out), quote(nrow(object_info)))) seen <<- seen + 1L
     base::seq_len(length.out)
-  }), parent = environment(f))
+  })
   expect_identical(f("a", "z", envir = env)[["_data"]][["Object"]], c("**TOTAL**", "z", "a"))
   expect_identical(seen, 1L)
   expect_no_error(gt::as_raw_html(f(pattern = "^does_not_exist$", envir = env)))
 })
 
 test_that("complete size tables avoid a failure mask", {
-  fn <- check_size
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(check_size, is.na = function(x) {
     if (identical(substitute(x), quote(object_info$Size)) && !anyNA(x))
       stop("masked all readable object sizes")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   data <- list2env(list(a = integer(10), b = "x"), parent = emptyenv())
   a <- fn(envir = data)
   b <- check_size(envir = data)
@@ -717,12 +705,11 @@ test_that("Joint size read failures preserve individually measured rows", {
 test_that("Object size indices reuse the available-name validation", {
   e <- list2env(setNames(rep(list(1L), 128L), sprintf("item%03d", 1:128)))
   indices <- c(9:128, 2L, 17L)
-  f <- check_size
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(check_size, "%in%" = function(x, table) {
     if (identical(substitute(table), quote(all_objects)) && length(x) > 100L)
       stop("matched object names already checked by index")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   a <- f(indices, envir = e)
   b <- check_size(indices, envir = e)
   expect_identical(a[["_data"]], b[["_data"]])
@@ -747,12 +734,11 @@ test_that("Equal object sizes get the same color without remapping every row", {
 test_that("Descending object sizes keep alphabetical ties without sorting twice", {
   values <- lapply(rep(seq.int(16L, 1L), each = 2L), function(size) raw(512L * size))
   target <- list2env(stats::setNames(values, sprintf("value%03d", seq_along(values))))
-  f <- check_size
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(check_size, order = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(sizes)))
       stop("sorted a descending size inventory")
     base::order(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(envir = target)[["_data"]], check_size(envir = target)[["_data"]])
   expect_identical(f(envir = target)[["_data"]]$Object[-1L], sort(ls(target)))
 })
@@ -760,27 +746,25 @@ test_that("Descending object sizes keep alphabetical ties without sorting twice"
 test_that("Object size inventories concatenate only compound class names", {
   e <- list2env(list(chr = "a", integer = 21L, dt = Sys.Date(), ord = ordered("b")))
   expected <- check_size(envir = e, method = "object.size")[["_data"]]
-  f <- check_size
-  environment(f) <- list2env(list(paste = function(..., collapse = NULL) {
+  f <- with_test_bindings(check_size, paste = function(..., collapse = NULL) {
     args <- list(...)
     if (identical(collapse, ", ") && length(args) == 1L && length(args[[1L]]) == 1L &&
         args[[1L]] %in% c("character", "integer", "Date")) stop("pasted a scalar object class")
     base::paste(..., collapse = collapse)
-  }), parent = environment(f))
+  })
   expect_identical(f(envir = e, method = "object.size")[["_data"]], expected)
 })
 
 test_that("Equal-size inventory objects reuse their formatted size labels", {
   entries <- setNames(rep(list(raw(1200L), raw(280L)), each = 90L), paste0("item", 1:180))
   envir <- list2env(entries, parent = emptyenv())
-  f <- check_size
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(check_size, sprintf = function(fmt, ...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(fmt) %in% c(1L, 181L) && length(args) &&
         identical(args[[1L]], quote(size_mb * multiplier)) && length(list(...)[[1L]]) == 181L)
       stop("formatted each repeated inventory size")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(envir = envir)[["_data"]]
   expect_identical(run(f), run(check_size))
 })
@@ -890,12 +874,11 @@ test_that("Empty object selections do not start a progress traversal", {
 test_that("Object sizes with distinct endpoints need no equality range scan", {
   values <- lapply(seq_len(38L), rep.int, x = 0)
   env <- list2env(stats::setNames(values, sprintf("slot%03d", seq_along(values))), parent = emptyenv())
-  f <- check_size
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(check_size, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(sizes)))
       stop("scanned all object sizes after identifying different endpoints")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
 
@@ -930,12 +913,11 @@ test_that("Two aliases reuse the measured shared object size", {
 })
 
 test_that("Increasing object sizes bypass a descending sort probe", {
-  f <- check_size
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(check_size, "-" = function(e1, e2) {
     if (missing(e2) && identical(substitute(e1), quote(sizes)) && length(e1) >= 32L)
       stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   sizes <- lapply(seq_len(40L), function(n) numeric(n * 20L))
   env <- list2env(setNames(sizes, sprintf("t%02d", seq_along(sizes))), parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
@@ -975,75 +957,68 @@ test_that("Aliased active bindings report the final shared object size", {
 })
 
 test_that("Select object names directly with validated numeric indices", {
-  f <- check_size
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(check_size, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(obj))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c(3, 1, 3), envir = env)[["_data"]], check_size(c(3, 1, 3), envir = env)[["_data"]])
   expect_identical(f(1:2, envir = env)[["_data"]]$Object, check_size(c("a", "b"), envir = env)[["_data"]]$Object)
 })
 
 test_that("Reuse a single vector of requested object names", {
-  f <- check_size
-  environment(f) <- list2env(list("unlist" = function(x, ...) {
+  f <- with_test_bindings(check_size, "unlist" = function(x, ...) {
     if (identical(substitute(x), quote(selections)) && is.null(attributes(x[[1L]]))) stop("performed redundant work")
     base::"unlist"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("b", "a"), envir = env)[["_data"]], check_size(c("b", "a"), envir = env)[["_data"]])
   expect_identical(f(c(named = "a"), envir = env)[["_data"]], check_size("a", envir = env)[["_data"]])
 })
 
 test_that("Bypass sorting of singleton size inventories", {
-  f <- check_size
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(check_size, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(objects))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(pattern = "^c$", envir = env)[["_data"]], check_size(pattern = "^c$", envir = env)[["_data"]])
 })
 
 test_that("Validate selected size bindings without inverting the full match vector", {
-  f <- check_size
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(check_size, "!" = function(x, ...) {
     if (identical(substitute(x), quote(found))) stop("performed redundant work")
     base::"!"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "b", "c"), envir = env)[["_data"]])
 })
 
 test_that("Recognize plain object size aliases without an attribute name search", {
-  f <- check_size
-  environment(f) <- list2env(list("%in%" = function(x, ...) {
+  f <- with_test_bindings(check_size, "%in%" = function(x, ...) {
     if (identical(substitute(x), quote(names(attributes(obj))))) stop("performed redundant work")
     base::"%in%"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep.int("long", 2048L)
   env <- list2env(list(a = x, b = x), parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
 
 test_that("Compute only the requested shared object total", {
-  f <- check_size
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_size, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(object_info$Size))) stop("performed redundant work")
     base::"sum"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("lobstr")
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
 })
 
 test_that("Inspect shared object aliases without copying the middle list", {
-  f <- check_size
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_size, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(seq.int(2L, last - 1L)))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("lobstr")
   x <- numeric(100L)
   env <- list2env(list(a = x, b = x, c = x, d = x), parent = emptyenv())
@@ -1051,74 +1026,67 @@ test_that("Inspect shared object aliases without copying the middle list", {
 })
 
 test_that("Probe repeated object sizes before looking up run support", {
-  f <- check_size
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(check_size, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   entries <- lapply(seq_len(135L), function(i) numeric(20L * i))
   env <- list2env(stats::setNames(entries, sprintf("a%03d", seq_along(entries))))
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
 
 test_that("Check object selection names without inverting a character mask", {
-  f <- check_size
-  environment(f) <- list2env(list("!" = function(x) {
+  f <- with_test_bindings(check_size, "!" = function(x) {
     if (identical(substitute(x), quote(nzchar(obj)))) stop("performed redundant work")
     base::"!"(x)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "b", "c"), envir = env)[["_data"]])
 })
 
 test_that("Retain the complete environment inventory for consecutive indices", {
-  f <- check_size
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_size, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(all_objects)) && !missing(i) && identical(substitute(i), quote(obj))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(1:3, envir = env)[["_data"]], check_size(1:3, envir = env)[["_data"]])
 })
 
 test_that("Avoid sorting already ordered distinct size selections", {
-  f <- check_size
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(check_size, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(unique(objects))) || identical(substitute(x), quote(objects))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(c("a", "a", "b", "c"), envir = env)[["_data"]], check_size(c("a", "a", "b", "c"), envir = env)[["_data"]])
 })
 
 test_that("Read repeated size labels at cumulative run boundaries", {
-  f <- check_size
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(check_size, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(cumsum(sizes)))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   entries <- stats::setNames(rep(list(1:5), 140), sprintf("obj%03d", 1:140))
   env <- list2env(entries, parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })
 
 test_that("Keep unnamed shared size inputs out of name removal", {
-  f <- check_size
-  environment(f) <- list2env(list("unname" = function(x, ...) {
+  f <- with_test_bindings(check_size, "unname" = function(x, ...) {
     if (identical(substitute(x), quote(lapply(readable, `[[`, "value")))) stop("performed redundant work")
     base::"unname"(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("lobstr")
   env <- list2env(list(a = 1:3, b = "hi", c = pi), parent = emptyenv())
   expect_identical(f(method = "lobstr", envir = env)[["_data"]], check_size(method = "lobstr", envir = env)[["_data"]])
 })
 
 test_that("Use the existing order for two descending object sizes", {
-  f <- check_size
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(check_size, "order" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   env <- list2env(list(a = numeric(250), b = 1L), parent = emptyenv())
   expect_identical(f(envir = env)[["_data"]], check_size(envir = env)[["_data"]])
 })

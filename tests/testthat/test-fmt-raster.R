@@ -1026,10 +1026,9 @@ test_that("rasterization skips device creation for direct tables without panels"
 test_that("text-only raster panels preserve vector viewport without measuring it", {
   g <- grid::grobTree(grid::textGrob("annotation", name = "text"),
     vp = grid::viewport(width = .5, height = .5))
-  fn <- .rasterize_panel_grob
-  environment(fn) <- list2env(list(local = function(...) {
+  fn <- with_test_bindings(.rasterize_panel_grob, local = function(...) {
     stop("measured a raster viewport for a text-only panel")
-  }), parent = environment(fn))
+  })
   result <- fn(g, 1, 1, 96, "in", "transparent")
   expect_identical(result[["vp"]], g[["vp"]])
   expect_identical(result[["children"]][["text"]], g[["children"]][["text"]])
@@ -1039,12 +1038,11 @@ test_that("raster size inference skips span processing for one-cell panels", {
   gt <- gtable::gtable(widths = grid::unit(c(1, 2, 3), "cm"), heights = grid::unit(1, "cm"))
   gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::circleGrob()), t = 1,
     l = c(1, 3), name = c("panel-1", "panel-2"))
-  fn <- .resolve_panel_size
-  environment(fn) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+  fn <- with_test_bindings(.resolve_panel_size, vapply = function(X, FUN, FUN.VALUE, ...) {
     if (identical(substitute(X), quote(distinct)) && !length(X))
       stop("inspected an empty set of raster panel spans")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(gt, 1:2, "width", NULL, "cm", c(1, 2, 3)), c(1, 3))
   gt[["layout"]][["r"]][1L] <- 2L
   expect_identical(fn(gt, 1:2, "width", NULL, "cm", c(1, 2, 3)), c(3, 3))
@@ -1053,12 +1051,11 @@ test_that("raster size inference skips span processing for one-cell panels", {
 test_that("raster children in native draw order reuse their list", {
   skip_if_not_installed("ragg")
   g <- grid::grobTree(grid::rectGrob(name = "body"), grid::textGrob("test", name = "caption"))
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(g$children)) && identical(substitute(i), quote(ordered)) &&
         identical(i, seq_along(x))) stop("gathered all panel children in the existing order")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, panel) {
     out <- fn(panel, 1, 1, 20L, "in", "transparent")
     list(unname(lapply(raster_find_grobs(out, "rastergrob"), function(child) child$raster)),
@@ -1075,12 +1072,11 @@ test_that("raster recursion keeps already complete nested plans", {
   leaf <- gtable::gtable_add_grob(leaf, grid::rectGrob(), 1L, 1L, name = "panel", clip = "on")
   root <- gtable::gtable(grid::unit(c(1, 1), "in"), grid::unit(1, "in"))
   root <- gtable::gtable_add_grob(root, list(leaf, leaf), 1L, 1:2, name = c("left", "right"))
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.fmt_raster_ragg, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(nested)) && is.logical(i) && length(i) && all(i))
       stop("filtered a complete nested raster plan")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   result <- f(root, dpi = 20L, width = NULL, height = NULL, units = "in", bg = "transparent")
   expect_length(raster_find_grobs(patchwork::patchworkGrob(result), "rastergrob"), 2L)
 })
@@ -1089,23 +1085,21 @@ test_that("raster measurement skips deduplication for unique spans", {
   gt <- gtable::gtable(grid::unit(rep(1, 12L), "cm"), grid::unit(1, "cm"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 10L),
     t = 1L, l = 1:10, r = 3:12, name = "panel")
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(duplicated = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(span_ids)) && length(x) == attr(x, "n"))
       stop("resliced distinct raster panel spans")
     base::duplicated(x, ...)
-  }), parent = environment(f))
+  })
   args <- list(gtable = gt, panel_index = 1:10, dim = "width",
                user_val = NULL, units = "cm", cell_sizes = 1:12 / 7)
   expect_identical(do.call(f, args), do.call(.resolve_panel_size, args))
 })
 
 test_that("native text grobs skip regular expression dispatch", {
-  f <- .is_text_grob
-  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+  f <- with_test_bindings(.is_text_grob, grepl = function(pattern, x, ...) {
     if ("text" %in% x) stop("classified a native grid text grob by regex")
     base::grepl(pattern, x, ...)
-  }), parent = environment(f))
+  })
   child <- grid::textGrob("keep", name = "custom")
   expect_true(f(child, child$name))
   expect_true(f(grid::grobTree(child, name = "wrapper"), "wrapper"))
@@ -1116,10 +1110,9 @@ test_that("vector raster requests reuse their original plot containers", {
   skip_if_not_installed("ggrastr")
   d <- data.frame(x = 1:4, y = 4:1)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_line()
-  f <- .fmt_raster_ggrastr
-  environment(f) <- list2env(list(.from_plot_list = function(...) {
+  f <- with_test_bindings(.fmt_raster_ggrastr, .from_plot_list = function(...) {
     stop("reassembled an unchanged vector-only raster request")
-  }), parent = environment(f))
+  })
   plots <- list(p, p + ggplot2::labs(title = "Second"))
   expect_identical(f(plots, dpi = 25, dev = "cairo"), plots)
   patch <- patchwork::wrap_plots(plots, ncol = 1)
@@ -1129,11 +1122,10 @@ test_that("vector raster requests reuse their original plot containers", {
 test_that("raster panel dimensions validate their extrema", {
   gt <- gtable::gtable(widths = grid::unit(rep(1, 20L), "cm"), heights = grid::unit(1, "cm"))
   gt$layout <- data.frame(l = 1:20, r = 1:20, t = 1L, b = 1L)
-  fn <- .resolve_panel_size
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(.resolve_panel_size, is.finite = function(x) {
     if (identical(substitute(x), quote(sizes))) stop("allocated a mask for all panel sizes")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   sizes <- seq_len(20L) / 4
   expect_identical(fn(gt, 1:20, "width", NULL, "cm", sizes), sizes)
   expect_error(fn(gt, 1:20, "width", NULL, "cm", replace(sizes, 2L, Inf)), "positive panel")
@@ -1143,11 +1135,10 @@ test_that("raster panel dimensions validate their extrema", {
 test_that("vector only raster panels keep their native child list", {
   g <- grid::grobTree(grid::textGrob("a", name = "left"),
     grid::textGrob("b", name = "right"))
-  fn <- .rasterize_panel_grob
-  environment(fn) <- list2env(list(vector = function(mode, length = 0L) {
+  fn <- with_test_bindings(.rasterize_panel_grob, vector = function(mode, length = 0L) {
     if (identical(mode, "list")) stop("allocated an output list for an unchanged vector panel")
     base::vector(mode, length)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(g, 2, 1, 90, "in", "transparent"), g)
 })
 
@@ -1178,11 +1169,10 @@ test_that("nested empty label grobs do not turn geometry into vector text", {
 test_that("a single native geometry run keeps the existing children", {
   skip_if_not_installed("ragg")
   g <- grid::grobTree(grid::rectGrob(name = "area"), grid::pointsGrob(.4, .6, name = "point"))
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, do.call = function(what, args, ...) {
     if (identical(what, grid::gList) && length(args) == 2L) stop("rebuilt all geometry children")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   out <- f(g, w = .5, h = .5, dpi = 40, units = "in", bg = "transparent")
   expect_length(out$children, 1L)
   expect_s3_class(out$children[[1L]]$children[[2L]], "rastergrob")
@@ -1190,11 +1180,10 @@ test_that("a single native geometry run keeps the existing children", {
 })
 
 test_that("a repeated raster panel span is measured directly", {
-  fn <- .resolve_panel_size
-  environment(fn) <- list2env(list("duplicated" = function(x, ...) {
+  fn <- with_test_bindings(.resolve_panel_size, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(span_ids)) && attr(x, "n") == 1L) stop("unnecessary duplicated in .resolve_panel_size")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   tab <- list(layout = data.frame(l = rep(1L, 10L), r = rep(3L, 10L)))
   expect_identical(fn(tab, 1:10, "width", NULL, "cm", c(1, 2, 4)), rep(7, 10L))
   tab$layout$r[10L] <- 2L
@@ -1202,11 +1191,10 @@ test_that("a repeated raster panel span is measured directly", {
 })
 
 test_that("one ordinary ggrastr plot goes directly through the layer adapter", {
-  fn <- .fmt_raster_ggrastr
-  environment(fn) <- list2env(list(".to_plot_list" = function(plot, ...) {
+  fn <- with_test_bindings(.fmt_raster_ggrastr, ".to_plot_list" = function(plot, ...) {
     if (inherits(plot, "gg") && !inherits(plot, "patchwork")) stop("unnecessary .to_plot_list in .fmt_raster_ggrastr")
     .to_plot_list(plot, ...)
-  }), parent = environment(fn))
+  })
   base <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg))
   line <- base + ggplot2::geom_line()
   expect_identical(fn(line, 100, "cairo"), line)
@@ -1217,11 +1205,10 @@ test_that("one ordinary ggrastr plot goes directly through the layer adapter", {
 })
 
 test_that("layer rasterization uses a single metadata-aware patchwork walk", {
-  fn <- .fmt_raster_ggrastr
-  environment(fn) <- list2env(list(".to_plot_list" = function(plot, ...) {
+  fn <- with_test_bindings(.fmt_raster_ggrastr, ".to_plot_list" = function(plot, ...) {
     if (inherits(plot, "patchwork")) stop("unexpected .to_plot_list in .fmt_raster_ggrastr")
     UtilsR:::.to_plot_list(plot, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ggrastr")
   skip_if_not_installed("patchwork", "1.3.0")
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
@@ -1233,11 +1220,10 @@ test_that("layer rasterization uses a single metadata-aware patchwork walk", {
 })
 
 test_that("panel enumeration matches positions without an intermediate logical vector", {
-  fn <- .fmt_raster_ragg
-  environment(fn) <- list2env(list("grepl" = function(pattern, x, ...) {
+  fn <- with_test_bindings(.fmt_raster_ragg, "grepl" = function(pattern, x, ...) {
     if (identical(pattern, "^panel(-[0-9]+)*$")) stop("unexpected grepl in .fmt_raster_ragg")
     base::grepl(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ragg")
   u <- grid::unit(c(1, 1.5), "in")
   gt <- gtable::gtable(u, grid::unit(1, "in"))
@@ -1249,11 +1235,10 @@ test_that("panel enumeration matches positions without an intermediate logical v
 })
 
 test_that("explicit widths for distinct single-cell panels need no conflict loop", {
-  fn <- .fmt_raster_ragg
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.fmt_raster_ragg, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(assigned)) && identical(substitute(i), quote(cells))) stop("unexpected [ in .fmt_raster_ragg")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("ragg")
   u <- grid::unit(rep(1, 4L), "in")
   gt <- gtable::gtable(u, grid::unit(1, "in"))
@@ -1265,11 +1250,10 @@ test_that("explicit widths for distinct single-cell panels need no conflict loop
 })
 
 test_that("vector-only plots can bypass the optional layer rasterizer", {
-  f <- .fmt_raster_ggrastr
-  environment(f) <- list2env(list(requireNamespace = function(package, ...) {
+  f <- with_test_bindings(.fmt_raster_ggrastr, requireNamespace = function(package, ...) {
     if (identical(package, "ggrastr")) return(FALSE)
     base::requireNamespace(package, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.fmt_raster_ggrastr = f)
   d <- data.frame(x = 1:2, y = 2:1)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y))
@@ -1326,12 +1310,11 @@ test_that("fully shared raster spans resolve without constructing group IDs", {
 
 test_that("scalar raster dimensions batch assignment to shared panel cells", {
   skip_if_not_installed("ragg")
-  fn <- .fmt_raster_ragg
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.fmt_raster_ragg, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(assigned)) && identical(substitute(i), quote(cells)))
       stop("checked a conflict for the same scalar in single-cell panels")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   u <- grid::unit(c(1, 1), "in")
   gt <- gtable::gtable(u, u)
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 4L),
@@ -1359,11 +1342,10 @@ test_that("shared single-cell raster sizes compare successive panel requests", {
 })
 
 test_that("Raster panel cells do not build empty span indexes", {
-  measure <- .resolve_panel_size
-  environment(measure) <- list2env(list(which = function(x, ...) {
+  measure <- with_test_bindings(.resolve_panel_size, which = function(x, ...) {
     if (length(x) == 1000L && !any(x)) stop("built an empty panel span index")
     base::which(x, ...)
-  }), parent = environment(measure))
+  })
   column <- seq_len(1000L)
   gt <- list(layout = data.frame(l = column, r = column))
   cells <- column / 200
@@ -1426,11 +1408,10 @@ test_that("Identical requests on shared raster cells need no conflict sort", {
   gt <- gtable::gtable(grid::unit(.7, "in"), grid::unit(rep(.2, 6L), "in"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 6L), t = 1:6, l = 1L,
                               name = paste0("panel-", 1:6))
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(.fmt_raster_ragg, order = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(from))) stop("sorted equal requests on a shared raster cell")
     base::order(...)
-  }), parent = environment(f))
+  })
   out <- f(gt, 20, rep(.8, 6L), .2, "in", "transparent")
   expect_equal(attr(out, "size"), list(width = .8, height = 1.2, units = "in"))
 })
@@ -1445,12 +1426,11 @@ test_that("Sparse nested raster panels keep their depth-first dimension order", 
                                name = c("panel-1", "nested", "panel-2"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::nullGrob()), 80L),
                                t = 1L, l = 1L, name = "decor")
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(cumsum = function(x, ...) {
+  f <- with_test_bindings(.fmt_raster_ragg, cumsum = function(x, ...) {
     if (identical(substitute(x), quote(c(0L, sizes))) && length(x) > 80L)
       stop("allocated traversal positions for decorative entries")
     base::cumsum(x, ...)
-  }), parent = environment(f))
+  })
   p <- f(gt, 20L, c(.5, .75, 1), .4, "in", "transparent")
   images <- raster_find_grobs(patchwork::patchworkGrob(p), "rastergrob")
   expect_identical(unname(vapply(images, function(g) ncol(g$raster), integer(1))), c(10L, 15L, 20L))
@@ -1474,11 +1454,10 @@ test_that("Shared raster span endpoints require only one grouping key", {
 
 test_that("Text-only panels can prepend their background without traversing raster runs", {
   g <- grid::grobTree(grid::textGrob("A", name = "a"), grid::textGrob("B", name = "b"))
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, which = function(x, ...) {
     if (identical(substitute(x), quote(vector_children))) stop("walked the raster runs of a text-only panel")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(g, 2, 1, 72, "in", "white")
   expect_true(inherits(out$children[[1L]], "rect"))
   expect_identical(unname(as.list(out$children)[-1L]), unname(as.list(g$children)))
@@ -1488,11 +1467,10 @@ test_that("Many uniform raster spans reuse their measured cell width", {
   n <- 45L
   cells <- data.frame(l = seq_len(n), r = seq_len(n) + 3L)
   table <- list(layout = cells)
-  measure <- .resolve_panel_size
-  environment(measure) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  measure <- with_test_bindings(.resolve_panel_size, sum = function(..., na.rm = FALSE) {
     if (length(list(...)[[1L]]) == 4L) stop("summed every uniform raster span")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(measure))
+  })
   run <- function(fn) fn(table, seq_len(n), "width", NULL, "in", cell_sizes = rep(.125, n + 3L))
   expect_identical(run(measure), rep(.5, n))
 })
@@ -1593,9 +1571,7 @@ test_that("Static panel geometry runs reuse capture without changing pixels", {
     grid::pointsGrob(x = .8, y = .3, gp = grid::gpar(col = "blue")))
   run <- function(fn) fn(g, 1.25, 1, 48, "in", "transparent")
   rasters <- function(x) unname(lapply(raster_find_grobs(x, "rastergrob"), function(g) g$raster))
-  reference <- .rasterize_panel_grob
-  environment(reference) <- list2env(list(.is_native_raster_leaf = function(g) FALSE),
-                                    parent = environment(reference))
+  reference <- with_test_bindings(.rasterize_panel_grob, .is_native_raster_leaf = function(g) FALSE)
   expected <- rasters(run(reference))
   n <- 0L
   capture <- .agg_capture
@@ -1638,12 +1614,11 @@ test_that("Integral raster cells resolve varying spans with exact totals", {
   right <- left + 10L
   tbl <- gtable::gtable_add_grob(tbl, rep(list(grid::rectGrob()), length(left)), t = 1L,
                                   l = left, r = right, name = "panel")
-  fn <- .resolve_panel_size
-  environment(fn) <- list2env(list(sum = function(...) {
+  fn <- with_test_bindings(.resolve_panel_size, sum = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(cell_sizes[from[i]:to[i]])))
       stop("summed each distinct integral raster span")
     base::sum(...)
-  }), parent = environment(fn))
+  })
   expected <- vapply(left, function(i) sum(cells[i:(i + 10L)]), numeric(1L))
   expect_identical(fn(tbl, left, "width", NULL, "cm", cells), expected)
 })
@@ -1673,13 +1648,12 @@ test_that("Repeated raster requests update a shared spanning panel layout once",
   gt <- gtable::gtable(grid::unit(rep(1, 3L), "cm"), grid::unit(rep(1, 8L), "cm"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 8L), t = 1:8, l = 1L, r = 3L,
                                  name = "panel", clip = "on")
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(seq_along = function(x) {
+  f <- with_test_bindings(.fmt_raster_ragg, seq_along = function(x) {
     if (identical(substitute(x), quote(indices)) &&
         exists("assigned", envir = parent.frame(), inherits = FALSE))
       stop("wrote the repeated raster panel span")
     base::seq_along(x)
-  }), parent = environment(f))
+  })
   apply_width <- function(fn) fn(gt, dpi = 32, width = 1.5, height = NULL, units = "cm",
                                  bg = "transparent")
   observed <- apply_width(f)
@@ -1695,12 +1669,11 @@ test_that("Split geometry raster runs keep native child lists and exact pixels",
     grid::textGrob("a", name = "label-between"),
     grid::circleGrob(x = .75, r = .14, name = "circle-last", gp = grid::gpar(fill = "tomato"))
   )
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, do.call = function(what, args, ...) {
     if (identical(substitute(args), quote(g$children[indices])))
       stop("revalidated an existing grid child list")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(panel, 1, 1, 40, "in", "transparent")
   compact <- function(g) lapply(g$children, function(child) {
     if (inherits(child, "rastergrob")) return(child$raster)
@@ -1804,12 +1777,11 @@ test_that("Raster panel measurements can group single cells by one coordinate", 
 test_that("All raster panels reuse the full layout position vectors", {
   n <- 36L
   table <- list(layout = data.frame(l = seq_len(n), r = seq_len(n), t = 1L, b = 1L))
-  fn <- .resolve_panel_size
-  environment(fn) <- list2env(list(`[` = function(x, ...) {
+  fn <- with_test_bindings(.resolve_panel_size, `[` = function(x, ...) {
     if (identical(substitute(list(...))[[2L]], quote(panel_index)))
       stop("copied all raster layout coordinates")
     base::`[`(x, ...)
-  }), parent = environment(fn))
+  })
   sizes <- seq_len(n) / 12
   expect_identical(fn(table, seq_len(n), "width", NULL, "in", sizes), sizes)
   expect_identical(fn(table, seq_len(n), "height", NULL, "in", 1), rep(1, n))
@@ -1891,13 +1863,12 @@ test_that("Full raster viewport measurements reuse their layout endpoints", {
   g <- gtable::gtable(grid::unit(rep(1, n), "cm"), grid::unit(1, "cm"))
   for (i in seq_len(n))
     g <- gtable::gtable_add_grob(g, grid::rectGrob(), 1L, i)
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(`[` = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, `[` = function(x, ...) {
     expr <- substitute(list(...))
     if (length(expr) > 1L && identical(expr[[2L]], quote(panel_index)))
       stop("copied the complete raster viewport coordinates")
     base::`[`(x, ...)
-  }), parent = environment(f))
+  })
   expect_equal(f(g, seq_len(n), "width", NULL, "cm"), rep(1, n))
   expect_identical(f(g, seq_len(n), "height", NULL, "cm"),
                    .resolve_panel_size(g, seq_len(n), "height", NULL, "cm"))
@@ -1923,12 +1894,11 @@ test_that("Fully spanning raster panels do not copy unused single-cell sizes", {
   bounds <- data.frame(l = 1:8, r = 2:9, t = 1L, b = 1L)
   fixed <- list(layout = bounds)
   values <- c(.4,.7,.8,.9,1,1.03,1.15,2,3)
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(`[` = function(x, i, ...) {
+  f <- with_test_bindings(.resolve_panel_size, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(cell_sizes)) && identical(substitute(i), quote(from)))
       stop("copied unused single-cell sizes")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expected <- vapply(seq_len(8L), function(i) sum(values[i:(i + 1L)]), numeric(1))
   expect_identical(f(fixed, 1:8, "width", NULL, "in", values), expected)
 })
@@ -1936,11 +1906,10 @@ test_that("Fully spanning raster panels do not copy unused single-cell sizes", {
 test_that("Sparse panel size requests never build the full layout row sequence", {
   n <- 5000L
   gt <- list(layout = data.frame(l = rep(1L, n), r = rep(3L, n)))
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(seq_len = function(length.out) {
+  f <- with_test_bindings(.resolve_panel_size, seq_len = function(length.out) {
     if (length.out == n) stop("built all layout indices for a sparse raster selection")
     base::seq_len(length.out)
-  }), parent = environment(f))
+  })
   rows <- c(1200L, 3700L)
   expect_identical(f(gt, rows, "width", NULL, "in", c(.5, 2, 1.5)), c(4, 4))
   expect_identical(f(gt, rows, "width", 2, "in", NULL), c(2, 2))
@@ -1972,11 +1941,10 @@ test_that("Raster leaf detection stops at the first compound unit", {
   simple <- grid::rectGrob()
   compound <- grid::rectGrob(x = grid::unit(1, "npc") + grid::unit(1, "mm"))
   compound$sentinel <- structure(list(), class = "after_compound")
-  fn <- .is_native_raster_leaf
-  environment(fn) <- list2env(list(inherits = function(x, ...) {
+  fn <- with_test_bindings(.is_native_raster_leaf, inherits = function(x, ...) {
     if (identical(class(x), "after_compound")) stop("inspected fields after a compound unit")
     base::inherits(x, ...)
-  }), parent = environment(fn))
+  })
   expect_true(fn(simple))
   expect_false(fn(compound))
 })
@@ -1998,11 +1966,10 @@ test_that("Viewport references stop raster inspection before later grobs", {
   class(later) <- c("later_grob", class(later))
   child <- grid::grobTree(named, later)
   g <- grid::grobTree(child)
-  fn <- .rasterize_panel_grob
-  environment(fn) <- list2env(list(inherits = function(x, ...) {
+  fn <- with_test_bindings(.rasterize_panel_grob, inherits = function(x, ...) {
     if (identical(class(x)[1L], "later_grob")) stop("inspected a later grob after a viewport reference")
     base::inherits(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(g, 1, 1, 72, "in", "transparent"), g)
 })
 
@@ -2014,12 +1981,11 @@ test_that("One nested raster table needs no prefix vector", {
   outer <- gtable::gtable(grid::unit(rep(1, 3L), "inches"), grid::unit(1, "inches"))
   outer <- gtable::gtable_add_grob(outer, list(rect, inner, rect), t = 1L, l = 1:3,
     name = c("panel-1", "nested", "panel-2"), clip = "on")
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(cumsum = function(x) {
+  f <- with_test_bindings(.fmt_raster_ragg, cumsum = function(x) {
     if (identical(substitute(x), quote(c(0L, sizes))) || identical(substitute(x), quote(counts)))
       stop("built raster prefixes for one nested table")
     base::cumsum(x)
-  }), parent = environment(f))
+  })
   result <- f(outer, 20, c(.5, .6, .7), .5, "in", "white")
   rasters <- raster_find_grobs(patchwork::patchworkGrob(result), "rastergrob")
   expect_identical(unname(lapply(rasters, function(g) dim(g[["raster"]]))),
@@ -2048,12 +2014,11 @@ test_that("Different raster span endpoints skip uniform span scans", {
   n <- 1200L
   gt <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
   cells <- seq_len(n + 1L) / 100
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, min = function(x, ...) {
     if (identical(substitute(x), quote(from)) && length(x) == n)
       stop("scanned all already distinct raster span starts")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(gt, seq_len(n), "width", NULL, "in", cells),
                    .resolve_panel_size(gt, seq_len(n), "width", NULL, "in", cells))
 
@@ -2065,11 +2030,10 @@ test_that("Integral raster cells share layout dimension bounds", {
   gt <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
   cells <- rep(c(2L, 1L, 3L, 4L), length.out = n + 1L)
   lower_reads <- 0L
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, min = function(x, ...) {
     if (identical(substitute(x), quote(cell_sizes))) lower_reads <<- lower_reads + 1L
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(gt, seq_len(n), "width", NULL, "in", cells),
                    as.double(cells[seq_len(n)] + cells[seq_len(n) + 1L]))
   expect_identical(lower_reads, 1L)
@@ -2098,11 +2062,10 @@ test_that("Different raster width endpoints bypass the uniform request scan", {
   gt <- gtable::gtable(grid::unit(c(1, 1), "cm"), grid::unit(1, "cm"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 2L),
                                 t = 1L, l = 1:2, name = c("panel-1", "panel-2"), clip = "on")
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.fmt_raster_ragg, min = function(x, ...) {
     if (identical(substitute(x), quote(requested))) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(gt, dpi = 32, width = c(1.1, 1.3), height = NULL, units = "cm", bg = "transparent")
   expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
 })
@@ -2112,21 +2075,19 @@ test_that("Nonuniform spanning raster panels avoid a uniform span scan", {
   gt <- gtable::gtable(grid::unit(rep(1, 4L), "cm"), grid::unit(rep(1, 8L), "cm"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 8L), t = seq_len(8L),
     l = rep(c(1L, 3L), 4L), r = rep(c(2L, 4L), 4L), name = paste0("panel-", seq_len(8L)), clip = "on")
-  f <- .fmt_raster_ragg
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(.fmt_raster_ragg, min = function(x, ...) {
     if (identical(substitute(x), quote(from)) && length(x) == 8L) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(gt, dpi = 32, width = 1.4, height = 1, units = "cm", bg = "transparent")
   expect_identical(attr(run(f), "size"), attr(run(.fmt_raster_ragg), "size"))
 })
 
 test_that("An entirely spanning raster layout reuses both endpoint vectors", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "[" = function(x, ...) {
     if (identical(substitute(x), quote(to)) && identical(substitute(list(...))[[2L]], quote(spanning))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   n <- 40L
   gt <- gtable::gtable(widths = grid::unit(rep(1, 8L), "in"), heights = grid::unit(1, "in"))
   gt$layout <- data.frame(l = rep(c(1L, 2L), n/2L), r = rep(c(3L, 6L), n/2L))
@@ -2149,11 +2110,10 @@ test_that("A text-only raster panel determines its output path from one scan", {
 })
 
 test_that("Integral native raster cells need no truncation scan", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(cell_sizes))) stop("performed redundant work")
     base::"trunc"(x, ...)
-  }), parent = environment(f))
+  })
   n <- 44L
   table <- list(layout = data.frame(l = seq_len(n), r = seq_len(n) + 1L))
   cells <- rep(c(1L, 2L, 4L), length.out = n + 1L)
@@ -2176,11 +2136,10 @@ test_that("Opposite raster spans with unique starts need no viewport grouping", 
 })
 
 test_that("Unequal sample endpoints bypass tests for constant raster spans", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "min" = function(x, ...) {
     if (identical(substitute(x), quote(first_cells)) || identical(substitute(x), quote(last_cells))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   starts <- rep(c(2L, 3L, 4L, 5L), 10L)
   table <- list(layout = data.frame(l = starts, r = starts + 4L))
   cells <- c(1, 2.5, 3, 4, 5, 6, 7.5, 8, 9)
@@ -2203,21 +2162,19 @@ test_that("Unordered spanning raster starts need only a short descending probe",
   starts <- c(n, seq_len(n - 2L) + 1L, 1L)
   cells <- rep(c(1L, 2L, 4L), length.out = n + 2L)
   table <- list(layout = data.frame(l = starts, r = starts + 2L))
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "-" = function(x, ...) {
     if (identical(substitute(x), quote(first_cells)) && length(x) == n) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(table, seq_len(n), "width", NULL, "in", cells),
                    .resolve_panel_size(table, seq_len(n), "width", NULL, "in", cells))
 })
 
 test_that("Rule out distinct raster starts from equal extreme positions", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(first_cells))) stop("unnecessary is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   left <- rep(1L, 48L)
   gt <- list(layout = data.frame(l = left, r = 2:49))
   cells <- rep(2, 50L)
@@ -2226,11 +2183,10 @@ test_that("Rule out distinct raster starts from equal extreme positions", {
 })
 
 test_that("Reuse the full raster span endpoints in exact panel sums", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "[" = function(x, i, ...) {
     if ((identical(substitute(x), quote(from)) || identical(substitute(x), quote(to))) && identical(substitute(i), quote(distinct))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   left <- seq_len(128L)
   gt <- list(layout = data.frame(l = left, r = left + 2L))
   cells <- rep(c(1L, 2L), 65L)
@@ -2239,11 +2195,10 @@ test_that("Reuse the full raster span endpoints in exact panel sums", {
 })
 
 test_that("Check viewport endpoints before scanning for constant raster coordinates", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "min" = function(x, ...) {
     if (identical(substitute(x), quote(first)) || identical(substitute(x), quote(last))) stop("unnecessary min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   gt <- gtable::gtable(grid::unit(rep(1, 5), "cm"), grid::unit(1, "cm"))
   gt$layout <- data.frame(l = rep(c(1L, 2L), 10), r = rep(c(3L, 5L), 10), t = 1L, b = 1L)
   widths <- f(gt, 1:20, "width", NULL, "cm")
@@ -2251,31 +2206,28 @@ test_that("Check viewport endpoints before scanning for constant raster coordina
 })
 
 test_that("Use native child names directly for visible raster panels", {
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(child_names)) && identical(substitute(i), quote(ordered))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   g <- grid::grobTree(grid::textGrob("x", name = "title"), grid::textGrob("y", name = "axis"))
   expect_identical(f(g, 1, 1, 72, "in", "transparent"), g)
 })
 
 test_that("Omit text dispatch for panels containing only grid and border grobs", {
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(ordered[other]))) stop("unnecessary vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   g <- grid::grobTree(grid::rectGrob(name = "grill.box"), grid::rectGrob(name = "panel.border.2"))
   expect_identical(f(g, 2, 2, 72, "in", "transparent"), g)
 })
 
 test_that("Identify split raster geometry runs from their sorted positions", {
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list("range" = function(x, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, "range" = function(x, ...) {
     if (identical(substitute(x), quote(geometry))) stop("unnecessary range call")
     base::`range`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ragg")
   g <- grid::grobTree(grid::rectGrob(name = "area"), grid::pointsGrob(.4, .6, name = "point"))
   z <- f(g, 1, 1, 40, "in", "transparent")
@@ -2284,11 +2236,10 @@ test_that("Identify split raster geometry runs from their sorted positions", {
 })
 
 test_that("Hand complete raster output lists directly to grid", {
-  f <- .rasterize_panel_grob
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.rasterize_panel_grob, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(output))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("ragg")
   g <- grid::grobTree(grid::rectGrob(name = "cell"), grid::textGrob("abc", name = "caption"))
   z <- f(g, 1, 1, 50, "in", "transparent")
@@ -2297,11 +2248,10 @@ test_that("Hand complete raster output lists directly to grid", {
 })
 
 test_that("Use a shared coordinate bound for uniform single-cell raster panels", {
-  f <- .resolve_panel_size
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.resolve_panel_size, "min" = function(x, ...) {
     if (identical(substitute(x), quote(to))) stop("unnecessary min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   left <- rep(2L, 48L)
   gt <- list(layout = data.frame(l = left, r = left))
   cells <- c(1, 2, 3)

@@ -567,11 +567,10 @@ test_that("native reference line arguments bypass facet expression discovery", {
   d <- data.frame(x = 1:6, y = 2:7, panel = rep(c("A", "B"), each = 3L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
     ggplot2::facet_wrap(ggplot2::vars(panel))
-  fn <- fmt_ref
-  environment(fn) <- list2env(list(deparse = function(expr, ...) {
+  fn <- with_test_bindings(fmt_ref, deparse = function(expr, ...) {
     if (identical(expr, quote(panel))) stop("deparsed irrelevant facet expressions for native reference lines")
     base::deparse(expr, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) ggplot2::ggplot_build(f(p, x = c(2, 4), show.legend = FALSE))$data
   expect_identical(draw(fn), draw(fmt_ref))
 })
@@ -579,25 +578,23 @@ test_that("native reference line arguments bypass facet expression discovery", {
 test_that("matching horizontal and vertical reference sizes share recycled styles", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point()
   reads <- 0L
-  fn <- fmt_ref
-  environment(fn) <- list2env(list(rep_len = function(x, length.out) {
+  fn <- with_test_bindings(fmt_ref, rep_len = function(x, length.out) {
     if (identical(x, c("red", "blue"))) {
       reads <<- reads + 1L
       if (reads > 1L) stop("recycled identical reference styles on both axes")
     }
     base::rep_len(x, length.out)
-  }), parent = environment(fn))
+  })
   draw <- function(f) ggplot2::ggplot_build(f(p, x = 1:3, y = 2:4, color = c("red", "blue")))$data
   expect_identical(draw(fn), draw(fmt_ref))
   expect_identical(reads, 1L)
 })
 
 test_that("reference layers recognize empty additional controls immediately", {
-  fn <- fmt_ref
-  environment(fn) <- list2env(list("lengths" = function(x, ...) {
+  fn <- with_test_bindings(fmt_ref, "lengths" = function(x, ...) {
     if (identical(substitute(x), quote(dots)) && !length(x)) stop("unnecessary lengths in fmt_ref")
     base::lengths(x, ...)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   out <- ggplot2::ggplot_build(fn(p, x = c(2, 4)))$data
   expect_equal(out[[2L]]$xintercept, c(2, 4))
@@ -606,11 +603,10 @@ test_that("reference layers recognize empty additional controls immediately", {
 })
 
 test_that("dynamic reference facets do not deparse expressions after detection", {
-  fn <- fmt_ref
-  environment(fn) <- list2env(list("deparse" = function(expr, ...) {
+  fn <- with_test_bindings(fmt_ref, "deparse" = function(expr, ...) {
     if (is.call(expr) && identical(expr[[1L]], quote(get))) stop("unnecessary deparse in fmt_ref")
     base::deparse(expr, ...)
-  }), parent = environment(fn))
+  })
   field <- "g"
   d <- data.frame(x = 1:6, y = 6:1, g = rep(c("a", "b"), 3L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
@@ -621,11 +617,10 @@ test_that("dynamic reference facets do not deparse expressions after detection",
 })
 
 test_that("reference layer styles reuse vectors with the target size", {
-  fn <- fmt_ref
-  environment(fn) <- list2env(list("rep_len" = function(x, length.out) {
+  fn <- with_test_bindings(fmt_ref, "rep_len" = function(x, length.out) {
     if (length(x) > 1L && length(x) == length.out && is.null(attributes(x))) stop("unnecessary rep_len in fmt_ref")
     base::rep_len(x, length.out)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg))
   result <- fn(p, x = c(2, 4, 6), color = c("red", "black", "green"), linewidth = c(.2, .3, .5))
   built <- ggplot2::ggplot_build(result)$data[[1L]]
@@ -675,11 +670,10 @@ test_that("Dynamic reference facets stop inspecting expression siblings", {
   key <- "group"
   p <- ggplot2::ggplot(input, ggplot2::aes(x, y)) + ggplot2::geom_point() +
     ggplot2::facet_wrap(ggplot2::vars(paste(get(key), group)))
-  f <- fmt_ref
-  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+  f <- with_test_bindings(fmt_ref, vapply = function(X, FUN, FUN.VALUE, ...) {
     if (identical(substitute(FUN), quote(dynamic_facet))) stop("visited remaining dynamic facet expression siblings")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(f))
+  })
   q <- f(p, x = c(1, 3))
   expect_length(q$layers, 3L)
   expect_identical(unname(vapply(q$layers[-1L], function(x) x$data$xintercept, numeric(1))), c(1, 3))
@@ -689,11 +683,10 @@ test_that("Simple reference facets keep native behavior for reserved symbolic co
   d <- data.frame(x = 1:8, y = 1:8, g = rep(c("A", "B"), each = 4L))
   d[[".fmt_ref_intercept"]] <- d$g
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_ref
-  environment(f) <- list2env(list(deparse = function(expr, ...) {
+  f <- with_test_bindings(fmt_ref, deparse = function(expr, ...) {
     if (is.symbol(expr)) stop("deparsed a simple reference facet name")
     base::deparse(expr, ...)
-  }), parent = environment(f))
+  })
   for (facets in list(ggplot2::vars(g), ggplot2::vars(title = .fmt_ref_intercept))) {
     q <- p + ggplot2::facet_wrap(facets)
     expect_identical(ggplot2::ggplot_build(f(q, x = c(1, 4)))$data,
@@ -704,12 +697,11 @@ test_that("Simple reference facets keep native behavior for reserved symbolic co
 test_that("Uniform reference lines only need one validated colour value", {
   n <- 1250L
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
-  f <- fmt_ref
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(fmt_ref, unique = function(x, ...) {
     if (identical(substitute(x), quote(color)) && length(x) == n)
       stop("deduplicated every uniform reference-line colour")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, color) ggplot2::layer_data(fn(p, x = seq_len(n) / 40, color = color), 2L)
   expect_identical(draw(f, rep.int("#451953", n)), draw(fmt_ref, rep.int("#451953", n)))
   expect_error(draw(f, rep.int("invalid-colour", n)), "valid R colours")
@@ -775,11 +767,10 @@ test_that("Reference lines preserve repeated numeric palette indices after valid
 test_that("Native reference layers assemble their style fields together", {
   d <- data.frame(v = 1:4)
   p <- ggplot2::ggplot(d, ggplot2::aes(v, v)) + ggplot2::geom_point()
-  f <- fmt_ref
-  environment(f) <- list2env(list(data.frame = function(...) {
+  f <- with_test_bindings(fmt_ref, data.frame = function(...) {
     if (".fmt_ref_intercept" %in% names(as.list(substitute(list(...)))[-1L])) stop("performed redundant work")
     base::data.frame(...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(p, x = seq_len(20L), color = rep(c("red", "blue"), 10L))$layers[[2L]]$data
   expect_identical(run(f), run(fmt_ref))
 })
@@ -802,11 +793,10 @@ test_that("A long hexadecimal reference palette needs no colour matrix", {
 test_that("Uniform reference line colours skip repeated palette sampling", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) + ggplot2::geom_point()
   paint <- rep.int("#A8003F78", 1500L)
-  f <- fmt_ref
-  environment(f) <- list2env(list(.pal_use_unique = function(x) {
+  f <- with_test_bindings(fmt_ref, .pal_use_unique = function(x) {
     if (identical(x, paint)) stop("performed redundant work")
     .pal_use_unique(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(p, x = seq_len(1500L), color = paint)$layers[[2L]]$data
   expect_identical(run(f), run(fmt_ref))
 })

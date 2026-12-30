@@ -452,12 +452,11 @@ test_that("simple grid coordinates avoid classifying compound units", {
 test_that("grob panel bounds keep wholly panel layout columns", {
   layout <- data.frame(name = paste0("panel-", 1:4), t = 1:4, b = 1:4,
                        l = c(4L, 2L, 1L, 4L), r = c(4L, 2L, 1L, 5L))
-  f <- .grob_panel_bounds
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.grob_panel_bounds, "[" = function(x, i, ...) {
     if (identical(substitute(i), quote(index)) && identical(i, seq_along(x)))
       stop("sliced a complete grob panel layout column")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(layout), c(t = 1L, b = 4L, l = 1L, r = 5L))
   layout$name[3L] <- "guide-box"
   expect_identical(f(layout), .grob_panel_bounds(layout))
@@ -467,12 +466,11 @@ test_that("behind insets skip tie indexing at finite background free offsets", {
   gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
   gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::pointsGrob(.5, .5)),
                                 t = 1L, l = 1L, z = c(0, 1), name = c("panel", "symbol"))
-  f <- grob_insert
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(grob_insert, which = function(x, ...) {
     if (identical(substitute(x), quote(overlaps & layout$z == lowest)))
       stop("collected unneeded finite inset tie indices")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   result <- f(gt, grid::textGrob("under"), on_top = FALSE)
   expect_identical(result$layout$name[order(result$layout$z)], c("inset", "panel", "symbol"))
   expect_equal(min(result$layout$z), -1)
@@ -483,23 +481,21 @@ test_that("independent inset placements skip full collision masks", {
   g <- gtable::gtable(u, u)
   g <- gtable::gtable_add_grob(g, grid::rectGrob(), t = 2, l = 2, name = "panel")
   g <- gtable::gtable_add_grob(g, grid::circleGrob(), t = 1, l = 1, name = "inset")
-  f <- grob_insert
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(grob_insert, which = function(x, ...) {
     if (identical(substitute(x), quote(gt$layout$t == ref_t & gt$layout$b == ref_b &
         gt$layout$l == ref_l & gt$layout$r == ref_r))) stop("checked every layout cell for a remote inset")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(g, grid::rectGrob())$layout$name, c("panel", "inset", "inset"))
   twice <- grob_insert(grob_insert(g, grid::rectGrob()), grid::rectGrob())
   expect_identical(twice$layout$name, c("panel", "inset", "inset", "inset.1"))
 })
 
 test_that("single panel bounds use existing cell coordinates", {
-  fn <- .grob_panel_bounds
-  environment(fn) <- list2env(list("min" = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(.grob_panel_bounds, "min" = function(..., na.rm = FALSE) {
     if (length(list(...)[[1L]]) == 1L) stop("unnecessary min in .grob_panel_bounds")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   d <- data.frame(name = c("title", "panel"), t = c(1L, 2L), b = c(1L, 4L),
     l = c(1L, 3L), r = c(5L, 3L))
   expect_identical(fn(d), c(t = 2L, b = 4L, l = 3L, r = 3L))
@@ -508,11 +504,10 @@ test_that("single panel bounds use existing cell coordinates", {
 })
 
 test_that("a first inset skips collecting collisions against absent inset names", {
-  fn <- grob_insert
-  environment(fn) <- list2env(list("which" = function(x, ...) {
+  fn <- with_test_bindings(grob_insert, "which" = function(x, ...) {
     if (identical(substitute(x), quote(layout$name == inset_name)) && !any(x, na.rm = TRUE)) stop("unexpected which in grob_insert")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   u <- grid::unit(rep(1, 60L), "cm")
   gt <- gtable::gtable(u, grid::unit(1, "cm"))
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::rectGrob()), 60L),
@@ -524,12 +519,11 @@ test_that("a first inset skips collecting collisions against absent inset names"
 })
 
 test_that("compound grob validation stops when a nested unit is nonfinite", {
-  fn <- .grob_finite_unit
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(.grob_finite_unit, as.numeric = function(x, ...) {
     if (identical(base::as.numeric(x), 568))
       stop("inspected a later unit operand")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   environment(fn)$.grob_finite_unit <- fn
   bad <- grid::unit(NA_real_, "npc") + grid::unit(568, "mm")
   expect_false(fn(bad))
@@ -542,11 +536,10 @@ test_that("An inset without a table background locates the first tied depth", {
   table <- gtable::gtable_add_grob(gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in")),
                                   list(a, b), t = 1L, l = 1L, name = c("a", "b"))
   table$layout$z <- c(-Inf, -Inf)
-  f <- grob_insert
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(grob_insert, which = function(x, ...) {
     if (identical(substitute(x), quote(depth == lowest))) stop("collected all lowest inset depths")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   out <- f(table, grid::textGrob("Inset"), align_to = "full", on_top = FALSE)
   expect_identical(out$layout$name, c("inset", "a", "b"))
 })
@@ -594,11 +587,10 @@ test_that("One added grob margin covers its plot edge without enumerating cells"
     ggplot2::geom_point()
   with_margin <- grob_add(plot, grid::textGrob("Title"), position = "top")
   inset <- grid::pointsGrob(0.5, 0.5)
-  f <- grob_insert
-  environment(f) <- list2env(list(Map = function(f, ...) {
+  f <- with_test_bindings(grob_insert, Map = function(f, ...) {
     if (identical(substitute(f), quote(seq.int))) stop("expanded a complete grob margin")
     base::Map(f, ...)
-  }), parent = environment(f))
+  })
   result <- f(with_margin, inset, align_to = "plot")
   reference <- grob_insert(with_margin, inset, align_to = "plot")
   expect_identical(result$layout, reference$layout)
@@ -609,11 +601,10 @@ test_that("Split plot margins are checked without expanding layout cells", {
   inset <- grid::rectGrob()
   two <- grob_add(grob_add(p, inset, "top"), inset, "top")
   ref <- grob_insert(two, inset, align_to = "plot")
-  f <- grob_insert
-  environment(f) <- list2env(list(Map = function(f, ...) {
+  f <- with_test_bindings(grob_insert, Map = function(f, ...) {
     if (identical(substitute(f), quote(seq.int))) stop("expanded the split grob margin")
     base::Map(f, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(two, inset, align_to = "plot")$layout, ref$layout)
   at <- which(startsWith(two$layout$name, "grob_add_top"))
   two$layout$name[at[1L]] <- "unmatched"
@@ -646,11 +637,10 @@ test_that("Inset name collisions hash only names from the same family", {
   labels <- c("panel", paste0("detail", seq_len(320L)), "inset", "inset.1", "inset.1")
   gt <- gtable::gtable_add_grob(gt, rep(list(grid::nullGrob()), length(labels)),
                                t = 1L, l = 1L, name = labels)
-  f <- grob_insert
-  environment(f) <- list2env(list(make.unique = function(names, ...) {
+  f <- with_test_bindings(grob_insert, make.unique = function(names, ...) {
     if (length(names) > 5L) stop("hashed unrelated layout names for an inset")
     base::make.unique(names, ...)
-  }), parent = environment(f))
+  })
   out <- f(gt, grid::rectGrob())
   expect_identical(out[["layout"]], grob_insert(gt, grid::rectGrob())[["layout"]])
   expect_identical(tail(out[["layout"]][["name"]], 1L), "inset.2")
@@ -671,13 +661,12 @@ test_that("An inset checks edge bounds only for named side grobs", {
   side <- grob_add(p, grid::rectGrob(), "top")
   side <- gtable::gtable_add_grob(side, rep(list(grid::nullGrob()), 900L),
                                   t = 2L, l = 2L, name = "decoration")
-  f <- grob_insert
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(grob_insert, which = function(x, ...) {
     expr <- paste(deparse(substitute(x)), collapse = " ")
     if (grepl("startsWith", expr, fixed = TRUE) && grepl("start >= first", expr, fixed = TRUE))
       stop("compared coordinates for all grobs before selecting the added edge")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) tail(fn(side, grid::rectGrob(), align_to = "plot")[["layout"]], 1L)
   expect_identical(draw(f), draw(grob_insert))
 
@@ -703,20 +692,18 @@ test_that("Margin-aware insets normalize native factor layout names once", {
 test_that("Repeated plain panel layout names retain their bounds directly", {
   n <- 1300L
   d <- data.frame(name = rep.int("panel", n), t = seq_len(n), b = seq_len(n), l = 2L, r = 3L)
-  f <- .grob_panel_bounds
-  environment(f) <- list2env(list("grep" = function(x, ...) {
+  f <- with_test_bindings(.grob_panel_bounds, "grep" = function(x, ...) {
     if (identical(substitute(x), quote(pattern))) stop("performed redundant work")
     base::"grep"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d), .grob_panel_bounds(d))
 })
 
 test_that("Split grob margins use native integer layout spans", {
-  f <- grob_insert
-  environment(f) <- list2env(list("floor" = function(x, ...) {
+  f <- with_test_bindings(grob_insert, "floor" = function(x, ...) {
     if (identical(substitute(x), quote(starts)) || identical(substitute(x), quote(ends))) stop("performed redundant work")
     base::"floor"(x, ...)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot(mtcars[1:4, ], ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   inset <- grid::rectGrob()
   two <- grob_add(grob_add(p, inset, "top"), inset, "top")
@@ -726,11 +713,10 @@ test_that("Split grob margins use native integer layout spans", {
 })
 
 test_that("An observed foreground depth needs no further missingness scan", {
-  f <- grob_insert
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(grob_insert, "any" = function(x, ...) {
     if (identical(substitute(x), quote(!is.na(foreground_z)))) stop("performed redundant work")
     base::"any"(x, ...)
-  }), parent = environment(f))
+  })
   gt <- gtable::gtable(grid::unit(1, "in"), grid::unit(1, "in"))
   gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::pointsGrob(.5, .5)),
                                t = 1L, l = 1L, z = c(0, 2), name = c("background", "panel"))
@@ -739,11 +725,10 @@ test_that("An observed foreground depth needs no further missingness scan", {
 })
 
 test_that("Factor layout names match panels on their observed codes", {
-  f <- .grob_panel_bounds
-  environment(f) <- list2env(list("grep" = function(pattern, ...) {
+  f <- with_test_bindings(.grob_panel_bounds, "grep" = function(pattern, ...) {
     if (length(list(...)[[1L]]) >= 128L) stop("performed redundant work")
     base::"grep"(pattern, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(c("panel-2-1", "axis", "panel-area", NA_character_), 65L),
                levels = c("panel-area", "axis", "panel-2-1", "panel-theme"))
   layout <- data.frame(name = x, t = seq_along(x), b = seq_along(x) + 1L, l = 1L, r = 2L)
@@ -751,11 +736,10 @@ test_that("Factor layout names match panels on their observed codes", {
 })
 
 test_that("All-panel layout names reuse their full candidate vector", {
-  f <- .grob_panel_bounds
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(.grob_panel_bounds, "[" = function(x, ...) {
     if (identical(substitute(x), quote(layout_names)) && identical(substitute(list(...))[[2L]], quote(candidates))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   layout <- data.frame(name = sprintf("panel-%d-1", 1:260),
                        t = seq_len(260L), b = seq_len(260L), l = 1L, r = 2L)
   expect_identical(f(layout), .grob_panel_bounds(layout))
@@ -766,11 +750,10 @@ test_that("Already ordered side spans reuse their layout row order", {
   gt <- gtable::gtable_add_rows(ggplot2::ggplotGrob(p), grid::unit(c(1, 1), "mm"), pos = 0)
   gt <- gtable::gtable_add_grob(gt, list(grid::rectGrob(), grid::rectGrob()),
     t = c(1L, 2L), l = 1L, name = c("grob_add_top_a", "grob_add_top_b"))
-  f <- grob_insert
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(grob_insert, "order" = function(x, ...) {
     if (identical(substitute(x), quote(starts)) && length(x) == 2L) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   add <- function(fn) fn(gt, grid::rectGrob(), align_to = "plot")$layout
   expect_identical(add(f), add(grob_insert))
 })

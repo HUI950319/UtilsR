@@ -15,12 +15,13 @@ legend_test_labels <- function(g) {
 test_that("legend titles cover default scales and layer mappings", {
   p <- legend_test_plot()
   changed <- fmt_legend(p, title = "New group")
-  labels <- legend_test_labels(ggplot2::ggplotGrob(changed))
+  original <- ggplot2::ggplot_build(p)
+  built <- ggplot2::ggplot_build(changed)
+  labels <- legend_test_labels(ggplot2::ggplot_gtable(built))
   expect_true("New group" %in% labels)
   expect_false("group" %in% labels)
-  expect_true("group" %in% legend_test_labels(ggplot2::ggplotGrob(p)))
-  expect_identical(ggplot2::ggplot_build(p)$data,
-                   ggplot2::ggplot_build(changed)$data)
+  expect_true("group" %in% legend_test_labels(ggplot2::ggplot_gtable(original)))
+  expect_identical(original$data, built$data)
   layer_plot <- ggplot2::ggplot(p$data, ggplot2::aes(x, y)) +
     ggplot2::geom_point(ggplot2::aes(shape = group))
   expect_true("Layer group" %in% legend_test_labels(
@@ -67,9 +68,9 @@ test_that("legend formatting retains continuous and binned guide types", {
     before <- ggplot2::ggplot_build(p)$plot$guides$guides[[1]]
     for (args in controls) {
       changed <- do.call(fmt_legend, c(list(plot = p), args))
-      after <- ggplot2::ggplot_build(changed)$plot$guides$guides[[1]]
-      expect_identical(class(after), class(before))
-      expect_no_error(ggplot2::ggplotGrob(changed))
+      after <- ggplot2::ggplot_build(changed)
+      expect_identical(class(after$plot$guides$guides[[1]]), class(before))
+      expect_no_error(ggplot2::ggplot_gtable(after))
     }
   }
 })
@@ -253,9 +254,10 @@ test_that("reused scaled guides compose glyph factors without recursive callback
     built <- ggplot2::ggplot_build(output)
     expect_equal(built$plot$guides$params[[1]]$decor[[1]]$data$size, rep(0.375, 3))
     expect_equal(built$plot$guides$params[[1]]$ncol, 3)
-    expect_no_error(ggplot2::ggplotGrob(output))
-    expect_identical(built$data, ggplot2::ggplot_build(input)$data)
-    expect_equal(ggplot2::ggplot_build(input)$plot$guides$params[[1]]$decor[[1]]$data$size,
+    expect_no_error(ggplot2::ggplot_gtable(built))
+    original <- ggplot2::ggplot_build(input)
+    expect_identical(built$data, original$data)
+    expect_equal(original$plot$guides$params[[1]]$decor[[1]]$data$size,
                  rep(0.75, 3))
   }
   expect_equal(guide$.fmt_legend_scale, 0.5)
@@ -311,7 +313,7 @@ test_that("legend formatting overrides and scales local guide themes safely", {
     expect_equal(grid::convertHeight(params$theme$legend.key.height, "mm", valueOnly = TRUE), 2)
     expect_identical(params$direction, "horizontal")
     expect_identical(params$position, "bottom")
-    expect_no_error(ggplot2::ggplotGrob(output))
+    expect_no_error(ggplot2::ggplot_gtable(built))
   }
   expect_equal(guide$params$theme$legend.text$size, 25)
   hidden <- fmt_legend(p + ggplot2::guides(colour = guide), legend.position = "none")
@@ -369,11 +371,12 @@ test_that("continuous guide local dimensions and hidden titles retain their sema
   unchanged <- fmt_legend(p, scale = 1)
   expect_equal(legend_test_box_size(unchanged), legend_test_box_size(p))
   output <- fmt_legend(p, scale = 0.5, scale_height = 2)
-  params <- ggplot2::ggplot_build(output)$plot$guides$guides[[1]]$params
+  built <- ggplot2::ggplot_build(output)
+  params <- built$plot$guides$guides[[1]]$params
   expect_equal(grid::convertWidth(params$theme$legend.key.width, "mm", valueOnly = TRUE), 4)
   expect_equal(grid::convertHeight(params$theme$legend.key.height, "mm", valueOnly = TRUE), 20)
   expect_s3_class(params$theme$legend.title, "element_blank")
-  expect_no_error(ggplot2::ggplotGrob(output))
+  expect_no_error(ggplot2::ggplot_gtable(built))
 })
 
 test_that("legend inputs fail clearly before changing any input objects", {
@@ -487,8 +490,9 @@ test_that("neutral legend factors retain exact objects without accumulating clon
   expect_identical(length(serialize(output, NULL)), before)
   expect_equal(legend_test_box_size(output), legend_test_box_size(local))
   styled <- fmt_legend(p, scale = 1, scale_width = 1, title = "Changed", ncol = 2)
-  expect_equal(ggplot2::ggplot_build(styled)$plot$guides$params[[1L]]$ncol, 2)
-  expect_equal(sum(legend_test_labels(ggplot2::ggplotGrob(styled)) == "Changed"), 1L)
+  built <- ggplot2::ggplot_build(styled)
+  expect_equal(built$plot$guides$params[[1L]]$ncol, 2)
+  expect_equal(sum(legend_test_labels(ggplot2::ggplot_gtable(built)) == "Changed"), 1L)
   expect_error(fmt_legend(1, scale = 1), "Input")
   expect_error(fmt_legend(p, scale = 1, ncol = 0), "ncol")
   expect_error(fmt_legend(p, scale = TRUE), "scale")
@@ -839,8 +843,9 @@ test_that("position hiding is reversible without enabling disabled guides", {
       hidden <- fmt_legend(hidden, title = "Restored")
       expect_false("Restored" %in% legend_test_labels(ggplot2::ggplotGrob(hidden)))
       restored <- fmt_legend(hidden, legend.position = "right")
-      expect_true("Restored" %in% legend_test_labels(ggplot2::ggplotGrob(restored)))
-      params <- ggplot2::ggplot_build(restored)$plot$guides$guides[[1]]$params
+      built <- ggplot2::ggplot_build(restored)
+      expect_true("Restored" %in% legend_test_labels(ggplot2::ggplot_gtable(built)))
+      params <- built$plot$guides$guides[[1]]$params
       expect_true(params$reverse)
       expect_equal(params$order, 2)
       expect_identical(guide$params$title, "Original")
@@ -898,14 +903,16 @@ test_that("multiple ggnewscale legends receive titles and styling", {
     ggplot2::scale_fill_gradient(name = "Second")
   for (input in list(colour, fill)) {
     output <- fmt_legend(input, title = "Unified", scale = 0.8, ncol = 2)
-    labels <- legend_test_labels(ggplot2::ggplotGrob(output))
+    built <- ggplot2::ggplot_build(output)
+    labels <- legend_test_labels(ggplot2::ggplot_gtable(built))
     expect_equal(sum(labels == "Unified"), 2)
     expect_false(any(c("First guide", "Second") %in% labels))
     expect_identical(vapply(output$scales$scales, function(sc) sc$name, character(1)),
                      c("Unified", "Unified"))
     expect_identical(input$scales$scales[[1]]$name, "First")
-    expect_true("First guide" %in% legend_test_labels(ggplot2::ggplotGrob(input)))
-    expect_identical(ggplot2::ggplot_build(output)$data, ggplot2::ggplot_build(input)$data)
+    original <- ggplot2::ggplot_build(input)
+    expect_true("First guide" %in% legend_test_labels(ggplot2::ggplot_gtable(original)))
+    expect_identical(built$data, original$data)
     explicit <- output$scales$scales[[1]]$guide$params
     expect_true(explicit$reverse)
     expect_equal(explicit$order, 2)
@@ -1247,12 +1254,11 @@ test_that("subplots with equal themes reuse resolved legend scaling", {
 
 test_that("outside legend collection does not visit layer aesthetics", {
   p <- legend_test_plot()
-  fn <- fmt_legend
-  environment(fn) <- list2env(list(.stat_calculated_aes = function(stat) {
+  fn <- with_test_bindings(fmt_legend, .stat_calculated_aes = function(stat) {
     stop("looked up layer aesthetics without a possible inside legend")
   }, .legend_layer_mapping = function(...) {
     stop("looked up layer aesthetics without a possible inside legend")
-  }), parent = environment(fn))
+  })
   out <- fn((p + ggplot2::guides(colour = ggplot2::guide_legend(position = "bottom"))) | p,
             collect = TRUE)
   expect_identical(out$patches$layout$guides, "collect")
@@ -1263,10 +1269,9 @@ test_that("outside legend collection does not visit layer aesthetics", {
 
 test_that("title-only legend formatting skips the styling pass", {
   p <- legend_test_plot() + ggplot2::guides(colour = ggplot2::guide_legend(reverse = TRUE))
-  fn <- fmt_legend
-  environment(fn) <- list2env(list(.is_legend_aes = function(x) {
+  fn <- with_test_bindings(fmt_legend, .is_legend_aes = function(x) {
     stop("revisited existing guides for title-only legend formatting")
-  }), parent = environment(fn))
+  })
   out <- fn(p, title = "Replacement")
   expect_true("Replacement" %in% legend_test_labels(ggplot2::ggplotGrob(out)))
   expect_true(out$guides$guides$colour$params$reverse)
@@ -1305,11 +1310,10 @@ test_that("identical stored legend titles skip building the labs object", {
 })
 
 test_that("legend calculation keeps empty default mappings without callbacks", {
-  fn <- .stat_calculated_aes
-  environment(fn) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+  fn <- with_test_bindings(.stat_calculated_aes, "vapply" = function(X, FUN, FUN.VALUE, ...) {
     if (!length(X)) stop("unnecessary vapply in .stat_calculated_aes")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(fn))
+  })
   expect_length(fn(ggplot2::StatIdentity), 0L)
   actual <- fn(ggplot2::StatCount)
   expect_true("y" %in% names(actual))
@@ -1317,11 +1321,10 @@ test_that("legend calculation keeps empty default mappings without callbacks", {
 })
 
 test_that("legend fixed-aesthetic filtering skips empty parameter sets", {
-  fn <- .legend_layer_mapping
-  environment(fn) <- list2env(list("setdiff" = function(x, y) {
+  fn <- with_test_bindings(.legend_layer_mapping, "setdiff" = function(x, y) {
     if (identical(substitute(x), quote(names(mapping))) && !length(y)) stop("unnecessary setdiff in .legend_layer_mapping")
     base::setdiff(x, y)
-  }), parent = environment(fn))
+  })
   layer <- ggplot2::geom_point(ggplot2::aes(colour = x))
   mapped <- fn(layer, ggplot2::aes(x, y))
   expect_setequal(names(mapped), c("x", "y", "colour"))
@@ -1330,11 +1333,10 @@ test_that("legend fixed-aesthetic filtering skips empty parameter sets", {
 })
 
 test_that("explicit empty legend mappings avoid an extra aesthetic subset", {
-  fn <- .legend_layer_mapping
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.legend_layer_mapping, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(mapping)) && is.logical(i) && all(i)) stop("unnecessary [ in .legend_layer_mapping")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   layer <- ggplot2::geom_point(ggplot2::aes(colour = x))
   expect_setequal(names(fn(layer, ggplot2::aes(x, y))), c("x", "y", "colour"))
   layer <- ggplot2::geom_point(ggplot2::aes(colour = NULL))
@@ -1342,11 +1344,10 @@ test_that("explicit empty legend mappings avoid an extra aesthetic subset", {
 })
 
 test_that("calculated legend aesthetics stop scanning after a computed expression", {
-  fn <- .stat_calculated_aes
-  environment(fn) <- list2env(list("vapply" = function(X, FUN, FUN.VALUE, ...) {
+  fn <- with_test_bindings(.stat_calculated_aes, "vapply" = function(X, FUN, FUN.VALUE, ...) {
     if (identical(substitute(X), quote(as.list(expr)[-1L])) && length(X) > 1L) stop("unexpected vapply in .stat_calculated_aes")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(fn))
+  })
   s <- ggplot2::ggproto(NULL, ggplot2::StatIdentity,
     default_aes = ggplot2::aes(colour = paste0(ggplot2::after_stat(x), suffix), alpha = 0.5))
   expect_named(fn(s), "colour")
@@ -1354,11 +1355,10 @@ test_that("calculated legend aesthetics stop scanning after a computed expressio
 })
 
 test_that("identity legend stats skip merging an empty default mapping", {
-  fn <- .legend_layer_mapping
-  environment(fn) <- list2env(list("setdiff" = function(x, y, ...) {
+  fn <- with_test_bindings(.legend_layer_mapping, "setdiff" = function(x, y, ...) {
     if (identical(substitute(x), quote(names(defaults))) && !length(x)) stop("unexpected setdiff in .legend_layer_mapping")
     base::setdiff(x, y, ...)
-  }), parent = environment(fn))
+  })
   mapping <- ggplot2::aes(x = a, colour = b, shape = NULL)
   layer <- ggplot2::geom_point(mapping = ggplot2::aes(y = c))
   got <- fn(layer, mapping)
@@ -1368,11 +1368,10 @@ test_that("identity legend stats skip merging an empty default mapping", {
 
 test_that("Legend layers without overrides reuse inherited mappings", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) + ggplot2::geom_point()
-  get_mapping <- .legend_layer_mapping
-  environment(get_mapping) <- list2env(list(setdiff = function(x, y) {
+  get_mapping <- with_test_bindings(.legend_layer_mapping, setdiff = function(x, y) {
     if (identical(x, names(p$mapping)) && is.null(y)) stop("set-differenced inherited aesthetics")
     base::setdiff(x, y)
-  }), parent = environment(get_mapping))
+  })
   expected <- .legend_layer_mapping(p$layers[[1L]], p$mapping)
   expect_identical(get_mapping(p$layers[[1L]], p$mapping), expected)
   fixed <- p + ggplot2::geom_point(colour = "red")
@@ -1394,12 +1393,11 @@ test_that("An empty inside discrete legend leaves other guides collectable", {
 test_that("Legend collection reads ordinary patchwork leaves as a list", {
   plot <- legend_test_plot()
   pw <- patchwork::wrap_plots(rep(list(plot), 18L), ncol = 6L)
-  f <- fmt_legend
-  environment(f) <- list2env(list(seq_along = function(along.with) {
+  f <- with_test_bindings(fmt_legend, seq_along = function(along.with) {
     if (identical(substitute(along.with), quote(p)) && inherits(along.with, "patchwork"))
       stop("repeated scalar indexing for legend collection")
     base::seq_along(along.with)
-  }), parent = environment(f))
+  })
   out <- f(pw, collect = TRUE)
   expect_identical(out$patches$layout$guides, "collect")
   expect_length(as.list(out), 18L)
@@ -1407,11 +1405,10 @@ test_that("Legend collection reads ordinary patchwork leaves as a list", {
 
 test_that("Legend row or position formatting skips the resize theme merge", {
   plots <- list(legend_test_plot(), legend_test_plot() + ggplot2::theme_classic())
-  f <- fmt_legend
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(fmt_legend, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(base_theme))) stop("merged a theme with no legend resizing")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   run <- function(fn) lapply(fn(plots, legend.position = "bottom", nrow = 2L), function(p) p$theme)
   expect_identical(run(f), run(fmt_legend))
 })
@@ -1455,11 +1452,10 @@ test_that("Positional stages do not require classification when collecting legen
   base <- ggplot2::ggplot(mtcars, ggplot2::aes(ggplot2::stage(start = mpg), wt, colour = factor(cyl))) +
     ggplot2::geom_point()
   inside <- base + ggplot2::theme(legend.position = "inside")
-  f <- fmt_legend
-  environment(f) <- list2env(list(match.call = function(definition, ...) {
+  f <- with_test_bindings(fmt_legend, match.call = function(definition, ...) {
     if (identical(definition, ggplot2::stage)) stop("classified a positional legend stage")
     base::match.call(definition, ...)
-  }), parent = environment(f))
+  })
   collect <- function(fn) suppressWarnings(fn(inside + base, collect = TRUE))$patches$layout$guides
   expect_identical(collect(f), collect(fmt_legend))
   expect_identical(collect(f), "keep")
@@ -1597,24 +1593,22 @@ test_that("Repeated layer defaults share legend aesthetic discovery", {
 test_that("Plain legend mapping lists keep their existing entries", {
   layer <- list(mapping = list(color = rlang::quo(x)), inherit.aes = FALSE,
                 aes_params = list())
-  f <- .legend_layer_mapping
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(.legend_layer_mapping, c = function(...) {
     if (length(list(...)) == 1L && identical(substitute(list(...))[[2L]], quote(mapping)))
       stop("performed redundant work")
     base::c(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(layer, NULL, defaults = list()), .legend_layer_mapping(layer, NULL, defaults = list()))
 })
 
 test_that("Layer mappings that already override a calculated default avoid combining it", {
   layer <- list(mapping = list(colour = rlang::quo(x)), inherit.aes = FALSE, aes_params = list())
   defaults <- list(colour = rlang::quo(ggplot2::after_stat(count)))
-  f <- .legend_layer_mapping
-  environment(f) <- list2env(list(c = function(...) {
+  f <- with_test_bindings(.legend_layer_mapping, c = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) >= 2L && identical(args[[2L]], quote(defaults[setdiff(names(defaults), names(mapping))])))
       stop("performed redundant work")
     base::c(...)
-  }), parent = environment(f))
+  })
   expect_identical(f(layer, NULL, defaults), .legend_layer_mapping(layer, NULL, defaults))
 })

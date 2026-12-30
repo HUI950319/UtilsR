@@ -878,11 +878,10 @@ test_that("complete factors skip missing masks with marker detection disabled", 
 test_that("sparse factor tallies group codes once while preserving explicit NA levels", {
   values <- structure(rep(c(20L, 5L, 20L, NA_integer_, 5001L, 5L), 512L),
     levels = c(as.character(seq_len(5000L)), NA_character_), class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(.factor_tally, match = function(x, table, ...) {
     if (identical(substitute(x), quote(row_codes)) && length(x) > 1024L) stop("rematched sparse factor observations to their observed codes")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expected <- list(codes = c(5L, 20L, 5001L), counts = c(1024L, 1024L, 512L),
     row_codes = as.integer(values))
   expect_identical(fn(values), expected)
@@ -892,11 +891,10 @@ test_that("sparse factor tallies group codes once while preserving explicit NA l
 test_that("quality reports collect both column metrics without a list of pairs", {
   data <- data.frame(f = factor(c("Unknown", NA, "ok")), value = c(1, NA, 2),
     text = c("", "plain", "N/A"))
-  fn <- check_na
-  environment(fn) <- list2env(list(lapply = function(X, FUN, ...) {
+  fn <- with_test_bindings(check_na, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(data))) stop("allocated a result list for quality counts")
     base::lapply(X, FUN, ...)
-  }), parent = environment(fn))
+  })
   for (d in list(data, data["f"])) {
     expect_identical(fn(d, show_all = TRUE)[["_data"]], check_na(d, show_all = TRUE)[["_data"]])
   }
@@ -904,12 +902,11 @@ test_that("quality reports collect both column metrics without a list of pairs",
 
 test_that("complete factor tallies keep their existing count vector", {
   x <- factor(rep(c("c", "a", "b"), each = 4L))
-  fn <- .factor_tally
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.factor_tally, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(counts)) && identical(i, seq_along(x)))
       stop("copied all observed factor counts")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .factor_tally(x))
   x <- x[x != "a"]
   expect_identical(fn(x), .factor_tally(x))
@@ -918,23 +915,21 @@ test_that("complete factor tallies keep their existing count vector", {
 
 test_that("complete quality summaries order their original count vectors", {
   d <- data.frame(a = c(1, NA, 3), b = c("ok", "N/A", ""), z = c(NA, NA, 3))
-  fn <- check_na
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_count)) &&
         identical(i, seq_along(x))) stop("sliced all quality counts before ordering")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(capture_gt_data(fn(d, show_all = TRUE)),
                    capture_gt_data(check_na(d, show_all = TRUE)))
 })
 
 test_that("complete ordinary factors short circuit missing-value counts", {
   x <- structure(c(1L, 2L, 1L), levels = c("observation", NA_character_), class = c("ordered", "factor"))
-  fn <- .count_missing_values
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.count_missing_values, is.na = function(x) {
     if (is.factor(x) && !anyNA(unclass(x))) stop("allocated a complete factor missing mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), 0L)
   expect_identical(fn(c(x, NA)), 1L)
 })
@@ -942,11 +937,10 @@ test_that("complete ordinary factors short circuit missing-value counts", {
 test_that("special-value factor counts reuse whole level names", {
   values <- c("unknown", "not applicable", "known", "Another", NA_character_)
   x <- structure(rep(1:5, 12L), levels = values, class = "factor")
-  fn <- .count_special_values
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.count_special_values, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(levels(x)))) stop("copied a complete special factor dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), 24)
   expect_identical(fn(x, special = "known"), 24)
   expect_identical(fn(x, special = ".*"), 48)
@@ -954,32 +948,29 @@ test_that("special-value factor counts reuse whole level names", {
 
 test_that("unique character columns count special values without membership matching", {
   x <- c("UNKNOWN", paste0("identifier_", seq_len(600L)), "  ", NA_character_, "N/A")
-  fn <- .count_special_values
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(.count_special_values, "%in%" = function(x, table) {
     if (identical(substitute(table), quote(markers)) && !anyDuplicated(x)) stop("rematched unique observations to special values")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), 3)
   expect_identical(fn(x, special = "^identifier_10$"), 1)
   expect_identical(fn(c("N/A", "N/A", "test")), 2)
 })
 
 test_that("blank markers share the standard marker scan", {
-  fn <- .is_special_value
-  environment(fn) <- list2env(list(`%in%` = function(x, table) {
+  fn <- with_test_bindings(.is_special_value, `%in%` = function(x, table) {
     if (identical(table, "")) stop("matched normalized blanks a second time")
     base::`%in%`(x, table)
-  }), parent = environment(fn))
+  })
   x <- c("", " ", "\u2009\t", NA, "Canada", "Unknown case", "n/a", "--", "null")
   expect_identical(fn(x), c(TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE))
   expect_identical(fn(x, "^unknown"), c(FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
 })
 
 test_that("disabled special markers leave label text unscanned", {
-  fn <- .is_special_value
-  environment(fn) <- list2env(list(grepl = function(...) {
+  fn <- with_test_bindings(.is_special_value, grepl = function(...) {
     stop("normalized labels for disabled special markers")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c(" ", "Not available", NA), character()), rep(FALSE, 3L))
   expect_identical(fn(character()), logical())
 })
@@ -987,12 +978,11 @@ test_that("disabled special markers leave label text unscanned", {
 test_that("ordinary factor labels skip empty tally slices", {
   x <- factor(c("local", "regional", NA, "local"), levels = c("local", "regional", "unknown"))
   tally <- .factor_tally(x)
-  fn <- .count_special_values
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(.count_special_values, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(n)) && identical(substitute(i), quote(hit)) &&
         !any(i)) stop("subset a factor tally using all false markers")
     base::`[`(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, tally = tally), 0)
   expect_identical(fn(x, "local", tally = tally), 2)
 })
@@ -1001,21 +991,19 @@ test_that("wide sparse factor counts use the observed code dictionary", {
   row_codes <- rep(c(4L, 9000L, NA_integer_, 9000L), 260L)
   x <- structure(row_codes, levels = c(as.character(seq_len(8999L)), NA_character_),
                  class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(.factor_tally, duplicated = function(x, ...) {
     if (length(x) == length(row_codes)) stop("built a sparse factor row mask")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), list(codes = c(4L, 9000L), counts = c(260L, 520L), row_codes = row_codes))
   expect_identical(fn(rep(x[1L], 1040L))$counts, 1040L)
 })
 
 test_that("special marker counts reuse the predicate's missing handling", {
-  fn <- .count_special_values
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.count_special_values, is.na = function(x) {
     if (identical(substitute(x), quote(u))) stop("remasked missing special-value labels")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   x <- c("NA", NA_character_, "?", "valid", "NA")
   expect_identical(fn(x), 3)
   expect_identical(fn(addNA(x)), 3)
@@ -1024,12 +1012,11 @@ test_that("special marker counts reuse the predicate's missing handling", {
 })
 
 test_that("known zero percentages skip small positive flags", {
-  f <- check_na
-  environment(f) <- list2env(list(">" = function(e1, e2) {
+  f <- with_test_bindings(check_na, ">" = function(e1, e2) {
     if (length(e1) > 1L && e2 == 0 && identical(substitute(e1), quote(x)) && all(e1 == 0))
       stop("built small-percent flags for zero missingness")
     base::">"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = rep("normal", 2000L), b = rep("?", 2000L))
   out <- suppressMessages(f(d, show_all = TRUE))[["_data"]]
   expect_identical(out$missing_combined, rep("0 (0.0%)", 2L))
@@ -1038,11 +1025,10 @@ test_that("known zero percentages skip small positive flags", {
 })
 
 test_that("columns without missingness skip computing shading bands", {
-  f <- check_na
-  environment(f) <- list2env(list(findInterval = function(x, ...) {
+  f <- with_test_bindings(check_na, findInterval = function(x, ...) {
     if (length(x) && all(x == 0)) stop("built shade bands for unshaded rows")
     base::findInterval(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("x", "?"), b = c("x", "y"))
   out <- f(d, show_all = TRUE)
   expect_s3_class(out, "gt_tbl")
@@ -1050,11 +1036,10 @@ test_that("columns without missingness skip computing shading bands", {
 })
 
 test_that("empty special marker matches do not copy the category dictionary", {
-  fn <- .count_special_values
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.count_special_values, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(u)) && is.logical(i) && !any(i)) stop("unnecessary [ in .count_special_values")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   x <- rep(c("stable", "visible", NA_character_), 500L)
   expect_identical(fn(x), 0)
   expect_identical(fn(x, "^[s]"), 500)
@@ -1062,22 +1047,20 @@ test_that("empty special marker matches do not copy the category dictionary", {
 })
 
 test_that("special patterns without matches retain their remaining row indices", {
-  fn <- .is_special_value
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.is_special_value, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(remaining)) && is.logical(i) &&
         length(i) && all(i)) stop("unnecessary [ in .is_special_value")
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(c("abc", "def", "ghi", NA), c("abc", "not here", "ghi")), c(TRUE, FALSE, TRUE, FALSE))
   expect_identical(fn(c("A A", "B"), c("never", "\\bB\\b")), c(FALSE, TRUE))
 })
 
 test_that("one sparse factor code shares its count across all rows", {
-  fn <- .factor_tally
-  environment(fn) <- list2env(list("tabulate" = function(bin, ...) {
+  fn <- with_test_bindings(.factor_tally, "tabulate" = function(bin, ...) {
     if (length(bin) >= 1024L && identical(attr(bin, "n"), 1L)) stop("unnecessary tabulate in .factor_tally")
     base::tabulate(bin, ...)
-  }), parent = environment(fn))
+  })
   labels <- paste0("level", 1:3000)
   d <- factor(rep("level4", 1600L), levels = labels)
   expect_identical(fn(d), list(codes = 4L, counts = 1600L, row_codes = rep(4L, 1600L)))
@@ -1098,11 +1081,10 @@ test_that("one instance of every factor level takes its ordered count directly",
 })
 
 test_that("sorted unique sparse factor codes have known one-count tallies", {
-  fn <- .factor_tally
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(.factor_tally, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes)) && length(x) < 1024L && isFALSE(is.unsorted(x, strictly = TRUE))) stop("unexpected unique in .factor_tally")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   x <- structure(seq(1L, 220L, 3L), levels = paste0("item", 1:2000), class = "factor")
   expect_identical(fn(x), .factor_tally(x))
   expect_identical(fn(x[c(1L, NA_integer_, 1L)]), .factor_tally(x[c(1L, NA_integer_, 1L)]))
@@ -1110,11 +1092,10 @@ test_that("sorted unique sparse factor codes have known one-count tallies", {
 })
 
 test_that("all special factor labels count without subsetting tallies", {
-  fn <- .count_special_values
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.count_special_values, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(n)) && identical(substitute(i), quote(hit)) && all(i)) stop("unexpected [ in .count_special_values")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   x <- factor(rep(c("Unknown", "Blank", "?"), 100L))
   expect_equal(fn(x), 300)
   x <- factor(c(as.character(x), "known", NA_character_))
@@ -1123,11 +1104,10 @@ test_that("all special factor labels count without subsetting tallies", {
 })
 
 test_that("special marker normalization selects whitespace positions directly", {
-  fn <- .is_special_value
-  environment(fn) <- list2env(list("grepl" = function(pattern, x, ...) {
+  fn <- with_test_bindings(.is_special_value, "grepl" = function(pattern, x, ...) {
     if (identical(pattern, "[\\h\\v]")) stop("unexpected grepl in .is_special_value")
     base::grepl(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   x <- c("regional", " Unknown ", NA, "", "\t", "not\u00a0available", "a.b")
   expect_identical(fn(x), .is_special_value(x))
   expect_identical(fn(x, c("^Unknown$", "a[.]b")), .is_special_value(x, c("^Unknown$", "a[.]b")))
@@ -1203,11 +1183,10 @@ test_that("Count widely declared factor codes in a compact observed range", {
 })
 
 test_that("Count complete single-level factors without allocating bins", {
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(tabulate = function(bin, ...) {
+  fn <- with_test_bindings(.factor_tally, tabulate = function(bin, ...) {
     if (length(bin) == 4000L && !anyNA(bin)) stop("tabulated a complete one-level factor")
     base::tabulate(bin, ...)
-  }), parent = environment(fn))
+  })
   x <- structure(rep.int(1L, 4000L), levels = NA_character_, class = "factor")
   expect_identical(fn(x), list(codes = 1L, counts = 4000L, row_codes = rep.int(1L, 4000L)))
   dropped <- as.integer(x)
@@ -1245,11 +1224,10 @@ test_that("Validate each special marker expression only once", {
 })
 
 test_that("Repeated text missing markers need no dictionary", {
-  count <- .count_special_values
-  environment(count) <- list2env(list(unique = function(x, ...) {
+  count <- with_test_bindings(.count_special_values, unique = function(x, ...) {
     if (length(x) > 1024L) stop("hashed a constant character column")
     base::unique(x, ...)
-  }), parent = environment(count))
+  })
   expect_identical(count(rep.int(" Unknown ", 4096L)), 4096)
   expect_identical(count(rep.int("somewhere", 4096L)), 0)
   expect_identical(count(rep.int("special", 4096L), special = "^special$"), 4096)
@@ -1284,11 +1262,10 @@ test_that("Dense factor counts avoid bins for an unused suffix", {
   labels <- paste0("level", seq_len(18000L))
   codes <- rep(c(2L, 4L, 5L, NA_integer_), 6000L)
   f <- structure(codes, levels = labels, class = "factor")
-  tally <- .factor_tally
-  environment(tally) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  tally <- with_test_bindings(.factor_tally, tabulate = function(bin, nbins, ...) {
     if (nbins > 5L) stop("allocated bins for an unused factor suffix")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(tally))
+  })
   expect_identical(tally(f), .factor_tally(f))
   expect_identical(tally(f)$counts, rep(6000L, 3L))
   f[] <- NA
@@ -1297,11 +1274,10 @@ test_that("Dense factor counts avoid bins for an unused suffix", {
 
 test_that("Tied missingness columns retain input order without a sorting permutation", {
   d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 80L), sprintf("v%03d", 80:1)))
-  f <- check_na
-  environment(f) <- list2env(list(order = function(x, ...) {
+  f <- with_test_bindings(check_na, order = function(x, ...) {
     if (identical(substitute(x), quote(missing_count))) stop("sorted tied missingness counts")
     base::order(x, ...)
-  }), parent = environment(f))
+  })
   a <- suppressMessages(f(d, show_all = TRUE))
   b <- suppressMessages(check_na(d, show_all = TRUE))
   expect_identical(a[["_data"]], b[["_data"]])
@@ -1312,12 +1288,11 @@ test_that("Descending quality counts preserve the original ranked columns", {
   n <- 40L
   d <- as.data.frame(stats::setNames(lapply(n:1, function(k) c(rep(NA_integer_, k), seq_len(n - k))),
                                    paste0("column", n:1)))
-  f <- check_na
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(check_na, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(args[[1L]], quote(missing_count))) stop("sorted quality rows with determined order")
     base::order(...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, show_all = TRUE, special = character()))[["_data"]]
   expect_identical(run(f), run(check_na))
   expect_identical(run(f)$variable, names(d))
@@ -1325,13 +1300,12 @@ test_that("Descending quality counts preserve the original ranked columns", {
 
 test_that("Quality tables reuse the exact zero measure across columns", {
   d <- as.data.frame(stats::setNames(rep(list(c(NA_integer_, 1L, 2L)), 44L), paste0("x", 1:44)))
-  f <- check_na
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(check_na, sprintf = function(fmt, ...) {
     args <- list(...)
     if (identical(fmt, "%.0f (%s)") && length(args[[1L]]) == 44L && all(args[[1L]] == 0))
       stop("reformatted zero quality counts for every column")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, show_all = TRUE))[["_data"]]
   expect_identical(run(f), run(check_na))
   expect_identical(unique(run(f)$special_combined), "0 (0.0%)")
@@ -1341,10 +1315,9 @@ test_that("Disabling special markers counts missing data without scanning sentin
   d <- data.frame(text = c("unknown", NA, ""), num = c(1, NaN, NA_real_),
                   day = as.Date(c("2024-01-01", NA, "2024-01-03")),
                   group = ordered(c("unknown", "alpha", NA)))
-  f <- check_na
-  environment(f) <- list2env(list(.count_special_values = function(...) {
+  f <- with_test_bindings(check_na, .count_special_values = function(...) {
     stop("counted disabled special markers")
-  }), parent = environment(f))
+  })
   capture.output(expected <- check_na(d, special = character(), show_all = TRUE))
   capture.output(actual <- f(d, special = character(), show_all = TRUE))
   actual <- actual[["_data"]]
@@ -1360,10 +1333,9 @@ test_that("Sorted repeated sparse factor codes use their consecutive counts", {
   levels[k] <- NA_character_
   x <- structure(codes, levels = levels, class = c("ordered", "factor"))
   want <- .factor_tally(x)
-  legacy <- .factor_tally
-  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+  legacy <- with_test_bindings(.factor_tally, getNamespaceExports = function(ns) {
     setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
-  }), parent = environment(legacy))
+  })
   expect_identical(legacy(x), want)
   if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
     group <- vctrs::vec_group_id
@@ -1379,11 +1351,10 @@ test_that("Sorted repeated sparse factor codes use their consecutive counts", {
 
 test_that("All-missing numeric counts require no vector mask and retain infinities as observations", {
   x <- rep(c(NA_real_, NaN), 700L)
-  f <- .count_missing_values
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.count_missing_values, is.na = function(x) {
     if (length(x) == 1400L && all(base::is.na(x))) stop("made a mask for an entirely missing numeric vector")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), length(x))
   for (v in c(-Inf, Inf, 0)) expect_identical(f(replace(x, 51L, v)), length(x) - 1L)
 })
@@ -1406,13 +1377,12 @@ test_that("Descending sparse factor codes retain levels and unit counts", {
 test_that("Tied nonzero quality counts retain all table rows with one label", {
   n <- 64L
   d <- as.data.frame(setNames(rep(list(c("unknown", NA, "x", "ok")), n), paste0("v", seq_len(n))))
-  f <- check_na
-  environment(f) <- list2env(list(sprintf = function(fmt, ...) {
+  f <- with_test_bindings(check_na, sprintf = function(fmt, ...) {
     args <- list(...)
     if (identical(fmt, "%.0f (%s)") && length(args[[1L]]) == n)
       stop("formatted every tied nonzero quality count")
     base::sprintf(fmt, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d))[["_data"]]
   expect_identical(draw(f), draw(check_na))
   expect_identical(unique(draw(f)$missing_combined), "1 (25.0%)")
@@ -1422,13 +1392,12 @@ test_that("Filtered quality columns retain already descending missing counts", {
   n <- 45L
   d <- as.data.frame(setNames(lapply(n:0L, function(k) c(rep(NA_integer_, k), seq_len(n - k))),
                              paste0("field", n:0L)))
-  f <- check_na
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(check_na, order = function(...) {
     x <- list(...)[[1L]]
     if (is.numeric(x) && length(x) == n && all(x == seq.int(n, 1L)))
       stop("sorted descending filtered quality counts")
     base::order(...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, special = character()))[["_data"]]
   expect_identical(draw(f), draw(check_na))
   expect_identical(draw(f)$variable, names(d)[seq_len(n)])
@@ -1437,11 +1406,10 @@ test_that("Filtered quality columns retain already descending missing counts", {
 test_that("All-missing native logical vectors retain missingness totals without a full mask", {
   n <- 1500L
   x <- rep.int(NA, n)
-  f <- .count_missing_values
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.count_missing_values, is.na = function(x) {
     if (is.logical(x) && length(x) == n && !any(x, na.rm = TRUE)) stop("built a full all-missing logical mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), n)
   expect_identical(f(replace(x, n / 2L, TRUE)), n - 1L)
 })
@@ -1455,10 +1423,9 @@ test_that("Decreasing repeated sparse factor codes keep counts in level order", 
   labels[k] <- NA_character_
   x <- structure(codes, levels = labels, class = c("ordered", "factor"))
   expected <- list(codes = rev(keys), counts = rev(sizes), row_codes = codes)
-  legacy <- .factor_tally
-  environment(legacy) <- list2env(list(getNamespaceExports = function(ns) {
+  legacy <- with_test_bindings(.factor_tally, getNamespaceExports = function(ns) {
     setdiff(base::getNamespaceExports(ns), "vec_run_sizes")
-  }), parent = environment(legacy))
+  })
   expect_identical(legacy(x), expected)
   if (!"vec_run_sizes" %in% getNamespaceExports("vctrs")) return(invisible(NULL))
   group <- vctrs::vec_group_id
@@ -1496,11 +1463,10 @@ test_that("High active factor levels retain offsets and coded missing levels", {
   codes <- rep(c(k - 7L, NA_integer_, k, k - 2L), length.out = k + 4L)
   levels <- c(paste0("label", seq_len(k - 1L)), NA_character_)
   x <- structure(codes, levels = levels, class = "factor")
-  target <- .factor_tally
-  environment(target) <- list2env(list(tabulate = function(bin, nbins) {
+  target <- with_test_bindings(.factor_tally, tabulate = function(bin, nbins) {
     if (nbins >= k) stop("allocated the full high-level factor tally")
     base::tabulate(bin, nbins)
-  }), parent = environment(target))
+  })
   expect_identical(target(x), .factor_tally(x))
   expect_identical(target(x)$counts, rep(8193L, 3L))
   expect_identical(target(x)$codes, c(k - 7L, k - 2L, k))
@@ -1544,11 +1510,10 @@ test_that("Repeated quality factor dictionaries retain their marker counts", {
 test_that("Complete hms vectors use native missingness checks", {
   skip_if_not_installed("hms")
   seconds <- hms::hms(seconds = rep(1:12, 125L))
-  f <- .count_missing_values
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.count_missing_values, is.na = function(x) {
     if (inherits(x, "hms")) stop("allocated a complete hms missingness mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(seconds), 0L)
   for (v in list(c(0, NA, NaN), c(NA_real_, NaN), numeric())) {
     x <- hms::hms(seconds = v)
@@ -1583,11 +1548,10 @@ test_that("Middle ranges in wide factors tally only observed neighbours", {
   n <- 15700L
   key <- rep(c(6410L, 6450L, NA_integer_, 6410L, 6495L), n / 5L)
   x <- structure(key, levels = paste0("l", seq_len(12500L)), class = "factor")
-  fn <- .factor_tally
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(.factor_tally, tabulate = function(bin, nbins, ...) {
     if (nbins > 4000L) stop("allocated the complete wide middle factor dictionary")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), list(codes = c(6410L, 6450L, 6495L),
                                 counts = c(6280L, 3140L, 3140L), row_codes = key))
 })
@@ -1595,11 +1559,10 @@ test_that("Middle ranges in wide factors tally only observed neighbours", {
 test_that("Special text markers count ordered runs including repeated separate blocks", {
   x <- rep(c(" unknown ", "valid", " unknown ", NA_character_, "", "No data"),
            c(440L, 770L, 218L, 54L, 301L, 420L))
-  fn <- .count_special_values
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(.count_special_values, unique = function(x, ...) {
     if (length(x) > 1024L) stop("hashed all of the consecutive special text markers")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   for (marker in list(NULL, "^ unknown $", c("^valid$", "^$"))) {
     expect_identical(fn(x, marker), .count_special_values(x, marker))
   }
@@ -1608,11 +1571,10 @@ test_that("Special text markers count ordered runs including repeated separate b
 test_that("Wide ordered factor dictionaries only count observed runs", {
   lev <- sprintf("tag%05d", seq_len(8700L))
   codes <- rep(c(11L, 4000L, 8000L, 8600L), c(4000L, 2010L, 1060L, 2170L))
-  f <- .factor_tally
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(.factor_tally, tabulate = function(bin, nbins, ...) {
     if (nbins >= 8000L) stop("tabulated unused factor dictionary slots")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   for (rows in list(codes, rev(codes))) {
     x <- structure(rows, levels = lev, class = c("ordered", "factor"))
     expect_identical(f(x), .factor_tally(x))
@@ -1622,11 +1584,10 @@ test_that("Wide ordered factor dictionaries only count observed runs", {
 test_that("Ordinary factors count missing codes without materializing their method mask", {
   n <- 2800L
   values <- structure(rep(NA_integer_, n), levels = c("observed", NA_character_), class = "factor")
-  count <- .count_missing_values
-  environment(count) <- list2env(list(is.na = function(x) {
+  count <- with_test_bindings(.count_missing_values, is.na = function(x) {
     if (is.factor(x)) stop("materialized a factor missingness mask")
     base::is.na(x)
-  }), parent = environment(count))
+  })
   expect_identical(count(values), n)
   values[1:3] <- structure(c(2L, 1L, NA_integer_), levels = levels(values), class = "factor")
   expect_equal(count(values), sum(is.na(values)))
@@ -1650,23 +1611,21 @@ test_that("Compact observed factor bins need one row offset", {
   x <- structure(rep(c(75L, NA_integer_, 71L, 78L), n / 4L),
     levels = paste0("unused", seq_len(2800L)), class = "factor")
   expected <- .factor_tally(x)
-  f <- .factor_tally
-  environment(f) <- list2env(list("+" = function(a, b) {
+  f <- with_test_bindings(.factor_tally, "+" = function(a, b) {
     if (length(a) == n && identical(b, 1L)) stop("allocated a second compact factor offset")
     .Primitive("+")(a, b)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), expected)
 })
 
 test_that("Missing-only reports do not build a mask for an entirely missing factor", {
   d <- data.frame(empty = factor(rep(NA_character_, 1800L), levels = c("a", "b")),
                   partial = factor(rep(c(NA, "a"), 900L), exclude = NULL))
-  f <- check_na
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(check_na, is.na = function(x) {
     if (identical(substitute(x), quote(codes)) && length(x) == nrow(d))
       stop("allocated a missing-only factor mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   actual <- f(d, special = character(), show_all = TRUE)
   expected <- check_na(d, special = character(), show_all = TRUE)
   expect_identical(actual, expected)
@@ -1692,11 +1651,10 @@ test_that("Native calendar missing counts check their storage only once", {
 test_that("Factor tallies keep a narrow code dictionary with missing boundary rows", {
   raw <- c(NA_integer_, rep(c(9002L, 9004L, 9008L), 4000L), NA_integer_)
   x <- structure(raw, levels = sprintf("L%d", 1:12000), class = "factor")
-  f <- .factor_tally
-  environment(f) <- list2env(list(tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
+  f <- with_test_bindings(.factor_tally, tabulate = function(bin, nbins = max(1L, bin, na.rm = TRUE)) {
     if (nbins > 4096L) stop("allocated an unused factor tally prefix")
     base::tabulate(bin, nbins)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), list(codes = c(9002L, 9004L, 9008L),
                               counts = rep.int(4000L, 3L), row_codes = raw))
 })
@@ -1706,12 +1664,11 @@ test_that("Filtered missingness rows retain stable ties without sorting the inve
   d <- vctrs::new_data_frame(stats::setNames(cols, sprintf("item%02d", 1:45)))
   run <- function(fn) utils::capture.output(result <- fn(d, show_all = FALSE))
   ref <- run(check_na)
-  f <- check_na
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(check_na, order = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(counts)))
       stop("resorted already ordered filtered missingness counts")
     base::order(...)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), ref)
 })
 
@@ -1768,25 +1725,23 @@ test_that("Special marker detection leaves ordinary phrase spacing untouched", {
   values <- c("not available", "Not  available", "  Unknown", "Not\tavailable",
               "not\u00a0available", "label regular", "\n", "not applicable", NA)
   expected <- c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, FALSE)
-  f <- .is_special_value
-  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(.is_special_value, gsub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "[\\h\\v]+") &&
         ("not available" %in% x || "label regular" %in% x))
       stop("normalized already ordinary phrase spacing")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(values), expected)
   expect_identical(f(values, "^not available$"), c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
 })
 
 test_that("All-missing integers and flags need only one finite-range sentinel", {
-  fn <- .count_missing_values
-  environment(fn) <- list2env(list(max = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(.count_missing_values, max = function(..., na.rm = FALSE) {
     args <- list(...)
     if (length(args) == 2L && (is.integer(args[[2L]]) || is.logical(args[[2L]])) &&
         length(args[[2L]]) >= 1024L) stop("rescanned absent integer storage for a maximum")
     base::max(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(rep.int(NA_integer_, 1440L)), 1440L)
   expect_identical(fn(rep.int(NA, 1440L)), 1440L)
   values <- c(NA_real_, Inf, rep.int(NA_real_, 1438L))
@@ -1796,11 +1751,10 @@ test_that("All-missing integers and flags need only one finite-range sentinel", 
 test_that("Full pattern matches keep the original native data frame", {
   d <- data.frame(x1 = c("known", NA), x2 = c(1, 2))
   expected <- suppressMessages(check_na(d, pattern = "^x"))
-  fn <- check_na
-  environment(fn) <- list2env(list("[" = function(x, ...) {
+  fn <- with_test_bindings(check_na, "[" = function(x, ...) {
     if (rlang::is_reference(x, d)) stop("copied all columns after a full pattern match")
     base::`[`(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(suppressMessages(fn(d, pattern = "^x")), expected)
   expect_identical(suppressMessages(check_na(d, pattern = "^x2")), suppressMessages(check_na(d["x2"])))
 })
@@ -1825,11 +1779,10 @@ test_that("Shared native calendar columns reuse their missing counts", {
 
 test_that("Factors without declared levels use their known missing count", {
   value <- factor(rep(NA_character_, 1430L))
-  f <- .count_missing_values
-  environment(f) <- list2env(list(unclass = function(x) {
+  f <- with_test_bindings(.count_missing_values, unclass = function(x) {
     if (is.factor(x) && !nlevels(x)) stop("read every factor code without any declared levels")
     base::unclass(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(value), length(value))
   explicit <- addNA(ordered(rep(c("yes", NA), 715L)))
   explicit <- structure(replace(as.integer(explicit), 6L, NA_integer_),
@@ -1842,12 +1795,11 @@ test_that("Unordered sparse factors skip the full descending code allocation", {
   codes[[13L]] <- NA_integer_
   categories <- c(sprintf("k%05d", seq_len(4998L)), NA_character_, "other")
   x <- structure(codes, levels = categories, class = "factor")
-  f <- .factor_tally
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.factor_tally, "-" = function(e1, e2) {
     if (missing(e2) && identical(substitute(e1), quote(row_codes)))
       stop("negated a whole unordered sparse factor")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   out <- f(x)
   expected <- tabulate(codes, nbins = length(categories))
   expect_identical(out[["codes"]], which(expected > 0L))
@@ -1861,12 +1813,11 @@ test_that("Special patterns reuse sparse matched row positions", {
   x[113L] <- "onehit"
   x[116L] <- "twohit"
   x[119L] <- "threehit"
-  f <- .is_special_value
-  environment(f) <- list2env(list("!" = function(x) {
+  f <- with_test_bindings(.is_special_value, "!" = function(x) {
     if (identical(substitute(x), quote(matched)) && length(x) > 1000L)
       stop("allocated a full complement mask for a sparse marker pattern")
     base::`!`(x)
-  }), parent = environment(f))
+  })
   patterns <- c("^absent$", "^onehit$", "^twohit$", "^threehit$")
   expect_identical(which(f(x, patterns)), c(113L, 116L, 119L))
 
@@ -1878,11 +1829,10 @@ test_that("Aliased packed factor columns validate their shared codes once", {
   v <- factor(rep(letters[1:8], length.out = n))
   d <- vctrs::new_data_frame(list(a = v, middle = factor(rep(c("m", "n"), each = n / 2L)), z = v))
   scans <- 0L
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list(unclass = function(x) {
+  f <- with_test_bindings(.factor_cell_counts, unclass = function(x) {
     if (rlang::is_reference(x, v)) scans <<- scans + 1L
     base::unclass(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
   expect_identical(scans, 1L)
 
@@ -1890,11 +1840,10 @@ test_that("Aliased packed factor columns validate their shared codes once", {
 
 test_that("Disabled marker reporting starts with known zero marker counts", {
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
-  f <- check_na
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(check_na, min = function(x, ...) {
     if (identical(substitute(x), quote(special_count))) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character(), show_all = TRUE)))
     out[["_data"]]
@@ -1904,21 +1853,19 @@ test_that("Disabled marker reporting starts with known zero marker counts", {
 
 test_that("Packed factor cell decoding does not divide its last remaining field", {
   d <- data.frame(a = factor(rep(1:4, 1200L)), b = factor(rep(1:3, 1600L)))
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("%/%" = function(a, b) {
+  f <- with_test_bindings(.factor_cell_counts, "%/%" = function(a, b) {
     if (identical(substitute(a), quote(id)) && b == 4L) stop("performed redundant work")
     base::"%/%"(a, b)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Quality reports with zero special markers skip their shading pass", {
   d <- data.frame(x = c(1, NA, 2), y = c(NA, 3, 5))
-  f <- check_na
-  environment(f) <- list2env(list(max = function(x, ...) {
+  f <- with_test_bindings(check_na, max = function(x, ...) {
     if (identical(substitute(x), quote(percent)) && length(x) == 2L && all(x == 0)) stop("performed redundant work")
     base::max(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
     out[["_data"]]
@@ -1927,11 +1874,10 @@ test_that("Quality reports with zero special markers skip their shading pass", {
 })
 
 test_that("Wholly missing factor rows need no level-frequency table", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("tabulate" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "tabulate" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes)) && length(x) == 2000L) stop("performed redundant work")
     base::"tabulate"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_character_, 2000L), levels = sprintf("g%04d", seq_len(1800L)))
   tally <- f(x)
   expect_identical(tally, .factor_tally(x))
@@ -1939,11 +1885,10 @@ test_that("Wholly missing factor rows need no level-frequency table", {
 })
 
 test_that("One-level factors with missing rows do not scan category bounds", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "min" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep("one", 1400L))
   x[700L] <- NA
   expect_identical(f(x), .factor_tally(x))
@@ -1952,11 +1897,10 @@ test_that("One-level factors with missing rows do not scan category bounds", {
 })
 
 test_that("Unequal endpoint counts avoid a full report uniformity check", {
-  f <- check_na
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(check_na, "min" = function(x, ...) {
     if (identical(substitute(x), quote(count)) && length(x) >= 32L) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   cols <- lapply(seq_len(36L), function(n) replace(seq_len(40L), seq_len(n), NA_integer_))
   d <- vctrs::new_data_frame(setNames(cols, sprintf("col%02d", seq_along(cols))))
   expect_identical(f(d)[["_data"]], check_na(d)[["_data"]])
@@ -1964,11 +1908,10 @@ test_that("Unequal endpoint counts avoid a full report uniformity check", {
 
 test_that("Constant text markers avoid computing consecutive run lengths", {
   values <- rep.int("Unknown", 1600L)
-  f <- .count_special_values
-  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+  f <- with_test_bindings(.count_special_values, getNamespaceExports = function(ns) {
     if (identical(ns, "vctrs")) stop("performed redundant work")
     base::getNamespaceExports(ns)
-  }), parent = environment(f))
+  })
   expect_identical(f(values), .count_special_values(values))
   expect_identical(f(values, special = "never matches"), 0)
   expect_identical(f(rep.int("", 1024L)), 1024)
@@ -1977,21 +1920,19 @@ test_that("Constant text markers avoid computing consecutive run lengths", {
 test_that("One-based sparse factor counts bin their observed codes directly", {
   x <- structure(rep(c(3L, 1L, 2L, NA_integer_), 360L),
                  levels = sprintf("f-%04d", seq_len(2000L)), class = "factor")
-  f <- .factor_tally
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "-" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes)) && length(x) == 1440L && min(x, na.rm = TRUE) == 1L) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), .factor_tally(x))
   expect_identical(f(x)$counts, rep.int(360L, 3L))
 })
 
 test_that("Keep populated compact factor bins without gathering them again", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "which" = function(x, ...) {
     if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   codes <- rep(c(23L, 21L, 22L, NA_integer_), 340L)
   x <- structure(codes, levels = as.character(seq_len(2500L)), class = "factor")
   counts <- tabulate(codes, nbins = 2500L)
@@ -2000,11 +1941,10 @@ test_that("Keep populated compact factor bins without gathering them again", {
 })
 
 test_that("Probe descending factor permutations before negating dense codes", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(.factor_tally, "-" = function(e1, e2) {
     if (missing(e2) && identical(substitute(e1), quote(row_codes))) stop("performed redundant work")
     if (missing(e2)) base::"-"(e1) else base::"-"(e1, e2)
-  }), parent = environment(f))
+  })
   codes <- c(1400L, 2:1399, 1L)
   x <- structure(codes, levels = as.character(seq_len(1400L)), class = "factor")
   counts <- tabulate(codes, nbins = 1400L)
@@ -2013,11 +1953,10 @@ test_that("Probe descending factor permutations before negating dense codes", {
 })
 
 test_that("Reuse the minimum code across high factor ranges", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "min" = function(x, ...) {
     if (identical(substitute(x), quote(last)) && length(list(...)[[1L]]) == 12000L) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   codes <- rep(c(5001L, 5003L, 5002L), 4000L)
   x <- structure(codes, levels = as.character(seq_len(10000L)), class = "factor")
   counts <- tabulate(codes, nbins = 10000L)
@@ -2026,11 +1965,10 @@ test_that("Reuse the minimum code across high factor ranges", {
 })
 
 test_that("Identify missing codes early in wide dense factors", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "seq.int" = function(x, ...) {
     if (identical(substitute(x), quote(1L))) stop("performed redundant work")
     base::"seq.int"(x, ...)
-  }), parent = environment(f))
+  })
   codes <- rep.int(NA_integer_, 10000L)
   x <- structure(codes, levels = as.character(seq_len(8400L)), class = "factor")
   counts <- tabulate(codes, nbins = 8400L)
@@ -2039,11 +1977,10 @@ test_that("Identify missing codes early in wide dense factors", {
 })
 
 test_that("Decode a single varying factor from retained cell positions", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "-" = function(x, ...) {
     if (identical(substitute(x), quote(kept))) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(c(1L, 3L), 2400L), levels = 1:3), b = factor("fixed"))
   got <- f(d, names(d), "n")
   expect_identical(as.integer(got$a), c(1L, 3L))
@@ -2051,42 +1988,38 @@ test_that("Decode a single varying factor from retained cell positions", {
 })
 
 test_that("End special marker searches once all remaining values match", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.is_special_value, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(remaining_values)) && identical(substitute(i), quote(-matched))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- c("a", "b", "a", NA_character_)
   expect_identical(f(x, c("^a$", "^b$", "z")), c(TRUE, TRUE, TRUE, FALSE))
 })
 
 test_that("Normalize wholly padded marker labels without a full subset copy", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.is_special_value, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(u)) && identical(substitute(i), quote(ws))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   labels <- c(" NA ", "  not  stated", " other ", "\u00a0unknown")
   expect_identical(f(labels), c(TRUE, TRUE, FALSE, TRUE))
 })
 
 test_that("Count fully marked character runs from their total length", {
-  f <- .count_special_values
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.count_special_values, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sizes))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
   expect_identical(f(rep(c("NA", "unknown"), each = 1200L)), 2400)
   expect_identical(f(rep(c("x", "y"), each = 1200L)), 0)
 })
 
 test_that("Count fully marked factor dictionaries from nonmissing rows", {
-  f <- check_na
-  environment(f) <- list2env(list(".factor_tally" = function(x, ...) {
+  f <- with_test_bindings(check_na, ".factor_tally" = function(x, ...) {
     if (is.factor(x)) stop("performed redundant work")
     .factor_tally(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep(c("missing", "NA", NA), 1600L)))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2096,11 +2029,10 @@ test_that("Count fully marked factor dictionaries from nonmissing rows", {
 })
 
 test_that("Skip marker dispatch for nontext data quality columns", {
-  f <- check_na
-  environment(f) <- list2env(list(".count_special_values" = function(x, ...) {
+  f <- with_test_bindings(check_na, ".count_special_values" = function(x, ...) {
     if (is.numeric(x)) stop("performed redundant work")
     .count_special_values(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2110,11 +2042,10 @@ test_that("Skip marker dispatch for nontext data quality columns", {
 })
 
 test_that("Reuse complete factor marker flags in dictionary order", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(previous_hits)) && identical(substitute(i), quote(tally$codes))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = factor(rep(c("missing", "yes", NA), 1600L)))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2124,11 +2055,10 @@ test_that("Reuse complete factor marker flags in dictionary order", {
 })
 
 test_that("Skip descending order checks for completely tied reports", {
-  f <- check_na
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(check_na, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(-missing_count))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 64L), paste0("v", 1:64)))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2138,11 +2068,10 @@ test_that("Skip descending order checks for completely tied reports", {
 })
 
 test_that("Order quality reports by missingness alone for tied marker totals", {
-  f <- check_na
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(check_na, "order" = function(x, ...) {
     if (identical(substitute(x), quote(missing_count)) && ...length() > 1L) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE, special = character())))
@@ -2152,11 +2081,10 @@ test_that("Order quality reports by missingness alone for tied marker totals", {
 })
 
 test_that("Select missing columns directly when markers are disabled", {
-  f <- check_na
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(check_na, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character())))
@@ -2166,11 +2094,10 @@ test_that("Select missing columns directly when markers are disabled", {
 })
 
 test_that("Reuse selected marker totals when sorting filtered columns", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(special_count)) && identical(substitute(i), quote(selected))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character())))
@@ -2180,11 +2107,10 @@ test_that("Reuse selected marker totals when sorting filtered columns", {
 })
 
 test_that("Keep already ranked quality counts in their source columns", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_count)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(setNames(rep(list(c("x", NA_character_, "yes")), 64L), paste0("v", 1:64)))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2194,11 +2120,10 @@ test_that("Keep already ranked quality counts in their source columns", {
 })
 
 test_that("Reuse missing-only report totals without a marker comparison", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(res_na$special_count > 0))) stop("performed redundant work")
     base::"sum"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character(), show_all = TRUE)))
@@ -2208,11 +2133,10 @@ test_that("Reuse missing-only report totals without a marker comparison", {
 })
 
 test_that("Skip the missingness shading pass when no selected column has gaps", {
-  f <- check_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(check_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(percent))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = 1:3, b = c("alpha", "beta", "yes"))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2222,11 +2146,10 @@ test_that("Skip the missingness shading pass when no selected column has gaps", 
 })
 
 test_that("Reuse complete shading band assignments in data quality tables", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(bands)) && identical(substitute(i), quote(rows))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(1, NA, 3), b = c("a", "NA", "yes"), c = c(NA, NA, 5))
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character())))
@@ -2236,22 +2159,20 @@ test_that("Reuse complete shading band assignments in data quality tables", {
 })
 
 test_that("Bypass marker dictionaries for factors without observed levels", {
-  f <- .count_special_values
-  environment(f) <- list2env(list(".is_special_value" = function(x, ...) {
+  f <- with_test_bindings(.count_special_values, ".is_special_value" = function(x, ...) {
     if (length(x) == 0L) stop("performed redundant work")
     .is_special_value(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_character_, 800L), levels = c("NA", "no"))
   expect_identical(f(x), 0)
   expect_identical(f(factor(c(NA, "NA"), exclude = NULL)), 1)
 })
 
 test_that("Count short sparse single-code factors without a sort or join", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   for (code in c(300L, NA_integer_)) {
     x <- structure(rep(code, 120L), levels = as.character(1:400), class = "factor")
     expect_identical(f(x), .factor_tally(x))
@@ -2259,64 +2180,58 @@ test_that("Count short sparse single-code factors without a sort or join", {
 })
 
 test_that("Retain sorted sparse dictionaries after duplicate removal", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   codes <- rep(c(2L, 100L, 190L), each = 40L)
   x <- structure(codes, levels = as.character(1:250), class = "factor")
   expect_identical(f(x), list(codes = c(2L, 100L, 190L), counts = rep(40L, 3L), row_codes = codes))
 })
 
 test_that("Start factor cell packing without an empty alias search", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(varying)) && !length(i)) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("y", "x"), 2400L))
   d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Use the validated key positions for restoring aliased cells", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(key == seq_along(key)))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("y", "x"), 2400L))
   d <- vctrs::new_data_frame(list(a = x, b = factor(rep("b", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Skip unmatched position remapping when every residual marker matches", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.is_special_value, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(remaining)) && identical(substitute(i), quote(matched))) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("NA", "absent", NA_character_, "unknown"), 500L)
   expect_identical(f(x, c("^NA$", "absent|unknown", "none")), !is.na(x))
 })
 
 test_that("Keep initial marker hits in source coordinates", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.is_special_value, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(remaining)) && identical(substitute(i), quote(matched)) && length(x) == 1600L) stop("performed redundant work")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("ok", "NA", "clean", "unknown"), 400L)
   expect_identical(f(x, c("absent", "^NA$", "unknown")), rep(c(FALSE, TRUE), 800L))
 })
 
 test_that("Keep dense factor counts in place across fully populated local ranges", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "which" = function(x, ...) {
     if (identical(substitute(x), quote(counts > 0L))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   levels <- as.character(seq_len(8192L))
   for (start in c(2801L, 8190L)) {
     codes <- rep(c(start, start + 2L, NA_integer_, start + 1L), 2200L)
@@ -2326,11 +2241,10 @@ test_that("Keep dense factor counts in place across fully populated local ranges
 })
 
 test_that("Skip empty regular expression validation in data quality reports", {
-  f <- check_na
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(check_na, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(special))) stop("performed redundant work")
     base::"vapply"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2340,11 +2254,10 @@ test_that("Skip empty regular expression validation in data quality reports", {
 })
 
 test_that("Check quality table column names without an inverse mask", {
-  f <- check_na
-  environment(f) <- list2env(list("!" = function(x, ...) {
+  f <- with_test_bindings(check_na, "!" = function(x, ...) {
     if (identical(substitute(x), quote(nzchar(names(data))))) stop("performed redundant work")
     base::"!"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2354,11 +2267,10 @@ test_that("Check quality table column names without an inverse mask", {
 })
 
 test_that("Use endpoint disagreement to rule out uniform marker counts", {
-  f <- check_na
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(check_na, "min" = function(x, ...) {
     if (identical(substitute(x), quote(special_count))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", "a"), b = c("b", NA), c = 1:2)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2368,11 +2280,10 @@ test_that("Use endpoint disagreement to rule out uniform marker counts", {
 })
 
 test_that("Bypass the descending quality probe for rising endpoints", {
-  f <- check_na
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(check_na, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(-missing_count))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
                             function(k) replace(1:40, seq_len(k), NA_integer_)))
   report <- function(fn) {
@@ -2383,11 +2294,10 @@ test_that("Bypass the descending quality probe for rising endpoints", {
 })
 
 test_that("Filter missing rows directly for unmarked quality reports", {
-  f <- check_na
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(check_na, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
     base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2397,11 +2307,10 @@ test_that("Filter missing rows directly for unmarked quality reports", {
 })
 
 test_that("Reuse the full missing count vector for inclusive quality filters", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(missing_count)) && identical(substitute(i), quote(selected))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", "a"), b = c("b", NA), c = c(NA, NA))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2411,11 +2320,10 @@ test_that("Reuse the full missing count vector for inclusive quality filters", {
 })
 
 test_that("Retain original variable names in already ranked quality reports", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(names(data))) && identical(substitute(i), quote(rows))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("yes", NA, NA), b = c(1, 3, NA), c = 1:3)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -2425,117 +2333,106 @@ test_that("Retain original variable names in already ranked quality reports", {
 })
 
 test_that("Postpone marker run lookup until a repeated text sample warrants it", {
-  f <- .count_special_values
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.count_special_values, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("not stated", "normal", "N/A", NA_character_), 450L)
   expect_identical(f(x), 900)
   expect_identical(f(x, "^N/A$"), 450)
 })
 
 test_that("Read complete factor cell frames without selecting every column", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(data)) && identical(substitute(i), quote(vars))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("a", "b"), 2400L))
   d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Compare a single preceding cell key without a list search", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(columns)) && identical(substitute(i), quote(varying))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("a", "b"), 2400L))
   d <- vctrs::new_data_frame(list(first = x, second = x, fixed = factor(rep("f", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Choose sparse factor sort direction from the first and last codes", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(2000:1, levels = 1:10000)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Reconstruct contiguous reversed factor levels from their endpoints", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
     base::"rev"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(2000:1, levels = 1:10000)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Count sparse first level observations without a row mask", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
     base::"is.na"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(1L, NA_integer_), 1300L), levels = 1:5000)
   expect_identical(f(x)$counts, 1300L)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Reuse occupied one based bins as sparse factor codes", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(.factor_tally, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(first - 1L))) stop("performed redundant work")
     if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(1L, 4L, 6L, NA_integer_), 300L), levels = 1:5000)
   expect_identical(f(x)$codes, c(1L, 4L, 6L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Defer dense factor run support lookup until after sampling", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "getNamespaceExports" = function(x, ...) {
     if (identical(substitute(x), quote("vctrs"))) stop("performed redundant work")
     base::"getNamespaceExports"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(3L, 17L, 24L, 81L), 3000L), levels = 1:9000)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Skip factor alias allocation when every cell dimension varies independently", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("!=" = function(e1, e2) {
+  f <- with_test_bindings(.factor_cell_counts, "!=" = function(e1, e2) {
     if (identical(substitute(e1), quote(key))) stop("performed redundant work")
     base::"!="(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Avoid testing for constant factors when every field is a varying key", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(.factor_cell_counts, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(sizes)) && identical(e2, 1L)) stop("performed redundant work")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   a <- factor(rep(c("a", "b"), 2500L))
   d <- vctrs::new_data_frame(list(a = a, b = a, c = factor(rep("x", length(a)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Rule out tied missing counts from unequal report endpoints", {
-  f <- check_na
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(check_na, "min" = function(x, ...) {
     if (identical(substitute(x), quote(missing_count))) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
                             function(k) replace(1:40, seq_len(k), NA_integer_)))
   report <- function(fn) {
@@ -2546,11 +2443,10 @@ test_that("Rule out tied missing counts from unequal report endpoints", {
 })
 
 test_that("Select all columns when tied marker counts are positive", {
-  f <- check_na
-  environment(f) <- list2env(list("+" = function(e1, e2) {
+  f <- with_test_bindings(check_na, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(missing_count))) stop("performed redundant work")
     if (missing(e2)) base::"+"(e1) else base::"+"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2560,11 +2456,10 @@ test_that("Select all columns when tied marker counts are positive", {
 })
 
 test_that("Check filtered quality report endpoints before testing descending order", {
-  f <- check_na
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(check_na, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(-counts))) stop("performed redundant work")
     base::"is.unsorted"(x, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(lapply(stats::setNames(1:40, paste0("v", 1:40)),
                             function(k) replace(1:40, seq_len(k), NA_integer_)))
   report <- function(fn) {
@@ -2575,11 +2470,10 @@ test_that("Check filtered quality report endpoints before testing descending ord
 })
 
 test_that("Count fully marked cached factor levels without another selection", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(tally$counts)) && !missing(i) && identical(substitute(i), quote(hit))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(setNames(rep(list(factor(c("missing", "unknown", NA))), 8L), letters[1:8]))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2589,11 +2483,10 @@ test_that("Count fully marked cached factor levels without another selection", {
 })
 
 test_that("Reuse complete marker totals as observed factor counts", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(tally$counts)) && { sums <<- sums + 1L; sums > 8L }) stop("performed redundant work")
     base::"sum"(x, ...)
-  }), parent = environment(f))
+  })
   sums <- 0L
   d <- as.data.frame(stats::setNames(rep(list(factor(c("unknown", "NA", NA))), 8L), letters[1:8]))
   report <- function(fn) {
@@ -2604,11 +2497,10 @@ test_that("Reuse complete marker totals as observed factor counts", {
 })
 
 test_that("Reuse full report order when every selected column has tied markers", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(selected)) && !missing(i) && identical(substitute(i), quote(order(counts, decreasing = TRUE)))) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2618,11 +2510,10 @@ test_that("Reuse full report order when every selected column has tied markers",
 })
 
 test_that("Skip marker percentages in disabled quality scans", {
-  f <- check_na
-  environment(f) <- list2env(list("/" = function(e1, e2) {
+  f <- with_test_bindings(check_na, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(special_count))) stop("performed redundant work")
     base::"/"(e1, e2)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, special = character())))
@@ -2632,11 +2523,10 @@ test_that("Skip marker percentages in disabled quality scans", {
 })
 
 test_that("Use the known positive count for quality shading", {
-  f <- check_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(check_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(percent))) stop("performed redundant work")
     base::"max"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", NA), b = c("unknown", "normal"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2646,11 +2536,10 @@ test_that("Use the known positive count for quality shading", {
 })
 
 test_that("Bypass empty quality style lookups for unshaded missingness", {
-  f <- check_na
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(check_na, "which" = function(x, ...) {
     if (identical(substitute(x), quote(lengths(missing_rows) > 0L))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", "ok"), b = 1:2)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = FALSE)))
@@ -2660,73 +2549,66 @@ test_that("Bypass empty quality style lookups for unshaded missingness", {
 })
 
 test_that("Reuse the dense factor sample for adjacent comparisons", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_tally, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(row_codes)) && !missing(i) && identical(substitute(i), quote(probe)) && { reads <<- reads + 1L; reads > 1L }) stop("performed redundant work")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   reads <- 0L
   x <- factor(rep(100:1, each = 100), levels = 1:8500)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Bypass distinct keys for short missing sparse factors", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("performed redundant work")
     base::"unique"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(NA_integer_, 30), levels = 1:5000)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Avoid ordering a complete pair of short sparse factor keys", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("sort" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "sort" = function(x, ...) {
     if (identical(substitute(x), quote(distinct))) stop("performed redundant work")
     base::"sort"(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(37, 2), 30), levels = 1:5000)
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Build the initial list of variable cell dimensions without a full mask", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "which" = function(x, ...) {
     if (identical(substitute(x), quote(sizes > 1L))) stop("performed redundant work")
     base::"which"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:2, 3000)), b = factor(rep(1:3, 2000)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Use a trailing missing number to bypass a redundant presence scan", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c(1:5000, NA_integer_)), 1L)
   expect_identical(f(c(rep(TRUE, 3000L), NA)), 1L)
 })
 
 test_that("Count special text runs using cumulative ends", {
-  f <- .count_special_values
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.count_special_values, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("unknown", "a", NA, "unknown"), each = 400L)
   expect_identical(f(x), 800)
   expect_identical(f(x, "a"), 400)
 })
 
 test_that("Check both sparse factor endpoints before allocating a missingness mask", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(c(NA_integer_, 2L, 3L, 2L), levels = as.character(1:5000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, 2:3)
@@ -2734,11 +2616,10 @@ test_that("Check both sparse factor endpoints before allocating a missingness ma
 })
 
 test_that("Count a short sparse factor with one observed code and missing values directly", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "match" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(c(NA_integer_, 49L, 49L), 17L), levels = as.character(1:5000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, 49L)
@@ -2746,11 +2627,10 @@ test_that("Count a short sparse factor with one observed code and missing values
 })
 
 test_that("Count two short sparse factor levels by complement", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "match" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(c(400L, 2L, 400L), 300L), levels = as.character(1:5000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, c(2L, 400L))
@@ -2758,11 +2638,10 @@ test_that("Count two short sparse factor levels by complement", {
 })
 
 test_that("Skip the minimum scan for sparse codes starting at the first level", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "min" = function(x, ...) {
     if (identical(substitute(x), quote(last))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(c(1L, 3L, NA_integer_), 500L), levels = as.character(1:5000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, c(1L, 3L))
@@ -2770,11 +2649,10 @@ test_that("Skip the minimum scan for sparse codes starting at the first level", 
 })
 
 test_that("Test dense factor repetition before probing descending order", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "-" = function(x, ...) {
     if (identical(substitute(x), quote(sampled))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(8192:1, 2L), levels = as.character(1:8192), class = "factor")
   y <- f(x)
   expect_identical(y$codes, 1:8192)
@@ -2782,11 +2660,10 @@ test_that("Test dense factor repetition before probing descending order", {
 })
 
 test_that("Rule out high bin sampling from the first dense factor code", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("seq.int" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "seq.int" = function(x, ...) {
     if (identical(substitute(x), quote(1L)) && identical(list(...)[[1L]], 12000L)) stop("redundant seq.int call")
     base::`seq.int`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(c(1L, 9800L), 6000L), levels = as.character(1:10000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, c(1L, 9800L))
@@ -2794,11 +2671,10 @@ test_that("Rule out high bin sampling from the first dense factor code", {
 })
 
 test_that("Skip the maximum scan for sparse codes ending at the final level", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- structure(rep(c(4999L, 5000L), 900L), levels = as.character(1:5000), class = "factor")
   y <- f(x)
   expect_identical(y$codes, 4999:5000)
@@ -2806,21 +2682,19 @@ test_that("Skip the maximum scan for sparse codes ending at the final level", {
 })
 
 test_that("Reject oversized factor dimensions before searching for aliases", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(columns))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(1:5000), b = factor(rep(1:2, 2500L)))
   expect_null(f(d, names(d), "n"))
 })
 
 test_that("Reuse initial cell keys for an entirely varying factor frame", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:2, each = 2500L)), b = factor(rep(2:1, 2500L)))
   z <- f(d, names(d), "n")
   expect_identical(z$n, rep.int(1250L, 4L))
@@ -2828,11 +2702,10 @@ test_that("Reuse initial cell keys for an entirely varying factor frame", {
 })
 
 test_that("Bypass minimum frequency calculation for constant cell keys", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "min" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep("a", 4096)), b = ordered(rep("b", 4096)))
   z <- f(d, names(d), "n")
   expect_identical(z$n, 4096L)
@@ -2840,11 +2713,10 @@ test_that("Bypass minimum frequency calculation for constant cell keys", {
 })
 
 test_that("Decode factor cells with a direct reverse iterator", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("rev" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "rev" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(vars)))) stop("redundant rev call")
     base::`rev`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:2, each = 2500L)), b = factor(rep(2:1, 2500L)))
   z <- f(d, names(d), "n")
   expect_identical(z$n, rep.int(1250L, 4L))
@@ -2852,11 +2724,10 @@ test_that("Decode factor cells with a direct reverse iterator", {
 })
 
 test_that("Reuse the identity index when marking sparse cell aliases", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(key))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:2, 2500L))
   d <- structure(list(a = x, b = x), class = "data.frame", row.names = 1:5000)
   z <- f(d, names(d), "n")
@@ -2865,62 +2736,56 @@ test_that("Reuse the identity index when marking sparse cell aliases", {
 })
 
 test_that("Search an unmatched dictionary directly with the last custom pattern", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(.is_special_value, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c("x", "missing", NA, "X", "b")
   expect_identical(f(x, c("^none$", "^x$")), c(TRUE, FALSE, FALSE, TRUE, FALSE))
 })
 
 test_that("Reuse the native missingness probe for long vector endpoints", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(x[[length(x)]])) || identical(substitute(x), quote(x[[n]]))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(seq_len(20000L)), 0L)
   expect_identical(f(c(rep(0, 1023L), NA_real_)), 1L)
   expect_identical(f(rep(NaN, 5000L)), 5000L)
 })
 
 test_that("Detect leading gaps before scanning long numeric columns", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(NaN, rep(2, 2047L))
   expect_identical(f(x), 1L)
 })
 
 test_that("Exclude observed interior values from all missing range checks", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "min" = function(x, ...) {
     if (identical(substitute(x), quote(Inf))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(NA_real_, 2048L)
   x[[1024L]] <- 0
   expect_identical(f(x), 2047L)
 })
 
 test_that("Skip whitespace matching for an entirely absent custom dictionary", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("grep" = function(x, ...) {
+  f <- with_test_bindings(.is_special_value, "grep" = function(x, ...) {
     if (identical(substitute(x), quote(changed_space))) stop("redundant grep call")
     base::`grep`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(rep(NA_character_, 2048L), c("NA", "N/A")), logical(2048L))
 })
 
 test_that("Use a known trailing gap to select present marker strings", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.is_special_value, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(u))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("red", "na", NA), c("na", "blue")), c(FALSE, TRUE, FALSE))
 })
 
@@ -2940,223 +2805,201 @@ test_that("Reuse the first custom marker match summary", {
 })
 
 test_that("Avoid an all hit reduction when the first pattern missed everything", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("all" = function(x, ...) {
+  f <- with_test_bindings(.is_special_value, "all" = function(x, ...) {
     if (identical(substitute(x), quote(hit))) stop("redundant all call")
     base::`all`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("y", "z", "ok"), 512L)
   patterns <- c("^x$", "^y$", "^z$")
   expect_identical(f(x, patterns), .is_special_value(x, patterns))
 })
 
 test_that("Use a full dictionary hit vector when a later marker covers all rows", {
-  f <- .is_special_value
-  environment(f) <- list2env(list("[<-" = function(x, i, ...) {
+  f <- with_test_bindings(.is_special_value, "[<-" = function(x, i, ...) {
     if (identical(substitute(i), quote(remaining))) stop("redundant [<- call")
     base::`[<-`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(c("a", "b", NA), c("x", "[ab]", "y")), c(TRUE, TRUE, FALSE))
 })
 
 test_that("Use a missing trailing code to count a single factor level directly", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(1L, 2048L), NA), levels = seq_len(1L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Read a single observed sparse factor code without sorting", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(7L, levels = seq_len(40L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Recognize constant short sparse factors before hashing codes", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(23L, 500L), levels = seq_len(2500L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Count a lone sparse first level with missing rows by tabulation", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("==" = function(x, y) {
+  f <- with_test_bindings(.factor_tally, "==" = function(x, y) {
     if (identical(substitute(x), quote(row_codes)) && identical(substitute(y), quote(code))) stop("redundant == call")
     base::`==`(x, y)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(1L, NA), 127L), levels = seq_len(500L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Read the maximum sparse level from a leading final code", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(5000L, 4998L, 4999L), 400L), levels = seq_len(5000L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Use a final first-level code to bound a sparse factor range", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "min" = function(x, ...) {
     if (identical(substitute(x), quote(last))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(3L, 9L, 1L), 400L), levels = seq_len(5000L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Reject sorted sparse spans when their endpoints agree", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(ordered_codes))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(2L, 4200L, 2L), 400L), levels = seq_len(9000L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Stop all-missing dense factor checks on an observed middle code", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(NA, rep(2L, 2048L), NA), levels = seq_len(3L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Rule out dense factor uniformity from the middle observation", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "min" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c(rep(1L, 500L), rep(2L, 1000L), rep(1L, 500L)), levels = seq_len(5L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Return the typed empty tally for zero-row factors", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("is.unsorted" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "is.unsorted" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes))) stop("redundant is.unsorted call")
     base::`is.unsorted`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(integer(), levels = seq_len(32L))
   expect_identical(f(x), list(codes = integer(), counts = integer(), row_codes = integer()))
   expect_identical(f(factor(integer(), levels = 1L)), f(x))
 })
 
 test_that("Count a first-level pair without a full logical comparison", {
-  f <- .factor_tally
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(.factor_tally, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(row_codes == observed[[1L]]))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c(9L, 1L), 144L), levels = seq_len(600L))
   expect_identical(f(x), .factor_tally(x))
 })
 
 test_that("Validate a single frequency axis from its known size", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "max" = function(x, ...) {
     if (identical(substitute(x), quote(0L))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Bypass varying dimension searches for constant factor grids", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "which" = function(x, ...) {
     if (identical(substitute(x), quote(sizes > 1L))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Compare the last varying factor directly for adjacent aliases", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(columns)) && !missing(i) && identical(substitute(i), quote(varying))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(1:3, 2000L))
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = x, c = x)
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Skip alias discovery after retaining every nonconstant cell key", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("!=" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "!=" = function(x, ...) {
     if (identical(substitute(x), quote(key))) stop("redundant != call")
     base::`!=`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1L, 6000L)), b = factor(rep(1:2, 3000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Use the sole categorical column without extending the key list", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("c" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "c" = function(x, ...) {
     if (identical(substitute(x), quote(varying))) stop("redundant c call")
     base::`c`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Pack a pair of factor dimensions without creating an iterator", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(varying)) && !missing(i) && identical(substitute(i), quote(-1L))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(1:2, 3000L)), b = factor(rep(1:3, 2000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Recognize empty initial frequency bins before reducing counts", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "min" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("redundant min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep(2:3, 2500L), levels = 1:4))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Use scalar factor codes when the grid has no varying dimension", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("rep.int" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "rep.int" = function(x, ...) {
     if (identical(substitute(x), quote(1L))) stop("redundant rep.int call")
     base::`rep.int`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = factor(rep("x", 5000L)), b = factor(rep("y", 5000L)))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
 })
 
 test_that("Skip empty cached factor marker selections in quality summaries", {
-  f <- check_na
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(check_na, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(tally$counts)) && !missing(i) && identical(substitute(i), quote(hit))) stop("redundant [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- as.data.frame(stats::setNames(rep(list(factor(c("a", "b", NA))), 8L), letters[1:8]))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3166,11 +3009,10 @@ test_that("Skip empty cached factor marker selections in quality summaries", {
 })
 
 test_that("Reject tied special counts after finding a smaller interior count", {
-  f <- check_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(check_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(special_count))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", "ok"), b = c("yes", "no"), c = c("NA", "yes"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3180,11 +3022,10 @@ test_that("Reject tied special counts after finding a smaller interior count", {
 })
 
 test_that("Stop missing-count uniformity checks at a smaller interior total", {
-  f <- check_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(check_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(missing_count))) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3194,11 +3035,10 @@ test_that("Stop missing-count uniformity checks at a smaller interior total", {
 })
 
 test_that("Use the natural report order for tied filtered columns", {
-  f <- check_na
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(check_na, "order" = function(x, ...) {
     if (identical(substitute(x), quote(counts))) stop("redundant order call")
     base::`order`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d)))
@@ -3208,11 +3048,10 @@ test_that("Use the natural report order for tied filtered columns", {
 })
 
 test_that("Reuse known zero special percentages without recomputation", {
-  f <- check_na
-  environment(f) <- list2env(list("/" = function(x, ...) {
+  f <- with_test_bindings(check_na, "/" = function(x, ...) {
     if (identical(substitute(x), quote(special_count))) stop("redundant / call")
     base::`/`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3222,11 +3061,10 @@ test_that("Reuse known zero special percentages without recomputation", {
 })
 
 test_that("Derive marked column totals from a uniform dictionary count", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(res_na$special_count > 0))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", NA), b = c("yes", "NA"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3236,11 +3074,10 @@ test_that("Derive marked column totals from a uniform dictionary count", {
 })
 
 test_that("Derive missing column totals from an unmarked filter", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(res_na$missing_count > 0))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d)))
@@ -3250,11 +3087,10 @@ test_that("Derive missing column totals from an unmarked filter", {
 })
 
 test_that("Avoid range reductions on single report percentages", {
-  f <- check_na
-  environment(f) <- list2env(list("max" = function(x, ...) {
+  f <- with_test_bindings(check_na, "max" = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 1L) stop("redundant max call")
     base::`max`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, 1:9))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3264,11 +3100,10 @@ test_that("Avoid range reductions on single report percentages", {
 })
 
 test_that("Skip splitting one highlighted quality row into groups", {
-  f <- check_na
-  environment(f) <- list2env(list("split" = function(x, ...) {
+  f <- with_test_bindings(check_na, "split" = function(x, ...) {
     if (identical(substitute(x), quote(rows))) stop("redundant split call")
     base::`split`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(x = c(NA, 1:9), y = 1:10)
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3278,11 +3113,10 @@ test_that("Skip splitting one highlighted quality row into groups", {
 })
 
 test_that("Skip report column sums after establishing zero missingness", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(res_na$missing_count))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c("unknown", "ok"), b = c("yes", "no"), c = c("NA", "yes"))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3292,11 +3126,10 @@ test_that("Skip report column sums after establishing zero missingness", {
 })
 
 test_that("Skip summing unmarked columns in quality report footnotes", {
-  f <- check_na
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(check_na, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(res_na$special_count))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(a = c(NA, 2), b = c(0, 2), c = c(NA, 1))
   report <- function(fn) {
     invisible(capture.output(out <- fn(d, show_all = TRUE)))
@@ -3306,22 +3139,20 @@ test_that("Skip summing unmarked columns in quality report footnotes", {
 })
 
 test_that("Reuse a scalar missingness probe for the leading numeric value", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("is.na" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "is.na" = function(x, ...) {
     if (identical(substitute(x), quote(x[[1L]]))) stop("redundant is.na call")
     base::`is.na`(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(seq_len(4096L)), 0L)
   expect_identical(f(c(NA, rep(2L, 4095L))), 1L)
   expect_identical(f(rep(NA_real_, 4096L)), 4096L)
 })
 
 test_that("Probe both endpoints and the middle of a missingness column together", {
-  f <- .count_missing_values
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.count_missing_values, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("redundant anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   x <- numeric(4096L)
   x[[2048L]] <- NA
   expect_identical(f(x), 1L)

@@ -350,11 +350,10 @@ test_that("gtable panel bounds scan ordinary and area names together", {
   layout <- data.frame(name = c("panel-2-3", "panel-area", "background", "panel-notes"),
     t = c(2L, 1L, 1L, 1L), b = c(3L, 4L, 100L, 99L),
     l = c(2L, 2L, 1L, 1L), r = c(3L, 5L, 120L, 105L))
-  fn <- .grob_panel_bounds
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(.grob_panel_bounds, "%in%" = function(x, table) {
     if (identical(table, "panel-area")) stop("tested panel-area names separately")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(layout), c(t = 1L, b = 4L, l = 2L, r = 5L))
   expect_identical(fn(layout[4L, ]), c(t = 1L, b = 99L, l = 1L, r = 105L))
 })
@@ -362,22 +361,20 @@ test_that("gtable panel bounds scan ordinary and area names together", {
 test_that("mixed noncompound units need no nested operand inspection", {
   ordinary <- grid::unit.c(grid::unit(1, "cm"), grid::unit(.25, "npc"))
   expect_true(inherits(ordinary, "unit_v2"))
-  fn <- .grob_finite_unit
-  environment(fn) <- list2env(list(unclass = function(x) {
+  fn <- with_test_bindings(.grob_finite_unit, unclass = function(x) {
     if (identical(x, ordinary)) stop("disassembled noncompound grid layout units")
     base::unclass(x)
-  }), parent = environment(fn))
+  })
   expect_true(fn(ordinary))
   expect_false(fn(grid::unit(Inf, "cm")))
   expect_true(fn(grid::unit(1, "cm") + grid::unit(.25, "npc")))
 })
 
 test_that("grid units validate numeric extrema before compound operands", {
-  fn <- .grob_finite_unit
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(.grob_finite_unit, is.finite = function(x) {
     if (length(x) > 2L) stop("allocated finiteness flags for all grid units")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   expect_true(fn(grid::unit(seq_len(80L), "pt")))
   expect_false(fn(grid::unit(c(seq_len(80L), Inf), "pt")))
   expect_false(fn(grid::unit(c(1, NA, 2), "npc")))
@@ -390,11 +387,10 @@ test_that("one measured side grob uses its original size", {
   main <- gtable::gtable_add_grob(gtable::gtable(u, u), grid::rectGrob(),
                                   t = 1L, l = 1L, name = "panel")
   side <- grid::textGrob("Single margin")
-  f <- grob_add
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(grob_add, do.call = function(what, args, ...) {
     if (identical(what, grid::unit.pmax) && length(args) == 1L) stop("maximized one measured margin")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   a <- f(main, list(side), position = "top")
   b <- grob_add(main, side, position = "top")
   expect_identical(a$heights, b$heights)
@@ -418,11 +414,10 @@ test_that("Side grob lists retain the established numbered names", {
 })
 
 test_that("Large simple grid units use their existing numeric coefficients", {
-  f <- .grob_finite_unit
-  environment(f) <- list2env(list(as.numeric = function(x, ...) {
+  f <- with_test_bindings(.grob_finite_unit, as.numeric = function(x, ...) {
     if (inherits(x, "simpleUnit")) stop("converted native simple unit coefficients")
     base::as.numeric(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(grid::unit(rep.int(1, 1800L), "pt")), TRUE)
   expect_identical(f(grid::unit(c(1, NA_real_, 3), "pt")), FALSE)
   expect_identical(f(grid::unit(.5, "npc") + grid::unit(1, "pt")), TRUE)
@@ -448,12 +443,11 @@ test_that("Panel lookup screens other layout names before applying the strict ex
   layout <- data.frame(t = c(7L, 2L, rep(1L, 1500L)), b = c(9L, 8L, rep(5L, 1500L)),
                        l = c(4L, 3L, rep(1L, 1500L)), r = c(4L, 6L, rep(9L, 1500L)),
                        name = c("panel-2-1", "panel-area", rep("guide-box", 1500L)))
-  f <- .grob_panel_bounds
-  environment(f) <- list2env(list(grep = function(pattern, x, ...) {
+  f <- with_test_bindings(.grob_panel_bounds, grep = function(pattern, x, ...) {
     if (startsWith(pattern, "^(") && length(x) > 1500L)
       stop("applied the strict panel expression to unrelated grobs")
     base::grep(pattern, x, ...)
-  }), parent = environment(f))
+  })
   expected <- c(t = 2L, b = 9L, l = 3L, r = 6L)
   expect_identical(f(layout), expected)
   layout$name <- factor(layout$name)
@@ -465,11 +459,10 @@ test_that("Canonical single panel bounds need no pattern scan", {
                        t = c(1L, 2L, 1L), b = c(5L, 4L, 5L),
                        l = c(1L, 3L, 2L), r = c(6L, 5L, 2L))
   expected <- c(t = 2L, b = 4L, l = 3L, r = 5L)
-  fn <- .grob_panel_bounds
-  environment(fn) <- list2env(list(grep = function(pattern, x, ...) {
+  fn <- with_test_bindings(.grob_panel_bounds, grep = function(pattern, x, ...) {
     if (identical(x, "panel") || identical(x, "panel-area")) stop("matched a canonical panel name by regex")
     base::grep(pattern, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(layout), expected)
   layout$name[2L] <- "panel-area"
   expect_identical(fn(layout), expected)
@@ -478,12 +471,11 @@ test_that("Canonical single panel bounds need no pattern scan", {
 })
 
 test_that("A scalar native grid unit needs only one finite coefficient check", {
-  fn <- .grob_finite_unit
-  environment(fn) <- list2env(list(min = function(x, ...) {
+  fn <- with_test_bindings(.grob_finite_unit, min = function(x, ...) {
     if (identical(substitute(x), quote(coefficients)) && length(x) == 1L)
       stop("ranged a single simple grid unit")
     base::min(x, ...)
-  }), parent = environment(fn))
+  })
   expect_true(fn(grid::unit(0.8, "cm")))
   expect_false(fn(grid::unit(Inf, "npc")))
   expect_true(fn(grid::unit(c(1, 3), "cm")))

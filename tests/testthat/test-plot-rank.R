@@ -684,11 +684,10 @@ test_that("rank top scaling assigns the score column once", {
 })
 
 test_that("rank plots index requested plain groups in one pass", {
-  parser <- .pr_parse
-  environment(parser) <- list2env(list(`==` = function(x, y) {
+  parser <- with_test_bindings(.pr_parse, `==` = function(x, y) {
     if (length(x) == 100L) stop("repeated group lookup")
     base::`==`(x, y)
-  }), parent = environment(parser))
+  })
   data <- data.frame(group = rep(letters[1:5], each = 20L), name = paste0("F", 1:100),
                      value = 1:100)
   expected <- list(e = setNames(81:100, data$name[81:100]), absent = setNames(integer(), character()),
@@ -795,9 +794,7 @@ test_that("ranked group scaling uses the already partitioned frames", {
     value = c(7L, 3L, 3L, 1L, 6L, 5L, 4L, 2L))
   args <- list(data = x, group_col = "group", name_col = "name", value_col = "value",
     max_show = 3, return_type = "data")
-  fn <- PlotRank
-  environment(fn) <- list2env(list(split = function(...) stop("ranked rows were grouped again")),
-    parent = environment(fn))
+  fn <- with_test_bindings(PlotRank, split = function(...) stop("ranked rows were grouped again"))
   for (mode in c("group", "top_n")) {
     args$value_scale <- mode
     expect_identical(do.call(fn, args), do.call(PlotRank, args))
@@ -880,13 +877,12 @@ test_that("unnamed ranking observations do not clean synthetic missing labels", 
 test_that("ranked rows use group order from score vectors before expanding", {
   d <- data.frame(group = factor(rep(c("B", "A", "C"), each = 5L), levels = c("A", "B", "C", "unused")),
     label = rep(letters[1:5], 3L), score = c(1:5, 8:12, rep(NA_real_, 5L)))
-  fn <- PlotRank
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotRank, unique = function(x, ...) {
     if (identical(substitute(x), quote(plot_df[["Group"]])) ||
         identical(deparse(substitute(x)), "plot_df$Group"))
       stop("grouped all displayed ranks a second time")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f, lv) f(d, group_col = "group", name_col = "label", value_col = "score",
     group_levels = lv, return_type = "data")
   for (lv in list(NULL, c("C", "B", "A"))) expect_identical(draw(fn, lv), draw(PlotRank, lv))
@@ -898,11 +894,10 @@ test_that("ranking label cleanup preserves legacy chained suffix order", {
   cases <- expand.grid(tails, tails, tails, stringsAsFactors = FALSE)
   labels <- paste0("HALLMARK_REACTOME_X_", cases[[1L]], cases[[2L]], cases[[3L]])
   values <- setNames(rev(seq_along(labels)), labels)
-  fn <- PlotRank
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(PlotRank, sub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "\\(\\+\\)$")) stop("scanned ranking scores for each sign suffix")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expected <- sub("\\(\\d+g\\)$", "", sub("\\(\\-\\)$", "", sub("\\(\\+\\)$", "", labels)))
   expected <- gsub("_", " ", sub("^HALLMARK_REACTOME_", "", trimws(expected)))
   out <- fn(values, max_show = length(values), return_type = "data")
@@ -911,11 +906,10 @@ test_that("ranking label cleanup preserves legacy chained suffix order", {
 
 test_that("group scaled rank plots check extrema after removing missing scores", {
   d <- c(a = 2, b = NA_real_, c = 4, d = 10)
-  fn <- PlotRank
-  environment(fn) <- list2env(list(range = function(x, ...) {
+  fn <- with_test_bindings(PlotRank, range = function(x, ...) {
     if (identical(x, c(a = 2, c = 4, d = 10))) stop("dispatched range for a cleaned full rank group")
     base::range(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, value_scale = "group", max_show = 2L)$data,
                    PlotRank(d, value_scale = "group", max_show = 2L)$data)
 })
@@ -923,11 +917,10 @@ test_that("group scaled rank plots check extrema after removing missing scores",
 test_that("complete top rank scaling uses displayed scalar extrema", {
   d <- matrix(as.double(c(8, 3, 6, 1, 5, 9, 2, 7)), ncol = 2L,
     dimnames = list(letters[1:4], c("x", "y")))
-  fn <- PlotRank
-  environment(fn) <- list2env(list(range = function(x, ...) {
+  fn <- with_test_bindings(PlotRank, range = function(x, ...) {
     if (identical(substitute(x), quote(part$Score))) stop("rebuilt an ordinary displayed ranking range")
     base::range(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, max_show = 3L, value_scale = "top_n", return_type = "data")
   expect_identical(run(fn), run(PlotRank))
 })
@@ -935,11 +928,10 @@ test_that("complete top rank scaling uses displayed scalar extrema", {
 test_that("facet rank labels use direct assignment for complete top flags", {
   d <- data.frame(Rank = rep(1:4, 2L), Score = 1:8, Group = rep(c("b", "a"), each = 4L),
     Label = letters[1:8], IsTop = rep(c(TRUE, TRUE, FALSE, FALSE), 2L))
-  fn <- .pr_facet
-  environment(fn) <- list2env(list(ifelse = function(test, yes, no) {
+  fn <- with_test_bindings(.pr_facet, ifelse = function(test, yes, no) {
     if (identical(substitute(test), quote(df$IsTop))) stop("repacked complete faceted rank flags")
     base::ifelse(test, yes, no)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, "red", "blue", 4, 3, NULL, "Score", 12, 2)$data
   expect_identical(run(fn), run(.pr_facet))
 })
@@ -964,14 +956,13 @@ test_that("all highlighted rank rows reuse their labelled frame", {
 
 test_that("single complete rank groups keep their score and label storage", {
   d <- data.frame(group = rep("one", 40L), name = paste0("item", seq_len(40L)), value = seq_len(40L))
-  fn <- .pr_parse
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(.pr_parse, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(scores)) && length(i) == length(x))
       stop("copied a complete score vector through group row positions")
     call <- sys.call()
     call[[1L]] <- base::`[`
     eval(call, parent.frame())
-  }), parent = environment(fn))
+  })
   read <- function(f, d) f(d, "group", "name", "value", NULL)
   expect_identical(read(fn, d), list(one = stats::setNames(d$value, d$name)))
   d$group[seq(1L, nrow(d), by = 2L)] <- "two"
@@ -980,11 +971,10 @@ test_that("single complete rank groups keep their score and label storage", {
 
 test_that("strictly ascending ordinary scores select ranks without sorting", {
   x <- stats::setNames(seq_len(1200L) / 10, paste0("p", 1:1200))
-  f <- PlotRank
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(PlotRank, order = function(...) {
     if (identical(list(...)[[1L]], x)) stop("reordered an already sorted score vector")
     base::order(...)
-  }), parent = environment(f))
+  })
   out <- f(x, max_show = 24L, return_type = "data")
   rows <- 1200:1177
   expect_identical(out$Score, unname(x[rows]))
@@ -993,24 +983,22 @@ test_that("strictly ascending ordinary scores select ranks without sorting", {
 
 test_that("top rank scaling reads the displayed endpoints", {
   d <- stats::setNames(c(24, 1.5, 22, 20, 13, 2), paste0("a", 1:6))
-  f <- PlotRank
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRank, min = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(scores)))
       stop("rescanned a sorted displayed rank interval")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   result <- f(d, max_show = 4L, value_scale = "top_n", return_type = "data")
   expect_identical(result$Score, (c(24, 22, 20, 13) - 13) / 11)
 })
 
 test_that("single ordinary rank panels keep their bound frame", {
   x <- stats::setNames(c(9.2, 5.5, 10.5, 10.5, 2.1), paste0("level", 1:5))
-  f <- PlotRank
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(PlotRank, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && identical(substitute(args), quote(all_df)))
       stop("bound one ordinary rank frame")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   out <- f(x, top_n = 3L, max_show = 4L, return_type = "data")
   expect_identical(out$Score, c(10.5, 10.5, 9.2, 5.5))
   expect_identical(out$Label, c("level3", "level4", "level1", "level2"))
@@ -1018,11 +1006,10 @@ test_that("single ordinary rank panels keep their bound frame", {
 
 test_that("complete rank group locations need no sequence comparison", {
   d <- data.frame(Group = "solo", Label = paste0("a", 1:20), Score = seq_len(20))
-  f <- .pr_parse
-  environment(f) <- list2env(list(seq_along = function(x) {
+  f <- with_test_bindings(.pr_parse, seq_along = function(x) {
     if (identical(substitute(x), quote(scores))) stop("recreated full rank group positions")
     base::seq_along(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "Group", "Label", "Score", NULL),
                    list(solo = stats::setNames(d$Score, d$Label)))
   d$Group[1L] <- "other"
@@ -1032,12 +1019,11 @@ test_that("complete rank group locations need no sequence comparison", {
 
 test_that("rank score lists keep all nonempty groups without slicing", {
   d <- data.frame(Group = rep(c("a", "b"), each = 4L), Label = letters[1:8], Score = 1:8)
-  f <- PlotRank
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(PlotRank, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(score_list)) && is.logical(i) && all(i))
       stop("sliced a complete rank group list")
     base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, group_col = "Group", name_col = "Label", value_col = "Score", return_type = "data"), PlotRank(d, group_col = "Group", name_col = "Label", value_col = "Score", return_type = "data"))
   d$Score[5:8] <- NA_integer_
   expect_equal(nrow(f(d, group_col = "Group", name_col = "Label", value_col = "Score", return_type = "data")), 4L)
@@ -1052,11 +1038,10 @@ test_that("rank plot size checks do not inspect input data", {
 })
 
 test_that("rank top markers reuse the returned rank sequence", {
-  fn <- PlotRank
-  environment(fn) <- list2env(list("rep" = function(x, ...) {
+  fn <- with_test_bindings(PlotRank, "rep" = function(x, ...) {
     if (is.logical(x) && length(x) == 1L && !is.na(x)) stop("unnecessary rep in PlotRank")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   x <- setNames(seq_len(12L), letters[1:12])
   for (k in c(0L, 4L, 30L)) {
     result <- fn(x, top_n = k, max_show = 9L, return_type = "data")
@@ -1067,11 +1052,10 @@ test_that("rank top markers reuse the returned rank sequence", {
 })
 
 test_that("one ordinary ranked group uses its scaled score vector directly", {
-  fn <- PlotRank
-  environment(fn) <- list2env(list("Map" = function(f, ...) {
+  fn <- with_test_bindings(PlotRank, "Map" = function(f, ...) {
     if (identical(substitute(list(...)), quote(list(all_df, orig_ranges)))) stop("unnecessary Map in PlotRank")
     base::Map(f, ...)
-  }), parent = environment(fn))
+  })
   x <- c(a = 0L, b = 1L, c = 3L, d = 10L)
   result <- fn(x, value_scale = "group", return_type = "data", max_show = 3L)
   expect_identical(result$Score, c(1, .3, .1))
@@ -1079,11 +1063,10 @@ test_that("one ordinary ranked group uses its scaled score vector directly", {
 })
 
 test_that("a single ranked group uses its known factor code", {
-  fn <- PlotRank
-  environment(fn) <- list2env(list("factor" = function(x, ...) {
+  fn <- with_test_bindings(PlotRank, "factor" = function(x, ...) {
     if (identical(substitute(x), quote(plot_df$Group)) && length(x) > 100L && length(unique(x)) == 1L) stop("unexpected factor in PlotRank")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   x <- stats::setNames(seq_len(400L), paste0("g", seq_len(400L)))
   d <- fn(x, max_show = 200L, return_type = "data")
   expect_identical(d, PlotRank(x, max_show = 200L, return_type = "data"))
@@ -1091,11 +1074,10 @@ test_that("a single ranked group uses its known factor code", {
 })
 
 test_that("rank facet labels reuse data when all rows are highlighted", {
-  fn <- .pr_facet
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(.pr_facet, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(df)) && identical(substitute(i), quote(top)) && all(i)) stop("unexpected [ in .pr_facet")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(Rank = rep(1:5, 2L), Score = 1:10, Label = letters[1:10],
     Group = factor(rep(c("a", "b"), each = 5L)), IsTop = TRUE)
   run <- function(f, d) f(d, "red", "grey50", 1, 1, "Ranks", "Score", 11, 2)
@@ -1131,11 +1113,10 @@ test_that("a leading tied maximum supplies capped ranks without sorting mixed sc
 })
 
 test_that("rank parses default datetime and duration groups without scanning rows per group", {
-  fn <- .pr_parse
-  environment(fn) <- list2env(list(`==` = function(e1, e2) {
+  fn <- with_test_bindings(.pr_parse, `==` = function(e1, e2) {
     if (identical(substitute(e1), quote(data[[group_col]])) && !is.na(e2)) stop("scanned a time group")
     base::`==`(e1, e2)
-  }), parent = environment(fn))
+  })
   for (groups in list(as.POSIXct("2026-01-01", tz = "UTC") + c(60, 0, 60, NA, 0),
                      as.POSIXlt(as.POSIXct("2026-01-01", tz = "UTC") + c(60, 0, 60, NA, 0)),
                      as.difftime(c(60, 0, 60, NA, 0), units = "mins"))) {
@@ -1150,9 +1131,8 @@ test_that("rank parses default datetime and duration groups without scanning row
 
 test_that("Keep existing stable descending rank orders", {
   x <- setNames(rep(seq(6000, 1), each = 2L), sprintf("v%05d", 1:12000))
-  plot <- PlotRank
-  environment(plot) <- list2env(list(sort = function(...) stop("sorted descending scores"),
-    order = function(...) stop("ordered descending scores")), parent = environment(plot))
+  plot <- with_test_bindings(PlotRank, sort = function(...) stop("sorted descending scores"),
+    order = function(...) stop("ordered descending scores"))
   actual <- plot(x, max_show = 77L, clean_names = FALSE, return_type = "data")
   expect_identical(actual$Label, names(x)[1:77])
   expect_identical(unname(actual$Score), unname(x[1:77]))
@@ -1160,11 +1140,10 @@ test_that("Keep existing stable descending rank orders", {
 
 test_that("Keep ordinary alphanumeric ranked labels without normalization", {
   x <- setNames(seq_len(201L), paste0("Gene", seq_len(201L)))
-  f <- PlotRank
-  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(PlotRank, sub = function(pattern, replacement, x, ...) {
     if (length(x) == 200L && all(startsWith(x, "Gene"))) stop("ran cleanup for already clean labels")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   actual <- f(x, clean_names = TRUE, return_type = "data")
   expect_identical(actual$Label, rev(names(x))[-201L])
 })
@@ -1173,11 +1152,10 @@ test_that("Mixed rank labels clean only the exceptional names", {
   labels <- paste0("Gene", seq_len(160L))
   labels[2:3] <- c("HALLMARK_A_B", "KEGG_C_D(4g)")
   scores <- setNames(rev(seq_along(labels)), labels)
-  f <- PlotRank
-  environment(f) <- list2env(list(gsub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(PlotRank, gsub = function(pattern, replacement, x, ...) {
     if (identical(pattern, "_") && length(x) > 2L) stop("cleaned unaffected rank labels")
     base::gsub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   d <- f(scores, max_show = length(scores), return_type = "data")
   labels[2:3] <- c("A B", "C D")
   expect_identical(as.character(d$Label), labels)
@@ -1187,12 +1165,11 @@ test_that("Repeated ranked pathway labels preserve all rows after shared cleanin
   labels <- rep(c("REACTOME_GENE_A(3g)", "KEGG_GENE_B(+)"), 768L)
   x <- stats::setNames(as.double(seq_along(labels)), labels)
   run <- function(fn) fn(x, top_n = 0, max_show = length(x), return_type = "data")
-  f <- PlotRank
-  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(PlotRank, sub = function(pattern, replacement, x, ...) {
     if (length(x) > 1024L && identical(substitute(x), quote(labels)))
       stop("cleaned each repeated ranked pathway label")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), run(PlotRank))
   expect_identical(head(run(PlotRank)$Label, 2L), c("GENE B", "GENE A"))
 })
@@ -1216,12 +1193,11 @@ test_that("A single occupied rank panel keeps unused factor levels", {
 test_that("Native Date rank panels retain their first-seen labels and scores", {
   day <- as.Date("2024-01-01") + rep(c(10, 3, NA, 2), 450L)
   d <- data.frame(g = day, label = paste0("feature", seq_along(day)), score = seq_along(day))
-  f <- .pr_parse
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, unique = function(x, ...) {
     if (identical(substitute(x), quote(grouping)) && identical(class(x), "Date"))
       stop("discovered Date panel keys separately from their row locations")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   want <- .pr_parse(d, "g", "label", "score", NULL)
   expect_identical(f(d, "g", "label", "score", NULL), want)
   expect_identical(names(want), as.character(unique(day)))
@@ -1230,12 +1206,11 @@ test_that("Native Date rank panels retain their first-seen labels and scores", {
 test_that("Rank panels with automatic row names retain their full output shape", {
   d <- matrix(seq_len(1280L), nrow = 160L, dimnames = list(NULL, paste0("panel", 1:8)))
   inputs <- list(d, structure(d + 0.125, dimnames = dimnames(d)))
-  f <- PlotRank
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(PlotRank, do.call = function(what, args, ...) {
     if (identical(what, base::rbind) && identical(substitute(args), quote(all_df)))
       stop("bound ranked panels with automatic row names")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   for (x in inputs) {
     draw <- function(fn) fn(x, top_n = 5L, max_show = 32L, return_type = "data")
     expect_identical(draw(f), draw(PlotRank))
@@ -1258,12 +1233,11 @@ test_that("One ordinary rank group keeps its score storage and feature names", {
 
 test_that("Identical rank labels need no table lookup after cleanup", {
   x <- stats::setNames(seq_len(1300L), rep.int("HALLMARK_A_pathway (15g)", 1300L))
-  f <- PlotRank
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(PlotRank, match = function(x, table, ...) {
     if (identical(substitute(x), quote(labels)) && length(x) > 1000L && length(table) == 1L)
       stop("matched an identical clean rank label")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(x, max_show = length(x), return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
@@ -1298,11 +1272,10 @@ test_that("Unique ordered rank factor groups use their one stored row position",
 test_that("Complete tied rank series keeps its input order without sorting", {
   count <- 8400L
   x <- stats::setNames(rep.int(2.5, count), paste0("term", seq_len(count)))
-  f <- PlotRank
-  environment(f) <- list2env(list(sort = function(x, ...) {
+  f <- with_test_bindings(PlotRank, sort = function(x, ...) {
     if (identical(substitute(x), quote(scores))) stop("sorted a complete tied rank series")
     base::sort(x, ...)
-  }), parent = environment(f))
+  })
   ranked <- f(x, max_show = count, top_n = 5L, return_type = "data")
   expect_identical(ranked, PlotRank(x, max_show = count, top_n = 5L, return_type = "data"))
   expect_identical(nrow(ranked), count)
@@ -1311,12 +1284,11 @@ test_that("Complete tied rank series keeps its input order without sorting", {
 test_that("A repeated descriptive rank label is normalized once and restored in order", {
   n <- 1500L
   x <- stats::setNames(seq_len(n), rep.int("HALLMARK_A_pathway (15g)", n))
-  f <- PlotRank
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotRank, unique = function(x, ...) {
     if (identical(substitute(x), quote(labels)) && length(x) == n)
       stop("hashed a uniform rank label")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(x, max_show = n, return_type = "data")
   expect_identical(draw(f), draw(PlotRank))
 })
@@ -1324,12 +1296,11 @@ test_that("A repeated descriptive rank label is normalized once and restored in 
 test_that("Small top selections from large integer scores keep the original sort result", {
   n <- 65536L
   x <- setNames(as.integer((as.double(seq_len(n)) * 5179) %% n), paste0("value", seq_len(n)))
-  f <- PlotRank
-  environment(f) <- list2env(list(order = function(x, ...) {
+  f <- with_test_bindings(PlotRank, order = function(x, ...) {
     if (is.integer(x) && length(x) == n && identical(substitute(x), quote(scores)))
       stop("ordered every integer rank score")
     base::order(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(x, top_n = 4L, max_show = 10L, return_type = "data")
   expect_identical(draw(f), draw(PlotRank))
 })
@@ -1381,12 +1352,11 @@ test_that("Top ascending rank ties keep their earlier row labels", {
   scores <- setNames(rep(c(-8.5, -.1, .75, 1.5, 7), c(4000, 2000, 2700, 4000, 12)),
                      paste0("r", seq_len(12712L)))
   n <- 19L
-  fn <- PlotRank
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(PlotRank, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(scores))) stop("sorted the full tied rank series")
     base::order(...)
-  }), parent = environment(fn))
+  })
   expected <- base::order(scores, decreasing = TRUE, method = "radix")[seq_len(n)]
   out <- fn(scores, max_show = n, top_n = 4L, clean_names = FALSE, return_type = "data")
   expect_identical(out$Label, names(scores)[expected])
@@ -1459,11 +1429,10 @@ test_that("Ordered duration rank groups preserve units and rows", {
 test_that("Many native matrix rank facets assemble into one table", {
   d <- matrix(rep(c(2L, 1L, 8L, NA_integer_, 8L, 3L), 63L), nrow = 6L,
               dimnames = list(NULL, paste0("panel", 1:63)))
-  f <- PlotRank
-  environment(f) <- list2env(list(data.frame = function(...) {
+  f <- with_test_bindings(PlotRank, data.frame = function(...) {
     if ("Group" %in% names(list(...))) stop("built a separate data frame for each matrix rank group")
     base::data.frame(...)
-  }), parent = environment(f))
+  })
   for (mode in c("none", "group", "top_n")) {
     run <- function(fn) fn(d, max_show = 4L, top_n = 2L, value_scale = mode, return_type = "data")
     expect_identical(run(f), run(PlotRank))
@@ -1472,36 +1441,33 @@ test_that("Many native matrix rank facets assemble into one table", {
 
 test_that("Monotone rank sources use their complete endpoint ranges", {
   x <- setNames(seq_len(1530L) * 1.25, paste0("f", seq_len(1530L)))
-  f <- PlotRank
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRank, min = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(v)))
       stop("scanned all ordered scores for their lower limit")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   draw <- function(fn, v) fn(v, max_show = 10L, top_n = 3L, value_scale = "group", return_type = "data")
   for (v in list(x, rev(x))) expect_identical(draw(f, v), draw(PlotRank, v))
 })
 
 test_that("Explicitly aligned rank groups retain their existing order", {
   mat <- matrix(1:80, nrow = 2L, dimnames = list(NULL, paste0("g", 1:40)))
-  f <- PlotRank
-  environment(f) <- list2env(list(intersect = function(x, y, ...) {
+  f <- with_test_bindings(PlotRank, intersect = function(x, y, ...) {
     if (identical(x, y)) stop("intersected an already aligned rank group order")
     base::intersect(x, y, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(mat, group_levels = colnames(mat), top_n = 1L, max_show = 2L, return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
 
 test_that("An explicit complete matrix selection keeps native column positions", {
   d <- matrix(seq_len(180L), nrow = 3L, dimnames = list(c("f1", "f2", "f3"), paste0("g", 1:60)))
-  f <- .pr_parse
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.pr_parse, match = function(x, table, ...) {
     if (identical(substitute(x), quote(selected)) && identical(x, table))
       stop("matched a complete ranked matrix group order")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "group", "item", "value", colnames(d)),
                    .pr_parse(d, "group", "item", "value", NULL))
 })
@@ -1509,12 +1475,11 @@ test_that("An explicit complete matrix selection keeps native column positions",
 test_that("Ordinary rank matrices validate their common score storage once", {
   m <- matrix(seq_len(600L), ncol = 30L,
               dimnames = list(paste0("feature", 1:20), paste0("group", 1:30)))
-  parser <- .pr_parse
-  environment(parser) <- list2env(list(inherits = function(x, what, ...) {
+  parser <- with_test_bindings(.pr_parse, inherits = function(x, what, ...) {
     if (is.integer(x) && length(x) == 20L && identical(what, "integer64"))
       stop("validated every rank matrix column separately")
     base::inherits(x, what, ...)
-  }), parent = environment(parser))
+  })
   for (selected in list(NULL, c("group17", "group2", "group29"))) {
     expect_identical(parser(m, "Group", "Name", "Value", selected),
       .pr_parse(m, "Group", "Name", "Value", selected))
@@ -1527,12 +1492,11 @@ test_that("Native matrix rank tables allocate only the final group codes", {
   d <- matrix(rep(c(5L, 8L, 1L, NA_integer_, 3L, 2L), 64L), nrow = 6L,
               dimnames = list(NULL, paste0("column", seq_len(64L))))
   groups <- colnames(d)[c(63L, 4L, 31L, 9L)]
-  draw <- PlotRank
-  environment(draw) <- list2env(list(rep.int = function(x, times) {
+  draw <- with_test_bindings(PlotRank, rep.int = function(x, times) {
     if (is.character(x) && length(x) == 1L && startsWith(x, "column"))
       stop("allocated per row matrix group strings")
     base::rep.int(x, times)
-  }), parent = environment(draw))
+  })
   for (mode in c("group", "top_n", "none")) {
     expect_identical(draw(d, groups = groups, max_show = 4L, top_n = 2L,
                           value_scale = mode, return_type = "data"),
@@ -1608,11 +1572,10 @@ test_that("Classed group-scaled rank scores are transformed in group vectors", {
 })
 
 test_that("Large ascending top rank cutoffs preserve exact stable ties", {
-  f <- .top_ascending_rows
-  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+  f <- with_test_bindings(.top_ascending_rows, findInterval = function(x, vec, ...) {
     if (length(vec) >= 8192L) stop("rescanned ascending scores to find the cutoff")
     base::findInterval(x, vec, ...)
-  }), parent = environment(f))
+  })
   base <- rep(seq_len(3000L), each = 5L)
   for (scores in list(base, c(-Inf, as.double(base), Inf, Inf), rep.int(0, 15000L))) {
     for (n in c(1L, 9L, 23L)) {
@@ -1639,12 +1602,11 @@ test_that("Rank label cleaning only sends possible score suffixes to its pattern
   ranks <- setNames(seq_along(labels), labels)
   run <- function(fn) fn(ranks, return_type = "data", max_show = length(labels))
   expected <- run(PlotRank)
-  f <- PlotRank
-  environment(f) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  f <- with_test_bindings(PlotRank, sub = function(pattern, replacement, x, ...) {
     if (grepl("d+g", pattern, fixed = TRUE) && any(!endsWith(x, ")")))
       stop("tested rank labels that cannot have a suffix")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(run(f), expected)
 })
 
@@ -1660,12 +1622,11 @@ test_that("An untied ordered top cutoff uses its immediate neighbours", {
 test_that("All-missing score groups can be dropped without a rank mask", {
   input <- cbind(empty = rep(c(NA_real_, NaN), 800L), observed = seq_len(1600L))
   rownames(input) <- paste0("item", seq_len(nrow(input)))
-  fn <- PlotRank
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotRank, is.na = function(x) {
     if (identical(substitute(x), quote(v)) && length(x) == 1600L)
       stop("masked every value of an empty rank group")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(input, return_type = "data"), PlotRank(input, return_type = "data"))
   expect_error(fn(input[, "empty", drop = FALSE], return_type = "data"), "No valid scores remain")
 })
@@ -1673,12 +1634,11 @@ test_that("All-missing score groups can be dropped without a rank mask", {
 test_that("Complete logical chart groups do not compare every value to each key", {
   d <- data.frame(group = rep(c(TRUE, FALSE, FALSE), 480L),
                   label = paste0("f", seq_len(1440L)), score = as.double(seq_len(1440L)))
-  parse <- .pr_parse
-  environment(parse) <- list2env(list(which = function(x, ...) {
+  parse <- with_test_bindings(.pr_parse, which = function(x, ...) {
     if (identical(substitute(x), quote(if (is.na(key)) is.na(grouping) else grouping == key)) &&
         length(x) == nrow(d)) stop("recomputed complete rank group comparisons")
     base::which(x, ...)
-  }), parent = environment(parse))
+  })
   expect_identical(parse(d, "group", "label", "score", NULL),
                    .pr_parse(d, "group", "label", "score", NULL))
 })
@@ -1688,12 +1648,11 @@ test_that("Rank label cleanup applies exact prefix rules only to possible databa
   names(x)[2:4] <- c(" HALLMARK_KEGG_Signal(2g)", "WP_Immune", "simple_name")
   run <- function(fn) fn(x, max_show = length(x), clean_names = TRUE)$data$Label
   reference <- run(PlotRank)
-  fn <- PlotRank
-  environment(fn) <- list2env(list(sub = function(pattern, replacement, x, ...) {
+  fn <- with_test_bindings(PlotRank, sub = function(pattern, replacement, x, ...) {
     if (grepl("HALLMARK", pattern, fixed = TRUE) && length(x) > 1000L)
       stop("replaced prefixes on every rank label")
     base::sub(pattern, replacement, x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(run(fn), reference)
   expect_identical(reference[2:4], c("Signal", "Immune", "simple name"))
 })
@@ -1701,12 +1660,11 @@ test_that("Rank label cleanup applies exact prefix rules only to possible databa
 test_that("Ranking repeated maxima keeps the earliest tied input rows", {
   scores <- stats::setNames(rep_len(c(1L, 9L, 3L, 2L, 9L, 7L), 9000L),
                             sprintf("row%d", 1:9000))
-  f <- PlotRank
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(PlotRank, order = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(scores)))
       stop("ordered the entire vector of tied maxima")
     base::order(...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(scores, max_show = 12L, return_type = "data")
   out <- run(f)
   expect_identical(out, run(PlotRank))
@@ -1738,11 +1696,10 @@ test_that("Rank panels diagnose packed grouping columns by their name", {
 
 test_that("Ranking detects all-missing logical scores without a full mask", {
   x <- stats::setNames(rep(NA, 1500L), paste0("feature", seq_len(1500L)))
-  f <- .pr_parse
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.pr_parse, is.na = function(x) {
     if (is.logical(x) && length(x) > 1024L) stop("allocated a ranking score missingness mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   d <- data.frame(name = names(x), value = unname(x))
   expect_identical(f(d, "group", "name", "value", NULL),
                    .pr_parse(d, "group", "name", "value", NULL))
@@ -1770,12 +1727,11 @@ test_that("Tied top ranks reuse the full range computed for group scaling", {
 test_that("A tied upper rank block needs no sorting or score copy", {
   scores <- c(seq_len(10000L), rep.int(15000L, 90L), rep.int(20000L, 90L))
   n <- 125L
-  f <- .top_ascending_rows
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.top_ascending_rows, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(scores)) && identical(substitute(i), quote(higher)))
       stop("copied tied upper rank scores")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
   expect_identical(f(scores, 40L), head(order(scores, decreasing = TRUE), 40L))
 })
@@ -1811,12 +1767,11 @@ test_that("Descending rank factor groups reuse their signed order keys", {
 
 test_that("Constant rank scores reuse their established scaled range", {
   scores <- stats::setNames(rep(2.5, 8195L), paste0("g", seq_len(8195L)))
-  f <- PlotRank
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(PlotRank, is.unsorted = function(x, ...) {
     if (identical(substitute(x), quote(scores)) && length(x) == 8195L)
       stop("rescanned tied scores after obtaining their constant range")
     base::is.unsorted(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(scores, max_show = 8L, value_scale = "group", return_type = "data")
   expect_identical(run(f), run(PlotRank))
 })
@@ -1825,12 +1780,11 @@ test_that("Large rank candidates use a partial threshold sample", {
 
   n <- 16000L
   scores <- withr::with_seed(701L, stats::setNames(sample(seq_len(n)) / n, sprintf("row%05d", seq_len(n))))
-  f <- PlotRank
-  environment(f) <- list2env(list(sort = function(x, ...) {
+  f <- with_test_bindings(PlotRank, sort = function(x, ...) {
     if (identical(substitute(x), quote(probe)) && length(x) == 1024L)
       stop("fully sorted the rank threshold sample")
     base::sort(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(scores, max_show = 18L)$data
   expect_identical(draw(f), draw(PlotRank))
 
@@ -1862,35 +1816,32 @@ test_that("A descending group range also establishes the order of its top ranks"
 })
 
 test_that("An isolated ascending rank cutoff uses its current index", {
-  f <- .top_ascending_rows
-  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+  f <- with_test_bindings(.top_ascending_rows, "findInterval" = function(x, ...) {
     if (identical(substitute(x), quote(cutoff))) stop("performed redundant work")
     base::"findInterval"(x, ...)
-  }), parent = environment(f))
+  })
   scores <- c(rep(-1L, 20L), seq_len(100L), rep(101L, 5L))
   n <- 8L
   expect_identical(f(scores, n), head(order(scores, decreasing = TRUE), n))
 })
 
 test_that("Omit missing-index scans for complete rank matrices", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("anyNA" = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, "anyNA" = function(x, ...) {
     if (identical(substitute(x), quote(indices))) stop("unnecessary anyNA call")
     base::`anyNA`(x, ...)
-  }), parent = environment(f))
+  })
   m <- matrix(1:8, 4L, dimnames = list(NULL, c("a", "b")))
   expect_identical(f(m, NULL, NULL, NULL, NULL), list(a = 1:4, b = 5:8))
 })
 
 test_that("Reuse the explicit missing rank level mask", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("is.na" = function(x) {
+  f <- with_test_bindings(.pr_parse, "is.na" = function(x) {
     if (identical(substitute(x), quote(labels))) {
       scans <<- scans + 1L
       if (scans > 1L) stop("unnecessary duplicate label mask")
     }
     base::is.na(x)
-  }), parent = environment(f))
+  })
   scans <- 0L
   x <- factor(c("a", "<NA>", NA, "b"), exclude = NULL)
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
@@ -1908,11 +1859,10 @@ test_that("Only look up numeric rank runs for ordered groups", {
 })
 
 test_that("Locate logical rank groups in a single match call", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("vapply" = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, "vapply" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("unnecessary vapply call")
     base::`vapply`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(FALSE, TRUE, NA), 400L)
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
@@ -1920,8 +1870,7 @@ test_that("Locate logical rank groups in a single match call", {
 })
 
 test_that("Keep encounter order for already ordered logical rank keys", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("order" = function(...) stop("unnecessary order call")), parent = environment(f))
+  f <- with_test_bindings(.pr_parse, "order" = function(...) stop("unnecessary order call"))
   x <- rep(c(FALSE, TRUE, NA), 400L)
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
@@ -1929,11 +1878,10 @@ test_that("Keep encounter order for already ordered logical rank keys", {
 })
 
 test_that("Avoid unused row positions for missing logical rank groups", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, "which" = function(x, ...) {
     if (exists("key", parent.frame(), inherits = FALSE) && is.na(parent.frame()$key)) stop("unnecessary which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c(NA, TRUE, FALSE), 400L)
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
@@ -1941,11 +1889,10 @@ test_that("Avoid unused row positions for missing logical rank groups", {
 })
 
 test_that("Check opposite rank factor endpoints before scanning for constant groups", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, "min" = function(x, ...) {
     if (identical(substitute(x), quote(raw_codes))) stop("unnecessary min call")
     base::`min`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(c("a", "b"), each = 700))
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
@@ -1953,11 +1900,10 @@ test_that("Check opposite rank factor endpoints before scanning for constant gro
 })
 
 test_that("Probe descending rank factor codes before allocating a signed copy", {
-  f <- .pr_parse
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(.pr_parse, "-" = function(x, ...) {
     if (identical(substitute(x), quote(raw_codes))) stop("unnecessary - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(rep(3:1, 500L))
   d <- data.frame(group = x, feature = paste0("id", seq_along(x)), score = seq_along(x))
   run <- function(fn) fn(d, "group", "feature", "score", groups = NULL)
@@ -1965,31 +1911,28 @@ test_that("Probe descending rank factor codes before allocating a signed copy", 
 })
 
 test_that("Recognise an ascending cutoff tied through the final score", {
-  f <- .top_ascending_rows
-  environment(f) <- list2env(list("floor" = function(x, ...) {
+  f <- with_test_bindings(.top_ascending_rows, "floor" = function(x, ...) {
     if (identical(substitute(x), quote((last + right) / 2))) stop("unnecessary floor call")
     base::`floor`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(1:9000, rep(9100L, 1100L))
   expect_identical(f(x, 120L), head(order(x, decreasing = TRUE), 120L))
 })
 
 test_that("Recognise a rank cutoff tied from the start of an ascending series", {
-  f <- .top_ascending_rows
-  environment(f) <- list2env(list("floor" = function(x, ...) {
+  f <- with_test_bindings(.top_ascending_rows, "floor" = function(x, ...) {
     if (identical(substitute(x), quote((left + first) / 2))) stop("unnecessary floor call")
     base::`floor`(x, ...)
-  }), parent = environment(f))
+  })
   x <- c(rep.int(1L, 10000L), 2:10)
   expect_identical(f(x, 30L), head(order(x, decreasing = TRUE), 30L))
 })
 
 test_that("Keep complete native rank sorts without copying the entire result", {
-  f <- PlotRank
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(PlotRank, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(sort(scores, decreasing = TRUE)))) stop("unnecessary [ call")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   values <- setNames(c(2, 5, 3, 1, 2), letters[1:5])
   run <- function(fn) fn(values, max_show = 5L, return_type = "data")
   expect_identical(run(f), run(PlotRank))

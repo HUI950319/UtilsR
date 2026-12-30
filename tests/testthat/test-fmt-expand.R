@@ -26,8 +26,7 @@ test_that("expansion preserves continuous scale controls and transformed data", 
   expect_s3_class(original$expand, "waiver")
   expect_identical(original$trans$name, "log-10")
   expect_null(p$scales$get_scales("y"))
-  expect_identical(ggplot2::ggplot_build(q)$data,
-                   ggplot2::ggplot_build(p)$data)
+  expect_identical(built$data, ggplot2::ggplot_build(p)$data)
 })
 
 test_that("expansion preserves discrete ordering and unused levels", {
@@ -283,8 +282,9 @@ test_that("changing expansion remains isolated from earlier plot results", {
   first <- fmt_expand(p, mult = 0.1)
   second <- fmt_expand(first, mult = 0.2, axis = "x")
   expect_equal(ggplot2::ggplot_build(first)$layout$panel_params[[1]]$x.range, c(0.8, 3.2))
-  expect_equal(ggplot2::ggplot_build(second)$layout$panel_params[[1]]$x.range, c(0.6, 3.4))
-  expect_equal(ggplot2::ggplot_build(second)$layout$panel_params[[1]]$y.range, c(0.8, 3.2))
+  panel <- ggplot2::ggplot_build(second)$layout$panel_params[[1]]
+  expect_equal(panel$x.range, c(0.6, 3.4))
+  expect_equal(panel$y.range, c(0.8, 3.2))
 })
 
 test_that("scale inference does not run layer statistics eagerly", {
@@ -522,7 +522,7 @@ test_that("computed categorical mappings retain native discrete scales", {
   expect_identical(built$data, native$data)
   expect_equal(built$plot$scales$get_scales("y")$expand,
                ggplot2::expansion(mult = 0.1))
-  expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+  expect_s3_class(ggplot2::ggplot_gtable(built), "gtable")
   expect_null(p$scales$get_scales("y"))
 })
 
@@ -552,7 +552,7 @@ test_that("statistic default mappings retain native position scales", {
                  ggplot2::expansion(mult = 0.1))
     expect_null(p$scales$get_scales(axis))
   }
-  expect_s3_class(ggplot2::ggplotGrob(q), "gtable")
+  expect_s3_class(ggplot2::ggplot_gtable(built), "gtable")
 })
 
 test_that("active mapping bindings are not evaluated during formatting", {

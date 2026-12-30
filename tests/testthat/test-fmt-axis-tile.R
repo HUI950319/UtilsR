@@ -722,21 +722,19 @@ test_that("axis tile labels reach the native guide in explicit break order", {
 })
 
 test_that("complete axis tile colors skip empty fallback assignments", {
-  fn <- .axis_tile_guide
-  environment(fn) <- list2env(list("[<-" = function(x, i, ..., value) {
+  fn <- with_test_bindings(.axis_tile_guide, "[<-" = function(x, i, ..., value) {
     if (identical(value, "grey70") && is.logical(i) && !any(i)) stop("assigned unused fallback axis colors")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.axis_tile_guide = fn)
   expect_true(nrow(axis_tile_rects(ggplot2::ggplotGrob(fmt_axisTile(axis_tile_plot(), axis_tile_colors)))) > 0L)
 })
 
 test_that("tile axes with no breaks skip empty label lookups", {
-  f <- .axis_tile_guide
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.axis_tile_guide, match = function(x, table, ...) {
     if (identical(x, c("a", "b")) && is.null(table)) stop("matched an axis without break labels")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   parent <- ggplot2::ggproto(NULL, ggplot2::GuideAxis, extract_key = function(...) NULL)
   scale <- ggplot2::scale_x_discrete(limits = c("a", "b"), breaks = NULL)
   guide <- f(parent, list(mode = "tile", check_names = FALSE))
@@ -796,12 +794,11 @@ test_that("Axis tiles respect a disabled scale guide and an explicit guide overr
 })
 
 test_that("Complete ordered axis tile guides reuse trained labels directly", {
-  f <- .axis_tile_guide
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.axis_tile_guide, match = function(x, table, ...) {
     if (identical(substitute(x), quote(values)) && identical(x, as.vector(table)))
       stop("matched aligned axis tile breaks")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   parent <- ggplot2::ggproto(NULL, ggplot2::GuideAxis)
   values <- sprintf("category%03d", seq_len(128L))
   scale <- ggplot2::scale_x_discrete()
@@ -837,12 +834,11 @@ test_that("Reordered unique axis tiles reuse their existing key positions", {
   parent <- ggplot2::guide_axis()
   settings <- list(mode = "tile", check_names = FALSE)
   want <- .axis_tile_guide(parent, settings)$extract_key(scale, "x")
-  f <- .axis_tile_guide
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.axis_tile_guide, match = function(x, table, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(table), quote(key$.value)))
       stop("matched unique reordered axis tile keys again")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(parent, settings)$extract_key(scale, "x"), want)
   expect_identical(want$.label, limits)
 })
@@ -972,12 +968,11 @@ test_that("Aligned tile breaks retain the parent guide label column", {
   scale$train(keys)
   parent <- ggplot2::guide_axis()
   settings <- list(mode = "tile", check_names = FALSE)
-  f <- .axis_tile_guide
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(.axis_tile_guide, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(key$.label)))
       stop("copied an already aligned axis tile label vector")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   result <- f(parent, settings)$extract_key(scale, "x")
   expected <- .axis_tile_guide(parent, settings)$extract_key(scale, "x")
   expect_identical(result, expected)
@@ -992,13 +987,12 @@ test_that("Ordered axis tiles avoid pairwise boundary comparisons", {
   colors <- stats::setNames(rep(c("red", "blue"), length.out = n), key$.value)
   info <- list(mode = "tile", check_names = FALSE, colors = colors, tile_border = NA,
                tile_border_width = .3, tile_height = .15)
-  f <- .axis_tile_guide
-  environment(f) <- list2env(list(pmin = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(.axis_tile_guide, pmin = function(..., na.rm = FALSE) {
     expr <- paste(deparse(substitute(list(...))), collapse = " ")
     if (grepl("key$.fmt_lower, key$.fmt_upper", expr, fixed = TRUE))
       stop("computed pairwise bounds for already ordered axis tiles")
     base::pmin(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   draw <- function(fn, key) fn(ggplot2::guide_axis(), info)$build_ticks(key, list(), list(vertical = FALSE))
   wanted <- draw(.axis_tile_guide, key)
   actual <- draw(f, key)

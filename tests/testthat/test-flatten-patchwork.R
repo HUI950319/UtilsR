@@ -462,12 +462,11 @@ test_that("flatten validates layout controls before reading plot children", {
 test_that("flattening ordinary patchwork cells avoids wrapping every cell in a list", {
   p <- ggplot2::ggplot() + ggplot2::ggtitle("first")
   q <- ggplot2::ggplot() + ggplot2::ggtitle("second")
-  fn <- fmt_flatten
-  environment(fn) <- list2env(list(unlist = function(x, recursive = TRUE, use.names = TRUE) {
+  fn <- with_test_bindings(fmt_flatten, unlist = function(x, recursive = TRUE, use.names = TRUE) {
     if (!recursive && !use.names && all(lengths(x) == 1L))
       stop("wrapped ordinary patchwork cells in one-element lists")
     base::unlist(x, recursive = recursive, use.names = use.names)
-  }), parent = environment(fn))
+  })
   result <- fn(list(B = q, A = p), design = "AB")
   expect_identical(vapply(seq_along(result), function(i) result[[i]]$labels$title, character(1)),
                    c("first", "second"))
@@ -477,12 +476,11 @@ test_that("flat unnamed plot lists skip redundant wrappers", {
   d <- data.frame(x = 1:4, y = 4:1)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
   plots <- list(p, p + ggplot2::labs(title = "Second"), p + ggplot2::labs(title = "Third"))
-  f <- fmt_flatten
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(fmt_flatten, lapply = function(X, FUN, ...) {
     if (identical(substitute(X), quote(seq_along(plot_obj))) && identical(X, seq_along(plots)))
       stop("unwrapped every member of a flat unnamed plot list")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   actual <- f(plots, nrow = 1)
   expect_identical(lapply(seq_along(actual), function(i) ggplot2::layer_data(actual[[i]])),
                    rep(list(ggplot2::layer_data(p)), 3L))
@@ -490,11 +488,10 @@ test_that("flat unnamed plot lists skip redundant wrappers", {
 })
 
 test_that("flattened layout indices validate from extrema", {
-  f <- fmt_flatten
-  environment(f) <- list2env(list(abs = function(x) {
+  f <- with_test_bindings(fmt_flatten, abs = function(x) {
     if (identical(substitute(x), quote(select_inds))) stop("computed absolute values for all layout indices")
     base::abs(x)
-  }), parent = environment(f))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, cyl)) + ggplot2::geom_point()
   plots <- list(p + ggplot2::ggtitle("first"), p + ggplot2::ggtitle("second"))
   expect_identical(f(plots, select_inds = 2L)[[1L]]$labels$title, "second")
@@ -505,13 +502,12 @@ test_that("flattened layout indices validate from extrema", {
 test_that("flat named plots keep their design cells without rebuilding the list", {
   a <- ggplot2::ggplot() + ggplot2::labs(title = "First")
   z <- ggplot2::ggplot() + ggplot2::labs(title = "Last")
-  flatten <- fmt_flatten
-  environment(flatten) <- list2env(list(unlist = function(x, recursive = TRUE, ...) {
+  flatten <- with_test_bindings(fmt_flatten, unlist = function(x, recursive = TRUE, ...) {
     if (!recursive && length(x) == 2L &&
         identical(x[[1L]], list(C = z)) && identical(x[[2L]], list(A = a)))
       stop("reconstructed each member of a flat named list")
     base::unlist(x, recursive = recursive, ...)
-  }), parent = environment(flatten))
+  })
   result <- flatten(list(C = z, A = a), design = "ABC")
   expect_identical(result[[1L]]$labels$title, "First")
   expect_s3_class(result[[2L]], "spacer")
@@ -522,10 +518,9 @@ test_that("Interleave uneven plot rows without sorting row keys", {
   plots <- lapply(seq_len(8L), function(id) {
     ggplot2::ggplot() + ggplot2::labs(title = as.character(id))
   })
-  flatten <- fmt_flatten
-  environment(flatten) <- list2env(list(order = function(...) {
+  flatten <- with_test_bindings(fmt_flatten, order = function(...) {
     stop("sorted row positions to interleave plots")
-  }), parent = environment(flatten))
+  })
   result <- flatten(plots, nrow_inds_order = 3L)
   observed <- vapply(seq_along(plots), function(i) result[[i]]$labels$title, character(1))
   expect_identical(observed, as.character(c(1, 4, 7, 2, 5, 8, 3, 6)))
@@ -534,12 +529,11 @@ test_that("Interleave uneven plot rows without sorting row keys", {
 test_that("Stacking ordinary named and unnamed plot lists does not revisit leaf objects", {
   p <- ggplot2::ggplot(data.frame(x = 1:2), ggplot2::aes(x, x)) + ggplot2::geom_point()
   inputs <- rep(list(p), 16L)
-  f <- fmt_flatten
-  environment(f) <- list2env(list(inherits = function(x, what, ...) {
+  f <- with_test_bindings(fmt_flatten, inherits = function(x, what, ...) {
     if (identical(what, "free_plot") && base::inherits(x, "ggplot"))
       stop("recursed into an ordinary leaf plot")
     base::inherits(x, what, ...)
-  }), parent = environment(f))
+  })
   for (cells in list(inputs, stats::setNames(inputs, LETTERS[1:16]))) {
     got <- f(cells, ncol = 4, select_inds = c(2L, 4L, 13L, 16L))
     want <- fmt_flatten(cells, ncol = 4, select_inds = c(2L, 4L, 13L, 16L))
@@ -552,12 +546,11 @@ test_that("Stacking ordinary named and unnamed plot lists does not revisit leaf 
 test_that("Wide native patchwork flattening preserves the original child order", {
   plots <- lapply(seq_len(20L), function(i) flatten_test_plot(paste0("Plot ", i)))
   pw <- patchwork::wrap_plots(plots, nrow = 2L)
-  f <- fmt_flatten
-  environment(f) <- list2env(list("[[" = function(x, i, ...) {
+  f <- with_test_bindings(fmt_flatten, "[[" = function(x, i, ...) {
     if (identical(substitute(x), quote(plot_obj)) && inherits(x, "patchwork"))
       stop("read every native flattening child individually")
     base::`[[`(x, i, ...)
-  }), parent = environment(f))
+  })
   labels <- function(p) vapply(seq_along(p), function(i) p[[i]]$labels$title, character(1L))
   expect_identical(labels(f(pw)), labels(fmt_flatten(pw)))
 })
@@ -566,11 +559,10 @@ test_that("Full identity selection uses the original flattened plot cells", {
   d <- data.frame(x = 1:3, y = 1:3)
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
   cells <- lapply(letters[1:5], function(a) p + ggplot2::labs(title = a))
-  flatten <- fmt_flatten
-  environment(flatten) <- list2env(list("[" = function(x, ...) {
+  flatten <- with_test_bindings(fmt_flatten, "[" = function(x, ...) {
     if (identical(substitute(x), quote(all_subplots))) stop("copied all flattened plot cells")
     .Primitive("[")(x, ...)
-  }), parent = environment(flatten))
+  })
   got <- flatten(cells, select_inds = seq_along(cells), nrow = 1L)
   expect_identical(vapply(seq_along(got), function(i) got[[i]]$labels$title, ""), letters[1:5])
 })
@@ -580,11 +572,10 @@ test_that("Short ordinary lists flatten without searching each leaf for a free c
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
   cells <- list(B = p + ggplot2::labs(title = "right"),
                 A = p + ggplot2::labs(title = "left"))
-  f <- fmt_flatten
-  environment(f) <- list2env(list(inherits = function(x, what, ...) {
+  f <- with_test_bindings(fmt_flatten, inherits = function(x, what, ...) {
     if (identical(what, "free_plot") && base::inherits(x, "ggplot")) stop("walked the short flat plot leaves")
     base::inherits(x, what, ...)
-  }), parent = environment(f))
+  })
   out <- f(cells, design = "AB")
   expect_identical(out[[1L]]$labels$title, "left")
   expect_identical(out[[2L]]$labels$title, "right")
@@ -594,12 +585,11 @@ test_that("Whole numeric plot identity selections avoid reconstructing the cell 
   skip_if_not_installed("patchwork")
   p <- ggplot2::ggplot()
   plots <- list(p + ggplot2::labs(title = "one"), p + ggplot2::labs(title = "two"), p)
-  f <- fmt_flatten
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(fmt_flatten, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(all_subplots)) &&
         identical(substitute(i), quote(select_inds))) stop("copied the full numeric plot index")
     base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   actual <- f(plots, select_inds = c(1, 2, 3))
   expected <- fmt_flatten(plots)
   expect_identical(lapply(as.list(actual), function(p) p$labels$title),
@@ -609,11 +599,10 @@ test_that("Whole numeric plot identity selections avoid reconstructing the cell 
 test_that("Valid plot index extrema already rule out missing positions", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   plots <- lapply(letters[1:4], function(x) p + ggplot2::labs(title = x))
-  flatten <- fmt_flatten
-  environment(flatten) <- list2env(list(anyNA = function(x, ...) {
+  flatten <- with_test_bindings(fmt_flatten, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(select_inds))) stop("separately scanned the selected plot indices")
     base::anyNA(x, ...)
-  }), parent = environment(flatten))
+  })
   result <- flatten(plots, select_inds = c(4L, 2L), ncol = 2L)
   expect_identical(result[[1L]]$labels$title, "d")
   expect_identical(result[[2L]]$labels$title, "b")
@@ -625,11 +614,10 @@ test_that("Flattened native patchworks batch their immediate children", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   plots <- patchwork::wrap_plots(lapply(letters[1:5], function(label) p + ggplot2::ggtitle(label)))
   reads <- 0L
-  f <- fmt_flatten
-  environment(f) <- list2env(list(.patchwork_children = function(p) {
+  f <- with_test_bindings(fmt_flatten, .patchwork_children = function(p) {
     reads <<- reads + 1L
     .patchwork_children(p)
-  }), parent = environment(f))
+  })
   flatten <- function(fn) lapply(.patchwork_children(fn(plots, ncol = 2L, select_inds = c(4, 2, 1))),
                                  function(p) p[["labels"]][["title"]])
   expect_identical(flatten(f), flatten(fmt_flatten))
@@ -642,11 +630,10 @@ test_that("Nested plot lists reuse their resolved names", {
   p <- ggplot2::ggplot()
   plots <- stats::setNames(rep(list(list(p)), 80L), sprintf("p%02d", seq_len(80L)))
   measured <- 0L
-  f <- fmt_flatten
-  environment(f) <- list2env(list(names = function(x) {
+  f <- with_test_bindings(fmt_flatten, names = function(x) {
     if (rlang::is_reference(x, plots)) measured <<- measured + 1L
     base::names(x)
-  }), parent = environment(f))
+  })
   a <- f(plots, ncol = 4L, select_inds = c(80L, 4L, 7L))
   b <- fmt_flatten(plots, ncol = 4L, select_inds = c(80L, 4L, 7L))
   expect_identical(a$patches[["layout"]], b$patches[["layout"]])

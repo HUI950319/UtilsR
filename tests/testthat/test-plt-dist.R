@@ -89,14 +89,14 @@ test_that("list-argument errors name the plotting function", {
 
 test_that("bar labels, axis and label boxes follow label_args", {
   bar <- dist_test_plot(dist_label_data(), c("x", "group"), type = "bar")
-  labels <- ggplot2::layer_data(bar, 2L)
+  built <- ggplot2::ggplot_build(bar)
+  labels <- built$data[[2L]]
   expect_identical(labels$label,
                    c("1,499 (99.9%)", "1 (0.1%)", "1 (33.3%)", "2 (66.7%)"))
   expect_true(all(labels$fill == "white"))
   expect_equal(unique(labels$size), (14 - 4) / ggplot2::.pt)
-  bars <- ggplot2::layer_data(bar, 1L)
+  bars <- built$data[[1L]]
   expect_equal(labels$y, (bars$ymin + bars$ymax) / 2)
-  built <- ggplot2::ggplot_build(bar)
   expect_identical(built$layout$panel_params[[1]]$y$get_labels(),
                    c("0%", "25%", "50%", "75%", "100%"))
 
@@ -114,8 +114,9 @@ test_that("bar labels, axis and label boxes follow label_args", {
   heat <- data.frame(x = c("A", "B"), y = "C", group = c("F", "M"))
   tiles <- dist_test_plot(heat, c("x", "y", "group"),
                           label_args = list(style = "count_percent_wrap"))
-  expect_identical(as.character(ggplot2::layer_data(tiles, 2L)$label), c("F", "M"))
-  expect_equal(unique(ggplot2::layer_data(tiles, 2L)$size), (14 - 2) / ggplot2::.pt)
+  labels <- ggplot2::layer_data(tiles, 2L)
+  expect_identical(as.character(labels$label), c("F", "M"))
+  expect_equal(unique(labels$size), (14 - 2) / ggplot2::.pt)
 })
 
 test_that("distribution labels inherit base font size from partial themes", {
@@ -148,7 +149,7 @@ test_that("distribution labels inherit base font size from partial themes", {
                            label_args = list(style = "count", box = FALSE))
         built <- ggplot2::ggplot_build(p)
         expect_equal(unique(built$data[[2L]]$size) * ggplot2::.pt, expected)
-        expect_equal(unique(label_fonts(ggplot2::ggplotGrob(p),
+        expect_equal(unique(label_fonts(ggplot2::ggplot_gtable(built),
                                         built$data[[2L]]$label)), expected)
       }
     }
@@ -185,8 +186,9 @@ test_that("alluvial partial themes retain their own base font fallback", {
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
   data <- data.frame(x = rep(c("A", "B"), each = 2), group = rep(c("F", "M"), 2))
   p <- dist_test_plot(data, c("x", "group"), theme_use = ggplot2::theme())
-  expect_equal(ggplot2::calc_element("text", ggplot2::ggplot_build(p)$plot$theme)$size, 14)
-  expect_equal(unique(ggplot2::layer_data(p, 3L)$size), 3)
+  built <- ggplot2::ggplot_build(p)
+  expect_equal(ggplot2::calc_element("text", built$plot$theme)$size, 14)
+  expect_equal(unique(built$data[[3L]]$size), 3)
   expect_identical(p$theme$axis.text$colour, "black")
 })
 
@@ -194,11 +196,12 @@ test_that("bar segments stack in legend order, like the alluvial strata", {
   data <- data.frame(x = rep(c("A", "B"), each = 6),
                      g = factor(rep(c("g1", "g2", "g3"), 4)))
   bar <- dist_test_plot(data, c("x", "g"), type = "bar")
-  bars <- ggplot2::layer_data(bar, 1L)
+  layers <- ggplot2::ggplot_build(bar)$data
+  bars <- layers[[1L]]
   first <- bars[bars$x == 1, ]
   expect_identical(levels(data$g)[first$group[order(-first$ymax)]],
                    c("g1", "g2", "g3"))
-  expect_equal(ggplot2::layer_data(bar, 2L)$y, (bars$ymin + bars$ymax) / 2)
+  expect_equal(layers[[2L]]$y, (bars$ymin + bars$ymax) / 2)
 })
 
 test_that("labelled categories show their value labels in every mode", {
@@ -257,9 +260,10 @@ test_that("alluvial mode forwards the list settings to plt_alluvial", {
   )
   expect_identical(wrap$data$.label[!is.na(wrap$data$.label)],
                    c("F\n1,499 (100%)", "F\n1 (33%)", "M\n2 (67%)"))
-  expect_equal(unique(ggplot2::layer_data(wrap, 3L)$size), 3 * 21 / 14)
+  layers <- ggplot2::ggplot_build(wrap)$data
+  expect_equal(unique(layers[[3L]]$size), 3 * 21 / 14)
   expect_identical(wrap$layers[[1]]$geom_params$curve_type, "sigmoid")
-  strata <- ggplot2::layer_data(wrap, 2L)
+  strata <- layers[[2L]]
   expect_equal(unique(round(strata$xmax - strata$xmin, 6)), 0.3)
   expect_false(any(wrap$data$.is_gap))
   expect_identical(wrap$theme$legend.position, "bottom")
@@ -887,11 +891,10 @@ test_that("complete distribution data do not allocate row masks", {
 test_that("distribution palettes check only observed sparse fill levels", {
   d <- data.frame(a = factor(rep(c("A", "B"), 4)),
     b = factor(rep(c("C", "D"), each = 4), levels = c("C", "D", paste0("unused", 1:5000))))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  fn <- with_test_bindings(plt_dist, tabulate = function(bin, nbins, ...) {
     if (nbins > nrow(d)) stop("unused distribution tally")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(fn))
+  })
   expected <- plt_dist(d, c("a", "b"), type = "bar", color = c(C = "red", D = "blue"))
   result <- fn(d, c("a", "b"), type = "bar", color = c(C = "red", D = "blue"))
   expect_identical(result$data, expected$data)
@@ -901,11 +904,10 @@ test_that("distribution time labels format representatives before collision chec
   d <- data.frame(a = lubridate::period(month = rep(c(1, 2), 20)),
     b = rep(c("C", "D"), 20))
   expected <- plt_dist(d, c("a", "b"), type = "bar")
-  fn <- plt_dist
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_dist, as.character = function(x, ...) {
     if (inherits(x, "Period") && length(x) > 2L) stop("repeated distribution label expansion")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(d, c("a", "b"), type = "bar")
   expect_identical(result$data, expected$data)
 })
@@ -1010,12 +1012,11 @@ test_that("labelled integer distribution categories need no decimal collision ta
   skip_if_not_installed("haven")
   d <- data.frame(grp = c("a", "b", "a", "b"),
     status = haven::labelled(c(1L, 2L, 2L, 3L), c(yes = 1L, no = 2L)))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_dist, as.character = function(x, ...) {
     if (identical(deparse(substitute(x)), "c(labels, unlabelled)"))
       stop("built decimal collision keys for labelled integer categories")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, c("grp", "status"), type = "bar")[["data"]])
   expect_identical(draw(fn), draw(plt_dist))
 })
@@ -1037,13 +1038,12 @@ test_that("fully visible distribution bars directly receive their formatted text
 
 test_that("named distribution palettes reuse filtered character categories", {
   d <- data.frame(x = c("a", "b", "a", "b", "a"), fill = c("", "two", "two", "", NA))
-  fn <- plt_dist
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_dist, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(fill_values)) && is.character(x) && is.logical(i))
       stop("sliced complete distribution fill observations for colour validation")
     if (missing(i)) return(base::"["(x, , ...))
     base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   cols <- setNames(c("red", "blue"), c("", "two"))
   draw <- function(f) suppressMessages(f(d, c("x", "fill"), type = "bar", color = cols)[["data"]])
   expect_identical(draw(fn), draw(plt_dist))
@@ -1052,12 +1052,11 @@ test_that("named distribution palettes reuse filtered character categories", {
 test_that("typed distribution category keys retain their first observations", {
   d <- data.frame(group = c("x", "x", "y", "y", "y"),
     time = as.Date(c(16000, 16000.1, 16000, 16001, 16001.2), origin = "1970-01-01"))
-  f <- plt_dist
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(plt_dist, match = function(x, table, ...) {
     if (identical(substitute(x), quote(distinct)) && identical(substitute(table), quote(key)))
       stop("rematched normalized distribution key strings")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, data) suppressMessages(fn(data, c("group", "time")))$data
   expect_identical(draw(f, d), draw(plt_dist, d))
   d <- rbind(d, d[1:2, ])
@@ -1078,12 +1077,11 @@ test_that("single-segment distributions do not pool group totals", {
 
 test_that("zero threshold distribution labels reuse all stack rows", {
   d <- data.frame(x = c("a", "a", "b", "b", "a"), z = c("X", "Y", "X", "Y", "Y"))
-  f <- plt_dist
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_dist, which = function(x, ...) {
     if (identical(substitute(x), quote(proportions >= label_args$min_pct)) && all(x))
       stop("collected every visible distribution label index")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, c("x", "z"), type = "bar",
                                          label_args = list(min_pct = 0)))$data
   expect_identical(draw(f), draw(plt_dist))
@@ -1093,12 +1091,11 @@ test_that("distribution palettes keep complete factor level dictionaries", {
   d <- data.frame(x = rep(c("a", "b"), 22L),
     g = ordered(rep(c("L", "L", "R", "R"), 11L), levels = c("R", "L")))
   color <- c(L = "red", R = "blue")
-  fn <- plt_dist
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(plt_dist, "[" = function(x, i, ...) {
     if (identical(substitute(i), quote(.factor_tally(fill_values)$codes)))
       stop("sliced a complete distribution fill dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, c("x", "g"), color = color)$data,
     plt_dist(d, c("x", "g"), color = color)$data)
 })
@@ -1107,11 +1104,10 @@ test_that("unambiguous labelled distribution categories avoid duplicate masks", 
   skip_if_not_installed("haven")
   d <- data.frame(x = rep(c("A", "B"), 6L),
     g = haven::labelled(rep(c(0.1, 1.4, 3.9), 4L), labels = c(Low = 0.1)))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(plt_dist, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("computed labelled category collisions with distinct decimals")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, c("x", "g"))$data, plt_dist(d, c("x", "g"))$data)
 })
 
@@ -1166,19 +1162,16 @@ test_that("unfaceted distribution proportions group from the axis column", {
 
 test_that("one stacked distribution group shares one total", {
   d <- data.frame(x = "one", group = c("a", "b", "a", "a", "b"))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(rowsum = function(...) stop("repeated a single distribution total")),
-                             parent = environment(fn))
+  fn <- with_test_bindings(plt_dist, rowsum = function(...) stop("repeated a single distribution total"))
   out <- fn(d, c("x", "group"), type = "bar", label_args = list(style = "none"))
   expect_identical(out$data$prop, c(.6, .4))
 })
 
 test_that("complete named distribution colours skip a missing-name subset", {
-  fn <- plt_dist
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(plt_dist, "is.na" = function(x) {
     if (identical(substitute(x), quote(idx)) && !anyNA(x)) stop("unnecessary is.na in plt_dist")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(a = rep(c("one", "two"), each = 2L), b = rep(c("A", "B"), 2L))
   draw <- function(f, colors) suppressMessages(f(d, dis_vars = c("a", "b"), type = "bar", color = colors))
   expect_identical(draw(fn, c(A = "red", B = "blue"))$data, draw(plt_dist, c(A = "red", B = "blue"))$data)
@@ -1186,11 +1179,10 @@ test_that("complete named distribution colours skip a missing-name subset", {
 })
 
 test_that("time label formatting bounds first rows by observed time keys", {
-  fn <- plt_dist
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(plt_dist, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(ids)) && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in plt_dist")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   instants <- as.POSIXct(c(1636263000, 1636266600), origin = "1970-01-01", tz = "America/New_York")
   d <- data.frame(x = rep(instants, 300L), group = rep(c("A", "B", "A"), 200L))
   run <- function(f, d) suppressMessages(f(d, c("x", "group"), type = "bar"))$data
@@ -1213,11 +1205,10 @@ test_that("distribution denominators do not hash a constant explicit facet colum
 
 test_that("one-axis stacked bars divide by a single total without grouping rows", {
   d <- data.frame(x = factor("single"), y = c("b", "a", "a", "a"), facet = factor("one"))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(attr = function(x, which, ...) {
+  fn <- with_test_bindings(plt_dist, attr = function(x, which, ...) {
     if (identical(substitute(x), quote(group_id))) stop("looked up redundant group IDs")
     base::attr(x, which, ...)
-  }), parent = environment(fn))
+  })
   out <- suppressMessages(fn(d, c("x", "y"), facet = "facet", type = "bar"))
   expect_equal(out$data$prop, c(.75, .25))
   expect_identical(out$data$y, factor(c("a", "b")))
@@ -1225,11 +1216,10 @@ test_that("one-axis stacked bars divide by a single total without grouping rows"
 
 test_that("Check heatmap duplicate cells directly for one complete factor axis", {
   d <- data.frame(x = factor("A"), y = factor(rep(c("low", "hi"), each = 3L)), group = factor("fill"))
-  fn <- plt_dist
-  environment(fn) <- list2env(list("+" = function(e1, e2) {
+  fn <- with_test_bindings(plt_dist, "+" = function(e1, e2) {
     if (identical(substitute(e1), quote(as.integer(x_cells)))) stop("packed an already indexed heatmap axis")
     base::`+`(e1, e2)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, c("x", "y", "group")))$data
   expect_identical(draw(fn), draw(plt_dist))
 })
@@ -1251,11 +1241,10 @@ test_that("A named fill palette accepts distinct sorted labels without recomputi
   labels <- sprintf("g%03d", seq_len(32L))
   d <- data.frame(x = "one", fill = labels)
   colors <- stats::setNames(rep("red", length(labels)), labels)
-  f <- plt_dist
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_dist, unique = function(x, ...) {
     if (identical(substitute(x), quote(fill_values))) stop("deduplicated already ordered fill labels")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   run <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar", color = colors))$data
   expect_identical(run(f), run(plt_dist))
@@ -1264,11 +1253,10 @@ test_that("A named fill palette accepts distinct sorted labels without recomputi
 test_that("Ordered heatmap coordinates skip hashing and still reject multiply filled cells", {
   d <- expand.grid(x = factor(1:18), y = factor(1:20))
   d$fill <- factor(rep_len(c("A", "B"), nrow(d)))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(anyDuplicated = function(x, ...) {
+  fn <- with_test_bindings(plt_dist, anyDuplicated = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("hashed verified unique heatmap coordinates")
     base::anyDuplicated(x, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   draw <- function(f, data) suppressMessages(f(data, names(d), label_args = list(style = "none")))$data
   expect_identical(draw(fn, d), draw(plt_dist, d))
@@ -1298,12 +1286,11 @@ test_that("An aligned distribution palette reaches the resolver without subsetti
   cols <- c(b = "#31ab2280", a = "red")
   d <- data.frame(x = factor(c("one", "two", "two")),
                   fill = factor(c("a", "b", "b"), levels = names(cols)))
-  f <- plt_dist
-  environment(f) <- list2env(list(.resolve_color_values = function(x, ...) {
+  f <- with_test_bindings(plt_dist, .resolve_color_values = function(x, ...) {
     if (identical(substitute(x), quote(color[idx])) && identical(x, cols))
       stop("copied an aligned distribution palette")
     .resolve_color_values(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, color) suppressMessages(fn(d, c("x", "fill"), type = "bar",
     color = color, label_args = list(style = "none")))
   expect_identical(draw(f, cols)$scales$get_scales("fill")$palette(2),
@@ -1332,12 +1319,11 @@ test_that("Unused distribution axis and facet levels need no denominator group l
 test_that("A positive label threshold needs no row mask when all stack segments qualify", {
   d <- data.frame(x = factor(rep(seq_len(64L), each = 2L)),
                   fill = factor(rep(c("A", "B"), 64L)))
-  f <- plt_dist
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_dist, which = function(x, ...) {
     if (identical(substitute(x), quote(proportions >= label_args$min_pct)))
       stop("built a visibility mask for qualifying distribution labels")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   render <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar",
     label_args = list(style = "percent", min_pct = .5)))$data
@@ -1350,11 +1336,10 @@ test_that("Below-threshold stacked shares create no visibility positions", {
   d <- expand.grid(x = paste0("x", 1:18), fill = letters[1:4])
   draw <- function(fn) fn(d, c("x", "fill"), type = "bar",
     label_args = list(style = "count_percent", min_pct = 0.6))$data
-  f <- plt_dist
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(plt_dist, which = function(x, ...) {
     if (identical(substitute(x), quote(proportions >= label_args$min_pct))) stop("indexed hidden segment labels")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f), draw(plt_dist))
 })
 
@@ -1373,12 +1358,11 @@ test_that("Sorted repeated distribution stacks need no group dictionary", {
 })
 
 test_that("A single factor level does not re-encode every distribution cell", {
-  f <- plt_dist
-  environment(f) <- list2env(list("*" = function(e1, e2) {
+  f <- with_test_bindings(plt_dist, "*" = function(e1, e2) {
     if (identical(substitute(e2), quote(n_fill)) && length(e1) >= 4096L)
       stop("re-encoded every single-level stacked cell")
     base::`*`(e1, e2)
-  }), parent = environment(f))
+  })
   full <- factor(rep(c("a", "b"), c(3900L, 600L)))
   fixed <- factor(rep.int("one", length(full)))
   draw <- function(fn, d) fn(d, c("x", "g"), type = "bar",
@@ -1392,12 +1376,11 @@ test_that("A single factor level does not re-encode every distribution cell", {
 test_that("Sorted distribution stacks read consecutive factor counts", {
   d <- expand.grid(x = factor(seq_len(60L)), fill = factor(seq_len(24L)))
   d <- d[rep(seq_len(nrow(d)), 1L + seq_len(nrow(d)) %% 3L), , drop = FALSE]
-  f <- plt_dist
-  environment(f) <- list2env(list(diff = function(x, ...) {
+  f <- with_test_bindings(plt_dist, diff = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(as.integer(x_group)))) stop("differenced every distribution stack row")
     base::diff(x, ...)
-  }), parent = environment(f))
+  })
   testthat::local_mocked_bindings(.save_sized = function(p, ...) p, .package = "UtilsR")
   draw <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar", color = "Paired",
     label_args = list(style = "none")))$data
@@ -1427,13 +1410,12 @@ test_that("Repeated but nonuniform distribution labels reuse rendered values", {
 test_that("Wide distribution heatmaps keep observed-axis sizing", {
   d <- expand.grid(x = factor(sprintf("x%02d", 1:36), levels = c(sprintf("x%02d", 1:36), "unused")),
                    y = factor(sprintf("y%02d", 1:36)), fill = factor("sample"))
-  f <- plt_dist
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_dist, unique = function(x, ...) {
     expr <- substitute(x)
     if ((identical(expr, quote(plotdata[[x_var]])) || identical(expr, quote(plotdata[[y_var]]))) &&
         is.factor(x) && length(x) >= 1024L) stop("hashed heatmap axes for the size estimate")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   testthat::local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
   run <- function(fn) fn(d, c("x", "y", "fill"), label_args = list(style = "none"))
   expect_identical(run(f), run(plt_dist))
@@ -1443,12 +1425,11 @@ test_that("Wide distribution heatmaps keep observed-axis sizing", {
 test_that("Distribution completeness reads native calendar values without a full mask", {
   d <- data.frame(a = as.Date(rep(c(1L, 3L, 6L), 650L), origin = "1970-01-01"),
                   b = factor(rep(c("p", "q"), 975L)))
-  fn <- plt_dist
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(plt_dist, is.na = function(x) {
     if (identical(substitute(x), quote(value)) && inherits(x, "Date") && length(x) == nrow(d))
       stop("built a complete distribution calendar mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, c("a", "b"), label_args = list(style = "none"))$data
   expect_identical(run(fn), run(plt_dist))
 })
@@ -1471,11 +1452,10 @@ test_that("Stacked distribution facets retain exact group proportions under pack
 test_that("Ordered calendar distributions avoid formatting exact keys for every row", {
   n <- 1450L
   d <- data.frame(day = as.Date(rep(c(400, 30, -2), c(410L, 540L, 500L)), origin = "1970-01-01"), group = rep(c("A", "B"), length.out = n))
-  f <- plt_dist
-  environment(f) <- list2env(list(.cat_time_key = function(x, ...) {
+  f <- with_test_bindings(plt_dist, .cat_time_key = function(x, ...) {
     if (inherits(x, "Date") && length(x) == n) stop("formatted every ordered distribution date key")
     .cat_time_key(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, c("day", "group"), type = "bar"))$data
   expect_identical(run(f), run(plt_dist))
 })
@@ -1523,11 +1503,10 @@ test_that("Compact factor heatmaps keep the same factor cells and counts", {
 test_that("Long ordered character distribution categories share the factor encoder", {
   d <- data.frame(x = rep(c("a", "b", "c"), each = 700L), y = rep(c("u", "v"), 1050L))
   expected <- plt_dist(d, c("x", "y"), type = "bar")
-  f <- plt_dist
-  environment(f) <- list2env(list(factor = function(x, ...) {
+  f <- with_test_bindings(plt_dist, factor = function(x, ...) {
     if (identical(x, d$x)) stop("factored every ordered distribution category")
     base::factor(x, ...)
-  }), parent = environment(f))
+  })
   actual <- f(d, c("x", "y"), type = "bar")
   expect_identical(actual$data, expected$data)
   expect_identical(ggplot2::ggplot_build(actual)$data, ggplot2::ggplot_build(expected)$data)
@@ -1550,12 +1529,11 @@ test_that("Ordered distribution stacks extract factor codes once for their denom
 test_that("Wide factor distribution sizes count codes without gathering a factor dictionary", {
   x <- factor(sprintf("x%03d", seq_len(400L)), levels = sprintf("x%03d", seq_len(450L)))
   data <- data.frame(x = x, fill = factor(rep(c("a", "b"), 200L)))
-  f <- plt_dist
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(plt_dist, unique = function(x, ...) {
     if (identical(substitute(x), quote(value)) && is.factor(x) && nlevels(x) > 256L)
       stop("gathered a wide factor for distribution sizing")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
   sizes <- function(fn) fn(data, c("x", "fill"), type = "bar", label_args = list(style = "none"))
   expect_identical(sizes(f), sizes(plt_dist))
@@ -1567,11 +1545,10 @@ test_that("Alluvial distributions check calendar labels on their distinct runs",
   d <- data.frame(visit = time, status = factor(rep(c("a", "b"), 600L)))
   run <- function(fn) fn(d, dis_vars = c("visit", "status"), type = "alluvial")
   ref <- run(plt_dist)
-  fn <- plt_dist
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(plt_dist, as.character = function(x, ...) {
     if (inherits(x, "Date") && length(x) == 1200L) stop("formatted every calendar row before plotting its runs")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(run(fn)$data, ref$data)
 })
 
@@ -1595,11 +1572,10 @@ test_that("One complete heatmap fill needs no duplicate hash across axes", {
                   fill = factor("same"))
   run <- function() plt_dist(d, dis_vars = c("x", "y", "fill"))$data
   wanted <- run()
-  f <- plt_dist
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(plt_dist, is.unsorted = function(x, ...) {
     if (identical(substitute(x), quote(codes))) stop("compared the axis codes of a single-fill heatmap")
     base::is.unsorted(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, dis_vars = c("x", "y", "fill"))$data, wanted)
 })
 
@@ -1657,12 +1633,11 @@ test_that("Compact distribution axes infer missing rows from observed counts", {
   d <- expand.grid(x = factor(sprintf("x%02d", seq_len(64L))),
                    fill = factor(sprintf("f%02d", seq_len(22L))))
   d[["x"]][64L] <- NA
-  f <- plt_dist
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(plt_dist, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes)))
       stop("rescanned distribution axis factor codes for missing values")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(p, save, panel, ...) panel, .package = "UtilsR")
   size <- function(fn) suppressMessages(fn(d, c("x", "fill"), type = "bar",
     color = "Paired", label_args = list(style = "none")))
@@ -1672,12 +1647,11 @@ test_that("Compact distribution axes infer missing rows from observed counts", {
 test_that("A single heatmap fill skips checking both axis dictionaries", {
   d <- expand.grid(x = factor(letters[1:12]), y = factor(LETTERS[1:10]))
   d[["fill"]] <- factor("only")
-  f <- plt_dist
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(plt_dist, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(x_cells)) || identical(substitute(x), quote(y_cells)))
       stop("checked both axes despite having one heatmap fill")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, c("x", "y", "fill"), label_args = list(style = "none"))[["data"]]
   expect_identical(draw(f), draw(plt_dist))
 })
@@ -1687,12 +1661,11 @@ test_that("Distribution filtering skips stripping complete native factor columns
   n <- 2100L
   d <- data.frame(x = factor(rep(letters[1:3], length.out = n)),
                   g = ordered(rep(c("A", "B"), length.out = n)))
-  f <- plt_dist
-  environment(f) <- list2env(list(as.integer = function(x, ...) {
+  f <- with_test_bindings(plt_dist, as.integer = function(x, ...) {
     if (identical(substitute(x), quote(value)) && is.factor(x) && length(x) == n)
       stop("converted a complete factor just to check for missing rows")
     base::as.integer(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, c("x", "g"), type = "bar")[["data"]]
   expect_identical(draw(f), draw(plt_dist))
 
@@ -1702,11 +1675,10 @@ test_that("Named fills reuse the sole observed native factor level", {
 
   n <- 2200L
   d <- data.frame(x = rep(c("x", "y"), length.out = n), g = factor(rep.int("present", n)))
-  f <- plt_dist
-  environment(f) <- list2env(list(.factor_tally = function(x) {
+  f <- with_test_bindings(plt_dist, .factor_tally = function(x) {
     if (length(x) == n && nlevels(x) == 1L) stop("tallied the only possible named fill category")
     .factor_tally(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, c("x", "g"), type = "bar", color = c(present = "blue"))
   expect_identical(draw(f)[["data"]], draw(plt_dist)[["data"]])
   expect_identical(draw(f)[["scales"]]$get_scales("fill")$palette(1L),
@@ -1719,12 +1691,11 @@ test_that("Different distribution label endpoints bypass duplicate range scans",
   sizes <- rep(seq_len(50L), each = 2L)
   d <- data.frame(x = factor(rep(sprintf("g%03d", seq_along(sizes)), sizes)),
                   g = "shown")
-  f <- plt_dist
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(plt_dist, min = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == length(sizes))
       stop("ranged distinct distribution label counts for a repeated label")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, c("x", "g"), type = "bar", label_args = list(style = "count"))$data
   expect_identical(draw(f), draw(plt_dist))
 
@@ -1733,22 +1704,20 @@ test_that("Different distribution label endpoints bypass duplicate range scans",
 test_that("Singleton distribution segments use their established full share", {
   x <- sprintf("x%03d", seq_len(44L))
   d <- data.frame(x = factor(x, levels = x), label = factor("yes"))
-  f <- plt_dist
-  environment(f) <- list2env(list(min = function(value, ...) {
+  f <- with_test_bindings(plt_dist, min = function(value, ...) {
     if (identical(substitute(value), quote(proportions))) stop("performed redundant work")
     base::min(value, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, c("x", "label"), type = "bar",
     label_args = list(style = "percent", min_pct = .5)))$data
   expect_identical(run(f), run(plt_dist))
 })
 
 test_that("Packed factor cells count a single varying coordinate directly", {
-  f <- .factor_cell_counts
-  environment(f) <- list2env(list("as.integer" = function(x, ...) {
+  f <- with_test_bindings(.factor_cell_counts, "as.integer" = function(x, ...) {
     if (identical(substitute(x), quote(columns[[varying[[1L]]]]))) stop("performed redundant work")
     base::"as.integer"(x, ...)
-  }), parent = environment(f))
+  })
   x <- ordered(rep(c("a", "b", "a"), 1600L), levels = c("b", "a", "unused"))
   d <- vctrs::new_data_frame(list(x = x, y = x, z = factor(rep("only", length(x)))))
   expect_identical(f(d, names(d), "n"), .factor_cell_counts(d, names(d), "n"))
@@ -1772,11 +1741,10 @@ test_that("Faceted distribution stacks reuse category codes", {
 })
 
 test_that("Equal stack annotations produce a single formatted label", {
-  f <- plt_dist
-  environment(f) <- list2env(list("sprintf" = function(x, ...) {
+  f <- with_test_bindings(plt_dist, "sprintf" = function(x, ...) {
     if (identical(x, "%s (%s)") && length(list(...)[[1L]]) > 1L && length(list(...)[[2L]]) > 1L) stop("performed redundant work")
     base::"sprintf"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(.save_sized = function(plot, ...) plot)
   d <- data.frame(x = factor(rep(1:48, each = 2L)), g = factor("only"))
   draw <- function(fn) fn(d, c("x", "g"), type = "bar", fmt_text = NULL, save = NULL)$data
@@ -1786,15 +1754,14 @@ test_that("Equal stack annotations produce a single formatted label", {
 test_that("Bar chart sizing counts strictly ordered factor axes directly", {
   values <- sprintf("cell-%05d", seq_len(1300L))
   d <- data.frame(x = factor(values, levels = values), group = rep(c("a", "b"), 650L))
-  f <- plt_dist
-  environment(f) <- list2env(list(
+  f <- with_test_bindings(plt_dist,
     .save_sized = function(p, save, panel, ...) list(panel = panel, data = p$data),
     unique = function(x, ...) {
       if (identical(substitute(x), quote(as.integer(value))) && length(x) == nrow(d))
         stop("performed redundant work")
       base::unique(x, ...)
     }
-  ), parent = environment(f))
+  )
   out <- f(d, c("x", "group"), type = "bar", theme_use = ggplot2::theme_void())
   expect_equal(out$panel, c(1170, 4))
   expect_identical(as.character(out$data$x), values)

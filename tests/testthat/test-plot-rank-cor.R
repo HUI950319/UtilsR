@@ -937,11 +937,10 @@ test_that("rank correlation scaling assigns each axis column once", {
 })
 
 test_that("rank correlations check finite variation without a unique vector", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, unique = function(x, ...) {
     if (is.double(x) && length(x) > 100L) stop("allocated distinct paired scores")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   data <- data.frame(item = rep(sprintf("F%03d", 1:120), 2L),
                      method = rep(c("A", "B"), each = 120L), score = rep(seq(1, 60.5, .5), 2L))
   run <- function(d) {
@@ -955,15 +954,14 @@ test_that("rank correlations check finite variation without a unique vector", {
 })
 
 test_that("rank correlation subtitle lines avoid copying completed lines", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(c = function(...) {
+  fn <- with_test_bindings(PlotRankCor, c = function(...) {
     args <- list(...)
     if (length(args) == 2L && is.character(args[[1L]]) &&
         is.character(args[[2L]]) && any(grepl(": rho =", args[[2L]], fixed = TRUE))) {
       stop("copied a completed subtitle")
     }
     base::c(...)
-  }), parent = environment(fn))
+  })
   data <- expand.grid(item = letters[1:4], group = sprintf("Group %02d", 1:24),
                       method = c("A", "B"))
   data$score <- rep(c(4, 1, 3, 2), 48L)
@@ -978,14 +976,13 @@ test_that("rank correlation joins aesthetics without sorting its ordered pairs a
   data <- rank_cor_group_data()
   data$weight <- seq_len(nrow(data))
   data <- data[rev(seq_len(nrow(data))), ]
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(PlotRankCor, order = function(...) {
     args <- list(...)
     if (length(args) == 2L && all(vapply(args, is.character, logical(1)))) {
       stop("second pair sort")
     }
     base::order(...)
-  }), parent = environment(fn))
+  })
   invisible(capture.output(plot <- fn(data, stat.by = "item", value.by = "score",
                                       method.by = "method", group.by = "group", size_by = "weight",
                                       show.label = FALSE)))
@@ -1094,12 +1091,11 @@ test_that("stable rank correlation centers reuse complete observed vectors", {
   d <- rank_cor_data()
   d$score <- c(4, 3, 2, 1, 3, 1, 2, 4)
   expected <- quiet_rank_cor(d, use_rank = FALSE, scale_x = "minmax", scale_y = "zscore")
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotRankCor, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(centered)) && length(i) == length(x))
       stop("complete centered vector slice")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   invisible(utils::capture.output(result <- fn(d, stat.by = "item", value.by = "score",
     method.by = "method", show.label = FALSE, use_rank = FALSE, scale_x = "minmax", scale_y = "zscore")))
   expect_identical(result$data, expected$data)
@@ -1110,11 +1106,10 @@ test_that("rank correlation pivot ordering formats only factor levels", {
   d <- rank_cor_data()
   d$item <- factor(d$item, levels = c("d", "b", "a", "c", "unused"))
   expected <- quiet_rank_cor(d)
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(as.character = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, as.character = function(x, ...) {
     if (is.factor(x) && length(x) > nlevels(x)) stop("rank key text expansion")
     base::as.character(x, ...)
-  }), parent = environment(fn))
+  })
   invisible(utils::capture.output(result <- fn(d, stat.by = "item", value.by = "score",
     method.by = "method", show.label = FALSE)))
   expect_identical(result$data, expected$data)
@@ -1123,12 +1118,11 @@ test_that("rank correlation pivot ordering formats only factor levels", {
 test_that("unique rank correlation pivot rows avoid complete row copies", {
   d <- rank_cor_data()
   expected <- quiet_rank_cor(d)
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotRankCor, "[" = function(x, i, ...) {
     if (!missing(i) && is.data.frame(x) && identical(substitute(x), quote(pivot_data)) &&
         is.logical(i) && length(i) == nrow(x) && all(i)) stop("complete pivot row copy")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   invisible(utils::capture.output(result <- fn(d, stat.by = "item", value.by = "score",
     method.by = "method", show.label = FALSE)))
   expect_identical(result$data, expected$data)
@@ -1138,13 +1132,12 @@ test_that("complete rank correlation scaling skips empty missing assignments", {
   d <- rank_cor_data()
   d$score[is.na(d$score)] <- 1
   expected <- quiet_rank_cor(d, use_rank = FALSE, scale_x = "minmax")
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list("[<-" = function(x, i, ..., value) {
+  fn <- with_test_bindings(PlotRankCor, "[<-" = function(x, i, ..., value) {
     if (is.numeric(x) && length(x) > 2L && identical(value, NA_real_) &&
         is.logical(i) && length(i) == length(x) && !any(i))
       stop("empty rank missing assignment")
     base::"[<-"(x, i, ..., value = value)
-  }), parent = environment(fn))
+  })
   invisible(utils::capture.output(result <- fn(d, stat.by = "item", value.by = "score",
     method.by = "method", show.label = FALSE, use_rank = FALSE, scale_x = "minmax")))
   expect_identical(result$data, expected$data)
@@ -1323,24 +1316,22 @@ test_that("full rank correlation pairs use scalar finite and constant checks", {
   d <- data.frame(feature = rep(sprintf("gene%02d", 1:12), 2L),
     method = rep(c("first", "second"), each = 12L),
     score = c(1:12, c(1:6, 12:7)))
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == 12L)
       stop("constructed a complete rank-correlation row mask")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f) capture.output(p <- suppressMessages(f(d, "feature", "score", method.by = "method")))
   expect_identical(draw(fn), draw(PlotRankCor))
 })
 
 test_that("distinct rank-correlation feature pairs reuse the wide keys", {
   d <- data.frame(feature = letters[1:6], method = rep(c("M1", "M2"), each = 3L), score = 1:6)
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(pair_id)) && attr(x, "n") == length(x))
       stop("deduplicated already distinct rank-correlation pairs")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) suppressMessages(f(d, "feature", "score", method.by = "method")[["data"]])
   expect_identical(draw(fn), draw(PlotRankCor))
 })
@@ -1353,23 +1344,21 @@ test_that("complete rank correlation centering skips finite row indices", {
       use_rank = FALSE, scale_x = "zscore", scale_y = "minmax", show.label = FALSE)))
     list(p$data, attr(p, "cor_results"))
   }
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(which = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, which = function(x, ...) {
     if (identical(substitute(x), quote(is.finite(x)))) stop("collected all finite score row indices")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(draw(fn), draw(PlotRankCor))
 })
 
 test_that("rank correlation scaling reuses the complete score decision", {
   d <- rank_cor_data()
   d$score[4L] <- 1
-  f <- PlotRankCor
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == 4L && all(base::is.finite(x)))
       stop("built a finite row mask for complete rank correlation scores")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "zscore", scale_y = "minmax", show.label = FALSE)))
@@ -1384,12 +1373,11 @@ test_that("rank correlation centering reuses finite extrema", {
   d <- data.frame(variable = rep(letters[1:6], each = 2L),
     method = rep(c("x", "y"), 6L),
     value = c(1, 2, 3, 1, 5, 3, 7, 6, 9, 4, 11, 5))
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(is.finite = function(x) {
+  fn <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(observed_centered)))
       stop("built a full centered finiteness vector")
     base::is.finite(x)
-  }), parent = environment(fn))
+  })
   run <- function(f, d) {
     invisible(capture.output(p <- suppressMessages(f(d, "variable", "value",
       method.by = "method", use_rank = FALSE, scale_x = "minmax",
@@ -1404,12 +1392,11 @@ test_that("rank correlation centering reuses finite extrema", {
 test_that("rank correlation complete groups do not repeat missingness checks", {
   d <- data.frame(item = rep(letters[1:8], each = 2L), method = rep(c("x", "y"), 8L),
     score = c(1, 2, 3, 2, 4, 2, 6, 2, 7, 2, 9, 2, 10, 2, 11, 2))
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotRankCor, is.na = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == 8L)
       stop("allocated a complete scaled missingness mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   run <- function(f) {
     invisible(capture.output(p <- suppressMessages(f(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE))))
@@ -1440,14 +1427,13 @@ test_that("finite rank correlation pairs do not repeat original extrema scans", 
 
 test_that("single group rank correlation scales complete axes without indexing", {
   d <- rank_cor_data()
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(PlotRankCor, `[` = function(x, i, ...) {
     if (identical(substitute(x), quote(values)) && identical(substitute(i), quote(idx)))
       stop("gathered an entire rank correlation axis before scaling")
     call <- sys.call()
     call[[1L]] <- base::`[`
     eval(call, parent.frame())
-  }), parent = environment(fn))
+  })
   draw <- function(f) {
     invisible(capture.output(p <- f(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE)))
@@ -1457,12 +1443,11 @@ test_that("single group rank correlation scales complete axes without indexing",
 })
 
 test_that("rank correlation centering reads existing endpoint distances", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(range = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, range = function(x, ...) {
     if (identical(substitute(x), quote(observed_centered)))
       stop("measured the full shifted rank correlation vector")
     base::range(x, ...)
-  }), parent = environment(fn))
+  })
   d <- rank_cor_data()
   d$score <- c(-1.5e308, -.7e308, 0, 1.5e308, -1.1e308, -.3e308, NA_real_, 1.3e308)
   draw <- function(f) {
@@ -1476,12 +1461,11 @@ test_that("rank correlation centering reads existing endpoint distances", {
 test_that("unique rank group keys are reused without duplicate flags", {
   d <- rank_cor_data()
   d$g <- LETTERS[seq_len(nrow(d))]
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(group_id)) && attr(x, "n") == length(x))
       stop("created duplicate flags for exclusively unique rank groups")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) {
     invisible(capture.output(p <- f(d, "item", "score", group.by = "g", method.by = "method",
                                      show.label = FALSE)))
@@ -1494,12 +1478,11 @@ test_that("finite rank aesthetic pairs skip missing pair masks", {
   d <- expand.grid(item = letters[1:6], method = c("m1", "m2"), stringsAsFactors = FALSE)
   d$score <- c(1:6, 6:1)
   d$weight <- 1:12 / 8
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotRankCor, is.na = function(x) {
     if (identical(substitute(x), quote(a)) && length(x) == 6L && min(x, na.rm = TRUE) < 1e300 && max(x, na.rm = TRUE) < 1e300 && !anyNA(x))
       stop("allocated a missing-value mask for complete rank aesthetic pairs")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   draw <- function(f, d) {
     invisible(capture.output(p <- f(d, "item", "score", method.by = "method",
       size_by = "weight", show.label = FALSE)))
@@ -1528,11 +1511,10 @@ test_that("positive rank aesthetic means skip zero masks", {
   d <- expand.grid(item = letters[1:5], method = c("A", "B"), stringsAsFactors = FALSE)
   d$score <- c(1:5, c(2, 1, 3, 5, 4))
   d$weight <- as.double(seq_len(nrow(d)))
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(which = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, which = function(x, ...) {
     if (identical(substitute(x), quote(means == 0))) stop("built zero flags for positive means")
     base::which(x, ...)
-  }), parent = environment(fn))
+  })
   invisible(capture.output(p <- fn(d, stat.by = "item", value.by = "score", method.by = "method",
     size_by = "weight", show.label = FALSE)))
   expect_identical(p$data$weight, seq(3.5, 7.5, by = 1))
@@ -1553,12 +1535,11 @@ test_that("rank correlation methods use observed ordered factor codes", {
 test_that("finite nonzero rank scores skip exceptional replacements", {
   d <- expand.grid(item = letters[1:5], method = c("A", "B"), stringsAsFactors = FALSE)
   d$score <- as.double(c(1:5, c(3, 2, 1, 5, 4)))
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotRankCor, is.na = function(x) {
     if (identical(substitute(x), quote(scores)) && !anyNA(x))
       stop("flagged missing values in complete pivot scores")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   f <- function(fun) {
     invisible(capture.output(p <- fun(d, stat.by = "item", value.by = "score", method.by = "method")))
     p$data
@@ -1569,12 +1550,11 @@ test_that("finite nonzero rank scores skip exceptional replacements", {
 test_that("a single rank correlation display group uses its first key", {
   d <- rank_cor_data()
   d$group <- "one"
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(group_id)) && attr(x, "n") == 1L)
       stop("built row flags for one rank correlation group")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f, d) suppressMessages(f(d, "item", "score", "group", "method", show.label = FALSE))
   expect_identical(run(fn, d)$data, run(PlotRankCor, d)$data)
   d$group <- factor(rep(c("x", "y"), each = nrow(d)/2))
@@ -1582,11 +1562,10 @@ test_that("a single rank correlation display group uses its first key", {
 })
 
 test_that("rank correlation pivots take the first row for a single item", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list("duplicated" = function(x, ...) {
+  fn <- with_test_bindings(PlotRankCor, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(pair_id)) && attr(x, "n") == 1L) stop("unnecessary duplicated in PlotRankCor")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(item = "solo", score = c(3, 8), method = c("left", "right"))
   run <- function(f) suppressMessages(f(d, "item", "score", method.by = "method",
     show.label = FALSE, use_rank = FALSE))
@@ -1595,12 +1574,11 @@ test_that("rank correlation pivots take the first row for a single item", {
 })
 
 test_that("rank pivot ordering keeps an already sorted factor dictionary", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(PlotRankCor, order = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(labels)) && !is.unsorted(list(...)[[1L]]))
       stop("sorted a rank factor dictionary already in order")
     base::order(...)
-  }), parent = environment(fn))
+  })
   d <- rank_cor_data()
   d$item <- factor(d$item)
   run <- function(f, d) suppressMessages(f(d, "item", "score", method.by = "method", show.label = FALSE))
@@ -1610,11 +1588,10 @@ test_that("rank pivot ordering keeps an already sorted factor dictionary", {
 })
 
 test_that("rank correlations bound duplicate tracking by observed pivot keys", {
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(PlotRankCor, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(ids)) && length(x) > 100L && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in PlotRankCor")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   d <- rank_cor_data()
   d <- d[rep(seq_len(nrow(d)), each = 50L), ]
   run <- function(f, data) suppressMessages(f(data, "item", "score", method.by = "method", use_rank = FALSE, show.label = FALSE))
@@ -1644,9 +1621,7 @@ test_that("two-observation rank groups avoid per-group rank calls", {
                    group = c("directions", "tie", "missing", "infinite"),
                    stringsAsFactors = FALSE)
   d$score <- c(1, 2, 2, 1, 4, 4, 3, 5, 1, NA, NA, 2, Inf, -Inf, Inf, Inf)
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(rank = function(x, ...) stop("rank called for a pair")),
-                             parent = environment(fn))
+  fn <- with_test_bindings(PlotRankCor, rank = function(x, ...) stop("rank called for a pair"))
   invisible(capture.output(p <- fn(d, "item", "score", "group", "method", show.label = FALSE)))
   expected <- lapply(c("M1", "M2"), function(method) {
     vapply(seq_len(nrow(p$data)), function(i) {
@@ -1680,12 +1655,11 @@ test_that("Use existing rows for a rank correlation without groups", {
 test_that("Derive ranks directly from ascending finite rank-correlation values", {
   d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
                   value = c(1:5, 3, 2, 5, 7, 11))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(rank = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, rank = function(x, ...) {
     if (identical(substitute(x), quote(-x)) && identical(x, -(1:5) + 0))
       stop("ranked an already ordered axis")
     base::rank(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fun) {
     invisible(capture.output(plot <- fun(d, "item", "value", method.by = "method",
       use_rank = FALSE, scale_x = "rank", show.label = FALSE)))
@@ -1698,12 +1672,11 @@ test_that("Derive ranks directly from ascending finite rank-correlation values",
 test_that("Use zero directly when a complete rank correlation axis is constant", {
   d <- data.frame(item = rep(letters[1:6], 2L), method = rep(c("A", "B"), each = 6L),
                   value = c(rep.int(5, 6L), 1:6))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(mean = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, mean = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == 6L && all(x == 0))
       stop("computed a mean for a constant correlation axis")
     base::mean(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, scale) {
     invisible(capture.output(p <- fn(d, "item", "value", method.by = "method", use_rank = FALSE,
       scale_x = scale, show.label = FALSE)))
@@ -1714,9 +1687,7 @@ test_that("Use zero directly when a complete rank correlation axis is constant",
 })
 
 test_that("Positive correlation axes skip sign expansion", {
-  f <- PlotRankCor
-  environment(f) <- list2env(list(sign = function(x) stop("allocated a positive-axis sign vector")),
-    parent = environment(f))
+  f <- with_test_bindings(PlotRankCor, sign = function(x) stop("allocated a positive-axis sign vector"))
   x <- seq_len(64L)
   d <- data.frame(item = rep(x, 2L), method = rep(c("A", "B"), each = length(x)),
                   value = c(x / 10, sqrt(x)))
@@ -1728,12 +1699,11 @@ test_that("Positive correlation axes skip sign expansion", {
 test_that("Descending correlation axes keep the leading value at rank one", {
   d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
                   value = c(5:1, 3, 2, 5, 7, 11))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(rank = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, rank = function(x, ...) {
     if (identical(substitute(x), quote(-x)) && identical(x, -(5:1) + 0))
       stop("ranked a descending correlation axis")
     base::rank(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fun) {
     invisible(capture.output(plot <- fun(d, "item", "value", method.by = "method",
       use_rank = FALSE, scale_x = "rank", show.label = FALSE)))
@@ -1748,11 +1718,10 @@ test_that("Positive correlation values retain missing cells in the direct log tr
   d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
       method = rep(c("A", "B"), each = n), score = c(1:n, (1:n)^0.5))
   d$score[15L] <- NA_real_
-  fn <- PlotRankCor
-  environment(fn) <- list2env(list(sign = function(x) {
+  fn <- with_test_bindings(PlotRankCor, sign = function(x) {
     if (length(x) >= 1024L) stop("built a sign vector for positive correlation values")
     base::sign(x)
-  }), parent = environment(fn))
+  })
   run <- function(f) {
     invisible(capture.output(p <- f(d, "item", "score", method.by = "method", use_rank = FALSE,
                                   scale_x = "log1p", show.label = FALSE)))
@@ -1765,14 +1734,13 @@ test_that("Centered minima already define the normalized correlation range", {
   x <- c(3, 10, 4, 8, 6)
   d <- data.frame(item = rep(letters[1:5], 2L), method = rep(c("A", "B"), each = 5L),
                   score = c(x, 1:5))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, min = function(x, ...) {
     inside_scale <- any(vapply(sys.calls(), function(call) identical(call[[1L]], quote(.scale_vec)), logical(1)))
     if (inside_scale && identical(substitute(x), quote(x)) &&
         identical(x, (c(3, 10, 4, 8, 6) - 3) / 7))
       stop("ranged correlation coordinates already normalized at the minimum")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "minmax", show.label = FALSE)))
@@ -1813,12 +1781,11 @@ test_that("Unstratified ranking uses a single method vector", {
 test_that("Long rank method groups preserve ascending descending and equal rankings", {
   n <- 144L
   id <- sprintf("g%03d", seq_len(n))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(rank = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, rank = function(x, ...) {
     if (identical(substitute(x), quote(-scores[idx])) && length(x) == n)
       stop("sorted native rank groups that already determine their ranks")
     base::rank(x, ...)
-  }), parent = environment(f))
+  })
   for (value in list(c(seq_len(n), n:1), c(rep.int(4, n), n:1))) {
     d <- data.frame(id = rep(id, 2L), value = value, method = rep(c("A", "B"), each = n))
     run <- function(fn) {
@@ -1833,11 +1800,10 @@ test_that("Integer rank correlation scores do not need signed-zero indexing", {
   d <- data.frame(item = rep(letters[1:6], 2L), method = rep(c("M1", "M2"), each = 6L),
                   score = c(0:5, 5:0))
   original <- PlotRankCor
-  f <- original
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(original, which = function(x, ...) {
     if (identical(substitute(x), quote(scores == 0))) stop("scanned integer scores for signed zero")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn, d) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
                                      use_rank = FALSE, show.label = FALSE)))
@@ -1854,11 +1820,10 @@ test_that("Two complete factor methods can reuse their original rank codes", {
   d <- data.frame(item = rep(paste0("a", seq_len(560L)), 2L),
                   method = ordered(rep(c("m1", "m2"), each = 560L), c("m2", "m1")),
                   score = c(seq_len(560L), 560:1))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(.factor_tally = function(x) {
+  f <- with_test_bindings(PlotRankCor, .factor_tally = function(x) {
     if (identical(substitute(x), quote(method_values))) stop("tallied two declared rank methods")
     UtilsR:::.factor_tally(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
     p$data
@@ -1884,12 +1849,11 @@ test_that("Uniform rank aesthetics share a mean across pooled point groups", {
   d <- data.frame(item = rep(paste0("point", 1:600L), 2L),
                   method = rep(c("A", "B"), each = 600L),
                   score = c(1:600L, (1:600L)^1.1), size = .75)
-  f <- PlotRankCor
-  environment(f) <- list2env(list(as.double = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, as.double = function(x, ...) {
     if (identical(substitute(x), quote(values[first])) && length(x) == 600L)
       stop("pooled every copy of one rank aesthetic")
     base::as.double(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     capture.output(p <- suppressMessages(fn(d, "item", "score", method.by = "method",
                          use_rank = FALSE, size_by = "size", show.label = FALSE)))
@@ -1910,12 +1874,11 @@ test_that("Long ordered score ties use consecutive average ranks", {
     p$data
   }
   expected <- data.frame(item = d$item[seq_len(n)], A = rank(-a), B = rank(-b))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(rank = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, rank = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && length(x) == n)
       stop("sorted tied plot ranks again")
     base::rank(x, ...)
-  }), parent = environment(f))
+  })
   actual <- draw(f)
   rows <- match(expected$item, as.character(actual$item))
   expect_identical(actual$A[rows], expected$A)
@@ -1927,12 +1890,11 @@ test_that("Rank-scaled correlation axes preserve tied average positions", {
   n <- length(a)
   d <- data.frame(id = rep(sprintf("g%04d", seq_len(n)), 2L),
                   score = c(a, rev(a)), method = rep(c("A", "B"), each = n))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(rank = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, rank = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") && length(x) == n)
       stop("ranked each observation despite consecutive tied scores")
     base::rank(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fun) {
     invisible(capture.output(p <- fun(d, "id", "score", method.by = "method",
       use_rank = FALSE, scale_x = "rank", scale_y = "rank", show.label = FALSE)))
@@ -2033,12 +1995,11 @@ test_that("Rank correlation uses one mask when a score side is complete", {
   d <- data.frame(gene = rep(sprintf("f%02d", seq_len(n)), 2L),
                   method = rep(c("m1", "m2"), each = n),
                   score = c(seq_len(n), c(NA, (n - 1L):1)))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == n && identical(x, as.double(seq_len(n))))
       stop("built a complete correlation side mask")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) capture.output(invisible(fn(d, "gene", "score", method.by = "method",
                                                    use_rank = FALSE, show.label = FALSE)))
   expect_identical(run(f), run(PlotRankCor))
@@ -2081,13 +2042,12 @@ test_that("Ordered rank method ranges avoid one comparison per observation", {
   d <- data.frame(feature = rep(sprintf("name%04d", seq_len(n / 2L)), 2L),
                   method = rep(c("first", "second"), each = n / 2L),
                   score = rep(seq_len(n / 2L), 2L))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRankCor, sum = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(rank_groups == rank_groups[[1L]])))
       stop("built a logical rank method mask")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, "feature", "score", method.by = "method", show.label = FALSE)$data
   expect_identical(run(f), run(PlotRankCor))
 })
@@ -2097,8 +2057,7 @@ test_that("Rank minmax scaling with an initial maximum retains exact scaled valu
   d <- data.frame(feature = rep(sprintf("f%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n),
                   score = c(rev(seq_len(n)), rev(seq_len(n)) * 3 + 1))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRankCor, min = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(x))) {
       value <- list(...)[[1L]]
@@ -2106,7 +2065,7 @@ test_that("Rank minmax scaling with an initial maximum retains exact scaled valu
         stop("recomputed centered bounds from the initial maximum")
     }
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, "feature", "score", method.by = "method", use_rank = FALSE,
                           scale_x = "minmax", scale_y = "minmax", show.label = FALSE)$data
   expect_identical(draw(f), draw(PlotRankCor))
@@ -2153,12 +2112,11 @@ test_that("Constant rank scores do not repeat per-key averages after pivoting", 
   data <- data.frame(item = rep(sprintf("f%04d", seq_len(n)), each = 4L),
                      method = rep(c("a", "a", "b", "b"), n),
                      score = 0.75)
-  f <- PlotRankCor
-  environment(f) <- list2env(list(tabulate = function(bin, ...) {
+  f <- with_test_bindings(PlotRankCor, tabulate = function(bin, ...) {
     if (identical(substitute(bin), quote(ids)) && length(bin) == 4L * n)
       stop("allocated duplicate rank score groups")
     base::tabulate(bin, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressWarnings(suppressMessages(
     fn(data, "item", "score", method.by = "method", use_rank = FALSE, show.label = FALSE)))
   expect_identical(draw(f)$data, draw(PlotRankCor)$data)
@@ -2300,12 +2258,11 @@ test_that("Shared scaled rank coordinates reuse their correlation bounds", {
   n <- 1190L
   d <- data.frame(id = rep(sprintf("f%04d", seq_len(n)), 2L),
                   method = rep(c("a", "b"), each = n), value = rep(seq_len(n) / 7, 2L))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRankCor, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(y)) && length(list(...)[[1L]]) == n)
       stop("remeasured the same rank correlation coordinate bounds")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     capture.output(p <- fn(d, "id", "value", method.by = "method", use_rank = FALSE,
                            scale_x = "minmax", scale_y = "minmax", show.label = FALSE))
@@ -2318,11 +2275,10 @@ test_that("Z scores of complete rank coordinates skip missing-value filtering", 
   n <- 1200L
   d <- data.frame(id = rep(sprintf("f%04d", seq_len(n)), 2L), method = rep(c("a", "b"), each = n),
                   score = c(seq_len(n), rev(seq_len(n))))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(mean = function(x, ..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRankCor, mean = function(x, ..., na.rm = FALSE) {
     if (na.rm && length(x) == n && !anyNA(x)) stop("filtered complete rank scores before calculating their mean")
     base::mean(x, ..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     capture.output(p <- fn(d, "id", "score", method.by = "method", use_rank = FALSE,
                            scale_x = "zscore", show.label = FALSE))
@@ -2335,11 +2291,10 @@ test_that("Opposite rank method flags establish both observed methods", {
   n <- 540L
   d <- data.frame(id = rep(seq_len(n), 2L), score = c(seq_len(n), 2 * seq_len(n)),
                   method = rep(c(FALSE, TRUE), each = n))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(any = function(...) {
+  f <- with_test_bindings(PlotRankCor, any = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(method_values))) stop("scanned a known two-method logical vector")
     base::any(...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     capture.output(p <- fn(d, "id", "score", method.by = "method", show.label = FALSE))
     p$data
@@ -2352,11 +2307,10 @@ test_that("Negative incomplete correlation axes need no sign vector", {
   d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n), score = c(-seq_len(n), sqrt(seq_len(n))))
   d[["score"]][17L] <- NA_real_
-  f <- PlotRankCor
-  environment(f) <- list2env(list(sign = function(x) {
+  f <- with_test_bindings(PlotRankCor, sign = function(x) {
     if (length(x) == n) stop("built a sign mask for negative correlation scores")
     base::sign(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "log1p", show.label = FALSE)))
@@ -2370,13 +2324,12 @@ test_that("Correlation centering reuses the finite rows found by scaling", {
   d <- data.frame(item = rep(sprintf("x%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n), score = c(seq_len(n), sqrt(seq_len(n))))
   d[["score"]][c(7L, 19L, n + 4L)] <- NA_real_
-  f <- PlotRankCor
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == n &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.center_scale_vec)), logical(1L))))
       stop("recomputed finite rows while centering correlation axes")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE)))
@@ -2391,12 +2344,11 @@ test_that("Distinct rank correlation group endpoints skip constant range checks"
                   method = rep(c("a", "b"), each = n),
                   group = factor(rep(c(rep("A", n / 2L), rep("B", n / 2L)), 2L)),
                   score = c(seq_len(n), sqrt(seq_len(n))))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotRankCor, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(unclass(wide_key))))
       stop("scanned all rank group codes despite distinct endpoints")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       group.by = "group", use_rank = FALSE, show.label = FALSE)))
@@ -2411,13 +2363,12 @@ test_that("Rank correlation scaling reuses incomplete axis availability", {
   d <- data.frame(item = rep(sprintf("g%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n), score = c(seq_len(n), sqrt(seq_len(n))))
   d[["score"]][c(6L, 9L, n + 3L)] <- NA_real_
-  f <- PlotRankCor
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(PlotRankCor, is.na = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == n &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.scale_vec)), logical(1L))))
       stop("rebuilt a missing-value mask while scaling correlation axes")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method",
       use_rank = FALSE, scale_x = "minmax", scale_y = "zscore", show.label = FALSE)))
@@ -2435,12 +2386,11 @@ test_that("Shared incomplete correlation coordinates have one finite mask", {
   score[c(15L, 101L)] <- NA_real_
   d <- data.frame(item = rep(sprintf("k%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n), score = c(score, score))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(PlotRankCor, is.finite = function(x) {
     if (identical(substitute(x), quote(y)) && length(x) == n)
       stop("rebuilt shared finite correlation coordinates")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", use_rank = FALSE,
                                     scale_x = "minmax", scale_y = "minmax", show.label = FALSE)))
@@ -2455,11 +2405,10 @@ test_that("Unicode correlation summaries measure one width per group", {
   names <- c("\u5217\u4e00", "\u5217\u4e8c", "Alpha", "Beta", "Gamma", "Delta")
   d <- expand.grid(item = letters[1:4], group = names, method = c("M1", "M2"))
   d$score <- rep(c(4, 1, 3, 2), 2L * length(names))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(nchar = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, nchar = function(x, ...) {
     if (identical(substitute(x), quote(combined))) stop("measured a growing correlation subtitle line")
     base::nchar(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     invisible(capture.output(p <- fn(d, "item", "score", method.by = "method", group.by = "group")))
     p$labels$subtitle
@@ -2474,11 +2423,10 @@ test_that("Distinct score endpoints bypass constant rank value scans", {
   d <- data.frame(item = rep(sprintf("k%03d", seq_len(n)), 2L),
                   method = rep(c("up", "down"), each = n),
                   score = c(seq_len(n), rev(seq_len(n))))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(min = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, min = function(x, ...) {
     if (length(x) == n && identical(substitute(x), quote(values))) stop("performed redundant work")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
     out$data
@@ -2491,12 +2439,11 @@ test_that("Long shuffled descending-end rank groups reuse their signed keys", {
   scores <- c(n, seq.int(1L, n - 2L), 1L)
   d <- data.frame(item = rep(sprintf("q%04d", seq_len(n)), 2L),
                   method = rep(c("A", "B"), each = n), score = c(scores, seq_len(n)))
-  f <- PlotRankCor
-  environment(f) <- list2env(list("-" = function(a, b) {
+  f <- with_test_bindings(PlotRankCor, "-" = function(a, b) {
     if (missing(b) && identical(substitute(a), quote(values)) &&
         length(a) == n && a[[1L]] == n && a[[n]] == 1L) stop("performed redundant work")
     if (missing(b)) base::"-"(a) else base::"-"(a, b)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE)))
     out$data
@@ -2507,11 +2454,10 @@ test_that("Long shuffled descending-end rank groups reuse their signed keys", {
 test_that("Undersized correlation groups need no coordinate slices", {
   d <- expand.grid(item = letters[1:2], group = c("east", "west"), method = c("a", "b"))
   d$score <- seq_len(nrow(d))
-  f <- PlotRankCor
-  environment(f) <- list2env(list("[" = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, "[" = function(x, ...) {
     if (identical(substitute(x), quote(x_all))) stop("performed redundant work")
     base::"["(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method",
                                       group.by = "group", use_rank = FALSE, show.label = FALSE)))
@@ -2526,11 +2472,10 @@ test_that("Interleaved descending-ended ranking methods skip a full signed probe
   d <- data.frame(item = rep(seq_len(n), each = 2L),
                   method = factor(rep(c("B", "A"), n), levels = c("A", "B")),
                   score = seq_len(2L * n))
-  f <- PlotRankCor
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, "-" = function(x, ...) {
     if (identical(substitute(x), quote(rank_groups)) && length(x) == nrow(d)) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, ...) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
     list(data = out$data, correlation = attr(out, "cor_results"))
@@ -2542,11 +2487,10 @@ test_that("Descending integer rank scores need no intermediate double vector", {
   n <- 650L
   d <- data.frame(item = rep(seq_len(n), 2L), method = rep(c("A", "B"), each = n),
                   score = c(seq.int(n, 1L), seq_len(n)))
-  f <- PlotRankCor
-  environment(f) <- list2env(list("as.double" = function(x, ...) {
+  f <- with_test_bindings(PlotRankCor, "as.double" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && is.integer(x) && length(x) == n) stop("performed redundant work")
     base::"as.double"(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, ...) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
     list(data = out$data, correlation = attr(out, "cor_results"))
@@ -2558,14 +2502,13 @@ test_that("Constant scaled rank axes use the established average rank", {
   n <- 1500L
   d <- data.frame(item = rep(seq_len(n), 2L), method = rep(c("A", "B"), each = n),
                   score = c(rep.int(4, n), seq_len(n)))
-  f <- PlotRankCor
-  environment(f) <- list2env(list(getNamespaceExports = function(ns) {
+  f <- with_test_bindings(PlotRankCor, getNamespaceExports = function(ns) {
     if (identical(ns, "vctrs") &&
         any(vapply(sys.calls(), function(cl) identical(cl[[1L]], quote(.scale_vec)), logical(1L)))) {
       stop("performed redundant work")
     }
     base::getNamespaceExports(ns)
-  }), parent = environment(f))
+  })
   run <- function(fn, ...) {
     invisible(capture.output(out <- fn(d, "item", "score", method.by = "method", show.label = FALSE, ...)))
     list(data = out$data, correlation = attr(out, "cor_results"))

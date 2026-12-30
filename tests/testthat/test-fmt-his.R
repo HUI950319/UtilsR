@@ -949,13 +949,12 @@ test_that("distribution overlay panel indices are read once", {
 test_that("complete histogram overlay inputs avoid all row copies", {
   p <- his_test_plot()
   expected <- his_test_build(p, con_var = "x", binwidth = 1)$data
-  fn <- fmt_his
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(fmt_his, "[" = function(x, i, ...) {
     if (!missing(i) && is.data.frame(x) && identical(substitute(x), quote(data)) &&
         "x" %in% names(x) && is.logical(i) && length(i) == nrow(x) && all(i))
       stop("complete histogram frame copy")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(fmt_his = fn)
   expect_identical(his_test_build(p, con_var = "x", binwidth = 1)$data, expected)
 })
@@ -963,13 +962,12 @@ test_that("complete histogram overlay inputs avoid all row copies", {
 test_that("histogram overlay peaks reuse complete count vectors", {
   p <- his_test_plot()
   expected <- his_test_build(p, con_var = "x", binwidth = 1)$data
-  fn <- fmt_his
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(fmt_his, "[" = function(x, i, ...) {
     if (!missing(i) && is.numeric(x) && identical(substitute(x), quote(values)) &&
         is.logical(i) && length(i) == length(x) && all(i))
       stop("complete histogram peak slice")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(fmt_his = fn)
   expect_identical(his_test_build(p, con_var = "x", binwidth = 1)$data, expected)
 })
@@ -1110,11 +1108,10 @@ test_that("One-bin histogram facets reuse the position of each bin", {
   d <- data.frame(x = rep(seq(.2, .3, length.out = 10L), 8L),
                   y = rep(1:5, 16L), g = rep(letters[1:8], each = 10L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
-  f <- fmt_his
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(fmt_his, split = function(x, f, ...) {
     if (identical(substitute(x), quote(seq_len(nrow(data))))) stop("split singleton histogram facet rows")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   run <- function(fn) his_build(suppressMessages(fn(p, binwidth = 2)))$data[[2L]]
   want <- run(fmt_his)
@@ -1125,12 +1122,11 @@ test_that("One-bin histogram facets reuse the position of each bin", {
 test_that("Histogram panels aligned to the layout need no matching permutation", {
   d <- data.frame(x = rep(1:4, 7L), y = 1:28, g = rep(letters[1:7], each = 4L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
-  f <- fmt_his
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(fmt_his, match = function(x, table, ...) {
     if (identical(substitute(x), quote(panels)) && identical(x, table))
       stop("matched histogram panels already in facet order")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   run <- function(fn) his_build(suppressMessages(fn(p, binwidth = 1)))$data[[2L]]
   expect_identical(run(f), run(fmt_his))
@@ -1139,12 +1135,11 @@ test_that("Histogram panels aligned to the layout need no matching permutation",
 test_that("Uniform nonzero histogram bins use the same overlay coordinate", {
   d <- data.frame(x = rep(1:8, each = 12L), y = seq_len(96L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_his
-  environment(f) <- list2env(list("/" = function(e1, e2) {
+  f <- with_test_bindings(fmt_his, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(values)) && length(e1) > 1L && min(e1) == max(e1))
       stop("divided each uniform histogram bin")
     base::"/"(e1, e2)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   draw <- function(fn) his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(draw(f), draw(fmt_his))
@@ -1155,12 +1150,11 @@ test_that("Dense histogram facet rows reuse ordered panel runs", {
   d <- data.frame(x = rep(seq_len(520L), 2L), y = seq_len(1040L),
                   g = rep(c("a", "b"), each = 520L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() + ggplot2::facet_wrap(~g)
-  f <- fmt_his
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(fmt_his, split = function(x, f, ...) {
     if (identical(substitute(f), quote(panel_codes)) && length(x) >= 1024L)
       stop("split ordered histogram panels")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   build <- function(fn) his_build(fn(p, binwidth = 1))$data[[2L]]
   expect_identical(build(f), build(fmt_his))
@@ -1263,12 +1257,11 @@ test_that("Histogram facet endpoints rule out a single panel without scanning al
                   facet = rep(c("A", "B"), each = 100L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
     ggplot2::facet_wrap(~facet)
-  f <- fmt_his
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(fmt_his, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(panel)) && length(list(...)[[1L]]) > 32L)
       stop("scanned histogram bins to check a single panel despite differing endpoints")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   environment(f)[["fmt_his"]] <- f
   run <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 2))[["data"]]
   expect_equal(run(f), run(fmt_his))
@@ -1277,11 +1270,10 @@ test_that("Histogram facet endpoints rule out a single panel without scanning al
 test_that("Explicit histogram ranges skip reading coordinate bounds", {
 
   ref <- ggplot2::ggplot_build(fmt_his(his_test_plot(), y_rescale = c(2, 6), binwidth = 1))
-  f <- fmt_his
-  environment(f) <- list2env(list(grepl = function(pattern, x, ...) {
+  f <- with_test_bindings(fmt_his, grepl = function(pattern, x, ...) {
     if (identical(substitute(pattern), quote(axis))) stop("performed redundant work")
     base::grepl(pattern, x, ...)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   built <- ggplot2::ggplot_build(f(his_test_plot(), y_rescale = c(2, 6), binwidth = 1))
   expect_identical(built$data, ref$data)
@@ -1290,11 +1282,10 @@ test_that("Explicit histogram ranges skip reading coordinate bounds", {
 test_that("Nonuniform histogram overlays reuse endpoint differences for their heights", {
   d <- data.frame(x = c(rep(1, 3L), rep(2, 6L), rep(3, 2L), 4), y = seq_len(12L))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
-  f <- fmt_his
-  environment(f) <- list2env(list("min" = function(x, ...) {
+  f <- with_test_bindings(fmt_his, "min" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) >= 4L && exists("peak", envir = parent.frame(), inherits = FALSE)) stop("performed redundant work")
     base::"min"(x, ...)
-  }), parent = environment(f))
+  })
   environment(f)$fmt_his <- f
   build <- function(fn) ggplot2::ggplot_build(fn(p, binwidth = 1L))$data
   expect_identical(build(f), build(fmt_his))

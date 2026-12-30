@@ -1340,11 +1340,10 @@ test_that("circular top row counts validate before reading observations", {
 test_that("ordinary circle scores skip conversion failure masks", {
   values <- c(1, 2, NA_real_, 4)
   d <- data.frame(group = rep(c("A", "B"), each = 2), name = letters[1:4], value = values)
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotCircleLollipop, is.na = function(x) {
     if (identical(x, values)) stop("numeric score missing rescan")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"),
     .package = "circlize")
   expect_error(fn(d, show_labels = FALSE), "drawing reached")
@@ -1353,12 +1352,11 @@ test_that("ordinary circle scores skip conversion failure masks", {
 test_that("circle top rankings convert only selected tibble columns", {
   d <- tibble::tibble(group = rep(c("A", "B"), each = 3), name = letters[1:6],
     value = c(1L, 3L, 2L, 8L, 5L, 4L), unrelated = letters[7:12])
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(as.data.frame = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, as.data.frame = function(x, ...) {
     if (inherits(x, "tbl_df") && "unrelated" %in% names(x))
       stop("irrelevant circle columns converted")
     base::as.data.frame(x, ...)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(fn(d, top_n = 2, show_labels = FALSE), "drawing reached")
 })
@@ -1471,12 +1469,11 @@ test_that("default circular groups use encoded sectors through top selection", {
   withr::local_pdf(NULL)
   d <- data.frame(group = rep(c("right", "", "left"), 3L),
     name = letters[1:9], value = c(3, 7, 1, 9, 8, 2, 6, 2, 4))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(factor = function(x, levels, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, factor = function(x, levels, ...) {
     if (identical(deparse(substitute(x)), "df$group") && identical(levels, c("right", "", "left")))
       stop("recreated circular group factors from displayed row labels")
     base::factor(x, levels = levels, ...)
-  }), parent = environment(fn))
+  })
   seen <- numeric()
   original <- circlize::circos.points
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -1497,12 +1494,11 @@ test_that("circular sectors drop unused levels through their factor codes", {
   withr::local_pdf(NULL)
   d <- data.frame(group = ordered(rep(c("B", "A"), 6L), levels = c("B", "unused", "A")),
     name = letters[1:12], value = seq(.2, .8, length.out = 12L))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(droplevels = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, droplevels = function(x, ...) {
     if (is.factor(x) && "unused" %in% levels(x))
       stop("re-encoded circular factor names to drop unused groups")
     base::droplevels(x, ...)
-  }), parent = environment(fn))
+  })
   expect_no_error(fn(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
 })
 
@@ -1522,12 +1518,11 @@ test_that("distinct circular group labels skip duplicate masks", {
     f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE, ...)
     observed
   }
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(duplicated = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(group_labels)))
       stop("allocated duplicate masks for distinct circular labels")
     base::duplicated(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f), draw(PlotCircleLollipop))
 })
 
@@ -1547,11 +1542,10 @@ test_that("circular complete scores use scalar group extrema", {
     f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE, ...)
     observed
   }
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(range = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, range = function(x, ...) {
     if (identical(substitute(x), quote(x))) stop("rebuilt a range for complete circular scores")
     base::range(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f, value_scale = "group"), c(0, .2, 1, 0, .25, 1))
   expect_identical(draw(f, value_scale = "top_n"), draw(PlotCircleLollipop, value_scale = "top_n"))
 })
@@ -1572,11 +1566,10 @@ test_that("circular numeric scores check infinity with scalar extrema", {
     f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE, ...)
     observed
   }
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(is.infinite = function(x) {
+  f <- with_test_bindings(PlotCircleLollipop, is.infinite = function(x) {
     if (identical(substitute(x), quote(numeric_values))) stop("allocated a mask for circular infinite scores")
     base::is.infinite(x)
-  }), parent = environment(f))
+  })
   expect_identical(draw(f), draw(PlotCircleLollipop))
   d$value[2L] <- -Inf
   expect_error(draw(f), "finite scores or missing values")
@@ -1588,11 +1581,10 @@ test_that("circular distinct ordinary groups avoid duplicate masks", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
   d <- data.frame(group = c("z", "a", "q", "d"), name = letters[1:4], value = c(1, 6, 3, 7))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(group_ids))) stop("built a duplicate mask for distinct circular groups")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) suppressMessages(f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
   expect_identical(run(fn), run(PlotCircleLollipop))
 })
@@ -1601,15 +1593,14 @@ test_that("circular scores and groups are reused when no top count is active", {
   skip_if_not_installed("circlize")
   d <- data.frame(group = rep(c("A", "B"), each = 10L), name = letters[1:20],
                   value = seq(0.1, 0.9, length.out = 20L))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(`[` = function(x, i, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, `[` = function(x, i, ...) {
     if (identical(substitute(i), quote(selected)) && length(i) == nrow(d) &&
         as.character(substitute(x))[1L] %in% c("group_ids", "numeric_values"))
       stop("gathered all circular plot rows through a selected index")
     call <- sys.call()
     call[[1L]] <- base::`[`
     eval(call, parent.frame())
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("circular layout reached"), .package = "circlize")
   expect_error(fn(d, show_labels = FALSE, show_links = FALSE), "circular layout reached")
   expect_error(fn(d, top_n = 4L, show_labels = FALSE, show_links = FALSE), "circular layout reached")
@@ -1619,12 +1610,11 @@ test_that("circular score spans retain partly and wholly missing groups", {
   skip_if_not_installed("circlize")
   d <- data.frame(group = rep(c("A", "B"), each = 4L), name = letters[1:8],
                   value = c(1, NA_real_, 5, 9, rep(NA_real_, 4L)))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotCircleLollipop, is.na = function(x) {
     if (identical(substitute(x), quote(x)) && length(x) == 4L)
       stop("scanned missing flags for a circular score range")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("circular layout reached"), .package = "circlize")
   expect_error(fn(d, value_scale = "group", show_labels = FALSE), "circular layout reached")
   expect_error(fn(d, value_scale = "top_n", show_labels = FALSE, top_n = 2L), "circular layout reached")
@@ -1634,11 +1624,10 @@ test_that("unfiltered circular scales reuse their displayed groups", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
   d <- data.frame(group = rep(c("b", "a"), 3L), name = letters[1:6], value = c(1, 2, 3, 5, 9, 6))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, split = function(x, f, ...) {
     if (identical(substitute(f), quote(original_group))) stop("resplit unfiltered circular groups")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   points <- numeric()
   draw <- circlize::circos.points
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -1653,11 +1642,10 @@ test_that("one circular sector skips membership comparisons", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
   d <- data.frame(group = "A", name = c("a", "a", "b", "b"), value = c(.2, .3, .4, .5))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, unique = function(x, ...) {
     if (identical(substitute(x), quote(df$name))) stop("looked up shared features inside one sector")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   colors <- character()
   draw <- circlize::circos.points
   local_mocked_bindings(circos.points = function(x, y, col, ...) {
@@ -1723,11 +1711,10 @@ test_that("circular row splitting follows angular gap validation", {
 test_that("a repeated circular group reads the first key without scanning duplicates", {
   withr::local_pdf(NULL)
   d <- data.frame(group = "solo", name = c("one", "two", "three"), value = 1:3)
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(duplicated = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(group_ids))) stop("masked every repeated circular group")
     base::duplicated(x, ...)
-  }), parent = environment(fn))
+  })
   expect_no_error(fn(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
   d$group <- NA_character_
   expect_error(fn(d, show_labels = FALSE), "must not be missing")
@@ -1736,11 +1723,10 @@ test_that("a repeated circular group reads the first key without scanning duplic
 test_that("one sector draws the same points without splitting rows", {
   withr::local_pdf(NULL)
   d <- data.frame(group = "solo", name = letters[1:4], value = c(3, 1, 2, 4))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(split = function(x, f, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, split = function(x, f, ...) {
     if (identical(substitute(f), quote(df$group))) stop("split one circular sector before drawing")
     base::split(x, f, ...)
-  }), parent = environment(fn))
+  })
   drawn <- list()
   points <- circlize::circos.points
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -1771,11 +1757,10 @@ test_that("circular collision labels reuse requested-level match positions", {
 })
 
 test_that("complete integer64 score ranges skip all-missing checks on rows", {
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list("is.na" = function(x) {
+  fn <- with_test_bindings(PlotCircleLollipop, "is.na" = function(x) {
     if (identical(substitute(x), quote(reference)) && inherits(x, "integer64") && !anyNA(x)) stop("unexpected is.na in PlotCircleLollipop")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   skip_if_not_installed("bit64")
   values <- bit64::as.integer64(c("9007199254740993", "9007199254740994", "9007199254740995"))
   d <- data.frame(group = rep("A", 3L), term = c("x", "y", "z"), score = values)
@@ -1795,11 +1780,10 @@ test_that("complete integer64 score ranges skip all-missing checks on rows", {
 })
 
 test_that("single circular rank group keeps all reference rows for scaling", {
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list("split" = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, "split" = function(x, ...) {
     if (identical(substitute(x), quote(seq_along(group_ids))) && length(x) > 100L) stop("unexpected split in PlotCircleLollipop")
     base::split(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(group = "A", term = paste0("g", 1:140), score = 1:140)
   withr::local_pdf(NULL)
   values <- numeric()
@@ -1882,12 +1866,11 @@ test_that("Select the first maximum of one circular ranking sector", {
 test_that("Reuse the complete reference score vector of one circular sector", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(numeric_values)) && !missing(i) && length(x) == length(i))
       stop("sliced all original circular scores")
     if (missing(i)) base::`[`(x, , ...) else base::`[`(x, i, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(group = "a", name = paste0("g", 1:50), value = seq_len(50L))
   seen <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) seen <<- c(seen, y), .package = "circlize")
@@ -1933,11 +1916,10 @@ test_that("Unique circular features never build membership counts", {
   d <- data.frame(group = rep(c("A", "B"), each = 40L),
                   name = c(paste0("feature", 1:79), NA_character_),
                   value = seq_len(80L) / 81)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(tabulate = function(bin, nbins, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, tabulate = function(bin, nbins, ...) {
     if (identical(substitute(bin), quote(members))) stop("counted globally unique circular features")
     base::tabulate(bin, nbins, ...)
-  }), parent = environment(f))
+  })
   testthat::local_mocked_bindings(circos.link = function(...) stop("drew a spurious shared link"),
                                  .package = "circlize")
   expect_no_error(f(d, show_labels = FALSE, show_links = TRUE, show_yaxis = FALSE))
@@ -1949,12 +1931,11 @@ test_that("Cross-sector memberships use integer keys without changing links", {
   d <- data.frame(group = rep(c("A", "B"), each = 3L),
                   name = c("same", "same", "exclusive", "same", "other", NA_character_),
                   value = 1:6 / 7)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(duplicated = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, duplicated = function(x, ...) {
     if (identical(substitute(x), quote(keys)) && !is.integer(x))
       stop("packed small membership keys as doubles")
     base::duplicated(x, ...)
-  }), parent = environment(f))
+  })
   hits <- 0L
   local_mocked_bindings(circos.link = function(...) hits <<- hits + 1L, .package = "circlize")
   run <- function(draw) {
@@ -1988,11 +1969,10 @@ test_that("Circular ranking uses native sector codes in the requested factor ord
   withr::local_pdf(NULL)
   d <- data.frame(group = ordered(rep(c("second", "first"), each = 5L),
     c("first", "unused", "second")), name = letters[1:10], value = c(3, 8, 7, 1, 5, 9, 6, 10, 4, 2))
-  fn <- PlotCircleLollipop
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(PlotCircleLollipop, factor = function(x, ...) {
     if (identical(substitute(x), quote(df$group))) stop("rebuilt circular sectors from factor labels")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   original <- circlize::circos.points
   drawn <- list()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2025,13 +2005,12 @@ test_that("Same-sign circular integer64 sectors need no overflow-limit conversio
 test_that("One complete circular sector reuses displayed values in both scaling modes", {
   withr::local_pdf(NULL)
   d <- data.frame(group = "same", name = letters[1:6], value = c(1, 9, 4, 5, 6, 2))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("[" = function(x, i, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(df$value)) &&
         identical(substitute(i), quote(rows)) && length(i) == length(x))
       stop("sliced the complete circular score vector")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(f))
+  })
   original <- circlize::circos.points
   drawn <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2147,11 +2126,10 @@ test_that("Numeric circular sector runs preserve display order", {
 test_that("Complete repeated circular features retain their shared colours", {
   skip_if_not_installed("circlize")
   withr::local_pdf(NULL)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(PlotCircleLollipop, is.na = function(x) {
     if (identical(substitute(x), quote(df$name))) stop("allocated a complete circle feature mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   colors <- character()
   testthat::local_mocked_bindings(circos.points = function(x, y, col, ...) {
     colors <<- c(colors, col)
@@ -2241,12 +2219,11 @@ test_that("Contiguous circular sectors do not split the complete row vector", {
   n <- 1200L
   d <- data.frame(group = factor(rep(c("A", "B", "C"), each = 400L)),
                   name = sprintf("f%04d", seq_len(n)), value = seq_len(n) / n)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, split = function(x, f, ...) {
     if (identical(substitute(x), quote(seq_len(nrow(df)))))
       stop("split every row in contiguous circular sectors")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(f(d, show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE))
@@ -2271,13 +2248,12 @@ test_that("Unscaled circular plots retain the validated data range", {
   n <- 150L
   d <- data.frame(group = rep(c("A", "B"), each = n / 2L), name = paste0("j", 1:n),
                   value = replace(seq(-.3, 1.4, length.out = n), c(6L, 10L), NA_real_))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(range = function(..., na.rm = FALSE, finite = FALSE) {
+  f <- with_test_bindings(PlotCircleLollipop, range = function(..., na.rm = FALSE, finite = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(df$value)))
       stop("recomputed already validated circular score bounds")
     base::range(..., na.rm = na.rm, finite = finite)
-  }), parent = environment(f))
+  })
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   draw <- function(fn) fn(d, value_scale = "none", show_labels = FALSE, show_links = FALSE, show_yaxis = FALSE)
@@ -2309,11 +2285,10 @@ test_that("A single circular group scales against the validated full bounds", {
   skip_if_not_installed("circlize")
   d <- data.frame(group = "A", name = paste0("item", 1:8),
                   value = c(1, 9, 2, 3, 5, 7, 6, 4))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotCircleLollipop, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(x))) stop("scanned the same circle sector")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   points <- circlize::circos.points
   heights <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2327,11 +2302,10 @@ test_that("A single circular group scales against the validated full bounds", {
 test_that("Single-item circular sectors share the zero top scale", {
   skip_if_not_installed("circlize")
   d <- data.frame(group = paste0("g", 1:8), name = letters[1:8], value = seq_len(8L))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotCircleLollipop, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(x))) stop("scaled a single circular score individually")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   points <- circlize::circos.points
   scaled <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2345,11 +2319,10 @@ test_that("Single-item circular sectors share the zero top scale", {
 test_that("A single scaled circular sector does not index all original rows", {
   skip_if_not_installed("circlize")
   d <- data.frame(group = "A", name = sprintf("row%d", 1:2400), value = 1:2400)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(seq_along = function(along.with) {
+  f <- with_test_bindings(PlotCircleLollipop, seq_along = function(along.with) {
     if (identical(substitute(along.with), quote(group_ids))) stop("indexed every row of the single circular sector")
     base::seq_along(along.with)
-  }), parent = environment(f))
+  })
   points <- circlize::circos.points
   y_drawn <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2425,12 +2398,11 @@ test_that("A constant logical sector avoids allocating an equality vector", {
   withr::local_pdf(NULL)
   d <- data.frame(group = rep(FALSE, 1300L), name = paste0("x", seq_len(1300L)),
                   value = seq_len(1300L) / 1300L)
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("==" = function(e1, e2) {
+  f <- with_test_bindings(PlotCircleLollipop, "==" = function(e1, e2) {
     if (identical(substitute(e1), quote(group_input)) && length(e1) == nrow(d))
       stop("constructed equality flags for a constant logical sector")
     base::"=="(e1, e2)
-  }), parent = environment(f))
+  })
   original <- circlize::circos.points
   picked <- numeric()
   local_mocked_bindings(circos.points = function(x, y, ...) {
@@ -2508,12 +2480,11 @@ test_that("Decreasing distinct circular names skip feature grouping", {
 test_that("Native circle groups detect repeated numeric keys without a row mask", {
   n <- 1260L
   d <- data.frame(group = rep(2.5, n), name = sprintf("p%04d", seq_len(n)), value = seq_len(n))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(all = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotCircleLollipop, all = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(group_input == first_group)))
       stop("performed redundant work")
     base::all(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, top_n = 2, show_labels = FALSE), "drawing reached")
 })
@@ -2523,21 +2494,19 @@ test_that("Group score ranges handle missingness during the extrema pass", {
   d <- data.frame(group = rep(c("a", "z"), each = n), name = sprintf("t%04d", seq_len(2L * n)),
                   value = as.double(seq_len(2L * n)))
   d$value[1L] <- NA_real_
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list(anyNA = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, anyNA = function(x, ...) {
     if (identical(substitute(x), quote(x)) && length(x) == n) stop("performed redundant work")
     base::anyNA(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, value_scale = "group", show_labels = FALSE), "drawing reached")
 })
 
 test_that("A single circle sector uses its unique color directly", {
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("ifelse" = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "ifelse" = function(x, ...) {
     if (identical(substitute(x), quote(shared))) stop("performed redundant work")
     base::"ifelse"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(group = "a", name = paste0("p", 1:16), value = seq_len(16L))
   seen <- character()
   local_mocked_bindings(circos.points = function(x, y, col, ...) {
@@ -2548,11 +2517,10 @@ test_that("A single circle sector uses its unique color directly", {
 })
 
 test_that("Observed edge labels avoid building an entire circle-label mask", {
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("any" = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "any" = function(x, ...) {
     if (identical(substitute(x), quote(!is.na(df$name)))) stop("performed redundant work")
     base::"any"(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(group = rep(c("a", "b"), each = 20L), name = sprintf("q%02d", 1:40),
                   value = seq_len(40L) / 40)
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
@@ -2563,11 +2531,10 @@ test_that("Interleaved circular groups reject descending order before allocating
   n <- 1500L
   d <- data.frame(group = rep(c(4, 8, 2), n %/% 3L),
                   name = sprintf("pt%04d", seq_len(n)), value = seq_len(n))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "-" = function(x, ...) {
     if (identical(substitute(x), quote(group_input)) && length(x) == n) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, top_n = 2L, show_labels = FALSE), "drawing reached")
 })
@@ -2576,11 +2543,10 @@ test_that("Shuffled circular scores skip a full descending top-score probe", {
   n <- 8500L
   d <- data.frame(group = "sector", name = sprintf("pt%05d", seq_len(n)),
                   value = c(n, seq_len(n - 2L) + 1L, 1L))
-  f <- PlotCircleLollipop
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotCircleLollipop, "-" = function(x, ...) {
     if (identical(substitute(x), quote(numeric_values)) && length(x) == n) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   local_mocked_bindings(circos.initialize = function(...) stop("drawing reached"), .package = "circlize")
   expect_error(f(d, top_n = 4L, show_labels = FALSE), "drawing reached")
 })

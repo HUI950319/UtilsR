@@ -515,11 +515,10 @@ test_that("integer axis selectors skip fractional validation", {
   p <- ggplot2::ggplot(data.frame(x = 1:4, y = 4:1), ggplot2::aes(x, y)) +
     ggplot2::geom_point()
   plots <- list(p, p + ggplot2::labs(title = "Second"))
-  f <- fmt_axis
-  environment(f) <- list2env(list(floor = function(x) {
+  f <- with_test_bindings(fmt_axis, floor = function(x) {
     if (is.integer(x) && length(x) == 300L) stop("rounded whole integer plot selections")
     base::floor(x)
-  }), parent = environment(f))
+  })
   ids <- rep(c(1L, 2L), 150L)
   actual <- f(plots, x.axis = ids)
   expected <- fmt_axis(plots, x.axis = ids)
@@ -529,11 +528,10 @@ test_that("integer axis selectors skip fractional validation", {
 })
 
 test_that("axis layout walks keep lists of occupied children intact", {
-  fn <- fmt_axis
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(fmt_axis, "[" = function(x, i, ...) {
     if (!missing(i) && identical(substitute(x), quote(children)) && is.logical(i) && all(i)) stop("unnecessary [ in fmt_axis")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   plots <- (p + p) / (p + p)
   res <- fn(plots, plot_dims = c(2L, 2L))
@@ -544,13 +542,12 @@ test_that("axis layout walks keep lists of occupied children intact", {
 test_that("Automatic axes consume nested patchwork children in their original order", {
   p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) + ggplot2::geom_point()
   nested <- patchwork::wrap_plots(list(p / p, p / p), nrow = 1)
-  f <- fmt_axis
-  environment(f) <- list2env(list(lapply = function(X, FUN, ...) {
+  f <- with_test_bindings(fmt_axis, lapply = function(X, FUN, ...) {
     expr <- substitute(X)
     if (identical(expr, quote(seq_along(p))) || identical(expr, quote(seq_along(plot))))
       stop("indexed patchwork for the automatic axis layout")
     base::lapply(X, FUN, ...)
-  }), parent = environment(f))
+  })
   build <- function(fn) patchwork::patchworkGrob(fn(nested, plot_dims = c(2, 2)))$layout
   expect_identical(build(f), build(fmt_axis))
 })
@@ -592,11 +589,10 @@ test_that("Axis index validation shares the selector's upper bound", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   index <- rep(c(1, 3), 2300L)
   reads <- 0L
-  f <- fmt_axis
-  environment(f) <- list2env(list(max = function(x, ...) {
+  f <- with_test_bindings(fmt_axis, max = function(x, ...) {
     if (rlang::is_reference(x, index)) reads <<- reads + 1L
     base::max(x, ...)
-  }), parent = environment(f))
+  })
   converted <- f(rep(list(p), 4L), x.axis = index)
   expected <- fmt_axis(rep(list(p), 4L), x.axis = index)
   expect_identical(lapply(converted, function(x) x$theme), lapply(expected, function(x) x$theme))
@@ -608,12 +604,11 @@ test_that("Single-axis edits skip intersecting hide masks", {
 
   p <- ggplot2::ggplot()
   plots <- rep(list(p), 24L)
-  f <- fmt_axis
-  environment(f) <- list2env(list("&" = function(e1, e2) {
+  f <- with_test_bindings(fmt_axis, "&" = function(e1, e2) {
     if (identical(substitute(e1), quote(hide_x)) && identical(substitute(e2), quote(hide_y)))
       stop("intersected hidden axis masks for a one-axis edit")
     base::`&`(e1, e2)
-  }), parent = environment(f))
+  })
   draw <- function(fn) lapply(fn(plots, x.axis = TRUE), function(plot) plot$theme)
   expect_identical(draw(f), draw(fmt_axis))
 

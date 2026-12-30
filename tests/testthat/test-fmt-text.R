@@ -328,12 +328,11 @@ test_that("cleared legend text can be restored with its existing styling", {
 
 test_that("omitted text labels are not recycled across plots", {
   p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) + ggplot2::geom_point()
-  fn <- fmt_text
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(fmt_text, rep = function(x, ...) {
     if (identical(x, list(NULL)) && identical(list(...), list(12L)))
       stop("replicated an omitted plot label")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   plots <- rep(list(p), 12L)
   result <- fn(plots, title = c("First", "Second"))
   expect_identical(vapply(result, function(p) p$labels$title, character(1L)),
@@ -343,12 +342,11 @@ test_that("omitted text labels are not recycled across plots", {
 
 test_that("text formatting reuses matching label layers across successive plots", {
   calls <- 0L
-  formatter <- fmt_text
-  environment(formatter) <- list2env(list(do.call = function(what, args,
+  formatter <- with_test_bindings(fmt_text, do.call = function(what, args,
       quote = FALSE, envir = parent.frame()) {
     if (identical(what, ggplot2::labs)) calls <<- calls + 1L
     base::do.call(what, args, quote = quote, envir = envir)
-  }), parent = environment(formatter))
+  })
   p <- ggplot2::ggplot()
   titles <- c(rep("First", 10L), rep("Second", 10L), rep("", 10L))
   out <- formatter(rep(list(p), length(titles)), title = titles,
@@ -362,11 +360,10 @@ test_that("text formatting reuses matching label layers across successive plots"
 test_that("Matching explicit text labels need no new label layer", {
   p <- ggplot2::ggplot(data.frame(x = 1:3), ggplot2::aes(x, x)) +
     ggplot2::geom_point() + ggplot2::labs(title = "Current", x = NULL)
-  f <- fmt_text
-  environment(f) <- list2env(list(do.call = function(what, args, ...) {
+  f <- with_test_bindings(fmt_text, do.call = function(what, args, ...) {
     if (identical(what, ggplot2::labs)) stop("rebuilt matching explicit label layer")
     base::do.call(what, args, ...)
-  }), parent = environment(f))
+  })
   actual <- f(list(p, p), title = "Current", xlab = "", axis_titles = NULL)
   expect_identical(lapply(actual, function(plot) plot$labels), list(p$labels, p$labels))
   expect_identical(fmt_text(p, title = "New")$labels$title, "New")
@@ -407,12 +404,11 @@ test_that("Equal text colours share colour validation", {
 test_that("Changed plot labels skip the identical-label class check", {
   p <- ggplot2::ggplot(data.frame(x = 1:4), ggplot2::aes(x, x)) +
     ggplot2::geom_point() + ggplot2::labs(title = "old")
-  f <- fmt_text
-  environment(f) <- list2env(list(class = function(x) {
+  f <- with_test_bindings(fmt_text, class = function(x) {
     if (identical(substitute(x), quote(p)) && inherits(x, "ggplot"))
       stop("classified a changed plot for the identical-label shortcut")
     base::class(x)
-  }), parent = environment(f))
+  })
   result <- f(rep(list(p), 15L), title = "new")
   expect_identical(lapply(result, function(x) x[["labels"]]),
                    lapply(fmt_text(rep(list(p), 15L), title = "new"), function(x) x[["labels"]]))

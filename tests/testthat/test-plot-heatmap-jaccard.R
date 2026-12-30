@@ -714,11 +714,10 @@ test_that("Jaccard heatmaps keep exact close numeric group keys", {
 })
 
 test_that("Jaccard heatmaps keep the factors created by matrix conversion", {
-  build <- .build_jaccard_plot
-  environment(build) <- list2env(list(factor = function(x, ...) {
+  build <- with_test_bindings(.build_jaccard_plot, factor = function(x, ...) {
     if (is.factor(x) && length(x) == 9L) stop("refactored the long table")
     base::factor(x, ...)
-  }), parent = environment(build))
+  })
   groups <- c("Z", "", "A")
   mat <- matrix(c(1, .25, 0, .25, 1, 0, 0, 0, 0), 3L,
                 dimnames = list(groups, groups))
@@ -977,32 +976,29 @@ test_that("frequently shared Jaccard features retain pairwise ratios", {
 test_that("complete Jaccard inputs avoid missingness row masks", {
   d <- data.frame(group = rep(c("A", "B"), each = 3), name = letters[c(1, 2, 3, 2, 3, 4)])
   expected <- PlotHeatmapJaccard(d, group_col = "group", name_col = "name", return_type = "data")
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, is.na = function(x) {
     if (identical(x, d$name)) stop("complete Jaccard missingness rescan")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, group_col = "group", name_col = "name", return_type = "data"), expected)
 })
 
 test_that("identical Jaccard feature sets skip repeated membership matching", {
   d <- data.frame(group = rep(c("A", "B", "C"), each = 12), name = rep(letters[1:12], 3))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list("%in%" = function(x, table) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (length(x) > 8L && identical(x, table)) stop("identical set membership")
     base::"%in%"(x, table)
-  }), parent = environment(fn))
+  })
   expected <- matrix(1, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
   expect_identical(fn(d, group_col = "group", name_col = "name", return_type = "data"), expected)
 })
 
 test_that("Jaccard row splits reuse resolved integer group codes", {
   d <- data.frame(g = c("b", "a", "b", NA, "out"), item = c("X", "Y", "Y", "X", "X"))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(factor = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, factor = function(x, ...) {
     if (is.integer(x)) stop("already resolved Jaccard group codes")
     base::factor(x, ...)
-  }), parent = environment(fn))
+  })
   actual <- fn(d, "g", "item", group_levels = c("a", "b", "empty"), return_type = "data")
   expect_identical(actual, matrix(c(1, .5, 0, .5, 1, 0, 0, 0, 0), 3,
     dimnames = list(c("a", "b", "empty"), c("a", "b", "empty"))))
@@ -1013,14 +1009,13 @@ test_that("Jaccard fallback reuses feature rows from sparse indexing", {
   d <- data.frame(g = rep(g, each = 3), item = c(rbind("shared", paste0(g, "a"), paste0(g, "b"))))
   expected <- PlotHeatmapJaccard(d, group_col = "g", name_col = "item", return_type = "data")
   calls <- 0L
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(unlist = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, unlist = function(x, ...) {
     if (is.list(x) && length(x) == length(g)) {
       calls <<- calls + 1L
       if (calls > 1L) stop("Jaccard feature memberships flattened twice")
     }
     base::unlist(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, group_col = "g", name_col = "item", return_type = "data"), expected)
 })
 
@@ -1103,12 +1098,11 @@ test_that("sparse Jaccard pair counts avoid hashing the encoded pairs twice", {
       paste0("pair-y", (i - 1L) %/% 2L, "_", 1:60),
       paste0("local", i, "_", 1:60)))
   }))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(keys)) && identical(substitute(table), quote(pairs)))
       stop("matched sparse Jaccard pairs after grouping them")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   out <- fn(d, "g", "item", return_type = "data")
   expect_equal(unname(out[1L, 1:4]), c(1, .6, 1/7, 0))
   expect_identical(out, PlotHeatmapJaccard(d, "g", "item", return_type = "data"))
@@ -1118,12 +1112,11 @@ test_that("numeric Jaccard filtering detects all shared values in one pass", {
   d <- data.frame(g = rep(LETTERS[1:8], each = 5L),
     item = c(rbind(rep(c(-0, 0), 4L), rep(c(2, 3), each = 4L), 10:17,
                    c(Inf, 21:27), c(NA, NaN, 30:35))))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(duplicated = function(x, ..., fromLast = FALSE) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, duplicated = function(x, ..., fromLast = FALSE) {
     if (identical(substitute(x), quote(membership)) && fromLast)
       stop("scanned numeric Jaccard memberships twice for duplicates")
     base::duplicated(x, ..., fromLast = fromLast)
-  }), parent = environment(fn))
+  })
   expected <- PlotHeatmapJaccard(d, "g", "item", return_type = "data")
   expect_identical(fn(d, "g", "item", return_type = "data"), expected)
   expect_equal(unname(expected[1L, 2:3]), c(1/3, 2/7))
@@ -1132,12 +1125,11 @@ test_that("numeric Jaccard filtering detects all shared values in one pass", {
 test_that("complete Jaccard factors skip allocating a row missingness mask", {
   d <- data.frame(g = factor(c("B", "A", "A", "B"), levels = c("A", "B", "Empty")),
     item = ordered(c("a", "a", "b", "c"), levels = letters[1:5]))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, is.na = function(x) {
     if (identical(x, d[["g"]]) || identical(x, d[["item"]]))
       stop("allocated a missingness mask for complete Jaccard factors")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   actual <- fn(d, "g", "item", return_type = "data")
   expected <- matrix(c(1, 1/3, 0, 1/3, 1, 0, 0, 0, 0), 3L,
     dimnames = list(levels(d[["g"]]), levels(d[["g"]])))
@@ -1149,12 +1141,11 @@ test_that("sparse Jaccard similarities count pairs from one key grouping", {
   links <- paste0("link", seq_len(30L))
   d <- data.frame(g = rep(groups, each = 2L),
                   item = as.vector(rbind(links, c(links[30L], links[-30L]))))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(keys)) && identical(substitute(table), quote(pairs)))
       stop("looked up sparse Jaccard pair keys after deduplication")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, "g", "item", return_type = "data")
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
   expect_equal(draw(fn)["G01", "G02"], 1/3)
@@ -1166,34 +1157,31 @@ test_that("sparse Jaccard similarities count pairs from one key grouping", {
 test_that("identical Jaccard group dictionaries reuse factor codes", {
   d <- data.frame(cell_type = ordered(rep(c("A", "B", "C"), 8L), levels = c("A", "B", "C")),
     gene = rep(letters[1:8], each = 3L))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(levels(keys))))
       stop("rematched the matching Jaccard level dictionary")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(d, group_levels = c("A", "B", "C"), return_type = "data"),
     PlotHeatmapJaccard(d, group_levels = c("A", "B", "C"), return_type = "data"))
 })
 
 test_that("Jaccard diagonal uses its occupied group positions", {
   d <- data.frame(cell_type = rep(c("A", "B", "C"), 2L), gene = c("a", "b", "c", "z", "z", "z"))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list("diag<-" = function(x, value) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, "diag<-" = function(x, value) {
     stop("wrote the Jaccard diagonal from a second coverage vector")
-  }), parent = environment(fn))
+  })
   group <- c("C", "A", "absent", "B")
   expect_identical(fn(d, group_levels = group, return_type = "data"),
     PlotHeatmapJaccard(d, group_levels = group, return_type = "data"))
 })
 
 test_that("sparse Jaccard groups come from cumulative set boundaries", {
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(rep = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, rep = function(x, ...) {
     if (identical(substitute(x), quote(seq_len(n_ct))) && "times" %in% names(list(...)))
       stop("expanded all sparse Jaccard group memberships")
     base::rep(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cell_type = rep(letters[1:20], each = 6L), gene = paste0("g", seq_len(120L)))
   d$gene[c(1L, 25L, 115L)] <- "shared"
   levels <- c("unused", "a", "unused2", letters[2:20])
@@ -1204,11 +1192,10 @@ test_that("sparse Jaccard groups come from cumulative set boundaries", {
 })
 
 test_that("one complete Jaccard group skips splitting row positions", {
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(split = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, split = function(x, ...) {
     if (identical(substitute(x), quote(rows)) && length(x) == 200L && any(!is.na(list(...)[[1L]]))) stop("split rows for the only Jaccard group")
     base::split(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cell_type = factor(rep("T", 200L)), gene = rep(letters, length.out = 200L))
   expect_identical(fn(d, return_type = "data"), matrix(1, 1L, 1L, dimnames = list("T", "T")))
   expect_identical(fn(d, group_levels = "B", return_type = "data"),
@@ -1219,12 +1206,11 @@ test_that("one complete Jaccard group skips splitting row positions", {
 
 test_that("complete Jaccard group orders reuse their dictionary", {
   d <- data.frame(cell_type = c("B", "B", "A", "A"), gene = c("p", "q", "q", "r"))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, is.na = function(x) {
     if (identical(substitute(x), quote(ct_names)) && !anyNA(x))
       stop("masked a complete Jaccard group dictionary")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   p <- fn(d, return_type = "data")
   expect_identical(rownames(p), c("B", "A"))
   expect_equal(p[1L, 2L], 1/3)
@@ -1232,11 +1218,10 @@ test_that("complete Jaccard group orders reuse their dictionary", {
 })
 
 test_that("ordered Jaccard feature sets can reuse all input IDs", {
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list("unique" = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, "unique" = function(x, ...) {
     if (is.numeric(x) && length(x) == 1000L && !is.unsorted(x, strictly = TRUE)) stop("unexpected unique in PlotHeatmapJaccard")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cell_type = rep(c("a", "b"), each = 1000L), gene = c(1:1000, 501:1500))
   result <- fn(d, return_type = "data")
   expect_equal(result["a", "b"], 1/3)
@@ -1245,11 +1230,10 @@ test_that("ordered Jaccard feature sets can reuse all input IDs", {
 })
 
 test_that("one sparse Jaccard pair uses its first overlap key", {
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list("duplicated" = function(x, ..., nmax = NA_integer_) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, "duplicated" = function(x, ..., nmax = NA_integer_) {
     if (identical(substitute(x), quote(ids)) && !identical(nmax, attr(x, "n"))) stop("unexpected duplicated in PlotHeatmapJaccard")
     base::duplicated(x, ..., nmax = nmax)
-  }), parent = environment(fn))
+  })
   a <- data.frame(cell_type = "a", gene = paste0("g", 1:100))
   b <- data.frame(cell_type = "b", gene = paste0("g", 51:150))
   rest <- data.frame(cell_type = letters[3:20], gene = paste0("private", 3:20))
@@ -1262,11 +1246,10 @@ test_that("one sparse Jaccard pair uses its first overlap key", {
 })
 
 test_that("a complete single-group Jaccard matrix does not build a feature set", {
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, unique = function(x, ...) {
     if (is.numeric(x) && length(x) > 1L) stop("constructed unnecessary feature set")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   d <- data.frame(cell_type = rep("A", 50000L), gene = rep(1:5000, 10L))
   expected <- matrix(1, 1, 1, dimnames = list("A", "A"))
   expect_identical(fn(d, return_type = "data"), expected)
@@ -1294,9 +1277,7 @@ test_that("sparse similarities fill symmetric cells without coordinate matrices"
   d <- data.frame(cell_type = c(paste0("g", seq_len(30L)), "g1", "g9", "g27"),
                   gene = c(seq_len(30L), 31L, 31L, 31L))
   expected <- PlotHeatmapJaccard(d, return_type = "data")
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(cbind = function(...) stop("built coordinate matrix")),
-                             parent = environment(fn))
+  fn <- with_test_bindings(PlotHeatmapJaccard, cbind = function(...) stop("built coordinate matrix"))
   expect_identical(fn(d, return_type = "data"), expected)
   expect_identical(unname(expected["g9", "g27"]), 1 / 3)
 })
@@ -1318,22 +1299,20 @@ test_that("singleton Jaccard bypasses feature sets even with missing memberships
 test_that("Reuse one membership for identical Jaccard groups", {
   labels <- sprintf("group%02d", 1:24)
   d <- data.frame(cell_type = rep(labels, each = 24L), gene = rep(seq_len(24L), 24L))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(unlist = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, unlist = function(x, ...) {
     if (identical(substitute(x), quote(top_sets))) stop("materialized memberships of identical Jaccard groups")
     base::unlist(x, ...)
-  }), parent = environment(fn))
+  })
   expected <- matrix(1, 24, 24, dimnames = list(labels, labels))
   expect_identical(fn(d, return_type = "data"), expected)
 })
 
 test_that("Match one explicit Jaccard group without splitting rows", {
   d <- data.frame(cell_type = c("A", "B", "B", "C", NA), gene = c(1, 2, NA, 3, 4))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(split = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, split = function(x, ...) {
     if (identical(substitute(x), quote(rows))) stop("split the single requested Jaccard group")
     base::split(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, group_levels = "B", return_type = "data"),
                    matrix(1, 1, 1, dimnames = list("B", "B")))
   d$gene[2L] <- NA_real_
@@ -1342,13 +1321,12 @@ test_that("Match one explicit Jaccard group without splitting rows", {
 })
 
 test_that("Skip hashing numeric feature sets whose ranges do not overlap", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(gi)) && length(x) >= 1024L) {
       stop("matched disjoint numeric feature sets")
     }
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(c("A", "B"), each = 1500L),
                   gene = c(-1500:-1, 1:1500))
   expected <- diag(2)
@@ -1358,11 +1336,10 @@ test_that("Skip hashing numeric feature sets whose ranges do not overlap", {
 
 test_that("Use the observed row count for an explicit one-group Jaccard matrix", {
   d <- data.frame(cell_type = c("A", "B", "B", "B"), gene = c(1, NA, 5, 5))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(as.vector = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, as.vector = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("built a set for one explicit Jaccard group")
     base::as.vector(x, ...)
-  }), parent = environment(f))
+  })
   expected <- matrix(1, 1, 1, dimnames = list("B", "B"))
   expect_identical(f(d, group_levels = "B", return_type = "data"), expected)
 })
@@ -1372,13 +1349,12 @@ test_that("Jaccard skips pairwise matching for permuted equal feature sets", {
   groups <- paste0("group", seq_len(7L))
   features <- unlist(lapply(seq_along(groups), function(i) c(keys[i:60], keys[seq_len(i - 1L)])))
   d <- data.frame(g = rep(groups, each = length(keys)), f = features)
-  jaccard <- PlotHeatmapJaccard
-  environment(jaccard) <- list2env(list("%in%" = function(x, table) {
+  jaccard <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (is.character(x) && length(x) == length(keys) && length(table) == length(keys)) {
       stop("computed pairwise overlaps for equal sets")
     }
     base::"%in%"(x, table)
-  }), parent = environment(jaccard))
+  })
   levels <- c(groups, "empty")
   expected <- matrix(0, 8L, 8L, dimnames = list(levels, levels))
   expected[groups, groups] <- 1
@@ -1424,12 +1400,11 @@ test_that("Numeric Jaccard pairs reuse per-set bounds", {
 test_that("Consecutive integer feature IDs use interval overlap even out of order", {
   d <- data.frame(cell_type = rep(c("a", "b"), each = 1800L),
                   gene = c(1:1800, 3000:1201))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
       stop("matched each member of consecutive integer feature intervals")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   got <- f(d, return_type = "data")
   expect_identical(got, PlotHeatmapJaccard(d, return_type = "data"))
   expect_equal(got["a", "b"], 600 / 3000)
@@ -1441,12 +1416,11 @@ test_that("Singleton feature groups fill shared Jaccard blocks without pairwise 
   labels <- sprintf("g%02d", 1:40)
   feature <- rep(c("A", "B", "A", "C", "D"), 8L)
   d <- data.frame(g = labels, f = feature)
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
       stop("matched a singleton Jaccard pair")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   expected <- outer(feature, feature, "==") * 1
   dimnames(expected) <- list(labels, labels)
   expect_identical(f(d, "g", "f", return_type = "data"), expected)
@@ -1473,11 +1447,10 @@ test_that("Disjoint numeric feature ranges do not require a global membership ve
   ids <- c(seq(2L, 24L, 2L), seq(1L, 23L, 2L))
   members <- unlist(lapply(ids, function(i) i * 2000L + rev(seq_len(1200L))))
   d <- data.frame(cell_type = rep(groups, each = 1200L), gene = members)
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(unlist = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, unlist = function(x, ...) {
     if (identical(substitute(x), quote(top_sets))) stop("collected disjoint Jaccard memberships")
     base::unlist(x, ...)
-  }), parent = environment(fn))
+  })
   want <- diag(1, 24L)
   dimnames(want) <- list(groups, groups)
   expect_identical(fn(d, return_type = "data"), want)
@@ -1504,12 +1477,11 @@ test_that("Ordered Jaccard groups with one row keep identical membership matrice
   group <- sprintf("g%03d", seq_len(n))
   feature <- rep(letters[1:5], n / 5L)
   d <- data.frame(cell_type = factor(group, levels = group), gene = feature)
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(split = function(x, f, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, split = function(x, f, ...) {
     if (identical(substitute(x), quote(rows)) && length(x) == n)
       stop("split aligned one-row Jaccard groups")
     base::split(x, f, ...)
-  }), parent = environment(f))
+  })
   expected <- outer(feature, feature, "==") * 1
   dimnames(expected) <- list(group, group)
   expect_identical(f(d, return_type = "data"), expected)
@@ -1521,12 +1493,11 @@ test_that("One dense integer Jaccard set counts sparse observations in either gr
   d <- data.frame(group = rep(c("A", "B"), c(length(dense), length(sparse))),
                   feature = c(dense, sparse))
   wanted <- length(intersect(dense, sparse)) / length(union(dense, sparse))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("%in%" = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "%in%" = function(x, table) {
     if (identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
       stop("hashed a dense integer Jaccard interval")
     base::"%in%"(x, table)
-  }), parent = environment(f))
+  })
   for (data in list(d, d[rev(seq_len(nrow(d))), ])) {
     mat <- f(data, group_col = "group", name_col = "feature", return_type = "data")
     expect_equal(unname(mat[1L, 2L]), wanted)
@@ -1538,12 +1509,11 @@ test_that("Jaccard grouping checks the observed wide factor dictionary only", {
   keys <- c("A", "B", "C", "No rows", sprintf("unused%05d", seq_len(2700L)))
   d <- data.frame(group = ordered(rep(c("B", "C", "A", "B"), 70L), levels = keys),
                   feature = rep(c("p", "q", "r", "r"), 70L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(levels(keys))) && length(x) > 1024L)
       stop("matched unused Jaccard group labels")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(d, group_col = "group", name_col = "feature",
                           group_levels = c("B", "A", "No rows"), return_type = "data")
   expect_identical(draw(f), draw(PlotHeatmapJaccard))
@@ -1554,12 +1524,11 @@ test_that("Jaccard grouping checks the observed wide factor dictionary only", {
 test_that("Jaccard feature lists retain integer members in sorted repeated sets", {
   d <- data.frame(cell_type = rep(c("A", "B"), each = 1600L),
                   gene = rep(c(-2147483647L, 12L, 19L, 2147483647L), each = 800L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 1600L)
       stop("hashed a sorted repeated Jaccard feature set")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
 
@@ -1570,12 +1539,11 @@ test_that("A uniform off-diagonal Jaccard matrix needs one formatted cell score"
   diag(mat) <- 1
   style <- list(title = "Jaccard", midpoint = .1, text_size = 3, show_diag = FALSE,
                 low_color = "white", high_color = "red", show_strip = FALSE)
-  f <- .build_jaccard_plot
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(.build_jaccard_plot, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == n * n)
       stop("deduplicated one observed Jaccard score")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) ggplot2::layer_data(fn(mat, lv, style), 2L)$label
   expect_identical(draw(f), draw(.build_jaccard_plot))
   expect_identical(sum(draw(f) == ""), n)
@@ -1600,11 +1568,10 @@ test_that("Disjoint medium-sized numeric groups retain a diagonal Jaccard matrix
   n <- 19L
   group <- sprintf("g%02d", seq_len(n))
   d <- data.frame(cell_type = rep(group, each = 128L), gene = seq_len(n * 128L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, unlist = function(x, ...) {
     if (identical(substitute(x), quote(top_sets))) stop("flattened disjoint numeric Jaccard groups")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expected <- diag(n)
   dimnames(expected) <- list(group, group)
   expect_identical(f(d, return_type = "data"), expected)
@@ -1627,12 +1594,11 @@ test_that("Jaccard sets with one shared member fill their unequal size blocks", 
   want <- outer(shared, shared, "==") / (outer(sizes, sizes, "+") - 1)
   diag(want) <- 1
   dimnames(want) <- list(groups, groups)
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(identical = function(x, y, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, identical = function(x, y, ...) {
     if (base::identical(substitute(x), quote(gi)) && base::identical(substitute(y), quote(gj)))
       stop("compared each Jaccard pair with the same sole shared member")
     base::identical(x, y, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"), want)
 })
 
@@ -1641,13 +1607,12 @@ test_that("Repeated sorted Jaccard features use run boundaries", {
   d <- data.frame(cell_type = rep(c("A", "B", "C"), each = sum(counts)),
                   gene = c(rep(c(1L, 5L, 8L), counts), rep(c(1L, 8L, 9L), counts),
                            rep(c(5L, 9L, 11L), counts)))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, which = function(x, ...) {
     if ("vec_run_sizes" %in% getNamespaceExports("vctrs") &&
         identical(substitute(x), quote(values[-1L] != values[-n])))
       stop("gathered adjacent rows in a sorted Jaccard set")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"),
     PlotHeatmapJaccard(unique(d), return_type = "data"))
 })
@@ -1657,11 +1622,10 @@ test_that("Ordered repeated numeric Jaccard features preserve the overlap matrix
   x <- seq_len(n) / 8
   d <- data.frame(group = rep(c("a", "b"), each = 2L * n),
                   feature = rep(c(x, rev(x + .25)), each = 2L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, unique = function(x, ...) {
     if (is.double(x) && length(x) == 2L * n) stop("hashed ordered repeated Jaccard features")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   draw <- function(fn) suppressMessages(fn(d, group_col = "group", name_col = "feature"))
   expect_identical(draw(f)$data, draw(PlotHeatmapJaccard)$data)
 })
@@ -1669,11 +1633,10 @@ test_that("Ordered repeated numeric Jaccard features preserve the overlap matrix
 test_that("Ordered Jaccard groups retain both observed and empty group results", {
   d <- data.frame(group = factor(rep(c("A", "C", "D"), each = 410L), levels = LETTERS[1:5]),
                   feature = rep(seq_len(700L), length.out = 1230L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(split = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, split = function(x, ...) {
     if (identical(substitute(x), quote(rows))) stop("split the already contiguous Jaccard rows")
     base::split(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, group_col = "group", name_col = "feature", return_type = "data")
   expect_identical(run(f), run(PlotHeatmapJaccard))
   expect_identical(unname(diag(run(f))), c(1, 0, 1, 1, 0))
@@ -1682,11 +1645,10 @@ test_that("Ordered Jaccard groups retain both observed and empty group results",
 test_that("A few large disjoint feature groups need no membership hash", {
   n <- 7L
   d <- data.frame(cell_type = rep(LETTERS[1:n], each = 380L), gene = seq_len(n * 380L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(unlist = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, unlist = function(x, ...) {
     if (identical(substitute(x), quote(top_sets))) stop("flattened disjoint Jaccard memberships")
     base::unlist(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
   d$gene[[380L]] <- d$gene[[381L]]
   expect_equal(PlotHeatmapJaccard(d, return_type = "data")[[1L, 2L]], 1 / 759)
@@ -1696,12 +1658,11 @@ test_that("Complete time Jaccard inputs require no row missingness masks", {
   d <- data.frame(group = as.Date(rep(c(-1L, 2L), each = 650L), origin = "1970-01-01"),
                   feature = as.POSIXct(rep(seq_len(650L), 2L), origin = "1970-01-01", tz = "UTC"))
   draw <- function(f) f(d, "group", "feature", return_type = "data")
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, is.na = function(x) {
     if (length(x) == nrow(d) && inherits(x, c("Date", "POSIXct")))
       stop("built an unchanged Jaccard time mask")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
   expect_true(all(draw(fn) == 1))
 })
@@ -1713,12 +1674,11 @@ test_that("Jaccard calendar group matches reuse numeric storage", {
   groups <- unique(d[["group"]])[c(3L, 1L, 2L)]
   attr(groups, "tzone") <- "UTC"
   draw <- function(f) f(d, "group", "feature", group_levels = groups, return_type = "data")
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(as.numeric = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, as.numeric = function(x, ...) {
     if (length(x) == nrow(d) && inherits(x, "POSIXct"))
       stop("coerced all native Jaccard calendar keys")
     base::as.numeric(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
   expect_identical(unname(diag(draw(fn))), rep(1, 3L))
 })
@@ -1728,13 +1688,12 @@ test_that("Dense integer Jaccard intervals count ordered sparse endpoints", {
   sparse <- seq.int(-1300L, 5900L, by = 3L)
   d <- data.frame(group = rep(c("a", "b"), c(length(dense), length(sparse))),
                   feature = c(dense, sparse))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, sum = function(..., na.rm = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (any(vapply(args, function(x) any(c("lower", "upper") %in% all.vars(x)), logical(1))))
       stop("built full sparse integer interval masks")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   want <- length(intersect(dense, sparse)) / length(union(dense, sparse))
   for (groups in list(c("a", "b"), c("b", "a"))) {
     out <- fn(d, "group", "feature", group_levels = groups, return_type = "data")
@@ -1744,12 +1703,11 @@ test_that("Dense integer Jaccard intervals count ordered sparse endpoints", {
 
 test_that("Opposite ordered Jaccard groups retain configured levels and intersections", {
   d <- data.frame(group = rep(c("b", "a"), each = 670L), feature = c(1:670, 330:999))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(split = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, split = function(x, ...) {
     if (identical(substitute(x), quote(rows)) && length(x) == nrow(d))
       stop("split complete decreasing Jaccard group rows")
     base::split(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, "group", "feature", group_levels = c("a", "b"), return_type = "data")
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
 })
@@ -1757,24 +1715,22 @@ test_that("Opposite ordered Jaccard groups retain configured levels and intersec
 test_that("Consecutive text Jaccard sets retain shared and repeated feature values", {
   d <- data.frame(g = rep(c("A", "B"), each = 1250L),
                   f = rep(c("e", "e\u0301", "e", "\u00e9", "a"), each = 500L))
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(unique = function(x, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, unique = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) == 1250L)
       stop("hashed each repeated text Jaccard feature")
     base::unique(x, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) f(d, "g", "f", return_type = "data")
   expect_identical(draw(fn), draw(PlotHeatmapJaccard))
 })
 
 test_that("One selected Jaccard group needs only one membership lookup", {
   n <- 1500L
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(keys)) && length(x) > 10L)
       stop("matched every Jaccard group row for one selected cell")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(group = rep(c("second", "first"), each = n / 2L),
                   gene = c(rep(NA_character_, n / 2L), paste0("f", seq_len(n / 2L))))
   draw <- function(fn, label) fn(d, group_col = "group", name_col = "gene",
@@ -1792,13 +1748,12 @@ test_that("Small Jaccard memberships use exact positions in a large ordered set"
   right <- c(-85000L, -75000L, -74999L, 0L, 12468L, 150000L, 160000L)
   d <- data.frame(group = factor(rep(c("a", "b"), c(length(left), length(right)))),
                   name = c(left, right))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(`%in%` = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, `%in%` = function(x, table) {
     if (max(length(x), length(table)) >= 65536L &&
         identical(substitute(x), quote(gi)) && identical(substitute(table), quote(gj)))
       stop("hashed a large ordered Jaccard membership")
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, group_col = "group", name_col = "name", return_type = "data")
   expect_identical(run(f), run(PlotHeatmapJaccard))
 })
@@ -1823,11 +1778,10 @@ test_that("Jaccard sets reuse factor codes including an explicit missing label",
                   x = structure(c(1L, 1L, 3L, NA, 1L, 2L, 3L, 3L, 2L, 2L, NA, NA),
                                 levels = c("a", "b", NA), class = "factor"))
   expected <- PlotHeatmapJaccard(d, "g", "x", return_type = "data")
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(as.vector = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, as.vector = function(x, ...) {
     if (is.factor(x)) stop("decoded Jaccard feature labels for one group")
     base::as.vector(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "g", "x", return_type = "data"), expected)
   expect_equal(expected["A", "B"], 2 / 3)
   expect_equal(expected["A", "C"], 0)
@@ -1839,12 +1793,11 @@ test_that("Sparse Jaccard overlaps include every pair for four memberships", {
                     rep(7:12, each = 4L)[c(2:24, 1)], seq.int(101L, 124L))))
   calc <- function(fn) fn(d, "g", "feature", return_type = "data")
   expected <- calc(PlotHeatmapJaccard)
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(`%in%` = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, `%in%` = function(x, table) {
     if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
       stop("fell back to pairwise Jaccard scans")
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(calc(f), expected)
   expect_equal(expected["1", "4"], 1 / 5)
   expect_equal(expected["1", "5"], 0)
@@ -1892,15 +1845,14 @@ test_that("Descending unique Jaccard feature sets need no run counts", {
   d <- data.frame(g = rep(c("a", "b"), each = 1500L),
                   f = c(1500:1, 1950:451))
   expected <- PlotHeatmapJaccard(d, "g", "f", return_type = "data")
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(getExportedValue = function(ns, name) {
+  f <- with_test_bindings(PlotHeatmapJaccard, getExportedValue = function(ns, name) {
     native <- base::getExportedValue(ns, name)
     if (!identical(name, "vec_run_sizes")) return(native)
     function(x, ...) {
       if (is.numeric(x) && length(x) == 1500L) stop("counted runs in unique descending features")
       native(x, ...)
     }
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "g", "f", return_type = "data"), expected)
 })
 
@@ -1908,12 +1860,11 @@ test_that("Descending singleton Jaccard groups map directly to requested rows", 
   keys <- sprintf("group-%03d", 1:140)
   data <- data.frame(group = factor(rev(keys), levels = keys),
                      item = as.character((1:140) %% 19L))
-  direct <- PlotHeatmapJaccard
-  environment(direct) <- list2env(list(split = function(x, f, ...) {
+  direct <- with_test_bindings(PlotHeatmapJaccard, split = function(x, f, ...) {
     if (identical(substitute(x), quote(rows)))
       stop("split singleton Jaccard groups")
     base::split(x, f, ...)
-  }), parent = environment(direct))
+  })
   expect_identical(direct(data, "group", "item", return_type = "data"),
                    PlotHeatmapJaccard(data, "group", "item", return_type = "data"))
 })
@@ -1924,12 +1875,11 @@ test_that("Decreasing sparse Jaccard indices use range overlap without a full ma
   d <- data.frame(group = rep(c("left", "right"), c(length(a), length(b))),
                   feature = c(a, b))
   expected <- PlotHeatmapJaccard(d, "group", "feature", return_type = "data")
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(sum = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotHeatmapJaccard, sum = function(..., na.rm = FALSE) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(sparse >= lower & sparse <= upper)))
       stop("built a full mask for descending sparse Jaccard features")
     base::sum(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "group", "feature", return_type = "data"), expected)
   expect_identical(unname(expected[1L, 2L]), 1500 / 4499)
 })
@@ -1939,11 +1889,10 @@ test_that("Whole-double Jaccard intervals keep the same exact overlap as integer
   b <- as.double(c(3000:2001, 3001:5000))
   d <- data.frame(group = rep(c("a", "b"), c(length(a), length(b))), feature = c(a, b))
   ref <- PlotHeatmapJaccard(d, "group", "feature", return_type = "data")
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(`%in%` = function(x, table) {
+  f <- with_test_bindings(PlotHeatmapJaccard, `%in%` = function(x, table) {
     if (identical(substitute(x), quote(gi))) stop("compared each whole-double interval feature")
     base::`%in%`(x, table)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, "group", "feature", return_type = "data"), ref)
   expect_identical(unname(ref[1L, 2L]), (3500 - 2001 + 1) / 5000)
   mixed <- transform(d, feature = feature + ifelse(group == "b", 0.5, 0))
@@ -1977,12 +1926,11 @@ test_that("Block Jaccard labels expand repeated text without a cell-sized lookup
   labels <- paste0("type", seq_len(n))
   style <- list(title = "Blocks", midpoint = .5, text_size = 2, show_diag = TRUE,
                 low_color = "white", high_color = "blue", show_strip = FALSE)
-  f <- .build_jaccard_plot
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(.build_jaccard_plot, match = function(x, table, ...) {
     if (is.numeric(x) && length(x) == n * n && length(table) <= 2L)
       stop("matched a separate Jaccard caption lookup for every cell")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   render <- function(fn) ggplot2::ggplot_build(fn(scores, labels, style))$data[[2L]]$label
   expect_identical(render(f), render(.build_jaccard_plot))
 })
@@ -1991,11 +1939,10 @@ test_that("Logical Jaccard sets identify both values from opposite endpoints", {
   n <- 1500L
   d <- data.frame(group = rep(c("A", "B"), each = n),
                   feature = rep(rep(c(TRUE, FALSE), n / 2L), 2L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, unique = function(x, ...) {
     if (is.logical(x) && length(x) == n) stop("deduplicated known logical Jaccard members")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   expected <- PlotHeatmapJaccard(d, group_levels = c("A", "B"), group_col = "group",
                                  name_col = "feature", return_type = "data")
   expect_identical(f(d, group_levels = c("A", "B"), group_col = "group",
@@ -2006,12 +1953,11 @@ test_that("Logical Jaccard sets identify both values from opposite endpoints", {
 test_that("Integer self-grouped Jaccard features are disjoint by construction", {
   group <- rep(c(12L, 1L, NA_integer_, 5L, 1L), 300L)
   data <- data.frame(group = group, name = group)
-  fn <- PlotHeatmapJaccard
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(PlotHeatmapJaccard, match = function(x, table, ...) {
     if (identical(substitute(x), quote(keys)) && length(x) > 1000L)
       stop("matched self-grouping Jaccard features row by row")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   result <- fn(data, group_col = "group", name_col = "name", return_type = "data")
   expect_identical(unname(result), diag(3))
   expect_identical(rownames(result), c("12", "1", "5"))
@@ -2021,12 +1967,11 @@ test_that("Integer self-grouped Jaccard features are disjoint by construction", 
 test_that("Only shared single members are grouped across Jaccard sets", {
   d <- data.frame(cell_type = sprintf("group%02d", 1:32), gene = c(2L, 2:32))
   expected <- PlotHeatmapJaccard(d, return_type = "data")
-  draw <- PlotHeatmapJaccard
-  environment(draw) <- list2env(list(split = function(x, f, ...) {
+  draw <- with_test_bindings(PlotHeatmapJaccard, split = function(x, f, ...) {
     if (length(x) == 32L && identical(substitute(f), quote(member_ids)))
       stop("split every single-member set")
     base::split(x, f, ...)
-  }), parent = environment(draw))
+  })
   expect_identical(draw(d, return_type = "data"), expected)
   expect_equal(expected[1L, 2L], 1)
   expect_equal(expected[1L, 3L], 0)
@@ -2054,12 +1999,11 @@ test_that("Pairwise Jaccard intersections reuse pruned set sizes", {
   sets <- list(lead = c(1L, 4L, 8L), lone = 4L, end = c(8L, 9L))
   d <- data.frame(cell_type = rep(names(sets), lengths(sets)),
                   gene = unlist(sets, use.names = FALSE))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(length = function(x) {
+  f <- with_test_bindings(PlotHeatmapJaccard, length = function(x) {
     if (identical(substitute(x), quote(gi)) || identical(substitute(x), quote(gj)))
       stop("measured each Jaccard set again in the pair loop")
     base::length(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
 
@@ -2069,12 +2013,11 @@ test_that("Decreasing Jaccard range counts reuse reversed sparse values", {
   b <- seq.int(5998L, 2L, by = -2L)
   d <- data.frame(group = rep(c("a", "b"), c(length(a), length(b))), feature = c(a, b))
   negations <- 0L
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "-" = function(e1, e2) {
     if (!missing(e2)) return(base::`-`(e1, e2))
     if (identical(substitute(e1), quote(sparse))) negations <<- negations + 1L
     base::`-`(e1)
-  }), parent = environment(f))
+  })
   expect_identical(unname(f(d, "group", "feature", return_type = "data")[1L, 2L]), 1500 / 4499)
   expect_identical(negations, 1L)
 
@@ -2127,20 +2070,18 @@ test_that("Repeated sparse Jaccard searches share the wide interval vector", {
   b <- seq.int(13L, 96L)
   d <- data.frame(cell_type = rep(c("large", "a", "b"), c(length(large), length(a), length(b))),
     gene = c(large, a, b))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list(findInterval = function(x, vec, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, findInterval = function(x, vec, ...) {
     if (length(vec) == length(large) && is.integer(vec)) stop("performed redundant work")
     base::findInterval(x, vec, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(d, return_type = "data"), PlotHeatmapJaccard(d, return_type = "data"))
 })
 
 test_that("Touching numeric Jaccard ranges share exactly their boundary", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("trunc" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "trunc" = function(x, ...) {
     if (identical(substitute(x), quote(values)) && length(x) >= 1024L) stop("performed redundant work")
     base::"trunc"(x, ...)
-  }), parent = environment(f))
+  })
   sets <- list(a = as.double(1:1200), b = as.double(1200:2600))
   d <- data.frame(group = rep(names(sets), lengths(sets)), feature = unlist(sets, use.names = FALSE))
   out <- f(d, "group", "feature", return_type = "data")
@@ -2163,11 +2104,10 @@ test_that("Jaccard pair counts reuse lengths when the sets stayed intact", {
 })
 
 test_that("Out-of-range Jaccard queries use original interval positions", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("pmax.int" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "pmax.int" = function(x, ...) {
     if (identical(x, 1L) && grepl("findInterval", paste(deparse(substitute(list(...))), collapse = " "), fixed = TRUE)) stop("performed redundant work")
     base::"pmax.int"(x, ...)
-  }), parent = environment(f))
+  })
   large <- seq.int(2L, 134000L, by = 2L)
   small <- c(-7L, 2L, 5L, 9L, 134000L, 134006L)
   d <- data.frame(group = rep(c("large", "small"), c(length(large), length(small))),
@@ -2179,22 +2119,20 @@ test_that("Out-of-range Jaccard queries use original interval positions", {
 test_that("Ordered disjoint numeric Jaccard ranges need no interval reorder", {
   groups <- sprintf("group-%02d", seq_len(8L))
   d <- data.frame(cell_type = rep(groups, each = 420L), gene = seq_len(8L * 420L))
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("order" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "order" = function(x, ...) {
     if (identical(substitute(x), quote(limits[1L, ]))) stop("performed redundant work")
     base::"order"(x, ...)
-  }), parent = environment(f))
+  })
   expected <- diag(1, length(groups))
   dimnames(expected) <- list(groups, groups)
   expect_identical(f(d, return_type = "data"), expected)
 })
 
 test_that("Recognise character self-membership in Jaccard matrices", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "match" = function(x, ...) {
     if (identical(substitute(x), quote(keys))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- rep(c("two", NA, "one"), 500L)
   d <- data.frame(g = x)
   m <- f(d, "g", "g", return_type = "data")
@@ -2217,11 +2155,10 @@ test_that("Reuse completeness for shared Jaccard factor columns", {
 })
 
 test_that("Match sparse factor group codes without a second Jaccard lookup", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "match" = function(x, ...) {
     if (identical(substitute(x), quote(tally$row_codes))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   x <- factor(c("a", "a", "b"), levels = c("a", "b", paste0("x", 1:2000)))
   d <- data.frame(cell_type = x, gene = c(1L, 2L, 1L))
   m <- f(d, group_levels = c("b", "a"), return_type = "data")
@@ -2229,11 +2166,10 @@ test_that("Match sparse factor group codes without a second Jaccard lookup", {
 })
 
 test_that("Avoid testing ascending Jaccard identities for a different row count", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("identical" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "identical" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("redundant identical call")
     base::`identical`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = 1:3, gene = c("x", "z", "x"))
   m <- f(d, group_levels = 1:150, return_type = "data")
   expect_identical(sum(m), 5)
@@ -2241,52 +2177,47 @@ test_that("Avoid testing ascending Jaccard identities for a different row count"
 })
 
 test_that("Defer Jaccard run support checks for mixed group order", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "getNamespaceExports" = function(x, ...) {
     if (identical(x, "vctrs")) stop("redundant getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:4, 400L), gene = rep(11:14, 400L))
   expect_identical(unname(f(d, return_type = "data")), diag(4))
 })
 
 test_that("Return Jaccard row blocks directly for complete ascending group runs", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("rep" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "rep" = function(x, ...) {
     if (identical(substitute(x), quote(list(integer())))) stop("redundant rep call")
     base::`rep`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:4, each = 300L), gene = 1:1200)
   expect_identical(unname(f(d, return_type = "data")), diag(4))
 })
 
 test_that("Avoid feature deduplication for singleton Jaccard groups", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = 1:6, gene = letters[1:6])
   m <- f(d, group_levels = 1:8, return_type = "data")
   expect_identical(diag(unname(m)), c(rep(1, 6), 0, 0))
 })
 
 test_that("Check repeated Jaccard text only after detecting adjacent matches", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("getNamespaceExports" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "getNamespaceExports" = function(x, ...) {
     if (identical(x, "vctrs") && exists("values", parent.frame(), inherits = FALSE)) stop("redundant getNamespaceExports call")
     base::`getNamespaceExports`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:2, 1200L), gene = paste0("n", 1:2400))
   expect_identical(unname(f(d, return_type = "data")), diag(2))
 })
 
 test_that("Skip feature filtering for an empty Jaccard group selection", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("which" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "which" = function(x, ...) {
     if (identical(substitute(x), quote(non_missing))) stop("redundant which call")
     base::`which`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = c("a", NA, "b"), gene = c(NA, "z", NA))
   mat <- f(d, return_type = "data")
   expect_identical(unname(mat), matrix(0, 2, 2))
@@ -2294,33 +2225,30 @@ test_that("Skip feature filtering for an empty Jaccard group selection", {
 })
 
 test_that("Count constant logical Jaccard features without hashing", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("unique" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "unique" = function(x, ...) {
     if (identical(substitute(x), quote(values))) stop("redundant unique call")
     base::`unique`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:2, each = 1300L), gene = FALSE)
   d$gene[25L] <- TRUE
   expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
 })
 
 test_that("Read sorted Jaccard feature runs at cumulative positions", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:2, each = 1200L), gene = rep(1:3, each = 800L))
   m <- f(d, return_type = "data")
   expect_identical(m[1, 2], 1/3)
 })
 
 test_that("Extract compact Jaccard text runs without computing starts", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "-" = function(x, ...) {
     if (identical(substitute(x), quote(cumsum(sizes)))) stop("redundant - call")
     base::`-`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:2, each = 1500L), gene = rep(c("a", "b", "b"), 1000L))
   d$gene <- sort(d$gene)
   m <- f(d, return_type = "data")
@@ -2328,65 +2256,59 @@ test_that("Extract compact Jaccard text runs without computing starts", {
 })
 
 test_that("Reuse numeric sizes for typed Jaccard feature sets", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("as.double" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "as.double" = function(x, ...) {
     if (identical(substitute(x), quote(vapply(top_sets, vctrs::vec_size, numeric(1))))) stop("redundant as.double call")
     base::`as.double`(x, ...)
-  }), parent = environment(f))
+  })
   skip_if_not_installed("bit64")
   d <- data.frame(cell_type = c(1L, 1L, 2L), gene = bit64::as.integer64(c(1, 2, 1)))
   expect_identical(unname(f(d, return_type = "data")), matrix(c(1, .5, .5, 1), 2))
 })
 
 test_that("Fill a single Jaccard singleton block without grouping its members", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("split" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "split" = function(x, ...) {
     if (identical(substitute(x), quote(occupied[shared]))) stop("redundant split call")
     base::`split`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = 1:24, gene = "shared")
   m <- f(d, return_type = "data")
   expect_identical(unname(m), matrix(1, 24, 24))
 })
 
 test_that("Use sorted Jaccard set endpoints to reject unequal supports", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("match" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "match" = function(x, ...) {
     if (identical(substitute(x), quote(other))) stop("redundant match call")
     base::`match`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:6, each = 1100L), gene = 1:6600)
   expect_identical(unname(f(d, return_type = "data")), diag(6))
 })
 
 test_that("Reuse Jaccard group sizes when all groups are occupied", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("sum" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "sum" = function(x, ...) {
     if (identical(substitute(x), quote(set_sizes[occupied]))) stop("redundant sum call")
     base::`sum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:6, each = 401L), gene = 1:2406)
   m <- f(d, group_levels = 1:8, return_type = "data")
   expect_identical(sum(m), 6)
 })
 
 test_that("Use native order when comparing sorted Jaccard range endpoints", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("seq_along" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "seq_along" = function(x, ...) {
     if (identical(substitute(x), quote(starts))) stop("redundant seq_along call")
     base::`seq_along`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:5, each = 512L), gene = 1:2560)
   expect_identical(unname(f(d, return_type = "data")), diag(5))
   expect_identical(unname(f(d, group_levels = 5:1, return_type = "data")), diag(5))
 })
 
 test_that("Bypass the pair expansion for features observed exactly twice", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("duplicated" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "duplicated" = function(x, ...) {
     if (identical(substitute(x), quote(first[extra]))) stop("redundant duplicated call")
     base::`duplicated`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:24, each = 2L), gene = c(1:47, 1L))
   m <- f(d, return_type = "data")
   expect_identical(m[1, 24], 1/3)
@@ -2394,11 +2316,10 @@ test_that("Bypass the pair expansion for features observed exactly twice", {
 })
 
 test_that("Skip grouping a single sparse Jaccard pair", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("attr" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "attr" = function(x, ...) {
     if (identical(substitute(x), quote(ids))) stop("redundant attr call")
     base::`attr`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:24, each = 2L), gene = c(1:47, 1L))
   m <- f(d, return_type = "data")
   expect_identical(m[1, 24], 1/3)
@@ -2406,11 +2327,10 @@ test_that("Skip grouping a single sparse Jaccard pair", {
 })
 
 test_that("Avoid scanning pruned Jaccard groups with no shared members", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("cumsum" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "cumsum" = function(x, ...) {
     if (identical(substitute(x), quote(set_sizes))) stop("redundant cumsum call")
     base::`cumsum`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:9, each = 10L), gene = letters[1L])
   d$gene <- paste0("gene", 1:90)
   m <- f(d, return_type = "data")
@@ -2418,11 +2338,10 @@ test_that("Avoid scanning pruned Jaccard groups with no shared members", {
 })
 
 test_that("Fill equal-sized Jaccard single-member blocks in one operation", {
-  f <- PlotHeatmapJaccard
-  environment(f) <- list2env(list("+" = function(x, ...) {
+  f <- with_test_bindings(PlotHeatmapJaccard, "+" = function(x, ...) {
     if (identical(substitute(x), quote(sizes))) stop("redundant + call")
     base::`+`(x, ...)
-  }), parent = environment(f))
+  })
   d <- data.frame(cell_type = rep(1:18, each = 2L), gene = as.vector(rbind(0L, 1:18)))
   m <- f(d, return_type = "data")
   expect_identical(diag(unname(m)), rep(1, 18))

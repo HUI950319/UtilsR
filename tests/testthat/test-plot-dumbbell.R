@@ -311,14 +311,13 @@ test_that("capped numeric sorting retains the last stable ties in both orders", 
   d$end[(n - 39L):n] <- 32
   d$end[c(1L, n)] <- c(-2, 33)
 
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(
+  fn <- with_test_bindings(PlotDumbbell,
     print = function(x, ...) invisible(x),
     order = function(..., decreasing = FALSE) {
       if (length(..1) == n) stop("sorted all dumbbell rows for a capped plot")
       base::order(..., decreasing = decreasing)
     }
-  ), parent = environment(fn))
+  )
   for (decreasing in c(FALSE, TRUE)) {
     for (sort_by in c("end", "delta")) {
       values <- if (sort_by == "end") d$end else d$end - d$start
@@ -1039,11 +1038,10 @@ test_that("ordinary integer endpoints do not need a double representability scan
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(c("9007199254740993", "0", "-9007199254740993", "7"))
   y <- c(1L, NA_integer_, -1L, 6L)
-  fn <- .dumbbell_integer64_difference
-  environment(fn) <- list2env(list(trunc = function(x, ...) {
+  fn <- with_test_bindings(.dumbbell_integer64_difference, trunc = function(x, ...) {
     if (is.integer(x)) stop("checked fractional parts of integer endpoints")
     base::trunc(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y), bit64::as.integer64(c("9007199254740992", NA, "-9007199254740992", "1")))
   expect_identical(fn(y, x), -.dumbbell_integer64_difference(x, y))
 })
@@ -1052,13 +1050,12 @@ test_that("dumbbell inset annotations use the upper numeric range endpoint", {
   d <- data.frame(a = c(1L, 8L, 3L, 7L), b = c(2L, 5L, 12L, 11L))
   draw <- function(f) f(d, "a", "b", "before", "after", "blue", "red", "boxplot",
     "t.test", FALSE, FALSE, ggplot2::theme_classic())
-  fn <- .build_dumbbell_inset
-  environment(fn) <- list2env(list(max = function(..., na.rm = FALSE) {
+  fn <- with_test_bindings(.build_dumbbell_inset, max = function(..., na.rm = FALSE) {
     x <- list(...)
     if (length(x) == 1L && length(x[[1L]]) == 8L)
       stop("scanned the inset values for a second endpoint maximum")
     base::max(..., na.rm = na.rm)
-  }), parent = environment(fn))
+  })
   expect_identical(ggplot2::ggplot_build(draw(fn))$data,
                    ggplot2::ggplot_build(draw(.build_dumbbell_inset))$data)
 })
@@ -1066,14 +1063,13 @@ test_that("dumbbell inset annotations use the upper numeric range endpoint", {
 test_that("sorted dumbbell endpoints keep identity-ranked rows without subsetting", {
   d <- data.frame(start = 1:8, end = c(2L, 3L, 4L, 7L, 7L, 9L, 12L, NA_integer_),
     category = letters[1:8], row.names = paste0("r", 1:8))
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(print = function(x, ...) invisible(x),
+  fn <- with_test_bindings(PlotDumbbell, print = function(x, ...) invisible(x),
     "[" = function(x, i, ...) {
       if (!missing(i) && is.data.frame(x) && identical(substitute(i), quote(ord)) &&
           identical(i, seq_len(nrow(x)))) stop("recopied all identity-ranked dumbbell rows")
       if (missing(i)) return(base::"["(x, , ...))
       base::"["(x, i, ...)
-    }), parent = environment(fn))
+    })
   all_rows <- fn(d, sort_by = "end", sort_descending = FALSE, legend_pos = "none")
   expect_identical(rownames(all_rows[["data"]]), rownames(d))
   top <- fn(d, sort_by = "end", sort_descending = FALSE, top_n = 2L, legend_pos = "none")
@@ -1082,11 +1078,10 @@ test_that("sorted dumbbell endpoints keep identity-ranked rows without subsettin
 
 test_that("integer64 means keeping missing values reuse the complete sample length", {
   skip_if_not_installed("bit64")
-  fn <- .mean_plot_values
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.mean_plot_values, is.na = function(x) {
     if (identical(substitute(x), quote(value)) && inherits(x, "integer64")) stop("recounted already checked integer64 missing values")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   x <- bit64::as.integer64(c("9007199254740993", "-9007199254740992"))
   expect_identical(fn(x, na.rm = FALSE), .5)
   expect_identical(fn(c(x, bit64::NA_integer64_), na.rm = FALSE), NA_real_)
@@ -1096,12 +1091,11 @@ test_that("integer64 means keeping missing values reuse the complete sample leng
 test_that("integer64 plotting means keep complete counts without an NA mask", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(c("9007199254740993", "-9007199254740992", "5"))
-  f <- .mean_plot_values
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.mean_plot_values, is.na = function(x) {
     if (identical(substitute(x), quote(value)) && !anyNA(x))
       stop("allocated a complete integer64 mean missing mask")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), 2)
   x[3L] <- NA
   expect_identical(f(x), .5)
@@ -1111,12 +1105,11 @@ test_that("integer64 plotting means keep complete counts without an NA mask", {
 test_that("dumbbell factor axes keep codes when the level order is already correct", {
   d <- data.frame(start = 1:6, end = 3:8,
                   category = ordered(c("A", "B", "C", "A", "B", NA)))
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(match = function(x, table, ...) {
+  fn <- with_test_bindings(PlotDumbbell, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && identical(substitute(table), quote(observed)) &&
         identical(table, 1:3)) stop("rematched dumbbell factor codes already in order")
     base::match(x, table, ...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) {
     p <- NULL
     invisible(capture.output(p <- suppressMessages(f(d, sort_by = "none"))))
@@ -1129,13 +1122,12 @@ test_that("dumbbell factor axes keep codes when the level order is already corre
 
 test_that("dumbbell integer endpoints check scalar combined bounds", {
   d <- data.frame(start = 1:4, end = c(8L, 4L, 3L, 9L), category = letters[1:4])
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(range = function(...) {
+  fn <- with_test_bindings(PlotDumbbell, range = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (identical(args, list(quote(start_values), quote(end_values), na.rm = TRUE)))
       stop("combined complete integer endpoint columns")
     base::range(...)
-  }), parent = environment(fn))
+  })
   draw <- function(f) {
     p <- NULL
     invisible(capture.output(p <- suppressMessages(f(d, sort_by = "none"))))
@@ -1152,12 +1144,11 @@ test_that("integer64 difference recovery visits only missing results", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(c("9223372036854775807", NA, rep("10", 80L)))
   y <- bit64::as.integer64(c("-9223372036854775807", "4", rep("1", 80L)))
-  fn <- .dumbbell_integer64_difference
-  environment(fn) <- list2env(list(is.na = function(x) {
+  fn <- with_test_bindings(.dumbbell_integer64_difference, is.na = function(x) {
     if ((identical(substitute(x), quote(x)) || identical(substitute(x), quote(y))) &&
         length(x) == 82L) stop("scanned entire endpoints for missing differences")
     base::is.na(x)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x, y), .dumbbell_integer64_difference(x, y))
   x[1L] <- y[1L]
   expect_identical(fn(x, y), .dumbbell_integer64_difference(x, y))
@@ -1165,22 +1156,20 @@ test_that("integer64 difference recovery visits only missing results", {
 
 test_that("dumbbell factor axis reuses its observed level dictionary", {
   d <- data.frame(g = ordered(c("a", "b", "c")), x = c(1, 3, 5), y = c(2, 3, 7))
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list("[" = function(x, i, ...) {
+  fn <- with_test_bindings(PlotDumbbell, "[" = function(x, i, ...) {
     if (identical(substitute(x), quote(levels(categories))) &&
         identical(substitute(i), quote(observed))) stop("gathered an already ordered dumbbell factor dictionary")
     if (missing(i)) base::"["(x, , ...) else base::"["(x, i, ...)
-  }), parent = environment(fn))
+  })
   run <- function(f) f(d, "x", "y", "g", sort_by = "none")$data
   expect_identical(run(fn), run(PlotDumbbell))
 })
 
 test_that("integer64 mean returns before decomposing all missing values", {
   skip_if_not_installed("bit64")
-  fn <- .mean_plot_values
-  environment(fn) <- list2env(list(`%/%` = function(...) {
+  fn <- with_test_bindings(.mean_plot_values, `%/%` = function(...) {
     stop("decomposed all-missing integer64 values into limbs")
-  }), parent = environment(fn))
+  })
   expect_identical(fn(bit64::as.integer64(rep(NA_character_, 32L))), NaN)
   expect_identical(fn(bit64::integer64()), NaN)
   expect_identical(fn(bit64::as.integer64(NA_character_), na.rm = FALSE), NA_real_)
@@ -1190,12 +1179,11 @@ test_that("integer64 mean returns before decomposing all missing values", {
 test_that("integer64 means convert only the limb totals on ordinary vectors", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(rep(c("9223372036854775807", "-9223372036854775807", "5", "1", NA), 36L))
-  fn <- .mean_plot_values
-  environment(fn) <- list2env(list(as.double = function(x, ...) {
+  fn <- with_test_bindings(.mean_plot_values, as.double = function(x, ...) {
     if (inherits(x, "integer64") && length(x) > 1L)
       stop("converted a complete integer64 mean limb to double")
     base::as.double(x, ...)
-  }), parent = environment(fn))
+  })
   expect_identical(fn(x), .mean_plot_values(x))
   expect_identical(fn(x), 1.5)
   expect_identical(fn(x, na.rm = FALSE), NA_real_)
@@ -1205,21 +1193,19 @@ test_that("complete integral double endpoints avoid mixed range flags", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(c("9007199254740993", "9007199254740995", "4"))
   y <- c(9007199254740992, 9007199254740994, 3)
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(abs = function(x) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, abs = function(x) {
     if (identical(x, y)) stop("built absolute flags for complete integral endpoints")
     base::abs(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, y), bit64::as.integer64(rep(1, 3)))
   expect_identical(f(x, c(NA_real_, y[2:3])), bit64::as.integer64(c(NA, 1, 1)))
 })
 
 test_that("single ordinary integer64 means use one direct conversion", {
-  fn <- .mean_plot_values
-  environment(fn) <- list2env(list("%/%" = function(e1, e2) {
+  fn <- with_test_bindings(.mean_plot_values, "%/%" = function(e1, e2) {
     if (inherits(e1, "integer64") && length(e1) == 1L) stop("unnecessary %/% in .mean_plot_values")
     base::`%/%`(e1, e2)
-  }), parent = environment(fn))
+  })
   x <- bit64::as.integer64("9007199254740993")
   expect_identical(fn(x), 9007199254740992)
   expect_identical(fn(-x), -9007199254740992)
@@ -1228,11 +1214,10 @@ test_that("single ordinary integer64 means use one direct conversion", {
 })
 
 test_that("wide integer endpoints use scalar checks for representable deltas", {
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list("abs" = function(x) {
+  fn <- with_test_bindings(PlotDumbbell, "abs" = function(x) {
     if (identical(substitute(x), quote(delta_values))) stop("unexpected abs in PlotDumbbell")
     base::abs(x)
-  }), parent = environment(fn))
+  })
   d <- data.frame(g = c("a", "b", "c"), x = c(2000000000L, -2000000000L, NA_integer_),
     y = c(1999999998L, -2000000001L, 3L))
   delta <- function(f, d) suppressWarnings(f(d, "x", "y", "g", sort_by = "none"))$data$.delta
@@ -1285,12 +1270,11 @@ test_that("Retain unit precision in the cancellation of long integer64 means", {
 })
 
 test_that("Keep preordered ascending dumbbell rows with a row cap", {
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(order = function(..., decreasing = FALSE) {
+  fn <- with_test_bindings(PlotDumbbell, order = function(..., decreasing = FALSE) {
     if (identical(substitute(list(...)), quote(list(sort_vals))))
       stop("ordered an already ascending dumbbell endpoint")
     base::order(..., decreasing = decreasing)
-  }), parent = environment(fn))
+  })
   d <- data.frame(category = letters[1:6], start = 1:6, end = c(2, 2, 3, 4, 6, 6))
   actual <- fn(d, sort_by = "end", sort_descending = FALSE, top_n = 3L)
   expect_identical(as.character(actual$data$category), letters[4:6])
@@ -1299,23 +1283,21 @@ test_that("Keep preordered ascending dumbbell rows with a row cap", {
 test_that("Reuse an already descending ordinary endpoint order", {
   d <- data.frame(category = sprintf("item%04d", 1:2000),
     start = seq_len(2000L), end = rep(seq(1000, 1), each = 2L))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+  f <- with_test_bindings(PlotDumbbell, order = function(..., decreasing = FALSE) {
     if (identical(substitute(list(...)), quote(list(sort_vals))))
       stop("ordered an existing descending dumbbell endpoint")
     base::order(..., decreasing = decreasing)
-  }), parent = environment(f))
+  })
   actual <- f(d, sort_by = "end", sort_descending = TRUE, top_n = 7L)
   expect_identical(as.character(actual$data$category), tail(d$category, 7L))
 })
 
 test_that("Integer64 plotting means sum small measurements directly", {
   skip_if_not_installed("bit64")
-  average <- .mean_plot_values
-  environment(average) <- list2env(list("%/%" = function(e1, e2) {
+  average <- with_test_bindings(.mean_plot_values, "%/%" = function(e1, e2) {
     if (length(e1) > 32L) stop("decomposed small integer64 means into limb vectors")
     base::`%/%`(e1, e2)
-  }), parent = environment(average))
+  })
   raw <- rep(c(-2000000L, 2000002L, NA_integer_, 5L), 2500L)
   expect_identical(average(bit64::as.integer64(raw)), mean(raw, na.rm = TRUE))
   expect_identical(average(bit64::as.integer64(raw), na.rm = FALSE), NA_real_)
@@ -1325,11 +1307,10 @@ test_that("One-row dumbbell selection skips sorting while preserving ties", {
   n <- 4096L
   d <- data.frame(start = seq_len(n), end = rep(c(3, 6, 4), length.out = n),
                   category = paste0("i", seq_len(n)))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, order = function(x, ...) {
     if (length(x) == n) stop("sorted all endpoints for one dumbbell")
     base::order(x, ...)
-  }), parent = environment(f))
+  })
   for (desc in c(FALSE, TRUE)) {
     at <- utils::tail(order(d$end, decreasing = desc), 1L)
     out <- f(d, sort_descending = desc, top_n = 1L)
@@ -1389,11 +1370,10 @@ test_that("Single dumbbell selection preserves integer64 ties in both directions
   n <- 3072L
   end <- rep(bit64::as.integer64(c("9007199254740992", "9007199254740993", "9007199254740994")), n / 3L)
   d <- data.frame(start = end - 1L, end = end, category = as.character(seq_len(n)))
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(order = function(x, ...) {
+  fn <- with_test_bindings(PlotDumbbell, order = function(x, ...) {
     if (inherits(x, "integer64") && length(x) == n) stop("sorted all exact dumbbell endpoints")
     base::order(x, ...)
-  }), parent = environment(fn))
+  })
   for (desc in c(FALSE, TRUE)) {
     expected <- suppressWarnings(PlotDumbbell(d, sort_descending = desc, top_n = 1L))$data
     actual <- suppressWarnings(fn(d, sort_descending = desc, top_n = 1L))$data
@@ -1406,12 +1386,11 @@ test_that("Single dumbbell selection preserves integer64 ties in both directions
 test_that("One native-time dumbbell row preserves the last tied endpoint", {
   n <- 1080L
   v <- rep(c(3, 7, 4), n / 3L)
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, order = function(x, ...) {
     if (inherits(x, c("Date", "POSIXct", "difftime")) && length(x) == n)
       stop("sorted all native time endpoints for one dumbbell")
     base::order(x, ...)
-  }), parent = environment(f))
+  })
   for (end in list(as.Date("2024-01-01") + v,
                    as.POSIXct("2024-01-01", tz = "UTC") + v,
                    as.difftime(v, units = "hours"))) {
@@ -1445,12 +1424,11 @@ test_that("Ordered sparse dumbbell factors keep their existing row and category 
   category <- structure(seq.int(2L, 2L * n, by = 2L), levels = sprintf("c%04d", seq_len(2L * n)),
                         class = c("ordered", "factor"))
   d <- data.frame(category = category, start = seq_len(n) / 3, end = seq_len(n) / 2)
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("deduplicated already distinct sparse dumbbell categories")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, sort_by = "none", legend_pos = "none"))$data
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), as.character(category))
@@ -1459,12 +1437,11 @@ test_that("Ordered sparse dumbbell factors keep their existing row and category 
 test_that("Capped reverse-ordered dumbbells read only requested row positions", {
   d <- data.frame(start = seq_len(1600L), end = seq_len(1600L) + 0.25,
                   category = paste0("c", seq_len(1600L)))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+  f <- with_test_bindings(PlotDumbbell, order = function(..., decreasing = FALSE) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted reverse numeric endpoints")
     base::order(..., decreasing = decreasing)
-  }), parent = environment(f))
+  })
   for (desc in c(TRUE, FALSE)) {
     fixture <- if (desc) d else d[nrow(d):1L, , drop = FALSE]
     draw <- function(fn) fn(fixture, sort_by = "end", sort_descending = desc, top_n = 3L,
@@ -1477,12 +1454,11 @@ test_that("Long sparse dumbbell factors keep just their observed category", {
   n <- 1400L
   d <- data.frame(start = seq_len(n), end = seq_len(n) + 0.5,
                   category = ordered(rep.int("Shown", n), c("Unused", "Shown")))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(match = function(x, table, ...) {
+  f <- with_test_bindings(PlotDumbbell, match = function(x, table, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n && length(table) == 1L)
       stop("matched a uniform dumbbell category")
     base::match(x, table, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressWarnings(fn(d, sort_by = "none", legend_pos = "none"))$data
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), "Shown")
@@ -1490,10 +1466,9 @@ test_that("Long sparse dumbbell factors keep just their observed category", {
 
 test_that("Identical numeric endpoint selectors reuse the delta label position", {
   d <- data.frame(t = c(-3, 2, 7), category = letters[1:3])
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(.dumbbell_endpoint_max = function(...) {
+  f <- with_test_bindings(PlotDumbbell, .dumbbell_endpoint_max = function(...) {
     stop("compared identical dumbbell endpoint coordinates")
-  }), parent = environment(f))
+  })
   draw <- function(fn) {
     p <- fn(d, x_col = "t", xend_col = "t", sort_by = "none", show_delta = TRUE, legend_pos = "none")
     labels <- Filter(function(layer) inherits(layer$geom, "GeomText"), p$layers)
@@ -1506,11 +1481,10 @@ test_that("One numeric dumbbell finds its last tied extreme in the nearby tail",
   n <- 1536L
   d <- data.frame(category = paste0("row", seq_len(n)), start = rep.int(0, n),
                   end = rep(c(1, 5, 2), length.out = n))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(which = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, which = function(x, ...) {
     if (identical(substitute(x), quote(sort_vals == extreme))) stop("made a full dumbbell tie mask")
     base::which(x, ...)
-  }), parent = environment(f))
+  })
   for (descending in c(FALSE, TRUE)) {
     selected <- f(d, top_n = 1L, sort_descending = descending)$data
     expect_identical(as.character(selected$category), d$category[n - if (descending) 2L else 1L])
@@ -1521,11 +1495,10 @@ test_that("Integer64 dumbbell scalar recycling preserves exact and overflowing r
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64("9007199254740994")
   y <- bit64::as.integer64("9007199254740000") + bit64::as.integer64(seq_len(1530L))
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, rep_len = function(x, length.out) {
     if (inherits(x, "integer64") && length.out > 1000L) stop("expanded a scalar before native integer64 subtraction")
     base::rep_len(x, length.out)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, y), .dumbbell_integer64_difference(x, y))
   expect_identical(f(y, x), .dumbbell_integer64_difference(y, x))
   expect_equal(as.numeric(f(x, c(1.25, 9007199254740992))), c(suppressWarnings(as.double(x)) - 1.25, 2))
@@ -1539,12 +1512,11 @@ test_that("Descending sparse dumbbell factors reuse their distinct row positions
   labels <- sprintf("c%04d", seq_len(2L * n))
   d <- data.frame(category = structure(codes, levels = labels, class = c("ordered", "factor")),
                   start = seq_len(n) / 4, end = seq_len(n) / 3)
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("deduplicated strictly decreasing dumbbell categories")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   axis <- suppressMessages(f(d, sort_by = "none", legend_pos = "none"))$data[["category"]]
   expect_identical(axis, structure(seq_len(n), levels = labels[codes], class = c("ordered", "factor")))
 })
@@ -1552,12 +1524,11 @@ test_that("Descending sparse dumbbell factors reuse their distinct row positions
 test_that("Descending constant dumbbell scores retain stable tail selection", {
   n <- 1800L
   d <- data.frame(start = seq_len(n), end = 2000, category = paste0("c", seq_len(n)))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(PlotDumbbell, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted tied dumbbell endpoints")
     base::order(...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, sort_by = "end", top_n = 4L, sort_descending = TRUE,
                          legend_pos = "none")$data
   expect_identical(run(f), run(PlotDumbbell))
@@ -1567,11 +1538,10 @@ test_that("Descending constant dumbbell scores retain stable tail selection", {
 test_that("Constant observed integer64 values keep their exact mean beside missing entries", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(rep(c(NA_integer_, 293L, 293L, 293L), 1500L))
-  f <- .mean_plot_values
-  environment(f) <- list2env(list(sum = function(x, ...) {
+  f <- with_test_bindings(.mean_plot_values, sum = function(x, ...) {
     if (inherits(x, "integer64") && length(x) >= 1024L) stop("summed repeated integer64 observations")
     base::sum(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x), 293)
   expect_identical(f(x, na.rm = FALSE), NA_real_)
   x[5L] <- bit64::as.integer64(42)
@@ -1583,11 +1553,10 @@ test_that("Integer64 scalar differences preserve overflow and missing positions 
   x <- bit64::as.integer64(c("9223372036854775807", NA, rep("3", 1600L)))
   y <- bit64::as.integer64(-2)
   expected <- list(.dumbbell_integer64_difference(x, y), .dumbbell_integer64_difference(y, x))
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(rep_len = function(x, length.out) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, rep_len = function(x, length.out) {
     if (inherits(x, "integer64")) stop("expanded an integer64 scalar during overflow recovery")
     base::rep_len(x, length.out)
-  }), parent = environment(f))
+  })
   expect_identical(list(f(x, y), f(y, x)), expected)
   expect_identical(f(x, y)[1:3], c(2^63, NA_real_, 5))
   expect_identical(f(x[-1L], y), bit64::as.integer64(c(NA, rep(5L, 1600L))))
@@ -1598,12 +1567,11 @@ test_that("Repeated ordered dumbbell axis categories keep their display order", 
   d <- data.frame(start = seq_len(n) / n, end = seq_len(n) / n + .35,
                   category = ordered(rep(c("c", "b", "a"), each = n / 3L),
                                      levels = c("unused", "a", "b", "c")))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(unique = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, unique = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n)
       stop("hashed consecutive repeated dumbbell categories")
     base::unique(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn) fn(d, sort_by = "none", legend_pos = "none")$data
   expect_identical(run(f), run(PlotDumbbell))
   expect_identical(levels(run(f)$category), c("c", "b", "a"))
@@ -1612,12 +1580,11 @@ test_that("Repeated ordered dumbbell axis categories keep their display order", 
 test_that("Dumbbell opposite ordered ties retain the stable final rows", {
   ends <- rep(c(1, 2, 3, Inf), c(13L, 500L, 340L, 1200L))
   d <- data.frame(category = paste0("c", seq_along(ends)), start = 0, end = ends)
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(PlotDumbbell, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(sort_vals))) stop("sorted opposite ordered dumbbell ties")
     base::order(...)
-  }), parent = environment(fn))
+  })
   d <- d[is.finite(d$end), ]
   d <- rbind(d, transform(d[rep(nrow(d), 404L), ], end = 4, category = paste0("last", seq_len(404L))))
   for (dec in c(TRUE, FALSE)) {
@@ -1632,13 +1599,12 @@ test_that("Sorted calendar dumbbells keep their selected endpoints directly", {
   n <- 1200L
   input <- list(as.Date("2025-01-01") + rep(seq_len(n / 2L), each = 2L),
                 as.POSIXct("2024-01-01", tz = "Australia/Perth") + seq_len(n) * 60)
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(PlotDumbbell, order = function(...) {
     args <- as.list(substitute(list(...)))[-1L]
     if (length(args) && identical(args[[1L]], quote(sort_vals)))
       stop("ordered already sorted calendar endpoints")
     base::order(...)
-  }), parent = environment(f))
+  })
   run <- function(fn, x) fn(data.frame(label = paste0("label", seq_len(n)), start = x, end = x + 1),
                             "start", "end", "label", sort_by = "end", sort_descending = FALSE,
                             top_n = 8L)$data
@@ -1728,12 +1694,11 @@ test_that("Mixed integer64 dumbbell deltas rank beyond double precision", {
 test_that("Dumbbells with the same finite endpoint reuse exact zero differences", {
   d <- data.frame(x = seq_len(1200L), label = paste0("row", seq_len(1200L)))
   expected <- PlotDumbbell(d, "x", "x", "label")
-  f <- PlotDumbbell
-  environment(f) <- list2env(list("-" = function(e1, e2) {
+  f <- with_test_bindings(PlotDumbbell, "-" = function(e1, e2) {
     if (identical(substitute(e1), quote(end_values)) && identical(substitute(e2), quote(start_values)))
       stop("subtracted a complete dumbbell endpoint from itself")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
-  }), parent = environment(f))
+  })
   actual <- f(d, "x", "x", "label")
   expect_identical(actual$data, expected$data)
   expect_identical(actual$data$.delta, integer(nrow(d)))
@@ -1741,12 +1706,11 @@ test_that("Dumbbells with the same finite endpoint reuse exact zero differences"
 
 test_that("Fully finite dumbbell inset endpoints need no paired row mask", {
   data <- data.frame(a = seq_len(64L), b = seq_len(64L) + rep(c(2, 3), 32L))
-  f <- .build_dumbbell_inset
-  environment(f) <- list2env(list(is.finite = function(x) {
+  f <- with_test_bindings(.build_dumbbell_inset, is.finite = function(x) {
     if (identical(substitute(x), quote(test_x)) && length(x) == nrow(data))
       stop("masked finite dumbbell test pairs")
     base::is.finite(x)
-  }), parent = environment(f))
+  })
   draw <- function(fn) fn(data, "a", "b", "Start", "End", "red", "blue",
                           "boxplot", "t.test", FALSE, FALSE, ggplot2::theme_test())
   expect_identical(ggplot2::ggplot_build(draw(f))$data,
@@ -1758,11 +1722,10 @@ test_that("Decreasing calendar dumbbell endpoints keep stable incoming order", {
   data <- data.frame(start = time - 2, end = time, category = paste0("row", seq_along(time)))
   expected <- PlotDumbbell(data, sort_descending = TRUE, show_zero_line = FALSE,
                            legend_pos = "none")$data
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(...) {
+  f <- with_test_bindings(PlotDumbbell, order = function(...) {
     if (identical(substitute(list(...))[[2L]], quote(sort_vals))) stop("sorted descending calendar endpoints")
     base::order(...)
-  }), parent = environment(f))
+  })
   actual <- f(data, sort_descending = TRUE, show_zero_line = FALSE, legend_pos = "none")$data
   expect_identical(actual, expected)
 })
@@ -1771,12 +1734,11 @@ test_that("Extreme dumbbell ties retain the stable tail without sorting all rows
   n <- 5000L
   end <- rep_len(c(1L, 6L, 3L, 1L, 2L, 6L), n)
   d <- data.frame(start = 0L, end = end, category = sprintf("c%d", seq_len(n)))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(order = function(..., decreasing = FALSE) {
+  f <- with_test_bindings(PlotDumbbell, order = function(..., decreasing = FALSE) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(sort_vals)))
       stop("sorted the entire dumbbell vector for extreme ties")
     base::order(..., decreasing = decreasing)
-  }), parent = environment(f))
+  })
   for (desc in c(FALSE, TRUE)) {
     expected <- tail(order(d$end, decreasing = desc), 9L)
     out <- f(d, sort_by = "end", sort_descending = desc, top_n = 9L, legend_pos = "none")
@@ -1789,12 +1751,11 @@ test_that("Opposite calendar order keeps the stable tail at a tied boundary", {
   offset <- rep(1:12, each = n / 12)
   input <- list(as.Date("2025-01-01") + offset,
                 as.POSIXct("2025-01-01", tz = "America/New_York") + offset)
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list(order = function(...) {
+  fn <- with_test_bindings(PlotDumbbell, order = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(sort_vals)))
       stop("sorted all opposite calendar dumbbell rows")
     base::order(...)
-  }), parent = environment(fn))
+  })
   for (value in input) {
     x <- data.frame(a = value - 1, b = value, label = sprintf("row%d", seq_len(n)))
     expected <- tail(order(x$b, decreasing = TRUE), 14L)
@@ -1806,19 +1767,17 @@ test_that("Opposite calendar order keeps the stable tail at a tied boundary", {
 
 test_that("Shared ordinary endpoints reuse their native vector for extrema", {
   x <- stats::setNames(rep(c(-3L, 0L, 15L, NA_integer_), 350L), seq_len(1400L))
-  f <- .dumbbell_endpoint_max
-  environment(f) <- list2env(list(pmax = function(...) {
+  f <- with_test_bindings(.dumbbell_endpoint_max, pmax = function(...) {
     stop("recomputed maxima of the same endpoint vector")
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x), pmax(x, x))
   expect_identical(f(x, x, na.rm = TRUE), pmax(x, x, na.rm = TRUE))
 })
 
 test_that("A paired integer64 mean checks equal bounds from its exact range", {
   skip_if_not_installed("bit64")
-  calculate <- .mean_plot_values
-  environment(calculate) <- list2env(list(min = function(...)
-    stop("checked the same leading integer64 bound again")), parent = environment(calculate))
+  calculate <- with_test_bindings(.mean_plot_values, min = function(...)
+    stop("checked the same leading integer64 bound again"))
   x <- bit64::as.integer64(rep(c(11, 30, 11), 100L))
   big <- bit64::as.integer64(rep("9007199254740997", length(x)))
   for (values in list(x, big, replace(x, 10:22, NA), replace(big, 10:22, NA))) {
@@ -1849,23 +1808,21 @@ test_that("Aliased integer64 inset endpoints share numeric plotting coordinates"
 test_that("Shared native integer64 endpoints yield exact zero and missing differences", {
   skip_if_not_installed("bit64")
   x <- bit64::as.integer64(rep(c("9223372036854775807", NA, "-9223372036854775807"), 450L))
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(`-` = function(e1, e2) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, `-` = function(e1, e2) {
     if (!missing(e2) && inherits(e1, "integer64") && rlang::is_reference(e1, e2))
       stop("subtracted two copies of the same 64-bit integer endpoint")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x), .dumbbell_integer64_difference(x, x))
   expect_identical(is.na(f(x, x)), is.na(x))
 })
 
 test_that("Complete aliased integer64 endpoints need no missing mask", {
   x <- bit64::as.integer64(rep.int("9007199254740993", 1300L))
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(is.na = function(value) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, is.na = function(value) {
     if (length(value) >= 1024L && inherits(value, "integer64") && !base::anyNA(value)) stop("allocated a complete endpoint mask")
     base::is.na(value)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, x), bit64::as.integer64(rep.int(0L, length(x))))
   x[7L] <- bit64::NA_integer64_
   expected <- bit64::as.integer64(rep.int(0L, length(x)))
@@ -1877,12 +1834,11 @@ test_that("Aliased native dumbbell endpoints use known zero differences", {
   n <- 1220L
   scores <- seq_len(n)
   d <- data.frame(feature = paste0("f", seq_len(n)), first = scores, second = scores)
-  fn <- PlotDumbbell
-  environment(fn) <- list2env(list("-" = function(e1, e2) {
+  fn <- with_test_bindings(PlotDumbbell, "-" = function(e1, e2) {
     if (!missing(e2) && identical(substitute(e1), quote(end_values)) &&
         identical(substitute(e2), quote(start_values))) stop("subtracted the same dumbbell endpoints")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
-  }), parent = environment(fn))
+  })
   p <- fn(d, x_col = "first", xend_col = "second", y_col = "feature", top_n = 8L)
   expected <- PlotDumbbell(d, x_col = "first", xend_col = "second", y_col = "feature", top_n = 8L)
   expect_identical(p$data, expected$data)
@@ -1892,12 +1848,11 @@ test_that("Mixed integer64 endpoint conversion uses finite bounds and integer eq
   n <- 1330L
   value <- bit64::as.integer64(rep.int("9007199254740999", n))
   other <- rep(c(3, NA_real_, -16), length.out = n)
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(is.na = function(x) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, is.na = function(x) {
     if (identical(substitute(x), quote(y)) && is.double(x) && !is.object(x))
       stop("masked all missing native endpoints before integer64 conversion")
     base::is.na(x)
-  }), parent = environment(f))
+  })
   expect_identical(f(value, other), .dumbbell_integer64_difference(value, other))
   other[25L] <- 0.5
   expect_identical(f(value, other), .dumbbell_integer64_difference(value, other))
@@ -1905,12 +1860,11 @@ test_that("Mixed integer64 endpoint conversion uses finite bounds and integer eq
 
 test_that("Numeric dumbbell endpoints do not repeat calendar subtype checks", {
   d <- data.frame(item = letters[1:4], a = c(1, 3, 5, 7), b = c(2, 4, 7, 9))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(vapply = function(X, FUN, FUN.VALUE, ...) {
+  f <- with_test_bindings(PlotDumbbell, vapply = function(X, FUN, FUN.VALUE, ...) {
     if (identical(FUN, base::inherits) && length(list(...)) && list(...)[[1L]] %in% c("Date", "POSIXt"))
       stop("checked calendar subtypes of numeric dumbbell endpoints")
     base::vapply(X, FUN, FUN.VALUE, ...)
-  }), parent = environment(f))
+  })
   expect_identical(suppressMessages(f(d, "a", "b", "item"))$data,
                    suppressMessages(PlotDumbbell(d, "a", "b", "item"))$data)
 })
@@ -1918,12 +1872,11 @@ test_that("Numeric dumbbell endpoints do not repeat calendar subtype checks", {
 test_that("Equal integer dumbbell endpoints skip overflow ranges", {
   v <- c(-.Machine$integer.max, -2L, 0L, 7L, .Machine$integer.max)
   d <- vctrs::new_data_frame(list(item = paste0("x", seq_along(v)), from = v, to = v))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(min = function(..., na.rm = FALSE) {
+  f <- with_test_bindings(PlotDumbbell, min = function(..., na.rm = FALSE) {
     if (identical(substitute(list(...))[[2L]], quote(Inf)) && ...length() == 3L)
       stop("checked overflow between identical integer endpoints")
     base::min(..., na.rm = na.rm)
-  }), parent = environment(f))
+  })
   run <- function(fn) suppressMessages(fn(d, "from", "to", "item", sort_by = "none", show_delta = FALSE))$data
   expect_identical(run(f), run(PlotDumbbell))
 })
@@ -1951,12 +1904,11 @@ test_that("Fractional paired endpoints reject an integer scan at sample size", {
   n <- 1600L
   x <- bit64::as.integer64(rep.int("9007199254740999", n))
   y <- rep(c(2.5, NA, 0.25, 16.5), length.out = n)
-  f <- .dumbbell_integer64_difference
-  environment(f) <- list2env(list(trunc = function(x, ...) {
+  f <- with_test_bindings(.dumbbell_integer64_difference, trunc = function(x, ...) {
     if (identical(substitute(x), quote(y)) && length(x) == n)
       stop("tested integer representability on the full fractional endpoint")
     base::trunc(x, ...)
-  }), parent = environment(f))
+  })
   expect_identical(f(x, y), .dumbbell_integer64_difference(x, y))
 
 })
@@ -1976,8 +1928,7 @@ test_that("Known zero dumbbell deltas keep the stable tail without checking orde
   n <- 1860L
   score <- as.double(seq_len(n)) / 2
   d <- vctrs::new_data_frame(list(item = paste0("row", seq_len(n)), pre = score, post = score))
-  f <- PlotDumbbell
-  environment(f) <- list2env(list(is.unsorted = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, is.unsorted = function(x, ...) {
     if (identical(substitute(x), quote(sort_vals)) && length(x) == n)
       stop("checked ordering for known zero dumbbell deltas")
     base::is.unsorted(x, ...)
@@ -1985,7 +1936,7 @@ test_that("Known zero dumbbell deltas keep the stable tail without checking orde
     if (identical(substitute(x), quote(sort_vals)) && length(x) == n)
       stop("checked ordering for known zero dumbbell deltas")
     base::min(x, ...)
-  }), parent = environment(f))
+  })
   run <- function(fn, direction) suppressMessages(fn(d, "pre", "post", "item",
       sort_by = "delta", sort_descending = direction, top_n = 7L))$data
   for (direction in c(FALSE, TRUE)) {
@@ -1996,11 +1947,10 @@ test_that("Known zero dumbbell deltas keep the stable tail without checking orde
 })
 
 test_that("An isolated opposite dumbbell cutoff needs no interval search", {
-  f <- PlotDumbbell
-  environment(f) <- list2env(list("findInterval" = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, "findInterval" = function(x, ...) {
     if (identical(substitute(x), quote(boundary))) stop("performed redundant work")
     base::"findInterval"(x, ...)
-  }), parent = environment(f))
+  })
   n <- 1800L
   scores <- c(1L, 1L, 2L, 2L, seq.int(3L, length.out = n - 4L))
   d <- data.frame(from = scores - 1L, to = scores, item = sprintf("g%04d", seq_len(n)))
@@ -2018,11 +1968,10 @@ test_that("Unordered dumbbell categories avoid creating a full descending key", 
   ids <- c(n, seq_len(n - 2L) + 1L, 1L)
   category <- structure(ids, levels = sprintf("key-%05d", seq_len(n)), class = "factor")
   d <- data.frame(category = category, start = seq_len(n), end = seq_len(n) + 3)
-  f <- PlotDumbbell
-  environment(f) <- list2env(list("-" = function(x, ...) {
+  f <- with_test_bindings(PlotDumbbell, "-" = function(x, ...) {
     if (identical(substitute(x), quote(codes)) && length(x) == n) stop("performed redundant work")
     base::"-"(x, ...)
-  }), parent = environment(f))
+  })
   data_of <- function(fn) fn(d, sort_by = "none", theme_use = ggplot2::theme_void())$data
   expect_identical(data_of(f), data_of(PlotDumbbell))
 })
