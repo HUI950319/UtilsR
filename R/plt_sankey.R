@@ -614,10 +614,9 @@ plt_sankey <- function(data,
   } else if (two_stages && fill_successors && constant[[2L]]) {
     rep.int(c(node_levels[[columns[[2L]][[1L]]]], NA_character_), n)
   } else if (two_stages) {
-    labels <- rep.int(NA_character_, length(nodes))
-    labels[seq.int(1L, length(nodes), by = 2L)] <- if (indexed) {
-      node_levels[columns[[2L]]]
-    } else columns[[2L]]
+    destination <- if (indexed) node_levels[columns[[2L]]] else columns[[2L]]
+    labels <- rbind(destination, NA_character_, deparse.level = 0L)
+    dim(labels) <- NULL
     labels
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))

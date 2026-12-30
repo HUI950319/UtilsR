@@ -2155,3 +2155,9 @@ test_that("Bind distinct two-stage Sankey nodes without dynamic invocation", {
   expect_identical(as.integer(out$node), c(1L, 3L, 2L, 2L, 3L, 1L))
   expect_identical(levels(out$node), LETTERS[1:3])
 })
+
+test_that("Expand two-stage Sankey successors without allocating row indices", {
+  d <- data.frame(a = 1:3, b = 3:1)
+  out <- .sankey_path_rows(d, names(d), LETTERS[1:3])
+  expect_identical(out$next_node, c("C", NA, "B", NA, "A", NA))
+})
