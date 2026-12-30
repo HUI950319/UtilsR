@@ -4869,3 +4869,9 @@ test_that("Check mixed endpoint encodings before inspecting a full console colum
   x <- c(rep("a", 1100L), enc2utf8("\u4e2d"))
   expect_false(._pr_shared_encoding(x))
 })
+
+test_that("Return empty console character input before running the control pattern", {
+  x <- structure(character(), names = character())
+  expect_identical(._pr_escape(x), x)
+  expect_identical(._pr_escape(character()), character())
+})

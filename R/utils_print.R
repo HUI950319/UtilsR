@@ -85,6 +85,7 @@
 # Escape layout controls without changing literal backslashes or ANSI styles.
 ._pr_escape <- function(text) {
   affected <- if (is.character(text)) {
+    if (!is.object(text) && !length(text)) return(text)
     hit <- grep("[\n\r\t\b\f\v]", text, perl = TRUE, useBytes = TRUE)
     if (!length(hit)) return(text)
     hit
