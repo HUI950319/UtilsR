@@ -1122,6 +1122,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 #' @keywords internal
 #' @noRd
 .pal_resize <- function(cols, n, total = n) {
+  if (n == length(cols) && total == n && is.character(cols) && !is.object(cols) &&
+      all(names(attributes(cols)) %in% c("names", "type"))) return(cols)
   continuous <- isTRUE(attr(cols, "type") %in%
     c("continuous", "seq", "div", "sequential", "diverging", "divergingx"))
   if (n > 1L && length(cols) == 1L && total > 1L) {
@@ -1130,7 +1132,6 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     at <- if (n == 1L) 0.5 else seq.int(0, 1, length.out = n)
     out <- .pal_ramp(cols, at, alpha = 1)
   } else if (n == length(cols) && total == n && !is.object(cols)) {
-    if (is.character(cols) && all(names(attributes(cols)) %in% c("names", "type"))) return(cols)
     out <- stats::setNames(as.character(cols), names(cols))
   } else if (total <= length(cols)) {
     indices <- if (continuous) {

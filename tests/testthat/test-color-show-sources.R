@@ -5393,3 +5393,8 @@ test_that("Reuse validated colour vectors across short nonadjacent preview reque
   p <- list(A = c(a = "blue", b = "red"), B = "black", C = c(x = "blue", y = "red"))
   expect_invisible(.pal_validate_palette(p, TRUE))
 })
+
+test_that("Return an exact preview vector before resolving palette interpolation type", {
+  x <- structure(c(low = "red", high = "blue"), type = "seq")
+  expect_identical(.pal_resize(x, 2L), x)
+})
