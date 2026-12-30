@@ -5405,3 +5405,8 @@ test_that("Reuse names already present on selected preview colours", {
   attr(x, "type") <- "seq"
   expect_identical(.pal_resize(x, 2L), structure(c(a = "red", d = "white"), type = "seq"))
 })
+
+test_that("Handle a single alpha byte without opacity reductions", {
+  expect_identical(.pal_hex("#5588CCAB"), "#5588CCAB")
+  expect_identical(.pal_hex("blue"), "#0000FF")
+})

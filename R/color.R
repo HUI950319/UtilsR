@@ -2268,10 +2268,10 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
 .pal_hex <- function(colors, rgba = grDevices::col2rgb(colors, alpha = TRUE)) {
   alpha <- rgba[4L, ]
   n <- length(alpha)
-  if (!n || (alpha[[1L]] == 255L && alpha[[n]] == 255L && min(alpha) == 255L)) {
+  if (!n || (alpha[[1L]] == 255L && alpha[[n]] == 255L && (n == 1L || min(alpha) == 255L))) {
     return(grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], maxColorValue = 255))
   }
-  has_opaque <- alpha[[1L]] == 255L || alpha[[n]] == 255L || max(alpha) == 255L
+  has_opaque <- alpha[[1L]] == 255L || alpha[[n]] == 255L || (n > 1L && max(alpha) == 255L)
   if (has_opaque && length(alpha) >= 1024L) {
     opaque <- alpha == 255L
     if (sum(opaque) > 3 * n / 4L) {
