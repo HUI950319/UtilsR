@@ -964,7 +964,12 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   # Alpha
   if (alpha < 1) {
     input <- keys <- sizes <- NULL
-    if (is.character(out) && !is.object(out) && is.null(dim(out)) && length(out) > 1024L) {
+    if (is.character(out) && !is.object(out) && is.null(dim(out)) && length(out) > 1024L &&
+        identical(out[[1L]], out[[length(out)]]) && identical(out[[1L]], out[[length(out) %/% 2L]]) &&
+        grepl("^[ -~]+$", out[[1L]], useBytes = TRUE) && isTRUE(all(out == out[[1L]]))) {
+      input <- out
+      out <- keys <- out[[1L]]
+    } else if (is.character(out) && !is.object(out) && is.null(dim(out)) && length(out) > 1024L) {
       probe <- seq.int(1L, length(out) - 1L, length.out = 32L)
       if (sum(out[probe] == out[probe + 1L], na.rm = TRUE) >= 24L &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {

@@ -5429,3 +5429,9 @@ test_that("Reject translucent hexadecimal endpoints before measuring every ramp 
   cols <- c("#00000080", "#00FF00", "#FFFFFF")
   expect_identical(.pal_ramp(cols, c(0, 1), 1), c("#00000080", "#FFFFFFFF"))
 })
+
+test_that("Apply opacity to a constant printable colour without constructing runs", {
+  x <- rep("#AA3322", 1900L)
+  expect_identical(.pal_apply(x, alpha = 0.7), ggplot2::alpha(x, 0.7))
+  expect_identical(.pal_apply(x, alpha = 0.9999), ggplot2::alpha(x, 0.9999))
+})
