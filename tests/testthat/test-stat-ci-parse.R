@@ -4479,3 +4479,8 @@ test_that("Avoid gathering coordinates when every confidence span overflows", {
   p <- .ci_scale(c(0, 1), rep(-1e308, 2), rep(1e308, 2), matrix(1, 2, 3), FALSE, c(TRUE, TRUE))
   expect_identical(p$asymmetric, c(FALSE, FALSE))
 })
+
+test_that("Normalize fully overflowing linear intervals without scattering results", {
+  p <- .ci_scale(8e307, -1e308, 1e308, matrix(1, 1, 3), FALSE, TRUE)
+  expect_identical(p$asymmetric, TRUE)
+})

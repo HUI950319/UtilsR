@@ -1111,9 +1111,14 @@ stat_ci_parse <- function(x,
       magnitude <- pmax(abs(e), abs(l), abs(h))
       e <- e / magnitude; l <- l / magnitude; h <- h / magnitude
       scaled_span <- h - l
-      a_lin[wide] <- abs((h - e) - (e - l)) / scaled_span
-      r_lin[wide] <- (ul[wide] / magnitude / 2 + uh[wide] / magnitude / 2 +
-                       ue[wide] / magnitude) / scaled_span
+      if (length(wide) == n) {
+        a_lin <- abs((h - e) - (e - l)) / scaled_span
+        r_lin <- (ul / magnitude / 2 + uh / magnitude / 2 + ue / magnitude) / scaled_span
+      } else {
+        a_lin[wide] <- abs((h - e) - (e - l)) / scaled_span
+        r_lin[wide] <- (ul[wide] / magnitude / 2 + uh[wide] / magnitude / 2 +
+                         ue[wide] / magnitude) / scaled_span
+      }
     }
   }
   if (identical(exp, FALSE)) {
