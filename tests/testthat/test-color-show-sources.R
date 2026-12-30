@@ -5338,3 +5338,9 @@ test_that("Use strict integer order to avoid constructing a unique sample", {
   expect_false(.pal_use_unique(1:8000))
   expect_false(.pal_use_unique(c(2L, 4L, 7L, 8L)))
 })
+
+test_that("Use the duplicate threshold to bound the second palette sample", {
+  x <- rep(1:700, length.out = 6000L)
+  x[round(seq.int(1, length(x), length.out = 1024L))] <- rep(1:640, length.out = 1024L)
+  expect_true(.pal_use_unique(x))
+})

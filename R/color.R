@@ -1098,6 +1098,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   probe <- if (n <= 16384L) values else {
     values[round(seq.int(1, n, length.out = 16384L))]
   }
+  if (is.integer(probe) && !is.object(probe) && is.null(dim(probe))) {
+    width <- as.double(max(probe)) - min(probe) + 1
+    if (isTRUE(width * 2 < length(probe))) return(TRUE)
+  }
   length(unique(probe)) * 2L < length(probe)
 }
 
