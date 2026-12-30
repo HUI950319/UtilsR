@@ -4484,3 +4484,11 @@ test_that("Normalize fully overflowing linear intervals without scattering resul
   p <- .ci_scale(8e307, -1e308, 1e308, matrix(1, 1, 3), FALSE, TRUE)
   expect_identical(p$asymmetric, TRUE)
 })
+
+test_that("Bypass nonpositive ratio masks when every valid row is positive", {
+  e <- 2:1101
+  v <- rep(c(TRUE, FALSE), 550)
+  p <- .ci_scale(e, e / 2, e * 2, matrix(.01, 1100, 3), TRUE, v)
+  expect_identical(p$is_exp, v)
+  expect_identical(p$invalid, logical(1100))
+})

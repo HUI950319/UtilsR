@@ -1133,7 +1133,7 @@ stat_ci_parse <- function(x,
     ok & lo > 0 & est > 0
   all_positive <- all(pos)
   if (isTRUE(exp)) {
-    if (!all_positive) invalid <- invalid | (ok & !pos)
+    if (!all_positive && (n < 1024L || !rlang::is_reference(pos, ok))) invalid <- invalid | (ok & !pos)
     ok <- pos
   }
   if (!all_positive && !any(pos)) {
