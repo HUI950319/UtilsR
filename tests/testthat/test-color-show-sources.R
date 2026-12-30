@@ -5378,3 +5378,8 @@ test_that("Reuse the first mapped palette for nonadjacent aliases", {
   expect_identical(out$a, pal_get(p, x = x, reverse = TRUE))
   expect_identical(out$b, c("#000000", "#000000", NA, "#000000"))
 })
+
+test_that("Share storage validation for short aliased palette entries", {
+  v <- c(a = "blue", b = "red")
+  expect_invisible(.pal_validate_palette(list(A = v, B = v), TRUE))
+})

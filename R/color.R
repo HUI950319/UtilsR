@@ -1359,7 +1359,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     valid_vector <- function(x) {
       if (!is.null(previous_vector) && rlang::is_reference(x, previous_vector)) return(TRUE)
       valid <- plain_vector(x)
-      if (valid && length(x) >= 1024L) previous_vector <<- x
+      if (valid) previous_vector <<- x
       valid
     }
     if (!length(palette) || is.null(nms) || anyNA(nms) ||
