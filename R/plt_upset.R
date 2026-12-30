@@ -727,6 +727,8 @@ plt_upset <- function(data,
       } else if (hi == sparse[[length(sparse)]]) {
         length(sparse) - findInterval(as.double(lo) - 1, sparse)
       } else diff(findInterval(c(as.double(lo) - 1, hi), sparse))
+    } else if (length(left) == 2L && length(right) == 2L) {
+      as.integer(left[[1L]] == right[[1L]]) + as.integer(left[[2L]] == right[[2L]])
     } else if (identical(left, right)) {
       length(left)
     } else {

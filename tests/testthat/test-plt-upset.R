@@ -2828,3 +2828,9 @@ test_that("Reuse the maximum row address throughout mixed UpSet counts", {
   sets <- list(1:1000, 501:2000, c(4L, 1400L))
   expect_identical(.upset_observed_intersections(sets), 5L)
 })
+
+test_that("Count overlaps of two sparse two-member sets from their endpoints", {
+  expect_identical(.upset_observed_intersections(list(c(1, 9), c(1, 7))), 3L)
+  expect_identical(.upset_observed_intersections(list(c(1, 9), c(1, 9))), 1L)
+  expect_identical(.upset_observed_intersections(list(c(1, 9), c(4, 7))), 2L)
+})
