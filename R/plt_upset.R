@@ -551,8 +551,12 @@ plt_upset <- function(data,
     display_names <- unname(set.labels)
   } else if (!is.null(set.labels)) {
     replacements <- match(display_names, names(set.labels))
-    mapped <- which(!is.na(replacements))
-    if (length(mapped)) display_names[mapped] <- set.labels[replacements[mapped]]
+    if (!anyNA(replacements)) {
+      display_names[] <- set.labels[replacements]
+    } else {
+      mapped <- which(!is.na(replacements))
+      if (length(mapped)) display_names[mapped] <- set.labels[replacements[mapped]]
+    }
   }
   grp_data <- row_codes <- NULL
   if (output %in% c("data", "all")) {

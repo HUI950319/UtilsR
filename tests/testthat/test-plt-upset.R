@@ -2919,3 +2919,9 @@ test_that("Share validated dimensions for exact UpSet frame selections", {
   expect_identical(out[names(d)], d)
   expect_identical(as.character(out$intersect_group), c("a", "b"))
 })
+
+test_that("Read complete reordered UpSet labels directly from matched positions", {
+  d <- data.frame(a = c("No", "Yes"), b = c("Yes", "Yes"))
+  out <- plt_upset(d, names(d), set.labels = c(b = "B", a = "A"), output = "data")
+  expect_identical(as.character(out$intersect_group), c("B", "A/B"))
+})
