@@ -5362,3 +5362,10 @@ test_that("Map a single palette directly without initializing an alias lookup", 
   expect_identical(pal_get(p, x = c(0, 1)), list(scale = c("#FF0000", "#0000FF")))
   expect_identical(pal_get(p, x = c("b", "a")), list(scale = c(b = "red", a = "blue")))
 })
+
+test_that("Map a single numeric palette without repeating its uniqueness probe", {
+  p <- list(scale = c("#130051", "white", "#CC2233"))
+  x <- rep(c(5, 9, NA, -1, Inf), 300L)
+  expect_identical(pal_get(p, x = x, alpha = 0.7, reverse = TRUE),
+                   list(scale = pal_get(p[[1L]], x = x, alpha = 0.7, reverse = TRUE)))
+})

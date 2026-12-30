@@ -629,7 +629,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       mapping <- .pal_constant_positions(x)
       return(map_palettes(.pal_apply_positions, mapping = mapping, alpha = alpha))
     }
-    if (!is.object(x) && is.numeric(x)) {
+    if (length(palette) > 1L && !is.object(x) && is.numeric(x)) {
       if (.pal_use_unique(x)) {
         unique_x <- unique(x)
         if (length(unique_x) < length(x) / 2) {
