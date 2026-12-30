@@ -2133,3 +2133,10 @@ test_that("Build a single terminal Sankey stage without slicing the stage sequen
   expect_identical(as.integer(out$next_x), rep(NA_integer_, 3L))
   expect_identical(levels(out$next_x), "a")
 })
+
+test_that("Compare two long Sankey stage references directly", {
+  x <- rep(c(1L, 2L), 600L)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- .sankey_path_rows(d, names(d), c("A", "B"))
+  expect_identical(as.integer(out$node), rep(x, each = 2L))
+})
