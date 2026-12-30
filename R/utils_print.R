@@ -109,7 +109,10 @@
         values <- keys
       }
     }
-    present <- if (length(values) >= 128L && shared_encoding) {
+    present <- if (length(values) == 1L && nchar(values, type = "bytes") == 1L) {
+      values[] <- to[match(values, from)]
+      integer()
+    } else if (length(values) >= 128L && shared_encoding) {
       which(vapply(from, function(mark) any(grepl(mark, values, fixed = TRUE, useBytes = TRUE)),
                    logical(1L)))
     } else seq_along(from)
