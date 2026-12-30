@@ -831,7 +831,7 @@ plt_upset <- function(data,
     return(1L + .upset_observed_intersections(sets[!full]))
   }
   if (n_rows > 8 * sum(sizes)) {
-    members <- unlist(sets, use.names = FALSE)
+    members <- unlist(active, use.names = FALSE)
     ids <- vctrs::vec_group_id(members)
     n_rows <- attr(ids, "n")
     if (n_rows == length(members)) return(nonempty)

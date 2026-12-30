@@ -2848,3 +2848,8 @@ test_that("Compare adjacent span ends directly for an ordered UpSet sweep", {
   sets <- list(1:4, 3:5, 6:9, 7:10)
   expect_identical(.upset_observed_intersections(sets), 6L)
 })
+
+test_that("Compact only populated UpSet sets for sparse row addresses", {
+  sets <- list(c(2L, 101L), c(5L, 300L), integer(), c(8L, 405L))
+  expect_identical(.upset_observed_intersections(sets), 3L)
+})
