@@ -4875,3 +4875,8 @@ test_that("Return empty console character input before running the control patte
   expect_identical(._pr_escape(x), x)
   expect_identical(._pr_escape(character()), character())
 })
+
+test_that("Escape repeated identical control labels without a uniqueness sample", {
+  x <- rep("x\ty\n", 1512L)
+  expect_identical(._pr_escape(x), rep("x\\ty\\n", length(x)))
+})

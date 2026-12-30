@@ -96,11 +96,14 @@
     values <- if (length(affected) == length(text)) text else text[affected]
     lookup <- NULL
     shared_encoding <- length(values) >= 128L && ._pr_shared_encoding(values)
-    if (length(values) > 1024L && shared_encoding &&
-        length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
+    if (length(values) > 1024L && shared_encoding) {
       first <- values[[1L]]
-      keys <- if (identical(first, values[[length(values)]]) && all(values == first)) first else
+      keys <- if (identical(first, values[[length(values)]]) &&
+                  identical(first, values[[length(values) %/% 2L]]) && all(values == first)) {
+        first
+      } else if (length(unique(values[seq.int(1L, length(values), length.out = 128L)])) < 64L) {
         unique(values)
+      } else values
       if (length(keys) < length(values) / 2L) {
         if (length(keys) > 1L) lookup <- match(values, keys)
         values <- keys
