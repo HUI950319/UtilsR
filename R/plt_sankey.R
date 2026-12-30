@@ -547,10 +547,9 @@ plt_sankey <- function(data,
     previous <- previous_labels <- NULL
     columns <- lapply(columns, function(value) {
       if (is.character(value) && is.null(attributes(value))) return(value)
-      if (n >= 1024L && rlang::is_reference(value, previous)) return(previous_labels)
+      if (!is.null(previous) && rlang::is_reference(value, previous)) return(previous_labels)
       labels <- as.character(value)
-      if (n >= 1024L &&
-          (identical(class(value), "factor") || identical(class(value), c("ordered", "factor")))) {
+      if (identical(class(value), "factor") || identical(class(value), c("ordered", "factor"))) {
         previous <<- value
         previous_labels <<- labels
       }

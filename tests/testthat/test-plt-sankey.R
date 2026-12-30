@@ -2110,3 +2110,11 @@ test_that("Retain plain character labels when constructing Sankey paths", {
   out <- .sankey_path_rows(d, names(d))
   expect_identical(out$next_node, c("c", NA, "D", NA))
 })
+
+test_that("Share short native factor conversions across aliased Sankey stages", {
+  x <- ordered(c("B", NA, "A"))
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- .sankey_path_rows(d, names(d))
+  expect_identical(out$node, rep(as.character(x), each = 2L))
+  expect_identical(out$next_node, c("B", NA, NA, NA, "A", NA))
+})
