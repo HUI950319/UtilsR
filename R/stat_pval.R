@@ -403,29 +403,31 @@ stat_pval <- function(x,
     if (length(edge)) {
       # Inspect decimal text where rounding or parser overflow can hide values.
       endpoint <- if (length(edge) == length(values)) values else values[edge]
-      parts <- .pvalue_decimal_parts(endpoint)
-      mantissa <- parts$mantissa
-      exponent <- parts$exponent
-      decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
-      coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
-      zero <- coefficient == ""
-      unit_exponent <- decimals - nchar(coefficient) + 1L
-      one <- grepl("^10*$", coefficient) & exponent == unit_exponent
-      negative <- startsWith(mantissa, "-") & !zero
-      above_one <- !zero & (exponent > unit_exponent |
-                              (exponent == unit_exponent & !one))
-      if (any(negative) || any(above_one)) {
-        cli::cli_abort("{.arg x} must contain finite P-values between 0 and 1, or missing values.")
-      }
-      if (length(bound_at)) {
-        labels <- if (length(edge) == length(text)) text else text[edge]
-        strict <- grepl("^[<>](?!=)", labels, perl = TRUE)
-        if (any(strict) && any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
-          cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")
+      if (length(bound_at) || is.object(endpoint) || !all(endpoint %in% c("0", "1"))) {
+        parts <- .pvalue_decimal_parts(endpoint)
+        mantissa <- parts$mantissa
+        exponent <- parts$exponent
+        decimals <- nchar(sub("^[^.]*[.]?", "", mantissa))
+        coefficient <- sub("^0+", "", gsub("[.+-]", "", mantissa))
+        zero <- coefficient == ""
+        unit_exponent <- decimals - nchar(coefficient) + 1L
+        one <- grepl("^10*$", coefficient) & exponent == unit_exponent
+        negative <- startsWith(mantissa, "-") & !zero
+        above_one <- !zero & (exponent > unit_exponent |
+                                (exponent == unit_exponent & !one))
+        if (any(negative) || any(above_one)) {
+          cli::cli_abort("{.arg x} must contain finite P-values between 0 and 1, or missing values.")
         }
+        if (length(bound_at)) {
+          labels <- if (length(edge) == length(text)) text else text[edge]
+          strict <- grepl("^[<>](?!=)", labels, perl = TRUE)
+          if (any(strict) && any(strict & ((startsWith(labels, "<") & zero) | (startsWith(labels, ">") & one)))) {
+            cli::cli_abort("{.arg x} contains a strict bound that cannot describe a possible P-value (<0 or >1).")
+          }
+        }
+        # Long mantissas can parse as NaN even when the decimal value is exactly one.
+        if (any(one)) x_num[if (all(one)) edge else edge[one]] <- 1
       }
-      # Long mantissas can parse as NaN even when the decimal value is exactly one.
-      if (any(one)) x_num[if (all(one)) edge else edge[one]] <- 1
     }
   }
   p_bounds <- if (mode != "plain") validated_bounds %||% .validate_p(x_num, "x")

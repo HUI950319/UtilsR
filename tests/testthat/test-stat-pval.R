@@ -3177,3 +3177,7 @@ test_that("Reuse blank significance bands when their symbol is empty", {
   p <- rep(c(.01, .02, NA_real_), 400L)
   expect_identical(stat_pval(rep("x", length(p)), p, map_signif = setNames(.03, "")), rep("x", length(p)))
 })
+
+test_that("Recognize literal zero and one endpoints without decimal decomposition", {
+  expect_identical(stat_pval(c("0", "0.25", "1", NA)), c("<0.001***", "0.250", "1.000", NA))
+})
