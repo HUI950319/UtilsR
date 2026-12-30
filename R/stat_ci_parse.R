@@ -884,7 +884,12 @@ stat_ci_parse <- function(x,
     if (!any(ok)) return(empty_match())
     if (length(ok) >= 1024L) ok <- which(ok)
     hit <- if (length(hit) == n && is.integer(ok)) ok else hit[ok]
-    if (need_style || need_unit || need_digits) g <- lapply(g, "[", ok)
+    if (need_style) {
+      for (k in c(2L, 4L, 6L)) g[[k]] <- g[[k]][ok]
+    }
+    if (need_unit || need_digits) {
+      fields <- lapply(fields, function(s) if (length(s) == 1L) s else s[ok])
+    }
     decoded <- lapply(decoded, "[", ok)
     if (length(extra)) has_trailing <- has_trailing[ok]
   }
@@ -926,10 +931,6 @@ stat_ci_parse <- function(x,
   }
   # decimals shown = mantissa decimals - exponent ("1.2e-3" -> 4)
   dec <- if (need_unit || need_digits) {
-    if (!isTRUE(ok)) {
-      fields <- g[c(1L, 3L, 5L)]
-      if (!distinct) fields <- fields[token_columns]
-    }
     lapply(fields, function(s) {
       if (length(s) >= 1024L && is.null(names(s)) && !grepl("[.eE]", s[[1L]]) &&
           !length(grep("[.eE]", s, useBytes = TRUE))) return(0)

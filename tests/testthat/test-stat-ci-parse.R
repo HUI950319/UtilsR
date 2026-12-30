@@ -4430,3 +4430,11 @@ test_that("Use byte widths for validated ASCII interval annotations of any lengt
   x <- c("4 (1, 5) notes", "4 (1, 5)*")
   expect_identical(.ci_extract(x)$trailing, c(TRUE, FALSE))
 })
+
+test_that("Keep constant precision fields compact after excluding nonfinite rows", {
+  x <- paste0(1:1100, " [0.0, 2000.000]")
+  x[[15L]] <- "1e999 [0.0, 2000.000]"
+  p <- .ci_extract(x)
+  expect_identical(p$digits[14:16], c(3, 2, 3))
+  expect_identical(p$sep[14:16], c(", ", NA, ", "))
+})
