@@ -5383,3 +5383,8 @@ test_that("Share storage validation for short aliased palette entries", {
   v <- c(a = "blue", b = "red")
   expect_invisible(.pal_validate_palette(list(A = v, B = v), TRUE))
 })
+
+test_that("Avoid stripping names from unnamed palette lists", {
+  p <- list(A = c("blue", "#aabbcc"), B = "black")
+  expect_invisible(.pal_validate_palette(p, TRUE))
+})
