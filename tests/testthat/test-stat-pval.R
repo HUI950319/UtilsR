@@ -3212,3 +3212,8 @@ test_that("Return recovered decimal vectors without replacing every parsed value
   v <- setNames(paste0(c("4", "11"), strrep("0", 5000L), "e-5000"), c("a", "b"))
   expect_identical(.parse_decimal_tokens(v), c(4, 11))
 })
+
+test_that("Use measured coefficient widths to recognize zero subnormal values", {
+  z <- .format_tiny_pvalues(c("0", "-0.0", "1e-320"), 320L)
+  expect_identical(substr(z, 1L, 1L), c("<", "<", "0"))
+})
