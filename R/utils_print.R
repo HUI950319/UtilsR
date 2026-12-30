@@ -642,8 +642,10 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       (is.na(v[[1L]]) || v[[1L]] < 0.0095) &&
       (is.na(v[[length(v)]]) || v[[length(v)]] < 0.0095)) max(-Inf, v, na.rm = TRUE)
     below_edges <- !is.null(largest) && largest < 0.0095
-    candidates <- if (!below_edges && (is.null(smallest) || !isTRUE(smallest >= 0.05)))
-      which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
+    candidates <- if (!below_edges && (is.null(smallest) || !isTRUE(smallest >= 0.05))) {
+      if (isTRUE(smallest >= 0.01)) which(v >= 0.0495 & v < 0.05) else
+        which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
+    }
     repeated <- NULL
     if (!is.object(v) && length(candidates) >= 1024L) {
       first <- candidates[seq.int(1L, length(candidates), length.out = 64L)]

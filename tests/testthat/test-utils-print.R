@@ -4916,3 +4916,9 @@ test_that("Validate plain integer console limits without double truncation", {
   expect_identical(._pr_count(3L, "limit", lower = 2L), 3L)
   expect_invisible(._pr_count(0L, "limit"))
 })
+
+test_that("Skip the lower rounding interval for probabilities starting at one percent", {
+  withr::local_options(cli.num_colors = 1L)
+  x <- c(0.01, 0.0499, 0.05, NA_real_)
+  expect_identical(._p_cells(x), c("0.010*", "0.0499*", "0.050", "NA"))
+})
