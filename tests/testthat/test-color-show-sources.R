@@ -5356,3 +5356,9 @@ test_that("Reuse the first validated palette when references alternate in a list
   out <- pal_get(list(first = v, middle = "white", last = v))
   expect_identical(out, list(first = v, middle = "white", last = v))
 })
+
+test_that("Map a single palette directly without initializing an alias lookup", {
+  p <- list(scale = c("red", "blue"))
+  expect_identical(pal_get(p, x = c(0, 1)), list(scale = c("#FF0000", "#0000FF")))
+  expect_identical(pal_get(p, x = c("b", "a")), list(scale = c(b = "red", a = "blue")))
+})

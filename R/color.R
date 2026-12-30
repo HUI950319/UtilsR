@@ -612,6 +612,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       if (!is.object(colours)) previous <- colours
     }
     map_palettes <- function(fun, ...) {
+      if (length(palette) == 1L) return(lapply(palette, fun, ...))
       previous <- result <- NULL
       lapply(palette, function(cols) {
         reusable <- !is.object(cols)
