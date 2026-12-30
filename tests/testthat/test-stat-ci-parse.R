@@ -4449,3 +4449,9 @@ test_that("Avoid general precision dispatch for identical interval components", 
   x <- c("2.50 (2.50, 2.50)", "2e1 [2e1,2e1]")
   expect_identical(.ci_extract(x)$digits, c(2, 0))
 })
+
+test_that("Remove identical unit columns before detecting confidence interval runs", {
+  e <- rep(1:4, each = 512L)
+  p <- .ci_scale(e, e - 1, e + 1, matrix(.01, length(e), 3L), FALSE, rep(TRUE, length(e)))
+  expect_identical(p$asymmetric, logical(length(e)))
+})

@@ -1043,6 +1043,9 @@ stat_ci_parse <- function(x,
         matches <- sum(equal, na.rm = TRUE)
         if (matches < 24L) break
       }
+      if (lower_alias && identical(ul, ue)) parts$ul <- NULL
+      if ((upper_alias && identical(uh, ue)) ||
+          (upper_lower_alias && identical(uh, ul))) parts$uh <- NULL
       if (matches >= 24L &&
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(vctrs::new_data_frame(parts))
@@ -1052,9 +1055,6 @@ stat_ci_parse <- function(x,
           return(lapply(result, rep.int, times = sizes))
         }
       }
-      if (lower_alias && identical(ul, ue)) parts$ul <- NULL
-      if ((upper_alias && identical(uh, ue)) ||
-          (upper_lower_alias && identical(uh, ul))) parts$uh <- NULL
       groups <- vctrs::vec_group_id(vctrs::new_data_frame(parts))
       count <- attr(groups, "n")
       if (count < n / 2L) {
