@@ -2296,6 +2296,10 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   if (v[[1L]] <= 0.03928) {
     if (v[[length(v)]] <= 0.03928 && max(v) <= 0.03928) return(v / 12.92)
   } else if (v[[length(v)]] > 0.03928 && min(v) > 0.03928) {
+    if (length(v) >= 1024L && is.null(attributes(v)) &&
+        v[[1L]] == v[[length(v)]] && v[[1L]] == v[[length(v) %/% 2L]] && all(v == v[[1L]])) {
+      return(rep.int(((v[[1L]] + 0.055) / 1.055)^2.4, length(v)))
+    }
     return(((v + 0.055) / 1.055)^2.4)
   }
   low <- v <= 0.03928

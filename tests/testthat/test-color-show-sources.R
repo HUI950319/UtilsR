@@ -5410,3 +5410,8 @@ test_that("Handle a single alpha byte without opacity reductions", {
   expect_identical(.pal_hex("#5588CCAB"), "#5588CCAB")
   expect_identical(.pal_hex("blue"), "#0000FF")
 })
+
+test_that("Use a single contrast transform for constant light channels", {
+  x <- rep(128 / 255, 2048L)
+  expect_identical(.pal_linear_channel(x), ((x + 0.055) / 1.055)^2.4)
+})
