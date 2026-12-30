@@ -717,7 +717,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
         if (length(sizes) < n / 4L) {
           heads <- txt[cumsum(sizes) - sizes + 1L]
           if (!any(Encoding(heads) == "bytes") && all(validEnc(heads))) {
-            keys <- unique(heads)
+            keys <- if (length(heads) == 2L) heads else unique(heads)
             cells <- ._p_cells(keys)
             if (length(keys) != length(heads)) cells <- cells[match(heads, keys)]
             return(rep.int(cells, sizes))

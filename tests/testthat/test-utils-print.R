@@ -4955,3 +4955,10 @@ test_that("Rule out constant P text with a central comparison before scanning al
   x[800L] <- "0.04"
   expect_identical(._p_cells(x)[c(1L, 800L, 1600L)], c("0.2", "0.04*", "0.2"))
 })
+
+test_that("Read two consecutive probability text runs without hashing their labels", {
+  withr::local_options(cli.num_colors = 1L)
+  skip_if_not("vec_run_sizes" %in% getNamespaceExports("vctrs"))
+  x <- rep(c("<0.001", "0.03"), each = 750L)
+  expect_identical(._p_cells(x), rep(c("<0.001***", "0.03*"), each = 750L))
+})
