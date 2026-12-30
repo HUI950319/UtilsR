@@ -2858,3 +2858,8 @@ test_that("Return zero UpSet codes for empty membership lists", {
   x <- list(integer(), integer(), integer())
   expect_identical(.upset_row_codes(x, 12L), integer(12L))
 })
+
+test_that("Use every bit directly for fully shared partial memberships", {
+  rows <- c(2L, 4L)
+  expect_identical(.upset_row_codes(list(rows, rows, rows), 5L), c(0L, 7L, 0L, 7L, 0L))
+})
