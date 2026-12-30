@@ -1068,7 +1068,8 @@ stat_ci_parse <- function(x,
   # Rounding moves each printed number by up to half its unit, no further
   half_estimate <- ue / 2
   half_lower <- if (n >= 1024L && identical(ul, ue, num.eq = FALSE)) half_estimate else ul / 2
-  half_upper <- if (n >= 1024L && identical(uh, ue, num.eq = FALSE)) half_estimate else uh / 2
+  half_upper <- if (n >= 1024L && identical(uh, ue, num.eq = FALSE)) half_estimate else
+    if (n >= 1024L && identical(uh, ul, num.eq = FALSE)) half_lower else uh / 2
   violations <- lo >= hi | est < lo - (half_estimate + half_lower) |
     est > hi + (half_estimate + half_upper)
   invalid <- if (n >= 1024L && is.null(attributes(valid)) && isTRUE(all(valid))) {

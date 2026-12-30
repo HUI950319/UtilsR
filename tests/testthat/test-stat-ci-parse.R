@@ -4455,3 +4455,10 @@ test_that("Remove identical unit columns before detecting confidence interval ru
   p <- .ci_scale(e, e - 1, e + 1, matrix(.01, length(e), 3L), FALSE, rep(TRUE, length(e)))
   expect_identical(p$asymmetric, logical(length(e)))
 })
+
+test_that("Share rounded half widths for equal lower and upper precision", {
+  e <- 1:1100
+  u <- matrix(rep(c(1, .01, .01), each = 1100), ncol = 3L)
+  p <- .ci_scale(e, e + .5, e + 1, u, FALSE, rep(TRUE, 1100))
+  expect_identical(p$invalid, logical(1100))
+})
