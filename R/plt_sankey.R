@@ -267,9 +267,8 @@ plt_sankey <- function(data,
     }
     if (!is.factor(values)) {
       calendar <- identical(class(values), "Date") || identical(class(values), c("POSIXct", "POSIXt"))
-      reusable <- length(values) >= 1024L &&
-        (calendar || (!is.object(values) &&
-          typeof(values) %in% c("character", "logical", "integer", "double")))
+      reusable <- calendar || (!is.object(values) &&
+        typeof(values) %in% c("character", "logical", "integer", "double"))
       if (reusable && rlang::is_reference(values, previous_value)) {
         data[[v]] <- previous_factor
         next

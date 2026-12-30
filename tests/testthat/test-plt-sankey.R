@@ -2193,3 +2193,14 @@ test_that("Read each Sankey input once during category conversion", {
   expect_identical(out$data$node[1L], out$data$node[5L])
   expect_identical(out$data$node[2L], out$data$node[6L])
 })
+
+test_that("Reuse aliased small native Sankey categories before factorization", {
+  skip_if_not_installed("ggsankey")
+  x <- c("B", "A", "B", NA)
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(as.character(out$data$label)[c(1L, 3L, 5L, 7L)],
+                   as.character(out$data$label)[c(2L, 4L, 6L, 8L)])
+  expect_length(levels(out$data$node), 6L)
+})
