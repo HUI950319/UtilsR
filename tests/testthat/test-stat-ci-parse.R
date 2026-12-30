@@ -4413,3 +4413,9 @@ test_that("Select distinct confidence fields without hashing three column indice
   expect_identical(p$upper, as.double(1:1050))
   expect_identical(p$lower, numeric(1050))
 })
+
+test_that("Short circuit constant overflow fields before expanding interval rows", {
+  p <- .ci_extract(paste0(1:1200, " (0, 1e9999)"))
+  expect_identical(p$valid, rep(FALSE, 1200))
+  expect_identical(p$digits, rep(2L, 1200))
+})

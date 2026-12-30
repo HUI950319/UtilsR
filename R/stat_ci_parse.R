@@ -871,6 +871,7 @@ stat_ci_parse <- function(x,
   }, logical(1))
   if (length(hit) >= 1024L) {
     scalar <- lengths(decoded) == 1L
+    if (any(scalar & !finite)) return(empty_match())
     if (any(scalar)) decoded[scalar] <- lapply(decoded[scalar], rep.int, times = length(hit))
   }
   ok <- TRUE
