@@ -85,6 +85,19 @@ scatter3_capture_inset <- function(..., .fn = PlotScatter3) {
   list(main = plot[[1]], inset = inset)
 }
 
+scatter3_histogram <- function(...) {
+  scatter3_capture_inset(..., test_method = "none", cor_method = "none")$inset
+}
+
+scatter3_marker_height <- function(inset) {
+  marker <- inset$layers[[2L]]
+  rlang::eval_tidy(marker$mapping$yend, marker$data)
+}
+
+scatter3_median <- function(...) {
+  scatter3_histogram(...)$layers[[2L]]$data$median_diff
+}
+
 # Check the plotted rows directly against the fixture, including missing groups.
 expect_scatter_groups <- function(data, group, labels, ...) {
   actual <- scatter3_capture_inset(data, "x", "y", group, test_method = "none",
@@ -407,25 +420,22 @@ test_that("PlotScatter3 computed differences are independent of similarly named 
 
 test_that("PlotScatter3 derives automatic histogram limits from paired differences", {
   withr::local_options(lifecycle_verbosity = "quiet")
-  histogram <- function(data, ...) {
-    scatter3_capture_inset(data, test_method = "none", cor_method = "none", ...)$inset
-  }
   for (offset in c(10, -20)) {
     data <- data.frame(Control = offset + 0:5,
                        Treat = offset + c(1, 3, 4, 4, 6, 8),
                        group = rep(c("NS", "S"), 3))
-    inset <- histogram(data)
+    inset <- scatter3_histogram(data)
     expect_equal(sum(ggplot2::layer_data(inset, 1L)$count), nrow(data))
     expect_lte(inset$scales$get_scales("x")$limits[1], 1)
     expect_gte(inset$scales$get_scales("x")$limits[2], 3)
   }
   for (shift in c(2, 0)) {
     data$Treat <- data$Control + shift
-    inset <- histogram(data)
+    inset <- scatter3_histogram(data)
     expect_equal(sum(ggplot2::layer_data(inset, 1L)$count), nrow(data))
     expect_gt(diff(inset$scales$get_scales("x")$limits), 0)
   }
-  inset <- histogram(data, hist_x_limits = c(-2, 4))
+  inset <- scatter3_histogram(data, hist_x_limits = c(-2, 4))
   expect_identical(inset$scales$get_scales("x")$limits, c(-2, 4))
 })
 
@@ -1537,10 +1547,9 @@ test_that("paired scatter statistics use exact integer64 differences", {
 test_that("paired histogram height follows visible bin counts", {
   changes <- c(-.8, -.4, .4, .8, rep(100, 36L))
   d <- data.frame(Control = 0, Treat = changes, group = rep(c("A", "B"), 20L))
-  p <- scatter3_capture_inset(d, test_method = "none", cor_method = "none",
-    hist_bins = 2L, hist_x_limits = c(-1, 1))$inset
+  p <- scatter3_histogram(d, hist_bins = 2L, hist_x_limits = c(-1, 1))
   layer <- p$layers[[2L]]
-  expect_equal(rlang::quo_get_env(layer$mapping$yend)$median_line_yend, 1.6)
+  expect_equal(scatter3_marker_height(p), 1.6)
   expect_identical(layer$data$median_diff, stats::median(changes))
 })
 
@@ -1936,11 +1945,9 @@ test_that("complete paired scatter coordinates avoid constructing a joined range
       stop("joined both paired scatter axes for automatic limits")
     base::range(..., na.rm = na.rm, finite = finite)
   })
-  draw <- function(f) suppressMessages(f(d, x = "x", y = "y", group = "group",
-    cor_method = "none", test_method = "none"))
-  a <- draw(fn)
-  b <- draw(PlotScatter3)
-  expect_identical(a[[1L]]$scales$get_scales("x")$limits, b[[1L]]$scales$get_scales("x")$limits)
+  p <- scatter3_capture_inset(d, "x", "y", "group", cor_method = "none",
+                              test_method = "none", .fn = fn)$main
+  for (axis in c("x", "y")) expect_identical(p$scales$get_scales(axis)$limits, c(-4, 4))
 })
 
 test_that("scatter marginal annotations skip filtering complete axes", {
@@ -2107,25 +2114,24 @@ test_that("complete double scatter labels avoid full row flags", {
 })
 
 test_that("unscaled scatter histograms do not divide their observations", {
-  withr::local_pdf(NULL)
   d <- data.frame(x = 1:8, y = c(2, 3, 1, 5, 5, 2, 8, 9), g = rep(c("A", "B"), each = 4L))
   f <- with_test_bindings(PlotScatter3, "/" = function(e1, e2) {
     if (identical(substitute(e1), quote(visible)) && identical(e2, 1))
       stop("divided the complete scatter differences by one")
     base::"/"(e1, e2)
   })
-  expect_no_error(f(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+  expect_equal(scatter3_median(d, "x", "y", "g", .fn = f), stats::median(d$y - d$x))
 })
 
 test_that("automatic scatter histograms reuse the paired difference extrema", {
-  withr::local_pdf(NULL)
   d <- data.frame(x = 1:8, y = c(2, 3, 1, 5, 5, 2, 8, 9), g = rep(c("A", "B"), each = 4L))
   hits <- 0L
   f <- with_test_bindings(PlotScatter3, min = function(...) {
     if (identical(as.list(substitute(list(...)))[[2L]], quote(diff_values))) hits <<- hits + 1L
     base::min(...)
   })
-  f(d, "x", "y", "g", test_method = "none", cor_method = "none")
+  inset <- scatter3_histogram(d, "x", "y", "g", .fn = f)
+  expect_equal(inset$scales$get_scales("x")$limits, c(-4, 4) * 1.2)
   expect_identical(hits, 1L)
 })
 
@@ -2177,10 +2183,10 @@ test_that("strictly ordered scatter histogram breaks need no duplicate hash", {
     base::unique(x, ...)
   })
   d <- data.frame(x = 1:6, y = c(2, 3, 5, 7, 8, 11), group = rep(c("a", "b"), 3L))
-  run <- function(f) f(d, "x", "y", "group", hist_bins = 53L, test_method = "none", cor_method = "none")
-  got <- run(fn)
-  ref <- run(PlotScatter3)
-  expect_equal(ggplot2::ggplot_build(got[[2L]])$data, ggplot2::ggplot_build(ref[[2L]])$data)
+  inset <- scatter3_histogram(d, "x", "y", "group", hist_bins = 53L, .fn = fn)
+  bins <- ggplot2::layer_data(inset, 1L)
+  expect_equal(nrow(bins), 2L * 53L)
+  expect_equal(sum(bins$count), nrow(d))
 })
 
 test_that("paired scatter rejects invalid histogram ranges before calculating bins", {
@@ -2193,9 +2199,7 @@ test_that("paired scatter rejects invalid histogram ranges before calculating bi
   lower <- min(as.double(d$Treat) - as.double(d$Control))
   upper <- max(as.double(d$Treat) - as.double(d$Control))
   limits <- c(lower - 1, upper + 3)
-  panel <- scatter3_capture_inset(
-    d, test_method = "none", cor_method = "none", hist_x_limits = limits
-  )$inset
+  panel <- scatter3_histogram(d, hist_x_limits = limits)
   expect_identical(panel$scales$get_scales("x")$limits, limits)
 })
 
@@ -2229,7 +2233,7 @@ test_that("paired scatter does not round nonzero tiny medians to a displayed zer
   for (shift in c(1e-4, -1e-4, 0, 0.239)) {
     d <- data.frame(Control = rep(0, 6L), Treat = rep(shift, 6L),
                     group = rep(c("A", "B"), 3L))
-    inset <- scatter3_capture_inset(d, test_method = "none", cor_method = "none")$inset
+    inset <- scatter3_histogram(d)
     layers <- ggplot2::ggplot_build(inset)$data
     reference <- if (abs(shift) >= 0.005) round(shift, 2L) else shift
     expect_equal(as.numeric(layers[[3L]]$label), reference)
@@ -2329,8 +2333,7 @@ test_that("Use the finite extent for a constant paired scatter median", {
     if (identical(substitute(x), quote(diff_values))) stop("computed a sample median for a constant difference")
     original(x, ...)
   }, .package = "stats")
-  withr::local_pdf(NULL)
-  expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
+  expect_equal(scatter3_median(d, "x", "y", "group"), 1)
 })
 
 test_that("Count the single occupied histogram bin for constant scatter differences", {
@@ -2340,8 +2343,8 @@ test_that("Count the single occupied histogram bin for constant scatter differen
     if (identical(substitute(x), quote(visible))) stop("built an auxiliary histogram of constant differences")
     original(x, ...)
   }, .package = "graphics")
-  withr::local_pdf(NULL)
-  expect_no_error(PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none"))
+  inset <- scatter3_histogram(d, "x", "y", "g")
+  expect_equal(scatter3_marker_height(inset), nrow(d) * 0.8)
 })
 
 test_that("Locate the median of sorted paired scatter differences", {
@@ -2352,8 +2355,7 @@ test_that("Locate the median of sorted paired scatter differences", {
     if (identical(substitute(x), quote(diff_values))) stop("selected a median by sorting ordered differences")
     original(x, ...)
   }, .package = "stats")
-  withr::local_pdf(NULL)
-  expect_no_error(PlotScatter3(d, "x", "y", "group", test_method = "none", cor_method = "none"))
+  expect_equal(scatter3_median(d, "x", "y", "group"), (n + 1) / 2)
 })
 
 test_that("Pearson correlation preserves variation at a large offset", {
@@ -2416,19 +2418,14 @@ test_that("Descending paired differences need no second median selection", {
   n <- 1800L
   d <- data.frame(Control = seq_len(n), Treat = n + 1,
                   group = rep(c("NS", "S"), length.out = n))
-  run <- function() scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
-                                           cor_method = "none")$inset
-  median_data <- function(p) lapply(p$layers, function(layer) {
-    if (is.data.frame(layer$data) && "median_diff" %in% names(layer$data)) layer$data
-  })
-  expected <- median_data(run())
   original <- stats::median
   local_mocked_bindings(median = function(x, ...) {
     if (length(x) == n) stop("selected the median of descending paired differences again")
     original(x, ...)
   }, .package = "stats")
-  expect_identical(median_data(run()), expected)
-  expect_true(any(vapply(expected, function(x) is.data.frame(x) && x$median_diff == 900.5, logical(1))))
+  inset <- scatter3_histogram(d, show_refline = FALSE)
+  expect_identical(inset$layers[[2L]]$data$median_diff, 900.5)
+  expect_identical(inset$layers[[3L]]$data$median_label, 900.5)
 })
 
 test_that("One declared scatter factor level avoids rediscovering observed labels", {
@@ -2708,19 +2705,13 @@ test_that("Compact unordered paired differences retain exact inset medians", {
   changes <- rep(c(3L, -3L, 0L, 3L, -2L, 7L), length.out = n)
   d <- data.frame(Control = seq_len(n), Treat = seq_len(n) + changes,
                   group = rep(c("NS", "S"), length.out = n))
-  read <- function(d) {
-    p <- scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
-                               cor_method = "none")$inset
-    layer <- Filter(function(g) is.data.frame(g$data) && "median_diff" %in% names(g$data), p$layers)
-    layer[[1L]]$data$median_diff
-  }
   median <- stats::median
   testthat::local_mocked_bindings(median = function(x, ...) {
     if (identical(substitute(x), quote(diff_values))) stop("selected a compact paired median through sorting")
     median(x, ...)
   }, .package = "stats")
-  expect_identical(read(d), median(as.double(changes)))
-  expect_identical(read(d[-2L, ]), median(as.double(changes[-2L])))
+  expect_identical(scatter3_median(d, show_refline = FALSE), median(as.double(changes)))
+  expect_identical(scatter3_median(d[-2L, ], show_refline = FALSE), median(as.double(changes[-2L])))
 })
 
 test_that("Strictly decreasing scatter groups retain first seen integer labels", {
@@ -2748,11 +2739,9 @@ test_that("Safe integer histogram differences skip widening each scatter coordin
       stop("widened both scatter endpoints")
     base::as.double(x, ...)
   })
-  run <- function(f) suppressWarnings(f(d, "x", "y", "g", test_method = "none", cor_method = "none"))
-  expected <- run(PlotScatter3)
-  candidate <- run(fn)
-  expect_identical(suppressWarnings(ggplot2::ggplot_build(candidate)$data),
-                   suppressWarnings(ggplot2::ggplot_build(expected)$data))
+  inset <- scatter3_histogram(d, "x", "y", "g", .fn = fn)
+  expect_identical(rlang::eval_tidy(inset$mapping$x, inset$data), as.double(d$y - d$x))
+  expect_equal(inset$layers[[2L]]$data$median_diff, 1)
 })
 
 test_that("Named scatter legend swatches reuse their direct level codes", {
@@ -2771,12 +2760,10 @@ test_that("Named scatter legend swatches reuse their direct level codes", {
 
 test_that("A single scatter histogram interval reuses visible paired row counts", {
   d <- data.frame(x = 1:8, y = c(1, 3, 3, 3, 9, 5, 9, 10), g = rep(c("a", "b"), 4L))
-  run <- function() PlotScatter3(d, "x", "y", "g", test_method = "none", cor_method = "none",
-                                 hist_bins = 1L, hist_x_limits = c(-1, 4))
-  expected <- ggplot2::ggplot_build(run())$data
   local_mocked_bindings(hist = function(...) stop("recounted the single scatter histogram interval"),
                         .package = "graphics")
-  expect_identical(ggplot2::ggplot_build(run())$data, expected)
+  inset <- scatter3_histogram(d, "x", "y", "g", hist_bins = 1L, hist_x_limits = c(-1, 4))
+  expect_equal(scatter3_marker_height(inset), nrow(d) * 0.8)
 })
 
 test_that("Single paired scatter bins count clipped observations directly", {
@@ -2787,8 +2774,8 @@ test_that("Single paired scatter bins count clipped observations directly", {
       stop("collected all visible differences for a single histogram bin")
     base::which(x, ...)
   })
-  expect_no_error(suppressWarnings(f(d, "Control", "Treat", "group", test_method = "none",
-                                    cor_method = "none", hist_x_limits = c(-1, 1), hist_bins = 1L)))
+  inset <- scatter3_histogram(d, hist_x_limits = c(-1, 1), hist_bins = 1L, .fn = f)
+  expect_equal(scatter3_marker_height(inset), sum(abs(x) <= 1) * 0.8)
 })
 
 test_that("Automatic scatter annotation keeps mixed temporal axis coordinates", {
@@ -3035,14 +3022,12 @@ test_that("Ordered date scatter groups retain chronological keys without hashing
   n <- 1400L
   d <- data.frame(x = seq_len(n), y = rep(c(2, 4, 6, 3), length.out = n),
                   g = as.Date("2025-01-01") + rep(c(1L, 2L), each = n / 2L))
-  expected <- suppressWarnings(PlotScatter3(d, "x", "y", "g"))
   native <- vctrs::vec_unique
   local_mocked_bindings(vec_unique = function(x, ...) {
     if (inherits(x, "Date") && length(x) == n) stop("hashed an ordered time group column")
     native(x, ...)
   }, .package = "vctrs")
-  actual <- suppressWarnings(PlotScatter3(d, "x", "y", "g"))
-  expect_identical(actual$data, expected$data)
+  expect_scatter_groups(d, "g", c("2025-01-02", "2025-01-03"))
 })
 
 test_that("Shared numeric correlation axes filter and normalize the same values once", {
@@ -3089,19 +3074,13 @@ test_that("Whole-double paired differences retain their exact histogram median",
   changes <- rep(c(14, 9, 13, 10), 1100L)
   d <- data.frame(Control = seq_along(changes) / 4, Treat = seq_along(changes) / 4 + changes,
                   group = rep(c("a", "b"), length.out = length(changes)))
-  run <- function() {
-    p <- scatter3_capture_inset(d, show_refline = FALSE, test_method = "none",
-                               cor_method = "none")$inset
-    layer <- Filter(function(g) is.data.frame(g$data) && "median_diff" %in% names(g$data), p$layers)
-    layer[[1L]]$data$median_diff
-  }
   wanted <- stats::median(changes)
   median <- stats::median
   local_mocked_bindings(median = function(x, ...) {
     if (identical(substitute(x), quote(diff_values))) stop("selected the whole-double paired median by sorting")
     median(x, ...)
   }, .package = "stats")
-  expect_identical(run(), wanted)
+  expect_identical(scatter3_median(d, show_refline = FALSE), wanted)
 })
 
 test_that("Aliased ordinary scatter columns share their display range calculation", {
@@ -3126,13 +3105,9 @@ test_that("Disjoint histogram windows keep the empty median-marker height", {
       stop("checked every paired difference outside the histogram window")
     base::sum(..., na.rm = na.rm)
   })
-  run <- function(fn) withCallingHandlers(
-    fn(d, "Control", "Treat", "group", show_refline = FALSE, test_method = "none",
-       cor_method = "none", hist_x_limits = c(-10, -5), hist_bins = 1L),
-    warning = function(w) {
-      if (grepl("^Removed [0-9]+ rows?|^No shared levels found|^no non-missing", conditionMessage(w))) invokeRestart("muffleWarning")
-    })
-  expect_s3_class(run(f), "patchwork")
+  inset <- scatter3_histogram(d, show_refline = FALSE, hist_x_limits = c(-10, -5),
+                              hist_bins = 1L, .fn = f)
+  expect_identical(scatter3_marker_height(inset), 1)
 })
 
 test_that("Identical paired integer axes compute zero differences without a row subtraction", {
@@ -3143,13 +3118,10 @@ test_that("Identical paired integer axes compute zero differences without a row 
         rlang::is_reference(e1, e2)) stop("subtracted shared integer scatter coordinates")
     if (missing(e2)) base::`-`(e1) else base::`-`(e1, e2)
   })
-  args <- list(data = d, x = "a", y = "a", group = "group",
-               show_refline = FALSE, test_method = "none", cor_method = "none",
-               hist_x_limits = c(-2, 2), hist_bins = 2L)
-  result <- do.call(f, args)
-  reference <- do.call(PlotScatter3, args)
-  expect_identical(result[[1L]]$data, reference[[1L]]$data)
-  expect_identical(ggplot2::layer_data(result[[2L]]), ggplot2::layer_data(reference[[2L]]))
+  p <- scatter3_capture_inset(d, "a", "a", "group", show_refline = FALSE,
+    test_method = "none", cor_method = "none", hist_x_limits = c(-2, 2), hist_bins = 2L, .fn = f)
+  expect_identical(p$main$data, transform(d, group = factor(group, levels = c("no", "yes"))))
+  expect_identical(rlang::eval_tidy(p$inset$mapping$x, p$inset$data), numeric(length(x)))
 })
 
 test_that("Reference lines on shared time axes use one native zero", {
@@ -3240,9 +3212,8 @@ test_that("Complete shared integer scatter differences have known zero bounds", 
       stop("ranged known zero scatter differences")
     base::min(x, ...)
   })
-  expected <- PlotScatter3(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
-  actual <- f(d, x = "x", y = "y", group = "group", test_method = "none", cor_method = "none")
-  expect_identical(class(actual), class(expected))
+  inset <- scatter3_histogram(d, "x", "y", "group", .fn = f)
+  expect_identical(inset$scales$get_scales("x")$limits, c(-1.2, 1.2))
 })
 
 test_that("Aliased scatter colour and shape columns share category codes", {
@@ -3320,9 +3291,8 @@ test_that("Shared integer scatter differences retain their known missing rows", 
       stop("rescanned missingness in shared integer axis differences")
     base::anyNA(x)
   })
-  draw <- function(fn) suppressWarnings(fn(d, "x", "y", "g", test_method = "none", cor_method = "none"))
-  expect_identical(draw(f)[[1L]]$data, draw(PlotScatter3)[[1L]]$data)
-
+  inset <- scatter3_histogram(d, "x", "y", "g", .fn = f)
+  expect_identical(rlang::eval_tidy(inset$mapping$x, inset$data), as.double(values - values))
 })
 
 test_that("Complete shared integer64 correlation avoids a row mask", {
@@ -3367,10 +3337,8 @@ test_that("The shared scatter histogram counts only complete paired integers", {
     base::is.na(x)
   })
   run <- function(limits) {
-    inset <- scatter3_capture_inset(d, "x", "y", "g", test_method = "none",
-      cor_method = "none", hist_x_limits = limits, .fn = f)$inset
-    marker <- inset$layers[[2L]]
-    rlang::eval_tidy(marker$mapping$yend, marker$data)
+    inset <- scatter3_histogram(d, "x", "y", "g", hist_x_limits = limits, .fn = f)
+    scatter3_marker_height(inset)
   }
   expect_identical(run(c(-1, 1)), (n - 2L) * 0.8)
   expect_identical(run(c(1, 2)), 1)
@@ -3384,8 +3352,7 @@ test_that("Unordered scatter differences probe descending order before allocatin
     if (missing(b) && identical(substitute(a), quote(diff_values))) stop("performed redundant work")
     if (missing(b)) base::"-"(a) else base::"-"(a, b)
   })
-  draw <- function(fn) fn(d, "a", "b", "g", test_method = "none", cor_method = "none")[[1L]]$data
-  expect_identical(draw(f), draw(PlotScatter3))
+  expect_equal(scatter3_median(d, "a", "b", "g", .fn = f), stats::median(y))
 })
 
 test_that("All-missing logical scatter groups use final codes directly", {
@@ -3475,9 +3442,7 @@ test_that("Two endpoint factor codes establish both scatter histogram groups", {
   })
   d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(0.1, 0.4), 600L),
                   g = factor(rep(c("b", "a"), 600L), levels = c("a", "b")))
-  draw <- function(fn) fn(d, "x", "y", "g", cor_method = "none",
-                          test_method = "none")[[1L]]$data
-  expect_identical(draw(f), draw(PlotScatter3))
+  expect_scatter_groups(d, "g", c("b", "a"), .fn = f)
 })
 
 test_that("Alternating scatter group values bypass a descending numeric copy", {
@@ -3488,8 +3453,7 @@ test_that("Alternating scatter group values bypass a descending numeric copy", {
   })
   d <- data.frame(x = seq_len(1200L), y = seq_len(1200L) + rep(c(.1, .4), 600L),
                   g = rep(c(0.2, 0.1), 600L))
-  draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")[[1L]]$data
-  expect_identical(draw(f), draw(PlotScatter3))
+  expect_scatter_groups(d, "g", c("0.2", "0.1"), .fn = f)
 })
 
 test_that("Unit-based scatter differences directly index integer median bins", {
@@ -3500,7 +3464,5 @@ test_that("Unit-based scatter differences directly index integer median bins", {
   delta <- rep(c(4L, 1L, 3L, 2L), 1050L)
   d <- data.frame(x = seq_along(delta), y = seq_along(delta) + delta,
                   g = factor(rep(c("a", "b"), 2100L)))
-  draw <- function(fn) fn(d, "x", "y", "g", test_method = "none", cor_method = "none")
-  expect_identical(ggplot2::ggplot_build(draw(f)[[1L]])$data,
-                   ggplot2::ggplot_build(draw(PlotScatter3)[[1L]])$data)
+  expect_equal(scatter3_median(d, "x", "y", "g", .fn = f), stats::median(delta))
 })
