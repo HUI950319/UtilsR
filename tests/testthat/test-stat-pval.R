@@ -3147,3 +3147,8 @@ test_that("Convert a shared exponent once for short scientific text vectors", {
   expect_identical(f(x), list(mantissa = setNames(as.character(10:60), 10:60),
                               exponent = rep(-300, length(x))))
 })
+
+test_that("Resolve a single observed significance band from the validated range", {
+  p <- c(.01, NA, .01, .01)
+  expect_identical(stat_pval(letters[1:4], p), c("a**", "b", "c**", "d**"))
+})

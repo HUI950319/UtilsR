@@ -140,7 +140,8 @@ stat_pval <- function(x,
     if (!is.object(pvals)) {
       lower <- if (is.null(bounds)) min(Inf, pvals, na.rm = TRUE) else bounds[[1L]]
       if (lower > map[[length(map)]]) return(NULL)
-      if (length(pvals) > 1024L) {
+      if (length(pvals) > 1024L ||
+          (length(pvals) > 2L && is.null(endpoints) && !is.null(bounds) && bounds[[1L]] == bounds[[2L]])) {
         upper <- if (is.null(bounds)) max(pvals, na.rm = TRUE) else bounds[[2L]]
         band <- if (upper <= map[[1L]]) c(1L, 1L) else if (length(map) == 1L) c(1L, 2L) else
           findInterval(c(lower, upper), map, left.open = TRUE) + 1L
