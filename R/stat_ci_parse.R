@@ -880,16 +880,16 @@ stat_ci_parse <- function(x,
       ok <- if (isTRUE(ok)) is.finite(value) else ok & is.finite(value)
     }
   }
-  values <- if (distinct) decoded else decoded[token_index]
   if (!all(ok)) {
     if (!any(ok)) return(empty_match())
     if (length(ok) >= 1024L) ok <- which(ok)
     hit <- if (length(hit) == n && is.integer(ok)) ok else hit[ok]
     if (need_style || need_unit || need_digits) g <- lapply(g, "[", ok)
-    values <- lapply(values, "[", ok)
+    decoded <- lapply(decoded, "[", ok)
     if (length(extra)) has_trailing <- has_trailing[ok]
   }
 
+  values <- if (distinct) decoded else decoded[token_index]
   complete <- length(hit) == n
   restore <- function(values, missing) {
     if (complete) return(if (is.null(names(values))) values else unname(values))

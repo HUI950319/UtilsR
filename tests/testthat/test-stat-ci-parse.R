@@ -4419,3 +4419,9 @@ test_that("Short circuit constant overflow fields before expanding interval rows
   expect_identical(p$valid, rep(FALSE, 1200))
   expect_identical(p$digits, rep(2L, 1200))
 })
+
+test_that("Filter nonfinite values before expanding aliased numeric columns", {
+  p <- .ci_extract(c("1 (1, 3)", "1e500 (1e500, 4)", "2 (2, 5)"))
+  expect_identical(p$lower, c(1, NA, 2))
+  expect_identical(p$upper, c(3, NA, 5))
+})
