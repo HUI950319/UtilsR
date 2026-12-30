@@ -5441,3 +5441,9 @@ test_that("Map two consecutive opacity blocks directly from their distinct stops
   x <- rep(c("#112233", "#12345678"), c(1250L, 1500L))
   expect_identical(.pal_apply(x, alpha = 0.45), ggplot2::alpha(x, 0.45))
 })
+
+test_that("Skip a full equality scan for nonuniform opacity keys with matching endpoints", {
+  x <- rep(c("navy", "red", "gold"), 420L)
+  x[length(x)] <- x[1L]
+  expect_identical(.pal_apply(x, alpha = 0.22), ggplot2::alpha(x, 0.22))
+})

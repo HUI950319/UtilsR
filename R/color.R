@@ -988,7 +988,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     if (is.null(keys) && !is.object(out) && length(out) > 1024L && .pal_use_unique(out)) {
       first <- out[[1L]]
       distinct <- if (is.character(out) && !is.na(first) && Encoding(first) != "bytes" &&
-                      identical(first, out[[length(out)]]) && isTRUE(all(out == first))) {
+                      identical(first, out[[length(out)]]) && identical(first, out[[length(out) %/% 2L]]) &&
+                      isTRUE(all(out == first))) {
         first
       } else unique(out)
       if (length(distinct) < length(out) / 2) {
