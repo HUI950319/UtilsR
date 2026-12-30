@@ -840,7 +840,11 @@ stat_pval <- function(x,
     }
     exponent <- numeric(n)
     mantissa[scientific] <- substring(tokens, 1L, at - 1L)
-    exponent[scientific] <- as.numeric(substring(tokens, at + 1L))
+    suffix <- substring(tokens, at + 1L)
+    exponent[scientific] <- if (length(suffix) > 1L &&
+      identical(suffix[[1L]], suffix[[length(suffix)]]) && all(suffix == suffix[[1L]])) {
+      as.numeric(suffix[[1L]])
+    } else as.numeric(suffix)
   } else exponent <- numeric(n)
   list(mantissa = mantissa, exponent = exponent)
 }

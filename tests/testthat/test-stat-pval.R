@@ -3187,3 +3187,8 @@ test_that("Read exponent positions directly for short scientific decimal batches
   expect_identical(.pvalue_decimal_parts(x),
                    list(mantissa = c(a = "1", b = "2.1", c = "0"), exponent = c(2, -3, 0)))
 })
+
+test_that("Share exponent conversion across mixed decimal and scientific notation", {
+  x <- c("0", "1.1e-4", "2E-4", "1")
+  expect_identical(.pvalue_decimal_parts(x)$exponent, c(0, -4, -4, 0))
+})
