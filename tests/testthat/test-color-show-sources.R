@@ -5369,3 +5369,12 @@ test_that("Map a single numeric palette without repeating its uniqueness probe",
   expect_identical(pal_get(p, x = x, alpha = 0.7, reverse = TRUE),
                    list(scale = pal_get(p[[1L]], x = x, alpha = 0.7, reverse = TRUE)))
 })
+
+test_that("Reuse the first mapped palette for nonadjacent aliases", {
+  p <- c("red", "blue")
+  x <- c(1, 2, NA, 0)
+  out <- pal_get(list(a = p, b = "black", c = p), x = x, reverse = TRUE)
+  expect_identical(out$a, out$c)
+  expect_identical(out$a, pal_get(p, x = x, reverse = TRUE))
+  expect_identical(out$b, c("#000000", "#000000", NA, "#000000"))
+})

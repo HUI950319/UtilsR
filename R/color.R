@@ -613,12 +613,16 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     map_palettes <- function(fun, ...) {
       if (length(palette) == 1L) return(lapply(palette, fun, ...))
-      previous <- result <- NULL
+      previous <- result <- first_result <- NULL
       lapply(palette, function(cols) {
         reusable <- !is.object(cols)
         if (reusable && rlang::is_reference(cols, previous)) return(result)
+        if (reusable && !is.null(first_result) && rlang::is_reference(cols, initial)) {
+          return(first_result)
+        }
         value <- fun(cols, ...)
         if (reusable) {
+          if (is.null(previous) && rlang::is_reference(cols, initial)) first_result <<- value
           previous <<- cols
           result <<- value
         }
