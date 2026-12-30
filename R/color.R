@@ -1005,7 +1005,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 
 .pal_discrete_levels <- function(x) {
   ordinary_text <- is.character(x) && !is.object(x)
-  if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) >= 1024L) {
+  if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x)) {
     first <- x[[1L]]
     if (is.na(first)) {
       first <- x[[which.max(!is.na(x))]]

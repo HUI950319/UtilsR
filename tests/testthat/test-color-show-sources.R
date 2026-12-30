@@ -5284,3 +5284,9 @@ test_that("Normalize unit-width numeric colour spans without a division", {
   expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 0.75, 1, 0.5))
   expect_identical(.pal_numeric_positions(x, TRUE)$at, c(1, 0.25, 0, 0.5))
 })
+
+test_that("Read first-seen logical palette keys directly for short vectors", {
+  expect_identical(.pal_discrete_levels(c(a = NA, b = FALSE, c = TRUE, d = FALSE)),
+                   c("FALSE", "TRUE"))
+  expect_identical(.pal_discrete_levels(c(NA, NA)), character())
+})
