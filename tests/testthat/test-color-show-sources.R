@@ -5323,3 +5323,8 @@ test_that("Avoid comparing every text key when a central palette value differs",
   x[1500L] <- "B"
   expect_identical(.pal_discrete_levels(x), c("A", "B"))
 })
+
+test_that("Read a repeated numeric category from its equal extrema", {
+  expect_identical(.pal_discrete_levels(rep(4L, 1400L)), "4")
+  expect_identical(.pal_discrete_levels(rep(-Inf, 1400L)), "-Inf")
+})
