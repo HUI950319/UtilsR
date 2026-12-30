@@ -2161,3 +2161,11 @@ test_that("Expand two-stage Sankey successors without allocating row indices", {
   out <- .sankey_path_rows(d, names(d), LETTERS[1:3])
   expect_identical(out$next_node, c("C", NA, "B", NA, "A", NA))
 })
+
+test_that("Extract a shared constant Sankey path from the first stage only", {
+  x <- rep(2L, 1100L)
+  d <- vctrs::new_data_frame(list(a = x, b = x, c = x))
+  out <- .sankey_path_rows(d, names(d), LETTERS[1:3])
+  expect_identical(as.integer(out$node), rep.int(2L, 3300L))
+  expect_identical(out$next_node, rep.int(c("B", "B", NA), 1100L))
+})
