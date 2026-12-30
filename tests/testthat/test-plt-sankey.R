@@ -2222,3 +2222,12 @@ test_that("Use factor level labels directly for complete stages with a missing n
     theme_use = ggplot2::theme_void(), save = NULL))
   expect_identical(sub(" .*", "", as.character(out$data$label)), c("A", "NA", "NA", "C", "B", "D"))
 })
+
+test_that("Postpone Sankey palette cycles until a ramp is reused", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = c("A", "B", "A"), b = c("C", "C", "D"))
+  out <- suppressMessages(plt_sankey(d, names(d), show_text = "none",
+    theme_use = ggplot2::theme_void(), save = NULL))
+  expect_length(out$scales$get_scales("fill")$palette(4L), 4L)
+  expect_length(levels(out$data$node), 4L)
+})

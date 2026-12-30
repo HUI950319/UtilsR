@@ -445,11 +445,11 @@ plt_sankey <- function(data,
   # Generate colours (always as plain character, not palette class)
   if (is.null(palette)) {
     hcl_pals <- c("Blues", "Oranges", "Greens", "Purples", "Reds", "Grays")
-    stage_palette <- rep_len(seq_along(hcl_pals), length(vars))
     ramps <- lapply(hcl_pals[seq_len(min(length(vars), length(hcl_pals)))], function(name) {
       grDevices::colorRampPalette(as.character(pal_get(paste0("hcl_", name), n = 5))[2:4])
     })
     if (length(vars) > length(hcl_pals)) {
+      stage_palette <- rep_len(seq_along(hcl_pals), length(vars))
       keys <- (stage_palette - 1L) * (as.double(max(node_counts)) + 1) + node_counts
       first <- !duplicated(keys)
       colors <- Map(function(ramp, n) ramp(n), ramps[stage_palette[first]], node_counts[first])
