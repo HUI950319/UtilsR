@@ -119,7 +119,7 @@
     for (i in present) values <- gsub(from[i], to[i], values, fixed = TRUE)
     escaped <- if (is.null(lookup)) values else values[lookup]
     if (length(affected) == length(text) && is.null(attributes(text))) {
-      return(if (length(escaped) == 1L) rep.int(escaped, length(text)) else escaped)
+      return(if (length(escaped) == 1L && length(text) > 1L) rep.int(escaped, length(text)) else escaped)
     }
     text[affected] <- escaped
     return(text)

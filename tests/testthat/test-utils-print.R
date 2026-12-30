@@ -4885,3 +4885,7 @@ test_that("Use a direct control lookup for one-character console fields", {
   expect_identical(._pr_escape(c(a = "raw", b = "\t")), c(a = "raw", b = "\\t"))
   expect_identical(._pr_escape(rep("\n", 1600L)), rep("\\n", 1600L))
 })
+
+test_that("Retain a single complete escaped field without scalar recycling", {
+  expect_identical(._pr_escape("one\ttwo\r"), "one\\ttwo\\r")
+})
