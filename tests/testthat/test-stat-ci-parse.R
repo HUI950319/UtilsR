@@ -4444,3 +4444,8 @@ test_that("Bypass exponent parsing for short integer interval fields", {
   expect_identical(p$digits, c(0, 0))
   expect_identical(p$unit, matrix(1, 2L, 3L))
 })
+
+test_that("Avoid general precision dispatch for identical interval components", {
+  x <- c("2.50 (2.50, 2.50)", "2e1 [2e1,2e1]")
+  expect_identical(.ci_extract(x)$digits, c(2, 0))
+})

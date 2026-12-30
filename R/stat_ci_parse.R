@@ -961,7 +961,7 @@ stat_ci_parse <- function(x,
   fixed_precision <- length(common) > 0L && !anyNA(common)
   d <- if (need_digits) {
     precision <- if (fixed_precision) rep.int(max(0, common), length(hit)) else
-      do.call(pmax, c(dec, list(0L)))
+      if (length(dec) == 1L) pmax.int(dec[[1L]], 0L) else do.call(pmax, c(dec, list(0L)))
     restore(precision, 2L)
   }
   # Display-only callers use the printed precision but never infer a scale.
