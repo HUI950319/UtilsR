@@ -2636,3 +2636,10 @@ test_that("Reject complete missing coverage from the last row of an incomplete t
   out <- fct_to_combine.default(x, y)
   expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
 })
+
+test_that("Reject wide compact integer combination ranges from the endpoints", {
+  x <- 1:5000
+  y <- rep("k", length(x))
+  out <- fct_to_combine.default(x, y)
+  expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
+})
