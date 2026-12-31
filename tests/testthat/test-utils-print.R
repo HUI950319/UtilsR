@@ -4895,3 +4895,8 @@ test_that("Restore names directly when all escaped fields have replacements", {
   x <- setNames(rep("a\tb", 1300L), seq_len(1300L))
   expect_identical(._pr_escape(x), setNames(rep("a\\tb", length(x)), names(x)))
 })
+
+test_that("Skip overflow position allocation when an ASCII column fits", {
+  x <- sprintf("item %03d", 1:512)
+  expect_identical(._pr_trim(x, 8L), x)
+})

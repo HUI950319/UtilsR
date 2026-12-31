@@ -166,6 +166,8 @@
     !any(grepl("[^ -~]", working, useBytes = TRUE))
   widths <- if (printable_ascii) nchar(working, type = "bytes") else
     cli::ansi_nchar(working, type = "width")
+  if (printable_ascii && length(width) == 1L && is.numeric(width) && !is.object(width) &&
+      isTRUE(max(widths) <= width)) return(text)
   over <- which(widths > width)
   if (!length(over)) return(text)
   ellipsis <- if (printable_ascii && length(width) == 1L && is.finite(width) &&
