@@ -4926,3 +4926,8 @@ test_that("Detect wide leading keys before testing an entire key column for ASCI
   x <- setNames(rep("v", 140L), rep("\u4e2d", 140L))
   expect_identical(cli::ansi_strip(._kv_lines(x)), rep("\u4e2d  v", 140L))
 })
+
+test_that("Use unequal endpoint widths to reject uniformly aligned keys", {
+  x <- setNames(rep("v", 150L), c("a", rep("key", 149L)))
+  expect_identical(cli::ansi_strip(._kv_lines(x))[c(1, 150)], c("a    v", "key  v"))
+})

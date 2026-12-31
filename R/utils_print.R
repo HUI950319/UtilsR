@@ -377,7 +377,10 @@
   widest <- max(key_widths)
   kw <- min(widest, max(1L, floor((width - 2L) / 2L)))
   if (widest > kw) keys <- ._pr_trim(keys, kw)
-  if (!ascii || widest != kw || min(key_widths) != kw) keys <- cli::ansi_align(keys, kw)
+  if (!ascii || widest != kw || key_widths[[1L]] != kw ||
+      key_widths[[length(key_widths)]] != kw || min(key_widths) != kw) {
+    keys <- cli::ansi_align(keys, kw)
+  }
   keys <- cli::col_grey(keys)
   avail <- max(1L, width - kw - 2L)
   if (length(vals) >= 128L && isTRUE(max(nchar(vals, type = "bytes")) <= avail) &&
