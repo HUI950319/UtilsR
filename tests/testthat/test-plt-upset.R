@@ -2905,3 +2905,9 @@ test_that("Skip merged bit detection when no large membership sizes repeat", {
   out <- .upset_row_codes(x, 1300L)
   expect_identical(out[c(1050, 1051, 1151, 1251)], c(7L, 6L, 4L, 0L))
 })
+
+test_that("Rule out disjoint large memberships before collecting ends for repeated starts", {
+  x <- list(1:1550, 1:1650, 2:1750)
+  out <- .upset_row_codes(x, 1800L)
+  expect_identical(out[c(1, 2, 1551, 1651, 1751)], c(3L, 7L, 6L, 4L, 0L))
+})

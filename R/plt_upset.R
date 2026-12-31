@@ -968,12 +968,15 @@ plt_upset <- function(data,
   if (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L) {
     entries <- if (length(partial) == length(sets)) sets else sets[partial]
     first <- vapply(entries, function(rows) rows[[1L]], numeric(1L))
-    last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
-    if (isFALSE(is.unsorted(first))) {
-      disjoint <- all(first[-1L] > last[-length(last)])
-    } else {
-      by_start <- order(first)
-      disjoint <- all(first[by_start[-1L]] > last[by_start[-length(last)]])
+    disjoint <- FALSE
+    if (!anyDuplicated(first)) {
+      last <- vapply(entries, function(rows) rows[[length(rows)]], numeric(1L))
+      if (isFALSE(is.unsorted(first))) {
+        disjoint <- all(first[-1L] > last[-length(last)])
+      } else {
+        by_start <- order(first)
+        disjoint <- all(first[by_start[-1L]] > last[by_start[-length(last)]])
+      }
     }
     if (disjoint &&
         !any(vapply(entries, is.unsorted, logical(1L)))) {
