@@ -3106,3 +3106,8 @@ test_that("Use a single scalar for complete constant date factors", {
   x <- rep(as.Date("2020-02-29"), 2000L)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Sort plain date keys directly before formatting repeated timestamps", {
+  x <- rep(as.Date("2021-04-01") + c(3, 0, 2, NA), 400)
+  expect_identical(.as_factor(x), factor(x))
+})

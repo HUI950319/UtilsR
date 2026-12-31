@@ -662,7 +662,7 @@ fct_cat <- function(x, ...,
       } else if (.pal_use_unique(raw)) {
         keys <- unique(raw)
         if (!any(is.nan(keys)) && !any(is.infinite(keys))) {
-          keys <- sort(keys, na.last = NA)
+          keys <- sort.int(keys, na.last = NA)
           labels <- as.character(x[match(keys, raw)])
           if (!anyNA(labels) && !anyDuplicated(labels)) {
             return(structure(match(raw, keys), names = names(x), levels = labels, class = "factor"))
