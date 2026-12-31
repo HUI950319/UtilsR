@@ -165,7 +165,8 @@ fct_to_group <- function(x, g_lis,
       })
     } else selected <- if (length(unnamed) == length(g_lis) && !is.object(g_lis))
       g_lis else g_lis[unnamed]
-    selected_sizes <- if (is.null(group_indices)) lengths(selected) else
+    selected_sizes <- if (length(selected) == 1L && !is.object(selected)) length(selected[[1L]]) else
+      if (is.null(group_indices)) lengths(selected) else
       if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     single <- selected_sizes == 1L
     if (all(single)) {

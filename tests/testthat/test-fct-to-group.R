@@ -565,3 +565,9 @@ test_that("Use checked singleton shapes for small unnamed group labels", {
   x <- factor(1:3)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, "g2")))
 })
+
+test_that("Read a single selected grouping width without traversing its list", {
+  g <- list(X = 1L, 2:3)
+  x <- factor(1:3)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("X", "g2/3"))))
+})
