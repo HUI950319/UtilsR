@@ -963,7 +963,7 @@ plt_upset <- function(data,
       bits[[i]] <- bits[[i]] + sum(bits[same])
       bits[same] <- 0L
     }
-    if (any(bits == 0L)) partial <- partial[bits[partial] != 0L]
+    if (length(candidates_at) && any(bits == 0L)) partial <- partial[bits[partial] != 0L]
   }
   if (!pair && length(partial) > 1L && sum(sizes[partial]) >= 4096L) {
     entries <- if (length(partial) == length(sets)) sets else sets[partial]

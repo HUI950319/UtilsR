@@ -2899,3 +2899,9 @@ test_that("Avoid retesting size equality after comparing a large set pair", {
   x <- list(seq.int(1L, 5000L, 2L), seq.int(2L, 5000L, 2L))
   expect_identical(.upset_row_codes(x, 5000L), rep(1:2, 2500L))
 })
+
+test_that("Skip merged bit detection when no large membership sizes repeat", {
+  x <- list(1:1050, 1:1150, 1:1250)
+  out <- .upset_row_codes(x, 1300L)
+  expect_identical(out[c(1050, 1051, 1151, 1251)], c(7L, 6L, 4L, 0L))
+})
