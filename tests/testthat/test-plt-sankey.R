@@ -2227,3 +2227,11 @@ test_that("Reuse the missing label mask for Sankey names and level counts", {
     palette = c("red", "blue"), theme_use = ggplot2::theme_void(), save = NULL))
   expect_identical(as.character(p$data$label)[c(1, 3, 5)], c("X", "NA", "Z"))
 })
+
+test_that("Generate valid Sankey lookup positions without slicing off a missing level", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = factor(c(1:1024, NA), levels = 1:1024), b = "x")
+  p <- suppressMessages(plt_sankey(d, names(d), show_text = "name",
+    palette = c("red", "blue"), theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(tail(as.character(p$data$label), 2L), c("NA", "x"))
+})
