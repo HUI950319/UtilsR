@@ -552,7 +552,8 @@ fct_cat <- function(x, ...,
       out <- level_codes[x]
     }
     both <- length(out) > 1L &&
-      (isTRUE(out[[1L]] != out[[length(out)]]) || isTRUE(out[[1L]] != out[[length(out) %/% 2L]]))
+      (isTRUE(out[[1L]] != out[[length(out)]]) || isTRUE(out[[1L]] != out[[length(out) %/% 2L]]) ||
+       isTRUE(out[[1L]] != out[[2L]]))
     labels <- c(ref_name, "Oth")
     if (both && n_lvl == 2L && ref_idx[[1L]] == 1L && identical(labels, lvls)) return(x)
     present <- if (both) c(TRUE, TRUE) else tabulate(out, nbins = 2L) > 0L

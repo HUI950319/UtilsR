@@ -3154,3 +3154,8 @@ test_that("Reuse an existing binary factor when both labels and codes are unchan
   attr(x, "scores") <- 1:2
   expect_identical(fct_cat(x, ref_idx = 1L), x)
 })
+
+test_that("Avoid tabulating binary outcomes when the first two differ", {
+  x <- factor(c(1, 2, 1, 1, 1, 1))
+  expect_identical(as.integer(.do_binary(x, 1L)), c(1L, 2L, 1L, 1L, 1L, 1L))
+})
