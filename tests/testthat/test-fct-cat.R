@@ -3071,3 +3071,8 @@ test_that("Avoid allocating integer codes when the final observation is fraction
   x <- c(rep(as.double(1:3), 399), 1, 4, 2.5)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Recognize complete two-code integer factors without a frequency table", {
+  x <- rep(c(0L, NA_integer_, 1L), 600)
+  expect_identical(.as_factor(x), factor(x))
+})

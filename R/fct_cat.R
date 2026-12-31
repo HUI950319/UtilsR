@@ -766,8 +766,9 @@ fct_cat <- function(x, ...,
       bins <- if (lower == 1L) codes_x else if (lower > -.Machine$integer.max) {
         codes_x - (lower - 1L)
       } else codes_x - lower + 1L
-      counts <- tabulate(bins, nbins = span + 1L)
-      if (min(counts) > 0L) {
+      # Both extremes are observed, so a span of one cannot have interior gaps.
+      counts <- if (span > 1L) tabulate(bins, nbins = span + 1L)
+      if (span <= 1L || min(counts) > 0L) {
         distinct <- seq.int(lower, upper)
         codes <- bins
       } else {
