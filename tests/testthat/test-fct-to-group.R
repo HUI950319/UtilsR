@@ -571,3 +571,9 @@ test_that("Read a single selected grouping width without traversing its list", {
   x <- factor(1:3)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("X", "g2/3"))))
 })
+
+test_that("Read regular group pairs directly from consecutive odd and even positions", {
+  g <- unname(split(1:20, rep(1:10, each = 2)))
+  x <- factor(1:20)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, paste0("g", seq(1, 19, 2), "/", seq(2, 20, 2)))))
+})

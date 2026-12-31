@@ -144,15 +144,17 @@ fct_to_group <- function(x, g_lis,
       cur_names[unnamed] <- paste0(name_prefix, suffix)
   } else if (length(unnamed) && !is.null(group_indices) &&
              !is.null(group_size) && group_size > 1L && group_size <= 32L) {
-    offsets <- if (length(group_indices) <= .Machine$integer.max) {
-      if (is.null(cur_names)) seq.int(0L, by = group_size, length.out = length(sizes)) else
-        (unnamed - 1L) * group_size
-    } else (as.double(unnamed) - 1) * group_size
-    suffix <- if (group_size == 2L) {
-      paste(group_indices[offsets + 1L], group_indices[offsets + 2L], sep = name_sep)
+    if (group_size == 2L) {
+      ends <- if (is.null(cur_names)) seq.int(2L, by = 2L, length.out = length(sizes)) else
+        if (length(group_indices) <= .Machine$integer.max) unnamed * 2L else unnamed * 2
+      suffix <- paste(group_indices[ends - 1L], group_indices[ends], sep = name_sep)
     } else {
+      offsets <- if (length(group_indices) <= .Machine$integer.max) {
+        if (is.null(cur_names)) seq.int(0L, by = group_size, length.out = length(sizes)) else
+          (unnamed - 1L) * group_size
+      } else (as.double(unnamed) - 1) * group_size
       pieces <- lapply(seq_len(group_size), function(i) group_indices[offsets + i])
-      do.call(paste, c(pieces, list(sep = name_sep)))
+      suffix <- do.call(paste, c(pieces, list(sep = name_sep)))
     }
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
       cur_names[unnamed] <- paste0(name_prefix, suffix)
