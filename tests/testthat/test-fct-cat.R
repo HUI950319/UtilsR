@@ -3081,3 +3081,8 @@ test_that("Reuse run endpoints when reading grouped floating point values", {
   x <- rep(c(-2.25, 0, 1.75), each = 700)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Omit the ascending character probe for equal endpoints", {
+  x <- c(rep(letters[1:5], 300L), "a")
+  expect_identical(.as_factor(x), factor(x))
+})

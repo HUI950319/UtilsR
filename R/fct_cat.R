@@ -695,7 +695,7 @@ fct_cat <- function(x, ...,
         return(structure(rep.int(1L, n), names = names(x), levels = first, class = "factor"))
       }
     }
-    if (isFALSE(is.unsorted(x, strictly = TRUE))) {
+    if ((n < 1024L || !identical(first, x[[n]])) && isFALSE(is.unsorted(x, strictly = TRUE))) {
       return(structure(seq_along(x), names = names(x), levels = as.character(x),
                        class = "factor"))
     }
