@@ -431,7 +431,8 @@ fct_cat <- function(x, ...,
       drop_scores = !identical(unname(lvls[pos]), mapped))
     return(out)
   }
-  target <- if (ascending && length(pos) == length(lvls) && is.null(attributes(lvls))) {
+  target <- if (length(pos) == length(lvls) && is.null(attributes(lvls)) &&
+                (ascending || identical(pos, seq_along(lvls)))) {
     mapped
   } else {
     target <- lvls

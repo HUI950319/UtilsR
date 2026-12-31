@@ -3191,3 +3191,8 @@ test_that("Use direct comparison for a pair of recode positions", {
   x <- ordered(1:4)
   expect_identical(levels(fct_cat(x, first = 2L, last = 4L)), c("first", "last", "1", "3"))
 })
+
+test_that("Detect contiguous small recodes without allocating a destination copy", {
+  x <- factor(1:4)
+  expect_identical(fct_cat(x, a = 1:2, b = 3:4), factor(c("a", "a", "b", "b")))
+})
