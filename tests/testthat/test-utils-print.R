@@ -4921,3 +4921,8 @@ test_that("Read repeated integer table values at run ends without offset vectors
   names(x) <- rep("k", length(x))
   expect_identical(cli::ansi_strip(._kv_lines(x)), rep(c("k  11", "k  NA", "k  23"), times = c(550L, 100L, 550L)))
 })
+
+test_that("Detect wide leading keys before testing an entire key column for ASCII", {
+  x <- setNames(rep("v", 140L), rep("\u4e2d", 140L))
+  expect_identical(cli::ansi_strip(._kv_lines(x)), rep("\u4e2d  v", 140L))
+})

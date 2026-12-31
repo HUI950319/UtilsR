@@ -371,7 +371,8 @@
     }
     if (length(v) == 1L && !is.na(v)) v else paste(v, collapse = ", ")
   }, character(1), USE.NAMES = FALSE)
-  ascii <- length(keys) >= 128L && all(grepl("^[ -~]*$", keys, useBytes = TRUE))
+  ascii <- length(keys) >= 128L && !grepl("[^ -~]", keys[[1L]], useBytes = TRUE) &&
+    all(grepl("^[ -~]*$", keys, useBytes = TRUE))
   key_widths <- if (ascii) nchar(keys, type = "bytes") else cli::ansi_nchar(keys, type = "width")
   widest <- max(key_widths)
   kw <- min(widest, max(1L, floor((width - 2L) / 2L)))
