@@ -5518,3 +5518,9 @@ test_that("Avoid restoring stop names before returning an unnamed reversed palet
   expect_identical(.pal_apply(cols, reverse = TRUE), c("blue", "red"))
   expect_identical(.pal_apply(cols, x = c("A", "B"), reverse = TRUE), c(A = "blue", B = "red"))
 })
+
+test_that("Validate a two-color run palette without hashing its distinct stops", {
+  x <- rep(c("blue", "seagreen"), each = 800L)
+  expect_true(.pal_are_colors(x))
+  expect_false(.pal_are_colors(rep(c("blue", "4"), each = 800L)))
+})

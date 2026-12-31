@@ -1360,8 +1360,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           getExportedValue("vctrs", "vec_run_sizes")(x)
         }
       }
-      if (length(sizes) && length(sizes) < n / 4L) x <- x[cumsum(sizes) - sizes + 1L]
-      x <- unique(x)
+      if (length(sizes) && length(sizes) < n / 4L) {
+        x <- x[cumsum(sizes) - sizes + 1L]
+        if (length(sizes) > 2L) x <- unique(x)
+      } else x <- unique(x)
     }
   }
   if (anyNA(x) || !all(validEnc(x)) || any(Encoding(x) == "bytes") ||
