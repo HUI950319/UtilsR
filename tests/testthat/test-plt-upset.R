@@ -2841,3 +2841,9 @@ test_that("Count set ranges meeting at one observed edge before testing density"
   expect_identical(.upset_observed_intersections(list(c(1L, 7L), 7:10)), 3L)
   expect_identical(.upset_observed_intersections(list(7L, 7L)), 1L)
 })
+
+test_that("Reject sparse set identity from different final rows before comparing full vectors", {
+  rows <- seq.int(1L, 4101L, by = 2L)
+  x <- list(c(rows, 4103L), c(rows, 4105L))
+  expect_identical(.upset_observed_intersections(x), 3L)
+})
