@@ -2597,3 +2597,8 @@ test_that("Form three identical flag labels without constructing a variadic call
   out <- fct_to_combine.default(x, x, x, sep = "/")
   expect_identical(levels(out), c("FALSE/FALSE/FALSE", "TRUE/TRUE/TRUE"))
 })
+
+test_that("Avoid removing absent names from a single logical combination field", {
+  x <- c(TRUE, NA, FALSE)
+  expect_identical(fct_to_combine.default(x), factor(unname(x)))
+})

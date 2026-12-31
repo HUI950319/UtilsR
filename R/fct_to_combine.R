@@ -295,7 +295,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
   if (length(args) == 1L) {
     x <- args[[1L]]
     if (is.character(x) && !is.object(x) && n == 1L) return(factor(unname(x)))
-    if (is.logical(x) && !is.object(x)) return(.as_factor(unname(x)))
+    if (is.logical(x) && !is.object(x)) return(.as_factor(if (is.null(names(x))) x else unname(x)))
     if (is.integer(x) && !is.object(x) &&
         all(names(attributes(x)) %in% "names")) return(.as_factor(unname(x)))
     if (is.numeric(x) && !is.object(x) && n > 1L) {
