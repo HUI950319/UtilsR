@@ -2200,3 +2200,9 @@ test_that("Rule out constant Sankey stages at a differing midpoint", {
   p <- .sankey_path_rows(d, names(d), c("A", "B"))
   expect_identical(p$next_node[1099:1100], c("B", NA))
 })
+
+test_that("Reuse destination columns when reading constant Sankey stage codes", {
+  d <- data.frame(a = 1:1030, b = 2L, c = 3L, d = 4L)
+  p <- .sankey_path_rows(d, names(d), as.character(1:1030), c(1030L, 1L, 1L, 1L))
+  expect_identical(p$next_node, rep(c("2", "3", "4", NA), 1030))
+})

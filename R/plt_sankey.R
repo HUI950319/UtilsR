@@ -604,6 +604,13 @@ plt_sankey <- function(data,
     c(stage_ids[-1L], NA_integer_)
   } else integer()
   next_stage <- if (n == 1L) successors else rep.int(successors, n)
+  targets <- if (fill_successors && !two_stages && !length(pattern) &&
+                 !same_columns && all(constant[-1L])) {
+    destinations <- columns[-1L]
+    if (all(vapply(destinations, is.integer, logical(1L)))) {
+      vapply(destinations, `[[`, integer(1L), 1L, USE.NAMES = FALSE)
+    }
+  }
   next_node <- if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
   } else if (same_columns && !two_stages) {
@@ -623,8 +630,7 @@ plt_sankey <- function(data,
     labels <- rbind(destination, NA_character_, deparse.level = 0L)
     dim(labels) <- NULL
     labels
-  } else if (fill_successors && all(constant[-1L]) && all(vapply(columns[-1L], is.integer, logical(1L)))) {
-    targets <- vapply(columns[-1L], `[[`, integer(1L), 1L, USE.NAMES = FALSE)
+  } else if (length(targets)) {
     rep.int(c(unname(node_levels[targets]), NA_character_), n)
   } else if (fill_successors) {
     labels <- rep.int(NA_character_, length(nodes))
