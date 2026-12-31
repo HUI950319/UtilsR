@@ -550,7 +550,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     break_text <- sprintf("%.17g", breaks)
   }
   middle <- if (n == 2L) paste0(break_text[[1L]], "-", break_text[[2L]]) else
-    if (n > 2L) paste0(break_text[-n], "-", break_text[-1L])
+    if (n > 2L) paste0(break_text[seq_len(n - 1L)], "-", break_text[seq.int(2L, n)])
   c(paste0("below_", break_text[1L]), middle, paste0("above_", break_text[n]))
 }
 

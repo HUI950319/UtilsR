@@ -1855,3 +1855,8 @@ test_that("Collapse a repeated pair of labels without a hash table", {
   x <- fct_num(c(NA, 0, 1), 0, labels = c("A", "A"))
   expect_identical(x, factor(c(NA, "A", "A")))
 })
+
+test_that("Use direct integer ranges to slice large break label dictionaries", {
+  z <- .make_break_labels(1:2000)
+  expect_identical(z[c(1, 2, 2000, 2001)], c("below_1", "1-2", "1999-2000", "above_2000"))
+})
