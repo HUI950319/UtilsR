@@ -554,3 +554,8 @@ test_that("Skip the minimum width scan when group endpoints differ from the maxi
   x <- factor(1:9)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("g1", "g2/3", paste0("g", 4:9)))))
 })
+
+test_that("Skip repeated group width scans for dictionaries made entirely of empty blocks", {
+  x <- factor(1:3)
+  expect_identical(fct_to_group(x, rep(list(integer()), 10)), x)
+})
