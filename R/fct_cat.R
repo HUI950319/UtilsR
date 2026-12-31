@@ -510,7 +510,8 @@ fct_cat <- function(x, ...,
       (length(ref_idx) == 1L || (length(ref_idx) == 2L && ref_idx[[1L]] != ref_idx[[2L]]) ||
        (length(ref_idx) >= 128L &&
       ref_idx[[length(ref_idx)]] > ref_idx[[1L]] && isFALSE(is.unsorted(ref_idx, strictly = TRUE))) ||
-       !anyDuplicated(ref_idx))) {
+       (length(ref_idx) >= 128L && ref_idx[[1L]] - ref_idx[[length(ref_idx)]] >= length(ref_idx) - 1L &&
+        isFALSE(is.unsorted(-ref_idx, strictly = TRUE))) || !anyDuplicated(ref_idx))) {
     if (n_lvl == 1L) {
       codes <- unclass(x)
       if (identical(lvls, ref_name) &&

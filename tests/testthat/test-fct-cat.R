@@ -3131,3 +3131,9 @@ test_that("Check two validated reference positions directly", {
   x <- factor(c("a", "b", "c"))
   expect_identical(levels(fct_cat(x, ref_idx = c(2L, 1L))), c("b_a", "Oth"))
 })
+
+test_that("Avoid a full reference hash for descending factor selections", {
+  x <- factor(1:300)
+  y <- fct_cat(x, ref_idx = 200:1)
+  expect_identical(as.integer(y), rep(1:2, c(200, 100)))
+})
