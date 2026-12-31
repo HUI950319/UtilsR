@@ -4522,3 +4522,8 @@ test_that("Return null probability vectors before constructing standard errors",
   expect_identical(stat_ci_parse(x, output = "p", exp = TRUE), rep(1, 1024L))
   expect_identical(stat_ci_parse(x, output = "p_star", exp = TRUE), rep("1.000", 1024L))
 })
+
+test_that("Compute tight log interval masks directly on numeric columns", {
+  x <- c(a = "2 (1, 4)", b = "1 (0.999999999, 1.000000001)")
+  expect_equal(stat_ci_parse(x, "p", exp = TRUE), c(a = .05, b = 1))
+})
