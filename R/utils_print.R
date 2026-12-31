@@ -77,7 +77,8 @@
   n <- length(text)
   if (n >= 128L && !is.object(text)) {
     first <- Encoding(text[[1L]])
-    if (first == "bytes" || first == "latin1" || first != Encoding(text[[n]])) return(FALSE)
+    if (first == "bytes" || first == "latin1" || first != Encoding(text[[n]]) ||
+        first != Encoding(text[[n %/% 2L]])) return(FALSE)
   }
   encoding <- Encoding(text)
   first <- encoding[[1L]]

@@ -4869,3 +4869,9 @@ test_that("Reject byte tagged console labels before allocating the encoding vect
   Encoding(x) <- "bytes"
   expect_false(._pr_shared_encoding(x))
 })
+
+test_that("Detect a different encoding inside long console columns with equal endpoints", {
+  x <- rep("abc", 2048L)
+  x[1024L] <- enc2utf8("\u00e8")
+  expect_false(._pr_shared_encoding(x))
+})
