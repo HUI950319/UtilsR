@@ -2602,3 +2602,8 @@ test_that("Avoid removing absent names from a single logical combination field",
   x <- c(TRUE, NA, FALSE)
   expect_identical(fct_to_combine.default(x), factor(unname(x)))
 })
+
+test_that("Pass bare integer combination fields directly to factor encoding", {
+  x <- c(2L, 100L, 9L, NA_integer_)
+  expect_identical(fct_to_combine.default(x), factor(unname(x)))
+})
