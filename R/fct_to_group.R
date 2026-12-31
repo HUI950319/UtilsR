@@ -153,8 +153,13 @@ fct_to_group <- function(x, g_lis,
         if (is.null(cur_names)) seq.int(0L, by = group_size, length.out = length(sizes)) else
           (unnamed - 1L) * group_size
       } else (as.double(unnamed) - 1) * group_size
-      pieces <- lapply(seq_len(group_size), function(i) group_indices[offsets + i])
-      suffix <- do.call(paste, c(pieces, list(sep = name_sep)))
+      suffix <- if (group_size == 3L) {
+        paste(group_indices[offsets + 1L], group_indices[offsets + 2L],
+              group_indices[offsets + 3L], sep = name_sep)
+      } else {
+        pieces <- lapply(seq_len(group_size), function(i) group_indices[offsets + i])
+        do.call(paste, c(pieces, list(sep = name_sep)))
+      }
     }
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
       cur_names[unnamed] <- paste0(name_prefix, suffix)

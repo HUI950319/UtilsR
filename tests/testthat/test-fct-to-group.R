@@ -577,3 +577,9 @@ test_that("Read regular group pairs directly from consecutive odd and even posit
   x <- factor(1:20)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, paste0("g", seq(1, 19, 2), "/", seq(2, 20, 2)))))
 })
+
+test_that("Build three-index group labels without a temporary argument list", {
+  g <- unname(split(1:24, rep(1:8, each = 3)))
+  x <- factor(1:24)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, vapply(g, function(i) paste0("g", paste(i, collapse = "/")), character(1)))))
+})
