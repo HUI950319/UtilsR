@@ -4936,3 +4936,8 @@ test_that("Skip value byte counts when the key value layout is unbounded", {
   x <- setNames(1:150, rep("key", 150L))
   expect_identical(cli::ansi_strip(._kv_lines(x)), paste0("key  ", 1:150))
 })
+
+test_that("Render shared single line wrapped values without looping over all keys", {
+  x <- setNames(rep("\u4e2d", 160L), rep("k", 160L))
+  expect_identical(cli::ansi_strip(._kv_lines(x, width = 10L)), rep("k  \u4e2d", 160L))
+})

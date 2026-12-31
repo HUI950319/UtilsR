@@ -410,6 +410,9 @@
   }
   wrapped <- if (length(distinct) && length(distinct) < length(vals) / 2L) {
     bodies <- lapply(distinct, wrap_value)
+    if (length(distinct) == 1L && length(bodies[[1L]]) == 1L) {
+      return(paste0(keys, "  ", bodies[[1L]]))
+    }
     if (length(distinct) == 1L) bodies else bodies[match(vals, distinct)]
   }
   unlist(lapply(seq_along(keys), function(i) {
