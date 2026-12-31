@@ -420,7 +420,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     codes <- if (!is.object(x) && length(breaks) == 2L &&
                  (covered || (breaks[[1L]] == -Inf && breaks[[2L]] == Inf))) {
       result <- rep.int(1L, length(x))
-      if ((length(x) && is.na(x[[length(x)]])) || anyNA(x)) result[is.na(x)] <- NA_integer_
+      if ((length(x) && (is.na(x[[1L]]) || is.na(x[[length(x)]]))) || anyNA(x)) {
+        result[is.na(x)] <- NA_integer_
+      }
       result
     } else if (!is.object(x) && length(breaks) == 3L &&
                  (covered || (breaks[[1L]] == -Inf && breaks[[3L]] == Inf))) {

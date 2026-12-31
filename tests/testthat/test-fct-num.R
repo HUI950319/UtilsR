@@ -1840,3 +1840,8 @@ test_that("Skip missing-value filtering when sorting complete quantile dictionar
 test_that("Validate two or three numeric bin boundaries with direct comparisons", {
   expect_identical(.fct_num_cut(c(1, 2, NA), c(1, 2), "x"), factor(c("x", "x", NA)))
 })
+
+test_that("Detect a leading missing observation before scanning a one-bin input", {
+  x <- c(NA, 1:1024)
+  expect_identical(as.integer(.fct_num_cut(x, c(-Inf, Inf), "x")), c(NA_integer_, rep(1L, 1024)))
+})
