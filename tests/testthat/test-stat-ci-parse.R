@@ -4509,3 +4509,10 @@ test_that("Resolve conflicting scale votes without another full conjunction", {
   p <- .ci_scale(c(0, 10), c(-1, 1), c(1, 100), matrix(.001, 2, 3), "auto", c(TRUE, TRUE))
   expect_identical(p$is_exp, c(FALSE, TRUE))
 })
+
+test_that("Omit constant validity from run keys and defer unit comparisons until grouping", {
+  e <- rep(2:5, each = 320L)
+  u <- matrix(rep(c(.01, .1, .001), each = length(e)), ncol = 3L)
+  p <- .ci_scale(e, e - 1, e + 1, u, FALSE, rep(TRUE, length(e)))
+  expect_identical(p$invalid, logical(length(e)))
+})
