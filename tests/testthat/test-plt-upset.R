@@ -2894,3 +2894,8 @@ test_that("Check final row membership before comparing large partial set pairs",
   out <- .upset_row_codes(x, 4105L)
   expect_identical(out[c(1, 2, 4101, 4103, 4105)], c(3L, 0L, 3L, 1L, 2L))
 })
+
+test_that("Avoid retesting size equality after comparing a large set pair", {
+  x <- list(seq.int(1L, 5000L, 2L), seq.int(2L, 5000L, 2L))
+  expect_identical(.upset_row_codes(x, 5000L), rep(1:2, 2500L))
+})

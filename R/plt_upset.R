@@ -937,8 +937,8 @@ plt_upset <- function(data,
       return(codes)
     }
   }
-  if (all(sizes[partial] == sizes[partial[[1L]]]) &&
-      (if (pair) !large_pair && identical(sets[[partial[[1L]]]], sets[[partial[[2L]]]]) else
+  if (!large_pair && all(sizes[partial] == sizes[partial[[1L]]]) &&
+      (if (pair) identical(sets[[partial[[1L]]]], sets[[partial[[2L]]]]) else
         all(vapply(sets[partial[-1L]], identical, logical(1), y = sets[[partial[[1L]]]])))) {
     added <- if (length(partial) == length(bits)) sum(bits) else sum(bits[partial])
     codes[sets[[partial[1L]]]] <- full_code + added
