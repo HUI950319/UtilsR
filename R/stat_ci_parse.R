@@ -263,8 +263,14 @@ stat_ci_parse <- function(x,
         wide <- if (length(full) && (!is.finite(max(full)) || !is.finite(min(full))))
           which(!is.finite(full))
         if (length(wide)) {
-          wide <- wide[is.finite(l[wide]) & is.finite(h[wide])]
-          full[wide] <- h[wide] / (2 * z95) - l[wide] / (2 * z95)
+          lower <- l[wide]
+          upper <- h[wide]
+          finite <- is.finite(lower) & is.finite(upper)
+          if (all(finite)) {
+            full[wide] <- upper / (2 * z95) - lower / (2 * z95)
+          } else if (any(finite)) {
+            full[wide[finite]] <- upper[finite] / (2 * z95) - lower[finite] / (2 * z95)
+          }
         }
       }
       if (n_asym) {

@@ -4532,3 +4532,8 @@ test_that("Use the selected log half directly when all tight intervals are asymm
   x <- "1.0000000000 (0.9999999990, 1.0000000040)"
   expect_identical(suppressWarnings(stat_ci_parse(x, "p", exp = TRUE)), 1)
 })
+
+test_that("Gather overflowing confidence endpoints only once per standard error pass", {
+  x <- c("0 (-1e308, 1e308)", NA_character_)
+  expect_identical(stat_ci_parse(x, "p", exp = FALSE), c(1, NA_real_))
+})
