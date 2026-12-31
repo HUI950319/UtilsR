@@ -5524,3 +5524,9 @@ test_that("Validate a two-color run palette without hashing its distinct stops",
   expect_true(.pal_are_colors(x))
   expect_false(.pal_are_colors(rep(c("blue", "4"), each = 800L)))
 })
+
+test_that("Use sparse opaque indices for mixed-alpha hex string updates", {
+  x <- rep("#4080CC80", 1500L)
+  x[c(1L, 750L)] <- "#4080CC"
+  expect_identical(.pal_hex(x), x)
+})

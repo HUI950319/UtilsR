@@ -2300,7 +2300,8 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   has_opaque <- alpha[[1L]] == 255L || alpha[[n]] == 255L || (n > 1L && max(alpha) == 255L)
   if (has_opaque && length(alpha) >= 1024L) {
     opaque <- alpha == 255L
-    if (sum(opaque) > 3 * n / 4L) {
+    n_opaque <- sum(opaque)
+    if (n_opaque > 3 * n / 4L) {
       translucent <- which(!opaque)
       out <- grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], maxColorValue = 255)
       out[translucent] <- grDevices::rgb(rgba[1L, translucent], rgba[2L, translucent],
@@ -2311,7 +2312,7 @@ pal_show_viridis <- function(palette = NULL, n = 8, begin = 0, end = 1,
   }
   out <- grDevices::rgb(rgba[1L, ], rgba[2L, ], rgba[3L, ], alpha, maxColorValue = 255)
   if (has_opaque) {
-    if (length(alpha) < 1024L) opaque <- alpha == 255L
+    if (n < 1024L) opaque <- alpha == 255L else if (n_opaque < n / 4L) opaque <- which(opaque)
     out[opaque] <- substr(out[opaque], 1L, 7L)
   }
   out
