@@ -2212,3 +2212,10 @@ test_that("Recycle the final missing Sankey destination in short path binds", {
   p <- .sankey_path_rows(d, names(d), LETTERS[1:3])
   expect_identical(p$next_node, c("B", "C", NA, "A", "C", NA))
 })
+
+test_that("Return empty Sankey node columns before reshaping a zero-row input", {
+  d <- data.frame(a = integer(), b = integer(), c = integer())
+  p <- .sankey_path_rows(d, names(d), "A")
+  expect_identical(p$node, factor(character(), levels = "A"))
+  expect_identical(p$next_node, character())
+})

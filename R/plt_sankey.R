@@ -581,7 +581,9 @@ plt_sankey <- function(data,
     } else unlist(lapply(columns, `[`, 1L), use.names = FALSE)
   }
   same_columns <- shared_columns && !length(pattern)
-  nodes <- if (length(pattern)) {
+  nodes <- if (!n && length(columns)) {
+    if (indexed) integer() else character()
+  } else if (length(pattern)) {
     rep.int(pattern, n)
   } else if (two_stages) {
     values <- rbind(columns[[1L]], columns[[2L]], deparse.level = 0L)
@@ -611,7 +613,9 @@ plt_sankey <- function(data,
       vapply(destinations, `[[`, integer(1L), 1L, USE.NAMES = FALSE)
     }
   }
-  next_node <- if (length(pattern)) {
+  next_node <- if (!n && length(columns)) {
+    if (indexed) integer() else character()
+  } else if (length(pattern)) {
     rep.int(c(node_levels[pattern[-1L]], NA_character_), n)
   } else if (same_columns && !two_stages) {
     labels <- if (indexed) {
@@ -642,8 +646,7 @@ plt_sankey <- function(data,
     }
     labels
   } else if (length(columns)) {
-    terminal <- if (n) missing_node else rep.int(missing_node, 0L)
-    next_nodes <- do.call(rbind, c(columns[-1L], list(terminal)))
+    next_nodes <- do.call(rbind, c(columns[-1L], list(missing_node)))
     dim(next_nodes) <- NULL
     next_nodes
   } else character()
