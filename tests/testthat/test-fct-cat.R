@@ -3164,3 +3164,8 @@ test_that("Use the final two binary codes to bypass a scan after leading gaps", 
   x <- factor(c(NA, 1, 1, 2, 1))
   expect_identical(levels(fct_cat(x, ref_idx = 1L)), c("1", "Oth"))
 })
+
+test_that("Reuse confirmed binary labels without materializing their presence mask", {
+  x <- factor(1:4)
+  expect_identical(.do_binary(x, 2:3), factor(c("Oth", "2_3", "2_3", "Oth"), levels = c("2_3", "Oth")))
+})
