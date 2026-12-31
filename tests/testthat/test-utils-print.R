@@ -4827,3 +4827,9 @@ test_that("Avoid allocating all decimal point indices for fully dotted P text", 
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c(".005**", "0.04*", "0.010*", ".1"))
 })
+
+test_that("Count fractional places in validated ASCII mantissas by byte", {
+  x <- c("0", "0.009", "0.0003", "1e-2")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0***", "0.009**", "0.0003***", "1e-2*"))
+})
