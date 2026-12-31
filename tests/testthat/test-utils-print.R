@@ -4910,3 +4910,8 @@ test_that("Return Latin tokens already within the character width without a subs
   x <- enc2utf8("caf\u00e9")
   expect_identical(._pr_wrap(x, 4L), x)
 })
+
+test_that("Keep a fitting double width token intact after measuring its character count", {
+  x <- "\u4e2d\u6587"
+  expect_identical(._pr_wrap(x, 4L), x)
+})

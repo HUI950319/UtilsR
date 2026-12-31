@@ -215,7 +215,9 @@
     if (width >= 2L && exdent == 0L && bytes > width &&
         grepl("^[\u4e00-\u9fff]+$", text, perl = TRUE)) {
       stride <- width %/% 2L
-      first <- seq.int(1L, nchar(text), by = stride)
+      chars <- nchar(text)
+      if (chars <= stride) return(text)
+      first <- seq.int(1L, chars, by = stride)
       return(substring(text, first, first + stride - 1L))
     }
   }
