@@ -4821,3 +4821,9 @@ test_that("Slice probability prefix lengths before calculating decimal offsets",
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c(".02*", "<0.05*", "0.5", "<= 0.01*"))
 })
+
+test_that("Avoid allocating all decimal point indices for fully dotted P text", {
+  x <- c(".005", "0.04", "0.010", ".1")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c(".005**", "0.04*", "0.010*", ".1"))
+})

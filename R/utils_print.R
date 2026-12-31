@@ -777,14 +777,14 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       } else mantissa[signed] <- substring(mantissa[signed], 2L)
     }
     dots <- regexpr(".", mantissa, fixed = TRUE)
-    dotted <- which(dots > 0L)
-    if (length(dotted) == length(mantissa)) {
+    dotted <- if (!isTRUE(min(dots) > 0L)) which(dots > 0L)
+    if (is.null(dotted)) {
       places <- nchar(mantissa) - dots
     } else {
       places <- integer(length(mantissa))
       if (length(dotted)) places[dotted] <- nchar(mantissa[dotted]) - dots[dotted]
     }
-    coefficient <- if (length(dotted)) gsub(".", "", mantissa, fixed = TRUE) else mantissa
+    coefficient <- if (is.null(dotted) || length(dotted)) gsub(".", "", mantissa, fixed = TRUE) else mantissa
     coefficient <- sub("^0+", "", coefficient)
     zero <- coefficient == ""
     power <- exponent - places + nchar(coefficient) - 1L
