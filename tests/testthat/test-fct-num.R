@@ -1807,3 +1807,14 @@ test_that("Reuse fractional quantile keys to cut repeated numeric observations",
   p <- stats::quantile(x, seq(0, 1, length.out = 9), na.rm = TRUE, names = FALSE)
   expect_identical(fct_num(x, nbins = 8L), cut(x, p, labels = paste0("g", 1:8), include.lowest = TRUE))
 })
+
+test_that("Discard missing endpoints once and restore quantile codes by position", {
+  x <- c(NA_integer_, rep(1:20, 250), NA_integer_)
+  p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
+  for (v in list(x - 10L, as.double(x), rep(c(NA_real_, (1:20) / 7), 300L))) {
+    cutpoints <- stats::quantile(v, seq(0, 1, length.out = 9), na.rm = TRUE, names = FALSE)
+    expect_identical(fct_num(v, nbins = 8L),
+                     cut(v, cutpoints, labels = paste0("g", 1:8), include.lowest = TRUE))
+  }
+})

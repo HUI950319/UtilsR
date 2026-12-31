@@ -363,10 +363,13 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
 
   # A compact histogram already maps each input row to a distinct value.
   if (type == "quantile" && !is.null(cumulative) &&
-      length(source) == n && n_groups >= 4L && !is.object(labels) &&
+      (length(source) == n || (integer_quantiles && is.null(keys) && start == 1L)) &&
+      n_groups >= 4L && !is.object(labels) &&
       typeof(labels) %in% c("integer", "double", "character")) {
     values <- if (is.null(keys)) start + (seq_along(cumulative) - 1L) else keys
     dictionary <- .fct_num_cut(values, bin_breaks, labels, covered = TRUE)
+    # With one-based integer bins, the original rows already carry their missing positions.
+    if (length(source) < n) bins <- x
     return(structure(as.integer(dictionary)[bins], levels = levels(dictionary), class = "factor"))
   }
   .fct_num_cut(x, bin_breaks, labels, covered = TRUE)
