@@ -3091,3 +3091,8 @@ test_that("Avoid a full reverse probe for a missing final text value", {
   x <- c(rep(c("B", "A"), each = 600), NA_character_)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Reuse unnamed text run labels directly", {
+  x <- rep(c("abc", "def"), each = 900)
+  expect_identical(.as_factor(x), factor(x))
+})
