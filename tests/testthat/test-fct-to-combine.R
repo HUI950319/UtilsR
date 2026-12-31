@@ -2591,3 +2591,9 @@ test_that("Avoid building a logical lookup vector for one observed shared flag",
   y <- fct_to_combine.default(x, x)
   expect_identical(as.character(y), ifelse(is.na(x), NA_character_, paste(x, x, sep = " & ")))
 })
+
+test_that("Form three identical flag labels without constructing a variadic call", {
+  x <- rep(c(TRUE, FALSE), 600)
+  out <- fct_to_combine.default(x, x, x, sep = "/")
+  expect_identical(levels(out), c("FALSE/FALSE/FALSE", "TRUE/TRUE/TRUE"))
+})

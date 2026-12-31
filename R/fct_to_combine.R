@@ -262,7 +262,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       observed <- if (has_false && has_true) c(FALSE, TRUE) else
         if (has_false) FALSE else if (has_true) TRUE else logical()
       labels <- if (n_args == 2L) paste(observed, observed, sep = sep) else
-        do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
+        if (n_args == 3L) paste(observed, observed, observed, sep = sep) else
+          do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
       if (!is.null(names(codes))) codes <- unname(codes)
       return(structure(codes, levels = labels, class = "factor"))
     }
