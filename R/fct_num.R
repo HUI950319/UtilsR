@@ -304,7 +304,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     keys <- NULL
     if (plain_x && !ordered_x && is.null(cumulative) && n >= 4096L &&
         nbins >= 8L && .pal_use_unique(source)) {
-      keys <- sort(unique(source), na.last = NA)
+      keys <- sort.int(unique(source), na.last = if (has_na && length(source) == n) NA else TRUE)
       bins <- match(source, keys)
       cumulative <- cumsum(tabulate(bins, nbins = length(keys)))
       observed_n <- cumulative[[length(cumulative)]]

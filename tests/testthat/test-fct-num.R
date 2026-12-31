@@ -1830,3 +1830,9 @@ test_that("Avoid probing integer histograms for a fractional midpoint", {
   p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
   expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
 })
+
+test_that("Skip missing-value filtering when sorting complete quantile dictionaries", {
+  x <- rep((1:20) + .1, 300)
+  p <- stats::quantile(x, seq(0, 1, length.out = 9), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 8L), cut(x, p, labels = paste0("g", 1:8), include.lowest = TRUE))
+})
