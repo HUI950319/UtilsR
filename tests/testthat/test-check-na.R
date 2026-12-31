@@ -3371,3 +3371,10 @@ test_that("Reuse known edge gaps when counting a single observed sparse code", {
   x <- factor(c(rep(1700, 1200L), NA), levels = 1:2000)
   expect_identical(.factor_tally(x)$counts, 1200L)
 })
+
+test_that("Recover a second distant factor level directly from group ids", {
+  x <- factor(c(rep(c(6000, 2), 550L), 6000), levels = 1:8000)
+  p <- .factor_tally(x)
+  expect_identical(p$codes, c(2L, 6000L))
+  expect_identical(p$counts, c(550L, 551L))
+})
