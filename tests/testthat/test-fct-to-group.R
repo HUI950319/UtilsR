@@ -559,3 +559,9 @@ test_that("Skip repeated group width scans for dictionaries made entirely of emp
   x <- factor(1:3)
   expect_identical(fct_to_group(x, rep(list(integer()), 10)), x)
 })
+
+test_that("Use checked singleton shapes for small unnamed group labels", {
+  g <- list(2L)
+  x <- factor(1:3)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, "g2")))
+})
