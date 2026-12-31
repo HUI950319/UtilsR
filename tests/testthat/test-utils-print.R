@@ -4890,3 +4890,8 @@ test_that("Index two escaped field values by equality within a shared encoding",
   x <- rep(c("A\t", "B\n"), 600L)
   expect_identical(._pr_escape(x), rep(c("A\\t", "B\\n"), 600L))
 })
+
+test_that("Restore names directly when all escaped fields have replacements", {
+  x <- setNames(rep("a\tb", 1300L), seq_len(1300L))
+  expect_identical(._pr_escape(x), setNames(rep("a\\tb", length(x)), names(x)))
+})
