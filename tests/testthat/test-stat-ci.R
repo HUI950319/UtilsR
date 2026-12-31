@@ -1426,3 +1426,8 @@ test_that("Skip repeated all-missing checks when the last interval row is presen
   y <- c(1, NA, 3:1025)
   expect_identical(stat_ci(x, y)[1:3], c(NA, NA, "3.0(3.0)"))
 })
+
+test_that("Clean a single negative zero candidate without matching it twice", {
+  expect_identical(stat_ci(c(-.04, 7), c(-.02, 2)), c("0.0(0.0)", "7.0(2.0)"))
+  expect_identical(stat_ci(-.2, -.4), "-0.2(-0.4)")
+})
