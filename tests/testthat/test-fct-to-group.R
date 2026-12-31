@@ -583,3 +583,9 @@ test_that("Build three-index group labels without a temporary argument list", {
   x <- factor(1:24)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, vapply(g, function(i) paste0("g", paste(i, collapse = "/")), character(1)))))
 })
+
+test_that("Format mixed singleton and pair groups without a redundant pair length comparison", {
+  g <- list(1L, 2:3, 4:5, 6:7, 8:9, 10L, 11L, 12L)
+  x <- factor(1:12)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("g1", "g2/3", "g4/5", "g6/7", "g8/9", "g10", "g11", "g12"))))
+})

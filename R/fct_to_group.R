@@ -137,7 +137,7 @@ fct_to_group <- function(x, g_lis,
     }
     pair <- if (!only_single && !only_pairs && max_size == 2L) which(widths == 2L)
     if (length(pair)) {
-      pair_end <- if (length(pair) == length(ends)) ends else ends[pair]
+      pair_end <- ends[pair]
       suffix[pair] <- paste(group_indices[pair_end - 1L], group_indices[pair_end], sep = name_sep)
     }
     if (is.null(cur_names)) cur_names <- paste0(name_prefix, suffix) else
