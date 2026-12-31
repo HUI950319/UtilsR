@@ -81,7 +81,7 @@ fct_to_group <- function(x, g_lis,
     sizes <- lengths(g_lis, use.names = FALSE)
     if (length(unnamed) || length(g_lis) >= 1024L) {
       max_size <- max(sizes)
-      if (sizes[[1L]] == sizes[[length(sizes)]] && min(sizes) == max_size) {
+      if (sizes[[1L]] == max_size && sizes[[length(sizes)]] == max_size && min(sizes) == max_size) {
         group_size <- sizes[[1L]]
       }
     }

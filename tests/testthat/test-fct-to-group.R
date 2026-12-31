@@ -548,3 +548,9 @@ test_that("Find empty group names in one pass for complete name vectors", {
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("a", "g2"))))
   expect_identical(fct_to_group(x, list(a = 1L, b = 2L)), factor(c("a", "b")))
 })
+
+test_that("Skip the minimum width scan when group endpoints differ from the maximum", {
+  g <- list(1L, 2:3, 4L, 5L, 6L, 7L, 8L, 9L)
+  x <- factor(1:9)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("g1", "g2/3", paste0("g", 4:9)))))
+})
