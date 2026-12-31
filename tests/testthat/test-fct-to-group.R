@@ -541,3 +541,10 @@ test_that("Locate unnamed grouping blocks without hashing both missing and empty
   g <- setNames(as.list(1:10), rep(c(NA_character_, ""), 5L))
   expect_identical(fct_to_group(factor(1:10), g), fct_to_group(factor(1:10), unname(g)))
 })
+
+test_that("Find empty group names in one pass for complete name vectors", {
+  g <- list(a = 1L, 2L)
+  x <- factor(1:2)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("a", "g2"))))
+  expect_identical(fct_to_group(x, list(a = 1L, b = 2L)), factor(c("a", "b")))
+})
