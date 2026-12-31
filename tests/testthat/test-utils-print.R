@@ -4885,3 +4885,8 @@ test_that("Map single control characters in bulk instead of six substitution pas
   x <- rep(c("\t", "\n", "\r"), 100L)
   expect_identical(._pr_escape(x), rep(c("\\t", "\\n", "\\r"), 100L))
 })
+
+test_that("Index two escaped field values by equality within a shared encoding", {
+  x <- rep(c("A\t", "B\n"), 600L)
+  expect_identical(._pr_escape(x), rep(c("A\\t", "B\\n"), 600L))
+})

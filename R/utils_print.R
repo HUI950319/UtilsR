@@ -114,7 +114,9 @@
         unique(values)
       } else values
       if (length(keys) < length(values) / 2L) {
-        if (length(keys) > 1L) lookup <- match(values, keys)
+        if (length(keys) > 1L) {
+          lookup <- if (length(keys) == 2L) 1L + (values == keys[[2L]]) else match(values, keys)
+        }
         values <- keys
       }
     }
