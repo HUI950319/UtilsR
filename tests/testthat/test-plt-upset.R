@@ -2878,3 +2878,8 @@ test_that("Omit empty columns from compact sparse pattern counting", {
   x <- list(c(1L, 99999L), integer(), c(3L, 99999L), c(1L, 6L))
   expect_identical(.upset_observed_intersections(x), 4L)
 })
+
+test_that("Infer a single set extent without allocating a vector of endpoints", {
+  expect_identical(.upset_row_codes(list(c(2L, 4L))), c(0L, 1L, 0L, 1L))
+  expect_identical(.upset_row_codes(list(integer())), integer())
+})

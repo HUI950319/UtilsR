@@ -883,8 +883,13 @@ plt_upset <- function(data,
 
 .upset_row_codes <- function(sets, n = NULL, sizes = lengths(sets)) {
   if (is.null(n)) {
-    last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
-    n <- max(0, last)
+    if (length(sets) == 1L) {
+      rows <- sets[[1L]]
+      n <- if (length(rows)) rows[[length(rows)]] else 0L
+    } else {
+      last <- vapply(sets, function(rows) if (length(rows)) rows[[length(rows)]] else 0, numeric(1L))
+      n <- max(0, last)
+    }
   }
   if (n == 0L) return(integer())
   bits <- bitwShiftL(1L, seq_along(sets) - 1L)
