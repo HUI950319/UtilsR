@@ -2617,3 +2617,8 @@ test_that("Recognize an explicit missing first factor label before scanning its 
   x <- structure(1:3, levels = c(NA_character_, "a", "b"), class = "factor")
   expect_identical(levels(fct_to_combine.default(x)), c("NA", "a", "b"))
 })
+
+test_that("Test a single binary combination for label collision without hashing", {
+  x <- ordered(c("b", "a", NA))
+  expect_identical(fct_to_combine.default(x), factor(c("b", "a", NA)))
+})

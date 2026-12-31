@@ -340,7 +340,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       all_levels <- levels(x)
       lvls <- if (length(observed) == length(all_levels)) all_levels else all_levels[observed]
       if (is.na(lvls[[1L]]) || is.na(lvls[[length(lvls)]]) || anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
-      if (length(lvls) > 1L && anyDuplicated(lvls)) {
+      if (length(lvls) > 1L &&
+          (if (length(lvls) == 2L) lvls[[1L]] == lvls[[2L]] else anyDuplicated(lvls))) {
         cli::cli_abort(c(
           "Distinct combinations produce the same label.",
           "i" = "Choose a different {.arg sep} or relabel the inputs."
