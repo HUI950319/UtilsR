@@ -351,7 +351,8 @@ plt_sankey <- function(data,
         if (missing) c(stage_levels, NA_character_) else stage_levels
       } else stage_levels[observed]
       missing_names <- anyNA(names_at)
-      observed_levels[i] <- if (missing_names) sum(!is.na(names_at)) else length(names_at)
+      if (missing_names) absent <- is.na(names_at)
+      observed_levels[i] <- if (missing_names) length(names_at) - sum(absent) else length(names_at)
       proportion <- if (need_shares) counts / total
       pct <- if (show_share) {
         if (length(proportion) > 1L && proportion[[1L]] == proportion[[length(proportion)]] &&
@@ -368,7 +369,7 @@ plt_sankey <- function(data,
         "all_wrap" = sprintf("%s\n(%s, %s)", names_at, counts, pct),
         "n"    = sprintf("%s (%s)", names_at, counts),
         "pct"  = sprintf("%s (%s)", names_at, pct),
-        "name" = if (missing_names) replace(names_at, is.na(names_at), "NA") else names_at
+        "name" = if (missing_names) replace(names_at, absent, "NA") else names_at
       )
       if (reusable) {
         previous_labels <- labels

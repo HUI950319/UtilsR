@@ -2219,3 +2219,11 @@ test_that("Return empty Sankey node columns before reshaping a zero-row input", 
   expect_identical(p$node, factor(character(), levels = "A"))
   expect_identical(p$next_node, character())
 })
+
+test_that("Reuse the missing label mask for Sankey names and level counts", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = c("X", NA, "Z"), b = "Y")
+  p <- suppressMessages(plt_sankey(d, names(d), show_text = "name",
+    palette = c("red", "blue"), theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(as.character(p$data$label)[c(1, 3, 5)], c("X", "NA", "Z"))
+})
