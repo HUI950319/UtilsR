@@ -4809,3 +4809,9 @@ test_that("Refine numeric cells against only the reachable decimal thresholds", 
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.020*", "0.04999*", "0.400"))
 })
+
+test_that("Reuse an entire refined probability column for complete decimal candidates", {
+  x <- c(.0499, .00999)
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.0499*", "0.00999**"))
+})

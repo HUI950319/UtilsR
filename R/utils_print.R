@@ -682,7 +682,9 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
         candidates <- candidates[refine]
         values <- v[candidates]
       }
-      txt[candidates] <- formatC(values, format = "f", digits = d)
+      rendered <- formatC(values, format = "f", digits = d)
+      if (complete && length(candidates) == length(txt)) txt <- rendered else
+        txt[candidates] <- rendered
     }
     if (!is.null(repeated)) {
     text <- txt[repeated$at]
