@@ -3061,3 +3061,8 @@ test_that("Exclude wide endpoint spans before scanning numeric factor ranges", {
   x <- rep(c(-4000L, 1200L), 800)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Reject fractional first observations before computing integer factor bounds", {
+  x <- rep(c(1.25, 2, 1, 3), 512)
+  expect_identical(.as_factor(x), factor(x))
+})

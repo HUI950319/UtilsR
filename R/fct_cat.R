@@ -751,6 +751,7 @@ fct_cat <- function(x, ...,
       codes <- rep.int(if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes), sizes)
     } else if (n >= 1024L &&
                !isTRUE(abs(as.double(x[[n]]) - first) >= 2048) &&
+               !(is.double(x) && isTRUE(first != trunc(first))) &&
                (lower <- min(.Machine$integer.max, x, na.rm = TRUE)) <=
                (upper <- max(-.Machine$integer.max, x, na.rm = TRUE)) &&
                (span <- as.double(upper) - lower) >= 0 && span < 2048L &&
