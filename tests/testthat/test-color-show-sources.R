@@ -5530,3 +5530,10 @@ test_that("Use sparse opaque indices for mixed-alpha hex string updates", {
   x[c(1L, 750L)] <- "#4080CC"
   expect_identical(.pal_hex(x), x)
 })
+
+test_that("Reuse the channel minimum to detect uniform high-intensity samples", {
+  x <- rep(.8, 2048L)
+  expect_identical(.pal_linear_channel(x), ((x + .055) / 1.055)^2.4)
+  x[45L] <- .9
+  expect_identical(.pal_linear_channel(x), ((x + .055) / 1.055)^2.4)
+})
