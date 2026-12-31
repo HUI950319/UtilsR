@@ -2863,3 +2863,8 @@ test_that("Return descending disjoint blocks without constructing a reverse perm
   x <- list(40:42, 20:25, c(6L, 9L), 1:4)
   expect_identical(.upset_observed_intersections(x), 4L)
 })
+
+test_that("Recurse on active set blocks without remapping through empty positions", {
+  x <- list(11:15, integer(), 1:3, 12:16, 3:4)
+  expect_identical(.upset_observed_intersections(x), 6L)
+})
