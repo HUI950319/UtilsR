@@ -3186,3 +3186,8 @@ test_that("Use validated scalar recode lengths instead of rescanning the input l
   x <- factor(c("b", "c", "a", NA))
   expect_identical(fct_cat(x, first = 1:2), factor(c("first", "c", "first", NA), levels = c("first", "c")))
 })
+
+test_that("Use direct comparison for a pair of recode positions", {
+  x <- ordered(1:4)
+  expect_identical(levels(fct_cat(x, first = 2L, last = 4L)), c("first", "last", "1", "3"))
+})
