@@ -1845,3 +1845,8 @@ test_that("Detect a leading missing observation before scanning a one-bin input"
   x <- c(NA, 1:1024)
   expect_identical(as.integer(.fct_num_cut(x, c(-Inf, Inf), "x")), c(NA_integer_, rep(1L, 1024)))
 })
+
+test_that("Return single missing bin labels without building a distinct set", {
+  x <- .fct_num_cut(1:3, c(0, 3), NA_character_)
+  expect_identical(x, structure(rep(1L, 3), levels = NA_character_, class = "factor"))
+})

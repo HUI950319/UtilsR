@@ -521,8 +521,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
         isFALSE(is.unsorted(-labels[seq.int(1L, n_labels, length.out = 32L)], strictly = TRUE)) &&
         isFALSE(is.unsorted(-labels, strictly = TRUE))))
     if (!is.character(labels) || !is.null(attributes(labels))) labels <- as.character(labels)
-    if (unique_integers || (!anyNA(labels) &&
-      (n_labels == 1L || (n_labels == 2L && labels[[1L]] != labels[[2L]]) ||
+    if (n_labels == 1L || unique_integers || (!anyNA(labels) &&
+      ((n_labels == 2L && labels[[1L]] != labels[[2L]]) ||
          (n_labels > 128L && labels[[1L]] != labels[[n_labels]] &&
              isFALSE(is.unsorted(labels, strictly = TRUE))) ||
          (labels[[1L]] != labels[[n_labels]] && !anyDuplicated(labels))))) {
