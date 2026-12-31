@@ -446,10 +446,16 @@ fct_cat <- function(x, ...,
       unique(if (min(sizes) > 0L) names(newlevels) else names(newlevels)[sizes > 0L])
     } else unique(mapped)
   } else {
-    seen <- rep(FALSE, length(lvls))
-    seen[pos] <- TRUE
     grouped <- if (length(mapped) > length(sizes)) names(newlevels)[sizes > 0L] else mapped
-    unique(c(grouped, unname(lvls[!seen])))
+    remaining <- if (length(pos) && pos[[1L]] == 1L &&
+                     (ascending && pos[[length(pos)]] == length(pos) || identical(pos, seq_along(pos)))) {
+      lvls[seq.int(length(pos) + 1L, length(lvls))]
+    } else {
+      seen <- rep(FALSE, length(lvls))
+      seen[pos] <- TRUE
+      lvls[!seen]
+    }
+    unique(c(grouped, unname(remaining)))
   }
   if (length(x) >= 1024L && length(pos) == length(lvls) && length(new_levels) == 1L &&
       (identical(class(x), "factor") || identical(class(x), c("ordered", "factor")))) {

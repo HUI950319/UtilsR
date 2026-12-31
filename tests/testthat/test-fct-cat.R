@@ -3196,3 +3196,9 @@ test_that("Detect contiguous small recodes without allocating a destination copy
   x <- factor(1:4)
   expect_identical(fct_cat(x, a = 1:2, b = 3:4), factor(c("a", "a", "b", "b")))
 })
+
+test_that("Construct ungrouped factor levels directly from a known prefix", {
+  x <- factor(1:1000)
+  y <- fct_cat(x, lower = 1:500)
+  expect_identical(levels(y), c("lower", as.character(501:1000)))
+})
