@@ -3212,3 +3212,8 @@ test_that("Reuse the full recode order comparison across the observed-level chec
   x <- factor(1:4)
   expect_identical(as.integer(fct_cat(x, other = 3:4)), c(2L, 3L, 1L, 1L))
 })
+
+test_that("Bypass the used-level mask for unmerged recodes with unused levels", {
+  x <- factor(c(1, 3, 3, 1), levels = 1:4)
+  expect_identical(fct_cat(x, first = 1L), factor(c("first", "3", "3", "first"), levels = c("first", "3")))
+})
