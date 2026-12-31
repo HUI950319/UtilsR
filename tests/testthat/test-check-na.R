@@ -3350,3 +3350,9 @@ test_that("Count special values by complement when only ordinary missing labels 
   x <- rep(c("unknown", NA_character_, "n/a", "?"), 600L)
   expect_identical(.count_special_values(x), 1800)
 })
+
+test_that("Avoid a second vector scan for single-level factors missing in the middle", {
+  x <- factor(rep("A", 2048))
+  x[1024L] <- NA
+  expect_identical(.factor_tally(x)$counts, 2047L)
+})
