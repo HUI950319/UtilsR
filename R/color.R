@@ -838,7 +838,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       bins <- if (origin == 1L) values else if (origin > -.Machine$integer.max) {
         values - (origin - 1L)
       } else values - origin + 1L
-      first <- which(!duplicated(bins, nmax = slots + 1L))
+      first <- if (bins[[1L]] == 1L && bins[[slots]] == slots &&
+                   identical(bins[seq_len(slots)], seq_len(slots))) {
+        seq_len(slots)
+      } else which(!duplicated(bins, nmax = slots + 1L))
       keys <- bins[first]
       lookup <- if (is.null(attributes(bins)) && identical(keys, seq_along(keys))) bins else {
         positions <- integer(slots)

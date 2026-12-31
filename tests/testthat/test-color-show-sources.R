@@ -5454,3 +5454,9 @@ test_that("Build binary palette lookups with one safe integer offset", {
     expect_identical(p$index, rep(1:2, 600L))
   }
 })
+
+test_that("Use an initial complete palette cycle as the integer lookup dictionary", {
+  p <- .pal_numeric_positions(rep(-2:2, 300L), FALSE)
+  expect_identical(p$index, rep(1:5, 300L))
+  expect_identical(p$at, (0:4) / 4)
+})
