@@ -5473,3 +5473,8 @@ test_that("Read the start of each floating point color run without trimming a cu
   expect_identical(p$at, c(1, .5, 0))
   expect_identical(p$repeats, c(500L, 750L, 400L))
 })
+
+test_that("Bypass color position deduplication for two distinct endpoints", {
+  p <- .pal_numeric_positions(rep(c(-1e308, 1e308), 700L), TRUE)
+  expect_identical(p$at[p$index], rep(c(1, 0), 700L))
+})
