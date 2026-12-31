@@ -282,7 +282,10 @@ stat_ci <- function(x, y = NULL, z = NULL,
         rlang::is_reference(args[[1L]], args[[2L]]) &&
         (length(args) == 2L || rlang::is_reference(args[[1L]], args[[3L]]))) {
       value <- args[[1L]]
-      label <- sprintf("%.*f", d, value)
+      label <- if (is.integer(value) && d <= 32L &&
+                   (d == 0L || Sys.localeconv()[["decimal_point"]] == ".")) {
+        if (d) paste0(value, ".", strrep("0", d)) else as.character(value)
+      } else sprintf("%.*f", d, value)
       if (!is.integer(value) && !isTRUE(min(value) > 0)) label <- .drop_signed_zero(label)
       if (length(args) == 2L) return(paste0(label, bp[1], label, bp[2]))
       return(paste0(label, " ", bp[1], label, sep, label, bp[2]))

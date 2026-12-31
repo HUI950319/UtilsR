@@ -1431,3 +1431,8 @@ test_that("Clean a single negative zero candidate without matching it twice", {
   expect_identical(stat_ci(c(-.04, 7), c(-.02, 2)), c("0.0(0.0)", "7.0(2.0)"))
   expect_identical(stat_ci(-.2, -.4), "-0.2(-0.4)")
 })
+
+test_that("Format shared integer confidence fields without floating point conversion", {
+  x <- -650:650
+  expect_identical(stat_ci(x, x, digits = 3L), sprintf("%.3f(%.3f)", x, x))
+})
