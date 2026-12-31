@@ -5460,3 +5460,10 @@ test_that("Use an initial complete palette cycle as the integer lookup dictionar
   expect_identical(p$index, rep(1:5, 300L))
   expect_identical(p$at, (0:4) / 4)
 })
+
+test_that("Look up the second distinct numeric color without a duplicate mask", {
+  x <- rep(c(900, -3, 900), 512L)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$at, c(1, 0))
+  expect_identical(p$index, rep(c(1L, 2L, 1L), 512L))
+})
