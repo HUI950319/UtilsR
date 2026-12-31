@@ -673,7 +673,8 @@ fct_cat <- function(x, ...,
   if (is.double(x) && identical(class(x), "AsIs") && is.null(dim(x))) x <- unclass(x)
   if (is.logical(x) && !is.object(x) && is.null(dim(x))) {
     n <- length(x)
-    both <- n > 1L && isTRUE(x[[1L]] != x[[n]])
+    both <- n > 1L && (isTRUE(x[[1L]] != x[[n]]) ||
+      (n >= 1024L && isTRUE(x[[1L]] != x[[n %/% 2L]])))
     has_false <- both || (n >= 1024L && (isFALSE(x[[1L]]) || isFALSE(x[[n]]))) || !all(x, na.rm = TRUE)
     has_true <- both || (n >= 1024L && (isTRUE(x[[1L]]) || isTRUE(x[[n]]))) || any(x, na.rm = TRUE)
     codes <- if (has_false) x + 1L else as.integer(x)

@@ -3096,3 +3096,8 @@ test_that("Reuse unnamed text run labels directly", {
   x <- rep(c("abc", "def"), each = 900)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Check middle logical values before scanning homogeneous factor endpoints", {
+  x <- replace(rep(FALSE, 2000), 1000, TRUE)
+  expect_identical(.as_factor(x), factor(x))
+})
