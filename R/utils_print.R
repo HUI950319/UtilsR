@@ -383,7 +383,8 @@
   }
   keys <- cli::col_grey(keys)
   avail <- max(1L, width - kw - 2L)
-  if (length(vals) >= 128L && isTRUE(max(nchar(vals, type = "bytes")) <= avail) &&
+  if (length(vals) >= 128L &&
+      (identical(avail, Inf) || isTRUE(max(nchar(vals, type = "bytes")) <= avail)) &&
       !any(grepl("^ | $| {2}|[^ -~]", vals, useBytes = TRUE))) {
     return(paste0(keys, "  ", vals))
   }

@@ -4931,3 +4931,8 @@ test_that("Use unequal endpoint widths to reject uniformly aligned keys", {
   x <- setNames(rep("v", 150L), c("a", rep("key", 149L)))
   expect_identical(cli::ansi_strip(._kv_lines(x))[c(1, 150)], c("a    v", "key  v"))
 })
+
+test_that("Skip value byte counts when the key value layout is unbounded", {
+  x <- setNames(1:150, rep("key", 150L))
+  expect_identical(cli::ansi_strip(._kv_lines(x)), paste0("key  ", 1:150))
+})
