@@ -4880,3 +4880,8 @@ test_that("Bypass control character searches for repeated printable ASCII fields
   x <- setNames(rep("control group", 1500L), seq_len(1500L))
   expect_identical(._pr_escape(x), x)
 })
+
+test_that("Map single control characters in bulk instead of six substitution passes", {
+  x <- rep(c("\t", "\n", "\r"), 100L)
+  expect_identical(._pr_escape(x), rep(c("\\t", "\\n", "\\r"), 100L))
+})

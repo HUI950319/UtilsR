@@ -118,7 +118,9 @@
         values <- keys
       }
     }
-    present <- if (length(values) == 1L && nchar(values, type = "bytes") == 1L) {
+    present <- if ((length(values) == 1L || shared_encoding) &&
+                   nchar(values[[1L]], type = "bytes") == 1L &&
+                   (length(values) == 1L || all(nchar(values, type = "bytes") == 1L))) {
       values[] <- to[match(values, from)]
       integer()
     } else if (length(values) >= 128L && shared_encoding) {
