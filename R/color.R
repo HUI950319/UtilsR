@@ -962,7 +962,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   }
 
   if (reverse && (is.object(out) || length(out) > 1L)) {
-    if (!is.null(names(out))) {
+    if (!is.null(names(out)) && (!is.null(x) || is.object(out) || alpha < 1)) {
       out <- stats::setNames(rev(out), names(out))
     } else {
       out <- rev(out)

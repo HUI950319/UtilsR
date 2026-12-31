@@ -5512,3 +5512,9 @@ test_that("Use missing integer endpoints to avoid scanning an incomplete constan
   expect_identical(p$placed, !is.na(x))
   expect_identical(p$at, 0)
 })
+
+test_that("Avoid restoring stop names before returning an unnamed reversed palette", {
+  cols <- c(a = "red", b = "blue")
+  expect_identical(.pal_apply(cols, reverse = TRUE), c("blue", "red"))
+  expect_identical(.pal_apply(cols, x = c("A", "B"), reverse = TRUE), c(A = "blue", B = "red"))
+})
