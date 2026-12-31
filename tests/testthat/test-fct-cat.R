@@ -3126,3 +3126,8 @@ test_that("Avoid deduplicating references for an existing single Oth level", {
   x <- factor(c("Oth", NA))
   expect_identical(.do_binary(x, 1L), x)
 })
+
+test_that("Check two validated reference positions directly", {
+  x <- factor(c("a", "b", "c"))
+  expect_identical(levels(fct_cat(x, ref_idx = c(2L, 1L))), c("b_a", "Oth"))
+})
