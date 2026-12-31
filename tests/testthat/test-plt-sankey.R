@@ -2186,3 +2186,9 @@ test_that("Unlist unrepeated Sankey ramp requests in their original stage order"
   expect_length(levels(out$data$node), 25L)
   expect_length(out$scales$get_scales("fill")$palette(25L), 25L)
 })
+
+test_that("Stop checking for shared Sankey stages after a distinct second column", {
+  d <- data.frame(a = 1:1024, b = 1024:1, c = 2L)
+  p <- .sankey_path_rows(d, names(d), as.character(1:1024))
+  expect_identical(p$next_node[1:3], c("1024", "2", NA))
+})
