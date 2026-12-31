@@ -642,7 +642,8 @@ plt_sankey <- function(data,
     }
     labels
   } else if (length(columns)) {
-    next_nodes <- do.call(rbind, c(columns[-1L], list(rep.int(missing_node, n))))
+    terminal <- if (n) missing_node else rep.int(missing_node, 0L)
+    next_nodes <- do.call(rbind, c(columns[-1L], list(terminal)))
     dim(next_nodes) <- NULL
     next_nodes
   } else character()

@@ -2206,3 +2206,9 @@ test_that("Reuse destination columns when reading constant Sankey stage codes", 
   p <- .sankey_path_rows(d, names(d), as.character(1:1030), c(1030L, 1L, 1L, 1L))
   expect_identical(p$next_node, rep(c("2", "3", "4", NA), 1030))
 })
+
+test_that("Recycle the final missing Sankey destination in short path binds", {
+  d <- data.frame(a = 1:2, b = 2:1, c = 3L)
+  p <- .sankey_path_rows(d, names(d), LETTERS[1:3])
+  expect_identical(p$next_node, c("B", "C", NA, "A", "C", NA))
+})
