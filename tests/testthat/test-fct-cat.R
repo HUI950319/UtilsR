@@ -3056,3 +3056,8 @@ test_that("Skip duplicate hashing for distinct pairs of numeric factor labels", 
   x <- c(9.25, 6.5, NA_real_)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Exclude wide endpoint spans before scanning numeric factor ranges", {
+  x <- rep(c(-4000L, 1200L), 800)
+  expect_identical(.as_factor(x), factor(x))
+})
