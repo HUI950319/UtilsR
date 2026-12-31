@@ -645,7 +645,8 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     below_edges <- !is.null(largest) && largest < 0.0095
     candidates <- if (!below_edges && (is.null(smallest) ||
                                       (!is.integer(v) && !isTRUE(smallest >= 0.05)))) {
-      if (isTRUE(smallest >= 0.01)) which(v >= 0.0495 & v < 0.05) else
+      if (isTRUE(smallest >= 0.0495)) which(v < 0.05) else
+        if (isTRUE(smallest >= 0.01)) which(v >= 0.0495 & v < 0.05) else
         which((v >= 0.0495 & v < 0.05) | (v >= 0.0095 & v < 0.01))
     }
     repeated <- NULL

@@ -4797,3 +4797,9 @@ test_that("Skip near-cutoff refinement for validated integer probabilities", {
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("<0.001***", "1.000", "NA"))
 })
+
+test_that("Screen only the upper edge when all probabilities exceed the rounding window", {
+  x <- c(.0499, .05, .7, NA_real_)
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.0499*", "0.050", "0.700", "NA"))
+})
