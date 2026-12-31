@@ -1063,8 +1063,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           keys <- x[cumsum(sizes) - sizes + 1L]
           if (!any(Encoding(keys) == "bytes")) {
             if (anyNA(keys)) keys <- keys[!is.na(keys)]
-          if (isFALSE(is.unsorted(keys, strictly = TRUE))) return(as.character(keys))
-          return(unname(unique(keys)))
+            if (length(keys) <= 1L || length(sizes) == 2L ||
+                isFALSE(is.unsorted(keys, strictly = TRUE))) return(as.character(keys))
+            return(unname(unique(keys)))
           }
         }
       }
