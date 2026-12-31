@@ -3340,3 +3340,8 @@ test_that("Reuse zero missing counts as percentages for marker-only reports", {
   expect_identical(tab[["_data"]]$missing_combined, rep("0 (0.0%)", 2L))
   expect_identical(tab[["_data"]]$special_combined, c("2 (100.0%)", "1 (50.0%)"))
 })
+
+test_that("Count long character vectors with a final gap without an extra missing scan", {
+  x <- c(rep("present", 2048L), NA_character_)
+  expect_identical(.count_missing_values(x), 1L)
+})

@@ -439,6 +439,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (!is.object(x) && !isS4(x)) {
     if (is.expression(x)) x <- as.list(x)
     n <- length(x)
+    if (n >= 1024L && is.character(x) && anyNA(x[[n]])) return(sum(is.na(x)))
     check_ends <- n >= 1024L && (is.logical(x) || is.numeric(x)) && is.null(dim(x))
     probe <- if (check_ends) x[c(1L, n %/% 2L, n)]
     sampled_missing <- check_ends && anyNA(probe)
