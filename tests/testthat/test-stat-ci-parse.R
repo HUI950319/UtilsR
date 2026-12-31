@@ -4537,3 +4537,8 @@ test_that("Gather overflowing confidence endpoints only once per standard error 
   x <- c("0 (-1e308, 1e308)", NA_character_)
   expect_identical(stat_ci_parse(x, "p", exp = FALSE), c(1, NA_real_))
 })
+
+test_that("Use the rescale factors directly when every interval needs them", {
+  x <- c("0 (-1e-310, 1e-310)", "0 (-2e-310, 2e-310)")
+  expect_identical(stat_ci_parse(x, level = .90, exp = FALSE, digits = 2L), rep("0.00 (0.00, 0.00)", 2L))
+})

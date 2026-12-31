@@ -354,8 +354,10 @@ stat_ci_parse <- function(x,
     if (length(rescale)) {
       factor <- pmax(abs(centers), abs(lower), abs(upper))
       if (needs_bounds) {
-        work_scale <- rep(1, length(est))
-        work_scale[rescale] <- factor
+        if (length(rescale) == length(est)) work_scale <- factor else {
+          work_scale <- rep(1, length(est))
+          work_scale[rescale] <- factor
+        }
       }
       e_s[rescale] <- centers / factor
       l_s[rescale] <- lower / factor
