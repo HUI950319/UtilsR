@@ -3233,3 +3233,8 @@ test_that("Skip duplicate detection for an unchanged one-level character prefix"
   x <- factor(letters)
   expect_identical(fct_cat(x, "a"), x)
 })
+
+test_that("Avoid materializing an index sequence for a scalar reorder", {
+  x <- factor(c("a", "b", NA))
+  expect_identical(fct_cat(x, 1L), x)
+})

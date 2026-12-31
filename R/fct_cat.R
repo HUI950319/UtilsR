@@ -268,7 +268,7 @@ fct_cat <- function(x, ...,
                           arg_name = "reorder index", n_levels = length(cur))
         indices <- unlist(indices, use.names = FALSE)
       }
-      if (!length(indices) || (indices[[1L]] == 1L && identical(indices, seq_along(indices)))) return(x)
+      if (!length(indices) || (indices[[1L]] == 1L && (length(indices) == 1L || identical(indices, seq_along(indices))))) return(x)
       descending <- length(indices) >= 128L &&
         indices[[1L]] - indices[[length(indices)]] >= length(indices) - 1L &&
         isFALSE(is.unsorted(-indices, strictly = TRUE))
