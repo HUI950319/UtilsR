@@ -760,8 +760,14 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     } else if (length(varying) <= 2L) {
       0L
     } else {
-      match(TRUE, vapply(columns[varying], rlang::is_reference, logical(1L), y = columns[[j]]),
-            nomatch = 0L)
+      found <- 0L
+      for (i in seq.int(2L, length(varying) - 1L)) {
+        if (rlang::is_reference(columns[[varying[[i]]]], columns[[j]])) {
+          found <- i
+          break
+        }
+      }
+      found
     }
     if (same) {
       key[[j]] <- varying[[same]]

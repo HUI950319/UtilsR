@@ -3393,3 +3393,11 @@ test_that("Retain compact counts without a full minimum scan when the top level 
   x <- factor(rep(c(8200, 9000), 5000L), levels = 1:10000)
   expect_identical(.factor_tally(x)$codes, c(8200L, 9000L))
 })
+
+test_that("Locate interior factor aliases without copying the selected data frame", {
+  d <- data.frame(x = factor(rep(1:2, 2048)), y = factor(rep(1:4, 1024)), z = factor(rep(1:8, 512)))
+  d$alias <- d$y
+  out <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(out$alias, out$y)
+  expect_identical(out$n, rep(512L, 8L))
+})
