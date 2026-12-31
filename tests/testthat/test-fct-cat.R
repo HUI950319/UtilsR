@@ -3051,3 +3051,8 @@ test_that("Reverse two numeric group positions without calling order", {
   x <- rep(c(12.5, .25), 2400)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Skip duplicate hashing for distinct pairs of numeric factor labels", {
+  x <- c(9.25, 6.5, NA_real_)
+  expect_identical(.as_factor(x), factor(x))
+})

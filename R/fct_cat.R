@@ -794,7 +794,10 @@ fct_cat <- function(x, ...,
       codes <- match(x, distinct)
     }
     labels <- as.character(distinct)
-    if (is.double(distinct) && length(labels) > 1L && anyDuplicated(labels)) labels <- sprintf("%.17g", distinct)
+    if (is.double(distinct) && length(labels) > 1L &&
+        (if (length(labels) == 2L) identical(labels[[1L]], labels[[2L]]) else anyDuplicated(labels))) {
+      labels <- sprintf("%.17g", distinct)
+    }
     return(structure(codes, names = names(x), levels = labels, class = "factor"))
   }
   factor(x)
