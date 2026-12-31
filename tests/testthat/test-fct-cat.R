@@ -3159,3 +3159,8 @@ test_that("Avoid tabulating binary outcomes when the first two differ", {
   x <- factor(c(1, 2, 1, 1, 1, 1))
   expect_identical(as.integer(.do_binary(x, 1L)), c(1L, 2L, 1L, 1L, 1L, 1L))
 })
+
+test_that("Use the final two binary codes to bypass a scan after leading gaps", {
+  x <- factor(c(NA, 1, 1, 2, 1))
+  expect_identical(levels(fct_cat(x, ref_idx = 1L)), c("1", "Oth"))
+})
