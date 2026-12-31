@@ -1836,3 +1836,7 @@ test_that("Skip missing-value filtering when sorting complete quantile dictionar
   p <- stats::quantile(x, seq(0, 1, length.out = 9), na.rm = TRUE, names = FALSE)
   expect_identical(fct_num(x, nbins = 8L), cut(x, p, labels = paste0("g", 1:8), include.lowest = TRUE))
 })
+
+test_that("Validate two or three numeric bin boundaries with direct comparisons", {
+  expect_identical(.fct_num_cut(c(1, 2, NA), c(1, 2), "x"), factor(c("x", "x", NA)))
+})

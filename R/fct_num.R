@@ -411,7 +411,11 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   if ((!is.object(x) || identical(class(x), "AsIs")) && !is.complex(x) && !is.object(breaks) &&
       typeof(labels) %in% c("character", "integer", "double") && !is.object(labels) &&
       is.null(dim(labels)) && length(labels) == length(breaks) - 1L &&
-      length(breaks) > 1L && isFALSE(is.unsorted(breaks, strictly = TRUE))) {
+      length(breaks) > 1L &&
+      (if (length(breaks) <= 3L && is.numeric(breaks)) {
+        isTRUE(breaks[[1L]] < breaks[[2L]] &&
+                 (length(breaks) == 2L || breaks[[2L]] < breaks[[3L]]))
+      } else isFALSE(is.unsorted(breaks, strictly = TRUE)))) {
     if (identical(class(x), "AsIs") && is.null(dim(x))) x <- unclass(x)
     codes <- if (!is.object(x) && length(breaks) == 2L &&
                  (covered || (breaks[[1L]] == -Inf && breaks[[2L]] == Inf))) {
