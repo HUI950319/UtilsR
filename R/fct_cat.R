@@ -560,7 +560,7 @@ fct_cat <- function(x, ...,
     present <- if (!both) tabulate(out, nbins = 2L) > 0L
     if (!both && !present[1L] && present[2L]) out <- out - 1L
     attributes(out) <- .factor_attributes(x, if (both || all(present)) labels else labels[present],
-      drop_scores = n_lvl > 2L || !identical(labels[level_codes], lvls))
+      drop_scores = n_lvl > 2L || !identical(if (n_lvl == 2L && ref_idx[[1L]] == 1L) labels else labels[level_codes], lvls))
     return(out)
   }
   tally <- if (n_lvl > length(x)) .factor_tally(x)

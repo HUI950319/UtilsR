@@ -3169,3 +3169,9 @@ test_that("Reuse confirmed binary labels without materializing their presence ma
   x <- factor(1:4)
   expect_identical(.do_binary(x, 2:3), factor(c("Oth", "2_3", "2_3", "Oth"), levels = c("2_3", "Oth")))
 })
+
+test_that("Avoid selecting a score dictionary for the unchanged binary code order", {
+  x <- factor(c(NA, "Oth", "Ref", NA), levels = c("Ref", "Oth"))
+  attr(x, "scores") <- 1:2
+  expect_identical(fct_cat(x, ref_idx = 1L), x)
+})
