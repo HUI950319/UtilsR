@@ -2235,3 +2235,11 @@ test_that("Generate valid Sankey lookup positions without slicing off a missing 
     palette = c("red", "blue"), theme_use = ggplot2::theme_void(), save = NULL))
   expect_identical(tail(as.character(p$data$label), 2L), c("NA", "x"))
 })
+
+test_that("Strip Sankey caption keys once before checking and reusing labels", {
+  skip_if_not_installed("ggsankey")
+  d <- data.frame(a = sprintf("A%04d", 1:1024), b = "B")
+  p <- suppressMessages(plt_sankey(d, names(d), show_text = "name", reverse_levels = FALSE,
+    palette = c("red", "blue"), theme_use = ggplot2::theme_void(), save = NULL))
+  expect_identical(as.character(p$data$label)[1:4], c("A0001", "B", "A0002", "B"))
+})

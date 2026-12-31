@@ -429,13 +429,14 @@ plt_sankey <- function(data,
   all_levels <- names(node_labels) %||% character()
   plot_data <- .sankey_path_rows(data, label_vars, node_levels = all_levels, node_counts = node_counts)
   caption_codes <- as.integer(plot_data$node)
+  node_labels <- unname(node_labels)
   missing_captions <- anyNA(node_labels)
   if (!missing_captions &&
-      ((length(node_labels) >= 1024L && isFALSE(is.unsorted(unname(node_labels), strictly = TRUE))) ||
+      ((length(node_labels) >= 1024L && isFALSE(is.unsorted(node_labels, strictly = TRUE))) ||
         !anyDuplicated(node_labels))) {
-    captions <- unname(node_labels)
+    captions <- node_labels
   } else {
-    captions <- unique(if (missing_captions) unname(node_labels[!is.na(node_labels)]) else unname(node_labels))
+    captions <- unique(if (missing_captions) node_labels[!is.na(node_labels)] else node_labels)
     caption_codes <- if (!missing_captions && length(captions) == 1L && !anyNA(caption_codes)) {
       rep.int(1L, length(caption_codes))
     } else match(node_labels, captions)[caption_codes]
