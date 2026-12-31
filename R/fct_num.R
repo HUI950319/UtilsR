@@ -528,6 +528,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
          (labels[[1L]] != labels[[n_labels]] && !anyDuplicated(labels))))) {
       return(structure(codes, levels = labels, class = "factor"))
     }
+    if (n_labels == 2L && identical(labels[[1L]], labels[[2L]])) {
+      return(structure(c(1L, 1L)[codes], levels = labels[1L], class = "factor"))
+    }
     merged <- unique(labels)
     if (length(merged) < n_labels) codes <- match(labels, merged)[codes]
     return(structure(codes, levels = merged, class = "factor"))

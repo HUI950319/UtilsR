@@ -1850,3 +1850,8 @@ test_that("Return single missing bin labels without building a distinct set", {
   x <- .fct_num_cut(1:3, c(0, 3), NA_character_)
   expect_identical(x, structure(rep(1L, 3), levels = NA_character_, class = "factor"))
 })
+
+test_that("Collapse a repeated pair of labels without a hash table", {
+  x <- fct_num(c(NA, 0, 1), 0, labels = c("A", "A"))
+  expect_identical(x, factor(c(NA, "A", "A")))
+})
