@@ -2883,3 +2883,7 @@ test_that("Infer a single set extent without allocating a vector of endpoints", 
   expect_identical(.upset_row_codes(list(c(2L, 4L))), c(0L, 1L, 0L, 1L))
   expect_identical(.upset_row_codes(list(integer())), integer())
 })
+
+test_that("Return empty membership rows before allocating set bits", {
+  expect_identical(.upset_row_codes(rep(list(integer()), 9L), 50L), integer(50L))
+})
