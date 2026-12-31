@@ -865,9 +865,10 @@ plt_upset <- function(data,
     ids <- vctrs::vec_group_id(members)
     n_rows <- attr(ids, "n")
     if (n_rows == length(members)) return(nonempty)
+    sizes <- observed_sizes
     ends <- cumsum(sizes)
     sets <- lapply(seq_along(sizes), function(i) {
-      if (sizes[i]) ids[seq.int(ends[i] - sizes[i] + 1L, ends[i])] else integer()
+      ids[seq.int(ends[i] - sizes[i] + 1L, ends[i])]
     })
   }
   codes <- .upset_row_codes(sets, n = n_rows, sizes = sizes)

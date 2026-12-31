@@ -2873,3 +2873,8 @@ test_that("Skip the zero pattern search after sweeping connected dense ranges", 
   x <- list(2:9, 5:11, 7:13)
   expect_identical(.upset_observed_intersections(x), 5L)
 })
+
+test_that("Omit empty columns from compact sparse pattern counting", {
+  x <- list(c(1L, 99999L), integer(), c(3L, 99999L), c(1L, 6L))
+  expect_identical(.upset_observed_intersections(x), 4L)
+})
