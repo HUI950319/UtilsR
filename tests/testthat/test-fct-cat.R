@@ -3086,3 +3086,8 @@ test_that("Omit the ascending character probe for equal endpoints", {
   x <- c(rep(letters[1:5], 300L), "a")
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Avoid a full reverse probe for a missing final text value", {
+  x <- c(rep(c("B", "A"), each = 600), NA_character_)
+  expect_identical(.as_factor(x), factor(x))
+})
