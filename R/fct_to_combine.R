@@ -395,8 +395,10 @@ fct_to_combine.default <- function(..., sep = " & ") {
       }
       missing
     }, logical(1L))
-    if (any(incomplete)) missing_union(if (all(incomplete)) args else args[incomplete],
-                                       stop_when_complete = TRUE)
+    if (any(incomplete)) {
+      if (n_args == 2L && !all(incomplete)) is.na(args[[if (incomplete[[1L]]) 1L else 2L]]) else
+        missing_union(if (all(incomplete)) args else args[incomplete], stop_when_complete = TRUE)
+    }
   }
   if (length(missing_rows) && !isFALSE(missing_rows[[1L]]) && all(missing_rows)) {
     return(structure(rep.int(NA_integer_, n), levels = character(), class = "factor"))

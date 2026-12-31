@@ -2622,3 +2622,10 @@ test_that("Test a single binary combination for label collision without hashing"
   x <- ordered(c("b", "a", NA))
   expect_identical(fct_to_combine.default(x), factor(c("b", "a", NA)))
 })
+
+test_that("Use one mask when only one ordinary combination field contains gaps", {
+  x <- c(2, NA, 1)
+  y <- rep("k", length(x))
+  out <- fct_to_combine.default(x, y)
+  expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
+})
