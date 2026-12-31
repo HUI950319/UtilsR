@@ -5505,3 +5505,10 @@ test_that("Validate a uniform hex palette without repeating the full pattern mat
   x[[15L]] <- "#zzzzzz"
   expect_false(.pal_are_colors(x))
 })
+
+test_that("Use missing integer endpoints to avoid scanning an incomplete constant palette", {
+  x <- c(1:1500, NA_integer_)
+  p <- .pal_constant_positions(x)
+  expect_identical(p$placed, !is.na(x))
+  expect_identical(p$at, 0)
+})
