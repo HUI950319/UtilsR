@@ -249,8 +249,8 @@ stat_ci_parse <- function(x,
         facing <- if (isTRUE(min(centers) > 0)) tight_lower else
           if (isTRUE(max(centers) <= 0)) tight_upper else
             ifelse(centers > 0, tight_lower, tight_upper)
-        ifelse(tight_asym, facing,
-               (tight_lower + tight_upper) / 2) / z95
+        if (all(tight_asym)) facing / z95 else
+          ifelse(tight_asym, facing, (tight_lower + tight_upper) / 2) / z95
       } else (tight_lower + tight_upper) / 2 / z95
     }
     # Full width for symmetric intervals; for asymmetric ones the half facing

@@ -4527,3 +4527,8 @@ test_that("Compute tight log interval masks directly on numeric columns", {
   x <- c(a = "2 (1, 4)", b = "1 (0.999999999, 1.000000001)")
   expect_equal(stat_ci_parse(x, "p", exp = TRUE), c(a = .05, b = 1))
 })
+
+test_that("Use the selected log half directly when all tight intervals are asymmetric", {
+  x <- "1.0000000000 (0.9999999990, 1.0000000040)"
+  expect_identical(suppressWarnings(stat_ci_parse(x, "p", exp = TRUE)), 1)
+})
