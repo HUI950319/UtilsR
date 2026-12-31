@@ -1441,3 +1441,8 @@ test_that("Avoid the negative zero scan for shared fields strictly below minus o
   x <- -seq(1, 1300, by = .5)
   expect_identical(stat_ci(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Reuse validated explicit precision for character confidence inputs", {
+  expect_identical(stat_ci(c(a = "1 [0, 2]", b = NA), digits = 1L, sep = ", "),
+                   c(a = "1.0 (0.0, 2.0)", b = NA))
+})

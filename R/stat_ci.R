@@ -349,7 +349,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
     hi  <- parsed$upper
     d   <- digits %||% parsed$digits
     valid <- parsed$valid
-    if (.check_precision(d, est, lo, hi) && length(d) > 1L) d <- d[[1L]]
+    if ((is.null(digits) || d > 7881L) && .check_precision(d, est, lo, hi) &&
+        length(d) > 1L) d <- d[[1L]]
 
     # Warn about unparseable elements
     complete <- all(valid)
