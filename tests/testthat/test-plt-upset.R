@@ -2887,3 +2887,10 @@ test_that("Infer a single set extent without allocating a vector of endpoints", 
 test_that("Return empty membership rows before allocating set bits", {
   expect_identical(.upset_row_codes(rep(list(integer()), 9L), 50L), integer(50L))
 })
+
+test_that("Check final row membership before comparing large partial set pairs", {
+  rows <- seq.int(1L, 4101L, by = 2L)
+  x <- list(c(rows, 4103L), c(rows, 4105L))
+  out <- .upset_row_codes(x, 4105L)
+  expect_identical(out[c(1, 2, 4101, 4103, 4105)], c(3L, 0L, 3L, 1L, 2L))
+})

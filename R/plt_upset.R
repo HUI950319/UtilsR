@@ -909,7 +909,8 @@ plt_upset <- function(data,
   if (large_pair) {
     left <- sets[[partial[[1L]]]]
     right <- sets[[partial[[2L]]]]
-    if (identical(left, right)) {
+    if (length(left) == length(right) && left[[length(left)]] == right[[length(right)]] &&
+        identical(left, right)) {
       codes[left] <- full_code + sum(bits[partial])
       return(codes)
     }
