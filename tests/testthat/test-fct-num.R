@@ -1818,3 +1818,9 @@ test_that("Discard missing endpoints once and restore quantile codes by position
                      cut(v, cutpoints, labels = paste0("g", 1:8), include.lowest = TRUE))
   }
 })
+
+test_that("Use the last observation to reject fractional histogram candidates", {
+  x <- c(rep(1:10, 200), 2.25)
+  p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
+})

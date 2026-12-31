@@ -285,7 +285,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
           plain_range[[2L]] <= .Machine$integer.max && start == trunc(start) &&
           plain_range[[2L]] == trunc(plain_range[[2L]]) &&
           span < 4096L && span < n / 8L &&
-          !isTRUE(source[[1L]] != trunc(source[[1L]]))) {
+          !isTRUE(source[[1L]] != trunc(source[[1L]])) &&
+          !isTRUE(source[[observed_n]] != trunc(source[[observed_n]]))) {
         probe <- source[seq.int(1L, observed_n, length.out = 32L)]
         if (all(probe == trunc(probe), na.rm = TRUE)) {
           integer_x <- as.integer(source)
