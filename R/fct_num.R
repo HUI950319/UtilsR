@@ -341,7 +341,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     }
   } else {
     rng <- if (is.null(plain_range)) range(x, na.rm = TRUE) else plain_range
-    if (rng[1] == rng[2]) {
+    if ((is.null(plain_range) || !is.finite(rng[[1L]])) && rng[1] == rng[2]) {
       cli::cli_abort("Cannot split constant {.arg x} into multiple groups.")
     }
     if (any(!is.finite(rng))) {

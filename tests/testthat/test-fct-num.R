@@ -1860,3 +1860,7 @@ test_that("Use direct integer ranges to slice large break label dictionaries", {
   z <- .make_break_labels(1:2000)
   expect_identical(z[c(1, 2, 2000, 2001)], c("below_1", "1-2", "1999-2000", "above_2000"))
 })
+
+test_that("Eliminate the second equality check on prevalidated equal-width ranges", {
+  expect_identical(as.integer(fct_num(c(-1, 0, 1), nbins = 2, type = "equal")), c(1L, 1L, 2L))
+})
