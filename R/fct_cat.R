@@ -591,8 +591,10 @@ fct_cat <- function(x, ...,
       tally$row_codes
     } else if (identical(observed, positions)) {
       tally$row_codes
+    } else if (length(observed) == 1L && length(x) == 1L) {
+      positions
     } else if (length(observed) == 1L) {
-      codes <- if (length(x) == 1L) positions else rep.int(positions, length(x))
+      codes <- rep.int(positions, length(x))
       if (tally$counts[[1L]] < length(x)) codes[is.na(tally$row_codes)] <- NA_integer_
       codes
     } else if (identical(tally$row_codes, observed)) {

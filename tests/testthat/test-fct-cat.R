@@ -3175,3 +3175,9 @@ test_that("Avoid selecting a score dictionary for the unchanged binary code orde
   attr(x, "scores") <- 1:2
   expect_identical(fct_cat(x, ref_idx = 1L), x)
 })
+
+test_that("Use a direct one-element code when reordering a single sparse observation", {
+  x <- factor("b", levels = letters)
+  y <- .relevel_factor(x, rev(letters))
+  expect_identical(as.integer(y), 25L)
+})
