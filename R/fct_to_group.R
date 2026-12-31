@@ -58,8 +58,10 @@ fct_to_group <- function(x, g_lis,
   }
 
   cur_names <- names(g_lis)
-  unnamed <- if (is.null(cur_names)) seq_along(g_lis) else if (anyNA(cur_names) || "" %in% cur_names)
-    which(cur_names %in% c("", NA_character_))
+  unnamed <- if (is.null(cur_names)) seq_along(g_lis) else if (anyNA(cur_names)) {
+    supplied <- nzchar(cur_names, keepNA = TRUE)
+    if (any(supplied, na.rm = TRUE)) which(!supplied | is.na(supplied)) else seq_along(g_lis)
+  } else if ("" %in% cur_names) which(cur_names == "")
   if (length(unnamed)) {
     if (length(unnamed) == length(g_lis)) cur_names <- NULL
     for (arg in c("name_prefix", "name_sep")) {

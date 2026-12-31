@@ -536,3 +536,8 @@ test_that("Validate an individual ordinary grouping block without rebuilding the
   x <- ordered(c(3, 2, 1, NA))
   expect_identical(fct_to_group(x, list(c(1, 3))), fct_cat(x, groups = list("g1/3" = c(1L, 3L))))
 })
+
+test_that("Locate unnamed grouping blocks without hashing both missing and empty labels", {
+  g <- setNames(as.list(1:10), rep(c(NA_character_, ""), 5L))
+  expect_identical(fct_to_group(factor(1:10), g), fct_to_group(factor(1:10), unname(g)))
+})
