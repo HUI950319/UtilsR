@@ -3148,3 +3148,9 @@ test_that("Skip the missing scan when a full reference starts with a gap", {
   y <- fct_cat(x, ref_idx = 1:3)
   expect_identical(is.na(y), is.na(x))
 })
+
+test_that("Reuse an existing binary factor when both labels and codes are unchanged", {
+  x <- ordered(rep(c("Ref", "Oth"), 512), levels = c("Ref", "Oth"))
+  attr(x, "scores") <- 1:2
+  expect_identical(fct_cat(x, ref_idx = 1L), x)
+})
