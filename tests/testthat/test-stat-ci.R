@@ -1410,3 +1410,8 @@ test_that("Check wide scalar precision against the largest formatted width", {
   s <- stat_ci(c(1, -2), c(4, 5), digits = 7882L)
   expect_identical(nchar(s), c(15770L, 15771L))
 })
+
+test_that("Check both prior interval references without constructing a prefix list", {
+  x <- c(1:1100, NA_integer_)
+  expect_identical(stat_ci(x, x, x, digits = 0L, sep = ", ")[c(1L, 1101L)], c("1 (1, 1)", NA))
+})
