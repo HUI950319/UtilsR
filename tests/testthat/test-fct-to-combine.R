@@ -2643,3 +2643,10 @@ test_that("Reject wide compact integer combination ranges from the endpoints", {
   out <- fct_to_combine.default(x, y)
   expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
 })
+
+test_that("Check fractional interior values before converting a compact combination column", {
+  x <- replace(rep(c(1, 3), 750), 750, 2.5)
+  y <- rep("k", length(x))
+  out <- fct_to_combine.default(x, y)
+  expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
+})

@@ -437,7 +437,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
         upper <- max(v, na.rm = TRUE)
         compact <- upper - lower < 4096L &&
           lower >= -.Machine$integer.max && upper <= .Machine$integer.max
-        if (compact) {
+        if (compact && (is.integer(v) || !isTRUE(v[[n %/% 2L]] != trunc(v[[n %/% 2L]])))) {
           codes <- if (is.integer(v)) v else as.integer(v)
           if (is.integer(v) || all(v == codes, na.rm = TRUE)) {
             lower <- as.integer(lower)
