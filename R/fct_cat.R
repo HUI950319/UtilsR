@@ -782,7 +782,8 @@ fct_cat <- function(x, ...,
         distinct <- keys
         codes <- as.integer(ids)
       } else {
-        order_at <- order(keys, na.last = NA)
+        order_at <- if (n_keys == 2L && isTRUE(keys[[1L]] > keys[[2L]])) 2:1 else
+          order(keys, na.last = NA)
         positions <- rep.int(NA_integer_, length(keys))
         positions[order_at] <- seq_along(order_at)
         distinct <- keys[order_at]

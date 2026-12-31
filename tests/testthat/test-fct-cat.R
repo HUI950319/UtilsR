@@ -3046,3 +3046,8 @@ test_that("Read a complete initial group dictionary without hashing repeated num
   x <- rep(c(2.5, -1.5, 4.75, 3.5), 1024)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Reverse two numeric group positions without calling order", {
+  x <- rep(c(12.5, .25), 2400)
+  expect_identical(.as_factor(x), factor(x))
+})
