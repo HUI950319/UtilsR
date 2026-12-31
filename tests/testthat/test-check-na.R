@@ -3345,3 +3345,8 @@ test_that("Count long character vectors with a final gap without an extra missin
   x <- c(rep("present", 2048L), NA_character_)
   expect_identical(.count_missing_values(x), 1L)
 })
+
+test_that("Count special values by complement when only ordinary missing labels differ", {
+  x <- rep(c("unknown", NA_character_, "n/a", "?"), 600L)
+  expect_identical(.count_special_values(x), 1800)
+})
