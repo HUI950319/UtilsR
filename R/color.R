@@ -1036,7 +1036,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x)) {
     first <- x[[1L]]
     if (is.na(first)) {
-      first <- if (length(x) > 1L && !is.na(x[[2L]])) x[[2L]] else x[[which.max(!is.na(x))]]
+      first <- if (length(x) > 1L && !is.na(x[[2L]])) x[[2L]] else x[[which.min(is.na(x))]]
       if (is.na(first)) return(character())
     }
     opposite <- isTRUE(first != x[[length(x)]]) || (length(x) > 1L && isTRUE(first != x[[2L]])) ||
