@@ -2858,3 +2858,8 @@ test_that("Count singleton set patterns directly from their distinct rows", {
   x <- list(3L, integer(), 1L, 3L, 7L)
   expect_identical(.upset_observed_intersections(x), 3L)
 })
+
+test_that("Return descending disjoint blocks without constructing a reverse permutation", {
+  x <- list(40:42, 20:25, c(6L, 9L), 1:4)
+  expect_identical(.upset_observed_intersections(x), 4L)
+})

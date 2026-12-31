@@ -810,6 +810,7 @@ plt_upset <- function(data,
     in_order <- isFALSE(is.unsorted(starts))
     if (in_order && all(ends[-nonempty] < starts[-1L])) return(nonempty)
     by_start <- if (in_order) seq_along(starts) else if (isFALSE(is.unsorted(-starts))) {
+      if (all(ends[-1L] < starts[-nonempty])) return(nonempty)
       seq.int(nonempty, 1L)
     } else order(starts)
     right <- if (in_order) ends else ends[by_start]
