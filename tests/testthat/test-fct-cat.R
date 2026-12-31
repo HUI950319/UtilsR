@@ -3202,3 +3202,8 @@ test_that("Construct ungrouped factor levels directly from a known prefix", {
   y <- fct_cat(x, lower = 1:500)
   expect_identical(levels(y), c("lower", as.character(501:1000)))
 })
+
+test_that("Skip a second missing scan when recoding all levels after an initial gap", {
+  x <- ordered(c(NA, rep(1:3, 450)))
+  expect_identical(is.na(fct_cat(x, all = 1:3)), is.na(x))
+})

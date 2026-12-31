@@ -467,7 +467,7 @@ fct_cat <- function(x, ...,
       out <- codes
     } else {
       out <- rep.int(1L, n)
-      if (is.na(codes[[n]]) || anyNA(codes)) out[is.na(codes)] <- NA_integer_
+      if (is.na(codes[[1L]]) || is.na(codes[[n]]) || anyNA(codes)) out[is.na(codes)] <- NA_integer_
     }
     attributes(out) <- .factor_attributes(x, new_levels, drop_scores = !identical(target, lvls))
     return(out)
