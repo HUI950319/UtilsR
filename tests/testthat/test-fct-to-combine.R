@@ -2629,3 +2629,10 @@ test_that("Use one mask when only one ordinary combination field contains gaps",
   out <- fct_to_combine.default(x, y)
   expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
 })
+
+test_that("Reject complete missing coverage from the last row of an incomplete tuple", {
+  x <- c(NA_integer_, 1:2048)
+  y <- rep("k", length(x))
+  out <- fct_to_combine.default(x, y)
+  expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
+})
