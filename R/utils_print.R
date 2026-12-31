@@ -793,15 +793,16 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     coefficient <- sub("^0+", "", coefficient)
     zero <- coefficient == ""
     power <- exponent - places + nchar(coefficient) - 1L
-    significant <- if (any(endsWith(coefficient, "0"), na.rm = TRUE)) {
+    unit_power <- power == 0
+    strict <- if (length(bounded) && "<" %in% op) op == "<"
+    check_one <- any(unit_power, na.rm = TRUE)
+    significant <- if ((check_one || !is.null(strict)) && any(endsWith(coefficient, "0"), na.rm = TRUE)) {
       sub("0+$", "", coefficient)
     } else coefficient
     digit <- suppressWarnings(as.integer(substr(significant, 1L, 1L)))
-    unit_power <- power == 0
-    one <- if (any(unit_power, na.rm = TRUE)) unit_power & significant == "1" else FALSE
+    one <- if (check_one) unit_power & significant == "1" else FALSE
     if (length(signed)) valid <- valid & (!negative | zero)
     valid <- valid & (zero | power < 0 | one)
-    strict <- if (length(bounded) && "<" %in% op) op == "<"
     if (length(bounded)) {
       if (is.null(strict) || !all(strict)) valid <- valid & op %in% c("", "<", "<=", "\u2264")
       if (!is.null(strict) && any(zero, na.rm = TRUE)) valid <- valid & !(strict & zero)

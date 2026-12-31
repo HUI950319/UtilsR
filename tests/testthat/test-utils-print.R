@@ -4839,3 +4839,9 @@ test_that("Confine decimal point removal to affected probability rows", {
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c(".99e-2**", "1", "0***", "1.2.3"))
 })
+
+test_that("Defer decimal suffix cleanup until a unit or strict comparison needs it", {
+  x <- c("0.0100", "0.040", "0.5000")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.0100*", "0.040*", "0.5000"))
+})
