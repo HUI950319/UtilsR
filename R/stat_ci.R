@@ -374,9 +374,12 @@ stat_ci <- function(x, y = NULL, z = NULL,
         d <- d[valid]
         if (length(d) > 1L && min(d) == max(d)) d <- d[[1L]]
       }
-      est <- est[valid]
-      lo <- lo[valid]
-      hi <- hi[valid]
+      estimate <- est[valid]
+      lower <- if (rlang::is_reference(lo, est)) estimate else lo[valid]
+      hi <- if (rlang::is_reference(hi, est)) estimate else
+        if (rlang::is_reference(hi, lo)) lower else hi[valid]
+      est <- estimate
+      lo <- lower
     }
     if (length(d) == 1L) {
       fmt <- sprintf("%%.%df %s%%.%df%s%%.%df%s", d, bp[1], d, sep, d, bp[2])

@@ -1446,3 +1446,8 @@ test_that("Reuse validated explicit precision for character confidence inputs", 
   expect_identical(stat_ci(c(a = "1 [0, 2]", b = NA), digits = 1L, sep = ", "),
                    c(a = "1.0 (0.0, 2.0)", b = NA))
 })
+
+test_that("Reuse valid numeric fields for partial confidence strings with duplicate bounds", {
+  x <- c("1 (1, 1)", NA, "2 [2, 2]")
+  expect_identical(stat_ci(x, sep = ", "), c("1 (1, 1)", NA, "2 (2, 2)"))
+})
