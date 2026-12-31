@@ -736,13 +736,12 @@ plt_upset <- function(data,
     lo <- max(left[[1L]], right[[1L]])
     hi <- min(left[[length(left)]], right[[length(right)]])
     if (hi < lo) return(nonempty)
+    if (left[[length(left)]] == right[[1L]] || right[[length(right)]] == left[[1L]]) {
+      return(1L + (length(left) > 1L) + (length(right) > 1L))
+    }
     contiguous_left <- length(left) == left[[length(left)]] - left[[1L]] + 1L
     contiguous_right <- length(right) == right[[length(right)]] - right[[1L]] + 1L
-    common_edge <- (lo == left[[1L]] || lo == left[[length(left)]]) &&
-      (lo == right[[1L]] || lo == right[[length(right)]])
-    n_common <- if (lo == hi && common_edge) {
-      1L
-    } else if (contiguous_left && contiguous_right) {
+    n_common <- if (contiguous_left && contiguous_right) {
       hi - lo + 1L
     } else if (contiguous_left || contiguous_right) {
       sparse <- if (contiguous_left) right else left

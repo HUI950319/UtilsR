@@ -2836,3 +2836,8 @@ test_that("Reuse the ordered pair of observed UpSet groups for both assignments"
   expect_identical(levels(out$intersect_group), c("a/b", "a", "b", "None"))
   expect_identical(as.integer(out$intersect_group), c(1L, 1L, 2L))
 })
+
+test_that("Count set ranges meeting at one observed edge before testing density", {
+  expect_identical(.upset_observed_intersections(list(c(1L, 7L), 7:10)), 3L)
+  expect_identical(.upset_observed_intersections(list(7L, 7L)), 1L)
+})
