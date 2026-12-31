@@ -650,7 +650,7 @@ fct_cat <- function(x, ...,
           ids <- if (decreasing) seq.int(n, 1L) else seq_len(n)
           return(structure(ids, names = names(x), levels = labels, class = "factor"))
         }
-      } else if (isFALSE(is.unsorted(ordered)) &&
+      } else if (!is.na(ordered[[1L]]) && !is.na(ordered[[n]]) && isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(raw)
         labels <- as.character(x[cumsum(sizes)])

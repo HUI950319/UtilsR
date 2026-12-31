@@ -3111,3 +3111,8 @@ test_that("Sort plain date keys directly before formatting repeated timestamps",
   x <- rep(as.Date("2021-04-01") + c(3, 0, 2, NA), 400)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Check date endpoints before testing whether grouped dates are ordered", {
+  x <- as.Date("2020-10-01") + c(NA, rep(1:5, 240))
+  expect_identical(.as_factor(x), factor(x))
+})
