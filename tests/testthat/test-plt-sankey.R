@@ -2192,3 +2192,11 @@ test_that("Stop checking for shared Sankey stages after a distinct second column
   p <- .sankey_path_rows(d, names(d), as.character(1:1024))
   expect_identical(p$next_node[1:3], c("1024", "2", NA))
 })
+
+test_that("Rule out constant Sankey stages at a differing midpoint", {
+  x <- rep(1L, 1100L)
+  x[550L] <- 2L
+  d <- vctrs::new_data_frame(list(a = x, b = x))
+  p <- .sankey_path_rows(d, names(d), c("A", "B"))
+  expect_identical(p$next_node[1099:1100], c("B", NA))
+})

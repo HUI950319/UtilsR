@@ -567,7 +567,8 @@ plt_sankey <- function(data,
     (two_stages || all(vapply(columns[-(1:2)], rlang::is_reference, logical(1L), y = columns[[1L]])))
   if (fill_successors && is.null(constant)) {
     stage_is_constant <- function(codes) {
-      isTRUE(codes[[1L]] == codes[[n]] && min(codes) == max(codes))
+      isTRUE(codes[[1L]] == codes[[n]] && codes[[1L]] == codes[[n %/% 2L]] &&
+             min(codes) == max(codes))
     }
     constant <- if (shared_columns) rep.int(stage_is_constant(columns[[1L]]), length(columns)) else
       vapply(columns, stage_is_constant, logical(1L))
