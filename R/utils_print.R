@@ -351,7 +351,7 @@
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         runs <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(runs) < size / 4L) {
-          keys_at <- cumsum(runs) - runs + 1L
+          keys_at <- cumsum(runs)
           text <- rep.int(._as_text(x[keys_at]), runs)
         }
       }

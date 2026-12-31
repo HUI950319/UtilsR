@@ -4915,3 +4915,9 @@ test_that("Keep a fitting double width token intact after measuring its characte
   x <- "\u4e2d\u6587"
   expect_identical(._pr_wrap(x, 4L), x)
 })
+
+test_that("Read repeated integer table values at run ends without offset vectors", {
+  x <- rep(c(11L, NA_integer_, 23L), times = c(550L, 100L, 550L))
+  names(x) <- rep("k", length(x))
+  expect_identical(cli::ansi_strip(._kv_lines(x)), rep(c("k  11", "k  NA", "k  23"), times = c(550L, 100L, 550L)))
+})
