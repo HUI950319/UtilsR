@@ -108,7 +108,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
           widths <- nchar(sprintf("%.0f", trunc(values[at])))
           precision <- if (length(d) == 1L) d else d[at]
         }
-        if (any(widths + 1L + precision > 8192L)) {
+        too_wide <- if (length(precision) == 1L) max(widths) > 8191L - precision else
+          any(widths + 1L + precision > 8192L)
+        if (too_wide) {
           cli::cli_abort("{.arg digits} exceeds the 8192-byte limit for a formatted number.")
         }
       }

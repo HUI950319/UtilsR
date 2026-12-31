@@ -1405,3 +1405,8 @@ test_that("Reuse literal decimal suffixes for large integer confidence intervals
   i[1:2] <- c(-.Machine$integer.max, .Machine$integer.max)
   expect_identical(f(i, seq_along(i)), sprintf("%.1f(%.1f)", i, seq_along(i)))
 })
+
+test_that("Check wide scalar precision against the largest formatted width", {
+  s <- stat_ci(c(1, -2), c(4, 5), digits = 7882L)
+  expect_identical(nchar(s), c(15770L, 15771L))
+})
