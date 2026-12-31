@@ -4557,3 +4557,8 @@ test_that("Reuse all scores when every two-sided probability underflows", {
   x <- c("100 (99, 101)", "200 (199, 201)")
   expect_identical(stat_ci_parse(x, "p", exp = FALSE), c(0, 0))
 })
+
+test_that("Skip expanding digit counts for minimum precision on integral intervals", {
+  x <- c("2 [1, 3]", "0 (-1, 1)")
+  expect_identical(stat_ci_parse(x, level = .95, exp = FALSE), c("2.0 [1.0, 3.0]", "0.0 (-1.0, 1.0)"))
+})

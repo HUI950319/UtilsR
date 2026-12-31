@@ -206,7 +206,9 @@ stat_ci_parse <- function(x,
 
   adjust <- !is.null(level) && level != .95
   if (!probability_only && !is.null(level) && is.null(digits) &&
-      !isTRUE(min(d) >= 1L)) d <- pmax(d, 1L)
+      !isTRUE(min(d) >= 1L)) {
+    d <- if (all_valid && isTRUE(max(d) == 0)) 1L else pmax(d, 1L)
+  }
   if (output != "ci" || adjust) {
     # --- Compute SE and p-value on the working scale ---
     if (probability_only && all_valid && length(est) >= 1024L &&
