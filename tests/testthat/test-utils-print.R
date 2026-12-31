@@ -4803,3 +4803,9 @@ test_that("Screen only the upper edge when all probabilities exceed the rounding
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.0499*", "0.050", "0.700", "NA"))
 })
+
+test_that("Refine numeric cells against only the reachable decimal thresholds", {
+  x <- c(.02, .04999, .4)
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.020*", "0.04999*", "0.400"))
+})

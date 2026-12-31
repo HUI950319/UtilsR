@@ -671,8 +671,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       complete <- length(candidates) == length(v) && !is.object(v) && is.null(attributes(v))
       shown <- ._pr_decimal_number(if (complete) txt else txt[candidates])
       values <- if (complete) v else v[candidates]
-      refine <- !is.na(shown) & ((values < 0.05 & shown >= 0.05) |
-                                  (values < 0.01 & shown >= 0.01))
+      refine <- if (isTRUE(smallest >= 0.01)) {
+        !is.na(shown) & shown >= 0.05
+      } else {
+        !is.na(shown) & ((values < 0.05 & shown >= 0.05) |
+                         (values < 0.01 & shown >= 0.01))
+      }
       if (is.object(v) || !isTRUE(all(refine))) {
         if (!any(refine)) break
         candidates <- candidates[refine]
