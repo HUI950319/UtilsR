@@ -248,7 +248,7 @@ fct_cat <- function(x, ...,
       if (length(new_order) && !is.object(new_order) && length(new_order) <= length(cur) && is.null(names(cur)) &&
           identical(new_order[[1L]], cur[[1L]]) &&
         identical(new_order, if (length(new_order) == length(cur)) cur else cur[seq_along(new_order)]) &&
-        !anyDuplicated(new_order)) return(x)
+        (length(new_order) == 1L || !anyDuplicated(new_order))) return(x)
       indices <- match(new_order, cur)
       if (anyNA(indices)) {
         bad <- unique(new_order[is.na(indices)])

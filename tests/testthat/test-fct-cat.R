@@ -3228,3 +3228,8 @@ test_that("Resolve a single sparse target without filtering a large unused label
   y <- fct_cat(x, x1 = 1L, x2 = 500L)
   expect_identical(y, factor(c("x2", NA, "x2")))
 })
+
+test_that("Skip duplicate detection for an unchanged one-level character prefix", {
+  x <- factor(letters)
+  expect_identical(fct_cat(x, "a"), x)
+})
