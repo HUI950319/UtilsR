@@ -2847,3 +2847,9 @@ test_that("Reject sparse set identity from different final rows before comparing
   x <- list(c(rows, 4103L), c(rows, 4105L))
   expect_identical(.upset_observed_intersections(x), 3L)
 })
+
+test_that("Recognize a sparse pair spanning both boundaries of a larger set", {
+  x <- list(c(1L, 13L), c(1L, 5L, 9L, 13L))
+  expect_identical(.upset_observed_intersections(x), 2L)
+  expect_identical(.upset_observed_intersections(rev(x)), 2L)
+})
