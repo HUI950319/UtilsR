@@ -3066,3 +3066,8 @@ test_that("Reject fractional first observations before computing integer factor 
   x <- rep(c(1.25, 2, 1, 3), 512)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Avoid allocating integer codes when the final observation is fractional", {
+  x <- c(rep(as.double(1:3), 399), 1, 4, 2.5)
+  expect_identical(.as_factor(x), factor(x))
+})

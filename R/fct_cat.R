@@ -759,7 +759,8 @@ fct_cat <- function(x, ...,
                 (lower >= -.Machine$integer.max && upper <= .Machine$integer.max &&
           lower == trunc(lower) && upper == trunc(upper) &&
           !isTRUE(x[[n %/% 2L]] != trunc(x[[n %/% 2L]])) &&
-           all(x == (codes_x <- as.integer(x)), na.rm = TRUE)))) {
+          !isTRUE(x[[n]] != trunc(x[[n]])) &&
+          all(x == (codes_x <- as.integer(x)), na.rm = TRUE)))) {
       if (is.integer(x)) codes_x <- x
       lower <- as.integer(lower)
       bins <- if (lower == 1L) codes_x else if (lower > -.Machine$integer.max) {
