@@ -3137,3 +3137,8 @@ test_that("Avoid a full reference hash for descending factor selections", {
   y <- fct_cat(x, ref_idx = 200:1)
   expect_identical(as.integer(y), rep(1:2, c(200, 100)))
 })
+
+test_that("Avoid allocating a reference complement for small fully collapsed factors", {
+  x <- ordered(c("a", "b", NA))
+  expect_identical(fct_cat(x, ref_idx = 1:2), ordered(c("a_b", "a_b", NA)))
+})
