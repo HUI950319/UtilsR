@@ -832,7 +832,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       stars[sig] <- "*"
       if (!numeric_input || !isTRUE(smallest >= 0.01)) {
         two <- sig & below(0.01)
-        stars[two] <- "**"
+        if (any(two)) stars[two] <- "**"
       }
     }
     stars[strong] <- "***"

@@ -4857,3 +4857,9 @@ test_that("Skip the star vector for uniformly strong plain probability cells", {
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.0001***", "<0.001***", "1e-8***"))
 })
+
+test_that("Skip redundant double-star assignments above the second threshold", {
+  x <- c(".01", "0.012", "0.047", "0.4")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c(".01*", "0.012*", "0.047*", "0.4"))
+})
