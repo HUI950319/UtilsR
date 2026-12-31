@@ -2650,3 +2650,10 @@ test_that("Check fractional interior values before converting a compact combinat
   out <- fct_to_combine.default(x, y)
   expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
 })
+
+test_that("Skip strict character ordering when the combination endpoints are equal", {
+  x <- rep(c("b", "c", "b"), 500)
+  y <- rep("k", length(x))
+  out <- fct_to_combine.default(x, y)
+  expect_identical(as.character(out), ifelse(is.na(x) | is.na(y), NA_character_, paste(x, y, sep = " & ")))
+})

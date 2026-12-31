@@ -458,8 +458,9 @@ fct_to_combine.default <- function(..., sep = " & ") {
           return(list(codes = rep.int(1L, length(v)), labels = label))
         }
       }
-      if (isFALSE(is.unsorted(v, strictly = TRUE)))
+      if ((n < 1024L || !identical(label, v[[n]])) && isFALSE(is.unsorted(v, strictly = TRUE))) {
         return(list(codes = seq_along(v), labels = as.character(v)))
+      }
       if (n >= 1024L) {
         sample <- seq.int(1L, n - 1L, length.out = 32L)
         if (sum(v[sample] == v[sample + 1L], na.rm = TRUE) >= 24L &&
