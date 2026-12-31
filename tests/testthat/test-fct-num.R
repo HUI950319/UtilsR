@@ -1795,3 +1795,9 @@ test_that("Reuse numeric tied quantiles without stripping absent names", {
   expect_identical(.ordered_type_seven(length(x), p, function(i) x[i]),
                    stats::quantile(x, p, names = FALSE))
 })
+
+test_that("Reuse compact histogram indices for quantile bin assignment", {
+  x <- rep(c(0:8, NA_integer_, 9:19), 300L)
+  p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
+})

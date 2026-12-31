@@ -360,6 +360,14 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     cli::cli_abort("{.arg labels} must have length {n_groups}, got {length(labels)}.")
   }
 
+  # A compact histogram already maps each input row to a distinct value.
+  if (type == "quantile" && !is.null(cumulative) && is.null(keys) &&
+      length(source) == n && n_groups >= 4L && !is.object(labels) &&
+      typeof(labels) %in% c("integer", "double", "character")) {
+    values <- start + (seq_along(cumulative) - 1L)
+    dictionary <- .fct_num_cut(values, bin_breaks, labels, covered = TRUE)
+    return(structure(as.integer(dictionary)[bins], levels = levels(dictionary), class = "factor"))
+  }
   .fct_num_cut(x, bin_breaks, labels, covered = TRUE)
 }
 
