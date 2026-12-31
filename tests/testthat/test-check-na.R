@@ -3383,3 +3383,8 @@ test_that("Use the confirmed two-level span instead of checking missing codes tw
   x <- factor(rep(c(5000, 3), 700), levels = 1:6000)
   expect_identical(.factor_tally(x)$codes, c(3L, 5000L))
 })
+
+test_that("Skip completeness scans when levels at the edges of a factor are unused", {
+  x <- factor(rep(c(2, 500), 500), levels = 1:1000)
+  expect_identical(.factor_tally(x)$counts, c(500L, 500L))
+})
