@@ -2612,3 +2612,8 @@ test_that("Reject ordered decimal runs when either endpoint is missing", {
   x <- c(rep(c(.5, .25), 600), NA_real_)
   expect_identical(fct_to_combine.default(x), factor(unname(x)))
 })
+
+test_that("Recognize an explicit missing first factor label before scanning its levels", {
+  x <- structure(1:3, levels = c(NA_character_, "a", "b"), class = "factor")
+  expect_identical(levels(fct_to_combine.default(x)), c("NA", "a", "b"))
+})

@@ -339,7 +339,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       if (!length(observed)) return(structure(tally$row_codes, levels = character(), class = "factor"))
       all_levels <- levels(x)
       lvls <- if (length(observed) == length(all_levels)) all_levels else all_levels[observed]
-      if (is.na(lvls[[length(lvls)]]) || anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
+      if (is.na(lvls[[1L]]) || is.na(lvls[[length(lvls)]]) || anyNA(lvls)) lvls[is.na(lvls)] <- "NA"
       if (length(lvls) > 1L && anyDuplicated(lvls)) {
         cli::cli_abort(c(
           "Distinct combinations produce the same label.",
