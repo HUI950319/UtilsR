@@ -4900,3 +4900,8 @@ test_that("Skip overflow position allocation when an ASCII column fits", {
   x <- sprintf("item %03d", 1:512)
   expect_identical(._pr_trim(x, 8L), x)
 })
+
+test_that("Expand two clipped labels by direct indexing for complete shared encodings", {
+  x <- rep(c("long label", "short"), 700L)
+  expect_identical(._pr_trim(x, 6L), rep(._pr_trim(x[1:2], 6L), 700L))
+})

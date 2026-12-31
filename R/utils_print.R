@@ -183,7 +183,9 @@
     working <- as.character(clipped)
   } else working[over] <- clipped
   if (length(working) == length(text)) return(working)
-  clipped <- if (length(working) == 1L) working else working[match(text, keys)]
+  clipped <- if (length(working) == 1L) working else if (length(keys) == 2L && !anyNA(keys)) {
+    working[1L + (text == keys[[2L]])]
+  } else working[match(text, keys)]
   if (is.null(attributes(text))) {
     return(if (length(clipped) == 1L) rep.int(clipped, length(text)) else clipped)
   }
