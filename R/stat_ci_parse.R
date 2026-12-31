@@ -209,6 +209,12 @@ stat_ci_parse <- function(x,
       !isTRUE(min(d) >= 1L)) d <- pmax(d, 1L)
   if (output != "ci" || adjust) {
     # --- Compute SE and p-value on the working scale ---
+    if (probability_only && all_valid && length(est) >= 1024L &&
+        isTRUE(est[[1L]] == is_exp[[1L]] && est[[length(est)]] == is_exp[[length(est)]]) &&
+        isTRUE(all(est == is_exp)) && isTRUE(max(d) <= 7881L && min(d) >= 0)) {
+      one <- if (output == "p") 1 else stat_pval(1, map_signif = map_signif)
+      return(stats::setNames(rep.int(one, length(est)), names(x)))
+    }
     z95 <- qnorm(0.975)
     e_s <- est; l_s <- lo; h_s <- hi
     tight <- integer()

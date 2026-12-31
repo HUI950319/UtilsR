@@ -4516,3 +4516,9 @@ test_that("Omit constant validity from run keys and defer unit comparisons until
   p <- .ci_scale(e, e - 1, e + 1, u, FALSE, rep(TRUE, length(e)))
   expect_identical(p$invalid, logical(length(e)))
 })
+
+test_that("Return null probability vectors before constructing standard errors", {
+  x <- rep("1 (0.5, 2)", 1024L)
+  expect_identical(stat_ci_parse(x, output = "p", exp = TRUE), rep(1, 1024L))
+  expect_identical(stat_ci_parse(x, output = "p_star", exp = TRUE), rep("1.000", 1024L))
+})
