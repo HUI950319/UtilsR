@@ -5467,3 +5467,9 @@ test_that("Look up the second distinct numeric color without a duplicate mask", 
   expect_identical(p$at, c(1, 0))
   expect_identical(p$index, rep(c(1L, 2L, 1L), 512L))
 })
+
+test_that("Read the start of each floating point color run without trimming a cumulative vector", {
+  p <- .pal_numeric_positions(rep(c(.25, .5, .75), c(500L, 750L, 400L)), TRUE)
+  expect_identical(p$at, c(1, .5, 0))
+  expect_identical(p$repeats, c(500L, 750L, 400L))
+})

@@ -817,7 +817,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     if (length(runs)) {
       if (length(runs) < length(values) / 2) {
-        at_run <- if (is.integer(values)) cumsum(runs) else c(1L, cumsum(runs)[-length(runs)] + 1L)
+        at_run <- if (is.integer(values)) cumsum(runs) else cumsum(runs) - runs + 1L
         values <- values[at_run]
         repeat_sizes <- runs
       }
