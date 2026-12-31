@@ -1864,3 +1864,9 @@ test_that("Use direct integer ranges to slice large break label dictionaries", {
 test_that("Eliminate the second equality check on prevalidated equal-width ranges", {
   expect_identical(as.integer(fct_num(c(-1, 0, 1), nbins = 2, type = "equal")), c(1L, 1L, 2L))
 })
+
+test_that("Reuse all fractional type seven ranks without gathering two vectors", {
+  p <- c(0.1, 0.5, 0.9)
+  x <- 1:10
+  expect_identical(.ordered_type_seven(10L, p, function(i) x[i]), stats::quantile(x, p, names = FALSE))
+})

@@ -386,8 +386,9 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   if (identical(index, lower)) return(if (is.null(names(values))) values else unname(values))
   fractional <- which(index > lower)
   if (length(fractional)) {
-    next_values <- value_at(lower[fractional] + 1)
-    current <- values[fractional]
+    complete <- length(fractional) == length(lower) && is.null(attributes(values)) && is.null(attributes(lower))
+    next_values <- value_at(if (complete) lower + 1 else lower[fractional] + 1)
+    current <- if (complete) values else values[fractional]
     unequal <- next_values != current
     if (isTRUE(all(unequal))) {
       interpolate <- fractional
@@ -400,7 +401,7 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
       current <- current[different]
       next_values <- next_values[different]
     }
-    h <- index[interpolate] - lower[interpolate]
+    h <- if (complete && length(interpolate) == length(index)) index - lower else index[interpolate] - lower[interpolate]
     values[interpolate] <- (1 - h) * current + h * next_values
   }
   if (is.null(names(values))) values else unname(values)
