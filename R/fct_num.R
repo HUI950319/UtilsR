@@ -303,7 +303,8 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
     if (plain_x && !ordered_x && is.null(cumulative) && n >= 4096L &&
         nbins >= 8L && .pal_use_unique(source)) {
       keys <- sort(unique(source), na.last = NA)
-      cumulative <- cumsum(tabulate(match(source, keys), nbins = length(keys)))
+      bins <- match(source, keys)
+      cumulative <- cumsum(tabulate(bins, nbins = length(keys)))
       observed_n <- cumulative[[length(cumulative)]]
     }
     bin_breaks <- if (ordered_x || !is.null(cumulative)) {
@@ -361,10 +362,10 @@ fct_num <- function(x, breaks = NULL, labels = NULL,
   }
 
   # A compact histogram already maps each input row to a distinct value.
-  if (type == "quantile" && !is.null(cumulative) && is.null(keys) &&
+  if (type == "quantile" && !is.null(cumulative) &&
       length(source) == n && n_groups >= 4L && !is.object(labels) &&
       typeof(labels) %in% c("integer", "double", "character")) {
-    values <- start + (seq_along(cumulative) - 1L)
+    values <- if (is.null(keys)) start + (seq_along(cumulative) - 1L) else keys
     dictionary <- .fct_num_cut(values, bin_breaks, labels, covered = TRUE)
     return(structure(as.integer(dictionary)[bins], levels = levels(dictionary), class = "factor"))
   }

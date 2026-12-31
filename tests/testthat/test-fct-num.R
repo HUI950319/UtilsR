@@ -1801,3 +1801,9 @@ test_that("Reuse compact histogram indices for quantile bin assignment", {
   p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
   expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
 })
+
+test_that("Reuse fractional quantile keys to cut repeated numeric observations", {
+  x <- rep((1:32) / 3, 200)
+  p <- stats::quantile(x, seq(0, 1, length.out = 9), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 8L), cut(x, p, labels = paste0("g", 1:8), include.lowest = TRUE))
+})
