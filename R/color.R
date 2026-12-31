@@ -1008,7 +1008,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       }
     }
     # Unlike col2rgb(), farver interprets the literal "NA" as a missing value.
-    if ("NA" %in% out) out[out %in% "NA"] <- "#FFFFFF00"
+    if ("NA" %in% out) {
+      if (is.character(out) && !is.object(out)) out[out == "NA"] <- "#FFFFFF00" else
+        out[out %in% "NA"] <- "#FFFFFF00"
+    }
     # Use vector-sized encoding when deduplication leaves a single colour.
     if (!is.null(keys) && length(keys) == 1L) out <- rep.int(out, 2L)
     out <- ggplot2::alpha(out, alpha)

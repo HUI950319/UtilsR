@@ -5493,3 +5493,8 @@ test_that("Reuse two distinct text runs directly as discrete color levels", {
   x <- rep(c("second", "first"), each = 700L)
   expect_identical(.pal_discrete_levels(x), c("second", "first"))
 })
+
+test_that("Replace literal NA palette entries without a second membership lookup", {
+  out <- .pal_apply(c("red", "NA", "blue"), alpha = .5)
+  expect_identical(out, ggplot2::alpha(c("red", "#FFFFFF00", "blue"), .5))
+})
