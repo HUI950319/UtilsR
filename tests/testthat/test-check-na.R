@@ -3361,3 +3361,8 @@ test_that("Detect empty sparse factors without allocating missing masks", {
   x <- factor(rep(NA_character_, 80L), levels = as.character(1:200))
   expect_identical(.factor_tally(x)$codes, integer())
 })
+
+test_that("Return directly tabulated dense prefixes of small sparse dictionaries", {
+  x <- factor(rep(c(3, 2, 1, NA), 20), levels = 1:100)
+  expect_identical(.factor_tally(x)$counts, c(20L, 20L, 20L))
+})

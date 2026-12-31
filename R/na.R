@@ -594,7 +594,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           sum(row_codes == low)
         c(lower, n - lower)
       } else if (length(observed) && observed[[length(observed)]] <= n / 4L) {
-        tabulate(row_codes, nbins = observed[[length(observed)]])[observed]
+        bins <- tabulate(row_codes, nbins = observed[[length(observed)]])
+        if (length(bins) == length(observed)) bins else bins[observed]
       } else tabulate(match(row_codes, observed), nbins = length(observed))
       return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
