@@ -75,8 +75,10 @@
 
 ._pr_shared_encoding <- function(text) {
   n <- length(text)
-  if (n >= 128L && !is.object(text) &&
-      Encoding(text[[1L]]) != Encoding(text[[n]])) return(FALSE)
+  if (n >= 128L && !is.object(text)) {
+    first <- Encoding(text[[1L]])
+    if (first == "bytes" || first == "latin1" || first != Encoding(text[[n]])) return(FALSE)
+  }
   encoding <- Encoding(text)
   first <- encoding[[1L]]
   first %in% c("unknown", "UTF-8") && all(encoding == first)

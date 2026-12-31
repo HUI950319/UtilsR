@@ -4863,3 +4863,9 @@ test_that("Skip redundant double-star assignments above the second threshold", {
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c(".01*", "0.012*", "0.047*", "0.4"))
 })
+
+test_that("Reject byte tagged console labels before allocating the encoding vector", {
+  x <- rep(rawToChar(as.raw(233L)), 256L)
+  Encoding(x) <- "bytes"
+  expect_false(._pr_shared_encoding(x))
+})
