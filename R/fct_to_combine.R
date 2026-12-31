@@ -482,7 +482,7 @@ fct_to_combine.default <- function(..., sep = " & ") {
       ids <- vctrs::vec_group_id(v)
       n_keys <- attr(ids, "n")
       values <- if (n_keys == length(v)) v else if (n_keys == 1L) v[1L] else
-        v[!duplicated(ids, nmax = n_keys)]
+        if (ids[[n_keys]] == n_keys) v[seq_len(n_keys)] else v[!duplicated(ids, nmax = n_keys)]
       if (!is.unsorted(values)) return(list(codes = as.integer(ids), labels = as.character(values)))
       order_at <- order(values)
       positions <- integer(length(order_at))
