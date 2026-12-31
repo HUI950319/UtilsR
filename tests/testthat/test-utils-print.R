@@ -4815,3 +4815,9 @@ test_that("Reuse an entire refined probability column for complete decimal candi
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.0499*", "0.00999**"))
 })
+
+test_that("Slice probability prefix lengths before calculating decimal offsets", {
+  x <- c(".02", "<0.05", "0.5", "<= 0.01")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c(".02*", "<0.05*", "0.5", "<= 0.01*"))
+})

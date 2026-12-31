@@ -753,16 +753,16 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     op <- ""
     decimal <- parsed
     if (length(bounded)) {
-      ends <- attr(prefix, "capture.length")[, 1L]
-      start <- attr(prefix, "match.length") + 1L
+      ends <- attr(prefix, "capture.length")
+      widths <- attr(prefix, "match.length")
       if (length(bounded) == length(parsed)) {
-        op <- substring(parsed, 1L, ends)
-        decimal <- substring(parsed, start)
+        op <- substring(parsed, 1L, ends[, 1L])
+        decimal <- substring(parsed, widths + 1L)
       } else {
         op <- rep.int("", length(parsed))
         bound_text <- parsed[bounded]
-        op[bounded] <- substring(bound_text, 1L, ends[bounded])
-        decimal[bounded] <- substring(bound_text, start[bounded])
+        op[bounded] <- substring(bound_text, 1L, ends[bounded, 1L])
+        decimal[bounded] <- substring(bound_text, widths[bounded] + 1L)
       }
     }
     parts <- suppressWarnings(.pvalue_decimal_parts(decimal))
