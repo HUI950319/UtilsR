@@ -4547,3 +4547,8 @@ test_that("Avoid intersecting validity masks for adjustments on a linear scale",
   x <- c("0 (-1, 1)", NA_character_)
   expect_identical(stat_ci_parse(x, level = .90, exp = FALSE), c("0.0 (-0.8, 0.8)", NA))
 })
+
+test_that("Set exact null z scores without collecting integer row numbers", {
+  x <- c("0 (-1, 1)", NA, "1 (0, 2)")
+  expect_equal(stat_ci_parse(x, "p", exp = FALSE), c(1, NA, .05))
+})
