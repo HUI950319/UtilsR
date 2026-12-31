@@ -2853,3 +2853,8 @@ test_that("Recognize a sparse pair spanning both boundaries of a larger set", {
   expect_identical(.upset_observed_intersections(x), 2L)
   expect_identical(.upset_observed_intersections(rev(x)), 2L)
 })
+
+test_that("Count singleton set patterns directly from their distinct rows", {
+  x <- list(3L, integer(), 1L, 3L, 7L)
+  expect_identical(.upset_observed_intersections(x), 3L)
+})

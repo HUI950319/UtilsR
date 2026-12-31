@@ -789,6 +789,7 @@ plt_upset <- function(data,
   }
   complete <- nonempty == length(sets)
   active <- if (complete) sets else sets[observed]
+  if (max(sizes) == 1L) return(length(unique(unlist(active, use.names = FALSE))))
   starts <- vapply(active, function(rows) rows[[1L]], numeric(1L))
   ends <- vapply(active, function(rows) rows[[length(rows)]], numeric(1L))
   observed_sizes <- if (complete) sizes else sizes[observed]
