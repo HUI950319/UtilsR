@@ -124,9 +124,9 @@ fct_to_group <- function(x, g_lis,
     widths <- if (length(unnamed) == length(sizes)) sizes else sizes[unnamed]
     ends <- cumsum(sizes)
     if (length(unnamed) != length(sizes)) ends <- ends[unnamed]
-    single <- widths == 1L
-    only_single <- all(single)
     only_pairs <- widths[[1L]] == 2L && min(widths) == 2L
+    single <- if (!only_pairs) widths == 1L
+    only_single <- !only_pairs && all(single)
     if (only_single) {
       suffix <- as.character(group_indices[ends])
     } else if (only_pairs) {

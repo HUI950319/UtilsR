@@ -589,3 +589,9 @@ test_that("Format mixed singleton and pair groups without a redundant pair lengt
   x <- factor(1:12)
   expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("g1", "g2/3", "g4/5", "g6/7", "g8/9", "g10", "g11", "g12"))))
 })
+
+test_that("Skip building a singleton mask for unnamed pairs in mixed group lists", {
+  g <- list(aa = 1L, 2:3, bb = 4L, 5:6, 7:8, 9:10, 11:12, 13:14)
+  x <- factor(1:14)
+  expect_identical(fct_to_group(x, g), fct_cat(x, groups = setNames(g, c("aa", "g2/3", "bb", "g5/6", "g7/8", "g9/10", "g11/12", "g13/14"))))
+})
