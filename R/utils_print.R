@@ -784,7 +784,12 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
       places <- integer(length(mantissa))
       if (length(dotted)) places[dotted] <- nchar(mantissa[dotted], type = "bytes") - dots[dotted]
     }
-    coefficient <- if (is.null(dotted) || length(dotted)) gsub(".", "", mantissa, fixed = TRUE) else mantissa
+    coefficient <- mantissa
+    if (is.null(dotted)) {
+      coefficient <- gsub(".", "", mantissa, fixed = TRUE)
+    } else if (length(dotted)) {
+      coefficient[dotted] <- gsub(".", "", mantissa[dotted], fixed = TRUE)
+    }
     coefficient <- sub("^0+", "", coefficient)
     zero <- coefficient == ""
     power <- exponent - places + nchar(coefficient) - 1L

@@ -4833,3 +4833,9 @@ test_that("Count fractional places in validated ASCII mantissas by byte", {
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0***", "0.009**", "0.0003***", "1e-2*"))
 })
+
+test_that("Confine decimal point removal to affected probability rows", {
+  x <- c(".99e-2", "1", "0", "1.2.3")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c(".99e-2**", "1", "0***", "1.2.3"))
+})
