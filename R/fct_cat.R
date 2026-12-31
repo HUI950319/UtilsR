@@ -275,7 +275,10 @@ fct_cat <- function(x, ...,
       ascending <- !descending && length(indices) >= 128L &&
       indices[[length(indices)]] - indices[[1L]] >= length(indices) - 1L &&
       isFALSE(is.unsorted(indices, strictly = TRUE))
-    if (length(indices) > 1L && !descending && !ascending && anyDuplicated(indices)) cli::cli_abort("Reorder levels must not be duplicated.")
+      if (length(indices) > 1L && !descending && !ascending &&
+          (if (length(indices) == 2L) indices[[1L]] == indices[[2L]] else anyDuplicated(indices))) {
+        cli::cli_abort("Reorder levels must not be duplicated.")
+      }
       if (length(indices) == length(cur)) return(.relevel_factor(x, cur[indices], indices))
       remaining <- rep.int(TRUE, length(cur))
       remaining[indices] <- FALSE

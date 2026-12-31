@@ -3238,3 +3238,8 @@ test_that("Avoid materializing an index sequence for a scalar reorder", {
   x <- factor(c("a", "b", NA))
   expect_identical(fct_cat(x, 1L), x)
 })
+
+test_that("Check a requested numeric level pair without hashing it", {
+  x <- factor(c("a", "b", "c"))
+  expect_identical(levels(fct_cat(x, 3:2)), c("c", "b", "a"))
+})
