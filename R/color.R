@@ -824,7 +824,12 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     } else if (compact && span == 1 && is.null(attributes(values))) {
       lower_first <- values[[1L]] == ends[[1L]]
       lookup <- if (lower_first) {
-        if (ends[[1L]] == 1) values else values - as.integer(ends[[1L]]) + 1L
+        origin <- as.integer(ends[[1L]])
+        if (origin == 1L) values else if (origin > -.Machine$integer.max) {
+          values - (origin - 1L)
+        } else values - origin + 1L
+      } else if (ends[[2L]] < .Machine$integer.max) {
+        (as.integer(ends[[2L]]) + 1L) - values
       } else as.integer(ends[[2L]]) - values + 1L
       values <- as.integer(if (lower_first) ends else rev(ends))
     } else if (compact) {

@@ -5447,3 +5447,10 @@ test_that("Skip a full equality scan for nonuniform opacity keys with matching e
   x[length(x)] <- x[1L]
   expect_identical(.pal_apply(x, alpha = 0.22), ggplot2::alpha(x, 0.22))
 })
+
+test_that("Build binary palette lookups with one safe integer offset", {
+  for (pair in list(c(-2L, -1L), c(0L, -1L), .Machine$integer.max - 0:1)) {
+    p <- .pal_numeric_positions(rep(pair, 600L), FALSE)
+    expect_identical(p$index, rep(1:2, 600L))
+  }
+})
