@@ -699,7 +699,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   compact_tally <- function(first, last) {
     counts <- tabulate(row_codes - (first - 1L), nbins = last - first + 1L)
-    if (min(counts) > 0L) {
+    if (counts[[length(counts)]] > 0L && min(counts) > 0L) {
       return(list(codes = seq.int(first, last), counts = counts, row_codes = row_codes))
     }
     used <- which(counts > 0L)

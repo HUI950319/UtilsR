@@ -3388,3 +3388,8 @@ test_that("Skip completeness scans when levels at the edges of a factor are unus
   x <- factor(rep(c(2, 500), 500), levels = 1:1000)
   expect_identical(.factor_tally(x)$counts, c(500L, 500L))
 })
+
+test_that("Retain compact counts without a full minimum scan when the top level is unused", {
+  x <- factor(rep(c(8200, 9000), 5000L), levels = 1:10000)
+  expect_identical(.factor_tally(x)$codes, c(8200L, 9000L))
+})
