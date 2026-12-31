@@ -534,7 +534,7 @@ fct_cat <- function(x, ...,
       } else {
         out <- rep.int(1L, n)
         labels <- ref_name
-      if (is.na(codes[[n]]) || anyNA(codes)) out[is.na(codes)] <- NA_integer_
+        if (is.na(codes[[1L]]) || is.na(codes[[n]]) || anyNA(codes)) out[is.na(codes)] <- NA_integer_
       }
       attributes(out) <- .factor_attributes(x, labels, drop_scores = TRUE)
       return(out)

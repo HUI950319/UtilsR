@@ -3142,3 +3142,9 @@ test_that("Avoid allocating a reference complement for small fully collapsed fac
   x <- ordered(c("a", "b", NA))
   expect_identical(fct_cat(x, ref_idx = 1:2), ordered(c("a_b", "a_b", NA)))
 })
+
+test_that("Skip the missing scan when a full reference starts with a gap", {
+  x <- factor(c(NA, rep(1:3, 500)))
+  y <- fct_cat(x, ref_idx = 1:3)
+  expect_identical(is.na(y), is.na(x))
+})
