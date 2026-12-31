@@ -3217,3 +3217,8 @@ test_that("Bypass the used-level mask for unmerged recodes with unused levels", 
   x <- factor(c(1, 3, 3, 1), levels = 1:4)
   expect_identical(fct_cat(x, first = 1L), factor(c("first", "3", "3", "first"), levels = c("first", "3")))
 })
+
+test_that("Return sparse recode positions directly for one input row", {
+  x <- factor("z", levels = letters)
+  expect_identical(fct_cat(x, last = "z"), factor("last"))
+})
