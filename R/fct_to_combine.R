@@ -259,7 +259,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       has_false <- both || isFALSE(flags[[1L]]) || isFALSE(flags[[n]]) || !all(flags, na.rm = TRUE)
       has_true <- both || isTRUE(flags[[1L]]) || isTRUE(flags[[n]]) || any(flags, na.rm = TRUE)
       codes <- if (has_false) 1L + flags else as.integer(flags)
-      observed <- if (both) c(FALSE, TRUE) else c(FALSE, TRUE)[c(has_false, has_true)]
+      observed <- if (has_false && has_true) c(FALSE, TRUE) else
+        if (has_false) FALSE else if (has_true) TRUE else logical()
       labels <- if (n_args == 2L) paste(observed, observed, sep = sep) else
         do.call(paste, c(rep(list(observed), n_args), list(sep = sep)))
       if (!is.null(names(codes))) codes <- unname(codes)

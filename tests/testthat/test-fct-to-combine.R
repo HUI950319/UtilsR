@@ -2585,3 +2585,9 @@ test_that("Use the midpoint to establish both shared flag levels", {
   y <- fct_to_combine.default(x, x)
   expect_identical(as.character(y), ifelse(is.na(x), NA_character_, paste(x, x, sep = " & ")))
 })
+
+test_that("Avoid building a logical lookup vector for one observed shared flag", {
+  x <- rep(c(TRUE, NA), 700)
+  y <- fct_to_combine.default(x, x)
+  expect_identical(as.character(y), ifelse(is.na(x), NA_character_, paste(x, x, sep = " & ")))
+})
