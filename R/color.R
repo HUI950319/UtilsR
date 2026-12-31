@@ -1344,7 +1344,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     if (is.character(x) && !is.object(x) && is.null(dim(x)) &&
         all(grepl(hex, x[c(1L, n)], perl = TRUE, useBytes = TRUE))) {
       checked_hex <- TRUE
-      if (all(grepl(hex, x, perl = TRUE, useBytes = TRUE)) &&
+      repeated <- identical(first, x[[n]]) && identical(first, x[[n %/% 2L]]) &&
+        isTRUE(all(x == first))
+      if ((repeated || all(grepl(hex, x, perl = TRUE, useBytes = TRUE))) &&
           !any(Encoding(x) == "bytes")) return(TRUE)
     }
     if (is.character(x) && !is.object(x) && identical(first, x[[n]]) &&

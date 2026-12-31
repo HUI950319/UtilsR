@@ -5498,3 +5498,10 @@ test_that("Replace literal NA palette entries without a second membership lookup
   out <- .pal_apply(c("red", "NA", "blue"), alpha = .5)
   expect_identical(out, ggplot2::alpha(c("red", "#FFFFFF00", "blue"), .5))
 })
+
+test_that("Validate a uniform hex palette without repeating the full pattern match", {
+  x <- rep("#F0FAFF90", 1500L)
+  expect_true(.pal_are_colors(x))
+  x[[15L]] <- "#zzzzzz"
+  expect_false(.pal_are_colors(x))
+})
