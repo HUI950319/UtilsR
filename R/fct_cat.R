@@ -502,7 +502,7 @@ fct_cat <- function(x, ...,
   ref_name <- if (length(ref_idx) == 1L && is.character(lvls) && !is.object(lvls) &&
                  !is.na(lvls[[ref_idx]])) lvls[[ref_idx]] else
     paste(lvls[ref_idx], collapse = "_")
-  if (identical(ref_name, "Oth") && length(unique(ref_idx)) < n_lvl) {
+  if (identical(ref_name, "Oth") && n_lvl > 1L && length(unique(ref_idx)) < n_lvl) {
     cli::cli_abort("The reference label conflicts with {.val Oth}, the label for other levels.")
   }
   ordinary <- identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))

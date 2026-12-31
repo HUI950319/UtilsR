@@ -3121,3 +3121,8 @@ test_that("Read single reference labels without constructing a collapsed string"
   x <- factor(c("b", NA, "a"))
   expect_identical(fct_cat(x, ref_idx = "b"), factor(c("b", NA, "Oth"), levels = c("b", "Oth")))
 })
+
+test_that("Avoid deduplicating references for an existing single Oth level", {
+  x <- factor(c("Oth", NA))
+  expect_identical(.do_binary(x, 1L), x)
+})
