@@ -4851,3 +4851,9 @@ test_that("Avoid intersecting significance masks with a known empty strong band"
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.001**", "0.050", "0.100", "NA"))
 })
+
+test_that("Skip the star vector for uniformly strong plain probability cells", {
+  x <- c("0.0001", "<0.001", "1e-8")
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.0001***", "<0.001***", "1e-8***"))
+})
