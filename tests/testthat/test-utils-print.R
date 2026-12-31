@@ -4875,3 +4875,8 @@ test_that("Detect a different encoding inside long console columns with equal en
   x[1024L] <- enc2utf8("\u00e8")
   expect_false(._pr_shared_encoding(x))
 })
+
+test_that("Bypass control character searches for repeated printable ASCII fields", {
+  x <- setNames(rep("control group", 1500L), seq_len(1500L))
+  expect_identical(._pr_escape(x), x)
+})

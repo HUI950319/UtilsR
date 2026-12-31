@@ -89,6 +89,12 @@
 ._pr_escape <- function(text) {
   affected <- if (is.character(text)) {
     if (!is.object(text) && !length(text)) return(text)
+    if (length(text) > 1024L && !is.object(text)) {
+      first <- text[[1L]]
+      if (!is.na(first) && identical(first, text[[length(text)]]) &&
+          identical(first, text[[length(text) %/% 2L]]) &&
+          !grepl("[^ -~]", first, useBytes = TRUE) && isTRUE(all(text == first))) return(text)
+    }
     hit <- grep("[\n\r\t\b\f\v]", text, perl = TRUE, useBytes = TRUE)
     if (!length(hit)) return(text)
     hit
