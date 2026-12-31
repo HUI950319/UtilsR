@@ -3222,3 +3222,9 @@ test_that("Return sparse recode positions directly for one input row", {
   x <- factor("z", levels = letters)
   expect_identical(fct_cat(x, last = "z"), factor("last"))
 })
+
+test_that("Resolve a single sparse target without filtering a large unused label set", {
+  x <- factor(c(500, NA, 500), levels = 1:1000)
+  y <- fct_cat(x, x1 = 1L, x2 = 500L)
+  expect_identical(y, factor(c("x2", NA, "x2")))
+})

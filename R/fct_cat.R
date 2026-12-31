@@ -410,6 +410,9 @@ fct_cat <- function(x, ...,
     }
     if (identical(new_levels, target)) {
       target_id <- seq_along(target)
+    } else if (length(target) == 1L && is.null(attributes(target)) && is.null(attributes(new_levels))) {
+      new_levels <- new_levels[match(target, new_levels)]
+      target_id <- 1L
     } else {
       new_levels <- new_levels[new_levels %in% target]
       target_id <- if (identical(target, new_levels)) seq_along(target) else match(target, new_levels)
