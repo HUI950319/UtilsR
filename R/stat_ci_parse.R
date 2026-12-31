@@ -376,7 +376,7 @@ stat_ci_parse <- function(x,
         lo <- if (length(rescale)) l_s * work_scale else l_s
         hi <- if (length(rescale)) h_s * work_scale else h_s
       } else {
-        linear_rows <- which(valid & !is_exp)
+        linear_rows <- if (!length(exp_rows)) which(valid) else which(valid & !is_exp)
         if (length(rescale)) {
           scale <- work_scale[linear_rows]
           lo[linear_rows] <- l_s[linear_rows] * scale
