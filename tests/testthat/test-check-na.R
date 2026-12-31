@@ -3356,3 +3356,8 @@ test_that("Avoid a second vector scan for single-level factors missing in the mi
   x[1024L] <- NA
   expect_identical(.factor_tally(x)$counts, 2047L)
 })
+
+test_that("Detect empty sparse factors without allocating missing masks", {
+  x <- factor(rep(NA_character_, 80L), levels = as.character(1:200))
+  expect_identical(.factor_tally(x)$codes, integer())
+})

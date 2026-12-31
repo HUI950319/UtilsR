@@ -554,7 +554,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   }
   if (k > length(x)) {
     if (length(row_codes) && length(row_codes) < 1024L && is.na(row_codes[[1L]]) &&
-        is.na(row_codes[[length(row_codes)]]) && all(is.na(row_codes))) {
+        is.na(row_codes[[length(row_codes)]]) && max(0L, row_codes, na.rm = TRUE) == 0L) {
       return(list(codes = integer(), counts = integer(), row_codes = row_codes))
     }
     n <- length(row_codes)
