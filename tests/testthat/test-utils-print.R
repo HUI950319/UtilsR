@@ -4791,3 +4791,9 @@ test_that("Restrict the exact one check to probability columns containing unit p
   x <- c("0.4", "0.04", "5e-4", "0.01", NA_character_)
   expect_identical(plain_p_cells(x), c("0.4", "0.04*", "5e-4***", "0.01*", "NA"))
 })
+
+test_that("Skip near-cutoff refinement for validated integer probabilities", {
+  x <- c(0L, 1L, NA_integer_)
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("<0.001***", "1.000", "NA"))
+})
