@@ -254,7 +254,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
       all(vapply(args[-1L], rlang::is_reference, logical(1L), y = args[[1L]]))
     if (shared_flags) {
       flags <- args[[1L]]
-      both <- isTRUE(flags[[1L]] != flags[[n]])
+      both <- isTRUE(flags[[1L]] != flags[[n]]) ||
+        (n >= 1024L && isTRUE(flags[[1L]] != flags[[n %/% 2L]]))
       has_false <- both || isFALSE(flags[[1L]]) || isFALSE(flags[[n]]) || !all(flags, na.rm = TRUE)
       has_true <- both || isTRUE(flags[[1L]]) || isTRUE(flags[[n]]) || any(flags, na.rm = TRUE)
       codes <- if (has_false) 1L + flags else as.integer(flags)

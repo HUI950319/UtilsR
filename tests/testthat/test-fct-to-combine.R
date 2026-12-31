@@ -2579,3 +2579,9 @@ test_that("Verify a small decimal key set before grouping the entire combination
     expect_identical(out, factor(labels, levels = unique(labels[order(values, y)])))
   }
 })
+
+test_that("Use the midpoint to establish both shared flag levels", {
+  x <- replace(rep(FALSE, 2000), 1000, TRUE)
+  y <- fct_to_combine.default(x, x)
+  expect_identical(as.character(y), ifelse(is.na(x), NA_character_, paste(x, x, sep = " & ")))
+})
