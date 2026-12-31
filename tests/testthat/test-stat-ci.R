@@ -1436,3 +1436,8 @@ test_that("Format shared integer confidence fields without floating point conver
   x <- -650:650
   expect_identical(stat_ci(x, x, digits = 3L), sprintf("%.3f(%.3f)", x, x))
 })
+
+test_that("Avoid the negative zero scan for shared fields strictly below minus one", {
+  x <- -seq(1, 1300, by = .5)
+  expect_identical(stat_ci(x, x), sprintf("%.1f(%.1f)", x, x))
+})
