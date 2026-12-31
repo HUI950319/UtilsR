@@ -653,7 +653,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         tabulate(ids, nbins = length(observed))
       return(list(codes = observed, counts = counts, row_codes = row_codes))
     }
-    order_at <- if (n_observed == 2L && !anyNA(observed)) 2:1 else order(observed, na.last = NA)
+    order_at <- if (n_observed == 2L) 2:1 else order(observed, na.last = NA)
     counts <- if (unique_rows) rep.int(1L, length(order_at)) else
       tabulate(ids, nbins = length(observed))[order_at]
     return(list(codes = observed[order_at], counts = counts, row_codes = row_codes))

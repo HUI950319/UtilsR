@@ -3378,3 +3378,8 @@ test_that("Recover a second distant factor level directly from group ids", {
   expect_identical(p$codes, c(2L, 6000L))
   expect_identical(p$counts, c(550L, 551L))
 })
+
+test_that("Use the confirmed two-level span instead of checking missing codes twice", {
+  x <- factor(rep(c(5000, 3), 700), levels = 1:6000)
+  expect_identical(.factor_tally(x)$codes, c(3L, 5000L))
+})
