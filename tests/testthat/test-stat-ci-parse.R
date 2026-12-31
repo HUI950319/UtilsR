@@ -4562,3 +4562,8 @@ test_that("Skip expanding digit counts for minimum precision on integral interva
   x <- c("2 [1, 3]", "0 (-1, 1)")
   expect_identical(stat_ci_parse(x, level = .95, exp = FALSE), c("2.0 [1.0, 3.0]", "0.0 (-1.0, 1.0)"))
 })
+
+test_that("Normalize displayed signed zero without allocating a vector of positions", {
+  x <- c("-0.0001 (-1, 1)", "0 (-1, 1)")
+  expect_identical(stat_ci_parse(x, exp = FALSE, digits = 2L), rep("0.00 (-1.00, 1.00)", 2L))
+})

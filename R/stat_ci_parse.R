@@ -506,8 +506,7 @@ stat_ci_parse <- function(x,
     }
     away <- length(v) && if (isTRUE(v[[1L]] < 0)) isTRUE(max(v) < 0) else isTRUE(min(v) > 0)
     if (length(v) && !away) {
-      zero <- which(v == 0)
-      if (length(zero)) v[zero] <- 0    # -0 would print as "-0.00"
+      v[v == 0] <- 0    # -0 would print as "-0.00"
     }
     if (upper_digits > 7881L) .check_width(v, d, rounded = TRUE)
     if (length(d) == 1L && length(v) >= 128L) sprintf(sprintf("%%.%df", d), v) else
