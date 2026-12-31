@@ -5483,3 +5483,8 @@ test_that("Use the first logical color after leading gaps without a negated miss
   x <- c(rep(NA, 4096L), FALSE, TRUE, NA)
   expect_identical(.pal_discrete_levels(x), c("FALSE", "TRUE"))
 })
+
+test_that("Skip monotonicity probes for palette labels with a missing endpoint", {
+  x <- c(NA_character_, "green", "amber", "green")
+  expect_identical(.pal_discrete_levels(x), c("green", "amber"))
+})
