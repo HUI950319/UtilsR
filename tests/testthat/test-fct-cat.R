@@ -3116,3 +3116,8 @@ test_that("Check date endpoints before testing whether grouped dates are ordered
   x <- as.Date("2020-10-01") + c(NA, rep(1:5, 240))
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Read single reference labels without constructing a collapsed string", {
+  x <- factor(c("b", NA, "a"))
+  expect_identical(fct_cat(x, ref_idx = "b"), factor(c("b", NA, "Oth"), levels = c("b", "Oth")))
+})
