@@ -819,7 +819,7 @@ pr_badge <- function(key, value, bg = "blue", fg = "br_white") {
     valid & (less | (strict & equal))
   }
   strong <- if (numeric_input && isTRUE(smallest >= 0.001)) FALSE else below(0.001)
-  sig    <- !strong & below(0.05)
+  sig <- if (isFALSE(strong)) below(0.05) else !strong & below(0.05)
   txt <- ._pr_escape(txt)
   if (anyNA(txt)) txt[is.na(txt)] <- "NA"
   # without colour, stars carry the significance instead

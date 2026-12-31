@@ -4845,3 +4845,9 @@ test_that("Defer decimal suffix cleanup until a unit or strict comparison needs 
   out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
   expect_identical(out, c("0.0100*", "0.040*", "0.5000"))
 })
+
+test_that("Avoid intersecting significance masks with a known empty strong band", {
+  x <- c(.001, .05, .1, NA_real_)
+  out <- withr::with_options(list(cli.num_colors = 1L), ._p_cells(x))
+  expect_identical(out, c("0.001**", "0.050", "0.100", "NA"))
+})
