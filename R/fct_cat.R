@@ -775,8 +775,8 @@ fct_cat <- function(x, ...,
     } else if (.pal_use_unique(x)) {
       ids <- vctrs::vec_group_id(x)
       n_keys <- attr(ids, "n")
-      keys <- if (n_keys == length(x)) x else if (n_keys == 1L) x[1L] else
-        unique(x, nmax = n_keys)
+      keys <- if (n_keys == n) x else if (n_keys == 1L) x[1L] else
+        if (ids[[n_keys]] == n_keys) x[seq_len(n_keys)] else unique(x, nmax = n_keys)
       if (n_keys && isTRUE(keys[[1L]] <= keys[[n_keys]]) &&
           isFALSE(is.unsorted(keys, strictly = TRUE))) {
         distinct <- keys

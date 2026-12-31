@@ -3041,3 +3041,8 @@ test_that("Preserve NaN time labels when compacting repeated dates", {
     expect_identical(fct_cat(x), factor(x))
   }
 })
+
+test_that("Read a complete initial group dictionary without hashing repeated numbers", {
+  x <- rep(c(2.5, -1.5, 4.75, 3.5), 1024)
+  expect_identical(.as_factor(x), factor(x))
+})
