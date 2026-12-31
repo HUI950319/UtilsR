@@ -1824,3 +1824,9 @@ test_that("Use the last observation to reject fractional histogram candidates", 
   p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
   expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
 })
+
+test_that("Avoid probing integer histograms for a fractional midpoint", {
+  x <- replace(rep(as.double(1:10), 200), 1001, 3.5)
+  p <- stats::quantile(x, seq(0, 1, length.out = 6), na.rm = TRUE, names = FALSE)
+  expect_identical(fct_num(x, nbins = 5L), cut(x, p, labels = paste0("g", 1:5), include.lowest = TRUE))
+})
