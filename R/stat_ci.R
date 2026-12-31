@@ -131,7 +131,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       if (!all(keep)) inputs <- inputs[keep]
     }
     incomplete <- if (length(inputs) == 1L && !is.object(inputs[[1L]])) {
-      anyNA(inputs[[1L]])
+      is.na(inputs[[1L]][[length(inputs[[1L]])]]) || anyNA(inputs[[1L]])
     } else vapply(inputs, function(x) {
       is.object(x) || (length(x) >= 1024L && is.na(x[[length(x)]])) || anyNA(x)
     }, logical(1L))

@@ -1415,3 +1415,8 @@ test_that("Check both prior interval references without constructing a prefix li
   x <- c(1:1100, NA_integer_)
   expect_identical(stat_ci(x, x, x, digits = 0L, sep = ", ")[c(1L, 1101L)], c("1 (1, 1)", NA))
 })
+
+test_that("Use a missing final observation to bypass a shared-field scan", {
+  x <- c(1:1200, NA_integer_)
+  expect_identical(tail(stat_ci(x, x), 2L), c("1200.0(1200.0)", NA))
+})
