@@ -3076,3 +3076,8 @@ test_that("Recognize complete two-code integer factors without a frequency table
   x <- rep(c(0L, NA_integer_, 1L), 600)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Reuse run endpoints when reading grouped floating point values", {
+  x <- rep(c(-2.25, 0, 1.75), each = 700)
+  expect_identical(.as_factor(x), factor(x))
+})

@@ -746,7 +746,7 @@ fct_cat <- function(x, ...,
       sizes <- if ("vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         getExportedValue("vctrs", "vec_run_sizes")(x)
       } else diff(c(0L, which(x[-1L] != x[-n]), n))
-      distinct <- x[if (is.integer(x)) cumsum(sizes) else cumsum(sizes) - sizes + 1L]
+      distinct <- x[if (is.integer(x)) cumsum(sizes) else c(1L, 1L + cumsum(sizes[-length(sizes)]))]
       if (decreasing) distinct <- rev(distinct)
       codes <- rep.int(if (decreasing) seq.int(length(sizes), 1L) else seq_along(sizes), sizes)
     } else if (n >= 1024L &&
