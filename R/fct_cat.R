@@ -372,7 +372,9 @@ fct_cat <- function(x, ...,
     cli::cli_abort("New levels contain non-unique values: {.val {lvls[pos[duplicated(pos)]]}}.")
   }
 
-  sizes <- group_sizes %||% lengths(newlevels)
+  sizes <- group_sizes %||% if (length(newlevels) == 1L && !is.object(newlevels)) {
+    length(pos)
+  } else lengths(newlevels)
   mapped <- if (length(sizes) && sizes[[1L]] == 1L &&
       (length(sizes) == 1L || (min(sizes) == 1L && max(sizes) == 1L))) {
     names(newlevels)

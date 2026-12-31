@@ -3181,3 +3181,8 @@ test_that("Use a direct one-element code when reordering a single sparse observa
   y <- .relevel_factor(x, rev(letters))
   expect_identical(as.integer(y), 25L)
 })
+
+test_that("Use validated scalar recode lengths instead of rescanning the input list", {
+  x <- factor(c("b", "c", "a", NA))
+  expect_identical(fct_cat(x, first = 1:2), factor(c("first", "c", "first", NA), levels = c("first", "c")))
+})
