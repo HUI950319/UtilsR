@@ -851,6 +851,7 @@ plt_upset <- function(data,
       codes <- c(codes[marked < diff(boundaries)], codes[marked > 0L] + bits[sparse])
     }
     distinct <- unique(codes)
+    if (!one_sparse) return(length(distinct))
     return(length(distinct) - as.integer(0L %in% distinct))
   }
   # UpSet needs only observed, nonempty patterns. Compact very sparse row

@@ -2868,3 +2868,8 @@ test_that("Recurse on active set blocks without remapping through empty position
   x <- list(11:15, integer(), 1:3, 12:16, 3:4)
   expect_identical(.upset_observed_intersections(x), 6L)
 })
+
+test_that("Skip the zero pattern search after sweeping connected dense ranges", {
+  x <- list(2:9, 5:11, 7:13)
+  expect_identical(.upset_observed_intersections(x), 5L)
+})
