@@ -3207,3 +3207,8 @@ test_that("Skip a second missing scan when recoding all levels after an initial 
   x <- ordered(c(NA, rep(1:3, 450)))
   expect_identical(is.na(fct_cat(x, all = 1:3)), is.na(x))
 })
+
+test_that("Reuse the full recode order comparison across the observed-level checks", {
+  x <- factor(1:4)
+  expect_identical(as.integer(fct_cat(x, other = 3:4)), c(2L, 3L, 1L, 1L))
+})

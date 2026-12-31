@@ -477,14 +477,14 @@ fct_cat <- function(x, ...,
     attributes(x) <- .factor_attributes(x, character(), drop_scores = !identical(target, lvls))
     return(x)
   }
-  if (length(observed) == length(lvls) && identical(target, new_levels)) {
+  same_order <- identical(target, new_levels)
+  if (length(observed) == length(lvls) && same_order) {
     if (identical(target, lvls)) return(x)
     if (identical(class(x), "factor") || identical(class(x), c("ordered", "factor"))) {
       attributes(x) <- .factor_attributes(x, new_levels, old_levels = lvls)
       return(x)
     }
   }
-  same_order <- identical(target, new_levels)
   target_id <- if (same_order) seq_along(target) else match(target, new_levels)
   if (length(observed) != length(lvls)) {
     used <- logical(length(new_levels))
