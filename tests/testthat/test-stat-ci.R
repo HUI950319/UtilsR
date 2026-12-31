@@ -1420,3 +1420,9 @@ test_that("Use a missing final observation to bypass a shared-field scan", {
   x <- c(1:1200, NA_integer_)
   expect_identical(tail(stat_ci(x, x), 2L), c("1200.0(1200.0)", NA))
 })
+
+test_that("Skip repeated all-missing checks when the last interval row is present", {
+  x <- c(NA, 2:1025)
+  y <- c(1, NA, 3:1025)
+  expect_identical(stat_ci(x, y)[1:3], c(NA, NA, "3.0(3.0)"))
+})
