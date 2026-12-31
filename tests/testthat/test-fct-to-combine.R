@@ -2607,3 +2607,8 @@ test_that("Pass bare integer combination fields directly to factor encoding", {
   x <- c(2L, 100L, 9L, NA_integer_)
   expect_identical(fct_to_combine.default(x), factor(unname(x)))
 })
+
+test_that("Reject ordered decimal runs when either endpoint is missing", {
+  x <- c(rep(c(.5, .25), 600), NA_real_)
+  expect_identical(fct_to_combine.default(x), factor(unname(x)))
+})

@@ -310,7 +310,8 @@ fct_to_combine.default <- function(..., sep = " & ") {
         labels <- as.character(if (descending) rev(x) else x)
         codes <- if (descending) seq.int(n, 1L) else seq_along(x)
         if (!anyDuplicated(labels)) return(structure(codes, levels = labels, class = "factor"))
-      } else if (n >= 1024L && isFALSE(is.unsorted(ordered)) &&
+      } else if (n >= 1024L && !is.na(ordered[[1L]]) && !is.na(ordered[[n]]) &&
+                 isFALSE(is.unsorted(ordered)) &&
                  "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
         keys <- x[cumsum(sizes)]
