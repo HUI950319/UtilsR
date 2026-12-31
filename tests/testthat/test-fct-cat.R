@@ -3101,3 +3101,8 @@ test_that("Check middle logical values before scanning homogeneous factor endpoi
   x <- replace(rep(FALSE, 2000), 1000, TRUE)
   expect_identical(.as_factor(x), factor(x))
 })
+
+test_that("Use a single scalar for complete constant date factors", {
+  x <- rep(as.Date("2020-02-29"), 2000L)
+  expect_identical(.as_factor(x), factor(x))
+})

@@ -634,6 +634,13 @@ fct_cat <- function(x, ...,
     if (n >= 1024L && is.null(dim(x)) &&
         (identical(class(x), "Date") || identical(class(x), c("POSIXct", "POSIXt")))) {
       raw <- unclass(x)
+      if (isTRUE(raw[[1L]] == raw[[n]] && raw[[1L]] == raw[[n %/% 2L]] &&
+                 min(raw) == raw[[1L]] && max(raw) == raw[[1L]])) {
+        label <- as.character(x[1L])
+        if (!is.na(label)) {
+          return(structure(rep.int(1L, n), names = names(x), levels = unname(label), class = "factor"))
+        }
+      }
       decreasing <- isTRUE(raw[[1L]] > raw[[n]]) &&
         isFALSE(is.unsorted(-raw[seq.int(1L, n, length.out = 32L)]))
       ordered <- if (decreasing) -raw else raw
