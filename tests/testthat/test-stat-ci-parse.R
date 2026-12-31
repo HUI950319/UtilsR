@@ -4552,3 +4552,8 @@ test_that("Set exact null z scores without collecting integer row numbers", {
   x <- c("0 (-1, 1)", NA, "1 (0, 2)")
   expect_equal(stat_ci_parse(x, "p", exp = FALSE), c(1, NA, .05))
 })
+
+test_that("Reuse all scores when every two-sided probability underflows", {
+  x <- c("100 (99, 101)", "200 (199, 201)")
+  expect_identical(stat_ci_parse(x, "p", exp = FALSE), c(0, 0))
+})

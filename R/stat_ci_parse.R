@@ -438,7 +438,7 @@ stat_ci_parse <- function(x,
         if (isTRUE(pval == 0)) 1L
       } else if (min(Inf, pval, na.rm = TRUE) == 0) which(pval == 0)
       if (length(underflow)) {
-        scores <- z[underflow]
+        scores <- if (length(underflow) == length(z)) z else z[underflow]
         finite <- is.finite(scores)
         if (!all(finite)) {
           underflow <- underflow[finite]
