@@ -3366,3 +3366,8 @@ test_that("Return directly tabulated dense prefixes of small sparse dictionaries
   x <- factor(rep(c(3, 2, 1, NA), 20), levels = 1:100)
   expect_identical(.factor_tally(x)$counts, c(20L, 20L, 20L))
 })
+
+test_that("Reuse known edge gaps when counting a single observed sparse code", {
+  x <- factor(c(rep(1700, 1200L), NA), levels = 1:2000)
+  expect_identical(.factor_tally(x)$counts, 1200L)
+})
