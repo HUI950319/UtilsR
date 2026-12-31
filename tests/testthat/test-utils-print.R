@@ -4905,3 +4905,8 @@ test_that("Expand two clipped labels by direct indexing for complete shared enco
   x <- rep(c("long label", "short"), 700L)
   expect_identical(._pr_trim(x, 6L), rep(._pr_trim(x[1:2], 6L), 700L))
 })
+
+test_that("Return Latin tokens already within the character width without a substring copy", {
+  x <- enc2utf8("caf\u00e9")
+  expect_identical(._pr_wrap(x, 4L), x)
+})

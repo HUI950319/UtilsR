@@ -208,6 +208,7 @@
         Encoding(text) != "bytes" && validEnc(text) &&
         grepl("(*UTF)^[!-~\\x{00c0}-\\x{017f}]+$", enc2utf8(text), perl = TRUE)) {
       chars <- nchar(text)
+      if (chars <= width) return(text)
       first <- seq.int(1L, chars, by = width)
       return(substring(text, first, first + width - 1L))
     }
