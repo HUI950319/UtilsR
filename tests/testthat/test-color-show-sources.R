@@ -5541,3 +5541,8 @@ test_that("Reuse the channel minimum to detect uniform high-intensity samples", 
 test_that("Reuse bare integer vectors when computing palette positions", {
   expect_identical(.pal_numeric_positions(1:3, FALSE)$at, c(0, .5, 1))
 })
+
+test_that("Treat a missing first integer as incomplete in constant palette placement", {
+  x <- c(NA_integer_, 1:5)
+  expect_identical(.pal_constant_positions(x)$placed, is.finite(x))
+})
