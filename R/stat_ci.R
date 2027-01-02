@@ -278,7 +278,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
           ids <- vctrs::vec_group_id(keys)
           count <- attr(ids, "n")
           if (count < n / 2) {
-            first <- if (count == 1L) 1L else which(!duplicated(ids, nmax = count))
+            first <- if (count == 1L) 1L else if (count == 2L) c(1L, match(2L, ids)) else
+              which(!duplicated(ids, nmax = count))
             if (length(varying) == length(args)) args <- lapply(args, `[`, first) else
               args[varying] <- lapply(args[varying], `[`, first)
             text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))

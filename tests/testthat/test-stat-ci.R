@@ -1499,3 +1499,8 @@ test_that("Reuse the first argument pair comparison for aliased CI keys", {
   y <- x - 1
   expect_identical(stat_ci(x, y, x, sep = ", "), sprintf("%.2f (%.2f, %.2f)", x, y, x))
 })
+
+test_that("Read the first two CI groups without building a full duplicate mask", {
+  x <- rep(c(1.1, 2.2), 600L)
+  expect_identical(stat_ci(x, x + 0.1), rep(c("1.1(1.2)", "2.2(2.3)"), 600L))
+})
