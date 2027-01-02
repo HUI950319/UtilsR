@@ -318,7 +318,8 @@ stat_pval <- function(x,
       ._pr_shared_encoding(x)) {
     n <- length(x)
     first <- x[[1L]]
-    constant <- !is.na(first) && identical(first, x[[n]]) && isTRUE(all(x == first))
+    constant <- !is.na(first) && identical(first, x[[n]]) &&
+      identical(first, x[[n %/% 2L]]) && isTRUE(all(x == first))
     sizes <- if (!constant) {
       probe <- seq.int(1L, n - 1L, length.out = 32L)
       if (sum(x[probe] == x[probe + 1L], na.rm = TRUE) >= 24L &&

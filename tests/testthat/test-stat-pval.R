@@ -3249,3 +3249,9 @@ test_that("Limit repeated P-value trimming to dictionary entries with whitespace
   x <- rep(c("0.2", "  0.3\t", "0.4", NA_character_), 400L)
   expect_identical(.trim_pvalue_space(x), rep(c("0.2", "0.3", "0.4", NA_character_), 400L))
 })
+
+test_that("Skip a full constant comparison when the middle P-value differs", {
+  x <- rep("0.25", 2000L)
+  x[1000L] <- "0.5"
+  expect_identical(stat_pval(x), stat_pval(c("0.25", "0.5"))[1L + (x == "0.5")])
+})
