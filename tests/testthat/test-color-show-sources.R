@@ -5634,3 +5634,8 @@ test_that("Read a complete pair of discrete color labels without sorting", {
   x <- c(a = "m", b = "e")
   expect_identical(.pal_discrete_levels(x), c("m", "e"))
 })
+
+test_that("Avoid creating a missing text mask if the middle color label is present", {
+  x <- c(NA, rep("B", 1600L), NA)
+  expect_identical(.pal_discrete_levels(x), "B")
+})
