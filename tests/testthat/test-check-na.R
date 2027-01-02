@@ -3546,3 +3546,8 @@ test_that("Skip a completeness scan when the final joint cell is absent", {
   d <- data.frame(x = factor(rep(1:2, 2100L), levels = 1:4))
   expect_identical(.factor_cell_counts(d, "x", "n")$n, c(2100L, 2100L))
 })
+
+test_that("Decode full trailing grid coordinates with direct recycling when stride is one", {
+  d <- data.frame(a = factor(rep(1:2, 2100)), b = factor(rep(1:3, 1400)))
+  expect_identical(as.integer(.factor_cell_counts(d, names(d), "n")$b), rep(1:3, 2))
+})

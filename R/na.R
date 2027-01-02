@@ -840,7 +840,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     size <- sizes[[j]]
     leading <- length(varying) && j == varying[[1L]]
     codes <- if (size == 1L) constant else if (length(varying) == 1L) kept else
-      if (grid) rep(seq_len(size), each = stride, length.out = length(kept)) else
+      if (grid && stride == 1L) rep_len(seq_len(size), length(kept)) else
+        if (grid) rep(seq_len(size), each = stride, length.out = length(kept)) else
         if (leading) id + 1L else id %% size + 1L
     decoded[[j]] <- structure(codes, levels = levels(columns[[j]]), class = class(columns[[j]]))
     if (size > 1L && !leading) {
