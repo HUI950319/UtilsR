@@ -3507,3 +3507,8 @@ test_that("Count repeated marker labels by the sole unmarked value in complete t
   x <- rep(c("unknown", "?", "ok", "-"), 600L)
   expect_identical(.count_special_values(x), 1800)
 })
+
+test_that("Reduce one observed special factor level to its existing count", {
+  x <- factor(c("N/A", NA, "N/A"), levels = c("case", "N/A"))
+  expect_identical(.count_special_values(x), 2)
+})

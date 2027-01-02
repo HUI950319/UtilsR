@@ -542,6 +542,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     missing <- is.na(x)
     if (any(missing)) return(sum(tally$row_codes[!missing] %in% tally$codes[hit]) + 0)
   }
+  if (length(hit) == 1L) return(n[[1L]] + 0)
   sum(if (all(hit)) n else n[hit]) + 0
 }
 
