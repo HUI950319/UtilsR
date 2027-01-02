@@ -3416,3 +3416,9 @@ test_that("Count a decreasing sparse pair by swapping codes without constructing
   x <- factor(c("d", "a"), levels = letters)
   expect_identical(.factor_tally(x), list(codes = c(1L, 4L), counts = c(1L, 1L), row_codes = c(4L, 1L)))
 })
+
+test_that("Return the sole observed member of a sparse pair without matching missing rows", {
+  x <- factor(c(NA, "q"), levels = letters)
+  expect_identical(.factor_tally(x)$codes, 17L)
+  expect_identical(.factor_tally(rev(x))$counts, 1L)
+})

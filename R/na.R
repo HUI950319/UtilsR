@@ -562,6 +562,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
                     isFALSE(is.unsorted(row_codes, strictly = TRUE)))) {
       return(list(codes = row_codes, counts = rep.int(1L, n), row_codes = row_codes))
     }
+    if (n == 2L && (is.na(row_codes[[1L]]) || is.na(row_codes[[2L]]))) {
+      code <- if (is.na(row_codes[[1L]])) row_codes[[2L]] else row_codes[[1L]]
+      return(list(codes = code, counts = 1L, row_codes = row_codes))
+    }
     if (n == 2L && isTRUE(row_codes[[1L]] > row_codes[[2L]])) {
       return(list(codes = row_codes[2:1], counts = c(1L, 1L), row_codes = row_codes))
     }
