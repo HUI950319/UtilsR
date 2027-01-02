@@ -854,6 +854,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       first <- if (bins[[1L]] == 1L && bins[[slots]] == slots &&
                    identical(bins[seq_len(slots)], seq_len(slots))) {
         seq_len(slots)
+      } else if (bins[[1L]] == slots && bins[[slots]] == 1L &&
+                 identical(bins[seq_len(slots)], seq.int(slots, 1L))) {
+        seq_len(slots)
       } else which(!duplicated(bins, nmax = slots + 1L))
       keys <- bins[first]
       lookup <- if (is.null(attributes(bins)) && identical(keys, seq_along(keys))) bins else {

@@ -5584,3 +5584,10 @@ test_that("Build a reversed binary palette pair directly from the known endpoint
   x <- rep(c(0L, -1L), 700L)
   expect_identical(.pal_numeric_positions(x, FALSE)$at, c(1, 0))
 })
+
+test_that("Recognize descending initial palette cycles without hashing every row", {
+  x <- rep(5:1, 500L)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$index, rep(1:5, 500L))
+  expect_identical(p$at, (4:0) / 4)
+})
