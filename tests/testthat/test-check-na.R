@@ -3422,3 +3422,8 @@ test_that("Return the sole observed member of a sparse pair without matching mis
   expect_identical(.factor_tally(x)$codes, 17L)
   expect_identical(.factor_tally(rev(x))$counts, 1L)
 })
+
+test_that("Use integer sorting for unordered sparse factor codes", {
+  x <- factor(c("y", "m", NA, "a", "a"), levels = letters)
+  expect_identical(.factor_tally(x)$counts, c(2L, 1L, 1L))
+})
