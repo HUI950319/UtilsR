@@ -3536,3 +3536,8 @@ test_that("Read a single grouping cardinality without applying nlevels across a 
   d <- data.frame(x = factor(rep(c("a", "b"), 2100L)))
   expect_identical(.factor_cell_counts(d, "x", "total")$total, c(2100L, 2100L))
 })
+
+test_that("Reject an oversized leading factor before visiting the remaining dimensions", {
+  d <- data.frame(x = factor(1:4096), y = factor("abc"))
+  expect_null(.factor_cell_counts(d, names(d), "n"))
+})

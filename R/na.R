@@ -766,6 +766,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   n <- nrow(data)
   if (n < 4096L) return(NULL)
   columns <- if (identical(class(data), "data.frame") && identical(vars, names(data))) data else data[vars]
+  if (length(columns) > 1L && nlevels(columns[[1L]]) > min(4096L, n / 4L)) return(NULL)
   sizes <- if (length(columns) == 1L) nlevels(columns[[1L]]) else
     vapply(columns, nlevels, integer(1L))
   smallest <- min(Inf, sizes)
