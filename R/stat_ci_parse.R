@@ -673,7 +673,8 @@ stat_ci_parse <- function(x,
   uniform_ascii <- !is.null(first) && if (is.na(first)) {
     is.na(x[[n]]) && is.na(x[[n %/% 2L]]) && all(is.na(x))
   } else {
-    identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
+    identical(first, x[[n]]) && identical(first, x[[n %/% 2L]]) &&
+      grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
   }
   if (uniform_ascii && (is.na(first) || !nzchar(trimws(first)))) return(empty_match())
   rows <- if (uniform_ascii) integer() else

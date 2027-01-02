@@ -4585,3 +4585,9 @@ test_that("Check the middle CI row before allocating an all-missing mask", {
   x[512L] <- "2 (1, 3)"
   expect_identical(which(.ci_extract(x)$valid), 512L)
 })
+
+test_that("Avoid the constant CI scan when matching endpoints surround a different interval", {
+  x <- rep("1 (0, 2)", 1600L)
+  x[800L] <- "3 [2, 4]"
+  expect_identical(.ci_extract(x)$estimate[c(1L, 800L, 1600L)], c(1, 3, 1))
+})
