@@ -4579,3 +4579,9 @@ test_that("Avoid a full empty-string mask on CI failures with an occupied midpoi
   x[c(3L, 700L, 988L)] <- c("", "bad", "\t")
   expect_identical(.ci_unparsed_count(x), 1L)
 })
+
+test_that("Check the middle CI row before allocating an all-missing mask", {
+  x <- rep(NA_character_, 1024L)
+  x[512L] <- "2 (1, 3)"
+  expect_identical(which(.ci_extract(x)$valid), 512L)
+})

@@ -671,7 +671,7 @@ stat_ci_parse <- function(x,
   }
   first <- if (n >= 1024L && is.null(attributes(x))) x[[1L]]
   uniform_ascii <- !is.null(first) && if (is.na(first)) {
-    is.na(x[[n]]) && all(is.na(x))
+    is.na(x[[n]]) && is.na(x[[n %/% 2L]]) && all(is.na(x))
   } else {
     identical(first, x[[n]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(x == first))
   }
