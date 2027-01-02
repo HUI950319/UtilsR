@@ -3432,3 +3432,8 @@ test_that("Take the first distinct sparse pair in sorted order without rev", {
   x <- factor(c("z","h","z"), levels = letters)
   expect_identical(.factor_tally(x)$codes, c(8L, 26L))
 })
+
+test_that("Recognize complete adjacent sparse levels without a minimum count scan", {
+  x <- factor(rep(c(1499L, 1500L, NA_integer_), 400L), levels = 1:1800)
+  expect_identical(.factor_tally(x)$counts, c(400L, 400L))
+})

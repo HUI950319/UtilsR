@@ -626,7 +626,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
       } else if (last <= 4096L && last <= n / 4L) {
         tabulate(row_codes, nbins = last)[seq.int(first, last)]
       } else tabulate(row_codes - (first - 1L), nbins = span)
-      if (min(counts) > 0L) {
+      if (span == 2L || min(counts) > 0L) {
         return(list(codes = seq.int(first, last), counts = counts, row_codes = row_codes))
       }
       used <- which(counts > 0L)
