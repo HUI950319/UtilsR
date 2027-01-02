@@ -787,6 +787,8 @@ stat_pval <- function(x,
     paste0("0.", strrep("0", digits - padding), head)
   } else if (all(width >= places)) {
     paste0("0.", strrep("0", digits - width), head)
+  } else if (all(width <= places)) {
+    paste0("0.", strrep("0", digits - places), head, strrep("0", places - width))
   } else {
     paste0("0.", strrep("0", digits - pmax(places, width)),
            head, strrep("0", pmax(0L, places - width)))
