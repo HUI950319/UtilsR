@@ -240,6 +240,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
           keep <- rep.int(TRUE, length(key_args))
           for (i in seq_along(key_args)[-1L]) {
             keep[[i]] <- if (i == 2L) !rlang::is_reference(key_args[[1L]], key_args[[2L]]) else
+              if (i == 3L) !(rlang::is_reference(key_args[[1L]], key_args[[3L]]) ||
+                             (keep[[2L]] && rlang::is_reference(key_args[[2L]], key_args[[3L]]))) else
               !any(vapply(key_args[seq_len(i - 1L)], rlang::is_reference,
                           logical(1L), y = key_args[[i]]))
           }

@@ -1493,3 +1493,9 @@ test_that("Format constant integer intervals once without scanning for signed ze
   x <- rep(-3L, 1200L)
   expect_identical(stat_ci(x, x + 1L), rep("-3.0(-2.0)", 1200L))
 })
+
+test_that("Reuse the first argument pair comparison for aliased CI keys", {
+  x <- rep(c(3, 1, 4), 400L)
+  y <- x - 1
+  expect_identical(stat_ci(x, y, x, sep = ", "), sprintf("%.2f (%.2f, %.2f)", x, y, x))
+})
