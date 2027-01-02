@@ -3298,3 +3298,8 @@ test_that("Bound tiny P-values before allocating qualifying row indices", {
 test_that("Skip half-even suffix extraction when every tied coefficient ends in five", {
   expect_identical(.format_tiny_pvalues(c("2.5e-4", "3.5e-4"), 4L), c("0.0002", "0.0004"))
 })
+
+test_that("Reuse rounded widths when no coefficient ends in nine", {
+  expect_identical(.format_tiny_pvalues(c("1.6e-4", "1.26e-3", "3e-4"), 4L),
+                   c("0.0002", "0.0013", "0.0003"))
+})
