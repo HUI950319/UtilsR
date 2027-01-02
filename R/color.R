@@ -1094,7 +1094,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
             if (anyNA(keys)) keys <- keys[!is.na(keys)]
             if (length(keys) <= 1L || length(sizes) == 2L ||
                 isFALSE(is.unsorted(keys, strictly = TRUE))) return(as.character(keys))
-            return(unname(unique(keys)))
+            return(unique(keys))
           }
         }
       }

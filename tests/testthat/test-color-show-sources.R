@@ -5644,3 +5644,8 @@ test_that("Read grouped text keys from the first index of each palette run", {
   x <- rep(c("b", "a", "b"), c(550L, 610L, 500L))
   expect_identical(.pal_discrete_levels(x), c("b", "a"))
 })
+
+test_that("Avoid unname for a duplicate-free run dictionary returned by unique", {
+  x <- setNames(rep(c("z", "a", "z"), each = 410L), seq_len(1230L))
+  expect_identical(.pal_discrete_levels(x), c("z", "a"))
+})
