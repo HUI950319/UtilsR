@@ -88,7 +88,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
     }
     if (largest > 7881L) {
       if (smallest == largest && length(d) > 1L) d <- d[[1L]]
-      wide <- if (length(d) > 1L) which(d > 7881L)
+      wide <- if (length(d) > 1L && smallest <= 7881L) which(d > 7881L)
       checked <- list()
       for (values in list(...)) {
         if (!is.object(values)) {

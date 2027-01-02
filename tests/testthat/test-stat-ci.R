@@ -1456,3 +1456,9 @@ test_that("Start wide CI field reference checks with the second argument", {
   x <- 1
   expect_identical(nchar(stat_ci(x, x, digits = 7882L)), 15770L)
 })
+
+test_that("Use the known minimum CI precision when every row needs width checks", {
+  d <- c(7882L, 7883L)
+  x <- paste0("1.", strrep("0", d), " (0, 2)")
+  expect_identical(stat_ci(x, sep = ", "), sprintf("%.*f (%.*f, %.*f)", d, 1, d, 0, d, 2))
+})
