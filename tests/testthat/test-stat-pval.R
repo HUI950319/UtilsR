@@ -3294,3 +3294,7 @@ test_that("Bound tiny P-values before allocating qualifying row indices", {
   v <- c("1e-350", "1.7e-1000", "2e-7")
   expect_identical(.format_tiny_pvalues(v, 4L), rep("<0.0001", 3L))
 })
+
+test_that("Skip half-even suffix extraction when every tied coefficient ends in five", {
+  expect_identical(.format_tiny_pvalues(c("2.5e-4", "3.5e-4"), 4L), c("0.0002", "0.0004"))
+})
