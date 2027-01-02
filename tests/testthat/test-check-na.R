@@ -3442,3 +3442,10 @@ test_that("Use a central missing observation when counting a single sparse facto
   x <- factor(replace(rep(1999L, 1600L), 800L, NA_integer_), levels = 1:2000)
   expect_identical(.factor_tally(x)$counts, 1599L)
 })
+
+test_that("Use the initial factor dictionary when group ids form a complete prefix", {
+  x <- factor(rep(c(5000L, 2L, 80L, NA_integer_), 300L), levels = 1:6000)
+  tally <- .factor_tally(x)
+  expect_identical(tally$codes, c(2L, 80L, 5000L))
+  expect_identical(tally$counts, rep(300L, 3L))
+})
