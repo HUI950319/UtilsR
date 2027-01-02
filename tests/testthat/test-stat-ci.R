@@ -1467,3 +1467,9 @@ test_that("Stop large CI missing checks at a leading missing value", {
   x <- c(NA_real_, seq_len(1200L))
   expect_identical(stat_ci(x, seq_along(x))[1:2], c(NA, "1.0(2.0)"))
 })
+
+test_that("Skip the CI missingness object scan for a single shared ordinary field", {
+  x <- c(1:1100, NA_integer_)
+  out <- stat_ci(x, x, x, sep = ", ")
+  expect_identical(out[c(1L, 1101L)], c("1.00 (1.00, 1.00)", NA))
+})
