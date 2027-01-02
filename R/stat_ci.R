@@ -197,9 +197,10 @@ stat_ci <- function(x, y = NULL, z = NULL,
     reduced <- FALSE
     lens <- lengths(args)
     n <- max(lens, 0L)
-    if (all(lens %in% c(1L, n)) &&
+    equal_lengths <- all(lens == n)
+    if ((equal_lengths || all(lens %in% c(1L, n))) &&
         !any(vapply(args, is.object, logical(1)))) {
-      varying <- if (all(lens == n)) seq_along(args) else which(lens == n)
+      varying <- if (equal_lengths) seq_along(args) else which(lens == n)
       fields <- if (length(varying) == length(args)) args else args[varying]
       constant <- vapply(fields, function(x) {
         is.numeric(x) && isTRUE(x[[1L]] == x[[n]]) &&

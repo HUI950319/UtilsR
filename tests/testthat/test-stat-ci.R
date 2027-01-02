@@ -1482,3 +1482,9 @@ test_that("Use an interior observation before scanning a combined CI missing mas
 test_that("Return a cleaned single CI label without replacing a one-element slice", {
   expect_identical(stat_ci(c(a = -0.02), -0.3), c(a = "0.0(-0.3)"))
 })
+
+test_that("Detect equal CI field lengths before testing for scalar recycling", {
+  x <- seq_len(1100L)
+  expect_identical(stat_ci(x, x - 1L, x + 1L, sep = ", ", digits = 0L),
+                   sprintf("%d (%d, %d)", x, x - 1L, x + 1L))
+})
