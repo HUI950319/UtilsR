@@ -1509,3 +1509,9 @@ test_that("Detect negative-only shared CI fields before scanning their lower bou
   x <- -seq(1, 1300, length.out = 1400L)
   expect_identical(stat_ci(x, x), sprintf("%.1f(%.1f)", x, x))
 })
+
+test_that("Skip unreachable positive range scans for mixed negative CI columns", {
+  x <- seq(-1200, -1)
+  y <- seq(-0.01, -0.99, length.out = length(x))
+  expect_identical(stat_ci(x, y)[1L], "-1200.0(0.0)")
+})
