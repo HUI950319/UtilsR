@@ -1123,7 +1123,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       unique(if (!is.object(x) && !anyNA(x)) x else x[!is.na(x)])
   }
   if (is.object(values) || anyNA(values)) values <- values[!is.na(values)]
-  if (ordinary_text) return(unname(values))
+  if (ordinary_text) return(if (is.null(names(values)) && is.null(dimnames(values))) values else unname(values))
   labels <- if (is.character(values) && !is.object(values)) unname(values) else as.character(values)
   if (!(is.integer(values) && !is.object(values)) && anyDuplicated(labels)) {
     cli::cli_abort(c(

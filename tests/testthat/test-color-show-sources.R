@@ -5649,3 +5649,8 @@ test_that("Avoid unname for a duplicate-free run dictionary returned by unique",
   x <- setNames(rep(c("z", "a", "z"), each = 410L), seq_len(1230L))
   expect_identical(.pal_discrete_levels(x), c("z", "a"))
 })
+
+test_that("Reuse plain text discrete keys when no names are attached", {
+  x <- c("Y", "A", "A", "Z", "Y")
+  expect_identical(.pal_discrete_levels(x), c("Y", "A", "Z"))
+})
