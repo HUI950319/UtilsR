@@ -4619,3 +4619,9 @@ test_that("Reuse selected CI tokens when all marked punctuation requires transla
   x[2L] <- "1\uff080\uff0c2\uff09"
   expect_identical(which(.ci_extract(x)$valid), 2L)
 })
+
+test_that("Skip an empty CI period subscript when decorations contain only stars", {
+  res <- .ci_extract(c("1 (0, 2)**", "1 [0, 2]  "))
+  expect_identical(res$valid, c(TRUE, TRUE))
+  expect_identical(res$trailing, c(FALSE, FALSE))
+})
