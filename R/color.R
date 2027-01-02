@@ -770,7 +770,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     mask <- is.finite(values)
     if (is.null(attributes(mask))) mask else unname(mask)
   }
-  at <- if (complete || any(placed)) 0 else numeric()
+  at <- if (complete || (n && (placed[[1L]] || placed[[n]] || any(placed)))) 0 else numeric()
   list(n = n, placed = placed, at = at, index = NULL)
 }
 

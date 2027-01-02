@@ -5551,3 +5551,8 @@ test_that("Reuse an unnamed finite mask in constant palette placement", {
   x <- c(NA, 2, Inf, 4)
   expect_identical(.pal_constant_positions(x), list(n = 4L, placed = c(FALSE, TRUE, FALSE, TRUE), at = 0, index = NULL))
 })
+
+test_that("Avoid a finite mask scan when either end can be placed", {
+  expect_identical(.pal_constant_positions(c(1, NA, Inf))$at, 0)
+  expect_identical(.pal_constant_positions(numeric())$at, numeric())
+})
