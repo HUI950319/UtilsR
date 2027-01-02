@@ -5561,3 +5561,8 @@ test_that("Avoid min and max scans for a finite two-point numeric palette", {
   expect_identical(.pal_numeric_positions(c(6L, -1L), TRUE)$at, c(0, 1))
   expect_identical(.pal_numeric_positions(c(2, 2), TRUE)$at, .5)
 })
+
+test_that("Use a finite boundary to prove that numeric placement is nonempty", {
+  x <- c(NA, -Inf, 5, 8)
+  expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 1))
+})
