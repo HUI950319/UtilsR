@@ -3255,3 +3255,11 @@ test_that("Skip a full constant comparison when the middle P-value differs", {
   x[1000L] <- "0.5"
   expect_identical(stat_pval(x), stat_pval(c("0.25", "0.5"))[1L + (x == "0.5")])
 })
+
+test_that("Avoid a full character missing mask for P-values with an observed midpoint", {
+  x <- rep(NA_character_, 1026L)
+  x[513L] <- "0.50"
+  out <- stat_pval(x)
+  expect_identical(which(!is.na(out)), 513L)
+  expect_identical(out[[513L]], stat_pval("0.50"))
+})
