@@ -981,6 +981,7 @@ stat_ci_parse <- function(x,
   common <- if ((need_unit || need_digits) && length(hit) >= 1024L) {
     vapply(dec, function(values) {
       first <- values[[1L]]
+      if (length(values) == 1L) return(first)
       if (isTRUE(first == values[[length(values)]] &&
                  min(values) == first && max(values) == first)) first else NA_real_
     }, numeric(1L))

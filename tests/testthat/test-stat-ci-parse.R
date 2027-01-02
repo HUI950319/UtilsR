@@ -4652,3 +4652,10 @@ test_that("Compute undotted CI precision with one subtraction per exponent", {
   expect_identical(out$digits, c(3, 0))
   expect_equal(out$unit[1L, ], c(0.01, 0.001, 0.01))
 })
+
+test_that("Read scalar CI precision directly before comparing field extrema", {
+  x <- sprintf("%d (0.00, 2000)", seq_len(1024L))
+  res <- .ci_extract(x)
+  expect_identical(res$digits, rep(2, 1024L))
+  expect_equal(res$unit[, 2L], rep(0.01, 1024L))
+})
