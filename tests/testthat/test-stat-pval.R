@@ -3239,3 +3239,8 @@ test_that("Retain original exponent tokens when none of the Unicode rows are dec
   x <- c("3e-4", bad)
   expect_identical(.normalize_pvalue_exponent(x), x)
 })
+
+test_that("Update mixed Unicode exponents using their original indices in a full scan", {
+  x <- c(a = "1e\u22128", b = "\u22640.04", c = "3E\u20134")
+  expect_identical(.normalize_pvalue_exponent(x), c(a = "1e-8", b = "\u22640.04", c = "3E-4"))
+})

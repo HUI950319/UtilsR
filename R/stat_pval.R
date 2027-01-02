@@ -665,7 +665,10 @@ stat_pval <- function(x,
     text[rows] <- normalized
     return(text)
   }
-  if (length(hit)) text[rows[hit]] <- gsub(pattern, "\\1-", unicode[hit], perl = TRUE)
+  if (length(hit)) {
+    target <- if (length(unicode) == length(text)) hit else rows[hit]
+    text[target] <- gsub(pattern, "\\1-", unicode[hit], perl = TRUE)
+  }
   text
 }
 
