@@ -4646,3 +4646,9 @@ test_that("Bypass the CI separator comparison when the middle delimiter changes"
   x[512L] <- "512 (1 to 2000)"
   expect_identical(.ci_extract(x)$sep[c(511L, 512L, 513L)], c(", ", " to ", ", "))
 })
+
+test_that("Compute undotted CI precision with one subtraction per exponent", {
+  out <- .ci_extract(c("1e-2 (1e-3, 2e-2)", "3e0 (2e0, 4e0)"))
+  expect_identical(out$digits, c(3, 0))
+  expect_equal(out$unit[1L, ], c(0.01, 0.001, 0.01))
+})
