@@ -5566,3 +5566,9 @@ test_that("Use a finite boundary to prove that numeric placement is nonempty", {
   x <- c(NA, -Inf, 5, 8)
   expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 1))
 })
+
+test_that("Skip strict palette ordering checks when both numeric endpoints coincide", {
+  x <- rep(c(.1, .9, .1), 500L)
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$index, rep(c(1L, 2L, 1L), 500L))
+})

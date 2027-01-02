@@ -816,7 +816,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     isFALSE(is.unsorted(-values[seq.int(1L, length(values), length.out = 32L)]))
   ordered_keys <- if (decreasing) -values else values
   span <- ends[[2L]] - ends[[1L]]
-  ordered <- long && (!is.integer(values) || span >= length(values) - 1) &&
+  ordered <- long && values[[1L]] != values[[length(values)]] &&
+    (!is.integer(values) || span >= length(values) - 1) &&
     isFALSE(is.unsorted(ordered_keys, strictly = TRUE))
   # At most 256 keys guarantee repetition in the 1024-value sample.
   compact <- long && is.integer(values) && span <= 255L
