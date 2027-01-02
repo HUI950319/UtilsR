@@ -92,7 +92,7 @@ stat_ci <- function(x, y = NULL, z = NULL,
       checked <- list()
       for (values in list(...)) {
         if (!is.object(values)) {
-          if (any(vapply(checked, rlang::is_reference, logical(1L), y = values))) next
+          if (length(checked) && any(vapply(checked, rlang::is_reference, logical(1L), y = values))) next
           checked[[length(checked) + 1L]] <- values
         }
         bounds <- if (length(d) == 1L && length(values) >= 128L &&

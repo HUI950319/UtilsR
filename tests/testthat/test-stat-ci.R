@@ -1451,3 +1451,8 @@ test_that("Reuse valid numeric fields for partial confidence strings with duplic
   x <- c("1 (1, 1)", NA, "2 [2, 2]")
   expect_identical(stat_ci(x, sep = ", "), c("1 (1, 1)", NA, "2 (2, 2)"))
 })
+
+test_that("Start wide CI field reference checks with the second argument", {
+  x <- 1
+  expect_identical(nchar(stat_ci(x, x, digits = 7882L)), 15770L)
+})
