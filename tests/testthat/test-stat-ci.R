@@ -1504,3 +1504,8 @@ test_that("Read the first two CI groups without building a full duplicate mask",
   x <- rep(c(1.1, 2.2), 600L)
   expect_identical(stat_ci(x, x + 0.1), rep(c("1.1(1.2)", "2.2(2.3)"), 600L))
 })
+
+test_that("Detect negative-only shared CI fields before scanning their lower bound", {
+  x <- -seq(1, 1300, length.out = 1400L)
+  expect_identical(stat_ci(x, x), sprintf("%.1f(%.1f)", x, x))
+})
