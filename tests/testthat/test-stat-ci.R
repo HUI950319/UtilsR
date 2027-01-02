@@ -1478,3 +1478,7 @@ test_that("Use an interior observation before scanning a combined CI missing mas
   x <- c(NA_integer_, 2:1199, NA_integer_)
   expect_identical(which(is.na(stat_ci(x, x))), c(1L, 1200L))
 })
+
+test_that("Return a cleaned single CI label without replacing a one-element slice", {
+  expect_identical(stat_ci(c(a = -0.02), -0.3), c(a = "0.0(-0.3)"))
+})

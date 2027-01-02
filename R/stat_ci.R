@@ -173,7 +173,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
         return(text)
       }
       if (length(hit) == 1L) {
-        text[hit] <- gsub(pattern, "0", candidates, perl = TRUE)
+        clean <- gsub(pattern, "0", candidates, perl = TRUE)
+        if (length(text) == 1L) return(clean)
+        text[hit] <- clean
         return(text)
       }
       matches <- grep(pattern, candidates, perl = TRUE)
