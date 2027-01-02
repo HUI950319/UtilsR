@@ -5537,3 +5537,7 @@ test_that("Reuse the channel minimum to detect uniform high-intensity samples", 
   x[45L] <- .9
   expect_identical(.pal_linear_channel(x), ((x + .055) / 1.055)^2.4)
 })
+
+test_that("Reuse bare integer vectors when computing palette positions", {
+  expect_identical(.pal_numeric_positions(1:3, FALSE)$at, c(0, .5, 1))
+})
