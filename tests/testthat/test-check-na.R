@@ -3427,3 +3427,8 @@ test_that("Use integer sorting for unordered sparse factor codes", {
   x <- factor(c("y", "m", NA, "a", "a"), levels = letters)
   expect_identical(.factor_tally(x)$counts, c(2L, 1L, 1L))
 })
+
+test_that("Take the first distinct sparse pair in sorted order without rev", {
+  x <- factor(c("z","h","z"), levels = letters)
+  expect_identical(.factor_tally(x)$codes, c(8L, 26L))
+})

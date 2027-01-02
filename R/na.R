@@ -591,7 +591,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
         return(list(codes = code, counts = count, row_codes = row_codes))
       }
       observed <- if (length(distinct) == 2L) {
-        if (distinct[[1L]] < distinct[[2L]]) distinct else rev(distinct)
+        if (distinct[[1L]] < distinct[[2L]]) distinct else distinct[2:1]
       } else if (isFALSE(is.unsorted(distinct))) distinct else sort.int(distinct, na.last = NA)
       counts <- if (length(distinct) == n) {
         rep.int(1L, length(observed))
