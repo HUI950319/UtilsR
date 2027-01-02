@@ -5624,3 +5624,8 @@ test_that("Avoid rescanning a two-stop opaque hex ramp after both stops are vali
 test_that("Locate the first present logical color without computing a missing mask for a scalar", {
   expect_identical(.pal_discrete_levels(NA), character())
 })
+
+test_that("Use the midpoint to confirm a second logical palette level", {
+  x <- replace(rep(FALSE, 3000L), 1500L, TRUE)
+  expect_identical(.pal_discrete_levels(x), c("FALSE", "TRUE"))
+})
