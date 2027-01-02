@@ -5556,3 +5556,8 @@ test_that("Avoid a finite mask scan when either end can be placed", {
   expect_identical(.pal_constant_positions(c(1, NA, Inf))$at, 0)
   expect_identical(.pal_constant_positions(numeric())$at, numeric())
 })
+
+test_that("Avoid min and max scans for a finite two-point numeric palette", {
+  expect_identical(.pal_numeric_positions(c(6L, -1L), TRUE)$at, c(0, 1))
+  expect_identical(.pal_numeric_positions(c(2, 2), TRUE)$at, .5)
+})
