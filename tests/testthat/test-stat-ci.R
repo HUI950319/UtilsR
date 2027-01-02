@@ -1488,3 +1488,8 @@ test_that("Detect equal CI field lengths before testing for scalar recycling", {
   expect_identical(stat_ci(x, x - 1L, x + 1L, sep = ", ", digits = 0L),
                    sprintf("%d (%d, %d)", x, x - 1L, x + 1L))
 })
+
+test_that("Format constant integer intervals once without scanning for signed zero", {
+  x <- rep(-3L, 1200L)
+  expect_identical(stat_ci(x, x + 1L), rep("-3.0(-2.0)", 1200L))
+})

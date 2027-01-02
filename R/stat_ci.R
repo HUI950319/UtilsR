@@ -210,7 +210,8 @@ stat_ci <- function(x, y = NULL, z = NULL,
       if (all(constant)) {
         if (length(varying) == length(args)) args <- lapply(fields, `[[`, 1L) else
           args[varying] <- lapply(fields, `[`, 1L)
-        text <- .drop_signed_zero(do.call(sprintf, c(list(fmt), args)))
+        text <- do.call(sprintf, c(list(fmt), args))
+        if (!all(vapply(args, is.integer, logical(1L)))) text <- .drop_signed_zero(text)
         return(rep.int(text, n))
       }
       distinct_rows <- FALSE
