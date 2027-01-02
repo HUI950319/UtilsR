@@ -3411,3 +3411,8 @@ test_that("Detect missing first rows in a one-level factor before scanning codes
   x <- factor(c(NA, rep("a", 1024L)))
   expect_identical(.factor_tally(x)$counts, 1024L)
 })
+
+test_that("Count a decreasing sparse pair by swapping codes without constructing a dictionary", {
+  x <- factor(c("d", "a"), levels = letters)
+  expect_identical(.factor_tally(x), list(codes = c(1L, 4L), counts = c(1L, 1L), row_codes = c(4L, 1L)))
+})
