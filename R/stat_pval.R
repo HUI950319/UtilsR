@@ -831,7 +831,7 @@ stat_pval <- function(x,
   if (n == 1L && isTRUE(positions[[1L]] < 0L)) return(list(mantissa = text, exponent = 0))
   first <- if (!is.null(positions)) min(positions)
   if (isTRUE(first > 0L) && is.vector(text, mode = "character")) {
-    if (positions[[1L]] == positions[[n]] && first == max(positions)) positions <- first
+    if (positions[[1L]] == first && positions[[n]] == first && first == max(positions)) positions <- first
     exponent <- substring(text, positions + 1L)
     first_exponent <- exponent[[1L]]
     power <- if (identical(first_exponent, exponent[[n]]) && all(exponent == first_exponent)) {
