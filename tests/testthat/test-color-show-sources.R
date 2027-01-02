@@ -5615,3 +5615,8 @@ test_that("Use the finite constant position directly for one-color ramps", {
   x <- c(1, NA, 3)
   expect_identical(.pal_apply_positions("red", .pal_constant_positions(x), 1), c("#FF0000", NA, "#FF0000"))
 })
+
+test_that("Avoid rescanning a two-stop opaque hex ramp after both stops are validated", {
+  x <- c("#010203", "#112233")
+  expect_identical(.pal_ramp(x, c(0, 1), 1), x)
+})
