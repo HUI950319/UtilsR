@@ -74,5 +74,5 @@ Other console display:
 ``` r
 .cat_message("Loading simulated data", verbose = FALSE)
 .cat_message("Saved forest.pdf", type = "success", style = "chip")
-#> [2026-12-31 23:32:05]  DONE  Saved forest.pdf
+#> [2027-01-02 01:17:36]  DONE  Saved forest.pdf
 ```
