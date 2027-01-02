@@ -5663,3 +5663,7 @@ test_that("Compare a pair of numeric color labels directly before reporting coll
   expect_identical(.pal_discrete_levels(c(.2, .1, .1)), c("0.2", "0.1"))
   expect_error(.pal_discrete_levels(c(1, 1 + .Machine$double.eps)), "same discrete colour")
 })
+
+test_that("Reject descending integer palette probes without hashing distinct values", {
+  expect_false(.pal_use_unique(10000:1))
+})
