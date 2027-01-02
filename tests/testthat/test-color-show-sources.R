@@ -5610,3 +5610,8 @@ test_that("Avoid deduplication for two distinct normalized color runs", {
   expect_identical(p$at, c(1, 0))
   expect_null(p$index)
 })
+
+test_that("Use the finite constant position directly for one-color ramps", {
+  x <- c(1, NA, 3)
+  expect_identical(.pal_apply_positions("red", .pal_constant_positions(x), 1), c("#FF0000", NA, "#FF0000"))
+})

@@ -928,7 +928,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   n <- mapping$n
   if (!length(mapping$at)) return(rep(NA_character_, n))
   if (length(cols) == 1L) {
-    colours <- .pal_ramp(cols, mapping$at[1L], alpha, size)
+    colours <- .pal_ramp(cols, if (length(mapping$at) == 1L) mapping$at else mapping$at[1L], alpha, size)
   } else {
     colours <- .pal_ramp(cols, mapping$at, alpha, size)
     if (!is.null(mapping$index)) colours <- colours[mapping$index]
