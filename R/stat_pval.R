@@ -688,7 +688,7 @@ stat_pval <- function(x,
   }
   widths <- nchar(coefficients)
   power <- parts$exponent - decimals + widths - 1L
-  rows <- which(widths > 0L & power >= -digits)
+  rows <- if (!isTRUE(max(power) < -digits)) which(widths > 0L & power >= -digits)
   if (length(rows) < length(text)) {
     bound <- paste0("<0.", strrep("0", digits - 1L), "1")
     out <- rep.int(bound, length(text))

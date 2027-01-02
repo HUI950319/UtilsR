@@ -3289,3 +3289,8 @@ test_that("Detect an interior mantissa length change before scanning all exponen
 test_that("Avoid scanning identical exponent suffixes on a single scientific token", {
   expect_identical(.pvalue_decimal_parts("2.5E-320"), list(mantissa = "2.5", exponent = -320))
 })
+
+test_that("Bound tiny P-values before allocating qualifying row indices", {
+  v <- c("1e-350", "1.7e-1000", "2e-7")
+  expect_identical(.format_tiny_pvalues(v, 4L), rep("<0.0001", 3L))
+})
