@@ -3244,3 +3244,8 @@ test_that("Update mixed Unicode exponents using their original indices in a full
   x <- c(a = "1e\u22128", b = "\u22640.04", c = "3E\u20134")
   expect_identical(.normalize_pvalue_exponent(x), c(a = "1e-8", b = "\u22640.04", c = "3E-4"))
 })
+
+test_that("Limit repeated P-value trimming to dictionary entries with whitespace", {
+  x <- rep(c("0.2", "  0.3\t", "0.4", NA_character_), 400L)
+  expect_identical(.trim_pvalue_space(x), rep(c("0.2", "0.3", "0.4", NA_character_), 400L))
+})
