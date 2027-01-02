@@ -1515,3 +1515,8 @@ test_that("Skip unreachable positive range scans for mixed negative CI columns",
   y <- seq(-0.01, -0.99, length.out = length(x))
   expect_identical(stat_ci(x, y)[1L], "-1200.0(0.0)")
 })
+
+test_that("Skip trailing text counts for entirely unparsed CI labels", {
+  x <- c(a = NA_character_, b = "  ", c = "")
+  expect_identical(stat_ci(x), x)
+})

@@ -371,13 +371,13 @@ stat_ci <- function(x, y = NULL, z = NULL,
         cli::cli_warn("{n_fail} element{?s} could not be parsed as CI string{?s} and {?was/were} returned as-is.")
       }
     }
+    if (!complete && !any_valid) return(x)
     n_tail <- sum(parsed$trailing)
     if (n_tail > 0L) {
       cli::cli_warn("{n_tail} element{?s} had trailing text after the closing bracket, which was dropped.")
     }
 
     # Format mixed precisions in one vectorized call.
-    if (!complete && !any_valid) return(x)
     if (!complete) {
       if (length(valid) >= 1024L && !is.object(x)) valid <- which(valid)
       if (length(d) > 1L) {
