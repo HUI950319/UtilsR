@@ -442,7 +442,9 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (n >= 1024L && is.character(x) &&
         (anyNA(x[[n]]) || anyNA(x[[n %/% 2L]]))) return(sum(is.na(x)))
     check_ends <- n >= 1024L && (is.logical(x) || is.numeric(x)) && is.null(dim(x))
-    probe <- if (check_ends) x[c(1L, n %/% 2L, n)]
+    probe <- if (check_ends) {
+      if (is.null(names(x))) x[c(1L, n %/% 2L, n)] else c(x[[1L]], x[[n %/% 2L]], x[[n]])
+    }
     sampled_missing <- check_ends && anyNA(probe)
     if (!sampled_missing && !anyNA(x)) return(0L)
     if (sampled_missing && all(is.na(probe)) &&

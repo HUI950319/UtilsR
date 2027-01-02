@@ -3487,3 +3487,8 @@ test_that("Use the centre of a character column to avoid scanning for a known mi
   x <- replace(rep("abc", 2000), 1000, NA_character_)
   expect_identical(.count_missing_values(x), 1L)
 })
+
+test_that("Probe integer missingness without allocating a subset of names", {
+  x <- setNames(c(rep(4L, 1600L), NA_integer_), rep("v", 1601L))
+  expect_identical(.count_missing_values(x), 1L)
+})
