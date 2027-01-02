@@ -4567,3 +4567,9 @@ test_that("Normalize displayed signed zero without allocating a vector of positi
   x <- c("-0.0001 (-1, 1)", "0 (-1, 1)")
   expect_identical(stat_ci_parse(x, exp = FALSE, digits = 2L), rep("0.00 (-1.00, 1.00)", 2L))
 })
+
+test_that("Reject a uniform failure count when the middle CI token differs", {
+  x <- rep("?", 2048L)
+  x[1024L] <- " "
+  expect_identical(.ci_unparsed_count(x), 2047L)
+})

@@ -641,7 +641,7 @@ stat_ci_parse <- function(x,
   if (n >= 1024L) {
     first <- text[[1L]]
     if (!is.na(first) && identical(first, text[[n]]) &&
-        grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(text == first))) {
+        identical(first, text[[n %/% 2L]]) && grepl("^[ -~]*$", first, useBytes = TRUE) && isTRUE(all(text == first))) {
       return(if (nzchar(trimws(first))) n else 0L)
     }
     if (!isTRUE(nzchar(first, keepNA = TRUE)) && !isTRUE(nzchar(text[[n]], keepNA = TRUE)) &&
