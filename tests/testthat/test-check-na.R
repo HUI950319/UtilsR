@@ -3449,3 +3449,8 @@ test_that("Use the initial factor dictionary when group ids form a complete pref
   expect_identical(tally$codes, c(2L, 80L, 5000L))
   expect_identical(tally$counts, rep(300L, 3L))
 })
+
+test_that("Read a second sparse code from the next row before searching group ids", {
+  x <- factor(c(rep(c(5500L, 1L), 550L), 5500L), levels = 1:6000)
+  expect_identical(.factor_tally(x)$counts, c(550L, 551L))
+})
