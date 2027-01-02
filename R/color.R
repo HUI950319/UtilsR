@@ -869,8 +869,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       ids <- vctrs::vec_group_id(values)
       n_keys <- attr(ids, "n")
       if (n_keys < length(values) / 2) {
-        values <- if (n_keys == 2L) values[c(1L, match(2L, ids))] else
-          values[!duplicated(ids, nmax = n_keys)]
+        values <- if (ids[[n_keys]] == n_keys) values[seq_len(n_keys)] else
+          if (n_keys == 2L) values[c(1L, match(2L, ids))] else
+            values[!duplicated(ids, nmax = n_keys)]
         lookup <- as.integer(ids)
       }
     }

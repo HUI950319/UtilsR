@@ -5591,3 +5591,10 @@ test_that("Recognize descending initial palette cycles without hashing every row
   expect_identical(p$index, rep(1:5, 500L))
   expect_identical(p$at, (4:0) / 4)
 })
+
+test_that("Use lookup ids to gather the initial palette keys in one slice", {
+  x <- rep(c(4.5, .5, 2.5), 500L)
+  p <- .pal_numeric_positions(x, TRUE)
+  expect_identical(p$at, c(0, 1, .5))
+  expect_identical(p$index, rep(1:3, 500L))
+})
