@@ -829,7 +829,8 @@ stat_ci_parse <- function(x,
                space, "+to", space, "+)", num, space, "*([])])")
   matched <- regexpr(re, xs, perl = TRUE)
   mixed <- n > 1L && isTRUE((matched[[1L]] > 0L) != (matched[[n]] > 0L))
-  hit <- if (mixed) which(matched > 0L) else if (n && isTRUE(min(matched) > 0L)) seq_len(n) else
+  hit <- if (mixed) which(matched > 0L) else if (n && isTRUE(matched[[1L]] > 0L) &&
+      isTRUE(min(matched) > 0L)) seq_len(n) else
     if (n && isTRUE(max(matched) < 1L)) integer() else which(matched > 0L)
   if (!length(hit)) return(empty_match())
   starts <- attr(matched, "capture.start")
