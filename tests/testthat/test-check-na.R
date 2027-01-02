@@ -3531,3 +3531,8 @@ test_that("Match the second marker directly on unmatched labels for two patterns
 test_that("Fill a complete custom marker match in place instead of allocating a logical vector", {
   expect_identical(.is_special_value(c("A", "B"), c("no", "[ab]", "other")), c(TRUE, TRUE))
 })
+
+test_that("Read a single grouping cardinality without applying nlevels across a list", {
+  d <- data.frame(x = factor(rep(c("a", "b"), 2100L)))
+  expect_identical(.factor_cell_counts(d, "x", "total")$total, c(2100L, 2100L))
+})
