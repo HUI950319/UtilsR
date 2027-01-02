@@ -4613,3 +4613,9 @@ test_that("Reuse repeated scalar CI fields without gathering every dictionary in
   expect_identical(res$open, rep("(", 1400L))
   expect_identical(res$estimate, rep(c(1, 3), 700L))
 })
+
+test_that("Reuse selected CI tokens when all marked punctuation requires translation", {
+  x <- sprintf("row-%d", seq_len(1024L))
+  x[2L] <- "1\uff080\uff0c2\uff09"
+  expect_identical(which(.ci_extract(x)$valid), 2L)
+})
