@@ -3482,3 +3482,8 @@ test_that("Reuse consecutive run starts for descending level runs in large dicti
   expect_identical(tally$codes, c(1L, 83L, 9000L))
   expect_identical(tally$counts, c(2500L, 3000L, 4000L))
 })
+
+test_that("Use the centre of a character column to avoid scanning for a known missing value", {
+  x <- replace(rep("abc", 2000), 1000, NA_character_)
+  expect_identical(.count_missing_values(x), 1L)
+})
