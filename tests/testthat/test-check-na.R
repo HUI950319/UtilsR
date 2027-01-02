@@ -3502,3 +3502,8 @@ test_that("Count two distinct adjacent special marker runs by their lengths", {
   x <- rep(c("unknown", "case"), c(700, 900))
   expect_identical(.count_special_values(x), 700)
 })
+
+test_that("Count repeated marker labels by the sole unmarked value in complete text", {
+  x <- rep(c("unknown", "?", "ok", "-"), 600L)
+  expect_identical(.count_special_values(x), 1800)
+})

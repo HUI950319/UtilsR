@@ -529,6 +529,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (!is.object(x) && length(x) == length(u)) return(n_markers + 0)
     if (n_markers == length(u) - 1L && !is.object(x) && is.null(dim(x)) &&
         is.na(u[!hit])) return(length(x) - .count_missing_values(x) + 0)
+    if (n_markers > 1L && n_markers == length(u) - 1L && !is.object(x) &&
+        is.null(dim(x)) && !anyNA(u)) return(sum(x != u[!hit], na.rm = TRUE) + 0)
     markers <- u[hit]
     if (!is.object(x) && n_markers == 1L) return(sum(x == markers, na.rm = TRUE) + 0)
     return(sum(x %in% markers) + 0)
