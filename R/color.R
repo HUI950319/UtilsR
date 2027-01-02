@@ -1073,6 +1073,9 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     n <- length(x)
     if (n <= 1L) return(if (!n || is.na(x[[1L]])) character() else x[[1L]])
     first <- x[[1L]]
+    if (n == 2L && is.null(dim(x)) && !is.na(first) && !is.na(x[[2L]]) && !identical(first, x[[2L]])) {
+      return(as.character(x))
+    }
     if (!is.na(first) && !is.na(x[[n]]) && !identical(first, x[[n]]) &&
         isFALSE(is.unsorted(x, strictly = TRUE))) {
       return(if (is.null(names(x))) x else unname(x))

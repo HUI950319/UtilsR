@@ -5629,3 +5629,8 @@ test_that("Use the midpoint to confirm a second logical palette level", {
   x <- replace(rep(FALSE, 3000L), 1500L, TRUE)
   expect_identical(.pal_discrete_levels(x), c("FALSE", "TRUE"))
 })
+
+test_that("Read a complete pair of discrete color labels without sorting", {
+  x <- c(a = "m", b = "e")
+  expect_identical(.pal_discrete_levels(x), c("m", "e"))
+})
