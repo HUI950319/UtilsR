@@ -870,7 +870,10 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       n_keys <- attr(ids, "n")
       if (n_keys < length(values) / 2) {
         values <- if (ids[[n_keys]] == n_keys) values[seq_len(n_keys)] else
-          if (n_keys == 2L) values[c(1L, match(2L, ids))] else
+          if (n_keys == 2L) {
+            second <- if (is.integer(values) && ids[[length(ids)]] == 2L) length(ids) else match(2L, ids)
+            values[c(1L, second)]
+          } else
             values[!duplicated(ids, nmax = n_keys)]
         lookup <- as.integer(ids)
       }

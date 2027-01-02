@@ -5598,3 +5598,8 @@ test_that("Use lookup ids to gather the initial palette keys in one slice", {
   expect_identical(p$at, c(0, 1, .5))
   expect_identical(p$index, rep(1:3, 500L))
 })
+
+test_that("Read a repeated numeric pair without searching for the second id at a known endpoint", {
+  x <- rep(c(1L, 1L, 1000L), 400L)
+  expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 1))
+})
