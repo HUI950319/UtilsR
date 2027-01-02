@@ -942,6 +942,7 @@ stat_ci_parse <- function(x,
     raw_separator <- g[[4L]]
     n_separators <- length(raw_separator)
     repeated <- n_separators >= 1024L && identical(raw_separator[[1L]], raw_separator[[n_separators]]) &&
+      identical(raw_separator[[1L]], raw_separator[[n_separators %/% 2L]]) &&
       isTRUE(all(raw_separator == raw_separator[[1L]]))
     if (repeated) raw_separator <- raw_separator[[1L]]
     separators <- unname(styles[raw_separator])

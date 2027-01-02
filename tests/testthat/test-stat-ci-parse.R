@@ -4640,3 +4640,9 @@ test_that("Avoid retaining bracket labels on partial CI matches when style is di
   expect_identical(out$valid, c(FALSE, TRUE))
   expect_null(out$open)
 })
+
+test_that("Bypass the CI separator comparison when the middle delimiter changes", {
+  x <- sprintf("%d (1, 2000)", seq_len(1024L))
+  x[512L] <- "512 (1 to 2000)"
+  expect_identical(.ci_extract(x)$sep[c(511L, 512L, 513L)], c(", ", " to ", ", "))
+})
