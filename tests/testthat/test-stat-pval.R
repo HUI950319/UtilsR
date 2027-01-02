@@ -3276,3 +3276,7 @@ test_that("Check simple scientific token storage without building an attribute n
   x <- c(a = "4e-9", b = "17E-8")
   expect_identical(.pvalue_decimal_parts(x), list(mantissa = c(a = "4", b = "17"), exponent = c(-9, -8)))
 })
+
+test_that("Bypass exponent matching for one fixed-point token without a separator", {
+  expect_identical(.pvalue_decimal_parts(c(p = ".005")), list(mantissa = c(p = ".005"), exponent = 0))
+})

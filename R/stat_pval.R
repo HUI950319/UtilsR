@@ -828,6 +828,7 @@ stat_pval <- function(x,
       sum(grepl("[eE]", text[seq.int(1L, n, length.out = 64L)], useBytes = TRUE)) >= 8L)) {
     regexpr("[eE]", text, useBytes = TRUE)
   }
+  if (n == 1L && isTRUE(positions[[1L]] < 0L)) return(list(mantissa = text, exponent = 0))
   first <- if (!is.null(positions)) min(positions)
   if (isTRUE(first > 0L) && is.vector(text, mode = "character")) {
     if (positions[[1L]] == positions[[n]] && first == max(positions)) positions <- first
