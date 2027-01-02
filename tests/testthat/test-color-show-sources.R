@@ -5572,3 +5572,10 @@ test_that("Skip strict palette ordering checks when both numeric endpoints coinc
   p <- .pal_numeric_positions(x, FALSE)
   expect_identical(p$index, rep(c(1L, 2L, 1L), 500L))
 })
+
+test_that("Extract repeated decimal palette keys at cumulative run starts", {
+  x <- rep(c(5.5, 2.5, -.5), c(700L, 600L, 500L))
+  p <- .pal_numeric_positions(x, FALSE)
+  expect_identical(p$at, c(1, .5, 0))
+  expect_identical(p$repeats, c(700L, 600L, 500L))
+})
