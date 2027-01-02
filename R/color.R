@@ -1125,7 +1125,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   if (is.object(values) || anyNA(values)) values <- values[!is.na(values)]
   if (ordinary_text) return(if (is.null(names(values)) && is.null(dimnames(values))) values else unname(values))
   labels <- if (is.character(values) && !is.object(values)) unname(values) else as.character(values)
-  if (length(labels) > 1L && !(is.integer(values) && !is.object(values)) && anyDuplicated(labels)) {
+  if (length(labels) > 1L && !(is.integer(values) && !is.object(values)) &&
+      (if (length(labels) == 2L) identical(labels[[1L]], labels[[2L]]) else anyDuplicated(labels))) {
     cli::cli_abort(c(
       "Distinct values of {.arg x} produce the same discrete colour name.",
       "i" = "Convert {.arg x} to explicit unique labels before mapping."

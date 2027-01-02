@@ -5658,3 +5658,8 @@ test_that("Reuse plain text discrete keys when no names are attached", {
 test_that("Skip duplicate label detection for a singleton numeric color level", {
   expect_identical(.pal_discrete_levels(c(2.5, 2.5, NA)), "2.5")
 })
+
+test_that("Compare a pair of numeric color labels directly before reporting collisions", {
+  expect_identical(.pal_discrete_levels(c(.2, .1, .1)), c("0.2", "0.1"))
+  expect_error(.pal_discrete_levels(c(1, 1 + .Machine$double.eps)), "same discrete colour")
+})
