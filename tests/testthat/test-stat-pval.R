@@ -3303,3 +3303,7 @@ test_that("Reuse rounded widths when no coefficient ends in nine", {
   expect_identical(.format_tiny_pvalues(c("1.6e-4", "1.26e-3", "3e-4"), 4L),
                    c("0.0002", "0.0013", "0.0003"))
 })
+
+test_that("Build single-place rounded P-values without empty prefixes and padding", {
+  expect_identical(.format_tiny_pvalues(c("8.6e-4", "9.6e-4"), 4L), c("0.0009", "0.0010"))
+})

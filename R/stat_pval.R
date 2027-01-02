@@ -772,9 +772,12 @@ stat_pval <- function(x,
         target <- increment
       }
       whole <- ordered && !has_carry
-      incremented <- paste0(
+      target_places <- if (whole) places else places[target]
+      incremented <- if (all(target_places == 1L)) {
+        as.character(as.integer(value) + 1L)
+      } else paste0(
         substring(value, 1L, final - 1L), as.integer(substring(value, final, final)) + 1L,
-        strrep("0", (if (whole) places else places[target]) - final)
+        strrep("0", target_places - final)
       )
       if (whole) head <- incremented else head[target] <- incremented
     }
