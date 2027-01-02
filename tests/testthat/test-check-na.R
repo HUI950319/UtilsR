@@ -3401,3 +3401,8 @@ test_that("Locate interior factor aliases without copying the selected data fram
   expect_identical(out$alias, out$y)
   expect_identical(out$n, rep(512L, 8L))
 })
+
+test_that("Count singleton factor rows directly when only one level exists", {
+  x <- factor(NA, levels = "u")
+  expect_identical(.factor_tally(x), list(codes = integer(), counts = integer(), row_codes = NA_integer_))
+})
