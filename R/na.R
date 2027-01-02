@@ -700,11 +700,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     if (repeated && isFALSE(is.unsorted(if (decreasing) -row_codes else row_codes)) &&
         "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
       sizes <- getExportedValue("vctrs", "vec_run_sizes")(row_codes)
-      observed <- row_codes[cumsum(sizes)]
       if (decreasing) {
-        observed <- rev(observed)
         sizes <- rev(sizes)
-      }
+        observed <- row_codes[n + 1 - cumsum(sizes)]
+      } else observed <- row_codes[cumsum(sizes)]
       return(list(codes = observed, counts = sizes, row_codes = row_codes))
     }
   }

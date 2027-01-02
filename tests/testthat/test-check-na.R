@@ -3475,3 +3475,10 @@ test_that("Return the observed binary level without gathering a positive count m
   expect_identical(.factor_tally(x)$codes, 2L)
   expect_identical(.factor_tally(x[rep(2L, 3L)])$counts, integer())
 })
+
+test_that("Reuse consecutive run starts for descending level runs in large dictionaries", {
+  x <- factor(rep(c(9000L, 83L, 1L), c(4000L, 3000L, 2500L)), levels = 1:9000)
+  tally <- .factor_tally(x)
+  expect_identical(tally$codes, c(1L, 83L, 9000L))
+  expect_identical(tally$counts, c(2500L, 3000L, 4000L))
+})
