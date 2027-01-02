@@ -3522,3 +3522,8 @@ test_that("Avoid scanning the full dictionary for missing labels when the first 
   x <- c(NA, "a", "x", "b")
   expect_identical(.is_special_value(x, c("^a$", "b")), c(FALSE, TRUE, FALSE, TRUE))
 })
+
+test_that("Match the second marker directly on unmatched labels for two patterns", {
+  x <- c("case", " b  ", "x", NA, "CASE")
+  expect_identical(.is_special_value(x, c("^case$", "^b$")), c(TRUE, TRUE, FALSE, FALSE, TRUE))
+})
