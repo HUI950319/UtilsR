@@ -1177,7 +1177,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
 #' @noRd
 .pal_resize <- function(cols, n, total = n) {
   if (n == length(cols) && total == n && is.character(cols) && !is.object(cols) &&
-      all(names(attributes(cols)) %in% c("names", "type"))) return(cols)
+      (is.null(attributes(cols)) || all(names(attributes(cols)) %in% c("names", "type")))) return(cols)
   continuous <- isTRUE(attr(cols, "type") %in%
     c("continuous", "seq", "div", "sequential", "diverging", "divergingx"))
   if (n > 1L && length(cols) == 1L && total > 1L) {

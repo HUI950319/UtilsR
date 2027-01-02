@@ -5675,3 +5675,8 @@ test_that("Use compact integer spans to bound distinct colors before deduplicati
 test_that("Exclude strictly increasing double palette samples before building a dictionary", {
   expect_false(.pal_use_unique((1:5000) / 5000))
 })
+
+test_that("Return a plain resized character palette without scanning empty attributes", {
+  x <- c("navy", "#00FF00")
+  expect_identical(.pal_resize(x, 2L), x)
+})
