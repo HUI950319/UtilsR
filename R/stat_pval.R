@@ -834,7 +834,7 @@ stat_pval <- function(x,
     if (positions[[1L]] == first && positions[[n]] == first && first == max(positions)) positions <- first
     exponent <- substring(text, positions + 1L)
     first_exponent <- exponent[[1L]]
-    power <- if (identical(first_exponent, exponent[[n]]) && all(exponent == first_exponent)) {
+    power <- if (n > 1L && identical(first_exponent, exponent[[n]]) && all(exponent == first_exponent)) {
       rep.int(as.numeric(first_exponent), n)
     } else as.numeric(exponent)
     return(list(mantissa = substring(text, 1L, positions - 1L), exponent = power))

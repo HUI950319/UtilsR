@@ -3285,3 +3285,7 @@ test_that("Detect an interior mantissa length change before scanning all exponen
   x <- c("100e-6", "2e-5", "300E-4")
   expect_identical(.pvalue_decimal_parts(x), list(mantissa = c("100", "2", "300"), exponent = c(-6, -5, -4)))
 })
+
+test_that("Avoid scanning identical exponent suffixes on a single scientific token", {
+  expect_identical(.pvalue_decimal_parts("2.5E-320"), list(mantissa = "2.5", exponent = -320))
+})
