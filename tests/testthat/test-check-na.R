@@ -3541,3 +3541,8 @@ test_that("Reject an oversized leading factor before visiting the remaining dime
   d <- data.frame(x = factor(1:4096), y = factor("abc"))
   expect_null(.factor_cell_counts(d, names(d), "n"))
 })
+
+test_that("Skip a completeness scan when the final joint cell is absent", {
+  d <- data.frame(x = factor(rep(1:2, 2100L), levels = 1:4))
+  expect_identical(.factor_cell_counts(d, "x", "n")$n, c(2100L, 2100L))
+})

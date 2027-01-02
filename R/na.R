@@ -826,7 +826,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
     counts <- tabulate(cells, nbins = slots)
   } else counts <- n
-  complete <- !length(varying) || (counts[[1L]] > 0L && min(counts) > 0L)
+  complete <- !length(varying) || (counts[[1L]] > 0L && counts[[length(counts)]] > 0L &&
+                                     min(counts) > 0L)
   kept <- if (complete) seq_along(counts) else which(counts > 0L)
   grid <- complete && length(varying) > 1L
   stride <- 1L
