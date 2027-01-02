@@ -3497,3 +3497,8 @@ test_that("Do not scan a whole text column for missingness with a present middle
   x <- c(NA, rep("?", 1200), NA)
   expect_identical(.count_special_values(x), 1200)
 })
+
+test_that("Count two distinct adjacent special marker runs by their lengths", {
+  x <- rep(c("unknown", "case"), c(700, 900))
+  expect_identical(.count_special_values(x), 700)
+})

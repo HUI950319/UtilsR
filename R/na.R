@@ -513,6 +513,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
           if (length(sizes) < n / 4L) {
             keys <- x[cumsum(sizes)]
             hit <- .is_special_value(keys, special)
+            if (length(hit) == 2L) return(sum(sizes * hit) + 0)
             if (!any(hit)) return(0)
             if (all(hit)) return(n + 0)
             return(sum(sizes[hit]) + 0)
