@@ -5654,3 +5654,7 @@ test_that("Reuse plain text discrete keys when no names are attached", {
   x <- c("Y", "A", "A", "Z", "Y")
   expect_identical(.pal_discrete_levels(x), c("Y", "A", "Z"))
 })
+
+test_that("Skip duplicate label detection for a singleton numeric color level", {
+  expect_identical(.pal_discrete_levels(c(2.5, 2.5, NA)), "2.5")
+})
