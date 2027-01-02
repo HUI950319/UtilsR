@@ -1473,3 +1473,8 @@ test_that("Skip the CI missingness object scan for a single shared ordinary fiel
   out <- stat_ci(x, x, x, sep = ", ")
   expect_identical(out[c(1L, 1101L)], c("1.00 (1.00, 1.00)", NA))
 })
+
+test_that("Use an interior observation before scanning a combined CI missing mask", {
+  x <- c(NA_integer_, 2:1199, NA_integer_)
+  expect_identical(which(is.na(stat_ci(x, x))), c(1L, 1200L))
+})
