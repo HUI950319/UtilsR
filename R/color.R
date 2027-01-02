@@ -1439,7 +1439,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       entries <- palette[[i]]
       if (!is.null(names(entries))) entries <- unname(entries)
       if (identical(entries, previous) ||
-          (length(seen) && any(vapply(seen, identical, logical(1L), y = entries)))) next
+          (length(seen) > 1L && any(vapply(seen, identical, logical(1L), y = entries)))) next
       if (!.pal_are_colors(entries)) {
         cli::cli_abort("Palette {.val {nms[[i]]}} in {.arg palette} contains invalid colours.")
       }
