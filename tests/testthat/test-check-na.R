@@ -3469,3 +3469,9 @@ test_that("Skip dense completeness scans for confirmed binary endpoints", {
   x <- ordered(c("b", NA, "b", "a"))
   expect_identical(.factor_tally(x)$counts, c(1L, 2L))
 })
+
+test_that("Return the observed binary level without gathering a positive count mask", {
+  x <- factor(c("b", NA, "b"), levels = c("a", "b"))
+  expect_identical(.factor_tally(x)$codes, 2L)
+  expect_identical(.factor_tally(x[rep(2L, 3L)])$counts, integer())
+})

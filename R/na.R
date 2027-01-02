@@ -745,6 +745,10 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   if (counts[[1L]] > 0L && counts[[k]] > 0L && (k <= 2L || min(counts) > 0L)) {
     return(list(codes = seq_len(k), counts = counts, row_codes = row_codes))
   }
+  if (k == 2L) {
+    code <- if (counts[[1L]]) 1L else if (counts[[2L]]) 2L else integer()
+    return(list(codes = code, counts = counts[code], row_codes = row_codes))
+  }
   observed <- which(counts > 0L)
   list(codes = observed, counts = counts[observed], row_codes = row_codes)
 }
