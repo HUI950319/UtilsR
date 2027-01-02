@@ -3512,3 +3512,8 @@ test_that("Reduce one observed special factor level to its existing count", {
   x <- factor(c("N/A", NA, "N/A"), levels = c("case", "N/A"))
   expect_identical(.count_special_values(x), 2)
 })
+
+test_that("Select the special count directly in a mixed binary factor", {
+  x <- factor(c("ok", "?", "ok", NA), levels = c("ok", "?"))
+  expect_identical(.count_special_values(x), 1)
+})
