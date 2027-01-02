@@ -5639,3 +5639,8 @@ test_that("Avoid creating a missing text mask if the middle color label is prese
   x <- c(NA, rep("B", 1600L), NA)
   expect_identical(.pal_discrete_levels(x), "B")
 })
+
+test_that("Read grouped text keys from the first index of each palette run", {
+  x <- rep(c("b", "a", "b"), c(550L, 610L, 500L))
+  expect_identical(.pal_discrete_levels(x), c("b", "a"))
+})

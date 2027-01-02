@@ -1089,7 +1089,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
           "vec_run_sizes" %in% getNamespaceExports("vctrs")) {
         sizes <- getExportedValue("vctrs", "vec_run_sizes")(x)
         if (length(sizes) < n / 4L) {
-          keys <- x[cumsum(sizes) - sizes + 1L]
+          keys <- x[c(1L, 1L + cumsum(sizes[-length(sizes)]))]
           if (!any(Encoding(keys) == "bytes")) {
             if (anyNA(keys)) keys <- keys[!is.na(keys)]
             if (length(keys) <= 1L || length(sizes) == 2L ||
