@@ -5620,3 +5620,7 @@ test_that("Avoid rescanning a two-stop opaque hex ramp after both stops are vali
   x <- c("#010203", "#112233")
   expect_identical(.pal_ramp(x, c(0, 1), 1), x)
 })
+
+test_that("Locate the first present logical color without computing a missing mask for a scalar", {
+  expect_identical(.pal_discrete_levels(NA), character())
+})
