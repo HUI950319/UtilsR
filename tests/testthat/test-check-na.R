@@ -3454,3 +3454,8 @@ test_that("Read a second sparse code from the next row before searching group id
   x <- factor(c(rep(c(5500L, 1L), 550L), 5500L), levels = 1:6000)
   expect_identical(.factor_tally(x)$counts, c(550L, 551L))
 })
+
+test_that("Count only the leading used levels of a descending high-cardinality factor", {
+  x <- factor(rep(c(2000L, 1L), 3200L), levels = 1:6000)
+  expect_identical(.factor_tally(x)$codes, c(1L, 2000L))
+})
