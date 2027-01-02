@@ -5546,3 +5546,8 @@ test_that("Treat a missing first integer as incomplete in constant palette place
   x <- c(NA_integer_, 1:5)
   expect_identical(.pal_constant_positions(x)$placed, is.finite(x))
 })
+
+test_that("Reuse an unnamed finite mask in constant palette placement", {
+  x <- c(NA, 2, Inf, 4)
+  expect_identical(.pal_constant_positions(x), list(n = 4L, placed = c(FALSE, TRUE, FALSE, TRUE), at = 0, index = NULL))
+})
