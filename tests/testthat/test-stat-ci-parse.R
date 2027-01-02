@@ -4625,3 +4625,8 @@ test_that("Skip an empty CI period subscript when decorations contain only stars
   expect_identical(res$valid, c(TRUE, TRUE))
   expect_identical(res$trailing, c(FALSE, FALSE))
 })
+
+test_that("Avoid slicing empty CI star suffixes for period-only annotations", {
+  x <- c("0 (-1, 1).", "3 [1, 5]**.")
+  expect_identical(.ci_extract(x)$trailing, c(FALSE, FALSE))
+})

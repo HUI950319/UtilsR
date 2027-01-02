@@ -801,7 +801,7 @@ stat_ci_parse <- function(x,
   decorated <- grep("[.*\\h\\v]\\z", xs, perl = TRUE)
   trailing <- if (length(decorated)) {
     period <- endsWith(if (length(decorated) == n) xs else xs[decorated], ".")
-    if (any(period)) decorated[!period] else decorated
+    if (!any(period)) decorated else if (!all(period)) decorated[!period]
   }
   if (length(trailing) == n && n && is.null(attributes(xs))) {
     xs <- sub(suffix, "", xs, perl = TRUE)
