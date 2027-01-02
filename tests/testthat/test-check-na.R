@@ -3492,3 +3492,8 @@ test_that("Probe integer missingness without allocating a subset of names", {
   x <- setNames(c(rep(4L, 1600L), NA_integer_), rep("v", 1601L))
   expect_identical(.count_missing_values(x), 1L)
 })
+
+test_that("Do not scan a whole text column for missingness with a present middle value", {
+  x <- c(NA, rep("?", 1200), NA)
+  expect_identical(.count_special_values(x), 1200)
+})
