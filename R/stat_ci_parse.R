@@ -645,6 +645,7 @@ stat_ci_parse <- function(x,
       return(if (nzchar(trimws(first))) n else 0L)
     }
     if (!isTRUE(nzchar(first, keepNA = TRUE)) && !isTRUE(nzchar(text[[n]], keepNA = TRUE)) &&
+        !isTRUE(nzchar(text[[n %/% 2L]], keepNA = TRUE)) &&
         !any(nzchar(text, keepNA = TRUE), na.rm = TRUE)) return(0L)
   }
   if (n >= 1024L && !is.object(text) &&

@@ -4573,3 +4573,9 @@ test_that("Reject a uniform failure count when the middle CI token differs", {
   x[1024L] <- " "
   expect_identical(.ci_unparsed_count(x), 2047L)
 })
+
+test_that("Avoid a full empty-string mask on CI failures with an occupied midpoint", {
+  x <- rep(NA_character_, 1400L)
+  x[c(3L, 700L, 988L)] <- c("", "bad", "\t")
+  expect_identical(.ci_unparsed_count(x), 1L)
+})
