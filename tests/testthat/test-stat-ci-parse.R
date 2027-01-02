@@ -4600,3 +4600,8 @@ test_that("Return missing fields before CI matching when every row contains inva
   expect_null(v$sep)
   expect_identical(v$unit, matrix(NA_real_, 4L, 3L))
 })
+
+test_that("Expand homogeneous precision matrices directly for grouped CI runs", {
+  x <- rep(c("1.0 (0.0, 2.0)", "2.0 (1.0, 3.0)"), each = 600L)
+  expect_equal(.ci_extract(x)$unit, matrix(0.1, 1200L, 3L))
+})
