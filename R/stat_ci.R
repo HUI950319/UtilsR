@@ -414,6 +414,9 @@ stat_ci <- function(x, y = NULL, z = NULL,
     if (length(y) != n || length(z) != n) {
       cli::cli_abort("All vectors must have the same length.")
     }
+    if (!n && !is.object(x) && !is.object(y) && !is.object(z)) {
+      return(stats::setNames(character(), input_names))
+    }
     d <- digits %||% 2L
     observed <- .observed(x, y, z)
     if (n && !any(observed)) return(stats::setNames(rep.int(NA_character_, n), input_names))

@@ -1520,3 +1520,8 @@ test_that("Skip trailing text counts for entirely unparsed CI labels", {
   x <- c(a = NA_character_, b = "  ", c = "")
   expect_identical(stat_ci(x), x)
 })
+
+test_that("Avoid sprintf for an empty numeric CI triple", {
+  x <- stats::setNames(numeric(), character())
+  expect_identical(stat_ci(x, numeric(), integer()), stats::setNames(character(), character()))
+})
