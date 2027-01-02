@@ -3406,3 +3406,8 @@ test_that("Count singleton factor rows directly when only one level exists", {
   x <- factor(NA, levels = "u")
   expect_identical(.factor_tally(x), list(codes = integer(), counts = integer(), row_codes = NA_integer_))
 })
+
+test_that("Detect missing first rows in a one-level factor before scanning codes", {
+  x <- factor(c(NA, rep("a", 1024L)))
+  expect_identical(.factor_tally(x)$counts, 1024L)
+})
