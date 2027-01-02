@@ -3464,3 +3464,8 @@ test_that("Avoid a second upper bound scan when the final row uses the last dict
   x <- factor(rep(c(12L, 5000L), 2700L), levels = 1:5000L)
   expect_identical(.factor_tally(x)$counts, c(2700L, 2700L))
 })
+
+test_that("Skip dense completeness scans for confirmed binary endpoints", {
+  x <- ordered(c("b", NA, "b", "a"))
+  expect_identical(.factor_tally(x)$counts, c(1L, 2L))
+})

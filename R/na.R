@@ -742,7 +742,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     }
   }
   counts <- tabulate(row_codes, nbins = k)
-  if (counts[[1L]] > 0L && counts[[k]] > 0L && min(counts) > 0L) {
+  if (counts[[1L]] > 0L && counts[[k]] > 0L && (k <= 2L || min(counts) > 0L)) {
     return(list(codes = seq_len(k), counts = counts, row_codes = row_codes))
   }
   observed <- which(counts > 0L)
