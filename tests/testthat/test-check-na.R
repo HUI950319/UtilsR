@@ -3517,3 +3517,8 @@ test_that("Select the special count directly in a mixed binary factor", {
   x <- factor(c("ok", "?", "ok", NA), levels = c("ok", "?"))
   expect_identical(.count_special_values(x), 1)
 })
+
+test_that("Avoid scanning the full dictionary for missing labels when the first label is missing", {
+  x <- c(NA, "a", "x", "b")
+  expect_identical(.is_special_value(x, c("^a$", "b")), c(FALSE, TRUE, FALSE, TRUE))
+})
