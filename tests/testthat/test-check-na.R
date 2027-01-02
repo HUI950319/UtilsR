@@ -3459,3 +3459,8 @@ test_that("Count only the leading used levels of a descending high-cardinality f
   x <- factor(rep(c(2000L, 1L), 3200L), levels = 1:6000)
   expect_identical(.factor_tally(x)$codes, c(1L, 2000L))
 })
+
+test_that("Avoid a second upper bound scan when the final row uses the last dictionary entry", {
+  x <- factor(rep(c(12L, 5000L), 2700L), levels = 1:5000L)
+  expect_identical(.factor_tally(x)$counts, c(2700L, 2700L))
+})
