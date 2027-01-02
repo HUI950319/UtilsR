@@ -5671,3 +5671,7 @@ test_that("Reject descending integer palette probes without hashing distinct val
 test_that("Use compact integer spans to bound distinct colors before deduplication", {
   expect_true(.pal_use_unique(rep(21:30, 120L)))
 })
+
+test_that("Exclude strictly increasing double palette samples before building a dictionary", {
+  expect_false(.pal_use_unique((1:5000) / 5000))
+})

@@ -1145,7 +1145,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
   probe <- if (n <= 1024L) values else {
     values[round(seq.int(1, n, length.out = 1024L))]
   }
-  if (is.integer(probe) && !is.object(probe) && is.null(dim(probe)) &&
+  if ((is.integer(probe) || is.double(probe)) && !is.object(probe) && is.null(dim(probe)) &&
       isTRUE(probe[[1L]] < probe[[length(probe)]]) &&
       isFALSE(is.unsorted(probe, strictly = TRUE))) return(FALSE)
   if (is.integer(probe) && !is.object(probe) && is.null(dim(probe)) &&
