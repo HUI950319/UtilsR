@@ -614,7 +614,8 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
     span <- last - first + 1L
     if (span == 1L) {
       count <- length(row_codes)
-      if (is.na(row_codes[[n]]) || is.na(row_codes[[1L]]) || anyNA(row_codes)) {
+      if (is.na(row_codes[[n]]) || is.na(row_codes[[1L]]) ||
+          is.na(row_codes[[n %/% 2L]]) || anyNA(row_codes)) {
         count <- if (first <= min(4096L, n / 4L)) tabulate(row_codes, nbins = first)[[first]] else
           count - sum(is.na(row_codes))
       }

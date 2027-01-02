@@ -3437,3 +3437,8 @@ test_that("Recognize complete adjacent sparse levels without a minimum count sca
   x <- factor(rep(c(1499L, 1500L, NA_integer_), 400L), levels = 1:1800)
   expect_identical(.factor_tally(x)$counts, c(400L, 400L))
 })
+
+test_that("Use a central missing observation when counting a single sparse factor code", {
+  x <- factor(replace(rep(1999L, 1600L), 800L, NA_integer_), levels = 1:2000)
+  expect_identical(.factor_tally(x)$counts, 1599L)
+})
