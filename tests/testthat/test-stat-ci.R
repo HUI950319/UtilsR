@@ -1462,3 +1462,8 @@ test_that("Use the known minimum CI precision when every row needs width checks"
   x <- paste0("1.", strrep("0", d), " (0, 2)")
   expect_identical(stat_ci(x, sep = ", "), sprintf("%.*f (%.*f, %.*f)", d, 1, d, 0, d, 2))
 })
+
+test_that("Stop large CI missing checks at a leading missing value", {
+  x <- c(NA_real_, seq_len(1200L))
+  expect_identical(stat_ci(x, seq_along(x))[1:2], c(NA, "1.0(2.0)"))
+})
