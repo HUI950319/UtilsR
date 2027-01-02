@@ -829,7 +829,7 @@ stat_pval <- function(x,
     regexpr("[eE]", text, useBytes = TRUE)
   }
   first <- if (!is.null(positions)) min(positions)
-  if (isTRUE(first > 0L) && all(names(attributes(text)) %in% "names")) {
+  if (isTRUE(first > 0L) && is.vector(text, mode = "character")) {
     if (positions[[1L]] == positions[[n]] && first == max(positions)) positions <- first
     exponent <- substring(text, positions + 1L)
     first_exponent <- exponent[[1L]]
