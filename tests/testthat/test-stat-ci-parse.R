@@ -4591,3 +4591,12 @@ test_that("Avoid the constant CI scan when matching endpoints surround a differe
   x[800L] <- "3 [2, 4]"
   expect_identical(.ci_extract(x)$estimate[c(1L, 800L, 1600L)], c(1, 3, 1))
 })
+
+test_that("Return missing fields before CI matching when every row contains invalid bytes", {
+  x <- rawToChar(as.raw(255L))
+  Encoding(x) <- "bytes"
+  v <- .ci_extract(rep(x, 4L), need_style = FALSE)
+  expect_identical(v$valid, rep(FALSE, 4L))
+  expect_null(v$sep)
+  expect_identical(v$unit, matrix(NA_real_, 4L, 3L))
+})

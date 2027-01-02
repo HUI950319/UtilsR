@@ -682,6 +682,7 @@ stat_ci_parse <- function(x,
   if (length(rows)) {
     text <- if (length(rows) == n) x else x[rows]
     bad <- !validEnc(text) | Encoding(text) == "bytes"
+    if (length(rows) == n && all(bad)) return(empty_match())
     if (any(bad)) x[if (all(bad)) rows else rows[bad]] <- NA_character_
   }
   if (uniform_ascii || n > 1024L) {
