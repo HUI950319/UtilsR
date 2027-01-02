@@ -4605,3 +4605,11 @@ test_that("Expand homogeneous precision matrices directly for grouped CI runs", 
   x <- rep(c("1.0 (0.0, 2.0)", "2.0 (1.0, 3.0)"), each = 600L)
   expect_equal(.ci_extract(x)$unit, matrix(0.1, 1200L, 3L))
 })
+
+test_that("Reuse repeated scalar CI fields without gathering every dictionary index", {
+  x <- rep(c("1 (0, 2)", "3 (2, 4)"), 700L)
+  res <- .ci_extract(x)
+  expect_identical(res$valid, rep(TRUE, 1400L))
+  expect_identical(res$open, rep("(", 1400L))
+  expect_identical(res$estimate, rep(c(1, 3), 700L))
+})

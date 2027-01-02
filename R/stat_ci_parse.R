@@ -739,7 +739,11 @@ stat_ci_parse <- function(x,
       index <- match(x, keys)
       return(lapply(parsed, function(value) {
         if (is.null(value)) return(NULL)
-        if (is.matrix(value)) value[index, , drop = FALSE] else value[index]
+        if (is.matrix(value)) return(value[index, , drop = FALSE])
+        if ((is.logical(value) || is.character(value)) && isTRUE(all(value == value[[1L]]))) {
+          return(rep.int(value[[1L]], n))
+        }
+        value[index]
       }))
     }
   }
