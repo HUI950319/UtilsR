@@ -3263,3 +3263,11 @@ test_that("Avoid a full character missing mask for P-values with an observed mid
   expect_identical(which(!is.na(out)), 513L)
   expect_identical(out[[513L]], stat_pval("0.50"))
 })
+
+test_that("Use both P-value labels directly when a column contains two runs", {
+  x <- rep(c("0.31", "0.02"), each = 800L)
+  names(x) <- paste0("p", seq_along(x))
+  out <- stat_pval(x)
+  expect_identical(names(out), names(x))
+  expect_identical(unname(out), rep(stat_pval(c("0.31", "0.02")), each = 800L))
+})

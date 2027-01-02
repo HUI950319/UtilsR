@@ -329,7 +329,8 @@ stat_pval <- function(x,
       }
     }
     heads <- if (length(sizes) && length(sizes) < n / 4L) x[cumsum(sizes)]
-    keys <- if (constant) first else unique(if (length(heads)) heads else x)
+    keys <- if (constant) first else if (length(heads) == 2L) unname(heads) else
+      unique(if (length(heads)) heads else x)
     if (length(keys) < n / 2L) {
       formatted <- stat_pval(keys, digits = d, mode = mode, map_signif = map_signif)
       out <- if (length(keys) == 1L) rep.int(formatted, n) else if (length(heads)) {
