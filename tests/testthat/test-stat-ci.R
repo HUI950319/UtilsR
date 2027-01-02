@@ -1525,3 +1525,8 @@ test_that("Avoid sprintf for an empty numeric CI triple", {
   x <- stats::setNames(numeric(), character())
   expect_identical(stat_ci(x, numeric(), integer()), stats::setNames(character(), character()))
 })
+
+test_that("Return an empty estimate and spread result before detecting missing pairs", {
+  expect_identical(stat_ci(numeric(), integer(), bracket = "["), character())
+  expect_error(stat_ci(numeric(), 1), "same length")
+})
