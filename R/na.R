@@ -834,7 +834,7 @@ check_na <- function(data, ..., pattern = NULL, special = NULL,
   id <- if (!grid && length(varying) > 1L) kept - 1L else kept
   decoded <- vector("list", length(vars))
   constant <- if (!length(varying)) 1L else if (length(varying) + length(aliases) < length(vars))
-    rep.int(1L, length(id))
+    if (length(id) == 1L) 1L else rep.int(1L, length(id))
   for (j in if (length(vars)) seq.int(length(vars), 1L) else integer()) {
     if (key[[j]] != j) next
     size <- sizes[[j]]

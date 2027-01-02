@@ -3551,3 +3551,9 @@ test_that("Decode full trailing grid coordinates with direct recycling when stri
   d <- data.frame(a = factor(rep(1:2, 2100)), b = factor(rep(1:3, 1400)))
   expect_identical(as.integer(.factor_cell_counts(d, names(d), "n")$b), rep(1:3, 2))
 })
+
+test_that("Keep a scalar constant code for a single occupied joint cell", {
+  d <- data.frame(x = factor(rep(2L, 4096L), levels = 1:3), y = factor("s"))
+  z <- .factor_cell_counts(d, names(d), "n")
+  expect_identical(list(z$y, z$n), list(factor("s"), 4096L))
+})
