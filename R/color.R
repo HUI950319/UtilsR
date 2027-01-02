@@ -844,7 +844,7 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
       } else if (ends[[2L]] < .Machine$integer.max) {
         (as.integer(ends[[2L]]) + 1L) - values
       } else as.integer(ends[[2L]]) - values + 1L
-      values <- as.integer(if (lower_first) ends else rev(ends))
+      values <- as.integer(if (lower_first) ends else ends[2:1])
     } else if (compact) {
       slots <- as.integer(span) + 1L
       origin <- as.integer(ends[[1L]])

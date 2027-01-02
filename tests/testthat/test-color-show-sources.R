@@ -5579,3 +5579,8 @@ test_that("Extract repeated decimal palette keys at cumulative run starts", {
   expect_identical(p$at, c(1, .5, 0))
   expect_identical(p$repeats, c(700L, 600L, 500L))
 })
+
+test_that("Build a reversed binary palette pair directly from the known endpoints", {
+  x <- rep(c(0L, -1L), 700L)
+  expect_identical(.pal_numeric_positions(x, FALSE)$at, c(1, 0))
+})
