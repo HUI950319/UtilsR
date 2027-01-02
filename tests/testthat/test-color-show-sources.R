@@ -5603,3 +5603,10 @@ test_that("Read a repeated numeric pair without searching for the second id at a
   x <- rep(c(1L, 1L, 1000L), 400L)
   expect_identical(.pal_numeric_positions(x, FALSE)$at, c(0, 1))
 })
+
+test_that("Avoid deduplication for two distinct normalized color runs", {
+  x <- rep(c(.25, .75), each = 600L)
+  p <- .pal_numeric_positions(x, TRUE)
+  expect_identical(p$at, c(1, 0))
+  expect_null(p$index)
+})
