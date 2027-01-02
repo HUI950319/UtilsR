@@ -848,8 +848,10 @@ stat_ci_parse <- function(x,
     keep <- which(paired)
     hit <- if (complete_hit) keep else hit[keep]
     complete_hit <- FALSE
-    left <- left[keep]
-    right <- right[keep]
+    if (need_style) {
+      left <- left[keep]
+      right <- right[keep]
+    }
     text <- text[keep]
     widths <- widths[keep]
   }

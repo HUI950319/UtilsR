@@ -4634,3 +4634,9 @@ test_that("Avoid slicing empty CI star suffixes for period-only annotations", {
 test_that("Use both regex endpoints to bypass a redundant CI match range check", {
   expect_identical(.ci_extract(c("?", "2 [1,3]", "N/A"))$valid, c(FALSE, TRUE, FALSE))
 })
+
+test_that("Avoid retaining bracket labels on partial CI matches when style is disabled", {
+  out <- .ci_extract(c("1 (0, 2]", "1 [0, 2]"), need_style = FALSE)
+  expect_identical(out$valid, c(FALSE, TRUE))
+  expect_null(out$open)
+})
