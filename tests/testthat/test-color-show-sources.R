@@ -5680,3 +5680,8 @@ test_that("Return a plain resized character palette without scanning empty attri
   x <- c("navy", "#00FF00")
   expect_identical(.pal_resize(x, 2L), x)
 })
+
+test_that("Validate a single named palette without a vectorized list traversal", {
+  expect_invisible(.pal_validate_palette(list(group = c("red", "blue")), TRUE))
+  expect_error(.pal_validate_palette(list(group = NA_character_), TRUE), "non-missing")
+})

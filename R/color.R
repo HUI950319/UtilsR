@@ -1428,7 +1428,8 @@ pal_get <- function(palette = "Paired", n = NULL, x = NULL,
     }
     if (!length(palette) || is.null(nms) || anyNA(nms) ||
         any(!nzchar(nms)) || anyDuplicated(nms) ||
-        !all(vapply(palette, valid_vector, logical(1)))) {
+        !(if (length(palette) == 1L) plain_vector(palette[[1L]]) else
+          all(vapply(palette, valid_vector, logical(1))))) {
       cli::cli_abort("{.arg palette} lists must be non-empty, uniquely named lists of non-missing character vectors.")
     }
     previous <- NULL
