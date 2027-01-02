@@ -5667,3 +5667,7 @@ test_that("Compare a pair of numeric color labels directly before reporting coll
 test_that("Reject descending integer palette probes without hashing distinct values", {
   expect_false(.pal_use_unique(10000:1))
 })
+
+test_that("Use compact integer spans to bound distinct colors before deduplication", {
+  expect_true(.pal_use_unique(rep(21:30, 120L)))
+})
