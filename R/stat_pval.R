@@ -652,6 +652,7 @@ stat_pval <- function(x,
   if (!validated) {
     valid <- validEnc(unicode) & Encoding(unicode) != "bytes"
     if (!all(valid)) {
+      if (!any(valid)) return(text)
       rows <- rows[valid]
       unicode <- unicode[valid]
     }

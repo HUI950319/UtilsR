@@ -3232,3 +3232,10 @@ test_that("Omit subnormal suffix padding when every coefficient meets its width"
   x <- c("9.9e-320", "2e-320")
   expect_identical(substring(.format_tiny_pvalues(x, 320L), 321L), c("10", "02"))
 })
+
+test_that("Retain original exponent tokens when none of the Unicode rows are decodable", {
+  bad <- rawToChar(as.raw(255L))
+  Encoding(bad) <- "bytes"
+  x <- c("3e-4", bad)
+  expect_identical(.normalize_pvalue_exponent(x), x)
+})
